@@ -1,0 +1,116 @@
+{
+  "section": "Processes, services and system health",
+  "title": "Processes, services and system health: Section Quiz",
+  "questions": [
+    {
+      "question": "You run `pgrep -a python` and see `2345 python3 report.py`. What does the number 2345 identify?",
+      "options": [
+        "The program file's location on the disk",
+        "The user ID of the person who started the script",
+        "The number of seconds the script has run",
+        "The running process, while it exists"
+      ],
+      "correct_index": 3,
+      "explanation": "2345 is the PID, the process ID that names this running copy of the program while it runs. It is not a user ID: the owner is a separate column in `ps`."
+    },
+    {
+      "question": "A program is stuck using a whole CPU, and you want it to save its work before it exits. Which command should you try first?",
+      "options": [
+        "`kill -9 2345`, because SIGKILL always works",
+        "`nice -n 10 2345`, to slow it down",
+        "`kill 2345`, which sends SIGTERM",
+        "`kill -HUP 2345`, to restart it cleanly"
+      ],
+      "correct_index": 2,
+      "explanation": "Plain `kill` sends SIGTERM, which asks the process to finish up and exit, so it can save and clean up. SIGKILL ends it at once with no clean-up, so keep `kill -9` for a process that ignores SIGTERM."
+    },
+    {
+      "question": "You pressed Ctrl+Z while a long copy was running in the foreground, and `jobs` shows it as `Stopped`. How do you let it carry on while you keep using the prompt?",
+      "options": [
+        "Press Ctrl+Z again to resume it",
+        "Run `bg`, which resumes it in the background",
+        "Run `kill %1`, which wakes the job up",
+        "Run `fg`, which resumes it in the background for you"
+      ],
+      "correct_index": 1,
+      "explanation": "`bg` lets a stopped job continue in the background, and you keep your prompt. `fg` also resumes it, but brings it back to the foreground, so the shell waits for it."
+    },
+    {
+      "question": "You install a new service and run `sudo systemctl enable myapp`. `systemctl is-active myapp` still prints `inactive`. Why?",
+      "options": [
+        "systemd needs a `daemon-reload` first",
+        "`is-active` only works after a reboot",
+        "The unit file has an error in it",
+        "`enable` only makes it start at boot"
+      ],
+      "correct_index": 3,
+      "explanation": "`enable` puts the service on the boot list; `start` runs it now. Use `sudo systemctl enable --now myapp` to do both at once. A unit file error would show up when the service tries to start, not after `enable`."
+    },
+    {
+      "question": "After a config edit, `systemctl status nginx` shows `Active: failed (Result: exit-code)` and a Process line with `ExecStartPre=... status=1/FAILURE`. What does this tell you?",
+      "options": [
+        "systemd could not find the nginx unit file",
+        "The check that runs before the server starts failed",
+        "The service is disabled, so it will never start at boot",
+        "The server started but crashed under heavy load"
+      ],
+      "correct_index": 1,
+      "explanation": "The failed step is `ExecStartPre`, the configuration test that runs before nginx starts, so the new config is the likely cause; the last log lines name the file and line. The Loaded line, not this one, shows whether the service is enabled."
+    },
+    {
+      "question": "You want to watch new log messages from the `ssh` service only, as they arrive, while you test a login. Which command does that?",
+      "options": [
+        "`sudo tail -f /var/log/ssh.log`",
+        "`sudo journalctl -u ssh -b`",
+        "`sudo journalctl -u ssh -f`",
+        "`sudo journalctl -f`"
+      ],
+      "correct_index": 2,
+      "explanation": "`-u ssh` keeps only that unit's messages and `-f` follows new ones as they arrive. Plain `journalctl -f` follows every service at once, and `-b` shows messages since boot without following."
+    },
+    {
+      "question": "An app reports `No space left on device`. Which pair of commands finds the full filesystem and then the folder filling it?",
+      "options": [
+        "`du -sh /` first, then `df -h` on the biggest folder",
+        "`df -h` first, then `sudo du` on its mount point",
+        "`lsblk` first, then `df -i` on each partition",
+        "`free -h` first, then `du -sh /var/log`"
+      ],
+      "correct_index": 1,
+      "explanation": "`df` shows how full each filesystem is, and `du -h --max-depth=1` on the full one finds the folder taking the space. Starting with `du` on `/` is slow and doesn't tell you which filesystem is actually full."
+    },
+    {
+      "question": "You add a second data disk to `/etc/fstab`. Which line is the safest choice?",
+      "options": [
+        "`UUID=3f6c...  /data  ext4  defaults,nofail  0  2`",
+        "`UUID=3f6c...  /data  ext4  defaults  0  0`",
+        "`/dev/sdb1  /data  ext4  defaults,errors=remount-ro  0  2`",
+        "`/dev/sdb1  /data  ext4  defaults,nofail,rw  0  2`"
+      ],
+      "correct_index": 0,
+      "explanation": "A UUID stays with the filesystem even if device names change, and `nofail` lets the server boot if the disk is missing. Using `/dev/sdb1` with `nofail` still risks mounting the wrong disk after the order changes."
+    },
+    {
+      "question": "`nproc` prints `2` and `uptime` shows `load average: 3.80, 3.60, 3.20`. What does that suggest?",
+      "options": [
+        "Work is queuing for the CPUs",
+        "Memory is nearly full",
+        "The server is mostly idle right now",
+        "The load is falling quickly"
+      ],
+      "correct_index": 0,
+      "explanation": "A load well above the number of CPUs means more processes want to run than there are CPUs, so work queues and things feel slow. The 1-minute value is higher than the 15-minute value, so the load is rising, not falling."
+    },
+    {
+      "question": "`free -h` shows `free 120Mi` and `available 1.4Gi` on a 2 GB server, with no swap in use. What should you conclude?",
+      "options": [
+        "Memory is fine, because cache is given back when needed",
+        "The buff/cache memory is lost until the next reboot",
+        "Memory is nearly exhausted, and programs will start failing soon",
+        "Swap must be turned on to free some memory"
+      ],
+      "correct_index": 0,
+      "explanation": "Linux uses spare memory as file cache on purpose, so a low free value is normal; available counts what programs can still get, including that cache. Low available memory, or growing swap use, is the real warning sign."
+    }
+  ]
+}

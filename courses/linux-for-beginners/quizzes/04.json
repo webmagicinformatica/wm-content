@@ -1,0 +1,116 @@
+{
+  "section": "Users, groups and permissions",
+  "title": "Users, groups and permissions: Section Quiz",
+  "questions": [
+    {
+      "question": "While checking `/etc/passwd`, you find the line `backup2:x:0:0::/home/backup2:/bin/bash`. Why is this worrying?",
+      "options": [
+        "Its home folder is outside the normal system folders",
+        "The `x` means the account has no password at all",
+        "Group 0 lets it read other users' home folders only",
+        "With UID 0, the account has full root powers"
+      ],
+      "correct_index": 3,
+      "explanation": "Linux checks the number, not the name, and UID 0 is root, so `backup2` can do anything root can. The `x` only means the password hash is kept in `/etc/shadow`."
+    },
+    {
+      "question": "`id asha` prints `uid=1001(asha) gid=1001(asha) groups=1001(asha),1003(webteam)`. Asha creates a new file in her home folder. Which group owns it?",
+      "options": [
+        "`asha`, her primary group",
+        "`webteam`, her supplementary group",
+        "Both `asha` and `webteam` at once",
+        "`root`, the owner of `/home`"
+      ],
+      "correct_index": 0,
+      "explanation": "New files belong to the creator's primary group, the `gid=` in `id`, which is `asha`. Membership of `webteam` gives her that group's access but doesn't change the group of new files."
+    },
+    {
+      "question": "Ravi is in the `sudo` and `docker` groups. An admin runs `sudo usermod -G webteam ravi`. What are Ravi's supplementary groups now?",
+      "options": [
+        "Just `webteam`, nothing else",
+        "`webteam` as his new primary group",
+        "`sudo`, `docker` and `webteam`",
+        "`sudo` and `docker`, since `-G` failed"
+      ],
+      "correct_index": 0,
+      "explanation": "Without `-a`, `-G` replaces the whole list of supplementary groups, so Ravi has lost `sudo` and `docker`. `usermod -aG webteam ravi` appends the group and keeps the others."
+    },
+    {
+      "question": "You need to let Ravi run `apt update` as root, and nothing else. What is the safest way to add the rule?",
+      "options": [
+        "Add Ravi to the `sudo` group with `usermod -aG`",
+        "Create it with `sudo visudo -f /etc/sudoers.d/ravi`",
+        "Edit `/etc/sudoers` directly in nano as root",
+        "Append the line to `/etc/sudoers` with `echo` and `>>`"
+      ],
+      "correct_index": 1,
+      "explanation": "A small file in `/etc/sudoers.d`, edited with visudo, keeps the rule separate and is syntax-checked before it is saved. Writing to `/etc/sudoers` without visudo risks an error that stops sudo working for everyone, and the `sudo` group gives full rights."
+    },
+    {
+      "question": "`ls -l report.txt` shows `-rw-r----- 1 asha webteam`. Ravi is in `webteam` but is not `asha`. What can he do with the file?",
+      "options": [
+        "Read and run it",
+        "Read and write it",
+        "Read it only",
+        "Nothing at all"
+      ],
+      "correct_index": 2,
+      "explanation": "Ravi isn't the owner but is in the file's group, so Linux uses the group part, `r--`: read only. The owner part `rw-` applies only to `asha`."
+    },
+    {
+      "question": "A folder has mode `drw-r--r--` and contains `notes.txt`, which is `-rw-r--r--`. Another user runs `cat folder/notes.txt`. What happens?",
+      "options": [
+        "It works, because the file is readable by others",
+        "It fails: the folder has no `x` for others",
+        "It works, but the user sees only the first line",
+        "It fails, because `cat` needs `w` on the file"
+      ],
+      "correct_index": 1,
+      "explanation": "`x` on a folder is what lets you enter it and reach the files inside by name, and you need it on every folder in the path. Without it, the file's own `r` permission can't be used."
+    },
+    {
+      "question": "You run `chmod 640 app.conf`. Which permission string does `ls -l` show?",
+      "options": [
+        "`-rw-rw----`",
+        "`-r--r-----`",
+        "`-rwxr-----`",
+        "`-rw-r-----`"
+      ],
+      "correct_index": 3,
+      "explanation": "Each digit adds read 4, write 2 and execute 1: 6 is `rw-` for the owner, 4 is `r--` for the group and 0 is `---` for others. `-rwxr-----` would be 740."
+    },
+    {
+      "question": "Your umask is `022`. You run `touch newfile.txt`. What permissions does the new file get?",
+      "options": [
+        "`rw-rw-rw-` (666)",
+        "`rw-r--r--` (644)",
+        "`rwxr-xr-x` (755)",
+        "`rw-rw-r--` (664)"
+      ],
+      "correct_index": 1,
+      "explanation": "New files start from 666 and the umask removes write for the group and others, giving 644. 755 is what a new folder gets, because folders start from 777."
+    },
+    {
+      "question": "In `/srv/webteam` (group `webteam`), Asha's new files keep getting the group `asha`, so Ravi can't work on them. What fixes this for new files?",
+      "options": [
+        "Set setgid on the folder with `chmod g+s`",
+        "Set setuid on the folder with `chmod u+s`",
+        "Set the sticky bit with `chmod +t`",
+        "Change Asha's umask to `077`"
+      ],
+      "correct_index": 0,
+      "explanation": "The setgid bit on a folder makes new files and folders inside take the folder's group, here `webteam`. The sticky bit controls who may delete files, not which group they get."
+    },
+    {
+      "question": "`/tmp` shows `drwxrwxrwt`. Every user can write there. What does the `t` add?",
+      "options": [
+        "Files there run with their owner's rights",
+        "Files there are deleted after each restart",
+        "Only the owner can delete or rename a file",
+        "New files there take the folder's group"
+      ],
+      "correct_index": 2,
+      "explanation": "The `t` is the sticky bit: in a folder anyone can write to, only a file's owner, the folder's owner or root can delete or rename it. Taking the folder's group is what setgid does."
+    }
+  ]
+}

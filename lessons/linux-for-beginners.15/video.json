@@ -1,0 +1,529 @@
+{
+  "course_slug": "linux-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/linux-for-beginners",
+  "lesson_title": "Hardening SSH and sudo: keys only, no root login, fail2ban",
+  "course_title": "Linux: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Hardening SSH and sudo: keys only, no root login, fail2ban | Linux: Zero to Pro",
+    "description": "Harden SSH and sudo on a Linux server without locking yourself out. You will turn off root and password login with PermitRootLogin, PasswordAuthentication and KbdInteractiveAuthentication in a drop-in file, test with sshd -t and sshd -T, and restart ssh safely with a second session open. You will also see how to run sudo with named admins, why NOPASSWD is risky for people, how fail2ban jails work, and why changing the SSH port is not a security control.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/linux-for-beginners\n\nBrand: WebMagic Informatica\n\n#Linux #SSH #CyberSecurity #WebMagicInformatica",
+    "tags": [
+      "SSH hardening Ubuntu",
+      "disable SSH password login",
+      "PermitRootLogin no",
+      "sshd_config.d drop-in",
+      "sshd -t test config",
+      "fail2ban sshd jail",
+      "sudo best practices",
+      "Linux server security",
+      "Linux for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "linux-for-beginners-15-hardening-ssh-and-sudo",
+    "subtitle": "Lock down remote access without locking yourself out",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Put a new server on the internet, and within minutes its SSH log fills with failed logins for root, admin and test, from addresses you've never seen."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You can't stop the bots knocking, but you can make sure no knock ever works, without locking yourself out."
+      },
+      {
+        "id": "s1",
+        "scene": "settings",
+        "emo": "calm",
+        "text": "Four settings do most of the work. Permit root login no means nobody logs in as root over SSH. Admins log in as themselves and use sudo.",
+        "cap": "Four settings do most of the work. PermitRootLogin no means nobody logs in as root over SSH. Admins log in as themselves and use sudo."
+      },
+      {
+        "id": "s2",
+        "scene": "settings",
+        "emo": "calm",
+        "text": "Password authentication no means only keys work, so guessing passwords becomes pointless.",
+        "cap": "PasswordAuthentication no means only keys work, so guessing passwords becomes pointless."
+      },
+      {
+        "id": "s3",
+        "scene": "settings",
+        "emo": "calm",
+        "text": "Keyboard interactive authentication no closes the other password route, a prompt that can still ask for a password even when password authentication is off.",
+        "cap": "KbdInteractiveAuthentication no closes the other password route, a prompt that can still ask for a password even when password authentication is off."
+      },
+      {
+        "id": "s4",
+        "scene": "settings",
+        "emo": "calm",
+        "text": "And allow users lists the only accounts that may log in at all. Leave yourself out of that list, and you're locked out.",
+        "cap": "And AllowUsers lists the only accounts that may log in at all. Leave yourself out of that list, and you're locked out."
+      },
+      {
+        "id": "s5",
+        "scene": "settings",
+        "emo": "calm",
+        "text": "Ubuntu already sets some of these by default, and its cloud images turn passwords off. Writing all four down yourself means the server stays safe even if a default changes."
+      },
+      {
+        "id": "d1",
+        "scene": "dropin",
+        "emo": "calm",
+        "text": "Put these in a small drop-in file of their own, in the S S H D config dot D folder, rather than editing the long main file.",
+        "cap": "Put these in a small drop-in file of their own, in /etc/ssh/sshd_config.d/, rather than editing the long main file."
+      },
+      {
+        "id": "d2",
+        "scene": "dropin",
+        "emo": "calm",
+        "text": "Ubuntu's main file includes that folder at the very top, and the files are read in name order."
+      },
+      {
+        "id": "d3",
+        "scene": "dropin",
+        "emo": "calm",
+        "text": "For most settings, the first value sshd reads wins. So a file called fifty hardening beats the cloud image's sixty file, and the main file too.",
+        "cap": "For most settings, the first value sshd reads wins. So 50-hardening.conf beats the cloud image's 60-cloudimg-settings.conf, and the main file too.",
+        "say": "For most settings, the first value S S H D reads wins. So a file called fifty hardening beats the cloud image's sixty file, and the main file too."
+      },
+      {
+        "id": "f1",
+        "scene": "safe",
+        "emo": "calm",
+        "text": "Now the safe sequence. First, keep one session open the whole time. Restarting SSH doesn't close it, so it's your way back in."
+      },
+      {
+        "id": "f2",
+        "scene": "safe",
+        "emo": "calm",
+        "text": "Write the file, then test it with sudo S S H D dash T. It prints nothing when the syntax is valid.",
+        "cap": "Write the file, then test it with sudo sshd -t. It prints nothing when the syntax is valid.",
+        "say": "Write the file, then test it with soo doo S S H D dash T. It prints nothing when the syntax is valid."
+      },
+      {
+        "id": "f3",
+        "scene": "safe",
+        "emo": "calm",
+        "text": "Capital T prints the settings sshd will really use, after every file is combined.",
+        "cap": "sshd -T prints the settings sshd will really use, after every file is combined.",
+        "say": "Capital T prints the settings S S H D will really use, after every file is combined."
+      },
+      {
+        "id": "f4",
+        "scene": "safe",
+        "emo": "calm",
+        "text": "Restart the service, which is called S S H on Ubuntu, and is started on demand by a socket.",
+        "cap": "Restart the service, which is called ssh on Ubuntu, and is started on demand by a socket."
+      },
+      {
+        "id": "f5",
+        "scene": "safe",
+        "emo": "calm",
+        "text": "Then log in from a second terminal. Only when that works do you close the first session."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's Ravi's change. His drop-in file holds three lines, all set to no."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "The syntax test prints nothing, and the capital T check confirms all three values."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "He restarts S S H, and from a second terminal his key still works, while a password-only attempt gets permission denied.",
+        "cap": "He restarts ssh, and from a second terminal his key still works, while a password-only attempt gets Permission denied (publickey)."
+      },
+      {
+        "id": "u1",
+        "scene": "sudo",
+        "emo": "calm",
+        "text": "Sudo needs the same care. Give each admin a named account in the sudo group, so every action belongs to a person.",
+        "cap": "sudo needs the same care. Give each admin a named account in the sudo group, so every action belongs to a person.",
+        "say": "Soo doo needs the same care. Give each admin a named account in the soo doo group, so every action belongs to a person."
+      },
+      {
+        "id": "u2",
+        "scene": "sudo",
+        "emo": "calm",
+        "text": "Don't give people NOPASSWD rules. A stolen session would be root straight away.",
+        "cap": "Don't give people NOPASSWD rules. A stolen session would be root straight away.",
+        "say": "Don't give people no password rules. A stolen session would be root straight away."
+      },
+      {
+        "id": "u3",
+        "scene": "sudo",
+        "emo": "calm",
+        "text": "Edit rules with visudo, which checks the syntax. And read the log: every sudo command is recorded in auth dot log on Ubuntu, and in the journal.",
+        "cap": "Edit rules with visudo, which checks the syntax. And read the log: every sudo command is recorded in /var/log/auth.log on Ubuntu, and in the journal.",
+        "say": "Edit rules with vee soo doo, which checks the syntax. And read the log: every soo doo command is recorded in auth dot log on Ubuntu, and in the journal."
+      },
+      {
+        "id": "b1",
+        "scene": "fail2ban",
+        "emo": "calm",
+        "text": "Fail2ban reads the logs and bans addresses that fail too often, using a firewall rule.",
+        "cap": "fail2ban reads the logs and bans addresses that fail too often, using a firewall rule.",
+        "say": "Fail to ban reads the logs and bans addresses that fail too often, using a firewall rule."
+      },
+      {
+        "id": "b2",
+        "scene": "fail2ban",
+        "emo": "calm",
+        "text": "It works in jails. A jail is one service's rules: which log lines count as failures, and how to ban."
+      },
+      {
+        "id": "b3",
+        "scene": "fail2ban",
+        "emo": "calm",
+        "text": "On Ubuntu, installing it turns on the S S H D jail. By default, five failures in ten minutes earn a ten minute ban.",
+        "cap": "On Ubuntu, installing it turns on the sshd jail. By default, 5 failures in 10 minutes earn a 10-minute ban."
+      },
+      {
+        "id": "b4",
+        "scene": "fail2ban",
+        "emo": "calm",
+        "text": "Fail2ban client status S S H D shows the failures and the banned addresses.",
+        "cap": "fail2ban-client status sshd shows the failures and the banned addresses.",
+        "say": "Fail to ban client status S S H D shows the failures and the banned addresses."
+      },
+      {
+        "id": "b5",
+        "scene": "fail2ban",
+        "emo": "calm",
+        "text": "Put your own changes in a dot local file, never in jail dot conf, which package updates replace. With keys only, fail2ban is an extra layer that also keeps the logs quieter.",
+        "cap": "Put your own changes in a .local file, never in jail.conf, which package updates replace. With keys only, fail2ban is an extra layer that also keeps the logs quieter.",
+        "say": "Put your own changes in a dot local file, never in jail dot conf, which package updates replace. With keys only, fail to ban is an extra layer that also keeps the logs quieter."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A teammate says moving SSH to port twenty two twenty two makes the server safe. Is that right?",
+        "cap": "Quick question. A teammate says moving SSH to port 2222 makes the server safe. Is that right?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "No. It cuts down noise from simple bots, but scanners find the new port within minutes. Keys only, no root login and fail2ban are the real protection.",
+        "cap": "No. It cuts down noise from simple bots, but scanners find the new port within minutes. Keys only, no root login and fail2ban are the real protection.",
+        "say": "No. It cuts down noise from simple bots, but scanners find the new port within minutes. Keys only, no root login and fail to ban are the real protection."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, turn off root login, passwords and keyboard interactive login."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Use a drop-in file, where the first value read wins."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Test with sshd dash T, check with capital T, and keep a session open while you restart.",
+        "cap": "Test with sshd -t, check with -T, and keep a session open while you restart.",
+        "say": "Test with S S H D dash T, check with capital T, and keep a session open while you restart."
+      },
+      {
+        "id": "r4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And give sudo to named admins, and let fail2ban ban the repeat offenders.",
+        "say": "And give soo doo to named admins, and let fail to ban ban the repeat offenders."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at keeping a server patched, with unattended upgrades and planned reboots."
+      }
+    ],
+    "title": "Hardening SSH and sudo: keys only, no root login, fail2ban"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Hardening SSH and sudo: keys only, no root login, fail2ban",
+        "items": [
+          "Lock down remote access without locking yourself out"
+        ],
+        "cues": []
+      },
+      {
+        "id": "settings",
+        "template": "compare",
+        "title": "SSH settings, before and after",
+        "items": [
+          "Default | Hardened",
+          "PermitRootLogin prohibit-password | PermitRootLogin no",
+          "Passwords may be allowed | PasswordAuthentication no",
+          "Keyboard prompts possible | KbdInteractiveAuthentication no",
+          "Any account | AllowUsers asha ravi"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "root",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "keys",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "closes",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "lists",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "dropin",
+        "template": "bullets",
+        "title": "A drop-in file",
+        "items": [
+          "`/etc/ssh/sshd_config.d/50-hardening.conf`",
+          "`Include` at the **top**, files in **name order**",
+          "**First value wins**: 50 beats 60"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "drop-in",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "includes",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "first",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "safe",
+        "template": "diagram",
+        "title": "The safe change sequence",
+        "items": [
+          "Keep a session open -> Write the drop-in",
+          "Write the drop-in -> sshd -t (syntax)",
+          "sshd -t (syntax) -> sshd -T (real values)",
+          "sshd -T (real values) -> Restart ssh",
+          "Restart ssh -> Test a second login"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "open",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "test",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "prints",
+            "action": "show"
+          },
+          {
+            "line": "f4",
+            "keyword": "restart",
+            "action": "show"
+          },
+          {
+            "line": "f5",
+            "keyword": "second",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "Ravi's change",
+        "language": "bash",
+        "code": "$ cat /etc/ssh/sshd_config.d/50-hardening.conf\nPermitRootLogin no\nPasswordAuthentication no\nKbdInteractiveAuthentication no\n\n$ sudo sshd -t\n$ sudo sshd -T | grep -E 'permitroot|passwordauth'\npermitrootlogin no\npasswordauthentication no\n\n$ sudo systemctl restart ssh",
+        "items": [
+          "No output from `-t` means **valid**",
+          "Keep the first session **open**"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "three",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "syntax",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "restarts",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "sudo",
+        "template": "bullets",
+        "title": "sudo done right",
+        "items": [
+          "**Named** admins in the `sudo` group",
+          "No `NOPASSWD` for **people**",
+          "`visudo` checks the **syntax**",
+          "Every command is **logged**"
+        ],
+        "cues": [
+          {
+            "line": "u1",
+            "keyword": "named",
+            "action": "show"
+          },
+          {
+            "line": "u2",
+            "keyword": "rules",
+            "action": "show"
+          },
+          {
+            "line": "u3",
+            "keyword": "visudo",
+            "action": "show"
+          },
+          {
+            "line": "u3",
+            "keyword": "log",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "fail2ban",
+        "template": "bullets",
+        "title": "fail2ban",
+        "items": [
+          "Reads logs, **bans** repeat failures",
+          "A **jail**: filter plus action",
+          "Ubuntu turns on the **sshd** jail",
+          "`fail2ban-client status sshd`"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "bans",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "jails",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "installing",
+            "action": "show"
+          },
+          {
+            "line": "b4",
+            "keyword": "status",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Does moving SSH to port 2222 make a server safe?",
+        "items": [
+          "Yes, bots only try port 22",
+          "Yes, if the firewall allows 2222",
+          "No, scanners find the new port",
+          "No, SSH cannot use other ports"
+        ],
+        "answer": "C",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "scanners",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "No root, no passwords, no keyboard prompts",
+          "A **drop-in**: first value wins",
+          "`sshd -t`, `sshd -T`, then **restart** with a session open",
+          "Named sudo admins; **fail2ban** for repeat offenders"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "root",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "drop-in",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "session",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "named",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: keeping a server patched"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}

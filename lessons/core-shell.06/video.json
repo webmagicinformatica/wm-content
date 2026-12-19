@@ -1,0 +1,450 @@
+{
+  "course_slug": "linux-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/linux-for-beginners",
+  "lesson_title": "Scheduling: cron and systemd timers",
+  "course_title": "Linux: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Scheduling: cron and systemd timers | Linux: Zero to Pro",
+    "description": "You will read and write the five crontab fields, avoid the classic cron problems with PATH and lost output, and build a systemd service and timer that run a backup every night. You will also check that a job really ran with systemctl list-timers and journalctl.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/linux-for-beginners\n\nBrand: WebMagic Informatica\n\n#Linux #SysAdmin #WebMagicInformatica",
+    "tags": [
+      "systemd timer vs cron",
+      "crontab format explained",
+      "systemd timer OnCalendar",
+      "Persistent true systemd timer",
+      "systemctl list-timers",
+      "journalctl -u service",
+      "schedule a backup linux",
+      "cron jobs",
+      "linux automation",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "core-shell-06-cron-systemd-timers",
+    "subtitle": "Run a script every night, and prove that it ran",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your backup script works perfectly when you remember to run it. The night you forget is the night the disk fails."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A scheduler runs it for you, every night, whether you are logged in or not. Here you'll meet the two that Linux gives you: cron, and systemd timers."
+      },
+      {
+        "id": "t3",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Think of cron as an alarm clock on the wall. It rings on time, and that's all. A systemd timer is an alarm clock that also writes in a diary every time it rings."
+      },
+      {
+        "id": "c1",
+        "scene": "crontab",
+        "emo": "calm",
+        "text": "Each user has a crontab, a table of jobs. You edit yours with crontab dash E, and list it with crontab dash L. When you save, cron checks the file and installs it.",
+        "cap": "Each user has a crontab, a table of jobs. You edit yours with crontab -e, and list it with crontab -l. When you save, cron checks the file and installs it."
+      },
+      {
+        "id": "c2",
+        "scene": "crontab",
+        "emo": "calm",
+        "text": "Each job is one line: five time fields, then the command. The fields are minute, hour, day of month, month, and day of week."
+      },
+      {
+        "id": "c3",
+        "scene": "crontab",
+        "emo": "calm",
+        "text": "A star means every. So thirty, two, star, star, star means minute thirty of hour two, every day. That's two thirty each night, in the server's time zone.",
+        "cap": "A * means every. So 30 2 * * * means minute 30 of hour 2, every day. That's 02:30 each night, in the server's time zone."
+      },
+      {
+        "id": "c3b",
+        "scene": "crontab",
+        "emo": "calm",
+        "text": "Two more patterns: star slash fifteen in the minute field runs every fifteen minutes, and zero, nine, star, star, one dash five runs at nine o'clock, Monday to Friday.",
+        "cap": "Two more patterns: */15 * * * * runs every 15 minutes, and 0 9 * * 1-5 runs at 09:00, Monday to Friday."
+      },
+      {
+        "id": "c4",
+        "scene": "crontab",
+        "emo": "calm",
+        "text": "Read the fields in order, minute first. Two, thirty, star, star, star is not two thirty. Hour thirty doesn't exist, so cron rejects the line.",
+        "cap": "Read the fields in order, minute first. 2 30 * * * is not 02:30. Hour 30 doesn't exist, so cron rejects the line."
+      },
+      {
+        "id": "g1",
+        "scene": "gotchas",
+        "emo": "calm",
+        "text": "A job that works in your terminal can still fail under cron. First, the PATH is short, and nothing from your shell settings is loaded. Use full paths."
+      },
+      {
+        "id": "g2",
+        "scene": "gotchas",
+        "emo": "calm",
+        "text": "Second, there is no terminal. Nobody sees the output or answers a question, so the job must never ask."
+      },
+      {
+        "id": "g3",
+        "scene": "gotchas",
+        "emo": "calm",
+        "text": "Third, output is lost on most servers. Send it to a log file with two greater-than signs, then two greater-than ampersand one, to capture normal output and errors.",
+        "cap": "Third, output is lost on most servers. Send it to a log file with >> file 2>&1, to capture normal output and errors."
+      },
+      {
+        "id": "g4",
+        "scene": "gotchas",
+        "emo": "calm",
+        "text": "And in a crontab line, the percent sign is special, so keep date formats inside the script."
+      },
+      {
+        "id": "u1",
+        "scene": "units",
+        "emo": "calm",
+        "text": "A systemd timer needs two small unit files. The service says what to run. Type oneshot means it runs a task and finishes, and ExecStart gives the script.",
+        "say": "A systemd timer needs two small unit files. The service says what to run. Type one-shot means it runs a task and finishes, and exec start gives the script."
+      },
+      {
+        "id": "u2",
+        "scene": "units",
+        "emo": "calm",
+        "text": "The timer says when, and it starts the service with the same name. OnCalendar holds the schedule: any year, any month, any day, at two thirty.",
+        "say": "The timer says when, and it starts the service with the same name. On calendar holds the schedule: any year, any month, any day, at two thirty."
+      },
+      {
+        "id": "u3",
+        "scene": "units",
+        "emo": "calm",
+        "text": "Persistent equals true remembers the last run. If the machine was off at two thirty, the job runs soon after it next starts. Cron simply skips a missed run.",
+        "cap": "Persistent=true remembers the last run. If the machine was off at 02:30, the job runs soon after it next starts. Cron simply skips a missed run."
+      },
+      {
+        "id": "u4",
+        "scene": "units",
+        "emo": "calm",
+        "text": "And WantedBy timers target lets enable start the timer at every boot.",
+        "say": "And wanted by timers dot target lets enable start the timer at every boot."
+      },
+      {
+        "id": "e1",
+        "scene": "enable",
+        "emo": "calm",
+        "text": "Run daemon reload so systemd sees the new files, then enable dash dash now on the timer. You enable the timer, not the service.",
+        "cap": "Run daemon-reload so systemd sees the new files, then enable --now on the timer. You enable the timer, not the service."
+      },
+      {
+        "id": "e2",
+        "scene": "enable",
+        "emo": "calm",
+        "text": "To test the job straight away, start the service by hand."
+      },
+      {
+        "id": "e3",
+        "scene": "enable",
+        "emo": "calm",
+        "text": "Now open the diary. List timers shows the next run and how long is left, plus the last run and how long ago it passed."
+      },
+      {
+        "id": "e4",
+        "scene": "enable",
+        "emo": "calm",
+        "text": "Journal C T L dash U shows everything the script printed, with timestamps, and when each run started and finished.",
+        "cap": "journalctl -u shows everything the script printed, with timestamps, and when each run started and finished."
+      },
+      {
+        "id": "m1",
+        "scene": "choose",
+        "emo": "calm",
+        "text": "So which should you use? Cron is one line per job, and it's available almost everywhere, even without systemd."
+      },
+      {
+        "id": "m2",
+        "scene": "choose",
+        "emo": "calm",
+        "text": "A timer takes two files, but it catches up on missed runs, and the output lands in the journal automatically."
+      },
+      {
+        "id": "m3",
+        "scene": "choose",
+        "emo": "calm",
+        "text": "Use cron for quick personal jobs. Use a timer for important server jobs such as backups, where you want logs, a status and catch-up after downtime."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A backup timer should have run last night. Which command shows when it last ran, and when it runs next?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "System C T L list timers. It shows the last and next run for each timer. Then journal C T L dash U shows what that run printed.",
+        "cap": "systemctl list-timers. It shows the last and next run for each timer. Then journalctl -u shows what that run printed."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, a crontab line is minute, hour, day of month, month, day of week, then the command."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Under cron, use full paths and send output to a log."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "A timer pairs a service with a timer file, and Persistent catches up on missed runs."
+      },
+      {
+        "id": "r4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Check runs with list timers and the journal."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Remember: a schedule you never check is only a hope. After you set one up, look at the next run and the logs."
+      }
+    ],
+    "title": "Scheduling: cron and systemd timers"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Scheduling: cron and systemd timers",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "crontab",
+        "template": "code",
+        "title": "The five crontab fields",
+        "language": "bash",
+        "code": "# crontab -e to edit, crontab -l to list\n\n# min hour day-of-month month day-of-week command\n\n  30  2    *            *     *           /usr/local/bin/backup.sh",
+        "items": [
+          "`*` means **every**",
+          "Minute **first**"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "edit",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "fields",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "star",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "gotchas",
+        "template": "bullets",
+        "title": "Why cron jobs fail",
+        "items": [
+          "A short **PATH**: use full paths",
+          "**No terminal**: never ask",
+          "Output is **lost**: `>> file 2>&1`",
+          "`%` is **special** in a crontab"
+        ],
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "PATH",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "terminal",
+            "action": "show"
+          },
+          {
+            "line": "g3",
+            "keyword": "lost",
+            "action": "show"
+          },
+          {
+            "line": "g4",
+            "keyword": "percent",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "units",
+        "template": "compare",
+        "title": "A service and a timer, side by side",
+        "items": [
+          {
+            "title": "backup.service: what",
+            "points": [
+              "`Type=oneshot`",
+              "`ExecStart=/usr/local/bin/backup.sh`"
+            ]
+          },
+          {
+            "title": "backup.timer: when",
+            "points": [
+              "`OnCalendar=*-*-* 02:30:00`",
+              "`Persistent=true`",
+              "`WantedBy=timers.target`"
+            ]
+          }
+        ],
+        "cues": [
+          {
+            "line": "u1",
+            "keyword": "service",
+            "action": "show"
+          },
+          {
+            "line": "u2",
+            "keyword": "timer",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "enable",
+        "template": "code",
+        "title": "Switch it on, then check it",
+        "language": "bash",
+        "code": "sudo systemctl daemon-reload\nsudo systemctl enable --now backup.timer\n\nsudo systemctl start backup.service\n\nsystemctl list-timers backup.timer\njournalctl -u backup.service",
+        "items": [
+          "Enable the **timer**",
+          "NEXT, LEFT, LAST, PASSED"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "reload",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "test",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "diary",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "choose",
+        "template": "compare",
+        "title": "Cron or a timer?",
+        "items": [
+          "Cron | systemd timer",
+          "One line per job | Two unit files",
+          "Almost everywhere | Needs systemd",
+          "Missed runs skipped | Persistent catches up",
+          "Output only if redirected | Output in the journal"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "line",
+            "action": "show"
+          },
+          {
+            "line": "m1",
+            "keyword": "everywhere",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "catches",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "journal",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Which command shows when a timer last ran and when it runs next?",
+        "items": [
+          "crontab -l",
+          "systemctl list-timers",
+          "systemctl daemon-reload",
+          "systemd-analyze calendar"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "last",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Minute, hour, day, month, weekday",
+          "Full paths and a **log** under cron",
+          "Service plus timer; **Persistent** catches up",
+          "Check with `list-timers` and `journalctl -u`"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "crontab",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "cron",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "pairs",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "Check",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
