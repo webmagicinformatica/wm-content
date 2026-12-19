@@ -130,7 +130,7 @@ Admin → Settings → Integrations → Content import).
   for every course that lists it). Nothing changes on the site; the run's summary shows what would.
 - **Merge to `main`**: the real import of every course (a queued run can stand in for several merges, so it
   loads them all; an unchanged Coming-soon course doesn't change).
-- **Manual run** (Actions → Import to the site): any courses or `all`, dry run or import.
+- **Manual run** (Actions → Import to the site): any courses or `all`, dry run or import, and replace (below).
 
 The site lets this token **create new courses (as Coming soon), update Coming-soon ones, and update published ones
 in place only** (owner, 19 Dec: nothing is ever removed from a live course and learner progress stays; a removal
@@ -142,6 +142,14 @@ site; icons and the cover aren't sent). Locally:
 LMS_CONTENT_TOKEN=... python3 -m tools.lms_import --courses git-for-beginners           # dry run
 LMS_CONTENT_TOKEN=... python3 -m tools.lms_import --changed origin/main HEAD              # what a PR checks
 ```
+
+**Replace** (manual runs only, off by default): an import adds and updates, and leaves sections the bundle no
+longer has in place. To remove them from a **Coming-soon** course (old placeholder lessons), run the workflow by
+hand with `replace` ticked for exactly one course (never `all`; locally `--courses <slug> --replace`). Dry run it
+first: the site refuses a replace when learner records (progress, bookmarks, notes, quiz attempts and so on) point
+at what it would remove, and the summary says which; a refused replace fails the run. `clear_progress` (with
+replace) backs up and deletes learner lesson progress on the removed lessons: that is learner data, so ask the
+owner first. Pull requests and merges never replace.
 
 A dry run's lesson ids were rolled back: never store them. If a real import answers 524 (the site took over
 100 s), it may still have finished: check the course before running it again.
