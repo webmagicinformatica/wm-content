@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import json
 import os
 import unittest
 from contextlib import redirect_stdout
@@ -74,3 +75,66 @@ class ReviewFixesTest(unittest.TestCase):
             lines, failed = lms_import.run(slugs, apply=True, token="t")
         self.assertTrue(failed)
         self.assertEqual(sum("unknown (no answer)" in l for l in lines), len(slugs))
+
+
+class ReplaceTest(unittest.TestCase):
+    """Replace (CB1-07): manual runs only, one course, a refusal is a failure, the body carries the flags."""
+
+    def test_replace_needs_exactly_one_course(self):
+        with mock.patch.dict(os.environ, {"LMS_CONTENT_TOKEN": "t", "GITHUB_STEP_SUMMARY": ""}), \
+                mock.patch.object(lms_import, "post", side_effect=AssertionError("must not call the site")), \
+                redirect_stdout(io.StringIO()):
+            self.assertEqual(lms_import.main(["--all", "--replace"]), 2)
+            self.assertEqual(lms_import.main(["--changed", "a", "b", "--replace"]), 2)
+            self.assertEqual(lms_import.main(["--courses", "git-for-beginners", "devsecops-secure-the-pipeline", "--replace"]), 2)
+            self.assertEqual(lms_import.main(["--courses", "git-for-beginners", "--clear-progress"]), 2)
+            self.assertEqual(lms_import.main(["--courses", "azure-foundation", "--replace"]), 2)
+
+    def test_flags_go_into_the_body(self):
+        seen = {}
+
+        class Resp:
+            status = 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return b'{"ok": true, "stats": {}}'
+
+        def fake_urlopen(req, timeout):
+            seen.update(json.loads(req.data))
+            return Resp()
+
+        with mock.patch.object(lms_import.urllib.request, "urlopen", fake_urlopen):
+            lms_import.post("x", {}, apply=False, token="t", replace=True, clear_progress=True)
+        self.assertEqual((seen["replace"], seen["clear_progress"], seen["dry_run"]), (True, True, True))
+        seen.clear()
+        with mock.patch.object(lms_import.urllib.request, "urlopen", fake_urlopen):
+            lms_import.post("x", {}, apply=True, token="t")
+        self.assertNotIn("replace", seen)
+
+    def test_refused_replace_fails_and_shows_why(self):
+        refusal = (409, {"detail": {"message": "refused: --replace would remove 25 lessons ... (3 lesson progress). Nothing changed.",
+                                    "log": ["dry run: would back up the current structure (6 sections) to Blob first"]}})
+        with mock.patch.object(lms_import, "post", return_value=refusal):
+            lines, failed = lms_import.run(["git-for-beginners"], apply=False, token="t", replace=True)
+        text = "\n".join(lines)
+        self.assertTrue(failed)
+        self.assertIn("replace refused", text)
+        self.assertIn("3 lesson progress", text)
+
+    def test_replace_shows_removed_stats_and_log(self):
+        ok = (200, {"created": False, "stats": {"lessons removed": 25, "sections removed": 6},
+                    "log": ["note: x", "dry run: would back up the current structure (6 sections) to Blob first"]})
+        with mock.patch.object(lms_import, "post", return_value=ok):
+            lines, failed = lms_import.run(["git-for-beginners"], apply=False, token="t", replace=True)
+        text = "\n".join(lines)
+        self.assertFalse(failed)
+        self.assertIn("dry run with replace", text)
+        self.assertIn("lessons removed: 25", text)
+        self.assertIn("would back up", text)
+        self.assertNotIn("note: x", text)

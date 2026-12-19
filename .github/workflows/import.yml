@@ -4,7 +4,7 @@
 #   Merge to main: the real import of every course (see concurrency below). The site only lets this token create new
 #                 courses (as Coming soon), update Coming-soon ones and update published ones in place
 #                 (never removing anything); draft and archived ones are reported as skipped, with a warning.
-#   Manual run:   any courses (or "all"), dry run or import.
+#   Manual run:   any courses (or "all"), dry run or import. Only here: replace (and clear_progress) for one course.
 # Needs the Actions secret LMS_CONTENT_TOKEN (site: Admin → Settings → Integrations → Content import). Without it
 # the job says so and passes (with a warning on main). The secret is also given to pull request runs from branches of
 # this private repository, whose workflow file comes from the branch: anyone who can push here can use the token.
@@ -29,6 +29,14 @@ on:
         type: choice
         options: [dry-run, import]
         default: dry-run
+      replace:
+        description: 'Replace: also remove what the bundle no longer has (one course only, never "all"). Dry run it first'
+        type: boolean
+        default: false
+      clear_progress:
+        description: 'With replace: back up and delete learner lesson progress on removed lessons (learner data: ask the owner)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -80,15 +88,25 @@ jobs:
           LMS_CONTENT_TOKEN: ${{ secrets.LMS_CONTENT_TOKEN }}
           COURSES: ${{ inputs.courses }}
           MODE: ${{ inputs.mode }}
+          REPLACE: ${{ inputs.replace }}
+          CLEAR_PROGRESS: ${{ inputs.clear_progress }}
         run: |
           set -euo pipefail
           apply=""
           [ "$MODE" = "import" ] && apply="--apply"
+          # Replace exists only here (manual runs), for exactly one course; lms_import refuses anything else.
+          extra=""
+          [ "$CLEAR_PROGRESS" = "true" ] && [ "$REPLACE" != "true" ] && { echo "clear_progress only works with replace"; exit 1; }
+          if [ "$REPLACE" = "true" ]; then
+            [ "$COURSES" = "all" ] && { echo "replace is refused with all: name one course"; exit 1; }
+            extra="--replace"
+            [ "$CLEAR_PROGRESS" = "true" ] && extra="--replace --clear-progress"
+          fi
           if [ "$COURSES" = "all" ]; then
             python3 -m tools.lms_import --all $apply
           else
             # Slugs only: letters, digits and hyphens, separated by spaces.
             case "$COURSES" in *[!a-z0-9\ -]*) echo "course slugs may only contain a-z, 0-9 and -"; exit 1 ;; esac
             # shellcheck disable=SC2086  # one argument per slug
-            python3 -m tools.lms_import --courses $COURSES $apply
+            python3 -m tools.lms_import --courses $COURSES $apply $extra
           fi

@@ -17,6 +17,15 @@ and commits; this tool reports that as "unknown" so a person checks the course b
 
     LMS_CONTENT_TOKEN=... python3 -m tools.lms_import --changed origin/main HEAD          # dry run
     LMS_CONTENT_TOKEN=... python3 -m tools.lms_import --courses git-for-beginners --apply
+
+Replace (manual runs only; wm-lms CB1-07): `--replace` also removes what the course has on the site that the bundle
+doesn't (old sections, lessons, quizzes, labs), after the site backs the course up. One course per run, never with
+`--all` or `--changed`, and not for Azure Foundation. The site refuses it while learner records point at what would
+go; `--clear-progress` (only with `--replace`) lets it back up and delete learner *lesson progress* on removed
+lessons instead. That is learner data: run a dry run first and ask the owner. A refused replace counts as a failure.
+
+    LMS_CONTENT_TOKEN=... python3 -m tools.lms_import --courses linux-for-beginners --replace           # dry run
+    LMS_CONTENT_TOKEN=... python3 -m tools.lms_import --courses linux-for-beginners --replace --apply
 """
 
 from __future__ import annotations
@@ -83,8 +92,12 @@ def changed_courses(base: str, head: str) -> list[str]:
     return sorted(s for s in slugs if s in loadable)
 
 
-def post(slug: str, bundle: dict, *, apply: bool, token: str) -> tuple[int, dict]:
-    body = json.dumps({"bundle": bundle, "dry_run": not apply}).encode()
+def post(slug: str, bundle: dict, *, apply: bool, token: str, replace: bool = False,
+         clear_progress: bool = False) -> tuple[int, dict]:
+    payload = {"bundle": bundle, "dry_run": not apply}
+    if replace:
+        payload.update({"replace": True, "clear_progress": clear_progress})
+    body = json.dumps(payload).encode()
     req = urllib.request.Request(
         f"{API}/api/content-library/courses/{slug}/import",
         data=body,
@@ -120,15 +133,26 @@ def _detail(data: dict) -> tuple[str, list[str], list[str]]:
     return str(d or ""), [], []
 
 
-def run(slugs: list[str], *, apply: bool, token: str) -> tuple[list[str], bool]:
+REPLACE_LOG = ("warning:", "dry run:", "refused", "removed", "would remove", "backup", "backed up")
+
+
+def _replace_log(log: list[str]) -> list[str]:
+    """The importer's log lines about what a replace removes, backs up or refuses."""
+    return [l for l in log if str(l).strip().lower().startswith(REPLACE_LOG) or "replace" in str(l).lower()]
+
+
+def run(slugs: list[str], *, apply: bool, token: str, replace: bool = False,
+        clear_progress: bool = False) -> tuple[list[str], bool]:
     """Returns the summary lines (Markdown) and whether anything failed."""
-    mode = "import" if apply else "dry run"
+    mode = ("import" if apply else "dry run") + (" with replace" if replace else "") + \
+        (" and clear progress" if clear_progress else "")
     lines = [f"## Content library {mode}: {len(slugs)} course(s)", ""]
     failed = False
     if not slugs:
         lines.append("No course to load: this change touches no course that goes through the API.")
         return lines, False
     lines += ["| Course | Result | Details |", "|---|---|---|"]
+    notes: list[str] = []
     for slug in slugs:
         try:
             bundle = build(slug)
@@ -136,7 +160,10 @@ def run(slugs: list[str], *, apply: bool, token: str) -> tuple[list[str], bool]:
             failed = True
             lines.append(f"| `{slug}` | **can't build** | {_cell(e)} |")
             continue
-        status, data = post(slug, bundle, apply=apply, token=token)
+        if replace:
+            status, data = post(slug, bundle, apply=apply, token=token, replace=True, clear_progress=clear_progress)
+        else:
+            status, data = post(slug, bundle, apply=apply, token=token)
         if status == 200:
             stats = data.get("stats") or {}
             shown = ", ".join(f"{k}: {v}" for k, v in sorted(stats.items()) if v) or "no changes"
@@ -144,6 +171,14 @@ def run(slugs: list[str], *, apply: bool, token: str) -> tuple[list[str], bool]:
             if data.get("created") and not apply:
                 verb = "would create (Coming soon)"
             lines.append(f"| `{slug}` | {verb} | {shown} |")
+            if replace:
+                notes += [f"- `{slug}`: {_cell(l)}" for l in _replace_log(list(data.get("log") or []))]
+        elif status == 409 and replace:
+            # a refused replace must not look green: learner records, a published course, ...
+            msg, _, log = _detail(data)
+            failed = True
+            lines.append(f"| `{slug}` | **replace refused** | {_cell(msg)} |")
+            notes += [f"- `{slug}`: {_cell(l)}" for l in _replace_log(log)]
         elif status == 409:
             msg, _, _ = _detail(data)
             lines.append(f"| `{slug}` | skipped | {_cell(msg)} |")
@@ -165,6 +200,8 @@ def run(slugs: list[str], *, apply: bool, token: str) -> tuple[list[str], bool]:
             failed = True
             msg, _, log = _detail(data)
             lines.append(f"| `{slug}` | **failed ({status})** | {_cell(msg + ' ' + ' / '.join(log[-3:]))} |")
+    if notes:
+        lines += ["", "**Replace:**", "", *notes]
     return lines, failed
 
 
@@ -175,7 +212,22 @@ def main(argv: list[str] | None = None) -> int:
     which.add_argument("--all", action="store_true")
     which.add_argument("--changed", nargs=2, metavar=("BASE", "HEAD"))
     ap.add_argument("--apply", action="store_true", help="really import (default: dry run)")
+    ap.add_argument("--replace", action="store_true",
+                    help="also remove what the bundle doesn't have (one course from --courses; manual runs only)")
+    ap.add_argument("--clear-progress", action="store_true",
+                    help="with --replace: back up and delete learner lesson progress on removed lessons")
     args = ap.parse_args(argv)
+    if args.clear_progress and not args.replace:
+        print("--clear-progress only works with --replace")
+        return 2
+    if args.replace:
+        if not args.courses or len(args.courses) != 1:
+            print("--replace needs exactly one course from --courses (never --all or --changed)")
+            return 2
+        if library.course_slugs() and args.courses[0] in library.course_slugs() and \
+                library.load_course(args.courses[0]).get("importer") != "outline-bundle":
+            print(f"--replace only works for outline-bundle courses, not {args.courses[0]}")
+            return 2
 
     token = os.environ.get("LMS_CONTENT_TOKEN", "").strip()
     if args.all:
@@ -199,7 +251,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.apply and os.environ.get("GITHUB_ACTIONS"):
             print("::warning title=Not imported::LMS_CONTENT_TOKEN isn't set, so nothing was loaded into the site.")
     else:
-        lines, failed = run(slugs, apply=args.apply, token=token)
+        lines, failed = run(slugs, apply=args.apply, token=token, replace=args.replace,
+                            clear_progress=args.clear_progress)
     text = "\n".join(lines) + "\n"
     print(text)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
