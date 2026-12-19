@@ -1,0 +1,57 @@
+<p><strong>Where / cost:</strong> the Azure portal and Cloud Shell (Bash), which includes Bicep. About 17 minutes. Infrastructure as code is written in files, so this lab is closer to half portal, half CLI: you write and run the file in Cloud Shell, and use the portal to deploy a template, read deployment history and export a template. One Standard LRS storage account costs well under ₹1.</p>
+<p><strong>Goal:</strong> deploy a storage account from a template in the portal, preview and deploy a Bicep file with what-if, change a parameter, and read deployment history.</p>
+<h2>1. Write the Bicep file</h2>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <strong>Create</strong>. On <strong>Basics</strong>: Subscription = your subscription, Resource group = <code>rg-azlab-iac</code>, Region = <strong>(Asia Pacific) Central India</strong>. Select <strong>Review + create</strong>, then <strong>Create</strong>.</li><li>Open Cloud Shell (Bash) and run the block below. It writes <code>main.bicep</code> and compiles it to an ARM template, <code>main.json</code>.</li></ol>
+<pre><code class="language-bash">mkdir -p ~/iac &amp;&amp; cd ~/iac
+cat &gt; main.bicep &lt;&lt;'EOF'
+param location string = resourceGroup().location
+
+@allowed(['Standard_LRS', 'Standard_ZRS'])
+param skuName string = 'Standard_LRS'
+
+var storageName = 'shopkart${uniqueString(resourceGroup().id)}'
+
+resource sa 'Microsoft.Storage/storageAccounts@2023-05-01' = {
+  name: storageName
+  location: location
+  sku: { name: skuName }
+  kind: 'StorageV2'
+  tags: { app: 'shopkart', env: 'lab' }
+  properties: {
+    minimumTlsVersion: 'TLS1_2'
+    allowBlobPublicAccess: false
+  }
+}
+
+output storageId string = sa.id
+EOF
+az bicep build --file main.bicep
+code main.json
+</code></pre>
+<p><strong>What you should see:</strong> the editor opens <code>main.json</code>. Compare its length with the 20-line Bicep file. Copy the whole JSON; you need it next.</p>
+<h2>2. Deploy the template from the portal</h2>
+<ol><li>In the portal search bar, type <strong>Deploy a custom template</strong> and open it. Select <strong>Build your own template in the editor</strong>.</li><li>Replace the editor contents with the JSON you copied and select <strong>Save</strong>.</li><li><strong>Basics</strong>: Resource group = <code>rg-azlab-iac</code>. The parameters <strong>Location</strong> and <strong>Sku Name</strong> appear from the template; leave <strong>Standard_LRS</strong>. <strong>Review + create</strong>, <strong>Create</strong>.</li><li>When it finishes, open <strong>Outputs</strong> on the deployment page to see <code>storageId</code>.</li></ol>
+<p><em>Why it matters:</em> the portal, the CLI and templates all go through Resource Manager. A template gives the same result every time.</p>
+<h2>3. Preview and redeploy with what-if</h2>
+<pre><code class="language-bash">cd ~/iac
+az deployment group what-if -g rg-azlab-iac --template-file main.bicep
+az deployment group what-if -g rg-azlab-iac --template-file main.bicep --parameters skuName=Standard_ZRS
+</code></pre>
+<p><strong>What you should see:</strong> the first what-if shows no changes (the account appears as <code>Nochange</code> or <code>Ignore</code>): deploying the same file twice changes nothing, which is idempotency. The second shows <code>~ Modify</code> of <code>sku.name</code>.</p>
+<pre><code class="language-bash">az deployment group create -g rg-azlab-iac --template-file main.bicep --parameters skuName=Standard_ZRS --output none
+az deployment group create -g rg-azlab-iac --template-file main.bicep --parameters skuName=Standard_GRS
+</code></pre>
+<p><strong>What you should see:</strong> the first succeeds; the second fails validation because <code>Standard_GRS</code> is not in the <code>@allowed</code> list. The file stops bad values before anything is deployed.</p>
+<h2>4. Read deployment history and export</h2>
+<ol><li>Open <code>rg-azlab-iac</code> &gt; <strong>Settings</strong> &gt; <strong>Deployments</strong>. You see the portal deployment and the CLI ones, each with status, time and inputs.</li><li>Open the storage account &gt; <strong>Overview</strong>: Replication is now <strong>Zone-redundant storage (ZRS)</strong>.</li><li>In the resource group select <strong>Automation</strong> &gt; <strong>Export template</strong>. Look at the generated template, and note that exported templates are a starting point, not clean code.</li></ol>
+<p><em>Why it matters:</em> the default deployment mode is incremental. Complete mode would also delete anything in the group that is not in the file, so use it with care.</p>
+<h2>5. Check your work</h2>
+<p>In the portal: <code>rg-azlab-iac</code> has one storage account with ZRS replication and tags <code>app</code> and <code>env</code>, and its <strong>Deployments</strong> page lists several deployments. Or:</p>
+<pre><code class="language-bash">az resource list -g rg-azlab-iac --query "[].{name:name, sku:sku.name, tags:tags}" -o table
+</code></pre>
+<h2>6. Clean up</h2>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <code>rg-azlab-iac</code>.</li><li>Select <strong>Delete resource group</strong> in the top bar.</li><li>Type <code>rg-azlab-iac</code> in the confirmation box, then select <strong>Delete</strong> (and <strong>Delete</strong> again if a second confirmation appears).</li><li>Watch the bell icon (Notifications) until it says the resource group was deleted.</li></ol>
+<p>Or the same in Cloud Shell, which also works if your portal session timed out:</p>
+<pre><code class="language-bash">cd ~ &amp;&amp; rm -rf ~/iac
+az group delete --name rg-azlab-iac --yes --no-wait
+</code></pre>

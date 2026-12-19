@@ -1,0 +1,21 @@
+<p><strong>Where / cost:</strong> the Azure portal, plus Cloud Shell (Bash) for a check. About 12 minutes. Policy, the Activity Log and Resource Graph are free.</p>
+<p>Continue from <strong>Lab: Logs, metrics and an alert with Azure Monitor</strong>: you need the <code>rg-azlab-ops</code> resource group and the resources in it.</p>
+<p><strong>Goal:</strong> block a wrong region with Azure Policy, and find out who did what.</p>
+<h2>1. Block other regions with Azure Policy</h2>
+<ol><li>In the portal search bar, type <strong>Policy</strong> and open it. Select <strong>Authoring</strong> &gt; <strong>Assignments</strong> &gt; <strong>Assign policy</strong>.</li><li><strong>Basics</strong>: Scope = select your subscription and resource group <code>rg-azlab-ops</code>. Policy definition = search <strong>Allowed locations</strong> and select it. Assignment name = <code>allowed-loc</code>. Policy enforcement = <strong>Enabled</strong>.</li><li><strong>Parameters</strong>: Allowed locations = <strong>Central India</strong> only.</li><li><strong>Non-compliance messages</strong>: <code>ShopKart resources must be in Central India.</code> <strong>Review + create</strong>, <strong>Create</strong>.</li><li>Wait about five minutes. Then In the portal search bar, type <strong>Virtual networks</strong> and open it. <strong>Create</strong>: Resource group = <code>rg-azlab-ops</code>, Name = <code>vnet-test</code>, Region = <strong>West Europe</strong>. <strong>Review + create</strong>.</li></ol>
+<p><strong>What you should see:</strong> validation fails with a policy error that names <code>allowed-loc</code> and your message. If it passes, the policy is not active yet: do not create, wait a few minutes and try again. RBAC decides who can act; Policy decides what may exist, whoever asks.</p>
+<h2>2. Who did what</h2>
+<ol><li>Open <code>rg-azlab-ops</code> &gt; <strong>Activity log</strong>, Timespan = <strong>Last hour</strong>. Find your writes, including the policy assignment.</li><li>In the portal search bar, type <strong>Resource Graph Explorer</strong> and open it. Run the query below and select <strong>Run query</strong>.</li></ol>
+<pre><code class="language-text">resources
+| where resourceGroup =~ 'rg-azlab-ops'
+| summarize count() by type
+</code></pre>
+<p><strong>What you should see:</strong> a count of your resources by type, returned in seconds. Resource Graph queries resource properties, not log data.</p>
+<h2>3. Check your work</h2>
+<pre><code class="language-bash">az policy assignment list -g rg-azlab-ops --query "[].{name:name, policy:displayName}" -o table
+</code></pre>
+<p><strong>What you should see:</strong> the <code>allowed-loc</code> assignment.</p>
+<h2>4. Clean up</h2>
+<p>Delete the policy assignment: <strong>Policy</strong> &gt; <strong>Assignments</strong>, select <code>allowed-loc</code>, <strong>Delete assignment</strong>. Keep <code>rg-azlab-ops</code> for the next lab.</p>
+<pre><code class="language-bash">az policy assignment delete --name allowed-loc --resource-group rg-azlab-ops
+</code></pre>

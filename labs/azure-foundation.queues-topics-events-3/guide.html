@@ -1,0 +1,18 @@
+<p><strong>Where / cost:</strong> the Azure portal, plus Cloud Shell (Bash) for checks. About 10 minutes. Event Grid and Storage Queues cost a fraction of a rupee for this many operations.</p>
+<p>Continue from <strong>Lab: Fan out an order with a Service Bus topic</strong>: you need the storage account <code>stmsg&lt;tag&gt;</code> in <code>rg-azlab-msg</code>, with your two data roles.</p>
+<p><strong>Goal:</strong> route a blob-created event into a queue with Event Grid, with nobody polling for it.</p>
+<h2>1. Route blob events with Event Grid</h2>
+<ol><li>In the storage account, create a queue <code>blobevents</code> and a container <code>uploads</code> (Private).</li><li>Select <strong>Events</strong> in the left menu, then <strong>Event Subscription</strong>.</li><li>Name = <code>blob-created</code>, Event Schema = <strong>Event Grid Schema</strong>, System Topic Name = <code>stmsg-events</code>, Filter to Event Types = only <strong>Blob Created</strong>, Endpoint Type = <strong>Storage Queues</strong>, then <strong>Configure an endpoint</strong>: choose this storage account and the existing queue <code>blobevents</code>. <strong>Create</strong>.</li><li>Open the <code>uploads</code> container and <strong>Upload</strong> any small file.</li><li>Open the <code>blobevents</code> queue and refresh.</li></ol>
+<p><strong>What you should see:</strong> one message whose text is a JSON event with <code>eventType</code> <code>Microsoft.Storage.BlobCreated</code> and a <code>subject</code> ending in your file name. Nobody polled the account: the event arrived by itself, and a function or Logic App could be the handler instead of a queue.</p>
+<h2>2. Check your work</h2>
+<pre><code class="language-bash">SA=stmsg$TAG
+az eventgrid system-topic list -g rg-azlab-msg --query "[].{name:name, state:provisioningState}" -o table
+az storage message peek -q blobevents --account-name $SA --auth-mode login --query "[].content" -o tsv
+</code></pre>
+<p><strong>What you should see:</strong> the system topic <code>Succeeded</code>, and the event JSON with <code>Microsoft.Storage.BlobCreated</code>.</p>
+<h2>3. Clean up</h2>
+<p>This is the last lab in this section, so delete the whole group.</p>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <code>rg-azlab-msg</code>.</li><li>Select <strong>Delete resource group</strong> in the top bar.</li><li>Type <code>rg-azlab-msg</code> in the confirmation box, then select <strong>Delete</strong> (and <strong>Delete</strong> again if a second confirmation appears).</li><li>Watch the bell icon (Notifications) until it says the resource group was deleted.</li></ol>
+<p>Or the same in Cloud Shell, which also works if your portal session timed out:</p>
+<pre><code class="language-bash">az group delete --name rg-azlab-msg --yes --no-wait
+</code></pre>

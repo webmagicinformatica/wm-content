@@ -1,0 +1,16 @@
+<p><strong>Where / cost:</strong> the Azure portal, plus Cloud Shell (Bash) for a check. About 10 minutes. A few small files cost well under ₹1.</p>
+<p>Continue from <strong>Lab: Store blobs, change a tier and add a lifecycle rule</strong>: you need the storage account <code>stshopkart&lt;tag&gt;</code> in <code>rg-azlab-st</code>, with your data role and the <code>invoices</code> container.</p>
+<p><strong>Goal:</strong> share one file with a short user delegation SAS, then turn off account key access so only Entra ID can authorize requests.</p>
+<h2>1. Share one invoice for an hour</h2>
+<ol><li>Open <code>invoices</code>, select the <strong>...</strong> menu on <code>invoice.txt</code>, then <strong>Generate SAS</strong>.</li><li>Signing method = <strong>User delegation key</strong>, Permissions = <strong>Read</strong> only, Expiry = one hour from now, Allowed protocols = <strong>HTTPS only</strong>.</li><li>Select <strong>Generate SAS token and URL</strong> and copy the <strong>Blob SAS URL</strong>. Open it in a private browser window.</li></ol>
+<p><strong>What you should see:</strong> the invoice text. This link is signed with your Entra credentials, not an account key, and it is read-only, HTTPS-only and short-lived. Without the SAS part, the same URL is refused because anonymous access is off.</p>
+<h2>2. Turn off account key access</h2>
+<ol><li>Select <strong>Settings</strong> &gt; <strong>Configuration</strong>. Set <strong>Allow storage account key access</strong> to <strong>Disabled</strong>. <strong>Save</strong>.</li><li>Open your SAS URL again.</li></ol>
+<p><strong>What you should see:</strong> the invoice still opens. A user delegation SAS is signed with your Entra credentials, not an account key, so it keeps working.</p>
+<h2>3. Check your work</h2>
+<pre><code class="language-bash">SA=stshopkart$TAG
+az storage account show -n $SA --query "{publicBlob:allowBlobPublicAccess, sharedKey:allowSharedKeyAccess}" -o table
+</code></pre>
+<p><strong>What you should see:</strong> <code>False</code> and <code>False</code>.</p>
+<h2>4. Clean up</h2>
+<p>Keep <code>rg-azlab-st</code> and the storage account for the next lab. The SAS needs no clean-up: it stops working on its own when it expires.</p>

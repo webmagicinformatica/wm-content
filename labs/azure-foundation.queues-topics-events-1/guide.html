@@ -1,0 +1,20 @@
+<p><strong>Where / cost:</strong> the Azure portal, plus Cloud Shell (Bash) for checks. About 12 minutes. Storage Queues cost a fraction of a rupee for this many operations.</p>
+<p><strong>Goal:</strong> put messages on a Storage Queue and see how a consumer reads, hides and deletes them.</p>
+<h2>1. Storage account and data roles</h2>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <strong>Create</strong>. On <strong>Basics</strong>: Subscription = your subscription, Resource group = <code>rg-azlab-msg</code>, Region = <strong>(Asia Pacific) Central India</strong>. Select <strong>Review + create</strong>, then <strong>Create</strong>.</li><li>In the portal search bar, type <strong>Storage accounts</strong> and open it. <strong>Create</strong>: Resource group = <code>rg-azlab-msg</code>, name = <code>stmsg&lt;tag&gt;</code>, Region = <strong>Central India</strong>, Performance = <strong>Standard</strong>, Redundancy = <strong>LRS</strong>. On <strong>Advanced</strong>, tick <strong>Default to Microsoft Entra authorization in the Azure portal</strong>. <strong>Review + create</strong>, <strong>Create</strong>.</li><li>In the account, <strong>Access control (IAM)</strong> &gt; <strong>Add role assignment</strong>: give yourself <strong>Storage Queue Data Contributor</strong>, then repeat for <strong>Storage Blob Data Contributor</strong>.</li></ol>
+<p><em>Why it matters:</em> owning the account does not grant data access. Allow a few minutes for the roles to apply.</p>
+<h2>2. Use a Storage Queue</h2>
+<ol><li>Select <strong>Data storage</strong> &gt; <strong>Queues</strong> &gt; <strong>Add queue</strong>. Name = <code>orders</code>. <strong>OK</strong>.</li><li>Open <code>orders</code> &gt; <strong>Add message</strong>. Message text = <code>order-1001</code>, leave the expiry default. <strong>OK</strong>. Add <code>order-1002</code> the same way.</li><li>Select <strong>Dequeue message</strong> and confirm.</li></ol>
+<p><strong>What you should see:</strong> <code>order-1001</code> disappears from the list. In the portal, Dequeue reads and deletes in one go. In code, a consumer reads a message, which hides it for a visibility timeout, and deletes it only when the work is done; if the consumer crashes, the message reappears. That is at-least-once delivery.</p>
+<pre><code class="language-bash">SA=stmsg$TAG
+az storage message get -q orders --visibility-timeout 30 --account-name $SA --auth-mode login --query "[0].{content:content, dequeueCount:dequeueCount}" -o table
+az storage message peek -q orders --account-name $SA --auth-mode login --query "[].content" -o tsv
+</code></pre>
+<p><strong>What you should see:</strong> the get returns <code>order-1002</code>, and the peek right after shows nothing, because the message is invisible for 30 seconds. Peek again after 30 seconds and it is back.</p>
+<h2>3. Check your work</h2>
+<pre><code class="language-bash">az storage queue list --account-name $SA --auth-mode login --query "[].name" -o tsv
+az storage message peek -q orders --account-name $SA --auth-mode login --query "[].content" -o tsv
+</code></pre>
+<p><strong>What you should see:</strong> the queue <code>orders</code>, and <code>order-1002</code> once its 30 seconds are over.</p>
+<h2>4. Clean up</h2>
+<p>Keep <code>rg-azlab-msg</code> and the storage account: the Event Grid lab uses them. A queue with one message costs nothing worth counting.</p>

@@ -1,0 +1,18 @@
+<p><strong>Where / cost:</strong> the Azure portal, plus Cloud Shell (Bash) for a check. About 10 minutes. A small disk and an incremental snapshot cost a few rupees a month, and you delete both at the end.</p>
+<p>Continue from <strong>Lab: Create a web VM with cloud-init</strong>: you need <code>vm-web1</code> and its data disk <code>disk-data1</code> in <code>rg-azlab-vm</code>. The VM can stay stopped (deallocated) for this whole lab.</p>
+<p><strong>Goal:</strong> protect the data disk with a point-in-time snapshot and restore it as a new disk.</p>
+<h2>1. Snapshot the data disk and restore it</h2>
+<ol><li>Open <strong>Disks</strong> in the VM menu and select <code>disk-data1</code>. Select <strong>Create snapshot</strong>.</li><li>Name = <code>snap-data1</code>, Snapshot type = <strong>Incremental</strong>, Storage type = <strong>Standard HDD</strong> or the default. <strong>Review + create</strong>, <strong>Create</strong>.</li><li>In the portal search bar, type <strong>Disks</strong> and open it. Select <strong>Create</strong>. Resource group = <code>rg-azlab-vm</code>, Disk name = <code>disk-data1-restored</code>, Region = <strong>Central India</strong>, Source type = <strong>Snapshot</strong>, Source snapshot = <code>snap-data1</code>, under Size select <strong>Change size</strong> and choose <strong>Standard SSD (locally-redundant storage)</strong>. <strong>Review + create</strong>, <strong>Create</strong>.</li></ol>
+<p><strong>What you should see:</strong> in <strong>Disks</strong>, <code>disk-data1</code> as <strong>Attached</strong> (or <strong>Reserved</strong> while the VM is stopped) and <code>disk-data1-restored</code> as <strong>Unattached</strong>. A snapshot is a point-in-time copy; scheduled backups with retention come from Azure Backup.</p>
+<h2>2. Check your work</h2>
+<pre><code class="language-bash">az disk list -g rg-azlab-vm --query "[].{name:name, sku:sku.name, state:diskState}" -o table
+az snapshot list -g rg-azlab-vm --query "[].{name:name, incremental:incremental}" -o table
+</code></pre>
+<p><strong>What you should see:</strong> three disks: the OS disk, <code>disk-data1</code> and <code>disk-data1-restored</code>, and the snapshot <code>snap-data1</code>.</p>
+<h2>3. Clean up</h2>
+<p>Delete what the next lab does not need: the restored disk and the snapshot. Keep the VM, stopped, with its own disks.</p>
+<ol><li>In the portal search bar, type <strong>Disks</strong> and open it. Select <code>disk-data1-restored</code>, then <strong>Delete</strong>, and confirm.</li><li>In the portal search bar, type <strong>Snapshots</strong> and open it. Select <code>snap-data1</code>, then <strong>Delete</strong>, and confirm.</li></ol>
+<p>Or the same in Cloud Shell:</p>
+<pre><code class="language-bash">az disk delete -g rg-azlab-vm -n disk-data1-restored --yes
+az snapshot delete -g rg-azlab-vm -n snap-data1
+</code></pre>

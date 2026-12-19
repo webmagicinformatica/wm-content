@@ -1,0 +1,44 @@
+<p><strong>Where / cost:</strong> Cloud Shell (Bash), which includes Terraform, plus the portal to see the result. About 10 minutes. Free: a resource group costs nothing.</p>
+<p><strong>Goal:</strong> create and destroy a tagged resource group with Terraform, and see what its state file records.</p>
+<h2>1. The same idea in Terraform</h2>
+<pre><code class="language-bash">mkdir -p ~/iac/tf &amp;&amp; cd ~/iac/tf
+export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+cat &gt; main.tf &lt;&lt;EOF
+terraform {
+  required_providers {
+    azurerm = { source = "hashicorp/azurerm", version = "~&gt; 4.0" }
+  }
+}
+
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "demo" {
+  name     = "rg-azlab-tf"
+  location = "${LOC:-centralindia}"
+  tags     = { app = "shopkart", tool = "terraform" }
+}
+EOF
+terraform init
+terraform plan
+terraform apply -auto-approve
+terraform state list
+</code></pre>
+<p><strong>What you should see:</strong> <code>init</code> downloads the azurerm provider, <code>plan</code> shows <code>1 to add</code>, <code>apply</code> reports <code>Resources: 1 added</code>, and the state lists <code>azurerm_resource_group.demo</code>. In the portal, <strong>Resource groups</strong> now shows <code>rg-azlab-tf</code> with the tag <code>tool: terraform</code>.</p>
+<p>The <code>terraform.tfstate</code> file is the record of what Terraform manages. In a team it belongs in a remote backend, such as a blob container with locking, never on one laptop or in Git.</p>
+<h2>2. Check your work</h2>
+<pre><code class="language-bash">cd ~/iac/tf &amp;&amp; terraform state list
+az group show -n rg-azlab-tf --query "{name:name, tags:tags}" -o json
+</code></pre>
+<p><strong>What you should see:</strong> <code>azurerm_resource_group.demo</code>, then <code>rg-azlab-tf</code> with the tags <code>app</code> and <code>tool</code>.</p>
+<h2>3. Clean up</h2>
+<p>Let the tool that created it remove it:</p>
+<pre><code class="language-bash">cd ~/iac/tf &amp;&amp; terraform destroy -auto-approve
+cd ~ &amp;&amp; rm -rf ~/iac
+</code></pre>
+<p>If <code>terraform destroy</code> failed, or Cloud Shell lost the state file, delete the group in the portal instead:</p>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <code>rg-azlab-tf</code>.</li><li>Select <strong>Delete resource group</strong> in the top bar.</li><li>Type <code>rg-azlab-tf</code> in the confirmation box, then select <strong>Delete</strong> (and <strong>Delete</strong> again if a second confirmation appears).</li><li>Watch the bell icon (Notifications) until it says the resource group was deleted.</li></ol>
+<p>Or the same in Cloud Shell, which also works if your portal session timed out:</p>
+<pre><code class="language-bash">az group delete --name rg-azlab-tf --yes --no-wait
+</code></pre>

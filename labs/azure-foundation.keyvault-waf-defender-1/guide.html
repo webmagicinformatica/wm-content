@@ -1,0 +1,32 @@
+<p><strong>Where / cost:</strong> the Azure portal, plus Cloud Shell (Bash) to generate a secret value. About 15 minutes. A Standard key vault charges per operation, a fraction of a rupee here. User-assigned managed identities are free.</p>
+<p><strong>Goal:</strong> keep a secret in Key Vault with RBAC, let an app identity read only that secret, and see soft delete and recovery.</p>
+<h2>1. Create the vault</h2>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <strong>Create</strong>. On <strong>Basics</strong>: Subscription = your subscription, Resource group = <code>rg-azlab-sec</code>, Region = <strong>(Asia Pacific) Central India</strong>. Select <strong>Review + create</strong>, then <strong>Create</strong>.</li><li>In the portal search bar, type <strong>Key vaults</strong> and open it. Select <strong>Create</strong>.</li><li><strong>Basics</strong>: Resource group = <code>rg-azlab-sec</code>, Key vault name = <code>kv-shopkart-&lt;tag&gt;</code>, Region = <strong>Central India</strong>, Pricing tier = <strong>Standard</strong>, Days to retain deleted vaults = <code>7</code>, Purge protection = <strong>Disable purge protection</strong>.</li><li><strong>Access configuration</strong>: Permission model = <strong>Azure role-based access control</strong>.</li><li><strong>Review + create</strong>, <strong>Create</strong>, <strong>Go to resource</strong>.</li><li><strong>Access control (IAM)</strong> &gt; <strong>Add role assignment</strong>: Role = <strong>Key Vault Secrets Officer</strong>, Members = yourself. <strong>Review + assign</strong>.</li></ol>
+<p><em>Why it matters:</em> creating a vault does not give you data access, even as Owner. The Secrets Officer role does. Purge protection stays off in a lab so you can delete the vault fully.</p>
+<h2>2. Store and rotate a secret</h2>
+<p>A real secret should be generated, not typed. Cloud Shell does that without ever printing it:</p>
+<pre><code class="language-bash">KV=kv-shopkart-$TAG
+for i in 1 2; do
+  az keyvault secret set --vault-name $KV -n db-password --value "$(openssl rand -base64 18)" --output none
+done
+</code></pre>
+<ol><li>In the vault select <strong>Objects</strong> &gt; <strong>Secrets</strong> and open <code>db-password</code>.</li><li>You see two versions, newest first. Open one and look at the properties (created date, enabled, expiration) without selecting <strong>Show Secret Value</strong>.</li></ol>
+<p><strong>What you should see:</strong> two versions. Apps that ask for the latest version pick up a rotation automatically.</p>
+<h2>3. Let an app identity read one secret</h2>
+<ol><li>In the portal search bar, type <strong>Managed Identities</strong> and open it. <strong>Create</strong>: Resource group = <code>rg-azlab-sec</code>, Region = <strong>Central India</strong>, Name = <code>id-shopkart-web</code>. <strong>Review + create</strong>, <strong>Create</strong>.</li><li>Back in the vault, open the secret <code>db-password</code> (the secret itself, not a version) &gt; <strong>Access control (IAM)</strong> &gt; <strong>Add role assignment</strong>.</li><li>Role = <strong>Key Vault Secrets User</strong>. Members: Assign access to = <strong>Managed identity</strong>, select <code>id-shopkart-web</code>. <strong>Review + assign</strong>.</li></ol>
+<p><em>Why it matters:</em> the smallest role at the smallest scope. An App Service or Container App with this identity could read <code>db-password</code> and nothing else, with no credential stored.</p>
+<h2>4. Soft delete and recover</h2>
+<ol><li>On the vault's <strong>Overview</strong>, select <strong>Delete</strong> and confirm.</li><li>In the portal search bar, type <strong>Key vaults</strong> and open it. Select <strong>Manage deleted vaults</strong>, choose your subscription, and find the vault with its scheduled purge date.</li><li>Tick it and select <strong>Recover</strong>.</li></ol>
+<p><strong>What you should see:</strong> the vault back in the list with its secrets. Soft delete is always on. With purge protection on, not even an administrator could purge it before the retention ends.</p>
+<h2>5. Check your work</h2>
+<pre><code class="language-bash">az keyvault show -n $KV --query "{rbac:properties.enableRbacAuthorization, retention:properties.softDeleteRetentionInDays}" -o table
+az resource list -g rg-azlab-sec --query "[].{name:name, type:type}" -o table
+</code></pre>
+<p><strong>What you should see:</strong> RBAC <code>True</code>, retention <code>7</code>, and the vault and the identity listed.</p>
+<h2>6. Clean up</h2>
+<p>Delete the group, then purge the soft-deleted vault so its name is free: <strong>Key vaults</strong> &gt; <strong>Manage deleted vaults</strong>, tick it, <strong>Purge</strong>. The CLI version also works after a timeout:</p>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <code>rg-azlab-sec</code>.</li><li>Select <strong>Delete resource group</strong> in the top bar.</li><li>Type <code>rg-azlab-sec</code> in the confirmation box, then select <strong>Delete</strong> (and <strong>Delete</strong> again if a second confirmation appears).</li><li>Watch the bell icon (Notifications) until it says the resource group was deleted.</li></ol>
+<p>Or the same in Cloud Shell, which also works if your portal session timed out:</p>
+<pre><code class="language-bash">az group delete --name rg-azlab-sec --yes --no-wait
+for v in $(az keyvault list-deleted --query "[?starts_with(name,'kv-shopkart-')].name" -o tsv); do az keyvault purge -n $v; done
+</code></pre>

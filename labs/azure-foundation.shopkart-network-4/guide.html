@@ -1,0 +1,20 @@
+<p><strong>Where / cost:</strong> the Azure portal, plus Cloud Shell (Bash) for checks. About 12 minutes. VNets and peering in one region cost nothing on their own. Private endpoints, VPN Gateway and ExpressRoute are <em>not</em> created; the gateways bill every hour.</p>
+<p>Continue from <strong>Lab: Filter traffic with an NSG and an application security group</strong>: you need the <code>rg-azlab-net</code> resource group with <code>vnet-shopkart</code>.</p>
+<p><strong>Goal:</strong> peer the ShopKart network to a hub, see the private endpoint and gateway options, and finish the ShopKart network.</p>
+<h2>1. Peer to a hub network</h2>
+<ol><li>Create a second VNet as in step 1: Name = <code>vnet-hub</code>, address space <code>10.0.0.0/16</code>, one subnet <code>snet-shared</code> at <code>10.0.1.0</code> /24. The ranges must not overlap with <code>10.10.0.0/16</code>.</li><li>Open <code>vnet-hub</code> &gt; <strong>Settings</strong> &gt; <strong>Peerings</strong> &gt; <strong>Add</strong>.</li><li><strong>Remote virtual network summary</strong>: Peering link name = <code>shopkart-to-hub</code>, Virtual network = <code>vnet-shopkart</code>. <strong>Local virtual network summary</strong>: Peering link name = <code>hub-to-shopkart</code>. Leave the access options at their defaults (access allowed). Select <strong>Add</strong>.</li></ol>
+<p><strong>What you should see:</strong> one peering on each VNet with <strong>Peering status</strong> <strong>Connected</strong>. The portal created both links for you; the CLI needs one command per side.</p>
+<h2>2. Look, but do not create</h2>
+<ul><li>In the portal search bar, type <strong>Private endpoints</strong> and open it. Select <strong>Create</strong> and step through to the <strong>DNS</strong> tab to see the private DNS zone option. Cancel before creating.</li><li>Search <strong>Virtual network gateways</strong> and <strong>ExpressRoute circuits</strong>, open <strong>Create</strong>, read the SKU choices, and cancel. Check their pricing pages: both bill every hour.</li></ul>
+<h2>3. Check your work</h2>
+<pre><code class="language-bash">az network vnet subnet list -g rg-azlab-net --vnet-name vnet-shopkart \
+  --query "[].{name:name, prefix:addressPrefix, nsg:networkSecurityGroup.id!=null, routes:routeTable.id!=null}" -o table
+az network vnet peering list -g rg-azlab-net --vnet-name vnet-hub --query "[].{name:name, state:peeringState}" -o table
+</code></pre>
+<p><strong>What you should see:</strong> <code>snet-web</code> with an NSG, <code>snet-data</code> with a route table, and the peering <code>Connected</code>.</p>
+<h2>4. Clean up</h2>
+<p>This is the last networking lab, so delete the whole group.</p>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <code>rg-azlab-net</code>.</li><li>Select <strong>Delete resource group</strong> in the top bar.</li><li>Type <code>rg-azlab-net</code> in the confirmation box, then select <strong>Delete</strong> (and <strong>Delete</strong> again if a second confirmation appears).</li><li>Watch the bell icon (Notifications) until it says the resource group was deleted.</li></ol>
+<p>Or the same in Cloud Shell, which also works if your portal session timed out:</p>
+<pre><code class="language-bash">az group delete --name rg-azlab-net --yes --no-wait
+</code></pre>
