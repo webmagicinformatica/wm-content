@@ -44,8 +44,11 @@ def api_courses() -> list[str]:
 
 
 def changed_courses(base: str, head: str) -> list[str]:
-    out = subprocess.run(["git", "diff", "--name-only", f"{base}...{head}"], capture_output=True, text=True, check=True,
+    out = subprocess.run(["git", "diff", "--name-only", f"{base}...{head}"], capture_output=True, text=True,
                          cwd=core.ROOT)
+    if out.returncode != 0:  # an unknown base (a new branch, a force push): load every course
+        print(f"can't diff {base}...{head}; loading every course instead")
+        return api_courses()
     slugs: set[str] = set()
     known = set(library.course_slugs())
     for name in out.stdout.splitlines():
@@ -83,13 +86,24 @@ def post(slug: str, bundle: dict, *, apply: bool, token: str) -> tuple[int, dict
     )
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-            return r.status, json.loads(r.read() or b"{}")
+            status, raw = r.status, r.read()
     except urllib.error.HTTPError as e:
-        raw = e.read()
-        try:
-            return e.code, json.loads(raw or b"{}")
-        except json.JSONDecodeError:
-            return e.code, {"detail": raw[:300].decode("utf-8", "replace")}
+        status, raw = e.code, e.read()
+    except (urllib.error.URLError, OSError) as e:  # no answer at all (timeouts included)
+        return 0, {"detail": f"no answer from the site: {e}"}
+    try:
+        data = json.loads(raw or b"{}")
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        data = None
+    if not isinstance(data, dict):
+        return (status if status != 200 else 0), {"detail": raw[:200].decode("utf-8", "replace")}
+    return status, data
+
+
+def _cell(text: str) -> str:
+    """Server text, safe inside a Markdown table cell."""
+    text = " ".join(str(text).split()).replace("|", "\\|").replace("<", "&lt;")
+    return text if len(text) <= 400 else text[:397] + "..."
 
 
 def _detail(data: dict) -> tuple[str, list[str], list[str]]:
@@ -109,7 +123,12 @@ def run(slugs: list[str], *, apply: bool, token: str) -> tuple[list[str], bool]:
         return lines, False
     lines += ["| Course | Result | Details |", "|---|---|---|"]
     for slug in slugs:
-        bundle = build_bundle(slug)
+        try:
+            bundle = build_bundle(slug)
+        except OutlineError as e:
+            failed = True
+            lines.append(f"| `{slug}` | **can't build** | {_cell(e)} |")
+            continue
         status, data = post(slug, bundle, apply=apply, token=token)
         if status == 200:
             stats = data.get("stats") or {}
@@ -120,23 +139,26 @@ def run(slugs: list[str], *, apply: bool, token: str) -> tuple[list[str], bool]:
             lines.append(f"| `{slug}` | {verb} | {shown} |")
         elif status == 409:
             msg, _, _ = _detail(data)
-            lines.append(f"| `{slug}` | skipped | {msg} |")
+            lines.append(f"| `{slug}` | skipped | {_cell(msg)} |")
+            if os.environ.get("GITHUB_ACTIONS"):
+                print(f"::warning title={slug} not loaded::Only new and Coming-soon courses load from here; "
+                      "update this course with the site's admin script.")
         elif status == 422:
             msg, problems, _ = _detail(data)
             failed = True
-            lines.append(f"| `{slug}` | **bundle problems** | {msg} {'; '.join(problems[:10])} |")
+            lines.append(f"| `{slug}` | **bundle problems** | {_cell(msg + ' ' + '; '.join(problems[:10]))} |")
         elif status == 401:
             failed = True
             lines.append(f"| `{slug}` | **refused** | The token is wrong or revoked: make a new one in the site's "
                          "Admin → Settings → Integrations → Content import and update `LMS_CONTENT_TOKEN`. |")
-        elif status in (502, 503, 504, 520, 522, 524) and apply:
+        elif status in (0, 502, 503, 504, 520, 522, 524) and apply:
             failed = True
-            lines.append(f"| `{slug}` | **unknown ({status})** | The site didn't answer in time; the import may still "
+            lines.append(f"| `{slug}` | **unknown ({status or 'no answer'})** | The site didn't answer in time; the import may still "
                          "have finished. Check the course on the site before running it again. |")
         else:
             failed = True
             msg, _, log = _detail(data)
-            lines.append(f"| `{slug}` | **failed ({status})** | {msg} {' / '.join(log[-3:])} |")
+            lines.append(f"| `{slug}` | **failed ({status})** | {_cell(msg + ' ' + ' / '.join(log[-3:]))} |")
     return lines, failed
 
 
@@ -168,6 +190,8 @@ def main(argv: list[str] | None = None) -> int:
                  "was sent to the site.", "", "Courses this change would load: "
                  + (", ".join(f"`{s}`" for s in slugs) or "none")]
         failed = False
+        if args.apply and os.environ.get("GITHUB_ACTIONS"):
+            print("::warning title=Not imported::LMS_CONTENT_TOKEN isn't set, so nothing was loaded into the site.")
     else:
         lines, failed = run(slugs, apply=args.apply, token=token)
     text = "\n".join(lines) + "\n"

@@ -57,3 +57,19 @@ class LmsImportTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReviewFixesTest(unittest.TestCase):
+    def test_cell_escapes_table_breakers(self):
+        self.assertEqual(lms_import._cell("a |b\n<x>"), "a \\|b &lt;x>")
+        self.assertTrue(lms_import._cell("x" * 900).endswith("..."))
+
+    def test_unknown_base_loads_everything(self):
+        self.assertEqual(lms_import.changed_courses("0" * 40, "HEAD"), lms_import.api_courses())
+
+    def test_no_answer_is_unknown_on_apply_and_keeps_going(self):
+        slugs = lms_import.api_courses()[:2]
+        with mock.patch.object(lms_import, "post", return_value=(0, {"detail": "no answer"})):
+            lines, failed = lms_import.run(slugs, apply=True, token="t")
+        self.assertTrue(failed)
+        self.assertEqual(sum("unknown (no answer)" in l for l in lines), len(slugs))

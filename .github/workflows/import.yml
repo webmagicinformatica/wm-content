@@ -1,19 +1,21 @@
 # Loads courses from this library into the website (wm-lms P10-11) through its content library API.
 #   Pull request: a dry run of the courses the change touches (nothing changes on the site); the result is in the
 #                 run's summary.
-#   Merge to main: the real import of those courses. The site only lets this token create new courses (as Coming
-#                 soon) and update Coming-soon ones; others are reported as skipped.
+#   Merge to main: the real import of every course (see concurrency below). The site only lets this token create new
+#                 courses (as Coming soon) and update Coming-soon ones; others are reported as skipped, with a warning.
 #   Manual run:   any courses (or "all"), dry run or import.
 # Needs the Actions secret LMS_CONTENT_TOKEN (site: Admin → Settings → Integrations → Content import). Without it
-# the job says so and passes.
+# the job says so and passes (with a warning on main). The secret is also given to pull request runs from branches of
+# this private repository, whose workflow file comes from the branch: anyone who can push here can use the token.
+# It can only create Coming-soon courses and change Coming-soon ones, and it is rotated from the site.
 name: Import to the site
 
 on:
   pull_request:
-    paths: ["courses/**", "lessons/**", "labs/**"]
+    paths: ["courses/**", "lessons/**", "labs/**", "tools/curriculum/**", "tools/lms_import.py"]
   push:
     branches: [main]
-    paths: ["courses/**", "lessons/**", "labs/**"]
+    paths: ["courses/**", "lessons/**", "labs/**", "tools/curriculum/**", "tools/lms_import.py"]
   workflow_dispatch:
     inputs:
       courses:
@@ -29,7 +31,9 @@ on:
 permissions:
   contents: read
 
-# One import run at a time; a newer push waits rather than cancelling one that is talking to the site.
+# One import run at a time; a newer push waits rather than cancelling one that is talking to the site. GitHub keeps
+# only the newest waiting run, so a merge imports every course (not just the ones it changed): the run that does go
+# ahead then carries every merge it replaced. Importing an unchanged Coming-soon course changes nothing.
 concurrency:
   group: lms-import-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
   cancel-in-progress: false
@@ -66,9 +70,7 @@ jobs:
         if: github.event_name == 'push'
         env:
           LMS_CONTENT_TOKEN: ${{ secrets.LMS_CONTENT_TOKEN }}
-          BASE: ${{ github.event.before }}
-          HEAD: ${{ github.sha }}
-        run: python3 -m tools.lms_import --changed "$BASE" "$HEAD" --apply
+        run: python3 -m tools.lms_import --all --apply
 
       - name: Manual run
         if: github.event_name == 'workflow_dispatch'

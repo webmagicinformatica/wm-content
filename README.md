@@ -128,7 +128,8 @@ Admin → Settings → Integrations → Content import).
 
 - **Pull request** touching `courses/`, `lessons/` or `labs/`: a dry run of the courses it affects (a lesson counts
   for every course that lists it). Nothing changes on the site; the run's summary shows what would.
-- **Merge to `main`**: the real import of those courses.
+- **Merge to `main`**: the real import of every course (a queued run can stand in for several merges, so it
+  loads them all; an unchanged Coming-soon course doesn't change).
 - **Manual run** (Actions → Import to the site): any courses or `all`, dry run or import.
 
 The site lets this token **create new courses (as Coming soon) and update Coming-soon ones only**; a published,
@@ -138,7 +139,7 @@ the admin script. Locally:
 
 ```bash
 LMS_CONTENT_TOKEN=... python3 -m tools.lms_import --courses git-for-beginners           # dry run
-LMS_CONTENT_TOKEN=... python3 -m tools.lms_import --changed origin/main HEAD --apply     # what a merge does
+LMS_CONTENT_TOKEN=... python3 -m tools.lms_import --changed origin/main HEAD              # what a PR checks
 ```
 
 A dry run's lesson ids were rolled back: never store them. If a real import answers 524 (the site took over
