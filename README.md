@@ -51,8 +51,7 @@ wrote it. **`used_by` is derived** from the course files: don't edit it by hand,
 - title: Branches and merging
   lessons:
   - core-git.04                 # the lesson as its meta.json describes it
-  - key: core-git.05            # ...or with this course's own differences only
-    minutes: 7
+  - key: core-git.05            # ...or with this course's own differences only (not its length: see below)
     exam: [D2]
   - git-for-beginners.07
   labs:
@@ -64,7 +63,15 @@ wrote it. **`used_by` is derived** from the course files: don't edit it by hand,
 ```
 
 A field set to `null` in a lesson entry removes it for this course. A course can't change the `title` of a written
-lesson (one with `lesson.md` or `video.json`): the title is the one its video says. A lesson recorded in a published
+lesson (one with `lesson.md` or `video.json`): the title is the one its video says.
+
+**One lesson, many courses** (P10-12, owner 19 Dec). On the site a lesson key is one lesson, linked from every
+course that lists it: one video, one Hindi track, one fix. So a course can't change the length of a shared lesson
+(meta.json `shared`, or listed by more than one course): its `minutes` are always its meta.json's. The validator
+warns about a `minutes` override on a shared lesson, and the outline and `build-bundle` ignore it. (The 15 such
+overrides, on 11 lessons in 5 courses, were removed on 19 Dec; each was one minute off.) The brief fields
+(`after`, `covers`, `show`, `exam`, `analogy`) can still differ per course: they only steer the generator. Labs are
+per course (`<slug>.<NN-K>`), so they aren't shared. A lesson recorded in a published
 course that isn't in the library yet is written out in full with `kind: recorded` and `reuse_from`.
 
 ## Add a lesson or a course
@@ -191,8 +198,7 @@ A dry run's lesson ids were rolled back: never store them. If a real import answ
   which is dropped here, as is `wave.py` (which drove wm-lms workflows).
 - P10-11: loading into the LMS from here is built (above); wm-lms drops its copies once the token is set and the
   first imports have run.
-- **P10-12 makes a shared key one LMS lesson**; `state/lms-ids.json` then has one id per key. It needs a rule for
-  per-course differences: 11 shared lessons have a different length in some courses (15 course entries override
-  `minutes`, e.g. `gh-actions.39`, `gh-collab.02`); in all, 117 course entries carry overrides, mostly of the brief
-  (`after`, `covers`, `exam`). One LMS lesson has one length, so P10-12 must pick one (the written lesson's `meta.json` minutes is the
-  obvious choice) or keep per-course values on the course link.
+- **P10-12 (done 19 Dec): a shared key is one LMS lesson.** The site's importer links the lesson that holds a key
+  from every course whose bundle lists it, and merged the keyless copies earlier imports made (it keeps the copy
+  with a video; learner records or a video on both sides leave a copy as it is, and a published course loses no
+  rows). `state/lms-ids.json` can now hold one id per key. Lengths: see "One lesson, many courses" above.

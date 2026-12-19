@@ -351,16 +351,14 @@ class DocsAndCiTests(unittest.TestCase):
         self.assertIn("jobs/<slug>/<nnn>-<lesson_id>.json", text)
         self.assertIn("jobfile.retarget()", text)
 
-    def test_readme_counts_the_per_course_minutes_overrides(self):
-        keys, entries = set(), 0
-        for slug in library.course_slugs():
-            for s in library.load_course(slug)["sections"]:
-                for e in s["lessons"]:
-                    if isinstance(e, dict) and e.get("key") and "minutes" in e:
-                        keys.add(e["key"])
-                        entries += 1
+    def test_no_course_overrides_the_length_of_a_shared_lesson(self):
+        """P10-12: a shared lesson is one LMS lesson, so its minutes are its meta.json's (README "Layout")."""
+        over = [(slug, e["key"]) for slug in library.course_slugs() for s in library.load_course(slug)["sections"]
+                for e in s["lessons"] if isinstance(e, dict) and e.get("key") and "minutes" in e
+                and library.is_shared(library.lesson_meta(e["key"]))]
+        self.assertEqual(over, [])
         text = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
-        self.assertIn(f"{len(keys)} shared lessons have a different length in some courses ({entries} course entries override", text)
+        self.assertIn("a course can't change the length of a shared lesson", text)
 
     def test_ci_pins_the_renderer_to_a_commit(self):
         ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")

@@ -80,6 +80,17 @@ def lab_outline_html(lab: dict) -> str:
     return "".join(parts)
 
 
+def lesson_minutes(key: str | None, outline_minutes):
+    """A shared lesson is one LMS lesson for every course (P10-12), so it has one length: its meta.json's, whatever
+    a course entry says. A course's own lesson (and a recorded one) keeps the outline's."""
+    from .library import is_shared, lesson_meta  # noqa: PLC0415
+
+    if key is None:
+        return outline_minutes
+    meta = lesson_meta(key)
+    return meta["minutes"] if is_shared(meta) and isinstance(meta.get("minutes"), int) else outline_minutes
+
+
 def build_bundle(slug: str, built: str | None = None) -> dict:
     outline = load_outline(slug)
     refs = iter_lessons(outline)
@@ -87,7 +98,7 @@ def build_bundle(slug: str, built: str | None = None) -> dict:
     counts = {"lessons": 0, "lessons_with_notes": 0, "quizzes": 0, "questions": 0, "labs": 0, "labs_full": 0}
     for r in refs:
         l = r.lesson
-        entry = {"key": r.key, "ref": l.get("ref"), "title": l["title"], "minutes": l["minutes"]}
+        entry = {"key": r.key, "ref": l.get("ref"), "title": l["title"], "minutes": lesson_minutes(r.key, l["minutes"])}
         if r.key is None:
             entry["reuse_from"] = l["reuse_from"]
             entry["html"] = recorded_html(l)
