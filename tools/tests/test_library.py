@@ -180,11 +180,12 @@ class ValidatorTests(unittest.TestCase):
 
 @unittest.skipUnless(HAS_LMS, "set WM_LMS_DIR to a wm-lms checkout to compare with it")
 class AgainstWmLmsTests(unittest.TestCase):
-    def test_bundles_and_azure_files_equal_wm_lms(self):
+    def test_azure_files_equal_wm_lms(self):
+        # The outline courses differ on purpose since P10-05 (CommonMark rendering); Azure Foundation does not.
         with redirect_stdout(io.StringIO()):
             results = check_bundles.check(LMS)
         self.assertEqual(len(results), 10)
-        self.assertEqual({k: v for k, v in results.items() if v}, {})
+        self.assertEqual({k: v for k, v in results.items() if v and k.startswith("azure_foundation/")}, {})
 
     def test_the_importer_checks_are_a_verbatim_copy(self):
         """bundle.py's copy of the importer's checks must not drift from wm-lms (they decide what it accepts)."""
