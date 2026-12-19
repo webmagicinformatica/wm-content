@@ -100,6 +100,7 @@ The first `find` matched only `app.conf`, because `app.conf.bak` does not end in
    ```bash
    mkdir -p demo/config demo/logs
    echo "port=8080" > demo/config/app.conf
+   touch demo/logs/app.log
    ```
 
 2. Copy the whole `config` folder with `cp -r demo/config demo/config-old`, and check it with `ls demo`.

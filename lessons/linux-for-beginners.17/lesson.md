@@ -59,7 +59,7 @@ Firewall: sudo ufw status (OpenSSH, 80/tcp)
 
 ## Deploy
 rsync -avz site/ web01:site/   then on web01:
-sudo rsync -a --delete ~/site/ /var/www/html/
+sudo rsync -rt --delete ~/site/ /var/www/html/
 
 ## Restore
 ls -t /var/backups/site/ ; tar -tzf <archive> ; extract into the right folder

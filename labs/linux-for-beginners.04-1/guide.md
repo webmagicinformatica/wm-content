@@ -79,10 +79,10 @@ You will create a group `webteam` and two users, `asha` and `ravi`, add both to 
 1. Start a login shell as `asha`:
 
    ```bash
-   sudo -iu asha
+   sudo su - asha
    ```
 
-   The prompt changes to show `asha`. `-i` gives a login shell, as if she had logged in, and `-u asha` picks the user. Because you are `codespace`, `sudo` doesn't ask for a password.
+   The prompt changes to show `asha`. `sudo` runs `su` as root, and `su - asha` starts a login shell as Asha, as if she had logged in. Root doesn't need Asha's password, and your `codespace` user can use `sudo` without one. On an ordinary Ubuntu server, `sudo -iu asha` does the same job; in a Codespace it is refused, because your sudo rule only lets you run commands as root.
 2. Run these as Asha:
 
    ```bash

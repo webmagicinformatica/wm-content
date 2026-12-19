@@ -109,7 +109,7 @@ You will save a command's output to a file, append to it, catch error messages i
    ```
 
    The same number appears on screen, and `cat count.txt` shows that number in the file too.
-3. List the folder with `ls`. You should see `count.txt`, `errors.txt` and `etc-list.txt`.
+3. List the folder with `ls`. You should see `count.txt`, `errors.txt` and `etc-list.txt`, next to `access.log` and `old.log` from the earlier lab.
 
 **Check your work**
 

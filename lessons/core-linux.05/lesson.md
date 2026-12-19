@@ -118,7 +118,7 @@ You need a Linux machine where you can use `sudo`.
    id tester1
    ```
 
-4. Switch to the user and look around: `sudo -iu tester1`, then `whoami` and `pwd`. Type `exit` to come back.
+4. Switch to the user and look around: `sudo -iu tester1`, then `whoami` and `pwd`. Type `exit` to come back. If sudo says you are not allowed to run commands as `tester1` (some setups, such as a Codespace, only allow running them as root), use `sudo su - tester1` instead.
 5. Clean up: `sudo userdel -r tester1` and `sudo groupdel testers`. A message that the mail spool was not found is normal.
 
 ## Common mistakes

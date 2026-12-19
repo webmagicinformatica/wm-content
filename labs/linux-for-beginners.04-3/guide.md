@@ -13,7 +13,7 @@ You will build `/srv/webteam`, a folder Asha and Ravi share: the setgid bit make
 **Before you start**
 
 - Continue in your Codespace from the previous lab. You need the users `asha` and `ravi` and the group `webteam`: `getent group webteam` should end with `asha,ravi`.
-- You stay as `codespace` for the whole lab and use `sudo -u asha` or `sudo -u ravi` to run single commands as them. `codespace` is not in `webteam`, so you will often need `sudo` just to look inside the folder.
+- You stay as `codespace` for the whole lab and put `sudo runuser -u asha --` or `sudo runuser -u ravi --` in front of a command to run it as them. (On an ordinary Ubuntu server, `sudo -u asha` does the same, but your Codespace's sudo rule only allows running commands as root.) `codespace` is not in `webteam`, so you will often need `sudo` just to look inside the folder.
 
 ## Create the folder with setgid
 
@@ -34,9 +34,9 @@ You will build `/srv/webteam`, a folder Asha and Ravi share: the setgid bit make
 1. Create one file as each user:
 
    ```bash
-   sudo -u asha touch /srv/webteam/asha-notes.txt
-   sudo -u ravi touch /srv/webteam/ravi-todo.txt
-   sudo -u asha mkdir /srv/webteam/drafts
+   sudo runuser -u asha -- touch /srv/webteam/asha-notes.txt
+   sudo runuser -u ravi -- touch /srv/webteam/ravi-todo.txt
+   sudo runuser -u asha -- mkdir /srv/webteam/drafts
    ```
 
 2. Look at the result:
@@ -53,8 +53,8 @@ You will build `/srv/webteam`, a folder Asha and Ravi share: the setgid bit make
 1. Asha creates a file, and Ravi deletes it:
 
    ```bash
-   sudo -u asha touch /srv/webteam/scratch.txt
-   sudo -u ravi rm -f /srv/webteam/scratch.txt
+   sudo runuser -u asha -- touch /srv/webteam/scratch.txt
+   sudo runuser -u ravi -- rm -f /srv/webteam/scratch.txt
    sudo ls /srv/webteam
    ```
 
@@ -70,10 +70,10 @@ You will build `/srv/webteam`, a folder Asha and Ravi share: the setgid bit make
 3. Try the delete again with one of Asha's files:
 
    ```bash
-   sudo -u ravi rm -f /srv/webteam/asha-notes.txt
+   sudo runuser -u ravi -- rm -f /srv/webteam/asha-notes.txt
    ```
 
-   You see `rm: cannot remove '/srv/webteam/asha-notes.txt': Operation not permitted`. Ravi can still delete his own files: `sudo -u ravi rm /srv/webteam/ravi-todo.txt` works, and `sudo -u ravi touch /srv/webteam/ravi-todo.txt` brings it back.
+   You see `rm: cannot remove '/srv/webteam/asha-notes.txt': Operation not permitted`. Ravi can still delete his own files: `sudo runuser -u ravi -- rm /srv/webteam/ravi-todo.txt` works, and `sudo runuser -u ravi -- touch /srv/webteam/ravi-todo.txt` brings it back.
 
 ## Try an ACL (optional)
 
@@ -108,7 +108,7 @@ An ACL can let one extra user into the folder without adding them to the team. H
 
 - `ls -ld /srv/webteam` shows `drwxrws--T` (with a `+` at the end if the ACL step worked) and the group `webteam`.
 - `sudo ls -l /srv/webteam` shows `asha-notes.txt` owned by `asha` and `ravi-todo.txt` owned by `ravi`, both with the group `webteam`.
-- `sudo -u ravi rm -f /srv/webteam/asha-notes.txt` fails with `Operation not permitted`.
+- `sudo runuser -u ravi -- rm -f /srv/webteam/asha-notes.txt` fails with `Operation not permitted`.
 
 **Clean up**
 

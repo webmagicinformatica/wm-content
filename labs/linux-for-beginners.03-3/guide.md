@@ -87,7 +87,7 @@ You will make your shell settings permanent: back up `~/.bashrc`, add an alias `
    - `type ll` prints ``ll is aliased to `ls -lah'``. If your `.bashrc` already had an `ll` alias, yours replaces it, because it comes later in the file.
    - `echo` prints `/home/codespace/shop`.
    - `which` prints `/home/codespace/bin/shopinfo`.
-   - `shopinfo` prints `Shop folder: /home/codespace/shop`, the four folder names (`backup`, `config`, `logs`, `site`) and `Log lines: 20`.
+   - `shopinfo` prints `Shop folder: /home/codespace/shop`, the five names in the shop folder (`backup`, `config`, `current`, `logs`, `site`; `current` is the link you made to `site`) and `Log lines: 20`.
 3. See PATH one folder per line:
 
    ```bash

@@ -120,7 +120,7 @@ You will create your own Ubuntu server, `web01`, as a small virtual machine on y
    ```
 
    It prints nothing, because no process matches.
-3. Practise job control too. Start `sleep 300`, press **Ctrl+Z**, and run `jobs`. You see `[1]+  Stopped                 sleep 300`. Run `bg` to let it continue in the background, then `kill %1` to stop it. `jobs` reports `Terminated`.
+3. Practise job control too. Start `sleep 300`, press **Ctrl+Z**, and run `jobs`. You see `[1]+  Stopped                 sleep 300`. Run `bg` to let it continue in the background, then `kill %1` to stop it. The shell reports `Terminated` for it, straight away or after you next press Enter, and `jobs` then prints nothing.
 4. Leave the server with `exit`. You are back in your computer's terminal.
 
 **Check your work**

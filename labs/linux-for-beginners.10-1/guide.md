@@ -7,7 +7,7 @@ You will write a runbook for `web01`, launch a brand-new server, `web02`, and re
 **Where and cost**
 
 - **Environment:** your computer's terminal, `web01`, and a second Multipass server, `web02`, which you delete at the end.
-- **Time:** about 20 minutes.
+- **Time:** about 30 minutes.
 - **Cost:** free. `web02` uses 1 GB of memory, so both servers together need about 3 GB while they run.
 
 **Before you start**
@@ -45,6 +45,7 @@ You will write a runbook for `web01`, launch a brand-new server, `web02`, and re
    - site-backup.timer: 02:30 daily, archives in /var/backups/site, 7 kept
 
    ## Users, groups and folders
+   (the team setup from the permissions labs; the rebuild adds it on the new server)
    - group webteam: ubuntu, asha
    - /srv/webteam: owner root:webteam, mode 3770 (setgid and sticky bit)
 

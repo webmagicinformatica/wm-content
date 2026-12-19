@@ -13,14 +13,14 @@ You will cause a `Permission denied` error on purpose and fix it the right way: 
 **Before you start**
 
 - Continue in your Codespace from the previous lab. You need the users `asha` and `ravi` and the group `webteam`. Check with `getent group webteam`: it should end with `asha,ravi`.
-- You will switch between three users. The prompt shows who you are; if in doubt, run `whoami`. `sudo -iu asha` starts a shell as Asha, and `exit` brings you back to `codespace`. `sudo -u ravi command` runs a single command as Ravi.
+- You will switch between three users. The prompt shows who you are; if in doubt, run `whoami`. `sudo su - asha` starts a shell as Asha, and `exit` brings you back to `codespace`. `sudo runuser -u ravi -- command` runs a single command as Ravi. (On an ordinary Ubuntu server you would write `sudo -iu asha` and `sudo -u ravi command`, but your Codespace's sudo rule only allows running commands as root.)
 
 ## Cause the error
 
 1. Switch to Asha and create a file in the shared `/tmp` folder. She starts it as a private note, so she makes it readable only by herself:
 
    ```bash
-   sudo -iu asha
+   sudo su - asha
    echo "Launch plan: new homepage on Friday" > /tmp/plan.txt
    chmod 600 /tmp/plan.txt
    ls -l /tmp/plan.txt
@@ -31,7 +31,7 @@ You will cause a `Permission denied` error on purpose and fix it the right way: 
 
    ```bash
    exit
-   sudo -u ravi cat /tmp/plan.txt
+   sudo runuser -u ravi -- cat /tmp/plan.txt
    ```
 
    You see `cat: /tmp/plan.txt: Permission denied`.
@@ -43,7 +43,7 @@ Asha now wants the team to read the plan. Ravi isn't the owner, so Linux checks 
 1. Switch to Asha again and give the group read access with symbolic `chmod`:
 
    ```bash
-   sudo -iu asha
+   sudo su - asha
    chmod g+r /tmp/plan.txt
    ls -l /tmp/plan.txt
    ```
@@ -68,7 +68,7 @@ Asha now wants the team to read the plan. Ravi isn't the owner, so Linux checks 
 
    ```bash
    exit
-   sudo -u ravi cat /tmp/plan.txt
+   sudo runuser -u ravi -- cat /tmp/plan.txt
    ```
 
    Ravi now reads `Launch plan: new homepage on Friday`.
@@ -79,7 +79,7 @@ Asha now wants the team to read the plan. Ravi isn't the owner, so Linux checks 
 1. As Asha, create a small script in her home folder and try to run it:
 
    ```bash
-   sudo -iu asha
+   sudo su - asha
    cat > ~/deploy.sh <<'EOF'
    #!/bin/bash
    echo "Deploying the shop site as $(whoami)"
@@ -147,7 +147,7 @@ Asha now wants the team to read the plan. Ravi isn't the owner, so Linux checks 
 **Check your work**
 
 - `sudo stat -c '%a %n' /tmp/plan.txt /home/asha/deploy.sh /home/asha/demo_key` shows `640`, `700` and `600`. Use `sudo` here: on recent Ubuntu, Asha's home folder is closed to other users.
-- `sudo -u asha cat /tmp/plan.txt` and `sudo -u ravi cat /tmp/plan.txt` both print the plan.
+- `sudo runuser -u asha -- cat /tmp/plan.txt` and `sudo runuser -u ravi -- cat /tmp/plan.txt` both print the plan.
 
 **Clean up**
 

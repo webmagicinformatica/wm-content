@@ -38,7 +38,7 @@ Anyone between you and the repository, or anyone who breaks into a mirror, could
 
 - Keys you add yourself go in **`/etc/apt/keyrings/`**, one file per repository. Keys installed by your distribution's packages live in `/usr/share/keyrings/`.
 - Each source names its own key with **`Signed-By`** (deb822) or **`signed-by=`** (one-line format). That key is then trusted for that repository only, so a third-party key can never vouch for Ubuntu's own packages.
-- The old tool `apt-key` added keys that every repository could use. It is deprecated and has been removed from the newest releases. If a guide tells you to run `apt-key add`, look for a newer guide.
+- The old tool `apt-key` added keys that every repository could use. It is deprecated: Ubuntu 24.04 still has it but prints a warning, and newer releases, such as Debian 13, have removed it. If a guide tells you to run `apt-key add`, look for a newer guide.
 
 ## Installing a downloaded .deb
 
