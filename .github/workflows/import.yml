@@ -1,0 +1,90 @@
+# Loads courses from this library into the website (wm-lms P10-11) through its content library API.
+#   Pull request: a dry run of the courses the change touches (nothing changes on the site); the result is in the
+#                 run's summary.
+#   Merge to main: the real import of those courses. The site only lets this token create new courses (as Coming
+#                 soon) and update Coming-soon ones; others are reported as skipped.
+#   Manual run:   any courses (or "all"), dry run or import.
+# Needs the Actions secret LMS_CONTENT_TOKEN (site: Admin → Settings → Integrations → Content import). Without it
+# the job says so and passes.
+name: Import to the site
+
+on:
+  pull_request:
+    paths: ["courses/**", "lessons/**", "labs/**"]
+  push:
+    branches: [main]
+    paths: ["courses/**", "lessons/**", "labs/**"]
+  workflow_dispatch:
+    inputs:
+      courses:
+        description: 'Course slugs separated by spaces, or "all"'
+        required: true
+        default: all
+      mode:
+        description: Dry run (changes nothing) or import
+        type: choice
+        options: [dry-run, import]
+        default: dry-run
+
+permissions:
+  contents: read
+
+# One import run at a time; a newer push waits rather than cancelling one that is talking to the site.
+concurrency:
+  group: lms-import-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  import:
+    name: Import to the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/curriculum/requirements.txt
+
+      - name: Install
+        run: pip install -r tools/curriculum/requirements.txt
+
+      - name: Dry run (pull request)
+        if: github.event_name == 'pull_request'
+        env:
+          LMS_CONTENT_TOKEN: ${{ secrets.LMS_CONTENT_TOKEN }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python3 -m tools.lms_import --changed "$BASE" "$HEAD"
+
+      - name: Import (merge to main)
+        if: github.event_name == 'push'
+        env:
+          LMS_CONTENT_TOKEN: ${{ secrets.LMS_CONTENT_TOKEN }}
+          BASE: ${{ github.event.before }}
+          HEAD: ${{ github.sha }}
+        run: python3 -m tools.lms_import --changed "$BASE" "$HEAD" --apply
+
+      - name: Manual run
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          LMS_CONTENT_TOKEN: ${{ secrets.LMS_CONTENT_TOKEN }}
+          COURSES: ${{ inputs.courses }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          apply=""
+          [ "$MODE" = "import" ] && apply="--apply"
+          if [ "$COURSES" = "all" ]; then
+            python3 -m tools.lms_import --all $apply
+          else
+            # Slugs only: letters, digits and hyphens, separated by spaces.
+            case "$COURSES" in *[!a-z0-9\ -]*) echo "course slugs may only contain a-z, 0-9 and -"; exit 1 ;; esac
+            # shellcheck disable=SC2086  # one argument per slug
+            python3 -m tools.lms_import --courses $COURSES $apply
+          fi

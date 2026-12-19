@@ -120,6 +120,30 @@ The migration rewrites `lessons/`, `labs/`, `courses/`, `state/` and `generator/
 re-run it only while wm-lms is still the master copy. It needs `--force` to write into this repository (without
 it, use `--out DIR`), and refuses a library holding a course wm-lms doesn't have unless `--force` is given twice.
 
+## Load courses into the site
+
+`.github/workflows/import.yml` posts each course's bundle to the site's content library API
+(`/api/content-library/courses/<slug>/import`) with the Actions secret **`LMS_CONTENT_TOKEN`** (make it in the site:
+Admin → Settings → Integrations → Content import).
+
+- **Pull request** touching `courses/`, `lessons/` or `labs/`: a dry run of the courses it affects (a lesson counts
+  for every course that lists it). Nothing changes on the site; the run's summary shows what would.
+- **Merge to `main`**: the real import of those courses.
+- **Manual run** (Actions → Import to the site): any courses or `all`, dry run or import.
+
+The site lets this token **create new courses (as Coming soon) and update Coming-soon ones only**; a published,
+draft or archived course is reported as *skipped* and stays as it is (published courses are updated with the
+site's admin script). Only `importer: outline-bundle` courses go through the API; Azure Foundation still loads with
+the admin script. Locally:
+
+```bash
+LMS_CONTENT_TOKEN=... python3 -m tools.lms_import --courses git-for-beginners           # dry run
+LMS_CONTENT_TOKEN=... python3 -m tools.lms_import --changed origin/main HEAD --apply     # what a merge does
+```
+
+A dry run's lesson ids were rolled back: never store them. If a real import answers 524 (the site took over
+100 s), it may still have finished: check the course before running it again.
+
 ## Not in the library yet
 
 - **Courses that exist only in the LMS database** (published, with recorded videos, no source files):
@@ -155,7 +179,8 @@ it, use `--out DIR`), and refuses a library holding a course wm-lms doesn't have
   the renderer. It runs after P10-12, when a shared key has one LMS lesson id; the same lesson then appears in
   each course's folder with the same id, and the renderer records one video for it. It replaces `assign-ids`,
   which is dropped here, as is `wave.py` (which drove wm-lms workflows).
-- P10-11 loads courses into the LMS from here (admin import API and a workflow) and removes the copies in wm-lms.
+- P10-11: loading into the LMS from here is built (above); wm-lms drops its copies once the token is set and the
+  first imports have run.
 - **P10-12 makes a shared key one LMS lesson**; `state/lms-ids.json` then has one id per key. It needs a rule for
   per-course differences: 11 shared lessons have a different length in some courses (15 course entries override
   `minutes`, e.g. `gh-actions.39`, `gh-collab.02`); in all, 117 course entries carry overrides, mostly of the brief
