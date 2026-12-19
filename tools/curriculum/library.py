@@ -10,8 +10,12 @@ On disk (README.md "Layout"):
 
 A course entry for a lesson is just its key when the course uses the lesson as the lesson's meta describes it.
 When this course's plan differs (another length, other exam tags, a different emphasis), the entry carries only
-those fields: `{key: core-git.01, minutes: 6}`. A field set to null removes it for this course. A lesson already
+those fields: `{key: core-git.01, exam: [D2]}`. A field set to null removes it for this course. A lesson already
 recorded in a published course (`kind: recorded`) has no key: its entry is written out in full.
+
+One lesson, many courses (P10-12): a shared lesson is one LMS lesson, linked from every course that lists it, so
+it has one length. Its `minutes` always come from its meta.json: a course entry can't override them (the validator
+warns about one, and the outline and the bundle ignore it).
 
 `outline_from_library(slug)` rebuilds the outline dict the stages, prompts and bundle builder use, in the same
 shape as wm-lms's old `curriculum/<slug>/outline.json` (lessons that are not shared carry an explicit `key`, labs
@@ -135,6 +139,15 @@ def library_ids() -> frozenset:
     return _LIBRARY_IDS[p]
 
 
+def is_shared(meta: dict) -> bool:
+    """A lesson meant for several courses (`shared`), or one more than one course lists: one LMS row for all."""
+    return bool(meta.get("shared")) or len(meta.get("used_by") or []) > 1
+
+
+# Fields a course entry can't override on a shared lesson: one LMS lesson has one value (P10-12).
+SHARED_FIXED = ("minutes",)
+
+
 def default_lesson(key: str, meta: dict, slug: str) -> dict:
     """The outline lesson a bare key in course `slug` stands for. Its `kind`: "course" for a lesson that is not
     shared; for a shared one "new" in the course that first needed it (when it is not a planned library.json
@@ -155,10 +168,11 @@ def lesson_from_entry(entry, slug: str) -> dict:
     key = entry_key(entry)
     if key is None:  # recorded in a published course: written out in full in the course file
         return dict(entry)
-    out = default_lesson(key, lesson_meta(key), slug)
+    meta = lesson_meta(key)
+    out = default_lesson(key, meta, slug)
     if isinstance(entry, dict):
         for k, v in entry.items():
-            if k == "key":
+            if k == "key" or (k in SHARED_FIXED and is_shared(meta)):
                 continue
             if v is None and k != "ref":
                 out.pop(k, None)
@@ -220,12 +234,12 @@ def course_entry(lesson: dict, key: str | None, meta: dict | None, slug: str):
     base = default_lesson(key, meta, slug)
     over = {}
     for k, v in lesson.items():
-        if k in ("key", "ref"):
+        if k in ("key", "ref") or (k in SHARED_FIXED and is_shared(meta)):
             continue
         if k not in base or base[k] != v:
             over[k] = v
     for k in base:
-        if k not in lesson and k not in ("key", "ref"):
+        if k not in lesson and k not in ("key", "ref") and not (k in SHARED_FIXED and is_shared(meta)):
             over[k] = None
     if bool(lesson.get("ref")) and not lesson.get("key") and not meta.get("shared"):
         raise OutlineError(f"{key}: the outline uses it as a shared lesson (ref), but lessons/{key}/meta.json says it is not shared")

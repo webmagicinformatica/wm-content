@@ -59,12 +59,27 @@ class YamlTests(unittest.TestCase):
         same = library.default_lesson("core-git.01", meta, "c2")
         self.assertEqual(same["kind"], "reuse")
         self.assertEqual(library.course_entry(same, "core-git.01", meta, "c2"), "core-git.01")
-        other = {**same, "minutes": 8}
+        other = {**same, "exam": ["D2"]}
         other.pop("analogy")
         entry = library.course_entry(other, "core-git.01", meta, "c2")
-        self.assertEqual(entry, {"key": "core-git.01", "minutes": 8, "analogy": None})
+        self.assertEqual(entry, {"key": "core-git.01", "exam": ["D2"], "analogy": None})
         with mock.patch.object(library, "lesson_meta", return_value=meta):
             self.assertEqual(library.lesson_from_entry(entry, "c2"), other)  # null removes the field
+
+    def test_a_shared_lesson_has_one_length(self):
+        """P10-12: one LMS lesson for every course, so its minutes are its meta.json's; a course can't override them."""
+        meta = {"key": "core-git.01", "title": "T", "minutes": 6, "shared": True, "brief": {}, "first_course": "c1"}
+        longer = {**library.default_lesson("core-git.01", meta, "c2"), "minutes": 8}
+        self.assertEqual(library.course_entry(longer, "core-git.01", meta, "c2"), "core-git.01")
+        self.assertEqual(library.course_entry({k: v for k, v in longer.items() if k != "minutes"}, "core-git.01", meta, "c2"), "core-git.01")
+        with mock.patch.object(library, "lesson_meta", return_value=meta):
+            self.assertEqual(library.lesson_from_entry({"key": "core-git.01", "minutes": 8}, "c2")["minutes"], 6)
+        # a course's own lesson (used by one course) keeps its course's value
+        own = {**meta, "shared": False, "used_by": ["c1"]}
+        with mock.patch.object(library, "lesson_meta", return_value=own):
+            self.assertEqual(library.lesson_from_entry({"key": "c1.01", "minutes": 8}, "c1")["minutes"], 8)
+        # not marked shared, but listed by two courses: shared all the same
+        self.assertTrue(library.is_shared({**own, "used_by": ["c1", "c2"]}))
 
 
 class RealLibraryTests(unittest.TestCase):
@@ -155,6 +170,20 @@ class ValidatorTests(unittest.TestCase):
         for want in ("'no-such.01' has no folder", "is listed twice in the course", "is also listed in",
                      "keeps no lesson_id", "not the folder name", "1 not written yet"):
             self.assertIn(want, out)
+
+    def test_a_minutes_override_on_a_shared_lesson_is_a_warning_and_ignored(self):
+        course = library.load_course(PILOT)
+        key = next(library.entry_key(e) for s in course["sections"] for e in s["lessons"]
+                   if library.is_shared(library.lesson_meta(library.entry_key(e))))
+        minutes = library.lesson_meta(key)["minutes"]
+        for s in course["sections"]:
+            s["lessons"] = [{"key": key, "minutes": minutes + 3} if library.entry_key(e) == key else e for e in s["lessons"]]
+        library.write_yaml(core.course_file(PILOT), course)
+        rc, out = run_validator()
+        self.assertEqual(rc, 0, out)
+        self.assertIn(f"lesson {key!r} is shared (one LMS lesson for every course)", out)
+        b = bundle.build_bundle(PILOT, built="2026-12-19")
+        self.assertEqual({l["minutes"] for s in b["sections"] for l in s["lessons"] if l["key"] == key}, {minutes})
 
     def test_fix_rewrites_used_by(self):
         meta = core.read_json(core.lesson_dir("gh-actions.01") / "meta.json")

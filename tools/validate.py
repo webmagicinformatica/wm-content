@@ -22,7 +22,8 @@ Errors (exit code 1):
   one the check is skipped with a note, unless --renderer was given.
 
 Warnings (printed, exit code 0): lessons and labs no course uses, unexpected files, lms-ids entries for courses that
-no longer list the lesson.
+no longer list the lesson, a course entry that sets `minutes` on a shared lesson (P10-12: one LMS lesson has one
+length, its meta.json's; the override is ignored).
 """
 
 from __future__ import annotations
@@ -223,6 +224,10 @@ class Validator:
                         self.err(f"{sw}: lesson {key!r} has no folder lessons/{key}/")
                     else:
                         self.lesson_title(sw, key, e, lessons[key])
+                        if isinstance(e, dict) and "minutes" in e and library.is_shared(lessons[key]):
+                            self.warn(f"{sw}: lesson {key!r} is shared (one LMS lesson for every course), so its length is "
+                                      f"its meta.json's ({lessons[key].get('minutes')} min); this course's minutes: "
+                                      f"{e['minutes']} are ignored (remove them)")
                     if key in seen_lessons:
                         self.err(f"{sw}: lesson {key!r} is listed twice in the course")
                     seen_lessons.add(key)
