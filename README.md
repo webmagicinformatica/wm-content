@@ -132,10 +132,11 @@ Admin → Settings → Integrations → Content import).
   loads them all; an unchanged Coming-soon course doesn't change).
 - **Manual run** (Actions → Import to the site): any courses or `all`, dry run or import.
 
-The site lets this token **create new courses (as Coming soon) and update Coming-soon ones only**; a published,
-draft or archived course is reported as *skipped* and stays as it is (published courses are updated with the
-site's admin script). Only `importer: outline-bundle` courses go through the API; Azure Foundation still loads with
-the admin script. Locally:
+The site lets this token **create new courses (as Coming soon), update Coming-soon ones, and update published ones
+in place only** (owner, 19 Dec: nothing is ever removed from a live course and learner progress stays; a removal
+is a manual admin job). A draft or archived course is reported as *skipped* and stays as it is. Outline courses
+send their `build-bundle`; Azure Foundation sends the three `build-azure` files (labs missing from them stay on the
+site; icons and the cover aren't sent). Locally:
 
 ```bash
 LMS_CONTENT_TOKEN=... python3 -m tools.lms_import --courses git-for-beginners           # dry run
