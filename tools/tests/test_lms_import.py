@@ -12,10 +12,12 @@ from tools import lms_import
 
 
 class LmsImportTest(unittest.TestCase):
-    def test_only_outline_bundle_courses_go_through_the_api(self):
+    def test_outline_and_azure_courses_go_through_the_api(self):
         slugs = lms_import.api_courses()
         self.assertIn("git-for-beginners", slugs)
-        self.assertNotIn("azure-foundation", slugs)  # loaded by the admin script (build-azure)
+        self.assertIn("azure-foundation", slugs)
+        self.assertEqual(sorted(lms_import.build("azure-foundation")), ["labs.json", "page.json", "quizzes.json"])
+        self.assertEqual(lms_import.build("git-for-beginners")["slug"], "git-for-beginners")
 
     def test_answers_are_reported_and_only_real_problems_fail(self):
         answers = {
@@ -49,9 +51,8 @@ class LmsImportTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("LMS_CONTENT_TOKEN", out.getvalue())
 
-    def test_unknown_or_azure_course_is_refused(self):
+    def test_unknown_course_is_refused(self):
         with redirect_stdout(io.StringIO()):
-            self.assertEqual(lms_import.main(["--courses", "azure-foundation"]), 2)
             self.assertEqual(lms_import.main(["--courses", "no-such-course"]), 2)
 
 

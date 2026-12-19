@@ -2,12 +2,14 @@
 #   Pull request: a dry run of the courses the change touches (nothing changes on the site); the result is in the
 #                 run's summary.
 #   Merge to main: the real import of every course (see concurrency below). The site only lets this token create new
-#                 courses (as Coming soon) and update Coming-soon ones; others are reported as skipped, with a warning.
+#                 courses (as Coming soon), update Coming-soon ones and update published ones in place
+#                 (never removing anything); draft and archived ones are reported as skipped, with a warning.
 #   Manual run:   any courses (or "all"), dry run or import.
 # Needs the Actions secret LMS_CONTENT_TOKEN (site: Admin → Settings → Integrations → Content import). Without it
 # the job says so and passes (with a warning on main). The secret is also given to pull request runs from branches of
 # this private repository, whose workflow file comes from the branch: anyone who can push here can use the token.
-# It can only create Coming-soon courses and change Coming-soon ones, and it is rotated from the site.
+# It can't remove anything from a published course, touch draft or archived ones, learners or prices, and it is
+# rotated from the site.
 name: Import to the site
 
 on:
@@ -33,7 +35,7 @@ permissions:
 
 # One import run at a time; a newer push waits rather than cancelling one that is talking to the site. GitHub keeps
 # only the newest waiting run, so a merge imports every course (not just the ones it changed): the run that does go
-# ahead then carries every merge it replaced. Importing an unchanged Coming-soon course changes nothing.
+# ahead then carries every merge it replaced. Importing an unchanged course changes nothing.
 concurrency:
   group: lms-import-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
   cancel-in-progress: false

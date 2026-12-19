@@ -2,12 +2,14 @@
 
 Builds each course's importer bundle (`tools.curriculum build-bundle`) and posts it to the site's content library
 API, `POST /api/content-library/courses/<slug>/import`, with the `LMS_CONTENT_TOKEN` secret in `X-Content-Token`.
-The site only lets this token create new courses (as Coming soon) and update courses that are still Coming soon;
-a published, draft or archived course answers 409 and is reported as skipped, not as a failure.
+The site lets this token create new courses (as Coming soon), update Coming-soon courses, and update Published ones
+in place only (owner 19 Dec, "safe auto-update": nothing is removed from a live course); a draft or archived course
+answers 409 and is reported as skipped, not as a failure.
 
 Which courses: `--courses a b`, `--all`, or `--changed BASE HEAD` (the courses a git diff touches: a course file
-or folder, a lesson any course lists, a lab). Only `importer: outline-bundle` courses can go through the API;
-Azure Foundation (`build-azure`) still loads with the admin script.
+or folder, a lesson any course lists, a lab). `importer: outline-bundle` courses send `build-bundle`; Azure
+Foundation sends the three files of `build-azure` (labs missing from them stay on the site, icons and cover aren't
+sent).
 
 Dry run unless `--apply`. A dry run changes nothing on the site, and the lesson ids it prints were rolled back:
 never store them. A real import that takes over 100 s comes back as 524 from Cloudflare while the import goes on
@@ -29,7 +31,7 @@ import urllib.request
 from pathlib import Path
 
 from tools.curriculum import core, library
-from tools.curriculum.bundle import build_bundle
+from tools.curriculum.bundle import AZURE, build_azure, build_bundle
 from tools.curriculum.core import OutlineError
 
 API = os.environ.get("LMS_API_URL", "https://api.webmagicinformatica.com")
@@ -39,8 +41,13 @@ TIMEOUT = 180
 
 
 def api_courses() -> list[str]:
-    """Courses this tool can load: the ones built with build-bundle."""
-    return [s for s in library.course_slugs() if library.load_course(s).get("importer") == "outline-bundle"]
+    """Courses this tool can load: the ones built with build-bundle, and Azure Foundation (build-azure)."""
+    return [s for s in library.course_slugs()
+            if library.load_course(s).get("importer") in ("outline-bundle", "azure-foundation")]
+
+
+def build(slug: str) -> dict:
+    return build_azure(slug) if library.load_course(slug).get("importer") == "azure-foundation" else build_bundle(slug)
 
 
 def changed_courses(base: str, head: str) -> list[str]:
@@ -124,7 +131,7 @@ def run(slugs: list[str], *, apply: bool, token: str) -> tuple[list[str], bool]:
     lines += ["| Course | Result | Details |", "|---|---|---|"]
     for slug in slugs:
         try:
-            bundle = build_bundle(slug)
+            bundle = build(slug)
         except OutlineError as e:
             failed = True
             lines.append(f"| `{slug}` | **can't build** | {_cell(e)} |")
@@ -141,8 +148,7 @@ def run(slugs: list[str], *, apply: bool, token: str) -> tuple[list[str], bool]:
             msg, _, _ = _detail(data)
             lines.append(f"| `{slug}` | skipped | {_cell(msg)} |")
             if os.environ.get("GITHUB_ACTIONS"):
-                print(f"::warning title={slug} not loaded::Only new and Coming-soon courses load from here; "
-                      "update this course with the site's admin script.")
+                print(f"::warning title={slug} not loaded::{_cell(msg)}")
         elif status == 422:
             msg, problems, _ = _detail(data)
             failed = True
