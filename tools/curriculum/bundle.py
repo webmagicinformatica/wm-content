@@ -34,15 +34,15 @@ ENV_NAMES = {
 
 def md_to_html(md: str) -> str:
     try:
-        import markdown  # noqa: PLC0415
+        from markdown_it import MarkdownIt  # noqa: PLC0415
     except ImportError as e:  # pragma: no cover - CI installs it from tools/curriculum/requirements.txt
-        raise SystemExit("the Python package 'markdown' is missing: pip install -r tools/curriculum/requirements.txt") from e
+        raise SystemExit("the Python package 'markdown-it-py' is missing: pip install -r tools/curriculum/requirements.txt") from e
     # The page shows the title already: drop the Markdown's own first-level heading.
     md = re.sub(r"\A\s*#\s+[^\n]*\n", "", md, count=1)
-    # No raw HTML from generated text: escape tags outside code (markdown keeps code escaped itself).
-    parts = re.split(r"(```.*?```|`[^`\n]*`)", md, flags=re.S)
-    md = "".join(p if p.startswith("`") else p.replace("<", "&lt;").replace(">", "&gt;") for p in parts)
-    return markdown.markdown(md, extensions=["tables", "fenced_code", "sane_lists"], output_format="html")
+    # CommonMark (P10-05): code blocks under a numbered step stay code blocks, ```` fences can show ``` examples, and
+    # html=False turns any raw HTML in generated text into visible text (escaped), in code or not.
+    renderer = MarkdownIt("commonmark", {"html": False}).enable("table").enable("strikethrough")
+    return renderer.render(md)
 
 
 def _inline(text: str) -> str:

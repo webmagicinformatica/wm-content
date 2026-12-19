@@ -44,7 +44,7 @@ REAL_RENDERER = _find_renderer()
 HAS_VALIDATOR = shutil.which("node") is not None and REAL_RENDERER is not None
 NEEDS_VALIDATOR = "node and a wm-course-renderer checkout (RENDERER_DIR) are needed for validate-jobs"
 try:
-    import markdown  # noqa: F401
+    import markdown_it  # noqa: F401
 
     HAS_MARKDOWN = True
 except ImportError:  # CI installs it (tools/curriculum/requirements.txt); locally the bundle tests are skipped
@@ -325,7 +325,7 @@ class JobTests(unittest.TestCase):
         self.assertEqual(out["script"]["lines"], job["script"]["lines"])  # the teaching stays the same
 
 
-@unittest.skipUnless(HAS_MARKDOWN, "pip install markdown to run the bundle tests")
+@unittest.skipUnless(HAS_MARKDOWN, "pip install markdown-it-py to run the bundle tests")
 class BundleTests(TempTree):
     def test_outline_only_bundle(self):
         b = bundle.build_bundle(PILOT)
@@ -478,3 +478,29 @@ class LivePathTests(TempTree):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(HAS_MARKDOWN, "pip install markdown-it-py to run the bundle tests")
+class MarkdownTests(unittest.TestCase):
+    """P10-05: lab steps with code under them, ```` fences around ``` examples, and raw HTML in text."""
+
+    def test_code_under_a_numbered_step_is_a_code_block(self):
+        md = "# Title\n\n9. Add this:\n\n   ```html\n   <nav>\n     <ul></ul>\n   </nav>\n   ```\n\n10. Save.\n"
+        out = bundle.md_to_html(md)
+        self.assertNotIn("```", out)
+        self.assertNotIn("Title", out)
+        self.assertIn('<pre><code class="language-html">&lt;nav&gt;\n  &lt;ul&gt;&lt;/ul&gt;\n&lt;/nav&gt;\n</code></pre>', out)
+        self.assertIn('<ol start="9">', out)
+        self.assertEqual(out.count("<ol"), 1)  # one list: the code block sits inside step 9
+
+    def test_four_backtick_fence_shows_a_three_backtick_example(self):
+        out = bundle.md_to_html("````markdown\n```suggestion\n<h2>Hi</h2>\n```\n````\n")
+        self.assertIn("```suggestion\n&lt;h2&gt;Hi&lt;/h2&gt;\n```", out)
+        self.assertNotIn("&amp;lt;", out)
+
+    def test_raw_html_in_text_is_shown_not_run(self):
+        out = bundle.md_to_html('Type <your name> and <script>alert(1)</script> | `<b>`\n')
+        self.assertNotIn("<script", out)
+        self.assertNotIn("<your", out)
+        self.assertIn("&lt;your name&gt;", out)
+        self.assertIn("<code>&lt;b&gt;</code>", out)
