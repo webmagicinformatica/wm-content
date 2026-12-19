@@ -153,7 +153,7 @@ class ValidatorTests(unittest.TestCase):
         rc, out = run_validator()
         self.assertEqual(rc, 1)
         for want in ("'no-such.01' has no folder", "is listed twice in the course", "is also listed in",
-                     "gh-actions.01: lesson.md is missing", "keeps no lesson_id", "not the folder name"):
+                     "keeps no lesson_id", "not the folder name", "1 not written yet"):
             self.assertIn(want, out)
 
     def test_fix_rewrites_used_by(self):
@@ -185,6 +185,27 @@ class AgainstWmLmsTests(unittest.TestCase):
             results = check_bundles.check(LMS)
         self.assertEqual(len(results), 10)
         self.assertEqual({k: v for k, v in results.items() if v}, {})
+
+    def test_the_importer_checks_are_a_verbatim_copy(self):
+        """bundle.py's copy of the importer's checks must not drift from wm-lms (they decide what it accepts)."""
+        import ast  # noqa: PLC0415
+        import inspect  # noqa: PLC0415
+
+        wanted = {
+            "backend/app/scripts/import_course_outline.py": ("_is_str_list", "_shape_problems", "check_bundle"),
+            "backend/app/services/content_keys.py": ("clean_key", "lab_key"),
+        }
+        for rel, names in wanted.items():
+            src = (LMS / rel).read_text(encoding="utf-8")
+            tree = ast.parse(src)
+            theirs = {n.name: ast.get_source_segment(src, n) for n in tree.body if isinstance(n, ast.FunctionDef)}
+            for name in names:
+                self.assertTrue(name in theirs, f"{rel} has no {name}")
+                self.assertEqual(inspect.getsource(getattr(bundle, name)).rstrip(), theirs[name].rstrip(), f"{name} differs from {rel}")
+            consts = {t.id: ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
+                      for t in n.targets if isinstance(t, ast.Name) and t.id in ("PAGE_KEYS", "KEY_MAX")}
+            for k, v in consts.items():
+                self.assertEqual(getattr(bundle, k), v, f"{k} differs from {rel}")
 
     @unittest.skipUnless(_renderer() is not None, "a renderer checkout is needed (RENDERER_DIR)")
     def test_migration_reproduces_this_library_and_is_idempotent(self):

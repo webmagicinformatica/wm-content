@@ -229,6 +229,9 @@ def course_entry(lesson: dict, key: str | None, meta: dict | None, slug: str):
             over[k] = None
     if bool(lesson.get("ref")) and not lesson.get("key") and not meta.get("shared"):
         raise OutlineError(f"{key}: the outline uses it as a shared lesson (ref), but lessons/{key}/meta.json says it is not shared")
+    if "title" in over and is_written(key):
+        raise OutlineError(f"{key}: its lesson is written as {meta['title']!r}; a course can't retitle it to {over['title']!r} "
+                           "(use another key for a different lesson)")
     return {"key": key, **over} if over else key
 
 
@@ -267,12 +270,159 @@ def lab_meta_from_outline(slug: str, key: str, lab: dict, guide: str = "guide.md
     return {"key": key, "course": slug, **{k: v for k, v in lab.items() if k not in LAB_PLACEMENT}, "guide": guide}
 
 
+def is_written(key: str) -> bool:
+    d = lesson_dir(key)
+    return (d / "lesson.md").exists() or (d / "video.json").exists()
+
+
+def lab_has_guide(key: str) -> bool:
+    d = lab_dir(key)
+    return (d / "guide.md").exists() or (d / "guide.html").exists()
+
+
+def module_prefixes() -> frozenset:
+    """Module ids lesson keys start with (`core-git`, `gh-actions`, `aws-iam`): from library.json, the catalog plan's
+    domain modules and the shared lessons in lessons/. A course slug must not be one of them, or its own lesson
+    keys (`<slug>.NN`) would collide with the module's."""
+    out = set(library_ids_modules())
+    plan = core.INPUTS / "catalog-plan.json"
+    if plan.exists():
+        for items in (read_json(plan).get("domain_modules") or {}).values():
+            for item in items if isinstance(items, list) else []:
+                out.add(str(item).split(":", 1)[0].strip())
+    if core.LESSONS.is_dir():
+        for mp in core.LESSONS.glob("*/meta.json"):
+            if read_json(mp).get("shared"):
+                out.add(mp.parent.name.rsplit(".", 1)[0])
+    return frozenset(x for x in out if x)
+
+
+def library_ids_modules() -> list[str]:
+    p = core.INPUTS / "library.json"
+    return [m["id"] for m in read_json(p).get("modules", [])] if p.exists() else []
+
+
+def _norm(title: str) -> str:
+    return " ".join(str(title or "").lower().split())
+
+
+def _old_course_keys(slug: str) -> tuple[dict[str, str], dict[str, str], list[str], list[str]]:
+    """From the existing course file: {title: key} of its own (not shared) lessons and of its labs, and all the
+    lesson and lab keys it lists. Empty when the course is new."""
+    if not core.course_file(slug).exists():
+        return {}, {}, [], []
+    course = load_course(slug)
+    lessons, labs, all_lessons, all_labs = {}, {}, [], []
+    for s in course.get("sections") or []:
+        for e in s.get("lessons") or []:
+            key = entry_key(e)
+            if not key:
+                continue
+            all_lessons.append(key)
+            mp = lesson_dir(key) / "meta.json"
+            if not mp.exists():
+                continue
+            meta = read_json(mp)
+            if not meta.get("shared"):
+                title = (e.get("title") if isinstance(e, dict) else None) or meta.get("title")
+                lessons.setdefault(_norm(title), key)
+        for e in s.get("labs") or []:
+            all_labs.append(e["key"])
+            mp = lab_dir(e["key"]) / "meta.json"
+            if mp.exists():
+                labs.setdefault(_norm(read_json(mp).get("title")), e["key"])
+    return lessons, labs, all_lessons, all_labs
+
+
+def carry_keys(outline: dict) -> None:
+    """Gives every course-only lesson and every lab of a (re-)planned outline an explicit key, so a re-plan never
+    re-labels written work: a lesson or lab whose title matches one in the existing course file keeps that key;
+    a new one gets the first `<slug>.NN` (labs `<slug>.NN-K`) that no lesson or lab folder uses yet."""
+    slug = outline["slug"]
+    old_lessons, old_labs, _, _ = _old_course_keys(slug)
+    taken = {p.name for p in core.LESSONS.iterdir()} if core.LESSONS.is_dir() else set()
+    taken |= {p.name for p in core.LABS.iterdir()} if core.LABS.is_dir() else set()
+    own = [l for s in outline["sections"] for l in s["lessons"] if l.get("kind") != "recorded" and not l.get("ref")]
+    used = {l["key"] for l in own if l.get("key")}
+    for l in own:
+        k = old_lessons.get(_norm(l.get("title")))
+        if not l.get("key") and k and k not in used:
+            l["key"] = k
+            used.add(k)
+    n = 0
+    for l in own:
+        if not l.get("key"):
+            n += 1
+            while f"{slug}.{n:02d}" in taken or f"{slug}.{n:02d}" in used:
+                n += 1
+            l["key"] = f"{slug}.{n:02d}"
+            used.add(l["key"])
+    used_labs = {lab["key"] for s in outline["sections"] for lab in s.get("labs") or [] if lab.get("key")}
+    for si, s in enumerate(outline["sections"], start=1):
+        for ki, lab in enumerate(s.get("labs") or [], start=1):
+            if lab.get("key"):
+                continue
+            k = old_labs.get(_norm(lab.get("title")))
+            if not k or k in used_labs:
+                k, kk = lab_key(slug, si, ki), ki
+                while k in taken or k in used_labs:
+                    kk += 1
+                    k = f"{slug}.{si:02d}-{kk}"
+            lab["key"] = k
+            used_labs.add(k)
+
+
+def plan_problems(outline: dict) -> list[str]:
+    """Why writing this outline (after carry_keys) into the library would break written work. Empty: safe."""
+    slug = outline["slug"]
+    errs = []
+    if slug in module_prefixes():
+        errs.append(f"the course slug {slug!r} is a lesson module id; its lesson keys would collide with the module's")
+    for r in iter_lessons(outline):
+        if r.key is None:
+            continue
+        mp = lesson_dir(r.key) / "meta.json"
+        if not mp.exists():
+            continue
+        meta = read_json(mp)
+        if meta.get("missing"):
+            errs.append(f"{r.key}: a lesson kept from another source ({', '.join(meta['missing'])} missing on purpose) can't be re-planned")
+            continue
+        same_title = _norm(meta.get("title")) == _norm(r.lesson["title"])
+        if not same_title and is_written(r.key):
+            errs.append(f"{r.key}: is written as {meta['title']!r}, not {r.lesson['title']!r}; use another key for a different lesson")
+        elif not same_title and r.lesson.get("kind") == "new" and set(meta.get("used_by") or []) - {slug}:
+            errs.append(f"{r.key}: already exists as {meta['title']!r} (used by {', '.join(meta['used_by'])}); a new shared lesson needs the next free number")
+    for s in outline["sections"]:
+        for lab in s.get("labs") or []:
+            key = lab["key"]
+            mp = lab_dir(key) / "meta.json"
+            if not mp.exists():
+                continue
+            old = read_json(mp)
+            if old.get("course") not in (None, slug):
+                errs.append(f"lab {key}: belongs to {old['course']}")
+            elif lab_has_guide(key) and lab_meta_from_outline(slug, key, lab, old.get("guide", "guide.md")) != old:
+                errs.append(f"lab {key} ({old.get('title')!r}) has a written guide; re-planning it would leave the guide out of "
+                            "step (delete the guide first to re-plan it, or keep its plan)")
+    return errs
+
+
 def save_outline(outline: dict, log=print) -> Path:
     """Writes an outline (from the outline stage or a converted sample) into the library: the course file, a
     meta.json for every lesson that has none yet (and refreshed ones for this course's own unwritten lessons),
     and the lab plans. Lessons other courses use, or that are already written, keep their meta: this course's
-    differences go into its course file."""
+    differences go into its course file.
+
+    A re-plan is safe for written work: carry_keys keeps keys by title, and plan_problems refuses a change that
+    would retitle a written lesson or re-plan a lab with a guide. Lessons and labs the old course file listed and
+    the new one doesn't are reported (their folders stay)."""
     slug = outline["slug"]
+    carry_keys(outline)
+    errs = plan_problems(outline)
+    if errs:
+        raise OutlineError("the outline can't be saved without breaking written work:\n  " + "\n  ".join(errs))
+    _, _, old_lessons, old_labs = _old_course_keys(slug)
     metas: dict[str, dict] = {}
     for r in iter_lessons(outline):
         if r.key is None:
@@ -294,6 +444,11 @@ def save_outline(outline: dict, log=print) -> Path:
     write_yaml(core.course_file(slug), course, course_header(outline.get("title", slug)))
     refresh_used_by()
     log(f"wrote courses/{slug}.yaml: {len(course['sections'])} sections, {len(metas)} lesson keys")
+    new_labs = {lab["key"] for s in course["sections"] for lab in s["labs"]}
+    for key in [k for k in dict.fromkeys(old_lessons) if k not in metas]:
+        log(f"note: lesson {key} is no longer in {slug}" + (" (no course uses it now; its folder stays)" if not usage_map().get(key) else ""))
+    for key in [k for k in dict.fromkeys(old_labs) if k not in new_labs]:
+        log(f"note: lab {key} is no longer in {slug}; its folder stays (orphaned)")
     return core.course_file(slug)
 
 

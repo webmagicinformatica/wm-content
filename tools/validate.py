@@ -8,7 +8,12 @@ Errors (exit code 1):
 - a lesson or lab key a course names that has no folder (lessons/<key>/meta.json, labs/<key>/meta.json);
 - keys that are not unique: a lesson twice in one course, a lab in two places, a key that is both a lesson and a lab,
   a meta.json whose `key` is not its folder name;
-- a lesson without lesson.md (unless its meta.json says why under `missing`), a Hindi script without the English one;
+- a lesson with a video script but no lesson.md (unless its meta.json says why under `missing`), a Hindi script
+  without the English one; a lesson that isn't written yet (neither file) is only counted, so a course can be
+  planned (and shown as Coming soon) before its lessons are written;
+- a written lesson whose title in a course (its meta.json title, or the course entry's `title`) isn't the
+  `lesson_title` of its video.json, or a course entry that retitles a written lesson;
+- a course slug that is a lesson module id (`core-git`, `gh-actions`), since its own lesson keys would collide;
 - a quiz file that is missing or not 10 questions of 4 different options;
 - a generated course that the generator's outline checks reject, or whose bundle the LMS importer would refuse;
 - `used_by` in a lesson's meta.json that does not match the course files (`--fix` rewrites it: it is derived);
@@ -65,6 +70,7 @@ def quiz_errors(q) -> list[str]:
 
 class Validator:
     def __init__(self, renderer_required: bool):
+        self.not_written: list[str] = []
         self.errors: list[str] = []
         self.warnings: list[str] = []
         self.notes: list[str] = []
@@ -73,6 +79,14 @@ class Validator:
 
     def err(self, msg: str) -> None:
         self.errors.append(msg)
+
+    def load_json(self, path: Path, where: str):
+        """read_json, or None with an error when the file isn't valid JSON."""
+        try:
+            return read_json(path)
+        except (ValueError, OSError) as e:
+            self.err(f"{where}: not valid JSON ({str(e)[:120]})")
+            return None
 
     def warn(self, msg: str) -> None:
         self.warnings.append(msg)
@@ -89,10 +103,10 @@ class Validator:
             if not mp.exists():
                 self.err(f"{where}: meta.json is missing")
                 continue
-            try:
-                meta = read_json(mp)
-            except ValueError as e:
-                self.err(f"{where}/meta.json: not valid JSON ({e})")
+            meta = self.load_json(mp, f"{where}/meta.json")
+            if not isinstance(meta, dict):
+                if meta is not None:
+                    self.err(f"{where}/meta.json: must be a JSON object")
                 continue
             metas[key] = meta
             if meta.get("key") != key:
@@ -100,16 +114,19 @@ class Validator:
             if not str(meta.get("title", "")).strip():
                 self.err(f"{where}/meta.json: title is missing")
             missing = meta.get("missing") or {}
-            if not (d / "lesson.md").exists() and "lesson.md" not in missing:
-                self.err(f"{where}: lesson.md is missing (or say why in meta.json `missing`)")
+            has_text, has_video = (d / "lesson.md").exists(), (d / "video.json").exists()
+            if not has_text and not has_video and "lesson.md" not in missing:
+                self.not_written.append(key)  # planned, not written yet: fine for a Coming-soon course
+            elif not has_text and "lesson.md" not in missing:
+                self.err(f"{where}: video.json without lesson.md (write the reading text, or say why in meta.json `missing`)")
             if (d / "video.hi.json").exists() and not (d / "video.json").exists():
                 self.err(f"{where}: video.hi.json without video.json")
             for f in ("video.json", "video.hi.json", "quiz.json"):
                 if (d / f).exists():
-                    try:
-                        data = read_json(d / f)
-                    except ValueError as e:
-                        self.err(f"{where}/{f}: not valid JSON ({e})")
+                    data = self.load_json(d / f, f"{where}/{f}")
+                    if not isinstance(data, dict):
+                        if data is not None:
+                            self.err(f"{where}/{f}: must be a JSON object")
                         continue
                     if f.startswith("video") and "lesson_id" in data:
                         self.err(f"{where}/{f}: the library keeps no lesson_id (it is deployment data: state/lms-ids.json)")
@@ -131,7 +148,11 @@ class Validator:
             if not (d / "meta.json").exists():
                 self.err(f"{where}: meta.json is missing")
                 continue
-            meta = read_json(d / "meta.json")
+            meta = self.load_json(d / "meta.json", f"{where}/meta.json")
+            if not isinstance(meta, dict):
+                if meta is not None:
+                    self.err(f"{where}/meta.json: must be a JSON object")
+                continue
             metas[key] = meta
             if meta.get("key") != key:
                 self.err(f"{where}/meta.json: key is {meta.get('key')!r}, not the folder name")
@@ -140,7 +161,7 @@ class Validator:
             if meta.get("guide", "guide.md") not in ("guide.md", "guide.html"):
                 self.err(f"{where}/meta.json: guide must be guide.md or guide.html")
             if (d / "cards.json").exists():
-                read_json(d / "cards.json")
+                self.load_json(d / "cards.json", f"{where}/cards.json")
             extra = sorted({p.name for p in d.iterdir()} - LAB_FILES)
             if extra:
                 self.warn(f"{where}: unexpected files: {', '.join(extra)}")
@@ -150,6 +171,7 @@ class Validator:
     def courses(self, lessons: dict, labs: dict) -> dict:
         lab_owner: dict[str, str] = {}
         stats = {"courses": 0, "quizzes": 0}
+        prefixes = library.module_prefixes()
         for p in sorted(core.COURSES.glob("*.yaml")):
             slug = p.stem
             where = f"courses/{p.name}"
@@ -163,6 +185,8 @@ class Validator:
                 continue
             if not core.SLUG.match(slug):
                 self.err(f"{where}: a slug is lowercase letters, digits and hyphens")
+            if slug in prefixes:
+                self.err(f"{where}: the slug {slug!r} is a lesson module id; its own lesson keys ({slug}.NN) would collide with the module's")
             importer = course.get("importer")
             if importer not in library.IMPORTERS:
                 self.err(f"{where}: importer must be one of {', '.join(library.IMPORTERS)}")
@@ -173,10 +197,16 @@ class Validator:
                 continue
             seen_lessons: set[str] = set()
             n_lessons = n_labs = n_quizzes = 0
+            shape_ok = True
             for si, s in enumerate(sections, start=1):
                 sw = f"{where} section {si}"
                 if not isinstance(s, dict) or not str(s.get("title", "")).strip():
                     self.err(f"{sw}: title is missing")
+                    continue
+                bad = [k for k in ("lessons", "labs") if not isinstance(s.get(k) or [], list)]
+                if bad or not isinstance(s.get("quiz") or {}, dict):
+                    self.err(f"{sw}: lessons and labs must be lists and quiz a mapping")
+                    shape_ok = False
                     continue
                 for e in s.get("lessons") or []:
                     try:
@@ -191,12 +221,16 @@ class Validator:
                         continue
                     if key not in lessons:
                         self.err(f"{sw}: lesson {key!r} has no folder lessons/{key}/")
+                    else:
+                        self.lesson_title(sw, key, e, lessons[key])
                     if key in seen_lessons:
                         self.err(f"{sw}: lesson {key!r} is listed twice in the course")
                     seen_lessons.add(key)
                 n_sec = len(s.get("lessons") or [])
                 for e in s.get("labs") or []:
                     key = e.get("key") if isinstance(e, dict) else None
+                    if not isinstance(key, (str, type(None))):
+                        key = None
                     if not key:
                         self.err(f"{sw}: a lab entry needs a key")
                         continue
@@ -213,15 +247,23 @@ class Validator:
                         self.err(f"{sw}: lab {key!r}: after_lesson must be 1 to {n_sec}")
                 quiz = s.get("quiz") or {}
                 if quiz.get("file"):
-                    qp = core.quiz_path(slug, si, s)
+                    try:
+                        qp = core.quiz_path(slug, si, s)
+                    except (OutlineError, TypeError) as x:
+                        self.err(f"{sw}: {x}")
+                        shape_ok = False
+                        continue
                     if qp.exists():
                         n_quizzes += 1
-                        for x in quiz_errors(read_json(qp)):
+                        data = self.load_json(qp, f"courses/{slug}/{quiz['file']}")
+                        for x in quiz_errors(data) if data is not None else []:
                             self.err(f"courses/{slug}/{quiz['file']}: {x}")
                     elif importer != "outline-bundle":
                         self.err(f"{sw}: quiz file {quiz['file']} is missing")
             stats["quizzes"] += n_quizzes
-            if importer == "outline-bundle":
+            if not shape_ok or any(e.startswith(where) and "has no folder" in e for e in self.errors):
+                pass  # the outline and bundle checks would only repeat these errors
+            elif importer == "outline-bundle":
                 self.generated_course(slug)
             elif importer == "azure-foundation":
                 self.azure_course(slug)
@@ -230,6 +272,23 @@ class Validator:
             if key not in lab_owner:
                 self.warn(f"labs/{key}: no course lists it")
         return stats
+
+    def lesson_title(self, where: str, key: str, entry, meta: dict) -> None:
+        """A written lesson keeps its title everywhere: the title the course shows is the one its video says."""
+        override = entry.get("title") if isinstance(entry, dict) else None
+        d = core.lesson_dir(key)
+        written = (d / "lesson.md").exists() or (d / "video.json").exists()
+        if override is not None and written and override != meta.get("title"):
+            self.err(f"{where}: lesson {key!r} is written as {meta.get('title')!r}; a course entry can't retitle it")
+            return
+        title = override if override is not None else meta.get("title")
+        if (d / "video.json").exists():
+            try:
+                video_title = read_json(d / "video.json").get("lesson_title")
+            except (ValueError, AttributeError):
+                return  # reported with the lesson
+            if video_title != title:
+                self.err(f"{where}: lesson {key!r} is titled {title!r} but its video.json says {video_title!r}")
 
     def generated_course(self, slug: str) -> None:
         from tools.curriculum.bundle import build_bundle, check_bundle  # noqa: PLC0415
@@ -356,7 +415,8 @@ class Validator:
         with_guide = sum(1 for k, m in labs.items() if (core.lab_dir(k) / m.get("guide", "guide.md")).exists())
         print("Library")
         print(f"  lessons:  {n} ({multi} shared by two or more courses; {shared} are library or domain lessons meant for sharing)")
-        print(f"            {with_text} with reading text (lesson.md), {with_video} with a video script, {with_hi} with a Hindi script")
+        print(f"            {with_text} with reading text (lesson.md), {with_video} with a video script, {with_hi} with a Hindi script, "
+              f"{len(self.not_written)} not written yet")
         print(f"  labs:     {len(labs)} ({with_guide} with a guide)")
         print(f"  courses:  {stats['courses']}, with {stats['quizzes']} section quizzes")
         print(f"  video scripts: {videos}")

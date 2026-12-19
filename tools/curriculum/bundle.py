@@ -157,26 +157,95 @@ def write_bundle(slug: str, out: Path | None = None, built: str | None = None, l
 
 
 # ---------------------------------------------------------------------------------------------
-# The importer's own checks (a copy of wm-lms backend/app/scripts/import_course_outline.py `check_bundle`,
-# so a bundle that fails here would be refused there; keep the two in step)
+# The importer's own checks, copied verbatim from wm-lms so a bundle that fails here would be refused there:
+# `PAGE_KEYS`, `_is_str_list`, `_shape_problems` and `check_bundle` from backend/app/scripts/import_course_outline.py,
+# `clean_key` and `lab_key` from backend/app/services/content_keys.py. Keep them in step: with WM_LMS_DIR set,
+# tools/tests/test_library.py compares the source of the copies and fails when they drift.
 # ---------------------------------------------------------------------------------------------
 
 KEY_MAX = 128
+PAGE_KEYS = ("description", "highlights", "who_this_is_for", "prerequisites", "learning_outcomes", "seo_title", "seo_description")
 
 
-def _clean_key(value) -> str | None:
+def clean_key(value) -> str | None:
+    """A bundle's key as stored: trimmed, None when empty or too long to store."""
     key = str(value or "").strip()
     return key if key and len(key) <= KEY_MAX else None
 
 
-def _lms_lab_key(slug: str, value) -> str | None:
-    key = _clean_key(value)
+def lab_key(course_slug: str, value) -> str | None:
+    """A lab's global key. Bundles name labs within their course ("01-1", "setup"), so those get the course
+    in front ("<slug>.lab-01-1"); a key that already has a dot is a library key and is kept as it is."""
+    key = clean_key(value)
     if key is None:
         return None
-    return key if "." in key else _clean_key(f"{slug}.lab-{key}")
+    return key if "." in key else clean_key(f"{course_slug}.lab-{key}")
+
+
+def _is_str_list(v) -> bool:
+    return isinstance(v, list) and all(isinstance(x, str) for x in v)
+
+
+def _shape_problems(b) -> list[str]:
+    """Types the rest of the importer relies on, so a malformed bundle is a clear 422, never a crash midway."""
+    if not isinstance(b, dict):
+        return ["the bundle must be a JSON object"]
+    errs: list[str] = []
+    if not isinstance(b.get("title"), str):
+        errs.append("title must be text")
+    page = b.get("page")
+    if page is not None:
+        if not isinstance(page, dict):
+            errs.append("page must be an object")
+        else:
+            for k in PAGE_KEYS:
+                v = page.get(k)
+                if v is not None and not isinstance(v, str) and not _is_str_list(v):
+                    errs.append(f"page.{k} must be text or a list of text")
+            if page.get("tools") is not None and not isinstance(page["tools"], list):
+                errs.append("page.tools must be a list")
+    sections = b.get("sections")
+    if not isinstance(sections, list):
+        return errs
+    for si, s in enumerate(sections, start=1):
+        if not isinstance(s, dict):
+            errs.append(f"section {si} must be an object")
+            continue
+        if not isinstance(s.get("title"), str):
+            errs.append(f"section {si}: title must be text")
+        for kind in ("lessons", "labs"):
+            items = s.get(kind, [])
+            if not isinstance(items, list):
+                errs.append(f"section {si}: {kind} must be a list")
+                continue
+            for i, item in enumerate(items, start=1):
+                if not isinstance(item, dict):
+                    errs.append(f"section {si} {kind} {i} must be an object")
+                    continue
+                for field in ("title", "html"):
+                    if not isinstance(item.get(field, ""), str):
+                        errs.append(f"section {si} {kind} {i}: {field} must be text")
+                if item.get("key") is not None and not isinstance(item["key"], str):
+                    errs.append(f"section {si} {kind} {i}: key must be text")
+                if item.get("reuse_from") is not None and not isinstance(item["reuse_from"], dict):
+                    errs.append(f"section {si} {kind} {i}: reuse_from must be an object")
+        q = s.get("quiz")
+        if q is None:
+            continue
+        if not isinstance(q, dict) or not isinstance(q.get("questions", []), list):
+            errs.append(f"section {si}: quiz must be an object with a list of questions")
+            continue
+        for qi, x in enumerate(q.get("questions", []), start=1):
+            if not isinstance(x, dict) or not isinstance(x.get("prompt"), str) or not isinstance(x.get("explanation", ""), str) \
+                    or not _is_str_list(x.get("options")) or not isinstance(x.get("correct"), int) or isinstance(x.get("correct"), bool):
+                errs.append(f"section {si} question {qi}: needs prompt and explanation (text), options (list of text), correct (number)")
+    return errs
 
 
 def check_bundle(b: dict, slug: str) -> list[str]:
+    shape = _shape_problems(b)
+    if shape:
+        return shape
     errs: list[str] = []
     if b.get("version") != 1:
         errs.append("version must be 1")
@@ -209,7 +278,7 @@ def check_bundle(b: dict, slug: str) -> list[str]:
                 errs.append(f"section {si} lesson {li}: duplicate title {lt!r}")
             seen.add(lt)
             if l.get("key") is not None:
-                k = _clean_key(l["key"])
+                k = clean_key(l["key"])
                 if k is None:
                     errs.append(f"section {si} lesson {li}: key is empty or longer than 128 characters")
                 elif k in lesson_keys:
@@ -243,7 +312,7 @@ def check_bundle(b: dict, slug: str) -> list[str]:
                 errs.append(f"section {si} lab {ki}: lab titles must be unique in the course")
             lab_titles.add(lt)
             if lab.get("key") is not None:
-                k = _lms_lab_key(slug, lab["key"])
+                k = lab_key(slug, lab["key"])
                 if k is None:
                     errs.append(f"section {si} lab {ki}: key is empty or too long")
                 elif k in lab_keys:

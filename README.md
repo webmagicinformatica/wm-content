@@ -35,7 +35,8 @@ tools/tests/              the tools' unit tests
 **Keys.** Lowercase letters, digits, dots and hyphens. Shared lessons use their library or domain module id
 (`core-git.01`, `gh-actions.07`); a course's own lessons are `<course-slug>.NN` (`git-for-beginners.03`). Labs are
 `<course-slug>.<NN-K>` (section NN, K-th lab) for generated courses and `azure-foundation.<name>` for Azure.
-A key never changes once a course uses it; reordering a course only reorders keys.
+A key never changes once a course uses it; reordering a course only reorders keys. A course slug can't be a
+module id (`core-git`, `gh-actions`), or its own lesson keys would collide with the module's.
 
 **meta.json of a lesson.** `title` and `minutes`; `brief` is what the video must teach (`after` is the goal: what
 the learner can do after it; `covers`, `show`, `exam` domain tags, `analogy`); `shared` is true for library and
@@ -62,8 +63,9 @@ wrote it. **`used_by` is derived** from the course files: don't edit it by hand,
     focus: [ ...10 things the quiz checks... ]
 ```
 
-A field set to `null` in a lesson entry removes it for this course. A lesson recorded in a published course that
-isn't in the library yet is written out in full with `kind: recorded` and `reuse_from`.
+A field set to `null` in a lesson entry removes it for this course. A course can't change the `title` of a written
+lesson (one with `lesson.md` or `video.json`): the title is the one its video says. A lesson recorded in a published
+course that isn't in the library yet is written out in full with `kind: recorded` and `reuse_from`.
 
 ## Add a lesson or a course
 
@@ -73,6 +75,14 @@ isn't in the library yet is written out in full with `kind: recorded` and `reuse
 - **Write the missing lessons, quizzes and labs with the generator**, which plans keys, writes lessons once and
   reuses the shared ones: `python3 -m tools.curriculum outline <slug>` (a new course from
   `generator/inputs/catalog-plan.json`), then `content <slug>`. Add `--dry-run` first to see the prompts and cost.
+  A course can be planned before it is written: the validator counts unwritten lessons, it doesn't fail on them.
+- **Re-planning a course** (`outline --force`, `from-sample --force`) is safe for written work: lessons and labs
+  keep their keys when their titles match the existing course file, new ones get unused keys, and the generator
+  refuses a plan that would retitle a written lesson, re-plan a lab that has a guide, or reuse a shared lesson
+  number that already holds another lesson. Lessons and labs a re-plan drops are reported; their folders stay.
+- **`content --force`** rewrites only lessons this course owns (no other course wrote or uses them). To rewrite a
+  lesson another course shares, name it: `--only core-git.01 --force`. Lessons kept from another source (meta.json
+  `missing`, the Azure Foundation lessons) are never generated.
 - **By hand:** make `lessons/<key>/` with `lesson.md` (first line `# <title>`) and `meta.json` (copy one and change
   `key`, `title`, `minutes`, `brief`), add a `video.json` when there is a script, list the key in a course, then run
   the validator. A lab is `labs/<key>/guide.md` plus `meta.json`, listed under a section's `labs`.
@@ -102,12 +112,13 @@ During the move (until wm-lms drops its copy, P10-11), two more checks compare w
 
 ```bash
 python3 tools/check_bundles.py --lms ../wm-lms               # bundles and Azure files equal wm-lms's
-python3 tools/migrate_from_wm_lms.py --lms ../wm-lms --renderer ../wm-course-renderer   # re-migrate
+python3 tools/migrate_from_wm_lms.py --lms ../wm-lms --renderer ../wm-course-renderer --force   # re-sync
 WM_LMS_DIR=../wm-lms python3 -m unittest tools.tests.test_library   # both, as tests
 ```
 
 The migration rewrites `lessons/`, `labs/`, `courses/`, `state/` and `generator/inputs/` from the sources, so
-re-run it only while wm-lms is still the master copy.
+re-run it only while wm-lms is still the master copy. It needs `--force` to write into this repository (without
+it, use `--out DIR`), and refuses a library holding a course wm-lms doesn't have unless `--force` is given twice.
 
 ## Not in the library yet
 
@@ -136,8 +147,17 @@ re-run it only while wm-lms is still the master copy.
 - **The Curriculum workflow** (wm-lms `.github/workflows/curriculum.yml`, which runs the generator on the API and
   opens a PR) is not ported yet. It needs this repository's Actions secret `ANTHROPIC_API_KEY`, which only the owner
   can add (Settings → Secrets and variables → Actions). Until then, run the generator locally.
-- `assign-ids` (held renderer jobs per course) is dropped: P10-13 syncs `video.json` to the renderer as
-  `jobs/lessons/<key>.json` with the LMS id from `state/lms-ids.json`. `wave.py` (which drove wm-lms workflows) is
-  dropped too.
+- **Renderer sync (P10-13), not built yet.** The renderer's `validate-jobs` and daily planner need job files at
+  `jobs/<slug>/<nnn>-<lesson_id>.json` whose `course_slug` equals the folder name (`<nnn>` is the lesson's position
+  in the course). So the sync writes one job per (lesson key, course): for each course file and each written lesson
+  in it, `jobfile.retarget()` turns `video.json` into that course's job (course fields, YouTube text and the LMS
+  `lesson_id` from `state/lms-ids.json`), plus `<nnn>-<lesson_id>.hi.json` from `video.hi.json`, and opens a PR in
+  the renderer. It runs after P10-12, when a shared key has one LMS lesson id; the same lesson then appears in
+  each course's folder with the same id, and the renderer records one video for it. It replaces `assign-ids`,
+  which is dropped here, as is `wave.py` (which drove wm-lms workflows).
 - P10-11 loads courses into the LMS from here (admin import API and a workflow) and removes the copies in wm-lms.
-- P10-12 makes a shared key one LMS lesson; `state/lms-ids.json` then has one id per key.
+- **P10-12 makes a shared key one LMS lesson**; `state/lms-ids.json` then has one id per key. It needs a rule for
+  per-course differences: 11 shared lessons have a different length in some courses (15 course entries override
+  `minutes`, e.g. `gh-actions.39`, `gh-collab.02`); in all, 117 course entries carry overrides, mostly of the brief
+  (`after`, `covers`, `exam`). One LMS lesson has one length, so P10-12 must pick one (the written lesson's `meta.json` minutes is the
+  obvious choice) or keep per-course values on the course link.

@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """One-shot migration: rebuild the content library from wm-lms and wm-course-renderer checkouts (P10-10).
 
-    python3 tools/migrate_from_wm_lms.py --lms ../wm-lms --renderer ../wm-course-renderer [--out DIR]
+    python3 tools/migrate_from_wm_lms.py --lms ../wm-lms --renderer ../wm-course-renderer --out DIR
+    python3 tools/migrate_from_wm_lms.py --lms ../wm-lms --renderer ../wm-course-renderer --force   # this repo
 
 It is deterministic and idempotent: it deletes and rewrites the folders it owns (lessons/, labs/, courses/,
 state/ and generator/inputs/) from the sources, so running it twice on the same sources gives the same files.
 Run it again if content changes in wm-lms before the cut-over (P10-11); after that, the library is the master copy
 and this script is no longer used. It never writes to the source checkouts.
+
+Because it replaces those folders, it refuses to write into this repository itself without --force, and refuses
+(even then) a library holding a course wm-lms doesn't have, which would be lost; --force overrides that too only
+when given twice (--force --force).
 
 What it reads:
 - wm-lms `curriculum/`: the 7 generated courses (`<slug>/outline.json`, quizzes/, labs/, reports, ids.json),
@@ -330,6 +335,10 @@ class Migration:
         write_json(self.out / "state" / "lms-ids.json", {"about": IDS_ABOUT, "lessons": {k: dict(sorted(v.items())) for k, v in sorted(self.ids.items())}})
 
     # -- all ----------------------------------------------------------------------------------
+    def sources_slugs(self) -> set[str]:
+        cur = self.lms / "curriculum"
+        return {d.name for d in cur.iterdir() if (d / "outline.json").exists()} | {AZURE}
+
     def run(self) -> int:
         self.point_tools_here()
         self.clean()
@@ -362,7 +371,8 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--lms", required=True, help="a wm-lms checkout")
     p.add_argument("--renderer", required=True, help="a wm-course-renderer checkout")
-    p.add_argument("--out", default=str(REPO), help="the library to (re)write (default: this repository)")
+    p.add_argument("--out", default=str(REPO), help="the library to (re)write (default: this repository, which needs --force)")
+    p.add_argument("--force", action="count", default=0, help="allow rewriting this repository (twice: even if it has courses wm-lms lacks)")
     a = p.parse_args(argv)
     lms, renderer, out = (Path(x).expanduser().resolve() for x in (a.lms, a.renderer, a.out))
     if not (lms / "curriculum" / "lessons").is_dir():
@@ -371,8 +381,16 @@ def main(argv: list[str] | None = None) -> int:
         p.error(f"{renderer} is not a wm-course-renderer checkout")
     if out in (lms, renderer) or lms in out.parents or renderer in out.parents:
         p.error("--out must not be inside a source checkout")
+    if out == REPO and not a.force:
+        p.error("this rewrites lessons/, labs/, courses/, state/ and generator/inputs/ in this repository: "
+                "pass --force (only before the cut-over, P10-11), or --out DIR to write elsewhere")
     out.mkdir(parents=True, exist_ok=True)
-    return Migration(lms, renderer, out).run()
+    m = Migration(lms, renderer, out)
+    extra = sorted({x.stem for x in (out / "courses").glob("*.yaml")} - m.sources_slugs())
+    if extra and a.force < 2:
+        p.error(f"{out} has courses wm-lms doesn't have ({', '.join(extra)}); they would be deleted. "
+                "Move them away, or pass --force twice to delete them")
+    return m.run()
 
 
 if __name__ == "__main__":

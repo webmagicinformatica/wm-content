@@ -31,7 +31,7 @@ from .core import (
     validate_outline,
     write_json,
 )
-from .library import course_slugs, entry_key, lesson_meta, read_yaml, save_outline
+from .library import carry_keys, course_slugs, entry_key, lesson_meta, plan_problems, read_yaml, save_outline
 from .jobfile import assemble_job, lab_problems, style_problems, validate_with_renderer
 from .llm import Call, Client, GenerationError, print_estimate
 from .sample import load_published, parse_sample
@@ -203,7 +203,8 @@ def outline_stage(slug: str, *, force: bool = False, dry_run: bool = False, log=
             print_estimate(client.stats)
             return
         outline = outline_from_answer(slug, json.loads(res.text))
-        feedback = validate_outline(outline)
+        carry_keys(outline)  # a re-plan keeps the keys of lessons and labs it still has
+        feedback = validate_outline(outline) or plan_problems(outline)
         if not feedback:
             save_outline(outline, log=log)
             log(f"{slug}: {len(outline['sections'])} sections, {len(iter_lessons(outline))} lessons")
@@ -218,21 +219,39 @@ def outline_stage(slug: str, *, force: bool = False, dry_run: bool = False, log=
 # =============================================================================================
 
 
-def plan_content(outline: dict, *, only: set[str] | None = None, force: bool = False) -> list[tuple[str, dict]]:
+def _meta_or_empty(key: str) -> dict:
+    p = lesson_dir(key) / "meta.json"
+    return read_json(p) if p.exists() else {}
+
+
+def owned_by(meta: dict, slug: str) -> bool:
+    """A lesson belongs to a course when no other course wrote it or uses it."""
+    return meta.get("first_course") in (None, slug) and set(meta.get("used_by") or []) <= {slug}
+
+
+def plan_content(outline: dict, *, only: set[str] | None = None, force: bool = False, log=None) -> list[tuple[str, dict]]:
     """Work items still to do: ("lesson", {...}), ("quiz", {...}), ("lab", {...}).
 
-    A shared lesson (key = its ref) is generated once and then reused by every course: it is skipped when its
-    files exist, even with --force, unless --only names it."""
+    A lesson is written once and then reused by every course that lists it. When its files exist, it is skipped;
+    --force rewrites it only when this course owns it (no other course wrote it or uses it, see owned_by), and a
+    lesson another course owns is rewritten only when --only names it (with --force). A lesson kept from another
+    source (meta.json `missing`, the Azure Foundation lessons) is never written here."""
     slug = outline["slug"]
     items: list[tuple[str, dict]] = []
     for r in iter_lessons(outline):
         if r.key is None:
             continue  # already recorded in a published course
         name = f"lesson:{r.key}"
-        if only and r.key not in only and name not in only:
+        named = bool(only) and (r.key in only or name in only)
+        if only and not named:
+            continue
+        meta = _meta_or_empty(r.key)
+        if meta.get("missing"):
+            if log and named:
+                log(f"skip: {r.key} is kept from another source and is never generated")
             continue
         done = (lesson_dir(r.key) / "video.json").exists() and (lesson_dir(r.key) / "lesson.md").exists()
-        if done and not ((force and not r.shared) or (only and (r.key in only or name in only) and force)):
+        if done and not (force and (named or owned_by(meta, slug))):
             continue
         items.append(("lesson", {"item": name, "ref": r}))
     for si, s in enumerate(outline["sections"], start=1):
@@ -288,13 +307,16 @@ class ContentRun:
         if kind == "lesson":
             r = spec["ref"]
             d = lesson_dir(r.key)
+            if _meta_or_empty(r.key).get("missing"):
+                raise GenerationError(f"{r.key} is kept from another source; not overwritten")
             d.mkdir(parents=True, exist_ok=True)
             (d / "lesson.md").write_text(art["notes"].strip() + "\n", encoding="utf-8")
             # the library keeps no lesson id: the renderer sync adds the LMS one (P10-13)
             write_json(d / "video.json", {k: v for k, v in art["job"].items() if k != "lesson_id"})
             meta_p = d / "meta.json"
             meta = read_json(meta_p) if meta_p.exists() else {"key": r.key, "title": r.lesson["title"], "minutes": r.lesson["minutes"], "shared": r.shared, "brief": {}, "used_by": [self.slug]}
-            meta.update({"first_course": self.slug, "model": MODEL, "generated": dt.date.today().isoformat(), "youtube_source": art["youtube"]})
+            meta.setdefault("first_course", self.slug)  # who first wrote it; a rewrite from another course doesn't change it
+            meta.update({"model": MODEL, "generated": dt.date.today().isoformat(), "youtube_source": art["youtube"]})
             write_json(meta_p, meta)
             self.written += [str(d / "lesson.md"), str(d / "video.json")]
         elif kind == "quiz":
@@ -343,7 +365,7 @@ class ContentRun:
 
 def content_stage(slug: str, *, only: set[str] | None = None, force: bool = False, batch: bool = False, concurrency: int = 4, dry_run: bool = False, log=print) -> dict:
     outline = load_outline(slug)
-    items = plan_content(outline, only=only, force=force)
+    items = plan_content(outline, only=only, force=force, log=log)
     reused = [r.key for r in iter_lessons(outline) if r.key and r.shared and (lesson_dir(r.key) / "video.json").exists()]
     log(f"{slug}: {len(items)} item(s) to write ({sum(1 for k, _ in items if k == 'lesson')} lessons, "
         f"{sum(1 for k, _ in items if k == 'quiz')} quizzes, {sum(1 for k, _ in items if k == 'lab')} labs); "
