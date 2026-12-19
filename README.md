@@ -27,7 +27,7 @@ generator/inputs/         the generator's working files: library.json, catalog-p
                           approved samples and old course dumps (courses/*.json)
 tools/curriculum/         the course generator (Claude API), build-bundle and build-azure
 tools/validate.py         checks the whole library and prints a summary (CI runs it)
-tools/check_bundles.py    proves the library rebuilds what wm-lms holds today (during the move)
+tools/check_bundles.py    proved the move from wm-lms (P10-10); outline courses differ since the P10-05 Markdown fix
 tools/migrate_from_wm_lms.py   the one-shot migration from wm-lms and the renderer
 tools/tests/              the tools' unit tests
 ```
@@ -111,7 +111,7 @@ in a file, a commit or a chat.
 During the move (until wm-lms drops its copy, P10-11), two more checks compare with wm-lms:
 
 ```bash
-python3 tools/check_bundles.py --lms ../wm-lms               # bundles and Azure files equal wm-lms's
+python3 tools/check_bundles.py --lms ../wm-lms               # Azure files equal wm-lms's (outline courses differ since P10-05)
 python3 tools/migrate_from_wm_lms.py --lms ../wm-lms --renderer ../wm-course-renderer --force   # re-sync
 WM_LMS_DIR=../wm-lms python3 -m unittest tools.tests.test_library   # both, as tests
 ```
