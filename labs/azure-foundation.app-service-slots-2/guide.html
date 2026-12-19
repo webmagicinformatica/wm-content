@@ -1,0 +1,40 @@
+<p><strong>Where / cost:</strong> the Azure portal, plus Cloud Shell (Bash) to push the code. About 17 minutes. Deployment slots need Standard or higher, so you scale up to <strong>S1</strong>, roughly ₹8 to ₹10 an hour (about ₹200 for a full day). Delete it as soon as you finish.</p>
+<p>Continue from <strong>Lab: Deploy a Node.js app to App Service</strong>: you need the web app <code>shopkart-web-&lt;tag&gt;</code> in <code>rg-azlab-app</code> and the files in <code>~/shopkart-app</code>.</p>
+<p><strong>Goal:</strong> scale the plan up, deploy a new version to a staging slot, swap it into production, and swap back.</p>
+<h2>1. Get ready in Cloud Shell</h2>
+<pre><code class="language-bash">APP=shopkart-web-$TAG
+RG=rg-azlab-app
+ls ~/shopkart-app
+</code></pre>
+<p><strong>What you should see:</strong> <code>package.json</code> and <code>server.js</code>. If the folder is missing (Cloud Shell without storage), run the block in step 3 of <strong>Lab: Deploy a Node.js app to App Service</strong> again; it redeploys the same version 1.</p>
+<h2>2. Try a slot on Free, then scale up</h2>
+<ol><li>In the web app select <strong>Deployment</strong> &gt; <strong>Deployment slots</strong>. Notice the message that slots need a higher tier.</li><li>Select <strong>Settings</strong> &gt; <strong>Scale up (App Service plan)</strong>. Choose <strong>Standard S1</strong> (under the production or Standard section) and select <strong>Select</strong> or <strong>Upgrade</strong>.</li><li>Back in <strong>Deployment slots</strong>, select <strong>Add slot</strong>. Name = <code>staging</code>, Clone settings from = <strong>Do not clone settings</strong>. <strong>Add</strong>, then <strong>Close</strong>.</li></ol>
+<p><em>Why it matters:</em> scale up changes the size or tier; scale out adds instances. Slots share the plan's compute, so heavy testing in staging slows production.</p>
+<h2>3. Mark slot settings</h2>
+<ol><li>Open the <code>staging</code> slot (select its name), then <strong>Settings</strong> &gt; <strong>Environment variables</strong>. Add <code>SLOT_NAME</code> = <code>staging</code> and tick <strong>Deployment slot setting</strong>. Apply and confirm.</li><li>Go back to the production app's <strong>Environment variables</strong>, edit <code>SLOT_NAME</code>, tick <strong>Deployment slot setting</strong>, apply and confirm.</li></ol>
+<p><em>Why it matters:</em> a slot setting stays with its slot instead of moving with the code during a swap.</p>
+<h2>4. Deploy version 2 to staging</h2>
+<pre><code class="language-bash">cd ~/shopkart-app
+sed -i "s/'v1'/'v2'/" server.js &amp;&amp; zip -q ../v2.zip package.json server.js
+az webapp deploy -g $RG -n $APP --slot staging --src-path ../v2.zip --type zip
+curl -s https://$(az webapp show -g $RG -n $APP --slot staging --query defaultHostName -o tsv)
+curl -s https://$(az webapp show -g $RG -n $APP --query defaultHostName -o tsv)
+</code></pre>
+<p><strong>What you should see:</strong> staging says <code>ShopKart v2 in slot staging</code>; production still says <code>v1 in slot production</code>.</p>
+<h2>5. Swap, then roll back</h2>
+<ol><li>In <strong>Deployment slots</strong>, select <strong>Swap</strong>. Source = <code>staging</code>, Target = <code>production</code>. Read the <strong>Config changes</strong> preview, then <strong>Start Swap</strong>.</li><li>When it finishes, browse to the production default domain: it now serves <code>v2 in slot production</code>.</li><li>Select <strong>Swap</strong> again with the same source and target to roll back. Production serves <code>v1</code> again.</li></ol>
+<p><em>Why it matters:</em> Azure warms the staging instances before the swap, so customers do not hit a cold start, and rollback is one more swap.</p>
+<h2>6. Look at autoscale (optional)</h2>
+<p>Open the plan <code>plan-shopkart</code> &gt; <strong>Settings</strong> &gt; <strong>Scale out (App Service plan)</strong>. Choose <strong>Rules Based</strong>, then <strong>Manage rules based scaling</strong> to see minimum, maximum and CPU rules. Do not save a rule that raises the instance count: each S1 instance bills separately.</p>
+<h2>7. Check your work</h2>
+<pre><code class="language-bash">az appservice plan show -g $RG -n plan-shopkart --query "{tier:sku.tier, size:sku.name}" -o table
+az webapp deployment slot list -g $RG -n $APP --query "[].{slot:name, state:state}" -o table
+</code></pre>
+<p><strong>What you should see:</strong> tier <code>Standard</code>, size <code>S1</code>, and one slot <code>staging</code> that is <code>Running</code>.</p>
+<h2>8. Clean up</h2>
+<p>The S1 plan bills every hour, so delete the group now.</p>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <code>rg-azlab-app</code>.</li><li>Select <strong>Delete resource group</strong> in the top bar.</li><li>Type <code>rg-azlab-app</code> in the confirmation box, then select <strong>Delete</strong> (and <strong>Delete</strong> again if a second confirmation appears).</li><li>Watch the bell icon (Notifications) until it says the resource group was deleted.</li></ol>
+<p>Or the same in Cloud Shell, which also works if your portal session timed out:</p>
+<pre><code class="language-bash">cd ~ &amp;&amp; rm -rf ~/shopkart-app ~/v1.zip ~/v2.zip
+az group delete --name rg-azlab-app --yes --no-wait
+</code></pre>

@@ -1,0 +1,549 @@
+{
+  "course_slug": "azure-foundation",
+  "course_url": "https://webmagicinformatica.com/courses/azure-foundation",
+  "lesson_title": "Your own network in Azure: VNets, address spaces, subnets and routes",
+  "course_title": "Azure Foundation",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Azure Virtual Networks: VNets, Subnets and Routes | Azure Foundation",
+    "description": "A virtual network is your private slice of Azure, and every VM, container and database sits on one. This lesson explains address spaces, subnets, the five addresses Azure reserves in each subnet, and how system routes and user-defined routes steer traffic. You also build a three-subnet network for the ShopKart project with the Azure CLI.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/azure-foundation\n\nBrand: WebMagic Informatica\n\n#Azure #VirtualNetwork #WebMagicInformatica",
+    "tags": [
+      "Azure virtual network",
+      "Azure VNet",
+      "Azure subnets",
+      "Azure route table",
+      "user-defined routes",
+      "CIDR address space",
+      "Azure networking basics",
+      "Azure Foundation",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "azure-foundation-vnets-subnets-routes",
+    "title": "Your own network in Azure: VNets, address spaces, subnets and routes",
+    "subtitle": "Plan the network before you place anything on it",
+    "lines": [
+      {
+        "id": "title1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You deploy a web server and it can't reach the database next to it. Or worse, it can reach everything. The cause is almost always how the network was laid out."
+      },
+      {
+        "id": "title2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You'll see how a virtual network, its subnets and its routes fit together, and how to plan them before you build anything."
+      },
+      {
+        "id": "what1",
+        "scene": "what",
+        "emo": "calm",
+        "text": "A virtual network, or VNet, is your private slice of Azure. It belongs to one subscription and one region, and nothing outside can reach in unless you allow it.",
+        "say": "A virtual network, or V Net, is your private slice of Azure. It belongs to one subscription and one region, and nothing outside can reach in unless you allow it."
+      },
+      {
+        "id": "what2",
+        "scene": "what",
+        "emo": "calm",
+        "text": "It spans every availability zone in that region, so you can spread machines across zones without changing networks."
+      },
+      {
+        "id": "what3",
+        "scene": "what",
+        "emo": "calm",
+        "text": "You divide it into subnets, and resources inside talk to each other over private IP addresses.",
+        "say": "You divide it into subnets, and resources inside talk to each other over private I P addresses."
+      },
+      {
+        "id": "what4",
+        "scene": "what",
+        "emo": "calm",
+        "text": "The VNet itself costs nothing. You pay for the resources you place in it.",
+        "say": "The V Net itself costs nothing. You pay for the resources you place in it."
+      },
+      {
+        "id": "layout1",
+        "scene": "layout",
+        "emo": "calm",
+        "text": "Here's how ShopKart lays out its network. One VNet uses the address space ten dot ten dot zero dot zero slash sixteen.",
+        "cap": "Here's how ShopKart lays out its network. One VNet uses the address space 10.10.0.0/16.",
+        "say": "Here's how ShopKart lays out its network. One V Net uses the address space ten dot ten dot zero dot zero slash sixteen."
+      },
+      {
+        "id": "layout2",
+        "scene": "layout",
+        "emo": "calm",
+        "text": "Inside it, the web subnet holds the web servers behind the load balancer."
+      },
+      {
+        "id": "layout3",
+        "scene": "layout",
+        "emo": "calm",
+        "text": "The app subnet holds the API servers."
+      },
+      {
+        "id": "layout4",
+        "scene": "layout",
+        "emo": "calm",
+        "text": "And the data subnet holds the database, which is reached privately."
+      },
+      {
+        "id": "layout5",
+        "scene": "layout",
+        "emo": "calm",
+        "text": "That slash sixteen leaves plenty of room for later subnets, including the ones Container Apps will need.",
+        "cap": "That /16 leaves plenty of room for later subnets, including the ones Container Apps will need."
+      },
+      {
+        "id": "ranges1",
+        "scene": "ranges",
+        "emo": "calm",
+        "text": "Pick your ranges from the standard private blocks: ten dot zero dot zero dot zero, one seventy two dot sixteen, and one ninety two dot one sixty eight.",
+        "cap": "Pick your ranges from the standard private blocks: 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16."
+      },
+      {
+        "id": "ranges2",
+        "scene": "ranges",
+        "emo": "calm",
+        "text": "Choose with care. Two networks with overlapping ranges can't be peered or joined by a VPN later, so plan across your whole organisation.",
+        "say": "Choose with care. Two networks with overlapping ranges can't be peered or joined by a V P N later, so plan across your whole organisation."
+      },
+      {
+        "id": "ranges3",
+        "scene": "ranges",
+        "emo": "calm",
+        "text": "Azure reserves five addresses in every subnet, so a small subnet has fewer usable addresses than you might expect."
+      },
+      {
+        "id": "ranges4",
+        "scene": "ranges",
+        "emo": "calm",
+        "text": "The smallest subnet Azure allows is a slash twenty nine. Leave room to grow, because resizing a subnet that is in use is awkward.",
+        "cap": "The smallest subnet Azure allows is a /29. Leave room to grow, because resizing a subnet that is in use is awkward."
+      },
+      {
+        "id": "build1",
+        "scene": "build",
+        "emo": "calm",
+        "text": "To build it, one command creates the VNet and its first subnet. You give it an address space and a subnet range.",
+        "say": "To build it, one command creates the V Net and its first subnet. You give it an address space and a subnet range."
+      },
+      {
+        "id": "build2",
+        "scene": "build",
+        "emo": "calm",
+        "text": "Then you add the other subnets one at a time, the same way."
+      },
+      {
+        "id": "build3",
+        "scene": "build",
+        "emo": "calm",
+        "text": "Routes come next. Azure already adds system routes, so traffic inside the VNet stays inside, and everything else goes to the internet.",
+        "say": "Routes come next. Azure already adds system routes, so traffic inside the V Net stays inside, and everything else goes to the internet."
+      },
+      {
+        "id": "build4",
+        "scene": "build",
+        "emo": "calm",
+        "text": "When you need different behaviour, you create a route table with your own routes, and attach it to a subnet."
+      },
+      {
+        "id": "routes1",
+        "scene": "routes",
+        "emo": "calm",
+        "text": "Two kinds of route matter here. System routes are created by Azure, and they cover traffic inside the VNet, to peered networks, and out to the internet.",
+        "say": "Two kinds of route matter here. System routes are created by Azure, and they cover traffic inside the V Net, to peered networks, and out to the internet."
+      },
+      {
+        "id": "routes2",
+        "scene": "routes",
+        "emo": "calm",
+        "text": "User-defined routes are the ones you add. Each has an address prefix and a next hop, such as a virtual appliance, a gateway, or none, which drops the traffic."
+      },
+      {
+        "id": "routes3",
+        "scene": "routes",
+        "emo": "calm",
+        "text": "If routes overlap, the most specific prefix wins, so your route can override a system route for the same range."
+      },
+      {
+        "id": "why1",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Why bother with several subnets? First, so you can separate the tiers of an application, such as web, app and data."
+      },
+      {
+        "id": "why2",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Second, so you can attach different security rules and different routes to each tier."
+      },
+      {
+        "id": "why3",
+        "scene": "why",
+        "emo": "calm",
+        "text": "And third, because some Azure services demand a subnet of their own. A VPN gateway needs one named Gateway Subnet, and Azure Bastion needs one named Azure Bastion Subnet.",
+        "say": "And third, because some Azure services demand a subnet of their own. A V P N gateway needs one named Gateway Subnet, and Azure Bastion needs one named Azure Bastion Subnet."
+      },
+      {
+        "id": "why4",
+        "scene": "why",
+        "emo": "calm",
+        "text": "A well planned set of subnets makes every later lesson on security and connectivity easier."
+      },
+      {
+        "id": "try1",
+        "scene": "try",
+        "emo": "calm",
+        "text": "In the lab, you create a resource group and the ShopKart VNet in Cloud Shell.",
+        "say": "In the lab, you create a resource group and the ShopKart V Net in Cloud Shell."
+      },
+      {
+        "id": "try2",
+        "scene": "try",
+        "emo": "calm",
+        "text": "You add the app and data subnets, then list them to check the result."
+      },
+      {
+        "id": "try3",
+        "scene": "try",
+        "emo": "calm",
+        "text": "Then you create a route table with one route whose next hop is none, so traffic to a test range is dropped, and attach it to the data subnet."
+      },
+      {
+        "id": "try4",
+        "scene": "try",
+        "emo": "calm",
+        "text": "When you finish, delete the resource group, which removes everything you created."
+      },
+      {
+        "id": "quiz1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. You plan to connect two virtual networks later, by peering or a VPN. What must be true of their address spaces?",
+        "say": "Quick question. You plan to connect two virtual networks later, by peering or a V P N. What must be true of their address spaces?"
+      },
+      {
+        "id": "quiz2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "They must not overlap. Overlapping ranges can't be peered or joined by a VPN, so plan your ranges across the whole organisation.",
+        "say": "They must not overlap. Overlapping ranges can't be peered or joined by a V P N, so plan your ranges across the whole organisation."
+      },
+      {
+        "id": "recap1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, a VNet is your private network in one region, and it spans every zone there.",
+        "say": "So, a V Net is your private network in one region, and it spans every zone there."
+      },
+      {
+        "id": "recap2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Subnets split it by tier, and Azure reserves five addresses in each one."
+      },
+      {
+        "id": "recap3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "System routes work by default, and your own routes can override them. Plan ranges that never overlap if you intend to connect networks."
+      },
+      {
+        "id": "outro1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at public IP addresses, NAT Gateway and Azure Bastion.",
+        "say": "Next, we'll look at public I P addresses, nat Gateway and Azure Bastion."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Your own network in Azure: VNets, address spaces, subnets and routes",
+        "cues": []
+      },
+      {
+        "id": "what",
+        "template": "bullets",
+        "title": "What a VNet is",
+        "items": [
+          "A private network in **one region**",
+          "Spans every **availability zone**",
+          "Divided into **subnets**",
+          "Free: you pay for what you **place in it**"
+        ],
+        "cues": [
+          {
+            "line": "what1",
+            "keyword": "region",
+            "action": "show"
+          },
+          {
+            "line": "what2",
+            "keyword": "spans",
+            "action": "show"
+          },
+          {
+            "line": "what3",
+            "keyword": "divide",
+            "action": "show"
+          },
+          {
+            "line": "what4",
+            "keyword": "costs",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "layout",
+        "template": "diagram",
+        "title": "How ShopKart lays out its network",
+        "items": [
+          "vnet-shopkart -> snet-web: 10.10.1.0/24",
+          "vnet-shopkart -> snet-app: 10.10.2.0/24",
+          "vnet-shopkart -> snet-data: 10.10.3.0/24"
+        ],
+        "cues": [
+          {
+            "line": "layout2",
+            "keyword": "web",
+            "action": "show"
+          },
+          {
+            "line": "layout3",
+            "keyword": "app",
+            "action": "show"
+          },
+          {
+            "line": "layout4",
+            "keyword": "data",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "ranges",
+        "template": "bullets",
+        "title": "Choosing address ranges",
+        "items": [
+          "Use the private blocks: **10, 172.16 and 192.168**",
+          "Ranges that **overlap** can't be peered or joined by VPN",
+          "Azure reserves **five addresses** per subnet",
+          "Smallest subnet: **/29**"
+        ],
+        "cues": [
+          {
+            "line": "ranges1",
+            "keyword": "private",
+            "action": "show"
+          },
+          {
+            "line": "ranges2",
+            "keyword": "overlapping",
+            "action": "show"
+          },
+          {
+            "line": "ranges3",
+            "keyword": "reserves",
+            "action": "show"
+          },
+          {
+            "line": "ranges4",
+            "keyword": "smallest",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "build",
+        "template": "code",
+        "title": "Build it with the Azure CLI",
+        "items": [
+          "One command makes the **VNet** and first subnet",
+          "Add the other subnets **one by one**"
+        ],
+        "language": "bash",
+        "code": "az network vnet create \\\n  -g rg-shopkart-net -n vnet-shopkart \\\n  --address-prefixes 10.10.0.0/16 \\\n  --subnet-name snet-web \\\n  --subnet-prefixes 10.10.1.0/24\n\naz network vnet subnet create \\\n  -g rg-shopkart-net --vnet-name vnet-shopkart \\\n  -n snet-app --address-prefixes 10.10.2.0/24\n\naz network route-table create \\\n  -g rg-shopkart-net -n rt-data",
+        "cues": [
+          {
+            "line": "build1",
+            "keyword": "command",
+            "action": "show"
+          },
+          {
+            "line": "build2",
+            "keyword": "Then",
+            "action": "show"
+          },
+          {
+            "line": "build4",
+            "keyword": "route",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "routes",
+        "template": "compare",
+        "title": "Two kinds of route",
+        "items": [
+          "System routes | User-defined routes",
+          "Created by Azure | Created by you in a route table",
+          "Cover the VNet, peers and the internet | Next hop: appliance, gateway or none",
+          "Overridden by your routes | Override system routes for a prefix"
+        ],
+        "cues": [
+          {
+            "line": "routes1",
+            "keyword": "created",
+            "action": "show"
+          },
+          {
+            "line": "routes2",
+            "keyword": "next",
+            "action": "show"
+          },
+          {
+            "line": "routes3",
+            "keyword": "override",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "why",
+        "template": "bullets",
+        "title": "Why use several subnets",
+        "items": [
+          "Separate the **tiers**: web, app and data",
+          "Attach different **security rules** to each",
+          "Attach different **routes** to each",
+          "Reserved names: **GatewaySubnet**, **AzureBastionSubnet**"
+        ],
+        "cues": [
+          {
+            "line": "why1",
+            "keyword": "tiers",
+            "action": "show"
+          },
+          {
+            "line": "why2",
+            "keyword": "security",
+            "action": "show"
+          },
+          {
+            "line": "why2",
+            "keyword": "routes",
+            "action": "show"
+          },
+          {
+            "line": "why3",
+            "keyword": "demand",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "try",
+        "template": "bullets",
+        "title": "Try it yourself",
+        "items": [
+          "Create a **resource group** and the VNet",
+          "Add the **app** and **data** subnets",
+          "Attach a route table that **drops** a test range",
+          "**Clean up**: delete the resource group"
+        ],
+        "cues": [
+          {
+            "line": "try1",
+            "keyword": "resource",
+            "action": "show"
+          },
+          {
+            "line": "try2",
+            "keyword": "app",
+            "action": "show"
+          },
+          {
+            "line": "try3",
+            "keyword": "route",
+            "action": "show"
+          },
+          {
+            "line": "try4",
+            "keyword": "delete",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "You plan to connect two virtual networks later. What must be true of their address spaces?",
+        "items": [
+          "They must be identical",
+          "They must not overlap",
+          "They must both be a /16"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "quiz2",
+            "keyword": "They",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "A **VNet** is regional and spans every zone",
+          "**Subnets** split it by tier; Azure reserves five addresses each",
+          "System routes work by default; your routes **override** them",
+          "Plan ranges that **don't overlap**"
+        ],
+        "cues": [
+          {
+            "line": "recap1",
+            "keyword": "VNet",
+            "action": "show"
+          },
+          {
+            "line": "recap2",
+            "keyword": "Subnets",
+            "action": "show"
+          },
+          {
+            "line": "recap3",
+            "keyword": "routes",
+            "action": "show"
+          },
+          {
+            "line": "recap3",
+            "keyword": "overlap",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: public IPs, NAT Gateway and Azure Bastion"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}

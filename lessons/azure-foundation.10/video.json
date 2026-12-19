@@ -1,0 +1,592 @@
+{
+  "course_slug": "azure-foundation",
+  "course_url": "https://webmagicinformatica.com/courses/azure-foundation",
+  "lesson_title": "Network security groups and application security groups",
+  "course_title": "Azure Foundation",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Azure Network Security Groups and Application Security Groups | Azure Foundation",
+    "description": "Network security groups are the basic firewall of Azure networking. This lesson covers how rules are evaluated by priority, what the default rules do, how service tags and application security groups keep rules readable, and how ShopKart locks down each tier. You also create an NSG, an ASG and two rules with the Azure CLI.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/azure-foundation\n\nBrand: WebMagic Informatica\n\n#Azure #NSG #AzureNetworking #WebMagicInformatica",
+    "tags": [
+      "Azure NSG",
+      "network security group",
+      "application security group",
+      "Azure firewall rules",
+      "Azure service tags",
+      "Azure networking basics",
+      "AZ-104 networking",
+      "Azure Foundation",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "azure-foundation-nsg-asg",
+    "title": "Network security groups and application security groups",
+    "subtitle": "Decide who gets in, and keep the rules readable",
+    "lines": [
+      {
+        "id": "title1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You open port 443 to the world for your shop, and a week later you find the database port is open too. Rules decide who gets in, and the order of the rules matters."
+      },
+      {
+        "id": "title2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You'll see how network security groups filter traffic, how priorities work, and how application security groups keep rules readable."
+      },
+      {
+        "id": "what1",
+        "scene": "what",
+        "emo": "calm",
+        "text": "A network security group is a list of allow and deny rules, and it's the basic firewall of Azure networking."
+      },
+      {
+        "id": "what2",
+        "scene": "what",
+        "emo": "calm",
+        "text": "You attach it to a subnet, to a network interface on a VM, or to both.",
+        "say": "You attach it to a subnet, to a network interface on a V M, or to both."
+      },
+      {
+        "id": "what3",
+        "scene": "what",
+        "emo": "calm",
+        "text": "NSGs are stateful. If you allow an inbound request, the reply is allowed automatically, so you don't write a matching rule for it.",
+        "say": "N S Gs are stateful. If you allow an inbound request, the reply is allowed automatically, so you don't write a matching rule for it."
+      },
+      {
+        "id": "what4",
+        "scene": "what",
+        "emo": "calm",
+        "text": "Each rule filters on five values: source, source port, destination, destination port and protocol."
+      },
+      {
+        "id": "order1",
+        "scene": "order",
+        "emo": "calm",
+        "text": "Rules have a priority from one hundred to four thousand ninety six, and a lower number is checked first.",
+        "cap": "Rules have a priority from 100 to 4096, and a lower number is checked first."
+      },
+      {
+        "id": "order2",
+        "scene": "order",
+        "emo": "calm",
+        "text": "Azure walks through the rules in order and stops at the first match. That match decides whether the traffic is allowed or denied."
+      },
+      {
+        "id": "order3",
+        "scene": "order",
+        "emo": "calm",
+        "text": "At the end sit the default rules, with high numbers so that yours win. Inbound traffic from the virtual network and from load balancer health probes is allowed."
+      },
+      {
+        "id": "order4",
+        "scene": "order",
+        "emo": "calm",
+        "text": "Everything else inbound is denied. You can't delete the defaults, but a higher priority rule of yours can override them."
+      },
+      {
+        "id": "both1",
+        "scene": "both",
+        "emo": "calm",
+        "text": "If you attach an NSG to both a subnet and a network interface, both apply, and traffic must be allowed by both.",
+        "say": "If you attach an N S G to both a subnet and a network interface, both apply, and traffic must be allowed by both."
+      },
+      {
+        "id": "both2",
+        "scene": "both",
+        "emo": "calm",
+        "text": "Inbound traffic is checked against the subnet's NSG first, then the interface's.",
+        "say": "Inbound traffic is checked against the subnet's N S G first, then the interface's."
+      },
+      {
+        "id": "both3",
+        "scene": "both",
+        "emo": "calm",
+        "text": "Outbound traffic goes the other way around."
+      },
+      {
+        "id": "both4",
+        "scene": "both",
+        "emo": "calm",
+        "text": "Most designs attach NSGs to subnets only, which keeps things simple.",
+        "say": "Most designs attach N S Gs to subnets only, which keeps things simple."
+      },
+      {
+        "id": "tags1",
+        "scene": "tags",
+        "emo": "calm",
+        "text": "Two features keep rules readable. A service tag stands for a group of address prefixes that Microsoft maintains, such as Internet, Storage or Sql."
+      },
+      {
+        "id": "tags2",
+        "scene": "tags",
+        "emo": "calm",
+        "text": "An application security group lets you group network interfaces by role, such as web or app, and write rules against the group."
+      },
+      {
+        "id": "tags3",
+        "scene": "tags",
+        "emo": "calm",
+        "text": "When you add a new server, you add its interface to the group, and the rules don't change. Application security groups work within one virtual network."
+      },
+      {
+        "id": "tiers1",
+        "scene": "tiers",
+        "emo": "calm",
+        "text": "In ShopKart, each tier allows only what it needs. The web tier accepts HTTPS from the internet."
+      },
+      {
+        "id": "tiers2",
+        "scene": "tiers",
+        "emo": "calm",
+        "text": "The app tier accepts port eight zero eight zero, and only from the web group.",
+        "cap": "The app tier accepts port 8080, and only from the web group."
+      },
+      {
+        "id": "tiers3",
+        "scene": "tiers",
+        "emo": "calm",
+        "text": "And the database accepts its port only from the app group. Everything else is denied by the defaults, so a compromised web server can't talk to the database directly."
+      },
+      {
+        "id": "code1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Here's a rule for the ShopKart web tier. It allows HTTPS from the Internet service tag to the web application security group, at priority one hundred."
+      },
+      {
+        "id": "code2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "The second rule denies everything else from the internet, at priority two hundred."
+      },
+      {
+        "id": "code3",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Because lower numbers win, HTTPS gets in, and the other internet traffic is stopped."
+      },
+      {
+        "id": "try1",
+        "scene": "try",
+        "emo": "calm",
+        "text": "In the lab, you create a resource group, an NSG and an application security group in Cloud Shell.",
+        "say": "In the lab, you create a resource group, an N S G and an application security group in Cloud Shell."
+      },
+      {
+        "id": "try2",
+        "scene": "try",
+        "emo": "calm",
+        "text": "You add the allow rule, and then the deny rule."
+      },
+      {
+        "id": "try3",
+        "scene": "try",
+        "emo": "calm",
+        "text": "Then you list the rules with the default rules included, so you can see where yours sit."
+      },
+      {
+        "id": "try4",
+        "scene": "try",
+        "emo": "calm",
+        "text": "When you're finished, delete the resource group, which removes everything you created in the lab."
+      },
+      {
+        "id": "tips1",
+        "scene": "tips",
+        "emo": "calm",
+        "text": "A few points for the exam. A lower priority number is evaluated first, and the first matching rule wins."
+      },
+      {
+        "id": "tips2",
+        "scene": "tips",
+        "emo": "calm",
+        "text": "NSGs are stateful, so replies to allowed traffic need no extra rule.",
+        "say": "N S Gs are stateful, so replies to allowed traffic need no extra rule."
+      },
+      {
+        "id": "tips3",
+        "scene": "tips",
+        "emo": "calm",
+        "text": "When a subnet and a NIC both have an NSG, traffic must pass both.",
+        "say": "When a subnet and a nick both have an N S G, traffic must pass both."
+      },
+      {
+        "id": "tips4",
+        "scene": "tips",
+        "emo": "calm",
+        "text": "Use service tags and application security groups instead of hard-coded IP addresses.",
+        "say": "Use service tags and application security groups instead of hard-coded I P addresses."
+      },
+      {
+        "id": "tips5",
+        "scene": "tips",
+        "emo": "calm",
+        "text": "And NSG flow logs are being replaced by virtual network flow logs, so check which one a question or the documentation refers to.",
+        "say": "And N S G flow logs are being replaced by virtual network flow logs, so check which one a question or the documentation refers to."
+      },
+      {
+        "id": "quiz1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Two rules match the same inbound traffic. Allow has priority three hundred, and Deny has priority two hundred. What happens?"
+      },
+      {
+        "id": "quiz2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The traffic is denied. The rule with the lower priority number is checked first, and Azure stops at the first match."
+      },
+      {
+        "id": "recap1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "To recap, an NSG is a stateful list of allow and deny rules, checked from the lowest priority number up, and the first match wins.",
+        "say": "To recap, an N S G is a stateful list of allow and deny rules, checked from the lowest priority number up, and the first match wins."
+      },
+      {
+        "id": "recap2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "If you attach NSGs to both a subnet and a network interface, traffic must be allowed by both.",
+        "say": "If you attach N S Gs to both a subnet and a network interface, traffic must be allowed by both."
+      },
+      {
+        "id": "recap3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And service tags and application security groups keep your rules short and readable."
+      },
+      {
+        "id": "outro1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at connecting networks with peering, private endpoints, VPN Gateway and ExpressRoute.",
+        "say": "Next, we'll look at connecting networks with peering, private endpoints, V P N Gateway and Express Route."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Network security groups and application security groups",
+        "cues": []
+      },
+      {
+        "id": "what",
+        "template": "bullets",
+        "title": "What an NSG does",
+        "items": [
+          "A list of **allow and deny** rules",
+          "Attached to a **subnet**, a **NIC**, or both",
+          "**Stateful**: replies are allowed automatically",
+          "Filters on **five values**"
+        ],
+        "cues": [
+          {
+            "line": "what1",
+            "keyword": "allow",
+            "action": "show"
+          },
+          {
+            "line": "what2",
+            "keyword": "attach",
+            "action": "show"
+          },
+          {
+            "line": "what3",
+            "keyword": "stateful",
+            "action": "show"
+          },
+          {
+            "line": "what4",
+            "keyword": "five",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "order",
+        "template": "diagram",
+        "title": "How rules are evaluated",
+        "items": [
+          "Traffic -> Priority 100: checked first",
+          "Priority 100 -> Priority 200: no match",
+          "Priority 200 -> Default rules: no match",
+          "Default rules -> Deny all: last rule"
+        ],
+        "cues": [
+          {
+            "line": "order1",
+            "keyword": "lower",
+            "action": "show"
+          },
+          {
+            "line": "order2",
+            "keyword": "walks",
+            "action": "show"
+          },
+          {
+            "line": "order3",
+            "keyword": "default",
+            "action": "show"
+          },
+          {
+            "line": "order4",
+            "keyword": "denied",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "both",
+        "template": "bullets",
+        "title": "Subnet and NIC together",
+        "items": [
+          "Both NSGs apply when you use **both**",
+          "Inbound: **subnet** first, then NIC",
+          "Outbound: **NIC** first, then subnet",
+          "Most designs use **subnet NSGs only**"
+        ],
+        "cues": [
+          {
+            "line": "both1",
+            "keyword": "both",
+            "action": "show"
+          },
+          {
+            "line": "both2",
+            "keyword": "inbound",
+            "action": "show"
+          },
+          {
+            "line": "both3",
+            "keyword": "Outbound",
+            "action": "show"
+          },
+          {
+            "line": "both4",
+            "keyword": "simple",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "tags",
+        "template": "compare",
+        "title": "Keeping rules readable",
+        "items": [
+          "Service tags | Application security groups",
+          "Maintained by Microsoft | Group NICs by role",
+          "Examples: Internet, Storage, Sql | Examples: asg-web, asg-app",
+          "Azure updates the addresses | Add a NIC, rules stay the same"
+        ],
+        "cues": [
+          {
+            "line": "tags1",
+            "keyword": "Microsoft",
+            "action": "show"
+          },
+          {
+            "line": "tags2",
+            "keyword": "role",
+            "action": "show"
+          },
+          {
+            "line": "tags3",
+            "keyword": "add",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "tiers",
+        "template": "diagram",
+        "title": "ShopKart tiers",
+        "items": [
+          "Internet -> asg-web: HTTPS 443",
+          "asg-web -> asg-app: port 8080",
+          "asg-app -> Database: database port only"
+        ],
+        "cues": [
+          {
+            "line": "tiers1",
+            "keyword": "web",
+            "action": "show"
+          },
+          {
+            "line": "tiers2",
+            "keyword": "app",
+            "action": "show"
+          },
+          {
+            "line": "tiers3",
+            "keyword": "database",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "Two rules for the web tier",
+        "items": [
+          "**Priority 100** is checked before 200",
+          "Source is the **Internet** service tag"
+        ],
+        "language": "bash",
+        "code": "az network nsg rule create -g rg-shopkart-nsg \\\n  --nsg-name nsg-web -n allow-https \\\n  --priority 100 --direction Inbound --access Allow \\\n  --protocol Tcp --source-address-prefixes Internet \\\n  --destination-asgs asg-web --destination-port-ranges 443\n\naz network nsg rule create -g rg-shopkart-nsg \\\n  --nsg-name nsg-web -n deny-internet \\\n  --priority 200 --direction Inbound --access Deny \\\n  --protocol '*' --source-address-prefixes Internet \\\n  --destination-address-prefixes '*' --destination-port-ranges '*'",
+        "cues": [
+          {
+            "line": "code1",
+            "keyword": "allows",
+            "action": "show"
+          },
+          {
+            "line": "code2",
+            "keyword": "denies",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "try",
+        "template": "bullets",
+        "title": "Try it yourself",
+        "items": [
+          "Create a **resource group**, an NSG and an ASG",
+          "Add the **allow HTTPS** rule",
+          "Add the **deny** rule",
+          "List the rules with the **defaults**, then clean up"
+        ],
+        "cues": [
+          {
+            "line": "try1",
+            "keyword": "resource",
+            "action": "show"
+          },
+          {
+            "line": "try2",
+            "keyword": "allow",
+            "action": "show"
+          },
+          {
+            "line": "try2",
+            "keyword": "deny",
+            "action": "show"
+          },
+          {
+            "line": "try3",
+            "keyword": "list",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "tips",
+        "template": "bullets",
+        "title": "Exam tips",
+        "items": [
+          "Lower number means **checked first**",
+          "NSGs are **stateful**",
+          "Subnet and NIC NSGs **both** apply",
+          "Prefer **tags and ASGs** to hard-coded addresses",
+          "Flow logs are moving to **virtual network flow logs**"
+        ],
+        "cues": [
+          {
+            "line": "tips1",
+            "keyword": "lower",
+            "action": "show"
+          },
+          {
+            "line": "tips2",
+            "keyword": "stateful",
+            "action": "show"
+          },
+          {
+            "line": "tips3",
+            "keyword": "both",
+            "action": "show"
+          },
+          {
+            "line": "tips4",
+            "keyword": "service",
+            "action": "show"
+          },
+          {
+            "line": "tips5",
+            "keyword": "flow",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "An Allow rule has priority 300 and a Deny rule has priority 200 for the same traffic. What happens?",
+        "items": [
+          "The traffic is allowed",
+          "The traffic is denied",
+          "Azure rejects the configuration"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "quiz2",
+            "keyword": "The",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "NSGs are **stateful** allow and deny rules",
+          "The **lowest** priority number is checked first",
+          "Subnet and NIC NSGs must **both** allow traffic",
+          "Use **service tags** and **ASGs**"
+        ],
+        "cues": [
+          {
+            "line": "recap1",
+            "keyword": "stateful",
+            "action": "show"
+          },
+          {
+            "line": "recap1",
+            "keyword": "lowest",
+            "action": "show"
+          },
+          {
+            "line": "recap2",
+            "keyword": "both",
+            "action": "show"
+          },
+          {
+            "line": "recap3",
+            "keyword": "service",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: peering, private endpoints, VPN Gateway and ExpressRoute"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+<p><strong>Where / cost:</strong> the Azure portal, plus Cloud Shell (Bash) for DNS lookups. About 13 minutes. A DNS zone costs a few rupees a month (prorated) and a Standard public IP under ₹1 an hour; you delete both at the end.</p>
+<p>Your zone name: <code>shopkart&lt;tag&gt;.example.com</code>. <code>example.com</code> is reserved for documentation, so the zone will not resolve on the internet; you query Azure's name servers directly.</p>
+<p><strong>Goal:</strong> host a practice DNS zone, ask Azure's name servers for your records, and point the bare domain at an Azure resource with an alias record.</p>
+<h2>1. Create the zone and a record</h2>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <strong>Create</strong>. On <strong>Basics</strong>: Subscription = your subscription, Resource group = <code>rg-azlab-dns</code>, Region = <strong>(Asia Pacific) Central India</strong>. Select <strong>Review + create</strong>, then <strong>Create</strong>.</li><li>In the portal search bar, type <strong>DNS zones</strong> and open it. Select <strong>Create</strong>. Resource group = <code>rg-azlab-dns</code>, Name = <code>shopkart&lt;tag&gt;.example.com</code>. <strong>Review + create</strong>, <strong>Create</strong>.</li><li>Open the zone. Note the four <strong>Name server</strong> entries on the Overview, such as <code>ns1-01.azure-dns.com.</code></li><li>Select <strong>DNS Management</strong> &gt; <strong>Recordsets</strong> &gt; <strong>Add</strong>. Name = <code>www</code>, Type = <strong>A</strong>, Alias record set = <strong>No</strong>, TTL = <code>1</code> hour, IP address = <code>203.0.113.10</code>. <strong>Add</strong>.</li></ol>
+<p><em>Why it matters:</em> with a real domain you would enter those name servers at your registrar. Azure DNS hosts the zone but is not a registrar; that hand-over is called delegation.</p>
+<h2>2. Ask an Azure name server directly</h2>
+<pre><code class="language-bash">ZONE=shopkart$TAG.example.com
+NS=$(az network dns zone show -g rg-azlab-dns -n $ZONE --query "nameServers[0]" -o tsv)
+nslookup www.$ZONE $NS
+</code></pre>
+<p><strong>What you should see:</strong> the answer <code>203.0.113.10</code> from the Azure server.</p>
+<h2>3. Point the apex at an Azure resource with an alias</h2>
+<ol><li>In the portal search bar, type <strong>Public IP addresses</strong> and open it. <strong>Create</strong>: Resource group = <code>rg-azlab-dns</code>, Region = <strong>Central India</strong>, Name = <code>pip-apex</code>, SKU = <strong>Standard</strong>, leave the rest. <strong>Review + create</strong>, <strong>Create</strong>.</li><li>In the DNS zone, <strong>Recordsets</strong> &gt; <strong>Add</strong>. Leave Name empty (that is the apex, shown as <code>@</code>), Type = <strong>A</strong>, Alias record set = <strong>Yes</strong>, Alias type = <strong>Azure resource</strong>, Azure resource = <code>pip-apex</code>. <strong>Add</strong>.</li></ol>
+<pre><code class="language-bash">az network public-ip show -g rg-azlab-dns -n pip-apex --query ipAddress -o tsv
+nslookup $ZONE $NS
+</code></pre>
+<p><strong>What you should see:</strong> the bare domain answers with the public IP's address. A CNAME is not allowed at the apex; an alias is, and it follows the resource if its address changes.</p>
+<h2>4. Check your work</h2>
+<p>In the zone's <strong>Recordsets</strong> you should see NS, SOA, <code>www</code> and <code>@</code>, with <code>@</code> marked as an alias. Or:</p>
+<pre><code class="language-bash">az network dns record-set list -g rg-azlab-dns -z $ZONE --query "[].{name:name, type:type}" -o table
+</code></pre>
+<h2>5. Clean up</h2>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <code>rg-azlab-dns</code>.</li><li>Select <strong>Delete resource group</strong> in the top bar.</li><li>Type <code>rg-azlab-dns</code> in the confirmation box, then select <strong>Delete</strong> (and <strong>Delete</strong> again if a second confirmation appears).</li><li>Watch the bell icon (Notifications) until it says the resource group was deleted.</li></ol>
+<p>Or the same in Cloud Shell, which also works if your portal session timed out:</p>
+<pre><code class="language-bash">az group delete --name rg-azlab-dns --yes --no-wait
+</code></pre>

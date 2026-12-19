@@ -1,0 +1,25 @@
+<p><strong>Where / cost:</strong> the Azure portal, plus Cloud Shell (Bash) for tests. About 15 minutes. The VM is about ₹1 an hour while it runs (or free-account hours). The Standard load balancer and two Standard public IPs add about ₹3 an hour, so you delete everything at the end.</p>
+<p>Continue from <strong>Lab: Snapshot and restore a data disk</strong>: you need <code>vm-web1</code> in <code>rg-azlab-vm</code>.</p>
+<p><strong>Goal:</strong> start the web VM again, put a Standard load balancer in front as the single public entry point, and see where scale sets fit.</p>
+<h2>1. Start the VM</h2>
+<ol><li>Open <code>vm-web1</code> and select <strong>Start</strong> on the <strong>Overview</strong>. Wait for Status <strong>Running</strong>.</li><li>Copy the <strong>Public IP address</strong> and open <code>http://&lt;that address&gt;</code> in a browser.</li></ol>
+<p><strong>What you should see:</strong> the same ShopKart page. The OS disk kept nginx and the page through the stop.</p>
+<p>Or start it from Cloud Shell:</p>
+<pre><code class="language-bash">az vm start -g rg-azlab-vm -n vm-web1
+</code></pre>
+<h2>2. Put a Standard load balancer in front</h2>
+<ol><li>In the portal search bar, type <strong>Load balancers</strong> and open it. Select <strong>Create</strong>.</li><li><strong>Basics</strong>: Resource group = <code>rg-azlab-vm</code>, Name = <code>lb-shopkart</code>, Region = <strong>Central India</strong>, SKU = <strong>Standard</strong>, Type = <strong>Public</strong>, Tier = <strong>Regional</strong>.</li><li><strong>Frontend IP configuration</strong>: <strong>Add a frontend IP configuration</strong>, Name = <code>fe-shop</code>, Public IP address = <strong>Create new</strong>, Name = <code>pip-lb</code>. <strong>Save</strong>.</li><li><strong>Backend pools</strong>: <strong>Add a backend pool</strong>, Name = <code>be-web</code>, Virtual network = the VM's network, Backend Pool Configuration = <strong>NIC</strong>. Under IP configurations select <strong>Add</strong>, tick <code>vm-web1</code>, <strong>Add</strong>, then <strong>Save</strong>.</li><li><strong>Inbound rules</strong>: <strong>Add a load balancing rule</strong>. Name = <code>rule-http</code>, Frontend IP = <code>fe-shop</code>, Backend pool = <code>be-web</code>, Protocol = <strong>TCP</strong>, Port = <code>80</code>, Backend port = <code>80</code>, Health probe = <strong>Create new</strong>: Name <code>probe-http</code>, Protocol <strong>HTTP</strong>, Port <code>80</code>, Path <code>/</code>. Leave outbound SNAT at the recommended option. <strong>Save</strong>.</li><li><strong>Review + create</strong>, then <strong>Create</strong>.</li></ol>
+<p>Open the load balancer's <strong>Frontend IP configuration</strong>, copy its address, and browse to <code>http://&lt;that address&gt;</code>. <strong>What you should see:</strong> the same ShopKart page, now through the load balancer. Give the probe a minute if the first try hangs.</p>
+<p><em>Why it matters:</em> the load balancer is the single public entry point. With VMs in two or three zones behind it, a failed VM or zone drops out of rotation automatically. In <strong>Virtual machine scale sets</strong> &gt; <strong>Create</strong> you can see the Orchestration mode and Availability zone options that automate this; cancel before creating.</p>
+<h2>3. Check your work</h2>
+<pre><code class="language-bash">LBIP=$(az network public-ip show -g rg-azlab-vm -n pip-lb --query ipAddress -o tsv)
+curl -s -o /dev/null -w "%{http_code}\n" http://$LBIP
+az network lb probe list -g rg-azlab-vm --lb-name lb-shopkart --query "[].{name:name, port:port}" -o table
+</code></pre>
+<p><strong>What you should see:</strong> HTTP status <code>200</code>, and the probe <code>probe-http</code> on port <code>80</code>.</p>
+<h2>4. Clean up</h2>
+<p>The VM, the load balancer and the public IPs all bill every hour, so delete the whole group now.</p>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <code>rg-azlab-vm</code>.</li><li>Select <strong>Delete resource group</strong> in the top bar.</li><li>Type <code>rg-azlab-vm</code> in the confirmation box, then select <strong>Delete</strong> (and <strong>Delete</strong> again if a second confirmation appears).</li><li>Watch the bell icon (Notifications) until it says the resource group was deleted.</li></ol>
+<p>Or the same in Cloud Shell, which also works if your portal session timed out:</p>
+<pre><code class="language-bash">az group delete --name rg-azlab-vm --yes --no-wait
+</code></pre>

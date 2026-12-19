@@ -1,0 +1,29 @@
+<p><strong>Where / cost:</strong> the Azure portal, plus Cloud Shell (Bash) to generate traffic and query. About 18 minutes. A Log Analytics workspace bills for data ingested, and this lab sends a few kilobytes, usually inside the monthly free allowance. A metric alert rule costs a few rupees a month.</p>
+<p><strong>Goal:</strong> send storage logs to Log Analytics and query them with KQL, compare them with metrics, and alert through an action group.</p>
+<h2>1. Workspace, storage account and a diagnostic setting</h2>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <strong>Create</strong>. On <strong>Basics</strong>: Subscription = your subscription, Resource group = <code>rg-azlab-ops</code>, Region = <strong>(Asia Pacific) Central India</strong>. Select <strong>Review + create</strong>, then <strong>Create</strong>.</li><li>In the portal search bar, type <strong>Log Analytics workspaces</strong> and open it. <strong>Create</strong>: Resource group = <code>rg-azlab-ops</code>, Name = <code>law-shopkart</code>, Region = <strong>Central India</strong>. <strong>Review + Create</strong>, <strong>Create</strong>.</li><li>Create a storage account in <code>rg-azlab-ops</code> named <code>stops&lt;tag&gt;</code>, Standard, LRS, with <strong>Default to Microsoft Entra authorization</strong> ticked. Give yourself <strong>Storage Blob Data Contributor</strong> on it.</li><li>In the storage account, select <strong>Monitoring</strong> &gt; <strong>Diagnostic settings</strong>, then the <strong>blob</strong> row, then <strong>Add diagnostic setting</strong>.</li><li>Name = <code>to-law</code>. Under Logs tick <strong>StorageRead</strong> and <strong>StorageWrite</strong>. Under Destination details tick <strong>Send to Log Analytics workspace</strong> and choose <code>law-shopkart</code>. <strong>Save</strong>.</li></ol>
+<p><em>Why it matters:</em> platform metrics arrive on their own, but resource logs do not until you create a diagnostic setting.</p>
+<h2>2. Generate some activity</h2>
+<pre><code class="language-bash">SA=stops$TAG
+az storage container create -n logs-demo --account-name $SA --auth-mode login --output none
+for i in 1 2 3 4 5; do echo "file $i" &gt; f$i.txt; az storage blob upload --account-name $SA -c logs-demo -n f$i.txt -f f$i.txt --auth-mode login --output none; done
+rm -f f?.txt
+</code></pre>
+<p>This is a loop, which is quicker here than five portal uploads.</p>
+<h2>3. Create an alert and an action group</h2>
+<ol><li>In the storage account select <strong>Monitoring</strong> &gt; <strong>Alerts</strong> &gt; <strong>Create</strong> &gt; <strong>Alert rule</strong>. The scope is already this account.</li><li><strong>Condition</strong>: Signal name = <strong>Transactions</strong>. Threshold = <strong>Static</strong>, Aggregation type = <strong>Total</strong>, Operator = <strong>Greater than</strong>, Threshold value = <code>1000</code>. Check every <strong>1 minute</strong>, lookback <strong>5 minutes</strong>.</li><li><strong>Actions</strong>: <strong>Create action group</strong>. Basics: Resource group = <code>rg-azlab-ops</code>, Action group name = <code>ag-shopkart-ops</code>, Display name = <code>skops</code>. Notifications: Notification type = <strong>Email/SMS message/Push/Voice</strong>, tick <strong>Email</strong> and enter your email, Name = <code>oncall</code>. <strong>Review + create</strong>, <strong>Create</strong>.</li><li><strong>Details</strong>: Severity = <strong>3 - Informational</strong>, Alert rule name = <code>high-transactions</code>. <strong>Review + create</strong>, <strong>Create</strong>.</li></ol>
+<p><strong>What you should see:</strong> a confirmation email that you were added to the action group. The alert rule is the question; the action group is who gets told.</p>
+<h2>4. Metrics and logs</h2>
+<ol><li>In the storage account select <strong>Monitoring</strong> &gt; <strong>Metrics</strong>. Metric = <strong>Transactions</strong>, Aggregation = <strong>Sum</strong>. You see your uploads within minutes.</li><li>Logs take 5 to 15 minutes. Open <code>law-shopkart</code> &gt; <strong>Logs</strong>, close the queries gallery, switch to <strong>KQL mode</strong>, and run the query below.</li></ol>
+<pre><code class="language-text">StorageBlobLogs
+| where TimeGenerated &gt; ago(1h)
+| summarize count() by OperationName, bin(TimeGenerated, 5m)
+</code></pre>
+<p><strong>What you should see:</strong> <code>PutBlob</code> and other operations counted in five-minute bins. Metrics are numbers in near real time; logs are detailed records that arrive a little later.</p>
+<h2>5. Check your work</h2>
+<pre><code class="language-bash">az monitor diagnostic-settings list --resource $(az storage account show -n $SA --query id -o tsv)/blobServices/default --query "[].name" -o tsv
+az monitor metrics alert list -g rg-azlab-ops --query "[].{name:name, enabled:enabled}" -o table
+</code></pre>
+<p><strong>What you should see:</strong> <code>to-law</code> and the enabled alert.</p>
+<h2>6. Clean up</h2>
+<p>Keep <code>rg-azlab-ops</code> and everything in it: the next two labs use it. Nothing in it bills by the hour.</p>

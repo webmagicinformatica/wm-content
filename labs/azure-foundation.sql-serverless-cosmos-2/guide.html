@@ -1,0 +1,22 @@
+<p><strong>Where / cost:</strong> the Azure portal, plus Cloud Shell (Bash) for checks. About 13 minutes. Cosmos DB <strong>serverless</strong> bills per request, so a few items cost a fraction of a rupee. PostgreSQL and Redis are not created, to keep the lab cheap.</p>
+<p><strong>Goal:</strong> create a Cosmos DB container with a good partition key, see request units and the default consistency level, and look at the PostgreSQL options without creating a server.</p>
+<h2>1. Create a serverless Cosmos DB account</h2>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <strong>Create</strong>. On <strong>Basics</strong>: Subscription = your subscription, Resource group = <code>rg-azlab-db</code>, Region = <strong>(Asia Pacific) Central India</strong>. Select <strong>Review + create</strong>, then <strong>Create</strong>.</li><li>In the portal search bar, type <strong>Azure Cosmos DB</strong> and open it. Select <strong>Create</strong>, then <strong>Azure Cosmos DB for NoSQL</strong> &gt; <strong>Create</strong>.</li><li><strong>Basics</strong>: Resource group = <code>rg-azlab-db</code>, Account name = <code>cosmos-shopkart-&lt;tag&gt;</code>, Location = <strong>Central India</strong>, Capacity mode = <strong>Serverless</strong>. If a workload type is asked, choose <strong>Learning</strong> or <strong>Development</strong>.</li><li><strong>Global Distribution</strong>: leave geo-redundancy, multi-region writes and availability zones <strong>Disabled</strong>.</li><li><strong>Review + create</strong>, <strong>Create</strong>. Account creation takes a few minutes. If it fails with a capacity message, try <strong>South India</strong>.</li></ol>
+<h2>2. A container with a good partition key</h2>
+<ol><li>Open the account &gt; <strong>Data Explorer</strong> &gt; <strong>New Container</strong>.</li><li>Database id = <strong>Create new</strong>, <code>shop</code>. Container id = <code>carts</code>. Partition key = <code>/customerId</code>. <strong>OK</strong>.</li><li>Expand <code>shop</code> &gt; <code>carts</code> &gt; <strong>Items</strong> &gt; <strong>New Item</strong>. Paste the JSON below and select <strong>Save</strong>.</li><li>Select <strong>New SQL Query</strong>, run <code>SELECT * FROM c WHERE c.customerId = 'c-42'</code>, then open <strong>Query Stats</strong>.</li></ol>
+<pre><code class="language-json">{ "id": "cart-1", "customerId": "c-42", "items": [ { "sku": "tea-masala", "qty": 2 } ] }
+</code></pre>
+<p><strong>What you should see:</strong> your item and a small <strong>Request Charge</strong> in RUs. Filtering on the partition key lets the query go to one partition. A key like country would create a hot partition.</p>
+<p>Open <strong>Settings</strong> &gt; <strong>Default consistency</strong>: it is <strong>Session</strong>, the default of the five levels.</p>
+<h2>3. Read, do not create: PostgreSQL and Redis</h2>
+<p>Search <strong>Azure Database for PostgreSQL flexible servers</strong>, select <strong>Create</strong>, and look at <strong>Configure server</strong> (Burstable, General Purpose, Memory Optimized) and the high availability options. Cancel. For caching, look up Azure Managed Redis in the documentation, which Microsoft is moving customers to.</p>
+<h2>4. Check your work</h2>
+<pre><code class="language-bash">az cosmosdb sql container show -a cosmos-shopkart-$TAG -g rg-azlab-db -d shop -n carts --query "resource.partitionKey.paths" -o tsv
+az cosmosdb show -n cosmos-shopkart-$TAG -g rg-azlab-db --query "{consistency:consistencyPolicy.defaultConsistencyLevel, caps:capabilities[].name}" -o json
+</code></pre>
+<p><strong>What you should see:</strong> <code>/customerId</code>, <code>Session</code> and <code>EnableServerless</code>.</p>
+<h2>5. Clean up</h2>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <code>rg-azlab-db</code>.</li><li>Select <strong>Delete resource group</strong> in the top bar.</li><li>Type <code>rg-azlab-db</code> in the confirmation box, then select <strong>Delete</strong> (and <strong>Delete</strong> again if a second confirmation appears).</li><li>Watch the bell icon (Notifications) until it says the resource group was deleted.</li></ol>
+<p>Or the same in Cloud Shell, which also works if your portal session timed out:</p>
+<pre><code class="language-bash">az group delete --name rg-azlab-db --yes --no-wait
+</code></pre>

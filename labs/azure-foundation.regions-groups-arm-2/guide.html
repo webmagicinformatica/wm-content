@@ -1,0 +1,29 @@
+<p><strong>Where / cost:</strong> the Azure portal, plus Cloud Shell (Bash) for two queries. About 15 minutes. Free: a resource group, tags and a lock have no charge.</p>
+<p><strong>Goal:</strong> watch Azure Resource Manager at work: resource IDs, providers, a lock that stops even the Owner, and the Activity Log.</p>
+<h2>1. Create a tagged resource group</h2>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <strong>Create</strong>.</li><li><strong>Basics</strong>: Resource group = <code>rg-azlab-arm</code>, Region = <strong>(Asia Pacific) Central India</strong>.</li><li><strong>Tags</strong>: <code>env</code> = <code>dev</code>, <code>app</code> = <code>shopkart</code>.</li><li><strong>Review + create</strong>, then <strong>Create</strong>, then <strong>Go to resource group</strong>.</li><li>In the left menu select <strong>Settings</strong> &gt; <strong>Properties</strong>. Copy the <strong>Resource ID</strong>.</li></ol>
+<p><strong>What you should see:</strong> an ID like <code>/subscriptions/&lt;id&gt;/resourceGroups/rg-azlab-arm</code>. Every resource ID follows the hierarchy: subscription, resource group, provider, resource name.</p>
+<h2>2. Look at resource providers</h2>
+<ol><li>In the portal search bar, type <strong>Subscriptions</strong> and open it. Select your subscription.</li><li>In the left menu select <strong>Settings</strong> &gt; <strong>Resource providers</strong>.</li><li>Search for <code>Microsoft.Compute</code> and <code>Microsoft.Storage</code>. Both should show <strong>Registered</strong>.</li></ol>
+<p><em>Why it matters:</em> Resource Manager checks who you are and what you may do, then hands the request to the provider that owns the resource type. An "unregistered provider" error is fixed on this page with <strong>Register</strong>.</p>
+<h2>3. Add a lock and watch it stop a delete</h2>
+<ol><li>Open <code>rg-azlab-arm</code>. In the left menu select <strong>Settings</strong> &gt; <strong>Locks</strong>, then <strong>Add</strong>.</li><li>Lock name = <code>no-delete</code>, Lock type = <strong>Delete</strong>, Notes = <code>lab test</code>. Select <strong>OK</strong>.</li><li>Go back to the group's <strong>Overview</strong> and select <strong>Delete resource group</strong>. Type the name and select <strong>Delete</strong>.</li></ol>
+<p><strong>What you should see:</strong> a failed notification saying the scope is locked. You are the Owner, and the lock still stopped you. Locks apply to everyone until someone removes them. The portal's <strong>Delete</strong> lock type is the one the CLI calls <code>CanNotDelete</code>.</p>
+<h2>4. Read the Activity Log</h2>
+<ol><li>In <code>rg-azlab-arm</code>, select <strong>Activity log</strong> in the left menu.</li><li>Set <strong>Timespan</strong> to <strong>Last hour</strong>.</li><li>Find the events for creating the group, creating the lock, and the failed delete. Select the failed one and read the <strong>Summary</strong> and <strong>JSON</strong> tabs.</li></ol>
+<p>The same events from the CLI:</p>
+<pre><code class="language-bash">az monitor activity-log list --resource-group rg-azlab-arm --offset 1h \
+  --query "[].{time:eventTimestamp, operation:operationName.localizedValue, status:status.value, caller:caller}" -o table
+</code></pre>
+<p><strong>What you should see:</strong> your writes and the failed delete, each with your sign-in as the caller. The portal and the CLI both go through Resource Manager, so both are recorded the same way.</p>
+<h2>5. Check your work</h2>
+<p>In the group's <strong>Overview</strong>, check the two tags, and under <strong>Locks</strong> check <code>no-delete</code> with type <strong>Delete</strong>. Or:</p>
+<pre><code class="language-bash">az lock list --resource-group rg-azlab-arm --query "[].{name:name, level:level}" -o table
+</code></pre>
+<h2>6. Clean up</h2>
+<p>Remove the lock first: open <strong>Settings</strong> &gt; <strong>Locks</strong> in the group and select <strong>Delete</strong> on the <code>no-delete</code> row. Then delete the group:</p>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <code>rg-azlab-arm</code>.</li><li>Select <strong>Delete resource group</strong> in the top bar.</li><li>Type <code>rg-azlab-arm</code> in the confirmation box, then select <strong>Delete</strong> (and <strong>Delete</strong> again if a second confirmation appears).</li><li>Watch the bell icon (Notifications) until it says the resource group was deleted.</li></ol>
+<p>Or the same in Cloud Shell, which also works if your portal session timed out:</p>
+<pre><code class="language-bash">az lock delete --name no-delete --resource-group rg-azlab-arm
+az group delete --name rg-azlab-arm --yes --no-wait
+</code></pre>

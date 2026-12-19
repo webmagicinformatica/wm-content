@@ -1,0 +1,27 @@
+<p><strong>Where / cost:</strong> the Azure portal and Cloud Shell (Bash). About 18 minutes, most of it writing the design review. Nothing new is created. The VM and Functions versions of ShopKart are a design exercise in step 2.</p>
+<p>Continue from <strong>Capstone lab, part 2: The web tier on Container Apps</strong>: you need <code>rg-azlab-capstone</code> with the running <code>shopkart-web</code> container app.</p>
+<p><strong>Goal:</strong> prove what you built with a fleet query, write the design review that compares ShopKart three ways against the five pillars, then delete everything.</p>
+<h2>1. Inspect the fleet</h2>
+<p>In the portal search bar, type <strong>Resource Graph Explorer</strong> and open it. Run:</p>
+<pre><code class="language-text">resources
+| where tags.app == 'shopkart'
+| project name, type, location, env = tostring(tags.env)
+</code></pre>
+<pre><code class="language-bash">PID=$(az identity show -g rg-azlab-capstone -n id-shopkart-web --query principalId -o tsv)
+az role assignment list --assignee $PID --all --query "[].{role:roleDefinitionName, scope:scope}" -o table
+</code></pre>
+<p><strong>What you should see:</strong> every tagged ShopKart resource, then exactly two roles for the identity.</p>
+<h2>2. Design review: three ways and five pillars</h2>
+<p>Open an editor with <code>code review.md</code> and write short answers. This is the part an architect is paid for.</p>
+<ul><li><strong>Way one, VMs:</strong> using the Compute and Networking labs, how would you build a zone-spread scale set behind a Standard load balancer, with NAT Gateway and no public IPs on VMs? What would you now patch yourself?</li><li><strong>Way three, Functions:</strong> which parts of ShopKart (thumbnails, order processing, nightly summary) move to Functions with Event Grid and Service Bus, and which stay on Container Apps? Why?</li><li><strong>Reliability:</strong> what happens if a zone fails? What are your RPO and RTO for orders, and which service delivers them?</li><li><strong>Security:</strong> who can reach the database, and how? Where would a WAF sit?</li><li><strong>Cost:</strong> what does this cost per month at low traffic, and what idles to zero?</li><li><strong>Operational excellence:</strong> how do you roll back a bad release (revisions), and which alert wakes the on-call engineer?</li><li><strong>Performance efficiency:</strong> where would a cache or Front Door help most?</li></ul>
+<h2>3. Check your work</h2>
+<p>The query in step 1 lists every tagged ShopKart resource, the identity has exactly two roles, and <code>review.md</code> has an answer under each of the seven points. Copy it somewhere outside Cloud Shell if you want to keep it.</p>
+<h2>4. Clean up</h2>
+<p>Delete the group, then purge the vault in <strong>Key vaults</strong> &gt; <strong>Manage deleted vaults</strong>. The CLI version works even after a timeout:</p>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <code>rg-azlab-capstone</code>.</li><li>Select <strong>Delete resource group</strong> in the top bar.</li><li>Type <code>rg-azlab-capstone</code> in the confirmation box, then select <strong>Delete</strong> (and <strong>Delete</strong> again if a second confirmation appears).</li><li>Watch the bell icon (Notifications) until it says the resource group was deleted.</li></ol>
+<p>Or the same in Cloud Shell, which also works if your portal session timed out:</p>
+<pre><code class="language-bash">az group delete --name rg-azlab-capstone --yes --no-wait
+for v in $(az keyvault list-deleted --query "[?starts_with(name,'kv-shopkart-')].name" -o tsv); do az keyvault purge -n $v; done
+az group list --query "[?starts_with(name, 'rg-azlab')].name" -o tsv
+</code></pre>
+<p>The last command should print nothing; if it lists a group, delete it too. What is left by design: the Cloud Shell storage resource group if you chose storage (a few rupees a month), <code>NetworkWatcherRG</code> (free, created automatically with your first network), and the <code>azlab-monthly</code> budget. You can delete them once the course is done.</p>

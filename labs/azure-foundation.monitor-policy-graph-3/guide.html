@@ -1,0 +1,19 @@
+<p><strong>Where / cost:</strong> the Azure portal, plus Cloud Shell (Bash) for a check. About 12 minutes. The <code>Standard_B1s</code> VM is about ₹1 an hour (or free-account hours), and you delete it at the end.</p>
+<p>Continue from <strong>Lab: Azure Policy, the Activity Log and Resource Graph</strong>: you need the <code>rg-azlab-ops</code> resource group.</p>
+<p><strong>Goal:</strong> check a VM for missing updates with Azure Update Manager, see how patching is scheduled, then remove everything from the monitoring labs.</p>
+<h2>1. Create a small VM</h2>
+<p>Create a VM named <code>vm-ops1</code> in <code>rg-azlab-ops</code> as in <strong>Lab: Create a web VM with cloud-init</strong> (Ubuntu Server 24.04 LTS, Standard_B1s, SSH key, <strong>Public inbound ports = None</strong>; no data disk or custom data needed). It keeps its public IP only for <em>outbound</em> access to package repositories, because default outbound access is retired; no inbound port is open.</p>
+<h2>2. Check for updates</h2>
+<p>In the portal search bar, type <strong>Azure Update Manager</strong> and open it. Select <strong>Machines</strong>, tick the VM, and select <strong>Check for updates</strong>. Open the schedule form under <strong>Schedule updates</strong> to see maintenance configurations, without saving.</p>
+<h2>3. Check your work</h2>
+<pre><code class="language-bash">az vm assess-patches -g rg-azlab-ops -n vm-ops1 \
+  --query "{status:status, critical:criticalAndSecurityPatchCount, other:otherPatchCount}" -o table
+</code></pre>
+<p><strong>What you should see:</strong> status <code>Succeeded</code> and a count of missing updates. The assessment takes a minute or two.</p>
+<h2>4. Clean up</h2>
+<p>If the <code>allowed-loc</code> policy assignment is still there, delete it first (<strong>Policy</strong> &gt; <strong>Assignments</strong>, <code>allowed-loc</code>, <strong>Delete assignment</strong>). Then delete the group.</p>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <code>rg-azlab-ops</code>.</li><li>Select <strong>Delete resource group</strong> in the top bar.</li><li>Type <code>rg-azlab-ops</code> in the confirmation box, then select <strong>Delete</strong> (and <strong>Delete</strong> again if a second confirmation appears).</li><li>Watch the bell icon (Notifications) until it says the resource group was deleted.</li></ol>
+<p>Or the same in Cloud Shell, which also works if your portal session timed out:</p>
+<pre><code class="language-bash">az policy assignment delete --name allowed-loc --resource-group rg-azlab-ops
+az group delete --name rg-azlab-ops --yes --no-wait
+</code></pre>

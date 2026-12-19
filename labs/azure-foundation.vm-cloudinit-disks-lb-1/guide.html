@@ -1,0 +1,29 @@
+<p><strong>Where / cost:</strong> the Azure portal, plus Cloud Shell (Bash) for tests. About 15 minutes. The <code>Standard_B1s</code> VM is covered by the free-account monthly hours for eligible new accounts; otherwise it is about ₹1 an hour. Its disks and public IP cost a few rupees a day even while the VM is stopped.</p>
+<p><strong>Goal:</strong> build a ShopKart web server that configures itself on first boot, with no SSH port open to the internet, and stop compute billing the right way.</p>
+<h2>1. Create the VM with cloud-init</h2>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <strong>Create</strong>. On <strong>Basics</strong>: Subscription = your subscription, Resource group = <code>rg-azlab-vm</code>, Region = <strong>(Asia Pacific) Central India</strong>. Select <strong>Review + create</strong>, then <strong>Create</strong>.</li><li>In the portal search bar, type <strong>Virtual machines</strong> and open it. Select <strong>Create</strong> &gt; <strong>Azure virtual machine</strong>.</li><li><strong>Basics</strong>: Resource group = <code>rg-azlab-vm</code>, Virtual machine name = <code>vm-web1</code>, Region = <strong>Central India</strong>, Availability options = <strong>No infrastructure redundancy required</strong>, Security type = leave the default, Image = <strong>Ubuntu Server 24.04 LTS - x64 Gen2</strong>.</li><li>Size: select <strong>See all sizes</strong>, search <code>B1s</code>, choose <strong>Standard_B1s</strong> and <strong>Select</strong>. If it is not offered, choose <strong>Standard_B2ats_v2</strong> or <strong>Standard_B2s</strong>.</li><li>Authentication type = <strong>SSH public key</strong>, Username = <code>azureuser</code>, SSH public key source = <strong>Generate new key pair</strong>, Key pair name = <code>vm-web1-key</code>.</li><li>Public inbound ports = <strong>None</strong>. This keeps SSH closed to the internet.</li><li><strong>Disks</strong> tab: OS disk type = <strong>Standard SSD (locally-redundant storage)</strong>. Under Data disks select <strong>Create and attach a new disk</strong>: Name = <code>disk-data1</code>, Disk SKU = <strong>Standard SSD LRS</strong>, size <strong>8 GiB</strong> (use <strong>Change size</strong>). <strong>OK</strong>.</li><li><strong>Networking</strong> tab: leave the new virtual network and subnet, Public IP = the new one it suggests, NIC network security group = <strong>Basic</strong>, Public inbound ports = <strong>None</strong>, Load balancing = <strong>None</strong>.</li><li><strong>Advanced</strong> tab, <strong>Custom data</strong> box: paste the cloud-init file below.</li><li><strong>Review + create</strong>, then <strong>Create</strong>. When asked, select <strong>Download private key and create resource</strong>. Keep the key file private; this lab never needs it.</li></ol>
+<pre><code class="language-yaml">#cloud-config
+packages:
+  - nginx
+runcmd:
+  - echo "ShopKart web server on $(hostname)" &gt; /var/www/html/index.html
+</code></pre>
+<p><em>Why it matters:</em> the server builds itself on first boot. Nobody logs in to install anything, so every copy is identical.</p>
+<h2>2. Open port 80 and test</h2>
+<ol><li>Open <code>vm-web1</code> &gt; <strong>Networking</strong> &gt; <strong>Network settings</strong>. Select <strong>Create port rule</strong> &gt; <strong>Inbound port rule</strong>.</li><li>Source = <strong>Any</strong>, Destination port ranges = <code>80</code>, Protocol = <strong>TCP</strong>, Action = <strong>Allow</strong>, Priority = <code>900</code>, Name = <code>allow-http</code>. <strong>Add</strong>.</li><li>Copy the <strong>Public IP address</strong> from the VM's Overview and open <code>http://&lt;that address&gt;</code> in a browser.</li></ol>
+<p><strong>What you should see:</strong> <code>ShopKart web server on vm-web1</code>. If the page does not load, wait a minute: cloud-init may still be installing nginx.</p>
+<p>To look inside the VM without SSH, use <strong>Run command</strong> (<strong>Operations</strong> &gt; <strong>Run command</strong> &gt; <strong>RunShellScript</strong>) with <code>cloud-init status</code>, or from Cloud Shell:</p>
+<pre><code class="language-bash">az vm run-command invoke -g rg-azlab-vm -n vm-web1 --command-id RunShellScript \
+  --scripts "cloud-init status --wait" --query "value[0].message" -o tsv
+</code></pre>
+<h2>3. Check your work</h2>
+<pre><code class="language-bash">curl -s http://$(az vm show -d -g rg-azlab-vm -n vm-web1 --query publicIps -o tsv)
+</code></pre>
+<p><strong>What you should see:</strong> <code>ShopKart web server on vm-web1</code>.</p>
+<h2>4. Clean up</h2>
+<p>Keep <code>rg-azlab-vm</code>: the next two labs use this VM. Stop it now, the right way. On the VM's <strong>Overview</strong> select <strong>Stop</strong> and confirm.</p>
+<p><strong>What you should see:</strong> Status <strong>Stopped (deallocated)</strong>. Compute billing has stopped; the disks and the public IP still cost a few rupees a day. Shutting down from inside the operating system would not stop compute billing.</p>
+<p>Or the same in Cloud Shell:</p>
+<pre><code class="language-bash">az vm deallocate -g rg-azlab-vm -n vm-web1
+</code></pre>
+<p>If you will not continue within a day or two, delete <code>rg-azlab-vm</code> instead and repeat this lab later.</p>
