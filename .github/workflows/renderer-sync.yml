@@ -1,0 +1,282 @@
+# Sync to renderer (wm-lms P10-13): writes the public renderer's job files for lessons that still need a video,
+# from lessons/<key>/video.json and video.hi.json and the lesson ids the site gives (tools/renderer_sync.py), and
+# opens or updates one pull request in webmagicinformatica/wm-course-renderer.
+#   After "Import to the site" succeeds on main, and when the sync itself changes on main: every course.
+#   Manual run: any courses (or "all"), optionally with "hold" on new job files.
+# Unchanged scripts change no file, so no pull request. Merging the pull request queues the jobs for the renderer's
+# daily run (jobs/order.txt gets the course).
+# Secrets: LMS_CONTENT_TOKEN (read the ids) and RENDERER_TOKEN (a fine-grained token with contents and pull
+# requests read/write on wm-course-renderer only). The renderer is public, and whoever can push to it controls the
+# code its validate-jobs runs, so that code runs only in the "sync" job, which has no secret, no token permissions
+# (permissions: {}), no checkout credentials and no caches:
+#   ids      trusted: reads the ids (LMS_CONTENT_TOKEN), finds the open sync pull request, and packs only what the
+#            sync reads (tools, course files, the chosen courses' lesson meta and scripts), not the whole library.
+#   sync     untrusted: writes the job files into a renderer clone and runs validate-jobs; hands over the files.
+#   publish  trusted (RENDERER_TOKEN): runs no renderer code and no git hooks; copies only job files and
+#            jobs/order.txt into a fresh clone, commits, pushes (never forced) and opens or updates the pull request.
+# Job files and the pull request text hold lesson content, keys, ids and counts only.
+name: Sync to renderer
+
+on:
+  workflow_run:
+    workflows: ["Import to the site"]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths: ["tools/renderer_sync.py", ".github/workflows/renderer-sync.yml"]
+  workflow_dispatch:
+    inputs:
+      courses:
+        description: 'Course slugs separated by spaces, or "all"'
+        required: true
+        default: all
+      hold:
+        description: 'Put "hold": true in new job files (the daily run skips them until it is taken out)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One sync at a time: two runs would race for the same pull request branch.
+concurrency:
+  group: renderer-sync
+  cancel-in-progress: false
+
+env:
+  RENDERER: webmagicinformatica/wm-course-renderer
+
+jobs:
+  ids:
+    name: Read the lesson ids
+    # after an import: only a successful import of main (not a pull request's dry run)
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      ready: ${{ steps.fetch.outputs.ready }}
+      number: ${{ steps.pr.outputs.number }}
+      branch: ${{ steps.pr.outputs.branch }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -r tools/curriculum/requirements.txt
+
+      - name: Read the lesson ids from the site
+        id: fetch
+        env:
+          LMS_CONTENT_TOKEN: ${{ secrets.LMS_CONTENT_TOKEN }}
+          COURSES: ${{ github.event_name == 'workflow_dispatch' && inputs.courses || 'all' }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/in"
+          if [ "$COURSES" = "all" ]; then
+            python3 -m tools.renderer_sync --all --fetch-ids "$RUNNER_TEMP/in/ids.json" --pack "$RUNNER_TEMP/in/library.tar.gz"
+          else
+            # Slugs only: letters, digits and hyphens, separated by spaces.
+            case "$COURSES" in *[!a-z0-9\ -]*) echo "course slugs may only contain a-z, 0-9 and -"; exit 1 ;; esac
+            # shellcheck disable=SC2086  # one argument per slug
+            python3 -m tools.renderer_sync --courses $COURSES --fetch-ids "$RUNNER_TEMP/in/ids.json" \
+              --pack "$RUNNER_TEMP/in/library.tar.gz"
+          fi
+          # the sync job gets only what it reads: tools, course files, these courses' lesson meta and scripts
+          if [ -f "$RUNNER_TEMP/in/ids.json" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; fi
+
+      # An open pull request from a content-sync/ branch is updated rather than a second one opened.
+      - name: Find the open sync pull request
+        id: pr
+        if: steps.fetch.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          found=$(gh api "repos/$RENDERER/pulls?state=open&per_page=100" \
+            --jq '[.[] | select(.head.repo.full_name == env.RENDERER and (.head.ref | startswith("content-sync/")))] | sort_by(.number) | last | "\(.number // "") \(.head.ref // "")"')
+          read -r number branch <<< "$found" || true
+          case "${number:-}" in ""|*[!0-9]*) number="" ;; esac
+          if [ -n "$number" ]; then
+            case "$branch" in content-sync/*[!A-Za-z0-9._/-]*|content-sync/) echo "unexpected branch"; exit 1 ;; content-sync/*) ;; *) exit 1 ;; esac
+            echo "number=$number" >> "$GITHUB_OUTPUT"
+            echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          fi
+          echo "open sync pull request: ${number:-none}"
+
+      - name: Hand the ids and the library to the sync job
+        if: steps.fetch.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sync-input
+          path: ${{ runner.temp }}/in
+          retention-days: 1
+
+  sync:
+    name: Write and check the job files (renderer code, no secrets)
+    needs: ids
+    if: needs.ids.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {}
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
+      fresh: ${{ steps.base.outputs.fresh }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sync-input
+          path: ${{ runner.temp }}/in
+
+      - name: Library and renderer (plain clones, no credentials)
+        env:
+          NUMBER: ${{ needs.ids.outputs.number }}
+          BRANCH: ${{ needs.ids.outputs.branch }}
+        id: base
+        run: |
+          set -euo pipefail
+          mkdir lib && tar -xzf "$RUNNER_TEMP/in/library.tar.gz" -C lib
+          git clone -q "https://github.com/$RENDERER.git" renderer
+          cd renderer
+          if [ -n "$NUMBER" ]; then
+            git checkout -q -B "$BRANCH" "origin/$BRANCH"
+            if git -c core.hooksPath=/dev/null -c user.name="wm-content sync" \
+                 -c user.email="41898282+github-actions[bot]@users.noreply.github.com" merge -q --no-edit origin/main; then
+              echo "updating pull request #$NUMBER"
+              exit 0
+            fi
+            git merge --abort
+            git checkout -q --detach origin/main
+            echo "fresh=true" >> "$GITHUB_OUTPUT"
+            echo "::warning::main no longer merges into #$NUMBER: a new pull request will replace it"
+          fi
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Install
+        run: pip install -r lib/tools/curriculum/requirements.txt
+
+      - name: Write and check the job files
+        id: sync
+        working-directory: lib
+        env:
+          COURSES: ${{ github.event_name == 'workflow_dispatch' && inputs.courses || 'all' }}
+          HOLD: ${{ github.event_name == 'workflow_dispatch' && inputs.hold || false }}
+        run: |
+          set -euo pipefail
+          hold=""
+          [ "$HOLD" = "true" ] && hold="--hold"
+          which="--all"
+          # checked in the ids job: slugs only
+          [ "$COURSES" = "all" ] || which="--courses $COURSES"
+          out="$RUNNER_TEMP/out"
+          mkdir -p "$out"
+          # shellcheck disable=SC2086
+          python3 -m tools.renderer_sync --renderer ../renderer $which $hold --ids-file "$RUNNER_TEMP/in/ids.json" \
+            --summary-file "$RUNNER_TEMP/summary.md" --pr-body "$out/pr-body.md" --manifest "$out/manifest.json" \
+            --export "$out/files"
+
+      - name: Hand the files to the publish job
+        if: steps.sync.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: renderer-sync
+          path: ${{ runner.temp }}/out
+          retention-days: 3
+
+  publish:
+    name: Open or update the renderer pull request
+    needs: [ids, sync]
+    if: needs.sync.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -r tools/curriculum/requirements.txt
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: renderer-sync
+          path: ${{ runner.temp }}/out
+
+      - name: Commit, push and open or update the pull request
+        env:
+          GH_TOKEN: ${{ secrets.RENDERER_TOKEN }}
+          NUMBER: ${{ needs.ids.outputs.number }}
+          OPEN_BRANCH: ${{ needs.ids.outputs.branch }}
+          FRESH: ${{ needs.sync.outputs.fresh }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning title=No RENDERER_TOKEN::The job files were checked, but no pull request can be opened."
+            exit 0
+          fi
+          git_() { git -c core.hooksPath=/dev/null -c user.name="wm-content sync" \
+                     -c user.email="41898282+github-actions[bot]@users.noreply.github.com" -C renderer "$@"; }
+          git clone -q "https://github.com/$RENDERER.git" renderer
+          supersedes=""
+          if [ -n "$NUMBER" ]; then
+            # the pull request the ids job found, checked again: open, from a content-sync/ branch of the renderer
+            head=$(gh api "repos/$RENDERER/pulls/$NUMBER" --jq 'select(.state == "open" and .head.repo.full_name == env.RENDERER) | .head.ref')
+            [ "$head" = "$OPEN_BRANCH" ] || { echo "the sync pull request changed meanwhile; run again"; exit 1; }
+          fi
+          # The base is decided here, not taken from the sync job: the open branch when main merges into it;
+          # otherwise (only when the sync job saw the same conflict) a new branch from main that replaces it.
+          merged=false
+          if [ -n "$NUMBER" ]; then
+            BRANCH="$OPEN_BRANCH"
+            git_ checkout -q -B "$BRANCH" "origin/$BRANCH"
+            if git_ merge -q --no-edit origin/main; then merged=true; else git_ merge --abort; fi
+          fi
+          if [ -n "$NUMBER" ] && [ "$merged" != true ]; then
+            [ "$FRESH" = "true" ] || { echo "main moved and no longer merges into #$NUMBER; run again"; exit 1; }
+            supersedes="$NUMBER"; NUMBER=""
+          fi
+          if [ -z "$NUMBER" ]; then
+            BRANCH="content-sync/$(date -u +%Y%m%d)-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            git_ checkout -q -B "$BRANCH" origin/main
+          fi
+          # only job files and jobs/order.txt, checked again here
+          listed=$(python3 -m tools.renderer_sync --renderer renderer \
+            --apply "$RUNNER_TEMP/out/manifest.json" "$RUNNER_TEMP/out/files")
+          mapfile -t paths <<< "$listed"
+          [ -n "${paths[0]:-}" ] || { echo "nothing to publish"; exit 1; }
+          git_ add -A -- "${paths[@]}"
+          if git_ diff --cached --quiet; then echo "the pull request already has these files"; exit 0; fi
+          git_ commit -q -m "Sync video scripts from wm-content"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          # a normal push: never forced
+          git_ -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
+            push -q "https://github.com/$RENDERER.git" "HEAD:refs/heads/$BRANCH"
+          body=$(cat "$RUNNER_TEMP/out/pr-body.md"; printf '\nMade by the wm-content workflow "Sync to renderer". Merging queues these jobs for the daily run.\n')
+          if [ -n "$NUMBER" ]; then
+            gh api -X PATCH "repos/$RENDERER/pulls/$NUMBER" -f body="$body" --jq '.html_url'
+          else
+            [ -n "$supersedes" ] && body=$(printf '%s\n\nReplaces #%s, which no longer merges with main.\n' "$body" "$supersedes")
+            gh api "repos/$RENDERER/pulls" -f title="Video jobs from wm-content" -f head="$BRANCH" -f base=main \
+              -f body="$body" --jq '.html_url'
+            if [ -n "$supersedes" ]; then
+              gh api -X PATCH "repos/$RENDERER/pulls/$supersedes" -f state=closed --jq '.state'
+            fi
+          fi
+          cat "$RUNNER_TEMP/out/pr-body.md" >> "$GITHUB_STEP_SUMMARY"
