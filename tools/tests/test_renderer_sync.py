@@ -1,0 +1,290 @@
+"""tools/renderer_sync.py: which job files the sync writes into a renderer checkout, and that it is idempotent
+(no network: the site's /ids answers are made up here)."""
+
+from __future__ import annotations
+
+import io
+import json
+import os
+import shutil
+import tempfile
+import unittest
+import urllib.error
+import uuid
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+from tools import renderer_sync as rs
+from tools.curriculum import library
+
+SLUG = "linux-for-beginners"
+SHARED = "core-security.01"  # also in devsecops-secure-the-pipeline and the GH-500 course
+
+
+def fake_renderer(root: Path, *, real: Path | None = None) -> Path:
+    """A renderer checkout: jobs/ and state/, plus the real validator's code when `real` is given."""
+    (root / "jobs").mkdir(parents=True)
+    (root / "state").mkdir()
+    (root / "jobs" / "order.txt").write_text("# order\nazure-foundation\n", encoding="utf-8")
+    (root / "state" / "published.json").write_text("{}\n", encoding="utf-8")
+    if real is not None:
+        shutil.copytree(real / "src", root / "src")
+        for f in ("pronounce.json", "package.json"):
+            if (real / f).exists():
+                shutil.copy(real / f, root / f)
+    else:
+        (root / "src").mkdir()
+        (root / "src" / "cli.js").write_text("", encoding="utf-8")
+    return root
+
+
+def ids_for(keys, **flags) -> dict:
+    none = {"video": False, "pipeline": False, "hi": False, "claimed": False}
+    return {
+        "slug": SLUG, "status": "COMING_SOON",
+        "lessons": {k: str(uuid.uuid5(uuid.NAMESPACE_URL, k)) for k in keys},
+        "videos": {k: {**none, **flags.get(k, {})} for k in keys},
+    }
+
+
+class RendererSyncTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.root = fake_renderer(self.tmp / "r")
+        self.keys = [k for k in rs.course_lessons(library.load_course(SLUG)) if k]
+
+    def sync(self, ids, **kw):
+        r = rs.Renderer.load(self.root)
+        return r, rs.sync_course(r, SLUG, rs.check_ids(SLUG, ids) if ids is not None else None, **kw)
+
+    def read(self, rel):
+        return json.loads((self.root / rel).read_text(encoding="utf-8"))
+
+    def test_a_new_course_gets_every_job_and_a_second_run_changes_nothing(self):
+        ids = ids_for(self.keys, **{self.keys[1]: {"claimed": True}})
+        _, res = self.sync(ids)
+        self.assertEqual((res.english, res.hindi), (38, 38))
+        first = f"jobs/{SLUG}/001-{ids['lessons'][self.keys[0]]}.json"
+        self.assertIn(first, res.written)
+        self.assertIn(f"jobs/{SLUG}/038-{ids['lessons'][self.keys[-1]]}.hi.json", res.written)
+        job = self.read(first)
+        self.assertEqual(list(job)[0], "lesson_id")
+        self.assertEqual(job["lesson_id"], ids["lessons"][self.keys[0]])
+        self.assertEqual((job["course_slug"], job["course_title"]), (SLUG, "Linux: Zero to Pro"))
+        self.assertEqual(job["course_url"], f"https://webmagicinformatica.com/courses/{SLUG}")
+        self.assertEqual(job["lesson_title"], library.lesson_meta(self.keys[0])["title"])
+        self.assertNotIn("hold", job)
+        hi = self.read(first.replace(".json", ".hi.json"))
+        self.assertEqual((list(hi)[0], hi["lesson_id"], hi["lang"]), ("lesson_id", job["lesson_id"], "hi"))
+        self.assertEqual(self.root.joinpath("jobs/order.txt").read_text().splitlines()[-1], SLUG)
+        self.assertIn("jobs/order.txt", res.written)
+        self.assertEqual(len(res.unclaimed), 37)  # the claimed lesson isn't listed
+        self.assertNotIn(self.keys[1], res.unclaimed)
+
+        _, again = self.sync(ids)
+        self.assertEqual((again.written, again.removed, again.english, again.hindi), ([], [], 0, 0))
+        self.assertEqual(self.root.joinpath("jobs/order.txt").read_text().count(SLUG), 1)
+
+    def test_lessons_that_have_their_videos_get_nothing(self):
+        k0, k1, k2, k3 = self.keys[:4]
+        flags = {
+            k0: {"video": True, "pipeline": True, "hi": True},  # done
+            k1: {"video": True, "pipeline": False},  # a video from elsewhere: Hindi can't go next to it
+            k2: {"video": True, "pipeline": True},  # pipeline video, no Hindi, state doesn't know it
+            k3: {"video": True, "pipeline": True},  # pipeline video in the state: Hindi only
+        }
+        ids = ids_for(self.keys, **flags)
+        (self.root / "state" / "published.json").write_text(json.dumps({ids["lessons"][k3]: {"blob": True}}))
+        _, res = self.sync(ids)
+        names = "\n".join(res.written)
+        for k in (k0, k1, k2):
+            self.assertNotIn(ids["lessons"][k], names)
+        self.assertEqual((res.english, res.hindi), (35, 35))
+        self.assertIn(f"jobs/{SLUG}/004-{ids['lessons'][k3]}.json", res.written)  # the planner skips English
+        self.assertIn(f"jobs/{SLUG}/004-{ids['lessons'][k3]}.hi.json", res.written)
+        self.assertNotIn(k3, res.unclaimed)  # it has its video: no claim needed
+        notes = "\n".join(res.notes)
+        self.assertIn(f"`{k1}`: a Hindi track needs the pipeline's own English video", notes)
+        self.assertIn(f"`{k2}`: its English video isn't in the renderer's state", notes)
+
+    def test_a_lesson_queued_by_another_course_keeps_its_one_job(self):
+        ids = ids_for(self.keys)
+        shared = ids["lessons"][SHARED]
+        other = self.root / "jobs" / "devsecops-secure-the-pipeline"
+        other.mkdir()
+        (other / f"002-{shared}.json").write_text('{"lesson_id": "%s"}\n' % shared)
+        _, res = self.sync(ids)
+        self.assertNotIn(shared, "\n".join(res.written))
+        self.assertEqual(res.counts["queued elsewhere"], 1)
+        self.assertIn("queued by `jobs/devsecops-secure-the-pipeline`", "\n".join(res.notes))
+
+        # once it has its English video, the Hindi script goes next to that job
+        ids["videos"][SHARED] = {"video": True, "pipeline": True, "hi": False, "claimed": False}
+        _, res = self.sync(ids)
+        self.assertEqual(res.written, [f"jobs/devsecops-secure-the-pipeline/002-{shared}.hi.json"])
+        self.assertEqual(self.read(res.written[0])["lesson_id"], shared)
+        self.assertEqual(self.read(f"jobs/devsecops-secure-the-pipeline/002-{shared}.json"), {"lesson_id": shared})
+
+    def test_holds_are_kept_and_new_files_can_be_held(self):
+        ids = ids_for(self.keys)
+        _, res = self.sync(ids, hold=True)
+        first = f"jobs/{SLUG}/001-{ids['lessons'][self.keys[0]]}.json"
+        self.assertIs(self.read(first)["hold"], True)
+        self.assertIs(self.read(first.replace(".json", ".hi.json"))["hold"], True)
+        # the owner takes one hold out: a later sync (without --hold) leaves it out, and keeps the others
+        job = self.read(first)
+        job["hold"] = False
+        (self.root / first).write_text(rs.dump(job), encoding="utf-8")
+        _, res = self.sync(ids)
+        self.assertEqual(res.written, [])
+        self.assertIs(self.read(first)["hold"], False)
+        second = f"jobs/{SLUG}/002-{ids['lessons'][self.keys[1]]}.json"
+        self.assertIs(self.read(second)["hold"], True)
+
+    def test_a_changed_script_updates_its_job_and_a_reorder_renames_it(self):
+        ids = ids_for(self.keys)
+        self.sync(ids)
+        lid = ids["lessons"][self.keys[0]]
+        # an older job under another number, held, with stale text
+        cur = self.root / "jobs" / SLUG / f"001-{lid}.json"
+        job = json.loads(cur.read_text())
+        job["hold"], job["lesson_title"] = True, "Old title"
+        old = cur.with_name(f"009-{lid}.json")
+        old.write_text(rs.dump(job))
+        cur.unlink()
+        cur.with_name(f"001-{lid}.hi.json").rename(old.with_name(f"009-{lid}.hi.json"))
+        _, res = self.sync(ids)
+        self.assertEqual(sorted(res.removed), [f"jobs/{SLUG}/009-{lid}.hi.json", f"jobs/{SLUG}/009-{lid}.json"])
+        self.assertFalse(old.exists())
+        new = self.read(f"jobs/{SLUG}/001-{lid}.json")
+        self.assertEqual(new["lesson_title"], library.lesson_meta(self.keys[0])["title"])
+        self.assertIs(new["hold"], True)
+        self.assertEqual(res.english, 1)
+
+    def test_courses_the_pipeline_skips(self):
+        _, res = self.sync(None)
+        self.assertEqual((res.skipped, res.written), ("not on the site yet", []))
+        ids = ids_for(self.keys)
+        ids["status"] = "ARCHIVED"
+        _, res = self.sync(ids)
+        self.assertIn("archived", res.skipped)
+        self.assertFalse((self.root / "jobs" / SLUG).exists())
+        ids = ids_for(self.keys[:-1])  # the last lesson isn't on the site yet
+        _, res = self.sync(ids)
+        self.assertEqual((res.english, res.counts["not on site"]), (37, 1))
+
+    def test_the_sites_answer_is_checked(self):
+        ok = ids_for(self.keys)
+        for bad in (
+            {**ok, "lessons": {self.keys[0]: "../../etc/passwd"}},
+            {**ok, "slug": "other"},
+            {k: v for k, v in ok.items() if k != "videos"},
+            [],
+        ):
+            with self.assertRaises(rs.SyncError):
+                rs.check_ids(SLUG, bad)
+        upper = {**ok, "lessons": {self.keys[0]: ok["lessons"][self.keys[0]].upper()}}
+        self.assertEqual(rs.check_ids(SLUG, upper)["lessons"][self.keys[0]], ok["lessons"][self.keys[0]])
+
+    def test_fetch_sends_the_token_and_a_browser_like_agent(self):
+        seen = {}
+
+        class Answer(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        def urlopen(req, timeout):
+            seen.update(url=req.full_url, headers=dict(req.header_items()))
+            return Answer(b'{"slug": "x"}')
+
+        with mock.patch.object(rs.urllib.request, "urlopen", urlopen):
+            self.assertEqual(rs.fetch_ids(SLUG, "secret"), {"slug": "x"})
+        self.assertTrue(seen["url"].endswith(f"/api/content-library/courses/{SLUG}/ids"))
+        self.assertEqual(seen["headers"]["X-content-token"], "secret")
+        self.assertTrue(seen["headers"]["User-agent"].startswith("Mozilla/5.0"))
+
+        def refuse(code):
+            def f(req, timeout):
+                raise urllib.error.HTTPError(req.full_url, code, "x", {}, io.BytesIO(b""))
+            return f
+
+        with mock.patch.object(rs.urllib.request, "urlopen", refuse(404)):
+            self.assertIsNone(rs.fetch_ids(SLUG, "secret"))
+        for code in (401, 500):
+            with mock.patch.object(rs.urllib.request, "urlopen", refuse(code)), self.assertRaises(rs.SyncError) as e:
+                rs.fetch_ids(SLUG, "secret")
+            self.assertNotIn("secret", str(e.exception))
+
+    def test_without_the_token_nothing_is_written(self):
+        out_file = self.tmp / "out"
+        with mock.patch.dict(os.environ, {"LMS_CONTENT_TOKEN": "", "GITHUB_OUTPUT": str(out_file), "GITHUB_STEP_SUMMARY": ""}), \
+                mock.patch.object(rs, "fetch_ids", side_effect=AssertionError("must not call the site")):
+            with redirect_stdout(io.StringIO()):
+                code = rs.main(["--renderer", str(self.root), "--courses", SLUG])
+        self.assertEqual(code, 0)
+        self.assertEqual(out_file.read_text(), "changed=false\n")
+        self.assertFalse((self.root / "jobs" / SLUG).exists())
+
+    def test_main_reports_a_change_and_never_prints_the_token(self):
+        ids_file = self.tmp / "ids.json"
+        ids_file.write_text(json.dumps({SLUG: ids_for(self.keys)}))
+        out_file, summary = self.tmp / "out", self.tmp / "summary.md"
+        with mock.patch.dict(os.environ, {"LMS_CONTENT_TOKEN": "wmc_secret", "GITHUB_OUTPUT": str(out_file), "GITHUB_STEP_SUMMARY": ""}), \
+                mock.patch.object(rs, "validate", return_value=[]):
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                code = rs.main(["--renderer", str(self.root), "--courses", SLUG, "--ids-file", str(ids_file),
+                                "--summary-file", str(summary)])
+        self.assertEqual(code, 0)
+        self.assertEqual(out_file.read_text(), "changed=true\n")
+        text = summary.read_text()
+        self.assertIn(f"| `{SLUG}` | 38 | 38 | 38 | 0 | 0 |", text)
+        self.assertIn("claim_video_lessons", text)
+        self.assertNotIn("wmc_secret", text + buf.getvalue())
+        for f in (self.root / "jobs").rglob("*.json"):
+            self.assertNotIn("wmc_secret", f.read_text())
+
+        # a validate-jobs problem: reported, nothing proposed, the run fails
+        with mock.patch.dict(os.environ, {"GITHUB_OUTPUT": str(out_file), "GITHUB_STEP_SUMMARY": ""}), \
+                mock.patch.object(rs, "validate", return_value=["fail: jobs/x.json"]), \
+                mock.patch.object(rs, "english_job", side_effect=lambda *a, **k: {"lesson_id": k["lesson_id"], "changed": 1}):
+            out_file.write_text("")
+            with redirect_stdout(io.StringIO()):
+                code = rs.main(["--renderer", str(self.root), "--courses", SLUG, "--ids-file", str(ids_file)])
+        self.assertEqual(code, 1)
+        self.assertEqual(out_file.read_text(), "changed=false\n")
+
+    def test_unknown_courses_are_refused(self):
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(rs.main(["--renderer", str(self.root), "--courses", "no-such-course"]), 2)
+
+
+@unittest.skipUnless(os.environ.get("RENDERER_DIR"), "needs a renderer checkout in RENDERER_DIR (CI has one)")
+class RendererValidateTest(unittest.TestCase):
+    """The files the sync writes pass the real renderer's `validate-jobs --strict`."""
+
+    def test_written_jobs_pass_validate_jobs(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        root = fake_renderer(tmp / "r", real=Path(os.environ["RENDERER_DIR"]).resolve())
+        keys = [k for k in rs.course_lessons(library.load_course(SLUG)) if k]
+        r = rs.Renderer.load(root)
+        res = rs.sync_course(r, SLUG, rs.check_ids(SLUG, ids_for(keys)), hold=True)
+        self.assertEqual(rs.validate(r, res.written), [])
+        # a duplicate lesson id across folders is caught
+        first = next(root.joinpath("jobs", SLUG).glob("001-*[0-9a-f].json"))
+        dup = root / "jobs" / "zz-other"
+        dup.mkdir()
+        job = json.loads(first.read_text())
+        job["course_slug"] = "zz-other"
+        (dup / first.name).write_text(rs.dump(job))
+        self.assertTrue(any("also used by" in p or p.startswith("fail:") for p in rs.validate(r, [])))
+
+
+if __name__ == "__main__":
+    unittest.main()

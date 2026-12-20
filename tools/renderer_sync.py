@@ -1,0 +1,454 @@
+"""Sync video scripts to the public renderer (wm-lms P10-13, BLUEPRINT 10e).
+
+For each course, asks the site for the course's lesson ids and what each lesson already has
+(`GET /api/content-library/courses/<slug>/ids`, header `X-Content-Token`), then writes the renderer's job files for
+the lessons that still need a video, into a wm-course-renderer checkout:
+
+    jobs/<slug>/<nnn>-<lesson_id>.json      the English job: lessons/<key>/video.json for this course and lesson id
+    jobs/<slug>/<nnn>-<lesson_id>.hi.json   the Hindi script: lessons/<key>/video.hi.json with the lesson id
+
+`<nnn>` is the lesson's place in the course (001 is the first lesson of the first section). This is the layout the
+renderer's `validate-jobs` and daily planner already read, so the renderer doesn't change. The rules:
+
+- A lesson with no English video gets its English job, and its Hindi script when the library has one.
+- A lesson whose English video is the pipeline's own upload, with no Hindi track yet, gets its Hindi script (next to
+  the English job; a lesson's English job is written too when the renderer's state already records that video, so
+  the planner skips English and makes only the Hindi one). The site takes a Hindi track only next to the pipeline's
+  own English video, so a lesson whose video came from elsewhere is reported, not written.
+- A lesson that has what its scripts would make gets nothing; its job files, if any, are left as they are.
+- A lesson id has one English job in the whole `jobs/` tree (`validate-jobs` refuses two). A lesson shared with a
+  course whose folder already holds its job keeps that job; its Hindi script goes next to it.
+- A job's `hold` is kept as it is; `--hold` puts `"hold": true` in new files (the renderer's switch for samples that
+  wait for the owner's OK).
+- The course slug is added to `jobs/order.txt` when its folder gets its first job.
+
+Files are rewritten only when their bytes change, so unchanged scripts change nothing (and the workflow opens no
+pull request). Uploads still need a live claim on the site until P10-20: new English jobs whose lessons have none
+are listed, with the admin script to run.
+
+    LMS_CONTENT_TOKEN=... python3 -m tools.renderer_sync --renderer ../wm-course-renderer --courses linux-for-beginners
+    python3 -m tools.renderer_sync --renderer DIR --all --ids-file ids.json    # offline, ids saved from /ids
+
+No secrets are written or printed: job files hold lesson content and lesson ids (public in the renderer anyway).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from tools.curriculum import core, library
+from tools.curriculum.core import OutlineError
+from tools.curriculum.jobfile import retarget
+
+API = os.environ.get("LMS_API_URL", "https://api.webmagicinformatica.com")
+# The site's Cloudflare rejects Python's default user agent.
+USER_AGENT = "Mozilla/5.0 (compatible; wm-content-renderer-sync/1.0; +https://github.com/webmagicinformatica/wm-content)"
+TIMEOUT = 60
+UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+JOB = re.compile(r"^(\d{1,4})-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.json$", re.I)
+LANG_JOB = re.compile(r"^(\d{1,4})-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.([a-z]{2})\.json$", re.I)
+# Courses the video pipeline works on (wm-lms WORK_STATUSES): an archived course gets no jobs.
+WORK_STATUSES = {"COMING_SOON", "DRAFT", "PUBLISHED"}
+LANGS = ("hi",)
+
+
+class SyncError(RuntimeError):
+    pass
+
+
+# ---------------------------------------------------------------------------------------------
+# The site
+# ---------------------------------------------------------------------------------------------
+
+
+def fetch_ids(slug: str, token: str) -> dict | None:
+    """The course's ids and video flags from the site; None when the site doesn't have the course."""
+    req = urllib.request.Request(
+        f"{API}/api/content-library/courses/{slug}/ids",
+        headers={"X-Content-Token": token, "User-Agent": USER_AGENT, "Accept": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            raw = r.read()
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        if e.code == 401:
+            raise SyncError("the site refused the token (401): make a new one in Admin → Settings → Integrations → "
+                            "Content import and update LMS_CONTENT_TOKEN") from None
+        raise SyncError(f"{slug}: the site answered {e.code}") from None
+    except (urllib.error.URLError, OSError) as e:
+        raise SyncError(f"{slug}: no answer from the site ({type(e).__name__})") from None
+    try:
+        return json.loads(raw)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        raise SyncError(f"{slug}: the site's answer isn't JSON") from None
+
+
+def check_ids(slug: str, data) -> dict:
+    """The /ids answer, checked: lesson ids must be UUIDs (they become file names) and flags booleans."""
+    if not isinstance(data, dict) or data.get("slug") != slug or not isinstance(data.get("lessons"), dict):
+        raise SyncError(f"{slug}: unexpected /ids answer")
+    if "videos" not in data:
+        raise SyncError(f"{slug}: the site's /ids has no video flags yet (wm-lms P10-13 isn't deployed)")
+    lessons, videos = {}, {}
+    for key, lid in data["lessons"].items():
+        lid = str(lid).lower()
+        if not UUID.match(lid):
+            raise SyncError(f"{slug}: lesson {key!r} has no valid id")
+        lessons[key] = lid
+        flags = (data.get("videos") or {}).get(key) or {}
+        videos[key] = {k: bool(flags.get(k)) for k in ("video", "pipeline", "hi", "claimed")}
+    return {"slug": slug, "status": str(data.get("status") or ""), "lessons": lessons, "videos": videos}
+
+
+# ---------------------------------------------------------------------------------------------
+# The renderer checkout
+# ---------------------------------------------------------------------------------------------
+
+
+def dump(data: dict) -> str:
+    return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+
+
+@dataclass
+class Renderer:
+    root: Path
+    english: dict[str, Path] = field(default_factory=dict)  # lesson id -> its English job file
+    state: dict = field(default_factory=dict)  # state/published.json
+
+    @classmethod
+    def load(cls, root: Path) -> "Renderer":
+        root = Path(root).resolve()
+        if not (root / "src" / "cli.js").is_file() or not (root / "jobs").is_dir():
+            raise SyncError(f"{root} is not a wm-course-renderer checkout")
+        r = cls(root)
+        for folder in sorted((root / "jobs").iterdir()):
+            if not folder.is_dir() or folder.name.startswith("."):
+                continue
+            for f in sorted(folder.iterdir()):
+                m = JOB.match(f.name)
+                if m and f.is_file():
+                    r.english.setdefault(m[2].lower(), f)
+        state = root / "state" / "published.json"
+        if state.is_file():
+            r.state = json.loads(state.read_text(encoding="utf-8"))
+        return r
+
+    def rel(self, p: Path) -> str:
+        return p.relative_to(self.root).as_posix()
+
+    def in_blob(self, lesson_id: str) -> bool:
+        e = self.state.get(lesson_id)
+        return isinstance(e, dict) and bool(e.get("blob")) and not e.get("skipped")
+
+    def order(self) -> list[str]:
+        f = self.root / "jobs" / "order.txt"
+        if not f.is_file():
+            return []
+        return [l.split("#", 1)[0].strip() for l in f.read_text(encoding="utf-8").splitlines() if l.split("#", 1)[0].strip()]
+
+    def add_to_order(self, slug: str) -> bool:
+        if slug in self.order():
+            return False
+        f = self.root / "jobs" / "order.txt"
+        text = f.read_text(encoding="utf-8") if f.is_file() else ""
+        if text and not text.endswith("\n"):
+            text += "\n"
+        f.write_text(text + slug + "\n", encoding="utf-8")
+        return True
+
+
+# ---------------------------------------------------------------------------------------------
+# One course
+# ---------------------------------------------------------------------------------------------
+
+
+@dataclass
+class Result:
+    slug: str
+    written: list[str] = field(default_factory=list)  # repo-relative files created or changed
+    removed: list[str] = field(default_factory=list)  # old names of renamed jobs
+    english: int = 0  # English jobs this run created or changed
+    hindi: int = 0
+    unclaimed: list[str] = field(default_factory=list)  # keys of English jobs written whose lessons have no live claim
+    notes: list[str] = field(default_factory=list)
+    skipped: str = ""  # why the whole course was skipped
+    counts: dict[str, int] = field(default_factory=dict)
+
+
+def course_lessons(course: dict) -> list[str]:
+    """The course's lesson keys in order (a lesson recorded in a published course has no key and no script)."""
+    keys = []
+    for s in course.get("sections") or []:
+        for e in s.get("lessons") or []:
+            keys.append(library.entry_key(e))
+    return keys
+
+
+def _script(key: str, name: str) -> dict | None:
+    p = core.lesson_dir(key) / name
+    return core.read_json(p) if p.is_file() else None
+
+
+def english_job(key: str, video: dict, *, course: dict, lesson_id: str, hold: bool | None) -> dict:
+    meta = library.lesson_meta(key)
+    job = retarget(video, meta, slug=course["slug"], course_title=course["title"], lesson_id=lesson_id,
+                   lesson_title=meta["title"])
+    job.pop("hold", None)
+    out = {"lesson_id": lesson_id, **{k: v for k, v in job.items() if k != "lesson_id"}}
+    if hold is not None:
+        out["hold"] = hold
+    return out
+
+
+def lang_job(script: dict, *, lesson_id: str, hold: bool | None) -> dict:
+    out = {"lesson_id": lesson_id, **{k: v for k, v in script.items() if k not in ("lesson_id", "hold")}}
+    if hold is not None:
+        out["hold"] = hold
+    return out
+
+
+def _hold_of(path: Path) -> bool | None:
+    try:
+        v = json.loads(path.read_text(encoding="utf-8")).get("hold")
+    except (OSError, json.JSONDecodeError, AttributeError):
+        return None
+    return v if isinstance(v, bool) else None
+
+
+def _write(r: Renderer, res: Result, path: Path, data: dict) -> bool:
+    text = dump(data)
+    if path.is_file() and path.read_text(encoding="utf-8") == text:
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    if r.rel(path) not in res.written:
+        res.written.append(r.rel(path))
+    return True
+
+
+def sync_course(r: Renderer, slug: str, ids: dict | None, *, hold: bool = False) -> Result:
+    res = Result(slug)
+    course = library.load_course(slug)
+    if ids is None:
+        res.skipped = "not on the site yet"
+        return res
+    if ids["status"] not in WORK_STATUSES:
+        res.skipped = f"{ids['status'].lower() or 'unknown status'}: the video pipeline doesn't work on it"
+        return res
+    folder = r.root / "jobs" / slug
+    counts = {"lessons": 0, "has video": 0, "no script": 0, "not on site": 0, "queued elsewhere": 0}
+    position = 0
+    for key in course_lessons(course):
+        position += 1
+        counts["lessons"] += 1
+        if key is None:
+            counts["no script"] += 1
+            continue
+        lid = ids["lessons"].get(key)
+        if lid is None:
+            counts["not on site"] += 1
+            res.notes.append(f"`{key}` isn't on the site under this course yet (import it first)")
+            continue
+        video = _script(key, "video.json")
+        if video is None:
+            counts["no script"] += 1
+            continue
+        flags = ids["videos"].get(key, {})
+        langs = [c for c in LANGS if _script(key, f"video.{c}.json") is not None]
+        stem = f"{position:03d}-{lid}"
+        existing = r.english.get(lid)
+        mine = existing is not None and existing.parent == folder
+
+        if flags.get("video"):
+            want_langs = [c for c in langs if c == "hi" and not flags.get("hi")]
+            if not want_langs:
+                counts["has video"] += 1
+                continue
+            if not flags.get("pipeline"):
+                counts["has video"] += 1
+                res.notes.append(f"`{key}`: a Hindi track needs the pipeline's own English video; this lesson's video "
+                                 "came from elsewhere, so no Hindi job is written")
+                continue
+            if existing is None:
+                if not r.in_blob(lid):
+                    counts["has video"] += 1
+                    res.notes.append(f"`{key}`: its English video isn't in the renderer's state, so no Hindi job is "
+                                     "written (the English job would render it again)")
+                    continue
+                write_english = True  # the planner skips English (state has it) and makes the Hindi video
+            else:
+                write_english = False  # Hindi goes next to the English job that is already there
+        else:
+            want_langs = langs
+            if existing is not None and not mine:
+                counts["queued elsewhere"] += 1
+                res.notes.append(f"`{key}`: queued by `{r.rel(existing.parent)}` (one job per lesson)")
+                continue
+            write_english = True
+
+        # where the lesson's files go: next to its English job when another course's folder holds it
+        if existing is not None and (not mine or not write_english):
+            base = existing.parent / existing.name.removesuffix(".json")
+        else:
+            base = folder / stem
+            if mine and existing.name != f"{stem}.json":  # the course was reordered: rename its files
+                old = existing.parent / existing.name.removesuffix(".json")
+                for suffix in [".json", *(f".{c}.json" for c in LANGS)]:
+                    f = Path(f"{old}{suffix}")
+                    if f.is_file():  # moved, so its hold stays; the write below updates it
+                        f.rename(Path(f"{base}{suffix}"))
+                        res.removed.append(r.rel(f))
+                        res.written.append(r.rel(Path(f"{base}{suffix}")))
+        en_path = Path(f"{base}.json")
+        if write_english:
+            old_hold = _hold_of(en_path)
+            data = english_job(key, video, course=course, lesson_id=lid, hold=old_hold if old_hold is not None else (True if hold else None))
+            if _write(r, res, en_path, data):
+                res.english += 1
+                if not flags.get("video") and not flags.get("claimed"):
+                    res.unclaimed.append(key)
+            r.english[lid] = en_path
+        for c in want_langs:
+            p = Path(f"{base}.{c}.json")
+            old_hold = _hold_of(p)
+            data = lang_job(_script(key, f"video.{c}.json"), lesson_id=lid,
+                            hold=old_hold if old_hold is not None else (True if hold else None))
+            if _write(r, res, p, data):
+                res.hindi += 1
+    res.counts = counts
+    if any(Path(r.root / f).parent == folder for f in res.written) and r.add_to_order(slug):
+        res.written.append("jobs/order.txt")
+    return res
+
+
+# ---------------------------------------------------------------------------------------------
+# validate-jobs, summary
+# ---------------------------------------------------------------------------------------------
+
+
+def validate(r: Renderer, files: list[str]) -> list[str]:
+    """`validate-jobs` on the whole tree (errors and duplicate lesson ids), then `--strict` on the files written.
+    Returns the problem lines (file paths and field names only; the validator never prints lesson text)."""
+    env = {k: v for k, v in os.environ.items() if k not in ("LMS_CONTENT_TOKEN", "RENDERER_TOKEN", "GH_TOKEN", "GITHUB_TOKEN")}
+    runs = [["node", "src/cli.js", "validate-jobs"]]
+    jobs = [f for f in files if f.endswith(".json")]
+    if jobs:
+        runs.append(["node", "src/cli.js", "validate-jobs", "--strict", *jobs])
+    problems: list[str] = []
+    for cmd in runs:
+        try:
+            p = subprocess.run(cmd, cwd=r.root, capture_output=True, text=True, timeout=600, env=env)
+        except FileNotFoundError:
+            return ["node is not installed: cannot run validate-jobs"]
+        if p.returncode != 0:
+            lines = [l for l in p.stdout.splitlines() if l.startswith("fail:") or l.strip().startswith(("error:", "warning:"))]
+            problems += lines or [f"validate-jobs failed ({p.returncode})"]
+    return problems
+
+
+def summary(results: list[Result], problems: list[str], *, hold: bool) -> str:
+    lines = ["## Sync to renderer", ""]
+    lines += ["| Course | English jobs | Hindi jobs | Lessons | Has its videos | No script | Notes |", "|---|---:|---:|---:|---:|---:|---|"]
+    for res in results:
+        c = res.counts
+        if res.skipped:
+            lines.append(f"| `{res.slug}` | | | | | | skipped: {res.skipped} |")
+            continue
+        extra = [f"{v} {k}" for k, v in c.items() if k in ("not on site", "queued elsewhere") and v]
+        if res.removed:
+            extra.append(f"{len(res.removed)} renamed (new order)")
+        lines.append(f"| `{res.slug}` | {res.english} | {res.hindi} | {c.get('lessons', 0)} | {c.get('has video', 0)} | "
+                     f"{c.get('no script', 0)} | {', '.join(extra)} |")
+    notes = [f"- `{res.slug}`: {n}" for res in results for n in res.notes]
+    if notes:
+        lines += ["", "**Notes:**", "", *notes]
+    unclaimed = [res for res in results if res.unclaimed]
+    if unclaimed:
+        lines += ["", "**Claims:** the site takes an upload only for a lesson with a live claim (7 days) until P10-20. "
+                  "After merging, run wm-lms Actions → *Run a course setup script* → `claim_video_lessons` with "
+                  + ", ".join(f"`{res.slug}`" for res in unclaimed) + f" ({sum(len(res.unclaimed) for res in unclaimed)} lessons)."]
+    if hold:
+        lines += ["", "New job files carry `\"hold\": true`: the daily run skips them until the hold is taken out."]
+    if problems:
+        lines += ["", "**validate-jobs found problems** (nothing is proposed):", "", *[f"    {p}" for p in problems[:60]]]
+    return "\n".join(lines) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="python3 -m tools.renderer_sync", description=__doc__.split("\n\n")[0])
+    which = ap.add_mutually_exclusive_group(required=True)
+    which.add_argument("--courses", nargs="+", metavar="SLUG")
+    which.add_argument("--all", action="store_true", help="every course the site loads from this library")
+    ap.add_argument("--renderer", required=True, help="a wm-course-renderer checkout to write the job files into")
+    ap.add_argument("--hold", action="store_true", help='new job files get "hold": true (existing holds are kept)')
+    ap.add_argument("--ids-file", help="read the /ids answers from this JSON file ({slug: answer}) instead of the site")
+    ap.add_argument("--summary-file", help="also write the Markdown summary here (the pull request text)")
+    args = ap.parse_args(argv)
+
+    from tools.lms_import import api_courses
+
+    loadable = api_courses()
+    if args.all:
+        slugs = loadable
+    else:
+        bad = [s for s in args.courses if s not in loadable or not core.SLUG.match(s)]
+        if bad:
+            print(f"not a course this library loads into the site: {', '.join(bad)}")
+            return 2
+        slugs = args.courses
+
+    token = os.environ.get("LMS_CONTENT_TOKEN", "").strip()
+    saved = None
+    if args.ids_file:
+        saved = json.loads(Path(args.ids_file).read_text(encoding="utf-8"))
+    elif not token:
+        text = ("## Sync to renderer skipped\n\n`LMS_CONTENT_TOKEN` isn't set, so the lesson ids can't be read from "
+                "the site; nothing was written.\n")
+        print(text)
+        _out(text, args.summary_file, changed=False)
+        return 0
+
+    try:
+        r = Renderer.load(Path(args.renderer))
+        results = []
+        for slug in slugs:
+            raw = saved.get(slug) if saved is not None else fetch_ids(slug, token)
+            ids = check_ids(slug, raw) if raw is not None else None
+            results.append(sync_course(r, slug, ids, hold=args.hold))
+    except (SyncError, OutlineError) as e:
+        print(f"sync failed: {e}")
+        _out(f"## Sync to renderer failed\n\n{e}\n", args.summary_file, changed=False)
+        return 1
+    files = [f for res in results for f in res.written]
+    problems = validate(r, files) if files or any(res.removed for res in results) else []
+    text = summary(results, problems, hold=args.hold)
+    print(text)
+    changed = bool(files or any(res.removed for res in results)) and not problems
+    _out(text, args.summary_file, changed=changed)
+    return 1 if problems else 0
+
+
+def _out(text: str, summary_file: str | None, *, changed: bool) -> None:
+    if summary_file:
+        Path(summary_file).write_text(text, encoding="utf-8")
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write(text)
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write(f"changed={'true' if changed else 'false'}\n")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

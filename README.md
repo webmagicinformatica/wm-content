@@ -27,6 +27,8 @@ generator/inputs/         the generator's working files: library.json, catalog-p
                           approved samples and old course dumps (courses/*.json)
 tools/curriculum/         the course generator (Claude API), build-bundle and build-azure
 tools/validate.py         checks the whole library and prints a summary (CI runs it)
+tools/lms_import.py       loads courses into the site (below)
+tools/renderer_sync.py    writes the renderer's job files from the video scripts (below)
 tools/check_bundles.py    proved the move from wm-lms (P10-10); outline courses differ since the P10-05 Markdown fix
 tools/migrate_from_wm_lms.py   the one-shot migration from wm-lms and the renderer
 tools/tests/              the tools' unit tests
@@ -161,6 +163,47 @@ owner first. Pull requests and merges never replace.
 A dry run's lesson ids were rolled back: never store them. If a real import answers 524 (the site took over
 100 s), it may still have finished: check the course before running it again.
 
+## Send video scripts to the renderer
+
+`.github/workflows/renderer-sync.yml` (**Sync to renderer**, wm-lms P10-13) turns each lesson's `video.json` and
+`video.hi.json` into job files in the public renderer, `webmagicinformatica/wm-course-renderer`, and opens or
+updates one pull request there. Merging it queues the videos for the renderer's daily run. No job file is written by
+hand any more (`assign-ids` is gone).
+
+- **When:** after every successful *Import to the site* on `main` (all courses), when the sync itself changes on
+  `main`, and by hand (Actions → Sync to renderer: any courses or `all`; tick `hold` to hold new jobs).
+- **What it writes** (`tools/renderer_sync.py`): it asks the site for each course's lesson ids and what each lesson
+  already has (`GET /api/content-library/courses/<slug>/ids`), then writes the renderer's layout as it is:
+  `jobs/<slug>/<nnn>-<lesson_id>.json` (the English job: `video.json` with this course's fields, YouTube text and
+  the lesson id, through `jobfile.retarget()`) and `<nnn>-<lesson_id>.hi.json` (the Hindi script with the lesson
+  id). `<nnn>` is the lesson's place in the course; a reordered course renames its files.
+  - A lesson **with no video** gets both files. A lesson whose English video is the pipeline's own, **with no Hindi
+    track**, gets its Hindi file (the site takes a Hindi track only next to the pipeline's own video). A lesson that
+    has its videos gets nothing, and its existing files are left alone.
+  - **One job per lesson:** a lesson id has one English job in the whole renderer (its `validate-jobs` refuses two).
+    A shared lesson that another course's folder already holds stays there; its Hindi file goes next to it.
+  - `"hold"` in an existing file is kept; `hold` on a manual run puts `"hold": true` in new files. A course's
+    slug is added to `jobs/order.txt` with its first job.
+  - Unchanged scripts write nothing, so no pull request. An open sync pull request (a `content-sync/` branch) is
+    brought up to date with `main` and updated rather than a second one opened; nothing is ever force-pushed.
+  - The renderer's `validate-jobs` checks the whole tree, and `--strict` the files written. A problem fails the
+    run and nothing is proposed.
+- **Claims (until wm-lms P10-20):** the site accepts a video upload only for a lesson with a live claim (7 days).
+  The summary lists new jobs whose lessons have none; after merging the renderer pull request, run wm-lms Actions
+  → *Run a course setup script* → `claim_video_lessons` with the course slug.
+- **Secrets:** `LMS_CONTENT_TOKEN` (reads the ids) and `RENDERER_TOKEN` (a fine-grained token with contents and
+  pull requests read/write on `wm-course-renderer` only). The renderer is public: job files and the pull request
+  text hold lesson content, keys, ids and counts only. Neither secret is passed to the renderer's code.
+- **Locally**, into your own renderer checkout:
+
+```bash
+LMS_CONTENT_TOKEN=... python3 -m tools.renderer_sync --renderer ../wm-course-renderer --courses linux-for-beginners
+python3 -m tools.renderer_sync --renderer ../wm-course-renderer --all --ids-file ids.json   # saved /ids answers
+```
+
+A re-render of a lesson that already has its video isn't done here: the renderer never redoes a lesson in its
+`state/published.json`, and the site keeps a video once it is 3 days old (wm-lms P10-20 adds a `rerender` input).
+
 ## Not in the library yet
 
 - **Courses that exist only in the LMS database** (published, with recorded videos, no source files):
@@ -188,14 +231,6 @@ A dry run's lesson ids were rolled back: never store them. If a real import answ
 - **The Curriculum workflow** (wm-lms `.github/workflows/curriculum.yml`, which runs the generator on the API and
   opens a PR) is not ported yet. It needs this repository's Actions secret `ANTHROPIC_API_KEY`, which only the owner
   can add (Settings → Secrets and variables → Actions). Until then, run the generator locally.
-- **Renderer sync (P10-13), not built yet.** The renderer's `validate-jobs` and daily planner need job files at
-  `jobs/<slug>/<nnn>-<lesson_id>.json` whose `course_slug` equals the folder name (`<nnn>` is the lesson's position
-  in the course). So the sync writes one job per (lesson key, course): for each course file and each written lesson
-  in it, `jobfile.retarget()` turns `video.json` into that course's job (course fields, YouTube text and the LMS
-  `lesson_id` from `state/lms-ids.json`), plus `<nnn>-<lesson_id>.hi.json` from `video.hi.json`, and opens a PR in
-  the renderer. It runs after P10-12, when a shared key has one LMS lesson id; the same lesson then appears in
-  each course's folder with the same id, and the renderer records one video for it. It replaces `assign-ids`,
-  which is dropped here, as is `wave.py` (which drove wm-lms workflows).
 - P10-11: loading into the LMS from here is built (above); wm-lms drops its copies once the token is set and the
   first imports have run.
 - **P10-12 (done 19 Dec): a shared key is one LMS lesson.** The site's importer links the lesson that holds a key
