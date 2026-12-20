@@ -232,6 +232,11 @@ class RendererSyncTest(unittest.TestCase):
         ids = ids_for(self.keys[:-1])  # the last lesson isn't on the site yet
         _, res = self.sync(ids)
         self.assertEqual((res.english, res.counts["not on site"]), (37, 1))
+        self.assertEqual(res.notes, [f"1 lesson(s) have no keyed lesson under this course on the site, so no job: "
+                                     f"`{self.keys[-1]}` (not imported yet, or an older course copy without a key)"])
+        _, res = self.sync(ids_for(self.keys[:30]))
+        self.assertIn("`" + self.keys[30] + "`", res.notes[0])
+        self.assertIn("and 3 more", res.notes[0])
 
     def test_the_sites_answer_is_checked(self):
         ok = ids_for(self.keys)

@@ -265,6 +265,7 @@ def sync_course(r: Renderer, slug: str, ids: dict | None, *, hold: bool = False)
     folder = r.root / "jobs" / slug
     counts = {"lessons": 0, "has video": 0, "no script": 0, "not on site": 0, "queued elsewhere": 0}
     position = 0
+    missing: list[str] = []
     for key in course_lessons(course):
         position += 1
         counts["lessons"] += 1
@@ -274,7 +275,7 @@ def sync_course(r: Renderer, slug: str, ids: dict | None, *, hold: bool = False)
         lid = ids["lessons"].get(key)
         if lid is None:
             counts["not on site"] += 1
-            res.notes.append(f"`{key}` isn't on the site under this course yet (import it first)")
+            missing.append(key)
             continue
         video = _script(key, "video.json")
         if video is None:
@@ -344,6 +345,10 @@ def sync_course(r: Renderer, slug: str, ids: dict | None, *, hold: bool = False)
             if _write(r, res, p, data):
                 res.hindi += 1
     res.counts = counts
+    if missing:
+        shown = ", ".join(f"`{k}`" for k in missing[:5]) + (f" and {len(missing) - 5} more" if len(missing) > 5 else "")
+        res.notes.insert(0, f"{len(missing)} lesson(s) have no keyed lesson under this course on the site, so no job: "
+                            f"{shown} (not imported yet, or an older course copy without a key)")
     if any(Path(r.root / f).parent == folder for f in res.written) and r.add_to_order(slug):
         res.written.append("jobs/order.txt")
     return res
