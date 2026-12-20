@@ -417,6 +417,29 @@ def safe_path(rel: str) -> bool:
     return rel == "jobs/order.txt" or bool(JOB_PATH.match(rel))
 
 
+def _inside(root: Path, rel: str) -> Path:
+    """root/rel, refusing a path that is a symlink or goes through one (a renderer branch could plant one)."""
+    p = root
+    for part in Path(rel).parts:
+        p = p / part
+        if p.is_symlink():
+            raise SyncError(f"{rel}: a symlink in the way")
+    return p
+
+
+def export_files(manifest: dict, renderer: Path, out: Path) -> None:
+    """Copies the written files out of the checkout the renderer's code ran in (the sync job's hand-over)."""
+    for rel in manifest.get("written") or []:
+        if not safe_path(rel):
+            raise SyncError("refusing to export a path that isn't a job file")
+        src = _inside(renderer, rel)
+        if not src.is_file():
+            raise SyncError(f"{rel}: missing")
+        dest = out / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+
+
 def apply_manifest(manifest: dict, src: Path, dest: Path) -> list[str]:
     """Copies the manifest's written files from `src` (the sync's output) into the renderer checkout `dest` and
     deletes its removed ones. Returns the paths to stage. Refuses any path that isn't a job file or order.txt."""
@@ -425,17 +448,19 @@ def apply_manifest(manifest: dict, src: Path, dest: Path) -> list[str]:
     if bad:
         raise SyncError(f"refusing to publish {len(bad)} path(s) that aren't job files")
     for rel in removed:
-        if rel not in written and (dest / rel).is_file():
-            (dest / rel).unlink()
+        target = _inside(dest, rel)
+        if rel not in written and target.is_file():
+            target.unlink()
     for rel in written:
-        f = src / rel
-        if f.is_symlink() or not f.is_file():
+        f = _inside(src, rel)
+        if not f.is_file():
             raise SyncError(f"{rel}: missing from the sync's output")
         text = f.read_text(encoding="utf-8")
         if rel.endswith(".json"):
             json.loads(text)  # a job file must be JSON
-        (dest / rel).parent.mkdir(parents=True, exist_ok=True)
-        (dest / rel).write_text(text, encoding="utf-8")
+        target = _inside(dest, rel)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
     return sorted(set(written + removed))
 
 
@@ -469,6 +494,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--summary-file", help="write the run's Markdown summary here")
     ap.add_argument("--pr-body", help="write the renderer pull request's text here (public: no private details)")
     ap.add_argument("--manifest", help="write the files written and removed here (JSON), for --apply")
+    ap.add_argument("--export", metavar="DIR", help="with --manifest: copy the written files out to DIR")
     ap.add_argument("--apply", nargs=2, metavar=("MANIFEST", "SRC"),
                     help="copy a sync's files from SRC into --renderer (refuses anything but job files)")
     args = ap.parse_args(argv)
@@ -545,7 +571,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.pr_body:
         Path(args.pr_body).write_text(summary(results, [], hold=args.hold, public=True), encoding="utf-8")
     if args.manifest:
-        Path(args.manifest).write_text(json.dumps({"written": written, "removed": removed}, indent=1), encoding="utf-8")
+        manifest = {"written": written, "removed": removed}
+        Path(args.manifest).write_text(json.dumps(manifest, indent=1), encoding="utf-8")
+        if args.export and changed:
+            try:
+                export_files(manifest, r.root, Path(args.export))
+            except (SyncError, OSError) as e:
+                print(f"export refused: {e}")
+                _out("", None, changed=False)
+                return 1
     _out(text, args.summary_file, changed=changed)
     return 1 if problems else 0
 

@@ -183,11 +183,23 @@ class RendererSyncTest(unittest.TestCase):
         old = dest / res.written[0]
         rs.apply_manifest({"written": [], "removed": [res.written[0]]}, self.root, dest)
         self.assertFalse(old.exists())
+        # export copies the files out of the checkout; a planted symlink stops it and the publish
+        out = self.tmp / "out"
+        rs.export_files({"written": res.written}, self.root, out)
+        self.assertEqual((out / res.written[2]).read_text(), (self.root / res.written[2]).read_text())
         link = self.root / res.written[1]
         link.unlink()
         link.symlink_to(self.root / "state" / "published.json")
         with self.assertRaises(rs.SyncError):
             rs.apply_manifest({"written": [res.written[1]], "removed": []}, self.root, dest)
+        with self.assertRaises(rs.SyncError):
+            rs.export_files({"written": [res.written[1]]}, self.root, self.tmp / "out2")
+        # a symlinked folder in the fresh checkout (a planted branch) isn't written through
+        course_dir = dest / "jobs" / SLUG
+        shutil.rmtree(course_dir)
+        course_dir.symlink_to(self.tmp)
+        with self.assertRaises(rs.SyncError):
+            rs.apply_manifest({"written": [res.written[2]], "removed": []}, out, dest)
 
     def test_a_changed_script_updates_its_job_and_a_reorder_renames_it(self):
         ids = ids_for(self.keys)
