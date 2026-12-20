@@ -195,11 +195,14 @@ hand any more (`assign-ids` is gone).
   → *Run a course setup script* → `claim_video_lessons` with the course slug.
 - **Secrets:** `LMS_CONTENT_TOKEN` (reads the ids) and `RENDERER_TOKEN` (a fine-grained token with contents and
   pull requests read/write on `wm-course-renderer` only). The renderer is public, and whoever can push to it
-  controls the code `validate-jobs` runs, so the workflow keeps both secrets away from it: the ids are read
-  (`--fetch-ids`) before any renderer code is on the runner; the *sync* job, which runs `validate-jobs` with nothing
-  but `PATH`, never holds `RENDERER_TOKEN`; the *publish* job runs no renderer code and no git hooks and copies only
-  job files and `jobs/order.txt` (`--apply`) into a fresh checkout. Job files and the pull request text hold lesson
-  content, keys, ids and counts only; the claims note stays in the private run's summary.
+  controls the code `validate-jobs` runs, so that code runs only in a job with no secret and no token permissions.
+  Three jobs: **ids** (trusted: reads the ids, finds the open sync pull request, and packs only what the sync reads:
+  the tools, the course files and the chosen courses' lesson `meta.json` and scripts, `--pack`); **sync** (no
+  secrets, `permissions: {}`, plain clones, no caches: writes the job files, runs `validate-jobs` with nothing but
+  `PATH`, and hands the files over, `--export`); **publish** (`RENDERER_TOKEN`: re-checks the pull request, runs no
+  renderer code and no git hooks, and copies only job files and `jobs/order.txt` into a fresh clone, `--apply`;
+  symlinks are refused). Job files and the pull request text hold lesson content, keys, ids and counts only; the
+  claims note stays in the private run's summary.
 - **A conflicting pull request:** if `main` no longer merges into the open sync branch, a new branch starts from
   `main`, its pull request says which one it replaces, and the old one is closed.
 - **Locally**, into your own renderer checkout:

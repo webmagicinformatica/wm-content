@@ -343,6 +343,33 @@ class RendererSyncTest(unittest.TestCase):
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(rs.main(["--renderer", str(self.root), "--all", "--ids-file", str(self.tmp / "none.json")]), 0)
 
+    def test_the_pack_holds_only_what_the_sync_reads(self):
+        import tarfile
+
+        out = self.tmp / "lib.tar.gz"
+        n = rs.pack_library([SLUG], out)
+        with tarfile.open(out) as tar:
+            names = tar.getnames()
+        self.assertEqual(len(names), n)
+        self.assertIn("tools/renderer_sync.py", names)
+        self.assertIn(f"courses/{SLUG}.yaml", names)
+        self.assertIn(f"lessons/{self.keys[0]}/video.json", names)
+        self.assertIn(f"lessons/{self.keys[0]}/video.hi.json", names)
+        self.assertIn(f"lessons/{self.keys[0]}/meta.json", names)
+        self.assertFalse([x for x in names if x.endswith(("lesson.md", "guide.md", "quiz.json")) or x.startswith(("labs/", "state/", "generator/"))])
+        self.assertFalse([x for x in names if x.startswith("lessons/azure-foundation.")])  # other courses' lessons
+        # and the sync runs from it
+        lib = self.tmp / "lib"
+        with tarfile.open(out) as tar:
+            tar.extractall(lib, filter="data")
+        ids_file = self.tmp / "ids.json"
+        ids_file.write_text(json.dumps({SLUG: ids_for(self.keys)}))
+        import subprocess, sys
+        p = subprocess.run([sys.executable, "-m", "tools.renderer_sync", "--renderer", str(self.root), "--courses", SLUG,
+                            "--ids-file", str(ids_file)], cwd=lib, capture_output=True, text=True,
+                           env={"PATH": os.environ["PATH"]})
+        self.assertIn(f"| `{SLUG}` | 38 | 38 |", p.stdout, p.stderr[-2000:])
+
     def test_the_renderer_code_gets_only_path(self):
         seen = {}
 

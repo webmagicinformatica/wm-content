@@ -9,7 +9,8 @@
 # requests read/write on wm-course-renderer only). The renderer is public, and whoever can push to it controls the
 # code its validate-jobs runs, so that code runs only in the "sync" job, which has no secret, no token permissions
 # (permissions: {}), no checkout credentials and no caches:
-#   ids      trusted: reads the ids (LMS_CONTENT_TOKEN), finds the open sync pull request, packs the library.
+#   ids      trusted: reads the ids (LMS_CONTENT_TOKEN), finds the open sync pull request, and packs only what the
+#            sync reads (tools, course files, the chosen courses' lesson meta and scripts), not the whole library.
 #   sync     untrusted: writes the job files into a renderer clone and runs validate-jobs; hands over the files.
 #   publish  trusted (RENDERER_TOKEN): runs no renderer code and no git hooks; copies only job files and
 #            jobs/order.txt into a fresh clone, commits, pushes (never forced) and opens or updates the pull request.
@@ -78,17 +79,16 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/in"
           if [ "$COURSES" = "all" ]; then
-            python3 -m tools.renderer_sync --all --fetch-ids "$RUNNER_TEMP/in/ids.json"
+            python3 -m tools.renderer_sync --all --fetch-ids "$RUNNER_TEMP/in/ids.json" --pack "$RUNNER_TEMP/in/library.tar.gz"
           else
             # Slugs only: letters, digits and hyphens, separated by spaces.
             case "$COURSES" in *[!a-z0-9\ -]*) echo "course slugs may only contain a-z, 0-9 and -"; exit 1 ;; esac
             # shellcheck disable=SC2086  # one argument per slug
-            python3 -m tools.renderer_sync --courses $COURSES --fetch-ids "$RUNNER_TEMP/in/ids.json"
+            python3 -m tools.renderer_sync --courses $COURSES --fetch-ids "$RUNNER_TEMP/in/ids.json" \
+              --pack "$RUNNER_TEMP/in/library.tar.gz"
           fi
-          if [ -f "$RUNNER_TEMP/in/ids.json" ]; then
-            git archive --format=tar.gz -o "$RUNNER_TEMP/in/library.tar.gz" HEAD
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          fi
+          # the sync job gets only what it reads: tools, course files, these courses' lesson meta and scripts
+          if [ -f "$RUNNER_TEMP/in/ids.json" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; fi
 
       # An open pull request from a content-sync/ branch is updated rather than a second one opened.
       - name: Find the open sync pull request
@@ -239,13 +239,20 @@ jobs:
             head=$(gh api "repos/$RENDERER/pulls/$NUMBER" --jq 'select(.state == "open" and .head.repo.full_name == env.RENDERER) | .head.ref')
             [ "$head" = "$OPEN_BRANCH" ] || { echo "the sync pull request changed meanwhile; run again"; exit 1; }
           fi
-          if [ -n "$NUMBER" ] && [ "$FRESH" != "true" ]; then
+          # The base is decided here, not taken from the sync job: the open branch when main merges into it;
+          # otherwise (only when the sync job saw the same conflict) a new branch from main that replaces it.
+          merged=false
+          if [ -n "$NUMBER" ]; then
             BRANCH="$OPEN_BRANCH"
             git_ checkout -q -B "$BRANCH" "origin/$BRANCH"
-            git_ merge -q --no-edit origin/main || { echo "main moved and no longer merges; run again"; exit 1; }
-          else
-            [ -n "$NUMBER" ] && supersedes="$NUMBER" && NUMBER=""
-            BRANCH="content-sync/$(date -u +%Y%m%d)-$GITHUB_RUN_ID"
+            if git_ merge -q --no-edit origin/main; then merged=true; else git_ merge --abort; fi
+          fi
+          if [ -n "$NUMBER" ] && [ "$merged" != true ]; then
+            [ "$FRESH" = "true" ] || { echo "main moved and no longer merges into #$NUMBER; run again"; exit 1; }
+            supersedes="$NUMBER"; NUMBER=""
+          fi
+          if [ -z "$NUMBER" ]; then
+            BRANCH="content-sync/$(date -u +%Y%m%d)-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
             git_ checkout -q -B "$BRANCH" origin/main
           fi
           # only job files and jobs/order.txt, checked again here

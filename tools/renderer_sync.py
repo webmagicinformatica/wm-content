@@ -464,6 +464,31 @@ def apply_manifest(manifest: dict, src: Path, dest: Path) -> list[str]:
     return sorted(set(written + removed))
 
 
+def pack_library(slugs: list[str], out: Path) -> int:
+    """A tar.gz of only what the sync reads (the workflow's hand-over to the job that runs renderer code): the
+    tools, the course files, and for the chosen courses' lessons their meta.json and video scripts. The rest of
+    the library (reading text, quizzes, labs, reports) stays out. Returns the number of files."""
+    import tarfile
+
+    files: set[Path] = set()
+    for p in (core.ROOT / "tools").rglob("*"):
+        if p.is_file() and "__pycache__" not in p.parts and (p.suffix == ".py" or p.name == "requirements.txt"):
+            files.add(p)
+    files.update(core.COURSES.glob("*.yaml"))
+    for slug in slugs:
+        for key in course_lessons(library.load_course(slug)):
+            if key is None:
+                continue
+            for name in ("meta.json", "video.json", *(f"video.{c}.json" for c in LANGS)):
+                p = core.lesson_dir(key) / name
+                if p.is_file():
+                    files.add(p)
+    with tarfile.open(out, "w:gz") as tar:
+        for p in sorted(files):
+            tar.add(p, arcname=p.relative_to(core.ROOT).as_posix(), recursive=False)
+    return len(files)
+
+
 # ---------------------------------------------------------------------------------------------
 # Command line
 # ---------------------------------------------------------------------------------------------
@@ -488,6 +513,7 @@ def main(argv: list[str] | None = None) -> int:
     which.add_argument("--courses", nargs="+", metavar="SLUG")
     which.add_argument("--all", action="store_true", help="every course the site loads from this library")
     ap.add_argument("--fetch-ids", metavar="OUT", help="only read the /ids answers into this file (needs the token)")
+    ap.add_argument("--pack", metavar="OUT", help="with --fetch-ids: also pack what the sync reads into OUT (tar.gz)")
     ap.add_argument("--renderer", help="a wm-course-renderer checkout to write the job files into")
     ap.add_argument("--hold", action="store_true", help='new job files get "hold": true (existing files keep theirs)')
     ap.add_argument("--ids-file", help="read the /ids answers from this file (from --fetch-ids) instead of the site")
@@ -532,6 +558,8 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         Path(args.fetch_ids).write_text(json.dumps(answers), encoding="utf-8")
         print(f"ids of {len(answers)} course(s) read")
+        if args.pack:
+            print(f"{pack_library(slugs, Path(args.pack))} library files packed")
         return 0
 
     if not args.renderer:
