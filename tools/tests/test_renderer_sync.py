@@ -143,6 +143,52 @@ class RendererSyncTest(unittest.TestCase):
         second = f"jobs/{SLUG}/002-{ids['lessons'][self.keys[1]]}.json"
         self.assertIs(self.read(second)["hold"], True)
 
+    def test_a_released_job_stays_released_on_a_held_run(self):
+        ids = ids_for(self.keys)
+        self.sync(ids, hold=True)
+        first = f"jobs/{SLUG}/001-{ids['lessons'][self.keys[0]]}.json"
+        job = self.read(first)
+        del job["hold"]  # released by deleting the key
+        (self.root / first).write_text(rs.dump(job), encoding="utf-8")
+        _, res = self.sync(ids, hold=True)
+        self.assertEqual(res.written, [])
+        self.assertNotIn("hold", self.read(first))
+
+    def test_a_sample_job_with_the_same_id_is_reported_not_duplicated(self):
+        ids = ids_for(self.keys)
+        lid = ids["lessons"][self.keys[0]]
+        sample = self.root / "jobs" / "_samples"
+        sample.mkdir()
+        (sample / f"001-{lid}.json").write_text('{"lesson_id": "%s"}\n' % lid)
+        _, res = self.sync(ids)
+        self.assertEqual(res.english, 37)
+        self.assertNotIn(lid, "\n".join(res.written))
+        self.assertIn("a sample job in `jobs/_samples`", "\n".join(res.notes))
+
+    def test_publish_copies_only_job_files(self):
+        ids = ids_for(self.keys)
+        _, res = self.sync(ids)
+        dest = fake_renderer(self.tmp / "fresh")
+        manifest = {"written": res.written, "removed": []}
+        paths = rs.apply_manifest(manifest, self.root, dest)
+        self.assertEqual(len(paths), 77)  # 38 + 38 + order.txt
+        self.assertEqual((dest / res.written[0]).read_text(), (self.root / res.written[0]).read_text())
+        for bad in ("README.md", ".github/workflows/daily.yml", "jobs/../src/cli.js", "jobs/x/001-abc.json",
+                    f"jobs/{SLUG}/../../src/x.json", "state/published.json"):
+            with self.assertRaises(rs.SyncError):
+                rs.apply_manifest({"written": [bad], "removed": []}, self.root, dest)
+            with self.assertRaises(rs.SyncError):
+                rs.apply_manifest({"written": [], "removed": [bad]}, self.root, dest)
+        # a removed (renamed) file is deleted, a symlinked source refused
+        old = dest / res.written[0]
+        rs.apply_manifest({"written": [], "removed": [res.written[0]]}, self.root, dest)
+        self.assertFalse(old.exists())
+        link = self.root / res.written[1]
+        link.unlink()
+        link.symlink_to(self.root / "state" / "published.json")
+        with self.assertRaises(rs.SyncError):
+            rs.apply_manifest({"written": [res.written[1]], "removed": []}, self.root, dest)
+
     def test_a_changed_script_updates_its_job_and_a_reorder_renames_it(self):
         ids = ids_for(self.keys)
         self.sync(ids)
@@ -239,13 +285,19 @@ class RendererSyncTest(unittest.TestCase):
             buf = io.StringIO()
             with redirect_stdout(buf):
                 code = rs.main(["--renderer", str(self.root), "--courses", SLUG, "--ids-file", str(ids_file),
-                                "--summary-file", str(summary)])
+                                "--summary-file", str(summary), "--pr-body", str(self.tmp / "pr.md"),
+                                "--manifest", str(self.tmp / "manifest.json")])
         self.assertEqual(code, 0)
         self.assertEqual(out_file.read_text(), "changed=true\n")
         text = summary.read_text()
         self.assertIn(f"| `{SLUG}` | 38 | 38 | 38 | 0 | 0 |", text)
         self.assertIn("claim_video_lessons", text)
         self.assertNotIn("wmc_secret", text + buf.getvalue())
+        public = (self.tmp / "pr.md").read_text()
+        self.assertIn(f"| `{SLUG}` | 38 | 38 |", public)
+        self.assertNotIn("claim", public.lower())  # private details stay in the private run
+        self.assertNotIn("wm-lms", public)
+        self.assertEqual(len(json.loads((self.tmp / "manifest.json").read_text())["written"]), 77)
         for f in (self.root / "jobs").rglob("*.json"):
             self.assertNotIn("wmc_secret", f.read_text())
 
@@ -258,6 +310,38 @@ class RendererSyncTest(unittest.TestCase):
                 code = rs.main(["--renderer", str(self.root), "--courses", SLUG, "--ids-file", str(ids_file)])
         self.assertEqual(code, 1)
         self.assertEqual(out_file.read_text(), "changed=false\n")
+
+    def test_fetch_ids_writes_the_answers_and_the_sync_reads_them_without_the_token(self):
+        out = self.tmp / "ids.json"
+        answer = ids_for(self.keys)
+        with mock.patch.dict(os.environ, {"LMS_CONTENT_TOKEN": "wmc_secret", "GITHUB_STEP_SUMMARY": "", "GITHUB_OUTPUT": ""}), \
+                mock.patch.object(rs, "fetch_ids", side_effect=lambda slug, token: answer if slug == SLUG else None) as f:
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(rs.main(["--courses", SLUG, "--fetch-ids", str(out)]), 0)
+        f.assert_called_once_with(SLUG, "wmc_secret")
+        self.assertEqual(json.loads(out.read_text()), {SLUG: answer})
+        self.assertNotIn("wmc_secret", out.read_text())
+        with mock.patch.dict(os.environ, {"LMS_CONTENT_TOKEN": "", "GITHUB_STEP_SUMMARY": "", "GITHUB_OUTPUT": ""}), \
+                mock.patch.object(rs, "validate", return_value=[]):
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(rs.main(["--renderer", str(self.root), "--courses", SLUG, "--ids-file", str(out)]), 0)
+        self.assertEqual(len(list((self.root / "jobs" / SLUG).glob("*.json"))), 76)
+        # no ids file (the fetch step was skipped for want of the token): nothing to do
+        with mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": "", "GITHUB_OUTPUT": ""}):
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(rs.main(["--renderer", str(self.root), "--all", "--ids-file", str(self.tmp / "none.json")]), 0)
+
+    def test_the_renderer_code_gets_only_path(self):
+        seen = {}
+
+        def run(cmd, **kw):
+            seen.update(kw["env"])
+            return mock.Mock(returncode=0, stdout="")
+
+        with mock.patch.dict(os.environ, {"LMS_CONTENT_TOKEN": "wmc_secret", "GITHUB_ENV": "/x", "GITHUB_OUTPUT": "/y"}), \
+                mock.patch.object(rs.subprocess, "run", run):
+            self.assertEqual(rs.validate(rs.Renderer.load(self.root), ["jobs/x/001-a.json"]), [])
+        self.assertEqual(list(seen), ["PATH"])
 
     def test_unknown_courses_are_refused(self):
         with redirect_stdout(io.StringIO()):

@@ -27,9 +27,15 @@ pull request). Uploads still need a live claim on the site until P10-20: new Eng
 are listed, with the admin script to run.
 
     LMS_CONTENT_TOKEN=... python3 -m tools.renderer_sync --renderer ../wm-course-renderer --courses linux-for-beginners
-    python3 -m tools.renderer_sync --renderer DIR --all --ids-file ids.json    # offline, ids saved from /ids
+    LMS_CONTENT_TOKEN=... python3 -m tools.renderer_sync --all --fetch-ids ids.json      # only read the ids
+    python3 -m tools.renderer_sync --renderer DIR --all --ids-file ids.json             # no token needed
+    python3 -m tools.renderer_sync --renderer FRESH --apply manifest.json OUT           # publish: job files only
 
-No secrets are written or printed: job files hold lesson content and lesson ids (public in the renderer anyway).
+The workflow keeps the token away from the renderer's code: `--fetch-ids` runs before any renderer code is on the
+runner, the sync (which runs the renderer's `validate-jobs` with nothing but PATH) reads the saved ids, and the
+publish job copies only job files and `jobs/order.txt` (`--apply`) into a fresh checkout. No secrets are written or
+printed: job files hold lesson content and lesson ids (public in the renderer anyway); the pull request text
+(`--pr-body`) leaves out the private notes (claims).
 """
 
 from __future__ import annotations
@@ -124,6 +130,7 @@ def dump(data: dict) -> str:
 class Renderer:
     root: Path
     english: dict[str, Path] = field(default_factory=dict)  # lesson id -> its English job file
+    samples: dict[str, Path] = field(default_factory=dict)  # the same, in "_" folders (never published)
     state: dict = field(default_factory=dict)  # state/published.json
 
     @classmethod
@@ -138,7 +145,8 @@ class Renderer:
             for f in sorted(folder.iterdir()):
                 m = JOB.match(f.name)
                 if m and f.is_file():
-                    r.english.setdefault(m[2].lower(), f)
+                    # folders starting with "_" hold samples the daily run never publishes
+                    (r.samples if folder.name.startswith("_") else r.english).setdefault(m[2].lower(), f)
         state = root / "state" / "published.json"
         if state.is_file():
             r.state = json.loads(state.read_text(encoding="utf-8"))
@@ -226,6 +234,14 @@ def _hold_of(path: Path) -> bool | None:
     return v if isinstance(v, bool) else None
 
 
+def _hold_for(path: Path, hold: bool) -> bool | None:
+    """An existing file keeps its hold as it is (none stays none: that is how a job is released); only a new file
+    gets `--hold`."""
+    if path.is_file():
+        return _hold_of(path)
+    return True if hold else None
+
+
 def _write(r: Renderer, res: Result, path: Path, data: dict) -> bool:
     text = dump(data)
     if path.is_file() and path.read_text(encoding="utf-8") == text:
@@ -267,6 +283,10 @@ def sync_course(r: Renderer, slug: str, ids: dict | None, *, hold: bool = False)
         flags = ids["videos"].get(key, {})
         langs = [c for c in LANGS if _script(key, f"video.{c}.json") is not None]
         stem = f"{position:03d}-{lid}"
+        if lid in r.samples and lid not in r.english:
+            res.notes.append(f"`{key}`: a sample job in `{r.rel(r.samples[lid].parent)}` has this lesson id "
+                             "(validate-jobs allows one job per id); remove the sample to queue the lesson")
+            continue
         existing = r.english.get(lid)
         mine = existing is not None and existing.parent == folder
 
@@ -312,8 +332,7 @@ def sync_course(r: Renderer, slug: str, ids: dict | None, *, hold: bool = False)
                         res.written.append(r.rel(Path(f"{base}{suffix}")))
         en_path = Path(f"{base}.json")
         if write_english:
-            old_hold = _hold_of(en_path)
-            data = english_job(key, video, course=course, lesson_id=lid, hold=old_hold if old_hold is not None else (True if hold else None))
+            data = english_job(key, video, course=course, lesson_id=lid, hold=_hold_for(en_path, hold))
             if _write(r, res, en_path, data):
                 res.english += 1
                 if not flags.get("video") and not flags.get("claimed"):
@@ -321,9 +340,7 @@ def sync_course(r: Renderer, slug: str, ids: dict | None, *, hold: bool = False)
             r.english[lid] = en_path
         for c in want_langs:
             p = Path(f"{base}.{c}.json")
-            old_hold = _hold_of(p)
-            data = lang_job(_script(key, f"video.{c}.json"), lesson_id=lid,
-                            hold=old_hold if old_hold is not None else (True if hold else None))
+            data = lang_job(_script(key, f"video.{c}.json"), lesson_id=lid, hold=_hold_for(p, hold))
             if _write(r, res, p, data):
                 res.hindi += 1
     res.counts = counts
@@ -340,7 +357,8 @@ def sync_course(r: Renderer, slug: str, ids: dict | None, *, hold: bool = False)
 def validate(r: Renderer, files: list[str]) -> list[str]:
     """`validate-jobs` on the whole tree (errors and duplicate lesson ids), then `--strict` on the files written.
     Returns the problem lines (file paths and field names only; the validator never prints lesson text)."""
-    env = {k: v for k, v in os.environ.items() if k not in ("LMS_CONTENT_TOKEN", "RENDERER_TOKEN", "GH_TOKEN", "GITHUB_TOKEN")}
+    # The renderer's code gets nothing from this environment but PATH (no token, no GITHUB_ENV or GITHUB_OUTPUT).
+    env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin")}
     runs = [["node", "src/cli.js", "validate-jobs"]]
     jobs = [f for f in files if f.endswith(".json")]
     if jobs:
@@ -357,7 +375,9 @@ def validate(r: Renderer, files: list[str]) -> list[str]:
     return problems
 
 
-def summary(results: list[Result], problems: list[str], *, hold: bool) -> str:
+def summary(results: list[Result], problems: list[str], *, hold: bool, public: bool = False) -> str:
+    """The run's Markdown summary. `public` is the renderer pull request's text: the renderer is public, so it leaves
+    out what concerns the private repositories (the claims note)."""
     lines = ["## Sync to renderer", ""]
     lines += ["| Course | English jobs | Hindi jobs | Lessons | Has its videos | No script | Notes |", "|---|---:|---:|---:|---:|---:|---|"]
     for res in results:
@@ -367,14 +387,14 @@ def summary(results: list[Result], problems: list[str], *, hold: bool) -> str:
             continue
         extra = [f"{v} {k}" for k, v in c.items() if k in ("not on site", "queued elsewhere") and v]
         if res.removed:
-            extra.append(f"{len(res.removed)} renamed (new order)")
+            extra.append(f"{len(res.removed)} files renamed (new order)")
         lines.append(f"| `{res.slug}` | {res.english} | {res.hindi} | {c.get('lessons', 0)} | {c.get('has video', 0)} | "
                      f"{c.get('no script', 0)} | {', '.join(extra)} |")
     notes = [f"- `{res.slug}`: {n}" for res in results for n in res.notes]
     if notes:
         lines += ["", "**Notes:**", "", *notes]
     unclaimed = [res for res in results if res.unclaimed]
-    if unclaimed:
+    if unclaimed and not public:
         lines += ["", "**Claims:** the site takes an upload only for a lesson with a live claim (7 days) until P10-20. "
                   "After merging, run wm-lms Actions → *Run a course setup script* → `claim_video_lessons` with "
                   + ", ".join(f"`{res.slug}`" for res in unclaimed) + f" ({sum(len(res.unclaimed) for res in unclaimed)} lessons)."]
@@ -385,33 +405,119 @@ def summary(results: list[Result], problems: list[str], *, hold: bool) -> str:
     return "\n".join(lines) + "\n"
 
 
-def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="python3 -m tools.renderer_sync", description=__doc__.split("\n\n")[0])
-    which = ap.add_mutually_exclusive_group(required=True)
-    which.add_argument("--courses", nargs="+", metavar="SLUG")
-    which.add_argument("--all", action="store_true", help="every course the site loads from this library")
-    ap.add_argument("--renderer", required=True, help="a wm-course-renderer checkout to write the job files into")
-    ap.add_argument("--hold", action="store_true", help='new job files get "hold": true (existing holds are kept)')
-    ap.add_argument("--ids-file", help="read the /ids answers from this JSON file ({slug: answer}) instead of the site")
-    ap.add_argument("--summary-file", help="also write the Markdown summary here (the pull request text)")
-    args = ap.parse_args(argv)
+# ---------------------------------------------------------------------------------------------
+# Publishing: copy the files a sync wrote into a fresh renderer checkout (the workflow's publish job)
+# ---------------------------------------------------------------------------------------------
 
+JOB_PATH = re.compile(r"^jobs/[a-z0-9][a-z0-9-]{0,99}/\d{1,4}-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(\.[a-z]{2})?\.json$")
+
+
+def safe_path(rel: str) -> bool:
+    """Only job files and jobs/order.txt may be published, never anything else in the renderer."""
+    return rel == "jobs/order.txt" or bool(JOB_PATH.match(rel))
+
+
+def apply_manifest(manifest: dict, src: Path, dest: Path) -> list[str]:
+    """Copies the manifest's written files from `src` (the sync's output) into the renderer checkout `dest` and
+    deletes its removed ones. Returns the paths to stage. Refuses any path that isn't a job file or order.txt."""
+    written, removed = list(manifest.get("written") or []), list(manifest.get("removed") or [])
+    bad = [p for p in written + removed if not isinstance(p, str) or not safe_path(p)]
+    if bad:
+        raise SyncError(f"refusing to publish {len(bad)} path(s) that aren't job files")
+    for rel in removed:
+        if rel not in written and (dest / rel).is_file():
+            (dest / rel).unlink()
+    for rel in written:
+        f = src / rel
+        if f.is_symlink() or not f.is_file():
+            raise SyncError(f"{rel}: missing from the sync's output")
+        text = f.read_text(encoding="utf-8")
+        if rel.endswith(".json"):
+            json.loads(text)  # a job file must be JSON
+        (dest / rel).parent.mkdir(parents=True, exist_ok=True)
+        (dest / rel).write_text(text, encoding="utf-8")
+    return sorted(set(written + removed))
+
+
+# ---------------------------------------------------------------------------------------------
+# Command line
+# ---------------------------------------------------------------------------------------------
+
+
+def _slugs(args) -> list[str] | None:
     from tools.lms_import import api_courses
 
     loadable = api_courses()
     if args.all:
-        slugs = loadable
-    else:
-        bad = [s for s in args.courses if s not in loadable or not core.SLUG.match(s)]
-        if bad:
-            print(f"not a course this library loads into the site: {', '.join(bad)}")
-            return 2
-        slugs = args.courses
+        return loadable
+    bad = [s for s in args.courses if s not in loadable or not core.SLUG.match(s)]
+    if bad:
+        print(f"not a course this library loads into the site: {', '.join(bad)}")
+        return None
+    return args.courses
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="python3 -m tools.renderer_sync", description=__doc__.split("\n\n")[0])
+    which = ap.add_mutually_exclusive_group()
+    which.add_argument("--courses", nargs="+", metavar="SLUG")
+    which.add_argument("--all", action="store_true", help="every course the site loads from this library")
+    ap.add_argument("--fetch-ids", metavar="OUT", help="only read the /ids answers into this file (needs the token)")
+    ap.add_argument("--renderer", help="a wm-course-renderer checkout to write the job files into")
+    ap.add_argument("--hold", action="store_true", help='new job files get "hold": true (existing files keep theirs)')
+    ap.add_argument("--ids-file", help="read the /ids answers from this file (from --fetch-ids) instead of the site")
+    ap.add_argument("--summary-file", help="write the run's Markdown summary here")
+    ap.add_argument("--pr-body", help="write the renderer pull request's text here (public: no private details)")
+    ap.add_argument("--manifest", help="write the files written and removed here (JSON), for --apply")
+    ap.add_argument("--apply", nargs=2, metavar=("MANIFEST", "SRC"),
+                    help="copy a sync's files from SRC into --renderer (refuses anything but job files)")
+    args = ap.parse_args(argv)
+
+    if args.apply:
+        if not args.renderer:
+            ap.error("--apply needs --renderer")
+        try:
+            paths = apply_manifest(json.loads(Path(args.apply[0]).read_text(encoding="utf-8")), Path(args.apply[1]),
+                                   Path(args.renderer))
+        except (SyncError, OSError, json.JSONDecodeError, UnicodeDecodeError) as e:
+            print(f"publish refused: {e}")
+            return 1
+        print("\n".join(paths))
+        return 0
+    if not (args.all or args.courses):
+        ap.error("say which courses: --courses SLUG ... or --all")
+    slugs = _slugs(args)
+    if slugs is None:
+        return 2
 
     token = os.environ.get("LMS_CONTENT_TOKEN", "").strip()
+    if args.fetch_ids:
+        if not token:
+            text = ("## Sync to renderer skipped\n\n`LMS_CONTENT_TOKEN` isn't set, so the lesson ids can't be read "
+                    "from the site; nothing was written.\n")
+            print(text)
+            _out(text, args.summary_file, changed=False)
+            return 0
+        try:
+            answers = {slug: fetch_ids(slug, token) for slug in slugs}
+        except SyncError as e:
+            print(f"sync failed: {e}")
+            _out(f"## Sync to renderer failed\n\n{e}\n", args.summary_file, changed=False)
+            return 1
+        Path(args.fetch_ids).write_text(json.dumps(answers), encoding="utf-8")
+        print(f"ids of {len(answers)} course(s) read")
+        return 0
+
+    if not args.renderer:
+        ap.error("--renderer is needed")
     saved = None
     if args.ids_file:
-        saved = json.loads(Path(args.ids_file).read_text(encoding="utf-8"))
+        path = Path(args.ids_file)
+        if not path.is_file():  # --fetch-ids skipped it (no token)
+            print("no ids file: nothing to sync")
+            _out("", None, changed=False)
+            return 0
+        saved = json.loads(path.read_text(encoding="utf-8"))
     elif not token:
         text = ("## Sync to renderer skipped\n\n`LMS_CONTENT_TOKEN` isn't set, so the lesson ids can't be read from "
                 "the site; nothing was written.\n")
@@ -430,19 +536,24 @@ def main(argv: list[str] | None = None) -> int:
         print(f"sync failed: {e}")
         _out(f"## Sync to renderer failed\n\n{e}\n", args.summary_file, changed=False)
         return 1
-    files = [f for res in results for f in res.written]
-    problems = validate(r, files) if files or any(res.removed for res in results) else []
+    written = [f for res in results for f in res.written]
+    removed = [f for res in results for f in res.removed]
+    problems = validate(r, written) if written or removed else []
     text = summary(results, problems, hold=args.hold)
     print(text)
-    changed = bool(files or any(res.removed for res in results)) and not problems
+    changed = bool(written or removed) and not problems
+    if args.pr_body:
+        Path(args.pr_body).write_text(summary(results, [], hold=args.hold, public=True), encoding="utf-8")
+    if args.manifest:
+        Path(args.manifest).write_text(json.dumps({"written": written, "removed": removed}, indent=1), encoding="utf-8")
     _out(text, args.summary_file, changed=changed)
     return 1 if problems else 0
 
 
 def _out(text: str, summary_file: str | None, *, changed: bool) -> None:
-    if summary_file:
+    if summary_file and text:
         Path(summary_file).write_text(text, encoding="utf-8")
-    if os.environ.get("GITHUB_STEP_SUMMARY"):
+    if text and os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
             f.write(text)
     if os.environ.get("GITHUB_OUTPUT"):

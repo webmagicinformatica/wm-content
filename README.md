@@ -182,7 +182,9 @@ hand any more (`assign-ids` is gone).
     has its videos gets nothing, and its existing files are left alone.
   - **One job per lesson:** a lesson id has one English job in the whole renderer (its `validate-jobs` refuses two).
     A shared lesson that another course's folder already holds stays there; its Hindi file goes next to it.
-  - `"hold"` in an existing file is kept; `hold` on a manual run puts `"hold": true` in new files. A course's
+  - An existing file keeps its `"hold"` as it is (released by deleting it or setting `false`); `hold` on a manual
+    run puts `"hold": true` in new files only. A sample job in a `_` folder with the same lesson id blocks the lesson
+    (reported), since the renderer allows one job per id. A course's
     slug is added to `jobs/order.txt` with its first job.
   - Unchanged scripts write nothing, so no pull request. An open sync pull request (a `content-sync/` branch) is
     brought up to date with `main` and updated rather than a second one opened; nothing is ever force-pushed.
@@ -192,13 +194,20 @@ hand any more (`assign-ids` is gone).
   The summary lists new jobs whose lessons have none; after merging the renderer pull request, run wm-lms Actions
   → *Run a course setup script* → `claim_video_lessons` with the course slug.
 - **Secrets:** `LMS_CONTENT_TOKEN` (reads the ids) and `RENDERER_TOKEN` (a fine-grained token with contents and
-  pull requests read/write on `wm-course-renderer` only). The renderer is public: job files and the pull request
-  text hold lesson content, keys, ids and counts only. Neither secret is passed to the renderer's code.
+  pull requests read/write on `wm-course-renderer` only). The renderer is public, and whoever can push to it
+  controls the code `validate-jobs` runs, so the workflow keeps both secrets away from it: the ids are read
+  (`--fetch-ids`) before any renderer code is on the runner; the *sync* job, which runs `validate-jobs` with nothing
+  but `PATH`, never holds `RENDERER_TOKEN`; the *publish* job runs no renderer code and no git hooks and copies only
+  job files and `jobs/order.txt` (`--apply`) into a fresh checkout. Job files and the pull request text hold lesson
+  content, keys, ids and counts only; the claims note stays in the private run's summary.
+- **A conflicting pull request:** if `main` no longer merges into the open sync branch, a new branch starts from
+  `main`, its pull request says which one it replaces, and the old one is closed.
 - **Locally**, into your own renderer checkout:
 
 ```bash
 LMS_CONTENT_TOKEN=... python3 -m tools.renderer_sync --renderer ../wm-course-renderer --courses linux-for-beginners
-python3 -m tools.renderer_sync --renderer ../wm-course-renderer --all --ids-file ids.json   # saved /ids answers
+LMS_CONTENT_TOKEN=... python3 -m tools.renderer_sync --all --fetch-ids ids.json             # only read the ids
+python3 -m tools.renderer_sync --renderer ../wm-course-renderer --all --ids-file ids.json   # from saved ids
 ```
 
 A re-render of a lesson that already has its video isn't done here: the renderer never redoes a lesson in its
