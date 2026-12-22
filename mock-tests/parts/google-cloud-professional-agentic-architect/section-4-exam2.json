@@ -1,0 +1,340 @@
+[
+  {
+    "exam": 2,
+    "objective": "4.1 Evaluation framework selection",
+    "type": "single",
+    "prompt": "A media company wants to decide whether to replace the prompt and model of its summarization agent with a new candidate configuration. The team has 300 representative user requests but no reference summaries. Stakeholders want to know which configuration's responses are preferred, not an absolute quality score. Which approach should you recommend?",
+    "options": [
+      "Compute ROUGE scores for each configuration's responses and select the configuration with the higher average score.",
+      "Use the Gen AI evaluation service with a pairwise model-based metric that compares both configurations' responses to the same prompts.",
+      "Run `adk eval` with `tool_trajectory_avg_score` on both configurations and select the configuration with the higher score.",
+      "Ask the candidate model to rate its own responses on a 1 to 5 scale and compare the result with the production average."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **pairwise** model-based metric in the Gen AI evaluation service has an autorater compare two responses to the same prompt and report which one is better. This answers the question of which configuration is preferred, and it does not need reference answers.\n\n- **ROUGE** is a computation-based metric. It measures overlap with a reference text, and there are no reference summaries here.\n- **`tool_trajectory_avg_score`** compares the agent's tool calls with an expected trajectory. It says nothing about the quality of the summaries.\n- **Self-rating by the candidate model** is biased. Scores collected in separate runs are also not a direct comparison of the two configurations.",
+    "references": [
+      {
+        "title": "Gen AI evaluation service overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/models/evaluation-overview"
+      },
+      {
+        "title": "Define your evaluation metrics",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/models/determine-eval"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.1 Test sets and data leakage",
+    "type": "single",
+    "prompt": "A healthcare scheduling team wrote 40 example conversations for its appointment agent and put 15 of them into the system instruction as few-shot examples. The team then evaluated the agent on all 40 conversations and got near-perfect scores. In user testing, however, the agent performs much worse. What should you do to get a trustworthy measurement of agent quality?",
+    "options": [
+      "Raise the passing threshold for every metric so that only near-perfect responses count as successful.",
+      "Run the evaluation on the same 40 conversations several times and average the scores to reduce variance.",
+      "Move the remaining 25 conversations into the system instruction so the agent sees every expected pattern.",
+      "Evaluate on held-out cases that are not used as few-shot examples, drawn from real requests and edge cases."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "The test set overlaps with the few-shot examples, so the evaluation partly measures whether the agent can repeat examples it has already seen. A trustworthy test set must be **held out** from anything used to build the prompt. It should also reflect real user requests, including edge cases.\n\n- **Raising thresholds** does not fix a biased dataset. The leaked cases still pass easily.\n- **Repeating runs and averaging** reduces random variance, but the bias from leaked examples remains.\n- **Adding all cases as few-shot examples** makes the leakage worse and leaves no independent data to evaluate on.",
+    "references": [
+      {
+        "title": "ADK: Why evaluate agents",
+        "url": "https://google.github.io/adk-docs/evaluate/"
+      },
+      {
+        "title": "Gen AI evaluation service overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/models/evaluation-overview"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.1 ADK evaluation criteria",
+    "type": "single",
+    "prompt": "A team evaluates an FAQ agent with `adk eval`. Each eval case has an expected final response, and the only criterion is `response_match_score` with a threshold of 0.8. Reviewers confirm that many failing responses are factually correct and complete but are worded differently from the reference. The team wants cases to fail only when the meaning of the response differs from the reference. What should you do?",
+    "options": [
+      "Lower the `response_match_score` threshold to 0.3 so that responses with different wording can still pass.",
+      "Add `tool_trajectory_avg_score` to the criteria so that correct tool usage offsets differences in wording.",
+      "Replace `response_match_score` with an LLM-judged criterion that checks semantic equivalence to the reference.",
+      "Set the agent model's temperature to 0 so that its responses match the reference wording more closely."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "`response_match_score` is a lexical overlap measure (ROUGE-based). Correct answers with different wording can therefore score low. ADK also supports LLM-judged criteria, such as `final_response_match_v2`, which use a judge model to decide whether the agent's response means the same as the reference. This matches the team's goal.\n\n- **Lowering the threshold** is still a word-overlap check. It would also let wrong answers that share many words with the reference pass.\n- **Adding a trajectory criterion** evaluates tool calls, not whether the final response means the same as the reference.\n- **Temperature 0** makes output more deterministic. It does not make the model reproduce the exact wording of references written by people.",
+    "references": [
+      {
+        "title": "ADK: Why evaluate agents",
+        "url": "https://google.github.io/adk-docs/evaluate/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.1 Retrieval quality metrics",
+    "type": "single",
+    "prompt": "A manufacturing company's RAG agent answers questions from 50,000 maintenance manuals indexed in Vector Search. The team wants to compare three chunking strategies and two embedding models. Generating answers for every combination is slow and expensive. Subject matter experts have already labelled which manual passages answer each question in the golden dataset. How should you evaluate the configurations?",
+    "options": [
+      "Run the golden questions against the retrieval step only and compute recall and precision at k against the labelled passages.",
+      "Generate answers with each configuration and compute ROUGE between the generated answers and the reference answers.",
+      "Compare the average similarity scores that Vector Search returns for the golden questions under each configuration.",
+      "Measure the retrieval latency of each configuration and select the fastest configuration that returns any results."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The golden dataset already labels the relevant passages, so retrieval can be evaluated directly. Run each configuration's retrieval step and measure how many relevant passages appear in the top k (recall at k) and how many of the top k are relevant (precision at k). This is fast, cheap and does not depend on the generation step.\n\n- **Generating answers and computing ROUGE** is the slow, expensive path the team wants to avoid. It also mixes retrieval quality with generation quality.\n- **Raw similarity scores** cannot be compared across embedding models. A high score also does not show that the retrieved passage is actually relevant.\n- **Latency** is an operational metric. It says nothing about whether the right passages are retrieved.",
+    "references": [
+      {
+        "title": "Vector Search overview",
+        "url": "https://cloud.google.com/vertex-ai/docs/vector-search/overview"
+      },
+      {
+        "title": "RAG Engine overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/rag-engine/rag-overview"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.1 Continuous tool execution evaluation",
+    "type": "multiple",
+    "prompt": "A logistics company runs an ADK agent in production on Agent Runtime, and the agent calls five internal tools. The success criteria require that at least 98% of tool calls use valid parameters and complete without errors. The team must be alerted within an hour if the rate falls below this level. You need a continuous evaluation pipeline for tool execution in production. Which two actions should you take? (Choose two.)",
+    "options": [
+      "Instruct the agent to state in each final response whether all its tool calls succeeded, and count those statements.",
+      "Emit a structured log entry for each tool call with tool name, arguments, status and latency, and route the entries to BigQuery.",
+      "Compute ROUGE between the agent's final responses and a fixed set of reference answers once a week.",
+      "Run a scheduled job that checks the logged calls against the success criteria and triggers Cloud Monitoring alerts.",
+      "Rerun the offline evalset before each release and treat a passing result as proof of production tool reliability."
+    ],
+    "correct": [
+      1,
+      3
+    ],
+    "explanation": "Continuous evaluation of tool execution needs two things: reliable data about real tool calls, and an automated check against the success criteria.\n\n- **Structured logs for each tool call**, routed with a log sink to BigQuery, record the name, arguments, status and latency of every call.\n- **A scheduled evaluation job** computes parameter validity and error rates from that data. It writes the results as metrics so that Cloud Monitoring can alert within the required hour.\n\nThe wrong options:\n- **Self-reports from the agent** are not reliable. The model may misstate what happened.\n- **Weekly ROUGE on final responses** measures response wording, not tool execution, and it runs too rarely.\n- **Offline evalsets** catch regressions before release, but they do not measure how tools behave on live traffic.",
+    "references": [
+      {
+        "title": "Cloud Logging: Routing and storage overview",
+        "url": "https://cloud.google.com/logging/docs/routing/overview"
+      },
+      {
+        "title": "Cloud Monitoring: Alerting overview",
+        "url": "https://cloud.google.com/monitoring/alerts"
+      },
+      {
+        "title": "Gen AI evaluation service overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/models/evaluation-overview"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.1 Custom autorater validation",
+    "type": "single",
+    "prompt": "A bank has built a custom autorater with the Gen AI evaluation service. It scores whether the bank's advisory agent's answers comply with an internal suitability policy. The team plans to use the autorater scores as a release gate in its CI pipeline. Compliance officers are concerned that the scores might not reflect their own judgment. What should you do before using the autorater as a gate?",
+    "options": [
+      "Switch the autorater to the largest available judge model, because larger models judge policy compliance correctly.",
+      "Use the same model that powers the agent as the judge, because it best understands how the agent's answers are produced.",
+      "Set the gate so that only responses with the maximum autorater score pass, which removes the risk of false approvals.",
+      "Have compliance officers rate a representative sample and refine the rubric until the autorater's scores agree with their ratings."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "An autorater is only useful as a gate if its scores agree with the people who own the policy. The standard practice is to **calibrate it against human ratings**. Compliance officers rate a representative sample, you compare their ratings with the autorater's scores, and you refine the rubric or judge prompt until agreement is acceptable.\n\n- **A larger judge model** may perform better, but nothing shows that it agrees with the bank's policy interpretation without checking.\n- **Using the agent's own model as the judge** risks self-preference bias, and it still has not been validated against human judgment.\n- **Requiring the maximum score** does not check whether the scores are right. It can block compliant releases and still pass non-compliant answers that the rater misjudges.",
+    "references": [
+      {
+        "title": "Define your evaluation metrics",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/models/determine-eval"
+      },
+      {
+        "title": "Gen AI evaluation service overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/models/evaluation-overview"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Runtime selection",
+    "type": "single",
+    "prompt": "A small team has built an internal agent with ADK. It is served by a FastAPI application that also hosts a simple web chat page. Usage is sporadic, with long idle periods overnight and at weekends. The team wants to deploy a container image, pay nothing for compute while idle, and avoid managing clusters or virtual machines. Session data is already stored in an existing Cloud SQL database. Which deployment option should you recommend?",
+    "options": [
+      "Deploy the container image as a Cloud Run service that scales on incoming requests and scales to zero when idle.",
+      "Deploy the container image as a Cloud Run job that starts whenever a user opens the web chat page.",
+      "Deploy the container image to a GKE Standard cluster with a Horizontal Pod Autoscaler on the deployment.",
+      "Deploy the container image to a Compute Engine managed instance group with CPU-based autoscaling."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **Cloud Run service** runs any container that serves HTTP, such as a FastAPI app that hosts both the agent and a chat page. It scales with incoming requests, scales to zero when idle, and requires no cluster or VM management. Session data stays in Cloud SQL, so instances do not need to keep state.\n\n- **Cloud Run jobs** run tasks to completion. They do not serve interactive HTTP requests.\n- **A GKE Standard cluster** requires the team to manage nodes, and node capacity is billed even when traffic is idle.\n- **A Compute Engine managed instance group** means managing VMs and keeping at least one instance running.",
+    "references": [
+      {
+        "title": "What is Cloud Run",
+        "url": "https://cloud.google.com/run/docs/overview/what-is-cloud-run"
+      },
+      {
+        "title": "ADK: Deploy to Cloud Run",
+        "url": "https://google.github.io/adk-docs/deploy/cloud-run/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Deploying agent versions",
+    "type": "single",
+    "prompt": "A team runs an ADK support agent as a Cloud Run service. A new version changes the system instruction and adds a tool, and it passes offline evaluation. The team wants to send about 10% of live traffic to the new version and compare online metrics. They must also be able to roll back within seconds if error rates rise, without changing the service URL. What should you do?",
+    "options": [
+      "Deploy the new version as a separate Cloud Run service and ask client applications to send one request in ten to its URL.",
+      "Deploy the new version as a revision that receives no traffic, then split traffic 90/10 between the old and new revisions.",
+      "Deploy the new version as a revision that receives all traffic, and redeploy the previous container image if errors rise.",
+      "Deploy the new version as a revision with maximum instances set to a tenth of the current revision's instance count."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Cloud Run keeps each deployment as an immutable **revision** and can split traffic between revisions by percentage behind the same service URL. You deploy the new revision with no traffic, then send 10% of traffic to it. To roll back, you move traffic back to the previous revision, which takes effect quickly with no rebuild.\n\n- **A separate service** has a different URL, depends on clients to split traffic, and makes rollback depend on changing client code.\n- **Sending all traffic to the new revision** exposes every user at once, and redeploying an old image is slower than moving traffic.\n- **Maximum instances** limits capacity, not the share of traffic. It can cause throttling instead of a controlled 10% canary.",
+    "references": [
+      {
+        "title": "Cloud Run: Rollbacks, gradual rollouts, and traffic migration",
+        "url": "https://cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Latency optimization",
+    "type": "single",
+    "prompt": "A travel company's ADK agent handles itinerary requests with a `SequentialAgent` that runs four sub-agents in order. The first three check flights, hotels and car rentals, and each calls a different external API that takes 3 to 4 seconds. The fourth sub-agent combines their results. The three lookups do not depend on each other. Cloud Trace shows they account for most of the 12-second end-to-end latency. How should you reduce latency without changing the external APIs?",
+    "options": [
+      "Wrap the three lookup sub-agents in a `LoopAgent` so that each one is retried until it returns quickly.",
+      "Increase the CPU and memory of the runtime and raise the maximum number of instances for the agent.",
+      "Group the three lookups in a `ParallelAgent` inside the `SequentialAgent`, then run the combining sub-agent last.",
+      "Switch the combining sub-agent to a larger model so that it can process the lookup results more quickly."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "The three lookups are independent, so they can run at the same time. In ADK, a **`ParallelAgent`** runs its sub-agents concurrently. Nesting it inside the `SequentialAgent`, before the combining step, cuts the lookup time from roughly the sum of the three calls to roughly the slowest one. Each sub-agent should write its result to a distinct session state key so the combining step can read all three.\n\n- **A `LoopAgent`** repeats sub-agents. It adds calls instead of running them concurrently.\n- **More CPU, memory or instances** does not help, because the time is spent waiting on external APIs, not on compute.\n- **A larger model** for the final step does not shorten the API calls and usually adds model latency.",
+    "references": [
+      {
+        "title": "ADK: Parallel agents",
+        "url": "https://google.github.io/adk-docs/agents/workflow-agents/parallel-agents/"
+      },
+      {
+        "title": "ADK: Workflow agents",
+        "url": "https://google.github.io/adk-docs/agents/workflow-agents/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Tool invocation latency",
+    "type": "single",
+    "prompt": "A retail assistant agent calls a `get_product_details` tool that queries a legacy catalog API. Cloud Trace shows that each tool call takes about 2 seconds. The catalog data changes only once a day, during a nightly batch job. Logs show that a few hundred products account for most calls from all users, and the agent runs on many Cloud Run instances. Which approach best reduces tool latency?",
+    "options": [
+      "Store each tool result in the user's session state so that later turns in the same conversation can reuse it.",
+      "Use Gemini context caching for the tool results so the model does not need to call the catalog API again.",
+      "Set a higher minimum number of Cloud Run instances so that requests are always served by warm instances.",
+      "Cache tool results in Memorystore for Redis, keyed by product ID, with an expiry aligned to the nightly refresh."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "The data is read-heavy, the same products are requested again and again, and the data changes once a day. A **shared cache in Memorystore for Redis**, keyed by product ID and expiring after the nightly batch, lets every Cloud Run instance and every user reuse results. Most calls then avoid the 2-second API call.\n\n- **Session state** is scoped to one conversation, so other users and sessions do not benefit from the cached result.\n- **Gemini context caching** reuses repeated input tokens for model requests. It does not stop the tool from calling the catalog API.\n- **Minimum instances** reduce cold starts, but the trace shows that the time is spent in the external API call.",
+    "references": [
+      {
+        "title": "Memorystore for Redis overview",
+        "url": "https://cloud.google.com/memorystore/docs/redis/memorystore-for-redis-overview"
+      },
+      {
+        "title": "Cloud Trace overview",
+        "url": "https://cloud.google.com/trace/docs/overview"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Troubleshooting logic errors",
+    "type": "single",
+    "prompt": "Customers report that an order management agent sometimes tells them a refund has been issued, but no refund exists in the payment system. For these sessions, Cloud Trace shows the `issue_refund` tool span completing normally. Cloud Logging shows that the payment API returned HTTP 503 errors. The tool code catches all exceptions and returns an empty dictionary to the model. What is the most likely cause?",
+    "options": [
+      "The model's temperature is set too high, so it randomly invents refund confirmations in some responses.",
+      "The tool hides the failure by returning a result that the model cannot distinguish from a successful refund.",
+      "The session service does not persist state between turns, so the agent loses the refund result it received.",
+      "The model's context window is exceeded, so the tool result is truncated before the model can read it."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "This is a **logic error in the tool**, not random hallucination. Because the tool catches the 503 and returns an empty dictionary, the model receives no sign that the refund failed and reasonably reports success. The fix is to return an explicit status and error message, for example `{\"status\": \"error\", \"message\": \"payment service unavailable\"}`. The instructions should also tell the agent never to confirm an action unless the tool reports success.\n\n- **High temperature** does not explain why false confirmations line up exactly with logged 503 errors.\n- **Lost session state** would cause the agent to forget context, not to confirm a refund that failed in the same turn.\n- **Context window overflow** does not fit, because the tool result is a small empty dictionary.",
+    "references": [
+      {
+        "title": "ADK: Function tools",
+        "url": "https://google.github.io/adk-docs/tools/function-tools/"
+      },
+      {
+        "title": "Cloud Logging overview",
+        "url": "https://cloud.google.com/logging/docs/overview"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Troubleshooting system failures",
+    "type": "multiple",
+    "prompt": "An ADK agent deployed on Agent Runtime calls a Gemini model. During daily traffic peaks, Cloud Logging shows a spike in `429 RESOURCE_EXHAUSTED` errors from model calls, and users receive failures. Off-peak traffic works normally. The business needs predictable model capacity for this mission-critical workload. Which two actions should you take? (Choose two.)",
+    "options": [
+      "Retry failed model calls with exponential backoff and jitter instead of returning the error to the user.",
+      "Raise the maximum number of agent replicas so that more model requests can be sent in parallel at peak times.",
+      "Increase the timeout of each model call so that slow requests have more time to complete during peaks.",
+      "Retry each failed model call immediately and repeatedly in a loop until the model accepts the request.",
+      "Purchase Provisioned Throughput for the model to reserve capacity for the workload's peak traffic."
+    ],
+    "correct": [
+      0,
+      4
+    ],
+    "explanation": "A 429 `RESOURCE_EXHAUSTED` error means that requests exceeded the available quota or shared capacity at that moment.\n\n- **Exponential backoff with jitter** spreads out retries so that temporary spikes are absorbed without overloading the service.\n- **Provisioned Throughput** reserves dedicated capacity, which meets the requirement for predictable capacity.\n\nThe wrong options:\n- **More replicas** send even more concurrent requests against the same limit, which increases the number of 429 errors.\n- **Longer timeouts** do not help, because the requests are rejected, not slow.\n- **Immediate, repeated retries** add load at the worst moment and make the throttling worse.",
+    "references": [
+      {
+        "title": "Error code 429",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/error-code-429"
+      },
+      {
+        "title": "Generative AI quotas and system limits",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/quotas"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Cost optimization",
+    "type": "single",
+    "prompt": "A telecom company's support agent sends every request to a large Pro-class Gemini model. Log analysis shows that about 80% of requests are simple balance lookups and FAQ answers, which a smaller Flash-class model handled correctly in tests. The remaining requests need multi-step reasoning. Model inference is the largest cost, and quality on complex requests must not drop. What should you do?",
+    "options": [
+      "Switch all requests to the smallest available model and accept some loss of quality on complex requests.",
+      "Send simple requests to a smaller model and complex ones to the large model, and confirm quality with an evalset.",
+      "Lower the maximum output token limit for all requests so that every response costs less to generate.",
+      "Process incoming support requests with batch prediction so that every request is billed at a lower rate."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Routing requests by difficulty** sends the large share of simple requests to a cheaper, faster model and keeps the large model for the requests that need it. The routing can be done by a lightweight classifier or a router agent that hands off to sub-agents. Running an evalset that covers both request types before release confirms that quality is maintained.\n\n- **Switching everything to the smallest model** breaks the requirement that quality on complex requests must not drop.\n- **Lowering the output token limit** can cut off long answers, and output tokens are not the main lever when the issue is model choice.\n- **Batch prediction** is for offline, asynchronous jobs. It does not fit interactive support conversations that need immediate answers.",
+    "references": [
+      {
+        "title": "Google models on Vertex AI",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/models"
+      },
+      {
+        "title": "ADK: Multi-agent systems",
+        "url": "https://google.github.io/adk-docs/agents/multi-agents/"
+      }
+    ]
+  }
+]

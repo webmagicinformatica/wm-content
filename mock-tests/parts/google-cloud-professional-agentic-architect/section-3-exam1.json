@@ -1,0 +1,540 @@
+[
+  {
+    "exam": 1,
+    "objective": "3.1 Model selection",
+    "type": "single",
+    "prompt": "A hospital network needs an agent step that classifies about 2 million clinical support messages per day into 15 fixed categories with low latency. Its compliance office requires that the model weights run on infrastructure the hospital operates in its own Google Cloud project, and that the exact model version can be kept and audited indefinitely. The team has 50,000 labelled examples and a tight inference budget. Which approach should you recommend?",
+    "options": [
+      "Fine-tune an open-weight small language model, such as Gemma, and serve it on GKE in the hospital's project.",
+      "Call a large proprietary Gemini model through the managed API, using a long few-shot prompt for each message.",
+      "Serve a very large open-weight model across multi-node GPU clusters on GKE to maximize classification accuracy.",
+      "Route the messages through an MCP server that forwards them to a third-party SaaS classification model."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A narrow, fixed-label task with plenty of labelled data suits a **fine-tuned small language model**. Open weights served on GKE meet the requirement to host the weights in the hospital's own project and to keep a specific version indefinitely, and a small model keeps per-request cost and latency low at this volume.\n\n- The **proprietary Gemini model through the managed API** does not let the hospital host the weights, and a long few-shot prompt on 2 million messages a day is costly.\n- A **very large open-weight model** meets the hosting rule but greatly overspends on GPUs for a simple classification task.\n- A **third-party SaaS model** behind an MCP server sends data to infrastructure the hospital does not operate, which breaks the compliance requirement.",
+    "references": [
+      {
+        "title": "Gemma documentation",
+        "url": "https://ai.google.dev/gemma/docs"
+      },
+      {
+        "title": "Explore AI models in Model Garden",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/model-garden/explore-models"
+      },
+      {
+        "title": "Google Kubernetes Engine documentation",
+        "url": "https://cloud.google.com/kubernetes-engine/docs"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Model selection",
+    "type": "single",
+    "prompt": "A logistics company is building an ADK agent system. A root coordinator must plan multi-step shipments, choose among 20 tools and recover from tool errors. Six sub-agents perform simple, well-defined extraction from shipping documents and run thousands of times per hour. The finance team wants lower model costs without reducing planning quality. What should you do?",
+    "options": [
+      "Use a more capable Gemini model for the coordinator and a smaller, lower-cost model for the extraction sub-agents.",
+      "Use the smallest available model for the coordinator and a more capable model for each extraction sub-agent.",
+      "Use one capable model for every agent, because agents in an ADK hierarchy must share the same model.",
+      "Merge all sub-agents into the coordinator and run the combined agent on the smallest available model."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "In ADK the model is configured **per `LlmAgent`**, so you can match model capability to each agent's job. Planning across many tools and recovering from errors needs strong reasoning, while high-volume, well-defined extraction is where a smaller, cheaper model saves the most money.\n\n- Putting the **smallest model on the coordinator** reverses the logic and weakens exactly the step that needs the most reasoning.\n- ADK does **not** require all agents in a hierarchy to share one model, so using one capable model everywhere wastes money for no reason.\n- **Merging everything into one agent on the smallest model** gives a weak model a larger tool set and more complex instructions, which lowers planning quality.",
+    "references": [
+      {
+        "title": "ADK: Models",
+        "url": "https://google.github.io/adk-docs/agents/models/"
+      },
+      {
+        "title": "Google models on Vertex AI",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/models"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 ADK agents and tools",
+    "type": "single",
+    "prompt": "A developer adds the following function to an ADK agent's `tools` list:\n\n```python\ndef lookup(x, y):\n    return inventory_api.get(x, y)\n```\n\nDuring testing, the model often calls the tool for unrelated questions and passes a warehouse name where a SKU is expected. What should the developer do first?",
+    "options": [
+      "Give the function descriptive names, type hints and a docstring, which ADK uses to build the tool declaration.",
+      "Raise the model temperature so that the model explores a wider range of argument values for the tool.",
+      "Move the function into an MCP server, because ADK function tools cannot receive structured parameters.",
+      "Wrap the agent in a `LoopAgent` so that failed tool calls are retried until the arguments are accepted."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "ADK builds a function tool's declaration from the **function name, parameter names, type hints and docstring**. With `lookup(x, y)` and no docstring, the model has nothing to tell it when to use the tool or what each argument means. Clear names such as `sku` and `warehouse_id`, type hints and a docstring that explains the purpose, arguments and return value fix the root cause.\n\n- **Raising temperature** makes outputs more random, which increases wrong calls.\n- ADK function tools **do accept typed parameters**, so moving the function to an MCP server adds work without fixing the missing description.\n- A **`LoopAgent` retry** repeats bad calls and adds cost, and the underlying declaration stays unclear.",
+    "references": [
+      {
+        "title": "ADK: Tools",
+        "url": "https://google.github.io/adk-docs/tools/"
+      },
+      {
+        "title": "ADK: LLM agents",
+        "url": "https://google.github.io/adk-docs/agents/llm-agents/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Sessions and state",
+    "type": "single",
+    "prompt": "A retail company's ADK shopping agent asks each user for a preferred language and currency. Product managers want these values remembered in all future conversations with the same user, kept private from other users, and available as soon as a new session starts. The agent uses a persistent session service. How should the agent store these values?",
+    "options": [
+      "In session state with the `user:` prefix, for example `user:preferred_language`.",
+      "In session state with the `app:` prefix, for example `app:preferred_language`.",
+      "In session state with the `temp:` prefix, for example `temp:preferred_language`.",
+      "In session state with no prefix, for example `preferred_language`."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "In ADK, state keys with the **`user:` prefix** are tied to the user ID and shared across all of that user's sessions in the app. With a persistent session service, they are available whenever the same user starts a new session.\n\n- **`app:`** keys are shared by **all users** of the application, so one user's language would overwrite everyone's and leak between users.\n- **`temp:`** keys last only for the current invocation and are not persisted.\n- Keys with **no prefix** belong to the current session only, so a new session would not see them.",
+    "references": [
+      {
+        "title": "ADK: State",
+        "url": "https://google.github.io/adk-docs/sessions/state/"
+      },
+      {
+        "title": "ADK: Sessions",
+        "url": "https://google.github.io/adk-docs/sessions/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Sessions and memory",
+    "type": "single",
+    "prompt": "A travel company runs its ADK assistant on Agent Runtime with managed sessions. Customers return weeks later and expect the assistant to remember preferences they mentioned in earlier conversations, such as seat choice or dietary needs, and to update them when they change. The current approach of replaying old transcripts has made prompts long and expensive. What should you do?",
+    "options": [
+      "Use Memory Bank to generate user-scoped memories from past sessions and retrieve the relevant ones in new sessions.",
+      "Append every previous transcript for the user to the beginning of each new session's prompt.",
+      "Extend the session lifetime so that each customer keeps one single session for all future trips.",
+      "Store the preferences in `temp:` state so that later invocations of the agent can read them."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Memory Bank** extracts the important facts from conversations into long-term memories scoped to a user, consolidates them when new information updates or contradicts older memories, and lets the agent retrieve only the relevant memories in a new session. This keeps prompts short while preserving what matters.\n\n- **Appending every transcript** is the costly approach the team wants to stop, and it gets worse with every conversation.\n- **One endless session** keeps growing its event history, which brings back the same cost and context problems.\n- **`temp:` state** is discarded at the end of the current invocation, so it cannot carry preferences into later conversations.",
+    "references": [
+      {
+        "title": "Memory Bank overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/memory-bank/overview"
+      },
+      {
+        "title": "ADK: Memory",
+        "url": "https://google.github.io/adk-docs/sessions/memory/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Agents CLI skills",
+    "type": "single",
+    "prompt": "A platform team wants a coding agent in Antigravity to use Agents CLI to scaffold, deploy and evaluate ADK agents as part of an automated workflow. No person will watch the terminal while the commands run, and the coding agent must act on the results of each command. How should the team configure Agents CLI for this workflow?",
+    "options": [
+      "Run Agents CLI in agent mode, which is intended for an AI agent rather than a person operating the CLI.",
+      "Run Agents CLI in human mode, and have the coding agent answer each interactive prompt it encounters.",
+      "Run Agents CLI manually in Cloud Shell, and paste each command's output into the coding agent's context.",
+      "Remove Agents CLI from the workflow, and have the coding agent call the deployed agent's endpoint directly."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Agents CLI distinguishes **agent mode**, for when another agent such as a coding agent is driving the CLI, from **human mode**, for a developer working at the terminal. An unattended workflow where a coding agent must act on command results is the agent-mode case.\n\n- **Human mode** is designed for a person, so relying on the coding agent to work through interactive prompts makes the automation fragile.\n- **Running commands manually and pasting output** brings back the human in the loop that the team wants to remove.\n- **Calling the deployed agent's endpoint** only exercises an agent that already exists; it cannot scaffold, deploy or evaluate agents.",
+    "references": [
+      {
+        "title": "Google Antigravity",
+        "url": "https://antigravity.google/"
+      },
+      {
+        "title": "Agent Engine overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 RAG pipelines",
+    "type": "single",
+    "prompt": "A support team built a RAG pipeline that embedded 500,000 help articles with an older text embedding model. Last week they switched the query path to a newer embedding model that also outputs 768-dimensional vectors, but they did not change the index. Since then, retrieved articles are often unrelated to the question, although no errors are logged. What is the most likely cause?",
+    "options": [
+      "Query and document vectors now come from different models, so their similarity scores are not meaningful.",
+      "The index needs more replicas, because the newer model sends queries to it at a much higher rate.",
+      "The pipeline lacks a reranking step, which is required whenever the embedding model is upgraded.",
+      "The articles were chunked too finely, so each chunk lacks enough context for accurate retrieval."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Each embedding model defines its own vector space. Vectors from two different models can have the **same dimensionality** and still not be comparable, so similarity between a new-model query and old-model documents is close to meaningless. Because the dimensions match, nothing fails and no errors appear. The fix is to re-embed the corpus with the new model, or keep using the old model for queries.\n\n- **Replicas** affect throughput and latency, not which documents are returned.\n- **Reranking** can improve ordering but is not required after a model change, and it cannot fix a candidate set retrieved from mismatched vectors.\n- **Chunking** did not change and retrieval worked before the switch, so it does not explain the sudden drop.",
+    "references": [
+      {
+        "title": "Get text embeddings",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-text-embeddings"
+      },
+      {
+        "title": "Vector Search overview",
+        "url": "https://cloud.google.com/vertex-ai/docs/vector-search/overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 RAG reranking",
+    "type": "single",
+    "prompt": "An insurance company's agent retrieves the top 5 policy chunks from Vector Search by embedding similarity. Evaluation shows that the best passage is usually in the top 50 candidates but often outside the top 5, so answers miss key clauses. Latency and token cost per request must stay close to current levels. What should you do?",
+    "options": [
+      "Retrieve about 50 candidates, rescore them with a reranking model, and pass only the top 5 to the agent.",
+      "Retrieve only the single most similar chunk, so that the model is not distracted by weaker passages.",
+      "Pass all 50 candidates into the prompt on every request, and let the model select the relevant clauses.",
+      "Switch the distance from cosine to dot product on the existing normalized embeddings, and retrieve 5."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "This is a classic **two-stage retrieval** problem: recall is good at 50 but precision at 5 is poor. A reranking model, such as the ranking API, scores each query and passage pair more precisely than vector similarity, so the best passages move into the top 5 while the prompt size stays the same.\n\n- **Retrieving one chunk** makes the problem worse, because the best passage is often not even in the top 5.\n- **Passing all 50 candidates** increases token cost and latency on every request, which breaks the constraint.\n- For **normalized vectors**, cosine similarity and dot product give the same ranking, so changing the metric does not change the results.",
+    "references": [
+      {
+        "title": "Improve search and RAG quality with ranking API",
+        "url": "https://cloud.google.com/generative-ai-app-builder/docs/ranking"
+      },
+      {
+        "title": "Vector Search overview",
+        "url": "https://cloud.google.com/vertex-ai/docs/vector-search/overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Vector retrieval and similarity",
+    "type": "multiple",
+    "prompt": "A manufacturer's agent answers technician questions from equipment manuals indexed in Vector Search with dense embeddings. Questions that describe symptoms in natural language work well, but questions containing exact part numbers such as `PX-4471-B` often retrieve manuals for similar but wrong parts. Each manual chunk already lists the part numbers it covers as structured fields. Which two changes should you make? (Choose two.)",
+    "options": [
+      "Add sparse keyword vectors and use hybrid search to combine lexical and semantic matches.",
+      "Store part numbers as filterable restricts on each vector and filter on them when a query includes one.",
+      "Lower the generation model's temperature so that it repeats part numbers more precisely.",
+      "Embed each whole manual as a single vector so that all of its part numbers share one embedding.",
+      "Increase the number of index replicas so that more neighbours are compared for each query."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Dense embeddings capture meaning well but are weak at **exact identifiers**, because similar-looking codes land close together in vector space.\n\n- **Hybrid search** combines dense vectors with sparse, keyword-based vectors, so exact tokens such as part numbers count toward the match.\n- **Filtering on restricts** uses the structured part-number fields to limit the search to chunks that actually cover the requested part.\n\nWrong options:\n- **Temperature** affects generation, not which chunks are retrieved.\n- **One vector per manual** dilutes each embedding across many topics and makes retrieval less precise.\n- **Replicas** add serving capacity; they do not change how neighbours are scored.",
+    "references": [
+      {
+        "title": "About hybrid search",
+        "url": "https://cloud.google.com/vertex-ai/docs/vector-search/about-hybrid-search"
+      },
+      {
+        "title": "Filter vector matches",
+        "url": "https://cloud.google.com/vertex-ai/docs/vector-search/filtering"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Choosing a retrieval service",
+    "type": "single",
+    "prompt": "A five-person team must add retrieval over about 8,000 policy PDFs stored in Cloud Storage to an ADK agent within two weeks. They do not want to build or operate their own chunking, embedding and indexing pipeline, and they want retrieved context to ground Gemini responses. The documents change weekly. Which approach should you recommend?",
+    "options": [
+      "Create a RAG Engine corpus that imports the PDFs from Cloud Storage, and use it as the agent's retrieval tool.",
+      "Build a Dataflow pipeline that chunks and embeds the PDFs, then deploy and manage a Vector Search index.",
+      "Fine-tune a Gemini model on the PDF text every week so that the policies are stored in the model's weights.",
+      "Load the PDF text into Firestore documents and give the agent a tool that runs exact-match keyword queries."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**RAG Engine** is a managed RAG service: it imports files from sources such as Cloud Storage, handles parsing, chunking, embedding and indexing, and serves retrieval that grounds Gemini. Re-importing changed documents is simple, which fits a small team on a short deadline.\n\n- A **custom Dataflow pipeline with Vector Search** works at large scale but requires the pipeline the team explicitly does not want to build or operate.\n- **Weekly fine-tuning** is slow and costly, does not give traceable sources, and is a poor way to keep changing facts current.\n- **Exact-match keyword queries in Firestore** miss semantically related passages and give weak retrieval quality.",
+    "references": [
+      {
+        "title": "RAG Engine overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/rag-engine/rag-overview"
+      },
+      {
+        "title": "Vector Search overview",
+        "url": "https://cloud.google.com/vertex-ai/docs/vector-search/overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Agent permissions",
+    "type": "single",
+    "prompt": "A bank runs three ADK agents on Agent Runtime: a statements agent, a payments agent and a fraud agent. All three use one service account that holds the combined permissions of every agent, and audit logs cannot show which agent made a given API call. Security requires least privilege for each agent and per-agent attribution. What should you do?",
+    "options": [
+      "Give each agent its own Agent Identity, and grant each identity only the IAM roles that agent requires.",
+      "Keep the shared service account, and add instructions that tell each agent which resources it may use.",
+      "Create a service account key for each agent, and store each key in that agent's source repository.",
+      "Keep the shared service account, and remove its roles one at a time until any of the agents starts to fail."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Agent Identity** gives each agent its own principal. Granting each identity only the roles its agent needs enforces least privilege, and audit logs then attribute every call to the specific agent that made it.\n\n- **Prompt instructions** are not an access control; a confused or manipulated agent can still use every permission on the shared account, and attribution is still missing.\n- **Service account keys in source repositories** are long-lived credentials that are easy to leak, which is against Google Cloud security guidance.\n- **Trimming the shared account** still leaves every agent with the union of the remaining permissions and gives no per-agent attribution.",
+    "references": [
+      {
+        "title": "Use IAM securely",
+        "url": "https://cloud.google.com/iam/docs/using-iam-securely"
+      },
+      {
+        "title": "Best practices for managing service account keys",
+        "url": "https://cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys"
+      },
+      {
+        "title": "Agent Engine overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Database integrations",
+    "type": "single",
+    "prompt": "An ADK order-status agent must read from a Cloud SQL for PostgreSQL database. The security team does not allow the model to generate or run free-form SQL, and permits only four reviewed, parameterized queries that use a read-only database user. The team wants an integration that other agents can reuse. What should you do?",
+    "options": [
+      "Define the four queries as parameterized tools in MCP Toolbox for Databases, and connect agents to it over MCP.",
+      "Give the agent a tool that accepts any SQL string, and run each statement with the read-only database user.",
+      "Give the agent a direct database connection, and instruct it to generate only `SELECT` statements.",
+      "Export the tables to CSV every night, and include the file contents in the agent's system instruction."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**MCP Toolbox for Databases** lets you define tools as fixed, parameterized SQL statements against sources such as Cloud SQL. The model supplies only parameter values and never writes SQL, which meets the security rule, and because the tools are exposed over MCP, other agents can reuse the same integration.\n\n- A tool that **accepts any SQL string** still lets the model generate free-form SQL, even if the user is read-only; it could read data outside the four approved queries.\n- **Instructions to use only `SELECT`** are not enforced and also allow free-form SQL.\n- **Nightly CSV exports in the prompt** give stale data, waste tokens and expose every row to the model.",
+    "references": [
+      {
+        "title": "MCP Toolbox for Databases",
+        "url": "https://github.com/googleapis/genai-toolbox"
+      },
+      {
+        "title": "ADK: Tools",
+        "url": "https://google.github.io/adk-docs/tools/"
+      },
+      {
+        "title": "Model Context Protocol",
+        "url": "https://modelcontextprotocol.io/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Agent Registry",
+    "type": "single",
+    "prompt": "At a large enterprise, several teams have independently built MCP servers and agents that wrap the same internal HR and ticketing APIs. The architecture board wants teams to find and reuse approved agents, MCP servers and tools before building new ones, and wants a single place to govern what is available. What should you recommend?",
+    "options": [
+      "Register approved agents, MCP servers and tools in Agent Registry, and have teams discover capabilities there.",
+      "Keep a shared spreadsheet of endpoint URLs, and ask each team to update it whenever they deploy something.",
+      "Combine all existing agents and tools into one large agent that every team calls for any HR or ticketing task.",
+      "Publish every agent's Agent Card in a publicly readable Cloud Storage bucket so that any client can find it."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Agent Registry** is the central catalog for agents, MCP servers and tools in an organization. Registering approved capabilities lets teams discover and reuse them instead of rebuilding them, and gives the architecture board one governed place to control what is available.\n\n- A **shared spreadsheet** depends on manual updates, quickly goes stale and provides no governance.\n- **One large agent for everything** creates a monolith with a huge tool set, which hurts reasoning quality and makes ownership and change control harder.\n- A **publicly readable bucket** exposes internal agent details to anyone and still provides no approval or governance.",
+    "references": [
+      {
+        "title": "Vertex AI Agent Builder",
+        "url": "https://cloud.google.com/products/agent-builder"
+      },
+      {
+        "title": "Model Context Protocol",
+        "url": "https://modelcontextprotocol.io/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Agentic protocols",
+    "type": "single",
+    "prompt": "Your ADK customer-service agent must delegate stock-reservation requests to an inventory agent that another team built with a different framework and runs on Cloud Run. The inventory agent has its own reasoning, tools and state, can take several turns to complete a reservation, and its team does not want to expose its internal functions. Which approach should you recommend?",
+    "options": [
+      "Expose the inventory agent over A2A with an Agent Card, and call it from ADK as a remote agent.",
+      "Expose each internal function of the inventory agent as an MCP tool, and call the tools from ADK.",
+      "Copy the inventory agent's code into the ADK project, and add it to the `sub_agents` list.",
+      "Have both agents read and write requests in a shared Firestore collection that each one polls."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Agent2Agent (A2A)** is designed for agent-to-agent collaboration across frameworks and teams. The remote agent publishes an **Agent Card** that describes its skills and endpoint, and clients send it tasks that can span multiple turns, while the agent's internal reasoning, tools and state stay opaque.\n\n- **Exposing internal functions as MCP tools** reveals exactly what the team wants to keep private and turns a reasoning agent into a set of tools your agent must orchestrate itself.\n- **Copying the code** couples two teams, mixes frameworks in one project and loses independent ownership and deployment.\n- A **shared Firestore collection** is a custom, non-standard messaging scheme that each side must build and maintain.",
+    "references": [
+      {
+        "title": "A2A protocol specification",
+        "url": "https://a2a-protocol.org/latest/specification/"
+      },
+      {
+        "title": "ADK: Agent2Agent (A2A) protocol",
+        "url": "https://google.github.io/adk-docs/a2a/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Agentic protocols",
+    "type": "multiple",
+    "prompt": "You are designing an A2A server for a report agent whose tasks take up to 30 minutes. Client agents run on autoscaling infrastructure and must not keep a connection open while a task runs, but they must learn when each task finishes. Which two approaches meet these requirements? (Choose two.)",
+    "options": [
+      "Have the client periodically retrieve the task by its ID until the task reaches a terminal state.",
+      "Have the client register a push notification webhook that the server calls when the task status changes.",
+      "Have the client open a streaming request and keep the event stream open until the final artifact arrives.",
+      "Have the client send a blocking request with a 30-minute timeout and wait for the completed response.",
+      "Have the server write its internal reasoning to an MCP resource that the client reads after the task ends."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "A2A models long-running work as **tasks** with a lifecycle, and supports asynchronous patterns that do not need an open connection:\n\n- **Polling** retrieves the task by ID until it reaches a terminal state such as completed or failed.\n- **Push notifications** let the client register a webhook that the server calls when the task is updated.\n\nWrong options:\n- **Streaming** keeps an event stream open for the whole task, which breaks the no-open-connection requirement.\n- A **blocking request** with a long timeout also holds a connection and fails if the client instance is scaled down.\n- Writing **internal reasoning to an MCP resource** mixes protocols, exposes the agent's internals and still gives the client no signal that the task has finished.",
+    "references": [
+      {
+        "title": "A2A protocol specification",
+        "url": "https://a2a-protocol.org/latest/specification/"
+      },
+      {
+        "title": "A2A protocol documentation",
+        "url": "https://a2a-protocol.org/latest/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Multi-agent workflows",
+    "type": "single",
+    "prompt": "A market-research agent must gather data from three independent sources (a news API, a financial database and an internal wiki) and then write one summary. Gathering is slow, so the three lookups must run at the same time, and the summary must start only after all three finish. How should you structure the agents in ADK?",
+    "options": [
+      "A `SequentialAgent` that runs a `ParallelAgent` of three fetchers with distinct `output_key` values, then a summarizer.",
+      "A `ParallelAgent` that contains the three fetcher agents and the summarizer agent as four sibling sub-agents.",
+      "A `LoopAgent` that runs one fetcher per iteration and calls the summarizer after three iterations complete.",
+      "A `SequentialAgent` that runs the three fetchers and then the summarizer, with all agents sharing one `output_key`."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Nesting workflow agents gives both requirements: the **`ParallelAgent`** runs the three fetchers concurrently, and the outer **`SequentialAgent`** starts the summarizer only after the parallel step finishes. Distinct `output_key` values store each result in its own state key, which the summarizer reads, for example through `{key}` placeholders in its instruction.\n\n- Putting the **summarizer inside the `ParallelAgent`** runs it at the same time as the fetchers, before their results exist.\n- A **`LoopAgent`** runs iterations one after another, so the lookups are not concurrent.\n- A **sequential chain with one shared `output_key`** is slow, and each fetcher overwrites the previous result.",
+    "references": [
+      {
+        "title": "ADK: Workflow agents",
+        "url": "https://google.github.io/adk-docs/agents/workflow-agents/"
+      },
+      {
+        "title": "ADK: Parallel agents",
+        "url": "https://google.github.io/adk-docs/agents/workflow-agents/parallel-agents/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Multi-agent workflows",
+    "type": "single",
+    "prompt": "A marketing team wants an ADK workflow in which a writer agent drafts ad copy and a critic agent reviews it. The draft should be revised until the critic approves it, but never for more than five rounds, to cap cost. What should you do?",
+    "options": [
+      "Put the writer and critic in a `LoopAgent` with `max_iterations=5`, and have the critic end the loop on approval.",
+      "Put the writer and critic in a `SequentialAgent`, and list the same pair five times in its `sub_agents`.",
+      "Put the writer and critic in a `ParallelAgent` so that drafting and reviewing happen at the same time.",
+      "Use one `LlmAgent` whose instruction tells it to keep revising its own copy until the copy is good enough."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **`LoopAgent`** runs its sub-agents repeatedly. `max_iterations` gives a hard upper bound on rounds, and the critic can stop the loop early by signalling **escalation** when it approves, so the workflow ends at approval or after five rounds, whichever comes first.\n\n- Listing the pair **five times in a `SequentialAgent`** always runs all five rounds with no early exit, and an agent instance can have only one parent.\n- A **`ParallelAgent`** runs the writer and critic at the same time, so the critic has no draft to review.\n- A **single self-revising agent** has no enforced limit, which risks reasoning loops and unbounded cost.",
+    "references": [
+      {
+        "title": "ADK: Loop agents",
+        "url": "https://google.github.io/adk-docs/agents/workflow-agents/loop-agents/"
+      },
+      {
+        "title": "ADK: Workflow agents",
+        "url": "https://google.github.io/adk-docs/agents/workflow-agents/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Handoffs and delegation",
+    "type": "single",
+    "prompt": "A coordinator agent writes customer replies in English. For some replies it must get a translation from a specialist translation agent, then continue its own turn by adding a legal disclaimer before answering the user. The coordinator must stay in control of the conversation. How should you connect the translation agent in ADK?",
+    "options": [
+      "Wrap the translation agent with `AgentTool`, and add it to the coordinator's `tools`.",
+      "Add the translation agent to the coordinator's `sub_agents`, and let the model transfer to it.",
+      "Make the translation agent the root agent, and add the coordinator to its `sub_agents`.",
+      "Place the coordinator and the translation agent together inside a `ParallelAgent`."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "With **`AgentTool`**, the coordinator calls the translation agent like any other tool: the specialist runs, its result returns to the coordinator, and the coordinator continues its own turn, adding the disclaimer before replying. Control never leaves the coordinator.\n\n- Adding it to **`sub_agents` with transfer** hands the conversation to the translation agent, so the coordinator does not get the result back to finish its turn.\n- Making the **translation agent the root** reverses the hierarchy and puts the specialist in charge of the conversation.\n- A **`ParallelAgent`** runs both agents at the same time, so the coordinator cannot use the translation in its reply.",
+    "references": [
+      {
+        "title": "ADK: Multi-agent systems",
+        "url": "https://google.github.io/adk-docs/agents/multi-agents/"
+      },
+      {
+        "title": "ADK: Tools",
+        "url": "https://google.github.io/adk-docs/tools/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Multi-agent workflows",
+    "type": "single",
+    "prompt": "An insurer automates claims with several agents. Every claim is classified; claims with a high fraud score go to an investigation agent, others go to an auto-approval agent, and both paths then join a notification agent. Auditors require the routing to be deterministic and explicitly defined so that each claim's path can be reproduced. Which design should you recommend?",
+    "options": [
+      "A graph workflow with explicit nodes and conditional edges based on the fraud score.",
+      "An LLM coordinator that reads the fraud score and transfers to the agent it chooses.",
+      "A sequential workflow that runs classification, investigation, auto-approval and notification.",
+      "A parallel workflow that runs investigation and auto-approval together, then notification."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **graph workflow** defines the steps as nodes and the routing as explicit edges, including conditional branches and points where paths rejoin. Routing on the fraud score is deterministic code, so the same claim always follows the same, auditable path.\n\n- An **LLM coordinator** decides transfers by model reasoning, which is not guaranteed to be deterministic or reproducible.\n- A **sequential workflow** runs every step for every claim, so each claim would be both investigated and auto-approved.\n- A **parallel workflow** also runs both branches for every claim instead of choosing one.",
+    "references": [
+      {
+        "title": "ADK: Multi-agent systems",
+        "url": "https://google.github.io/adk-docs/agents/multi-agents/"
+      },
+      {
+        "title": "ADK: Workflow agents",
+        "url": "https://google.github.io/adk-docs/agents/workflow-agents/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Agent Runtime and agent policies",
+    "type": "multiple",
+    "prompt": "A company is moving an ADK multi-agent system from a developer laptop to production. It wants managed hosting with managed sessions and no servers or clusters to operate. The security team also requires that the orchestrator can reach only approved specialist agents and tools, enforced by the platform rather than by prompts. Which two actions should you take? (Choose two.)",
+    "options": [
+      "Deploy the agents to Agent Runtime and use its managed sessions.",
+      "Apply agent policies that allow the orchestrator to call only approved agents and tools.",
+      "Deploy the agents to self-managed Compute Engine VMs with the in-memory session service.",
+      "List the approved agents in the orchestrator's instruction and tell it to refuse other calls.",
+      "Give the orchestrator a generic HTTP tool that can call any agent endpoint it finds at runtime."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "- **Agent Runtime** (formerly Agent Engine) is a managed runtime for deploying ADK agents, with managed sessions and scaling, so there are no servers or clusters to operate.\n- **Agent policies** are enforced by the platform outside the model, so the orchestrator cannot reach agents or tools that are not approved, whatever the prompt or model output says.\n\nWrong options:\n- **Self-managed VMs** add the operational work the company wants to avoid, and in-memory sessions are lost on restart and not shared between instances.\n- **Instructions in the prompt** are not enforcement; prompt injection or model errors can bypass them.\n- A **generic HTTP tool** lets the orchestrator call arbitrary endpoints, which is the opposite of restricting it to approved agents.",
+    "references": [
+      {
+        "title": "Agent Engine overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview"
+      },
+      {
+        "title": "Agent Engine Sessions overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/sessions/overview"
+      }
+    ]
+  }
+]

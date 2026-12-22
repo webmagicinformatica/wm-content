@@ -1,0 +1,232 @@
+[
+  {
+    "exam": 2,
+    "objective": "5.1 Secure tool execution credentials",
+    "type": "single",
+    "prompt": "A fintech team deploys an ADK agent on Cloud Run. Its tools read objects from Cloud Storage and write documents to Firestore. In a code review, the security team finds a service account JSON key packaged in the container image and loaded by the tools at startup. The team must remove long-lived credentials without breaking the tools. What should you do?",
+    "options": [
+      "Run the agent as a dedicated identity with only the roles it needs, and let the client libraries get short-lived tokens through Application Default Credentials.",
+      "Move the JSON key into an environment variable that is set at deploy time, and rotate the key every 90 days with a scheduled job.",
+      "Store the JSON key in Secret Manager, and have the agent download it at startup and write it to a local file for the client libraries.",
+      "Replace the service account key with an API key that is restricted to the Cloud Storage and Firestore APIs and stored in the tool configuration."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Attaching a dedicated, least-privilege identity to the workload and using **Application Default Credentials** lets the client libraries obtain short-lived tokens automatically, so no long-lived secret exists to leak. Moving the key into an environment variable or into Secret Manager only changes where the key is kept; it is still a long-lived credential that can be copied and misused, and rotation does not remove that risk. An API key does not identify a principal, cannot carry IAM roles for these data operations, and is itself a static bearer secret.",
+    "references": [
+      {
+        "title": "How Application Default Credentials works",
+        "url": "https://cloud.google.com/docs/authentication/application-default-credentials"
+      },
+      {
+        "title": "Best practices for managing service account keys",
+        "url": "https://cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.1 OAuth 2.0 token handling",
+    "type": "multiple",
+    "prompt": "A consulting firm's ADK agent has a tool that reads messages and creates drafts in each consultant's mailbox through a third-party email API. The tool already uses the OAuth 2.0 authorization code flow so that each consultant grants consent. The security review now focuses on how the tool requests and handles tokens. Which two practices should you apply? (Choose two.)",
+    "options": [
+      "Request only the OAuth scopes that the tool's operations need, such as reading and drafting, instead of full mailbox control.",
+      "Keep access and refresh tokens out of the model's context, and attach them to the API requests in the tool code.",
+      "Add the current access token to the system instruction so that the model can include it in the tool arguments.",
+      "Request offline access with every available scope once, so that consultants are never asked to give consent again.",
+      "Write the full access tokens to Cloud Logging so that failed tool calls can be replayed during debugging."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Requesting **minimal scopes** limits what a stolen token or a manipulated agent can do, which is least privilege applied to delegated access. Keeping tokens **out of the model's context** and adding them in tool code means a prompt injection cannot make the model reveal or misuse them, because the model never sees them. Putting the token in the system instruction exposes it to the model and to anything that can extract its context. Asking for every scope up front breaks least privilege and makes any compromise far worse. Logging full tokens copies live credentials into a broadly readable system.",
+    "references": [
+      {
+        "title": "ADK: Authenticating with tools",
+        "url": "https://google.github.io/adk-docs/tools/authentication/"
+      },
+      {
+        "title": "ADK: Safety and security",
+        "url": "https://google.github.io/adk-docs/safety/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.1 Troubleshooting PAB policies",
+    "type": "single",
+    "prompt": "A manufacturing company gives each production agent its own Agent Identity. Last quarter, the security team bound a Principal Access Boundary (PAB) policy to all agent identities that lists only the projects in the `agents-prod` folder as eligible resources. A team has now granted one agent's identity `roles/storage.objectViewer` on a bucket in the `shared-analytics` project, which is outside that folder. The agent's reads from the bucket still fail with a permission denied error. What is the most likely cause?",
+    "options": [
+      "The PAB policy makes resources outside its listed projects ineligible for the agent, so the new IAM grant on the bucket has no effect.",
+      "The role was granted on the bucket, but roles for agent identities take effect only when they are granted at the organization level.",
+      "Model Armor is blocking the tool response because the objects in the bucket match one of its sensitive data filters.",
+      "The bucket's project needs an IAM deny policy exception, because PAB policies are implemented as IAM deny rules."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **Principal Access Boundary** policy defines which resources a principal is eligible to access. An IAM allow grant on a resource outside the boundary cannot give access, so the agent is denied even though the role is correct. Fixing this means adding the project to the boundary or moving the data, if compliance allows it. Roles granted on a bucket do work for agent identities; nothing requires organization-level grants. Model Armor screens prompt and response content and would not produce an IAM permission error on a storage read. PAB is its own policy type, separate from IAM deny policies, so no deny exception is involved.",
+    "references": [
+      {
+        "title": "Principal access boundary policies",
+        "url": "https://cloud.google.com/iam/docs/principal-access-boundary-policies"
+      },
+      {
+        "title": "IAM overview",
+        "url": "https://cloud.google.com/iam/docs/overview"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.1 Agent Gateway enforcement",
+    "type": "single",
+    "prompt": "A software company runs about 40 agents built by different teams, some with ADK and some with other frameworks. The security team maintains the approved tools and MCP servers in Agent Registry, but has found that some agents call external MCP servers that are not approved. The team must block calls to unapproved destinations and record which agent made each call, without waiting for every team to change its code. What should you do?",
+    "options": [
+      "Route agent traffic through Agent Gateway, and enforce a policy that allows only the tools and MCP servers approved in Agent Registry.",
+      "Ask every team to add a before-tool callback that checks each destination against a shared list and writes a log entry.",
+      "Create VPC firewall egress rules that allow only the current IP addresses of the approved MCP servers.",
+      "Configure a Model Armor template that screens agent prompts for the names of known unapproved MCP servers."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Agent Gateway** sits in the path of agent traffic, so it can enforce which tools and MCP servers each agent may reach and log every call with the calling agent, without changing agent code. Aligning its policy with the approved entries in **Agent Registry** keeps one source of truth. Per-team callbacks require code changes in every agent, do not work the same way across frameworks, and depend on each team implementing them correctly. Firewall rules work on IP addresses, cannot tell which agent or tool made a call, and break when SaaS endpoints change addresses. Model Armor screens content for threats; it does not control or record network destinations.",
+    "references": [
+      {
+        "title": "ADK: Safety and security",
+        "url": "https://google.github.io/adk-docs/safety/"
+      },
+      {
+        "title": "Cloud Logging documentation",
+        "url": "https://cloud.google.com/logging/docs"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.1 Governance and attribution",
+    "type": "single",
+    "prompt": "A retail bank runs six agents in one project, and all of them run as one shared service account that holds the roles for every system any agent uses. After records were unexpectedly deleted from a Cloud SQL database, investigators found that Cloud Audit Logs show only the shared service account, so they cannot tell which agent acted. The CISO wants future actions to be attributable to a specific agent, with each agent limited to its own systems. What should you do?",
+    "options": [
+      "Give each agent its own Agent Identity, and grant each identity only the roles that the agent needs for its own systems.",
+      "Keep the shared service account, and require each agent to write its name into a custom log entry before it calls a tool.",
+      "Enable Data Access audit logs for Cloud SQL so that each log entry records which agent sent the deleting statement.",
+      "Add a Model Armor template to every agent so that harmful deletion requests are blocked before they reach Cloud SQL."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A separate **Agent Identity** per agent makes each agent a distinct principal, so audit logs attribute every action to the agent that took it. Granting each identity only its own roles also limits the damage any one agent can do. Custom log entries are self-reported by the agent, can be skipped or forged, and leave the over-privileged shared account in place. Data Access audit logs record the authenticated principal, which would still be the shared service account. Model Armor screens prompts and responses for threats; it neither identifies agents in audit logs nor narrows their permissions.",
+    "references": [
+      {
+        "title": "Cloud Audit Logs overview",
+        "url": "https://cloud.google.com/logging/docs/audit"
+      },
+      {
+        "title": "Best practices for using service accounts",
+        "url": "https://cloud.google.com/iam/docs/best-practices-service-accounts"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.1 Model Armor rollout",
+    "type": "single",
+    "prompt": "A global insurer plans to add Model Armor screening for prompt injection and jailbreak attempts to a busy claims agent. Business owners worry that legitimate claim descriptions, which often describe accidents, fraud or violence, will be blocked. The security team wants evidence of how often the filters would trigger on real traffic before any request is blocked. What should you do?",
+    "options": [
+      "Configure the template to inspect traffic and record findings without blocking, review the findings, and then enable blocking.",
+      "Enable the filters in blocking mode for all traffic, and ask claimants to rephrase any request that the agent rejects.",
+      "Run the filters only against a synthetic set of known attacks, and enable blocking once every attack in the set is detected.",
+      "Replace Model Armor with a system instruction that tells the model to ignore instructions hidden inside claim descriptions."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Running Model Armor in an **inspect-only** mode on real traffic shows how often the filters would trigger, including false positives on legitimate claims, without affecting customers. After the findings are reviewed and the settings are tuned, blocking can be turned on with confidence. Blocking from the start disrupts the business before anyone knows the false-positive rate. A synthetic attack set measures detection of attacks, not how the filters behave on legitimate claim text. A system instruction is not a deterministic control and produces no evidence about filter behavior.",
+    "references": [
+      {
+        "title": "Model Armor overview",
+        "url": "https://cloud.google.com/security-command-center/docs/model-armor-overview"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.2 Deterministic tool guardrails",
+    "type": "single",
+    "prompt": "A utilities company's operations agent, built with ADK, has a tool that closes customer accounts. The system instruction says the agent may close an account only when the request includes a valid change ticket ID for that account. In a red-team exercise, testers persuaded the agent to close accounts using made-up ticket IDs. You need a guardrail that holds no matter how the model is persuaded. What should you do?",
+    "options": [
+      "Add a before-tool callback that checks the ticket ID against the ticketing system for that account and blocks the call if the check fails.",
+      "Strengthen the system instruction with few-shot examples of rejected requests, and repeat the ticket rule at the end of the prompt.",
+      "Switch to a larger Gemini model with stronger reasoning, so that the agent is more likely to recognize invented ticket IDs.",
+      "Lower the model temperature to zero, so that the agent applies the ticket rule in the same way on every request."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **before-tool callback** runs in code before the tool executes, so it can verify the ticket against the system of record and block the call regardless of what the model was convinced to do. This turns a policy into a deterministic control. Better prompts and few-shot examples still rely on the model obeying instructions, which is exactly what the red team bypassed. A larger model may resist some attempts but gives no guarantee and cannot check a ticket it has no access to. Temperature zero makes outputs more repeatable, not more resistant to manipulation.",
+    "references": [
+      {
+        "title": "ADK: Callbacks",
+        "url": "https://google.github.io/adk-docs/callbacks/"
+      },
+      {
+        "title": "ADK: Safety and security",
+        "url": "https://google.github.io/adk-docs/safety/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.2 Identity propagation over A2A",
+    "type": "single",
+    "prompt": "A pharmaceutical company has an orchestrator agent that delegates questions to a remote research-records agent over A2A. The records agent must return only the documents that the requesting employee is authorized to see. Today, the orchestrator puts the employee's email address in the message text, and the records agent, which can read all documents, filters results on that address. A security review flags this design. What should you do?",
+    "options": [
+      "Send a verifiable credential for the employee using an authentication scheme declared in the records agent's Agent Card, and authorize each request from it.",
+      "Move the employee's email address from the message text into structured message metadata, so that the records agent can parse it more reliably.",
+      "Have the records agent's model confirm the employee's identity by asking about their department before it returns any documents.",
+      "Give the orchestrator the same document access as the records agent, so that the orchestrator filters the results before showing them."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A2A agents declare their supported **authentication schemes** in the Agent Card, and credentials travel in the request's authentication layer rather than in the message content. Passing a verifiable credential for the employee lets the records agent authorize each request based on who is actually asking, instead of trusting a claim. An email address in metadata is still just an unverified claim that a compromised or manipulated orchestrator can change. Questioning the user through the model is not authentication. Giving the orchestrator full document access widens privileges and still never checks what the employee may see.",
+    "references": [
+      {
+        "title": "Agent2Agent (A2A) Protocol Specification",
+        "url": "https://a2a-protocol.org/latest/specification/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.2 Secure access to an MCP server",
+    "type": "multiple",
+    "prompt": "An HR technology company runs an internal MCP server on Cloud Run with tools that read employee compensation records. Only the payroll agent and the benefits agent may use it, and the security team wants every call to be attributable to an agent and visible in one central place. Several other agents in the same environment can currently reach the server's URL. Which two actions should you take? (Choose two.)",
+    "options": [
+      "Require callers to authenticate, and authorize only the Agent Identities of the payroll agent and the benefits agent.",
+      "Route agent calls to the server through Agent Gateway so that access is enforced and logged in one central place.",
+      "Change the server's endpoint to a long random path so that only the two approved agents know the URL.",
+      "Give the payroll and benefits agents a shared API key in their system instructions to send with each call.",
+      "Add a rule to every agent's system instruction that forbids calling the server unless the request is about payroll."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Requiring **authentication** and authorizing only the two approved **Agent Identities** makes access depend on who the caller is, and each call is attributable to a specific agent. Routing calls through **Agent Gateway** adds a central point where this access is enforced and every call is logged, which meets the visibility requirement. A hidden URL is security through obscurity and gives no attribution. A shared API key cannot tell the two agents apart and, placed in system instructions, is exposed to the model and to prompt injection. Instructions to other agents are not a control, because a manipulated agent can ignore them.",
+    "references": [
+      {
+        "title": "Cloud Run: Authenticating service-to-service",
+        "url": "https://cloud.google.com/run/docs/authenticating/service-to-service"
+      },
+      {
+        "title": "MCP specification: Authorization",
+        "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization"
+      }
+    ]
+  }
+]

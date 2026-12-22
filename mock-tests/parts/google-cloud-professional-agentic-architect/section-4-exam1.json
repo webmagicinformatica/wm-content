@@ -1,0 +1,336 @@
+[
+  {
+    "exam": 1,
+    "objective": "4.1 Test sets and edge cases",
+    "type": "single",
+    "prompt": "A retail company is building a returns agent with ADK. The team created a golden dataset of 200 test cases from successful historical chats, and the agent scores well on it. After a pilot, most incidents involve vague requests, questions about products the company does not sell, and cases where the order lookup tool returns an error. How should you improve the test set?",
+    "options": [
+      "Generate paraphrases of the existing 200 cases to triple the size of the dataset, and then rerun the full evaluation.",
+      "Add cases for ambiguous, out-of-scope and tool-failure scenarios, each with the expected behavior, such as clarifying, declining or reporting the error.",
+      "Lower the pass thresholds of the evaluation so that the scores better reflect the variability that was observed during the pilot.",
+      "Replace the golden dataset with a random sample of pilot conversations, keeping them without any expected outputs or trajectories."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A good test set covers the situations where the agent actually fails, not only the happy path. Adding **edge cases** (ambiguous requests, out-of-scope questions, tool errors), each with a defined expected behavior, lets the evaluation detect the failures seen in the pilot.\n\n- Paraphrasing the existing cases adds volume but keeps the same happy-path coverage, so the failure modes remain untested.\n- Lowering thresholds hides problems instead of measuring them.\n- Pilot conversations without expected outputs cannot be scored against a reference, so they do not form a golden dataset.",
+    "references": [
+      {
+        "title": "ADK: Why evaluate agents",
+        "url": "https://google.github.io/adk-docs/evaluate/"
+      },
+      {
+        "title": "Gen AI evaluation service overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/models/evaluation-overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1 ADK evalset criteria",
+    "type": "single",
+    "prompt": "Your team evaluates an ADK refund agent with `adk eval`. The eval cases contain only the user query and the expected final response, and the only criterion is `response_match_score`. In testing, the agent sometimes gives the right final answer but calls `issue_refund` before `verify_identity`, which policy forbids. What should you do so that the evaluation catches this?",
+    "options": [
+      "Raise the `response_match_score` threshold to 1.0 so that only final responses that exactly match the reference pass the evaluation.",
+      "Add a sentence to the agent instruction that tells the model to call `verify_identity` first in every session before any other tool.",
+      "Add the expected tool calls to each eval case and add a `tool_trajectory_avg_score` criterion with a threshold of 1.0.",
+      "Export each evaluation run to Cloud Trace and have a reviewer inspect the tool spans manually before each release."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "ADK evaluation can score the **trajectory** as well as the final response. Adding the expected tool calls to each eval case and setting a `tool_trajectory_avg_score` criterion makes the evaluation fail when the agent calls tools in the wrong order.\n\n- A stricter `response_match_score` still compares only the final text, and the final text is correct in these cases.\n- Changing the instruction may reduce the problem but does not make the evaluation detect it.\n- Manual review of trace spans is not an automated, repeatable evaluation criterion.",
+    "references": [
+      {
+        "title": "ADK: Why evaluate agents",
+        "url": "https://google.github.io/adk-docs/evaluate/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1 Custom autoraters",
+    "type": "multiple",
+    "prompt": "An insurance company must check that its claims agent's responses include the disclosures required by an internal policy and never promise a claim outcome. There are no reference answers, and generic quality metrics do not reflect the policy. You plan to use a model-based custom autorater with the Gen AI evaluation service. Which two actions should you take? (Choose two.)",
+    "options": [
+      "Write a custom metric with explicit criteria taken from the policy and a rating scale that describes each score.",
+      "Use BLEU against the text of the policy document so that responses reusing its wording receive higher scores.",
+      "Ask the claims agent to grade its own response in the same model call and return the score with the answer.",
+      "Have policy experts label a set of responses and compare their labels with the autorater's scores before relying on it.",
+      "Set a high temperature on the judge model so that it explores more interpretations of each response it grades."
+    ],
+    "correct": [
+      0,
+      3
+    ],
+    "explanation": "A custom autorater needs a clear **rubric**: explicit criteria from the policy and a defined rating scale make the judge's scores consistent and meaningful. Before trusting it, you should **calibrate** it against human expert labels to confirm it agrees with how the policy is actually applied.\n\n- BLEU measures word overlap, not whether disclosures are present or outcomes are promised.\n- Self-grading in the same call is biased and not an independent evaluation.\n- A high judge temperature makes scores less consistent, which is the opposite of what an evaluator needs.",
+    "references": [
+      {
+        "title": "Gen AI evaluation service overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/models/evaluation-overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1 Retrieval quality evaluation",
+    "type": "single",
+    "prompt": "A legal team's RAG agent built with ADK sometimes gives wrong answers about contract clauses. You have a golden dataset of questions with reference answers. Before changing anything, you need to know whether the errors come from retrieval or from answer generation. What should you do?",
+    "options": [
+      "Increase the number of retrieved chunks per query and rerun the evaluation to see whether the final answer scores improve.",
+      "Compare final answers with the reference answers using ROUGE and treat every low-scoring case as a retrieval failure.",
+      "Replace the generation model with a larger model and check whether the final answer scores on the golden dataset improve.",
+      "Add the expected source passages to each golden case and measure retrieval recall separately from answer groundedness and correctness."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "To separate retrieval errors from generation errors, the golden dataset must include the **expected source passages** for each question. You can then measure whether retrieval found them, and separately whether the answer is grounded in the retrieved context and correct.\n\n- Increasing the number of chunks and swapping the model are changes, not diagnoses, and they can hide the real cause.\n- ROUGE on the final answer cannot tell whether the wrong answer came from missing context or from the model misusing correct context.",
+    "references": [
+      {
+        "title": "Gen AI evaluation service overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/models/evaluation-overview"
+      },
+      {
+        "title": "ADK: Why evaluate agents",
+        "url": "https://google.github.io/adk-docs/evaluate/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1 Continuous evaluation pipelines",
+    "type": "single",
+    "prompt": "A team updates the prompts and tool definitions of an ADK agent several times a week. Twice last month, a change caused the agent to call the wrong tool, and the problem was found only after release. The team already uses Cloud Build to deploy the agent. What should you recommend?",
+    "options": [
+      "Run the ADK evalsets as a Cloud Build step on every change and fail the build when the tool trajectory score is below the agreed threshold.",
+      "Ask a developer to test a few conversations in the ADK web UI before each release and record the results in the change request.",
+      "Create a Cloud Monitoring alert on the agent's error rate so that the team can roll back quickly after a faulty release.",
+      "Schedule a full evaluation of the agent against the golden dataset once per quarter and review the results with stakeholders."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **continuous evaluation** gate runs the evalsets automatically on every change and blocks the deployment when tool-call success criteria are not met. This catches wrong-tool regressions before they reach production.\n\n- Manual checks in the web UI are inconsistent and cover only a few cases.\n- An error-rate alert reacts after release, and a wrong tool call often succeeds technically, so it may not raise errors at all.\n- A quarterly evaluation is far too infrequent for changes made several times a week.",
+    "references": [
+      {
+        "title": "ADK: Why evaluate agents",
+        "url": "https://google.github.io/adk-docs/evaluate/"
+      },
+      {
+        "title": "Cloud Build overview",
+        "url": "https://cloud.google.com/build/docs/overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1 Tool trajectory metrics",
+    "type": "single",
+    "prompt": "You are evaluating a travel booking agent with the Gen AI evaluation service. The success criterion is that the agent must call `check_availability` before `create_booking`. Additional calls, such as `get_weather`, are acceptable anywhere in the trajectory. Which trajectory metric best matches this criterion?",
+    "options": [
+      "`trajectory_exact_match`",
+      "`trajectory_in_order_match`",
+      "`trajectory_any_order_match`",
+      "`trajectory_precision`"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "`trajectory_in_order_match` checks that all reference tool calls appear in the predicted trajectory in the same order, while allowing extra calls. That matches a required order with optional additional tools.\n\n- `trajectory_exact_match` fails whenever the agent makes any extra call, such as `get_weather`.\n- `trajectory_any_order_match` ignores order, so it would pass a booking made before the availability check.\n- `trajectory_precision` measures the share of predicted calls that are in the reference, so it penalizes extra calls and does not check order.",
+    "references": [
+      {
+        "title": "Evaluate Gen AI agents",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/models/evaluation-agents"
+      },
+      {
+        "title": "Gen AI evaluation service overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/models/evaluation-overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Runtime selection",
+    "type": "single",
+    "prompt": "A startup has built a customer onboarding agent with ADK. The agent needs managed session state, long-term memory with Agent Platform Memory Bank, and automatic scaling, with as little infrastructure management as possible. The team has no Kubernetes experience. Which runtime should you recommend?",
+    "options": [
+      "GKE Autopilot, running the agent as a Deployment with a Redis-backed session store",
+      "Cloud Run, running the agent as a container with sessions in a self-managed Cloud SQL database",
+      "Agent Runtime, deploying the ADK agent as a managed agent that uses managed sessions and Memory Bank",
+      "Compute Engine managed instance groups, running the agent behind an external load balancer"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "**Agent Runtime** is the managed runtime for agents: it scales automatically and integrates managed sessions and Memory Bank, so the team does not run infrastructure for state or memory.\n\n- GKE Autopilot reduces node management but still requires Kubernetes skills and a self-run session store.\n- Cloud Run can host the agent, but the team would have to operate the session database and integrate memory themselves.\n- Compute Engine instance groups require the most operational work of all the options.",
+    "references": [
+      {
+        "title": "Agent Engine overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview"
+      },
+      {
+        "title": "ADK: Deploying your agent",
+        "url": "https://google.github.io/adk-docs/deploy/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Runtime selection",
+    "type": "single",
+    "prompt": "A bank's platform team runs all workloads on GKE with a service mesh, network policies and dedicated GPU node pools. A new agent must call an open-weight model from Model Garden that the bank must self-host inside its own cluster for data residency. The agent must also follow the same mesh and network policies as other services. Which deployment approach should you recommend?",
+    "options": [
+      "Deploy the agent to Agent Runtime and call the open-weight model through a managed serverless endpoint",
+      "Deploy the agent to Cloud Run and the model to Cloud Run with GPUs, outside the existing cluster",
+      "Deploy the agent and the model to Compute Engine VMs with GPUs managed by the application team",
+      "Deploy the agent and the self-hosted model on GKE, using the existing GPU node pools, mesh and policies"
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "The requirements are to self-host the model **inside the bank's cluster** and to apply the existing mesh and network policies. Deploying both the agent and the model on GKE reuses the GPU node pools and platform controls the team already operates.\n\n- A managed serverless model endpoint does not meet the requirement to host the model in the bank's own cluster.\n- Cloud Run with GPUs runs outside the cluster, so the existing mesh and network policies do not apply.\n- Compute Engine VMs managed by the application team bypass the platform's controls and add operational work.",
+    "references": [
+      {
+        "title": "GKE overview",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/concepts/kubernetes-engine-overview"
+      },
+      {
+        "title": "ADK: Deploy to GKE",
+        "url": "https://google.github.io/adk-docs/deploy/gke/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Troubleshooting system failures",
+    "type": "single",
+    "prompt": "A team deployed an ADK agent to Cloud Run using `InMemorySessionService`. Testing with a single user worked well. In production, with autoscaling across many instances, users report that the agent intermittently forgets earlier parts of the conversation. What is the most likely cause?",
+    "options": [
+      "Session state is held in each instance's memory, so a request served by another or a replaced instance has no history.",
+      "The model's context window is too small to hold the conversation history, so older turns are truncated on each request.",
+      "Cloud Run request timeouts end each turn early, so the agent cannot save the conversation history before it responds.",
+      "The agent's service account lacks permission to read session data, so history lookups fail silently under heavy load."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`InMemorySessionService` keeps sessions in the memory of one process. With several Cloud Run instances, or when instances are replaced, a request can reach an instance that has never seen the session. The fix is a persistent session store, such as a database-backed session service, or managed sessions in Agent Runtime.\n\n- A context-window limit would affect long conversations consistently, not depend on scaling.\n- A timeout would produce failed requests, not answers that ignore earlier turns.\n- The in-memory service does not call an external store, so service account permissions are not involved.",
+    "references": [
+      {
+        "title": "ADK: Session",
+        "url": "https://google.github.io/adk-docs/sessions/session/"
+      },
+      {
+        "title": "What is Cloud Run",
+        "url": "https://cloud.google.com/run/docs/overview/what-is-cloud-run"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Troubleshooting reasoning loops",
+    "type": "multiple",
+    "prompt": "Cloud Trace data for a research agent shows that some invocations call the same `search_documents` tool more than 40 times with nearly identical arguments until the request times out. The tool returns an empty list when nothing matches. Token costs for these invocations are very high. Which two actions should you take? (Choose two.)",
+    "options": [
+      "Increase the request timeout so that the agent has enough time to finish its search on difficult questions.",
+      "Limit the number of model calls or loop iterations per invocation, and return a controlled response at the limit.",
+      "Switch to a model with a larger context window so that the agent can keep all of its previous search results.",
+      "Increase the maximum number of instances so that long-running invocations do not block requests from other users.",
+      "Make the tool return an explicit message when nothing matches, and instruct the agent to stop and tell the user."
+    ],
+    "correct": [
+      1,
+      4
+    ],
+    "explanation": "This is a **reasoning loop**. An empty list gives the model no signal that searching again is pointless, so an explicit no-match message plus an instruction to stop and inform the user removes the cause. A hard limit on model calls or iterations is a safety net that bounds cost when a loop still happens.\n\n- A longer timeout lets the loop run longer and cost more.\n- A larger context window does not change the decision to keep searching.\n- More instances add capacity but do nothing about each looping invocation.",
+    "references": [
+      {
+        "title": "ADK: Loop agents",
+        "url": "https://google.github.io/adk-docs/agents/workflow-agents/loop-agents/"
+      },
+      {
+        "title": "ADK: Tools",
+        "url": "https://google.github.io/adk-docs/tools/"
+      },
+      {
+        "title": "Cloud Trace overview",
+        "url": "https://cloud.google.com/trace/docs/overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Latency monitoring",
+    "type": "single",
+    "prompt": "After a release, the p95 latency of a support agent on Agent Runtime rose from 4 to 11 seconds. Each request involves several model calls and calls to three tools, one of which queries an external CRM API. You need to find which step causes the delay. What should you do?",
+    "options": [
+      "Create a log-based metric that counts errors in Cloud Logging and compare the error counts before and after the release.",
+      "Increase the resources allocated to the agent and check whether the p95 latency returns to its previous level.",
+      "Enable tracing for the agent and inspect the Cloud Trace spans for each model call and tool call in slow requests.",
+      "Review the billing report for the project and identify which services had the largest increase in usage."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "**Cloud Trace** shows a span for each step of a request, with its duration. Inspecting spans for model and tool calls in slow requests shows directly whether the model, the CRM tool or another step causes the delay.\n\n- An error count does not show latency, and slow steps often succeed without errors.\n- Adding resources is a guess that does not help if the delay is in an external API or in model calls.\n- Billing data is aggregated by service and cannot attribute latency to individual steps.",
+    "references": [
+      {
+        "title": "Cloud Trace overview",
+        "url": "https://cloud.google.com/trace/docs/overview"
+      },
+      {
+        "title": "Agent Engine overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Troubleshooting drift",
+    "type": "single",
+    "prompt": "A travel company's agent has run in production for six months on a pinned model version, with no code changes. Continuous evaluation on sampled production sessions shows groundedness scores falling over the last month. Analysis shows that many recent questions are about a loyalty program launched five weeks ago. What should you do?",
+    "options": [
+      "Roll back the agent to the version that was deployed six months ago and rerun the evaluation on recent traffic.",
+      "Add the loyalty program documents to the retrieval corpus and add representative loyalty questions to the golden dataset.",
+      "Increase the model temperature so that the agent produces more varied answers when it meets unfamiliar topics.",
+      "Switch to a larger model so that the agent can answer questions about the loyalty program from its own knowledge."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The code and model have not changed, but user questions have: this is **input drift**. The knowledge base has no content about the new program, so the agent cannot ground its answers. Adding the documents fixes retrieval, and adding representative questions to the golden dataset keeps the evaluation aligned with real traffic.\n\n- Rolling back has no effect because the deployed version is the same as six months ago.\n- A higher temperature increases variability and makes ungrounded answers more likely.\n- A larger model has no knowledge of a program launched after its training data.",
+    "references": [
+      {
+        "title": "Gen AI evaluation service overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/models/evaluation-overview"
+      },
+      {
+        "title": "ADK: Why evaluate agents",
+        "url": "https://google.github.io/adk-docs/evaluate/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Cost optimization",
+    "type": "single",
+    "prompt": "A support agent sends the same 30,000-token system instruction and product reference text at the start of every request to a Gemini model. Traffic is steady throughout the day, and most of the monthly cost comes from these repeated input tokens. You need to reduce this cost without changing the content that the model receives. What should you do?",
+    "options": [
+      "Move the static text into the conversation history so that it is sent as earlier turns instead of as the instruction.",
+      "Switch to a model version with a larger context window so that the static text uses a smaller share of each request.",
+      "Set a minimum number of instances on the runtime so that warm instances can reuse the text between requests.",
+      "Use context caching for the static instruction and reference text, and reference the cache in each request."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "**Context caching** stores a large, repeated prompt prefix so that later requests reference it instead of resending it, and cached tokens are billed at a reduced rate. With steady traffic and an identical prefix, this directly reduces input token cost without changing what the model sees.\n\n- Moving the text into the conversation history still sends the same tokens on every request.\n- A larger context window does not reduce the number of tokens billed.\n- Warm instances reduce cold starts, but the model is still billed for every input token sent to it.",
+    "references": [
+      {
+        "title": "Context caching overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/context-cache/context-cache-overview"
+      }
+    ]
+  }
+]
