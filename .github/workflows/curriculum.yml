@@ -6,7 +6,9 @@
 # Needs the Actions secret ANTHROPIC_API_KEY (Anthropic Console, with a monthly spend limit) and Settings → Actions →
 # General → "Allow GitHub Actions to create and approve pull requests" for the pull request (wm-lms Y-29). The key is
 # given only to the generator step; the renderer's validator, which is another repository's code, never sees it
-# (tools/curriculum/jobfile.py strips it from the environment).
+# (tools/curriculum/jobfile.py strips it from the environment). The written files are also kept as a run artifact.
+# Pushes made with GITHUB_TOKEN start no other workflow, so the pull request's checks (CI, import dry run) run once
+# someone pushes to it or re-runs them; don't merge before they are green.
 name: Curriculum
 
 on:
@@ -55,15 +57,17 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Check the inputs
         env:
           COURSE: ${{ inputs.course }}
           ONLY: ${{ inputs.only }}
+          STAGE: ${{ inputs.stage }}
         run: |
           [[ "$COURSE" =~ ^[a-z0-9][a-z0-9-]{0,99}$ ]] || { echo "::error::course must be a slug"; exit 1; }
           [[ "$ONLY" =~ ^[a-z0-9.:,\ -]*$ ]] || { echo "::error::only may hold keys, quiz:NN and lab:NN-K"; exit 1; }
-          if [ "${{ inputs.stage }}" != outline ] && [ ! -f "courses/$COURSE.yaml" ]; then
+          if [ "$STAGE" != outline ] && [ ! -f "courses/$COURSE.yaml" ]; then
             echo "::error::courses/$COURSE.yaml is not on this branch"; exit 1
           fi
 
@@ -80,8 +84,14 @@ jobs:
       - name: Install
         run: pip install -r tools/curriculum/requirements.txt
 
-      - name: Renderer (script guide and validator, read-only)
-        run: git clone --depth 1 https://github.com/webmagicinformatica/wm-course-renderer .renderer
+      # Pinned like ci.yml: the renderer's script guide is part of the cached prompt, and its validator runs here.
+      - name: "Renderer (public, read-only: script guide and validate-jobs)"
+        uses: actions/checkout@v6
+        with:
+          repository: webmagicinformatica/wm-course-renderer
+          ref: a808c47d98b78b7bcfcca5b312364d8e1fb29de3  # keep in step with ci.yml
+          path: .renderer
+          persist-credentials: false
 
       - name: Generate
         id: gen
@@ -89,15 +99,19 @@ jobs:
           ANTHROPIC_API_KEY: ${{ inputs.mode == 'write' && inputs.stage != 'check' && secrets.ANTHROPIC_API_KEY || '' }}
           COURSE: ${{ inputs.course }}
           ONLY: ${{ inputs.only }}
+          STAGE: ${{ inputs.stage }}
+          MODE: ${{ inputs.mode }}
+          BATCH: ${{ inputs.batch }}
+          FORCE: ${{ inputs.force }}
         run: |
           set +e
           args=()
-          [ "${{ inputs.mode }}" = dry-run ] && args+=(--dry-run)
-          [ "${{ inputs.force }}" = true ] && args+=(--force)
-          case "${{ inputs.stage }}" in
+          [ "$MODE" = dry-run ] && args+=(--dry-run)
+          [ "$FORCE" = true ] && args+=(--force)
+          case "$STAGE" in
             content)
-              [ "${{ inputs.batch }}" = true ] && args+=(--batch)
-              [ -n "$ONLY" ] && args+=(--only "$ONLY")
+              [ "$BATCH" = true ] && args+=(--batch)
+              [ -n "$ONLY" ] && args+=("--only=$ONLY")
               python3 -m tools.curriculum content "$COURSE" "${args[@]}" 2>&1 | tee gen.log ;;
             outline)
               python3 -m tools.curriculum outline "$COURSE" "${args[@]}" 2>&1 | tee gen.log ;;
@@ -106,7 +120,7 @@ jobs:
           esac
           code=${PIPESTATUS[0]}
           echo "code=$code" >> "$GITHUB_OUTPUT"
-          { echo "### Generator (${{ inputs.stage }}, ${{ inputs.mode }})"; echo '```'; tail -n 60 gen.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "### Generator ($STAGE, $MODE)"; echo '```'; tail -n 60 gen.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           [ "$code" = 0 ] || echo "::warning::the generator exited with $code (failed items are listed in courses/$COURSE/reports/failures.json)"
 
       - name: Report and validate
@@ -124,6 +138,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           COURSE: ${{ inputs.course }}
+          STAGE: ${{ inputs.stage }}
           BRANCH: ${{ github.ref_name }}
           REPO: ${{ github.repository }}
         run: |
@@ -131,12 +146,34 @@ jobs:
           git add -A courses lessons labs
           if git diff --cached --quiet; then echo "Nothing new to commit."; exit 0; fi
           if [ "$BRANCH" = main ]; then BRANCH="curriculum/$COURSE-$(date -u +%Y%m%d%H%M)"; git switch -c "$BRANCH"; fi
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "Curriculum: write $COURSE (${{ inputs.stage }}, run ${{ github.run_id }})"
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "HEAD:refs/heads/$BRANCH"
-          open=$(gh api "repos/$REPO/pulls?head=${REPO%%/*}:$BRANCH&state=open" --jq 'length')
+          export GIT_AUTHOR_NAME="github-actions[bot]" GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
+          export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+          git commit -q -m "Curriculum: write $COURSE ($STAGE, run ${{ github.run_id }})"
+          url="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          # someone may have pushed to the branch during a long run: replay this commit on top rather than lose it
+          if git fetch -q "$url" "refs/heads/$BRANCH" 2>/dev/null; then git rebase -q FETCH_HEAD || { git rebase --abort; echo "::error::could not rebase onto the newer branch; the written files are in the run artifact"; exit 1; }; fi
+          git push "$url" "HEAD:refs/heads/$BRANCH"
+          open=$(gh api -X GET "repos/$REPO/pulls" -f head="${REPO%%/*}:$BRANCH" -f state=open --jq 'length')
           if [ "$open" = 0 ]; then
             gh api "repos/$REPO/pulls" -f title="Curriculum: $COURSE" -f head="$BRANCH" -f base=main \
               -f body="Written by the Curriculum workflow (run ${{ github.run_id }}). Report: courses/$COURSE/reports/REPORT.md. Review before merging: a merge imports the course into the site as Coming soon." \
               --jq .html_url || echo "::warning::could not open the pull request (Settings → Actions → General → allow GitHub Actions to create pull requests)"
           fi
+
+      - name: Keep the written files as an artifact
+        if: always() && inputs.mode == 'write' && inputs.stage != 'check'
+        uses: actions/upload-artifact@v4
+        with:
+          name: curriculum-${{ inputs.course }}-${{ github.run_id }}
+          path: |
+            courses/${{ inputs.course }}*
+            lessons/
+            labs/
+          retention-days: 14
+
+      # last, so finished work is committed first: a run whose generator failed is red, not green
+      - name: Fail when the generator failed
+        if: always() && steps.gen.outputs.code != '' && steps.gen.outputs.code != '0'
+        run: |
+          echo "::error::the generator exited with ${{ steps.gen.outputs.code }}; see the summary and courses/${{ inputs.course }}/reports/failures.json"
+          exit 1
