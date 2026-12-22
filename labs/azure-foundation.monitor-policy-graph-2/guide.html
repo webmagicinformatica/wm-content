@@ -2,20 +2,31 @@
 <p>Continue from <strong>Lab: Logs, metrics and an alert with Azure Monitor</strong>: you need the <code>rg-azlab-ops</code> resource group and the resources in it.</p>
 <p><strong>Goal:</strong> block a wrong region with Azure Policy, and find out who did what.</p>
 <h2>1. Block other regions with Azure Policy</h2>
-<ol><li>In the portal search bar, type <strong>Policy</strong> and open it. Select <strong>Authoring</strong> &gt; <strong>Assignments</strong> &gt; <strong>Assign policy</strong>.</li><li><strong>Basics</strong>: Scope = select your subscription and resource group <code>rg-azlab-ops</code>. Policy definition = search <strong>Allowed locations</strong> and select it. Assignment name = <code>allowed-loc</code>. Policy enforcement = <strong>Enabled</strong>.</li><li><strong>Parameters</strong>: Allowed locations = <strong>Central India</strong> only.</li><li><strong>Non-compliance messages</strong>: <code>ShopKart resources must be in Central India.</code> <strong>Review + create</strong>, <strong>Create</strong>.</li><li>Wait about five minutes. Then In the portal search bar, type <strong>Virtual networks</strong> and open it. <strong>Create</strong>: Resource group = <code>rg-azlab-ops</code>, Name = <code>vnet-test</code>, Region = <strong>West Europe</strong>. <strong>Review + create</strong>.</li></ol>
-<p><strong>What you should see:</strong> validation fails with a policy error that names <code>allowed-loc</code> and your message. If it passes, the policy is not active yet: do not create, wait a few minutes and try again. RBAC decides who can act; Policy decides what may exist, whoever asks.</p>
+<ol><li>In the portal search bar, type <strong>Policy</strong> and open it. Select <strong>Authoring</strong> &gt; <strong>Assignments</strong> &gt; <strong>Assign policy</strong>. A built-in initiative may already be listed there; leave it.</li><li><strong>Basics</strong>: Scope = keep your subscription and choose resource group <code>rg-azlab-ops</code>, then <strong>Select</strong>. Policy definition = search <strong>Allowed locations</strong> and pick the general one, not <strong>Allowed locations for resource groups</strong>. Select <strong>Add</strong>. Assignment name = <code>allowed-loc</code>. Policy enforcement = <strong>Enabled</strong>.</li><li><strong>Parameters</strong>: Allowed locations = <strong>Central India</strong> only.</li><li><strong>Non-compliance messages</strong>: <code>ShopKart resources must be in Central India.</code> <strong>Review + create</strong>, <strong>Create</strong>.</li></ol>
+<p>The assignment takes a few minutes to take effect. Use that time for the next part.</p>
 <h2>2. Who did what</h2>
-<ol><li>Open <code>rg-azlab-ops</code> &gt; <strong>Activity log</strong>, Timespan = <strong>Last hour</strong>. Find your writes, including the policy assignment.</li><li>In the portal search bar, type <strong>Resource Graph Explorer</strong> and open it. Run the query below and select <strong>Run query</strong>.</li></ol>
+<ol><li>In the portal search bar, type <strong>Resource Graph Explorer</strong> and open it. Enter the query below and select <strong>Run query</strong>. Turn on <strong>Format results</strong>.</li></ol>
 <pre><code class="language-text">resources
 | where resourceGroup =~ 'rg-azlab-ops'
 | summarize count() by type
 </code></pre>
-<p><strong>What you should see:</strong> a count of your resources by type, returned in seconds. Resource Graph queries resource properties, not log data.</p>
-<h2>3. Check your work</h2>
-<pre><code class="language-bash">az policy assignment list -g rg-azlab-ops --query "[].{name:name, policy:displayName}" -o table
+<p><strong>What you should see:</strong> a count of your resources by type (a storage account, an alert rule, a workspace and an action group), returned in about a second. Resource Graph queries resource properties, not log data.</p>
+<ol start="2"><li>Open <code>rg-azlab-ops</code> &gt; <strong>Activity log</strong>, Timespan = <strong>Last hour</strong>. Find your writes from the last lab and, at the top, <strong>Create policy assignment</strong>. The <strong>Event initiated by</strong> column shows your own account.</li></ol>
+<h2>3. Try a wrong region</h2>
+<ol><li>In the portal search bar, type <strong>Virtual networks</strong> and open it. <strong>Create</strong>: Resource group = <code>rg-azlab-ops</code>, Name = <code>vnet-test</code>, Region = <strong>South India</strong> (close to Central India, but not allowed). Select <strong>Review + create</strong>.</li><li>Validation passes: the form does not check policy. Select <strong>Create</strong>.</li></ol>
+<p><strong>What you should see:</strong> the deployment fails, and the notification says why: a policy violation, with your message. Nothing is created. If the deployment succeeds, the policy was not active yet: delete <code>vnet-test</code>, wait a few minutes and try again. RBAC decides who can act; Policy decides what may exist, whoever asks.</p>
+<p>The same test in Cloud Shell, showing only the error:</p>
+<pre><code class="language-bash">az network vnet create -g rg-azlab-ops -n vnet-test -l southindia --output none 2&gt;&amp;1 | grep -E "RequestDisallowedByPolicy|ShopKart"
 </code></pre>
-<p><strong>What you should see:</strong> the <code>allowed-loc</code> assignment.</p>
-<h2>4. Clean up</h2>
-<p>Delete the policy assignment: <strong>Policy</strong> &gt; <strong>Assignments</strong>, select <code>allowed-loc</code>, <strong>Delete assignment</strong>. Keep <code>rg-azlab-ops</code> for the next lab.</p>
-<pre><code class="language-bash">az policy assignment delete --name allowed-loc --resource-group rg-azlab-ops
+<p><strong>What you should see:</strong> <code>RequestDisallowedByPolicy</code> and <code>ShopKart resources must be in Central India.</code></p>
+<p>If it prints nothing, the policy was not active yet and the VNet was created: run <code>az network vnet delete -g rg-azlab-ops -n vnet-test</code>, wait a few minutes and try again.</p>
+<h2>4. Check your work</h2>
+<pre><code class="language-bash">az policy assignment list -g rg-azlab-ops --query "[].{name:name, displayName:displayName}" -o table
+</code></pre>
+<p><strong>What you should see:</strong> one assignment. Its display name is <code>allowed-loc</code>. Its real name is a long generated ID: the name you typed in the portal is the display name.</p>
+<h2>5. Clean up</h2>
+<p>Delete the policy assignment: <strong>Policy</strong> &gt; <strong>Assignments</strong>, open the <strong>...</strong> menu on <code>allowed-loc</code>, <strong>Delete assignment</strong>, <strong>Yes</strong>. Keep <code>rg-azlab-ops</code> for the next lab.</p>
+<p>Or the same in Cloud Shell (it does nothing if the assignment is already gone):</p>
+<pre><code class="language-bash">A=$(az policy assignment list -g rg-azlab-ops --query "[?displayName=='allowed-loc'].name" -o tsv)
+[ -n "$A" ] &amp;&amp; az policy assignment delete -g rg-azlab-ops --name "$A"
 </code></pre>
