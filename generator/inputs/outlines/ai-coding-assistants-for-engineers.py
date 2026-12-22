@@ -489,10 +489,10 @@ S.append({
         LAB("Lab: Scan AI-written code for security issues and risky dependencies", 6, 15,
             ["Create a branch and add the guide's AI-written `admin_report.py`, which builds SQL from strings, hard-codes a fake key and runs with debug on.",
              "Install and run Bandit, read each finding, and fix the code with the assistant's help (parameterised query, key from an environment variable, debug off).",
-             "Check that GitHub secret scanning push protection is on for your repository, and see what it does with a test pattern from the guide.",
+             "Run the `detect-secrets` scanner on the repository, see it flag the hard-coded key, and move the key to an environment variable.",
              "Ask the assistant for a library to parse dates, verify the suggested package on PyPI before installing, run pip-audit, then commit."],
             "Bandit reports no high-severity issues in admin_report.py, no secret is committed, and every new dependency was checked before installing.",
-            "Delete any test secret pattern from your working tree; nothing else to clean up. Stop the Codespace if you take a break."),
+            "Nothing to clean up (the key in the lab was fake); stop the Codespace if you take a break."),
     ],
     "quiz": {"focus": [
         "What not to paste into an AI tool",
