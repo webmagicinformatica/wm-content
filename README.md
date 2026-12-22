@@ -155,7 +155,9 @@ the same `save_outline` the outline stage uses.
 A certification's practice exams in wm-lms's format (wm-lms `docs/mock-tests.md`). Hand-write the pack spec
 `generator/inputs/mock-tests/<course-slug>.json` from the official exam guide: certification slug, exam code,
 duration, `certification` facts, exam titles, domains with weights and `per_exam` question counts, allowed
-reference hosts and a fallback reference. Leave out what the exam provider doesn't publish (for example
+reference hosts and a fallback reference. Optional: `reference_sources` (a sentence naming the official sources, added to
+each domain prompt) and `link_courses` (course slugs copied into the pack; wm-lms `import_mock_tests` links them to
+the certification, adding a missing link and never removing one). Leave out what the exam provider doesn't publish (for example
 `pass_percent`). Then run **Curriculum** with stage `mock` (dry-run first). It makes one live call per domain and
 exam; each exam sees the earlier exams' questions so it doesn't repeat them. It checks counts, options, answer
 positions and reference hosts, retries a failing call once, shuffles options, drops reference links that don't

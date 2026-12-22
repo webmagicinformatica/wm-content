@@ -32,7 +32,7 @@ MOCK_RULES = """You write certification practice exams for WebMagic Informatica 
 Accuracy matters most.
 - Teach to the official exam guide that follows: use its product names exactly (including the renamed ones) and its objectives. Several products in it may be newer than what you know: write about them from the guide and general, well-established principles, and never invent console paths, flags, limits, quotas, prices or version numbers. A question must not depend on a detail you are not sure is current.
 - Exactly one defensible answer for a single-answer question, and exactly the stated number for a multiple-answer question. A wrong option must be wrong for a reason the explanation can state, not merely less good in a way experts would argue about.
-- References: 1 to 3 official documentation pages per question (Google Cloud docs, the ADK docs, the A2A or MCP specification sites). Use only URLs you are confident exist; prefer a section's overview page over a deep link you are unsure of. Never link to blogs, forums or third-party courses.
+- References: 1 to 3 official documentation pages per question, from the sources the request names (the vendor's own documentation and the specification sites of open protocols). Use only URLs you are confident exist; prefer a section's overview page over a deep link you are unsure of. Never link to blogs, forums or third-party courses.
 
 Style of the real exam.
 - Scenario questions: 2 to 5 sentences about a company or team, its requirements and constraints (cost, latency, security, compliance, scale, operational effort), then a question such as "What should you do?", "Which approach should you recommend?" or "What is the most likely cause?". Some shorter questions are fine, but avoid pure definitions.
@@ -103,6 +103,8 @@ def domain_prompt(spec: dict, domain: dict, exam: int, titles: list[str], earlie
         f"About {max(1, round(n / 6))} of the {n} questions are multiple-answer (Choose two.).",
         f"Only reference hosts: {', '.join(spec['allowed_reference_hosts'])}.",
     ]
+    if spec.get("reference_sources"):
+        lines.append(f"Reference sources for this exam: {spec['reference_sources']}.")
     if titles:
         lines.append("The course these exams accompany teaches this domain in these lessons (use their vocabulary; don't name them): " + "; ".join(titles))
     if earlier:
@@ -284,6 +286,9 @@ def assemble(spec: dict, by_domain: dict[str, list[dict]]) -> dict:
         pack["certification"] = spec["certification"]
         if spec.get("certification_fill_empty"):
             pack["certification_fill_empty"] = True
+    if spec.get("link_courses"):
+        # wm-lms import_mock_tests links these courses to the certification (adds a missing link, never removes one)
+        pack["link_courses"] = list(spec["link_courses"])
     pack["domains"] = [{"name": d["name"], "weight": d["weight"]} for d in spec["domains"]]
     pack["exams"] = exams
     return pack

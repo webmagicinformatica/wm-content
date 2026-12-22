@@ -2,7 +2,7 @@
 
 import unittest
 
-from tools.curriculum.mock import assemble, check_links, domain_problems, repair, shuffle_options
+from tools.curriculum.mock import assemble, check_links, domain_prompt, domain_problems, repair, shuffle_options
 
 SPEC = {
     "certification_slug": "demo-cert", "exam_code": "Demo", "duration_minutes": 60,
@@ -88,6 +88,19 @@ class MockTests(unittest.TestCase):
         qs = pack["exams"][0]["questions"]
         self.assertEqual(qs[0]["references"], [SPEC["guide_reference"]])
         self.assertEqual([r["url"] for r in qs[1]["references"]], ["https://cloud.google.com/ok"])
+
+
+
+class MockSpecOptions(unittest.TestCase):
+    def test_reference_sources_reach_the_prompt(self):
+        spec = {**SPEC, "reference_sources": "AWS documentation"}
+        self.assertIn("Reference sources for this exam: AWS documentation.", domain_prompt(spec, spec["domains"][0], 1, [], []))
+        self.assertNotIn("Reference sources", domain_prompt(SPEC, SPEC["domains"][0], 1, [], []))
+
+    def test_link_courses_pass_through(self):
+        by_domain = {"D1": [single(1), single(2), single(3, exam=2), single(4, exam=2)], "D2": [single(5), single(6, exam=2)]}
+        self.assertNotIn("link_courses", assemble(SPEC, by_domain))
+        self.assertEqual(assemble({**SPEC, "link_courses": ["demo-course"]}, by_domain)["link_courses"], ["demo-course"])
 
 
 if __name__ == "__main__":
