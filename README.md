@@ -129,6 +129,27 @@ The migration rewrites `lessons/`, `labs/`, `courses/`, `state/` and `generator/
 re-run it only while wm-lms is still the master copy. It needs `--force` to write into this repository (without
 it, use `--out DIR`), and refuses a library holding a course wm-lms doesn't have unless `--force` is given twice.
 
+## Write a course with the Claude API (Curriculum workflow)
+
+`.github/workflows/curriculum.yml` (**Curriculum**, wm-lms P10-09) runs the generator in GitHub Actions with the
+Actions secret **`ANTHROPIC_API_KEY`**. Run it by hand (Actions → Curriculum → Run workflow) on the branch that holds
+the course file:
+
+- `course`: the slug; `stage`: `content` (lessons, quizzes, labs), `outline` (a new course from the catalog plan) or
+  `check` (no API); `only` and `force` as on the command line; `batch` (on by default) uses the Message Batches API.
+- `mode: dry-run` (the default) writes the prompts and prints a cost estimate in the run summary, without an API call.
+- `mode: write` calls the API, then commits whatever it finished to the same branch, also when some items failed,
+  and opens a pull request into `main` if there is none (Settings → Actions → General must allow GitHub Actions to
+  create pull requests). Re-running skips finished items, so a stopped run loses only the items in flight. The pull
+  request's dry-run import shows what the site would get; merging imports the course as Coming soon.
+- The key reaches only the generator step; the renderer's validator never sees it.
+
+**Exam guides.** An exam-prep course can carry the official guide, transcribed into
+`generator/inputs/exam-guides/<slug>.md`. The generator puts it into the writer's cached course context and the
+outline prompt, so lessons use the guide's product names and objectives. **Hand-planned outlines** live in
+`generator/inputs/outlines/<slug>.py`: running one writes the course file and the lesson and lab meta files through
+the same `save_outline` the outline stage uses.
+
 ## Load courses into the site
 
 `.github/workflows/import.yml` posts each course's bundle to the site's content library API

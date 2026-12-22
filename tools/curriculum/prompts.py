@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import json
 
-from .core import BRAND, course_url, iter_lessons, renderer_dir
+from .core import BRAND, INPUTS, course_url, iter_lessons, renderer_dir
 
 WRITER_RULES = """You write course material for WebMagic Informatica (webmagicinformatica.com): self-paced video courses on cloud, DevOps and AI for learners in India and worldwide. Lessons are short narrated videos (one idea each) made by a renderer from a JSON job file, plus written notes on the website. Every section ends with a 10-question quiz; most sections have a guided lab.
 
@@ -71,13 +71,32 @@ def writer_system() -> str:
     return f"{WRITER_RULES}\n{LAB_STYLE_NOTE}\n\n<script_guide>\n{guide}\n</script_guide>"
 
 
+def exam_guide(slug: str) -> str:
+    """The official exam guide for an exam-prep course, transcribed into generator/inputs/exam-guides/<slug>.md, or ""."""
+    p = INPUTS / "exam-guides" / f"{slug}.md"
+    return _read(p).strip() if p.exists() else ""
+
+
+EXAM_GUIDE_NOTE = (
+    "The official exam guide for this course follows. Use its product names exactly (including the renamed ones), teach "
+    "to its objectives, and never contradict it. Several products in it may be newer than what you know: describe them "
+    "from the guide and general principles, and where you are not sure of a console path, command, flag or limit, say "
+    "so and point to the current documentation instead of guessing."
+)
+
+
 def course_context(outline: dict) -> str:
-    """The course block of the cached prefix: the outline without the course-page copy (not needed to write lessons)."""
+    """The course block of the cached prefix: the outline without the course-page copy (not needed to write lessons),
+    plus the official exam guide when the course has one."""
     keep = {k: v for k, v in outline.items() if k not in ("page",)}
-    return (
+    text = (
         f"<course slug=\"{outline['slug']}\" title=\"{outline['title']}\" url=\"{course_url(outline['slug'])}\">\n"
         f"{stable_json(keep)}\n</course>"
     )
+    guide = exam_guide(outline["slug"])
+    if guide:
+        text += f"\n\n{EXAM_GUIDE_NOTE}\n<exam_guide>\n{guide}\n</exam_guide>"
+    return text
 
 
 def system_blocks(outline: dict) -> list[dict]:
@@ -169,6 +188,9 @@ def outline_prompt(plan_entry: dict, old_course: dict | None, published: dict | 
         )
     elif old_course:
         parts.append(f"The site has old imported content for this course. Keep what is useful, but design it properly.\n<old_course>{stable_json(old_course)}</old_course>")
+    guide = exam_guide(plan_entry["slug"])
+    if guide:
+        parts.append(f"{EXAM_GUIDE_NOTE}\n<exam_guide>\n{guide}\n</exam_guide>")
     if existing_refs:
         parts.append(
             "Shared lessons other courses already planned (reuse them by ref instead of writing new ones on the same topic; "

@@ -1,0 +1,142 @@
+# Writes a course with the Claude API (wm-lms P10-09): the generator in tools/curriculum, run by hand.
+#   Run it on the branch that holds the course file (courses/<slug>.yaml and the lesson and lab meta files).
+#   dry-run (default): prompts and a cost estimate in the summary, no API call, nothing committed.
+#   write: calls the API, then commits whatever it finished to the same branch (also when some items failed or the
+#          run stopped), and opens a pull request into main if there is none. Re-running skips finished items.
+# Needs the Actions secret ANTHROPIC_API_KEY (Anthropic Console, with a monthly spend limit) and Settings → Actions →
+# General → "Allow GitHub Actions to create and approve pull requests" for the pull request (wm-lms Y-29). The key is
+# given only to the generator step; the renderer's validator, which is another repository's code, never sees it
+# (tools/curriculum/jobfile.py strips it from the environment).
+name: Curriculum
+
+on:
+  workflow_dispatch:
+    inputs:
+      course:
+        description: Course slug (courses/<slug>.yaml on the chosen branch)
+        required: true
+      stage:
+        description: content (lessons, quizzes, labs), outline (a new course from the catalog plan) or check (no API)
+        type: choice
+        options: [content, outline, check]
+        default: content
+      mode:
+        description: dry-run (cost estimate, no API call) or write
+        type: choice
+        options: [dry-run, write]
+        default: dry-run
+      batch:
+        description: Use the Message Batches API (50% cheaper, slower)
+        type: boolean
+        default: true
+      only:
+        description: 'Optional: only these items, e.g. "gcp-ai.01 quiz:03 lab:02-1"'
+        required: false
+        default: ""
+      force:
+        description: Rewrite items that already exist (only this course's own lessons unless named in "only")
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: curriculum-${{ inputs.course }}
+  cancel-in-progress: false
+
+jobs:
+  write:
+    name: Write ${{ inputs.course }} (${{ inputs.stage }}, ${{ inputs.mode }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Check the inputs
+        env:
+          COURSE: ${{ inputs.course }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          [[ "$COURSE" =~ ^[a-z0-9][a-z0-9-]{0,99}$ ]] || { echo "::error::course must be a slug"; exit 1; }
+          [[ "$ONLY" =~ ^[a-z0-9.:,\ -]*$ ]] || { echo "::error::only may hold keys, quiz:NN and lab:NN-K"; exit 1; }
+          if [ "${{ inputs.stage }}" != outline ] && [ ! -f "courses/$COURSE.yaml" ]; then
+            echo "::error::courses/$COURSE.yaml is not on this branch"; exit 1
+          fi
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/curriculum/requirements.txt
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Install
+        run: pip install -r tools/curriculum/requirements.txt
+
+      - name: Renderer (script guide and validator, read-only)
+        run: git clone --depth 1 https://github.com/webmagicinformatica/wm-course-renderer .renderer
+
+      - name: Generate
+        id: gen
+        env:
+          ANTHROPIC_API_KEY: ${{ inputs.mode == 'write' && inputs.stage != 'check' && secrets.ANTHROPIC_API_KEY || '' }}
+          COURSE: ${{ inputs.course }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          set +e
+          args=()
+          [ "${{ inputs.mode }}" = dry-run ] && args+=(--dry-run)
+          [ "${{ inputs.force }}" = true ] && args+=(--force)
+          case "${{ inputs.stage }}" in
+            content)
+              [ "${{ inputs.batch }}" = true ] && args+=(--batch)
+              [ -n "$ONLY" ] && args+=(--only "$ONLY")
+              python3 -m tools.curriculum content "$COURSE" "${args[@]}" 2>&1 | tee gen.log ;;
+            outline)
+              python3 -m tools.curriculum outline "$COURSE" "${args[@]}" 2>&1 | tee gen.log ;;
+            check)
+              python3 -m tools.curriculum check "$COURSE" 2>&1 | tee gen.log ;;
+          esac
+          code=${PIPESTATUS[0]}
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          { echo "### Generator (${{ inputs.stage }}, ${{ inputs.mode }})"; echo '```'; tail -n 60 gen.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ "$code" = 0 ] || echo "::warning::the generator exited with $code (failed items are listed in courses/$COURSE/reports/failures.json)"
+
+      - name: Report and validate
+        if: always() && inputs.mode == 'write'
+        env:
+          COURSE: ${{ inputs.course }}
+        run: |
+          python3 -m tools.curriculum report "$COURSE" || true
+          python3 tools/validate.py --fix > /dev/null || true
+          python3 tools/validate.py --renderer .renderer 2>&1 | tee validate.log || true
+          { echo "### Report"; sed -n '1,40p' "courses/$COURSE/reports/REPORT.md" 2>/dev/null; echo; echo "### Validate"; echo '```'; tail -n 25 validate.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit what was written and open a pull request
+        if: always() && inputs.mode == 'write' && inputs.stage != 'check'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COURSE: ${{ inputs.course }}
+          BRANCH: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          rm -rf "courses/$COURSE/_dry-run"
+          git add -A courses lessons labs
+          if git diff --cached --quiet; then echo "Nothing new to commit."; exit 0; fi
+          if [ "$BRANCH" = main ]; then BRANCH="curriculum/$COURSE-$(date -u +%Y%m%d%H%M)"; git switch -c "$BRANCH"; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Curriculum: write $COURSE (${{ inputs.stage }}, run ${{ github.run_id }})"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "HEAD:refs/heads/$BRANCH"
+          open=$(gh api "repos/$REPO/pulls?head=${REPO%%/*}:$BRANCH&state=open" --jq 'length')
+          if [ "$open" = 0 ]; then
+            gh api "repos/$REPO/pulls" -f title="Curriculum: $COURSE" -f head="$BRANCH" -f base=main \
+              -f body="Written by the Curriculum workflow (run ${{ github.run_id }}). Report: courses/$COURSE/reports/REPORT.md. Review before merging: a merge imports the course into the site as Coming soon." \
+              --jq .html_url || echo "::warning::could not open the pull request (Settings → Actions → General → allow GitHub Actions to create pull requests)"
+          fi
