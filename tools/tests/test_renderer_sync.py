@@ -72,7 +72,12 @@ class RendererSyncTest(unittest.TestCase):
         job = self.read(first)
         self.assertEqual(list(job)[0], "lesson_id")
         self.assertEqual(job["lesson_id"], ids["lessons"][self.keys[0]])
-        self.assertEqual((job["course_slug"], job["course_title"]), (SLUG, "Linux: Zero to Pro"))
+        # A library lesson's one video plays in every course that lists it, so it names none (P10-41)...
+        self.assertEqual((job["course_slug"], job["course_title"]), (SLUG, ""))
+        # ...while the course's own lessons keep its title on the title card and in the closing line.
+        own = self.read(f"jobs/{SLUG}/002-{ids['lessons'][self.keys[1]]}.json")
+        self.assertTrue(self.keys[1].startswith(f"{SLUG}."))
+        self.assertEqual(own["course_title"], "Linux: Zero to Pro")
         self.assertEqual(job["course_url"], f"https://webmagicinformatica.com/courses/{SLUG}")
         self.assertEqual(job["lesson_title"], library.lesson_meta(self.keys[0])["title"])
         self.assertNotIn("hold", job)
