@@ -224,6 +224,10 @@ class OwnershipTests(LibraryCopy):
 
 class ValidatorStateTests(LibraryCopy):
     def test_an_unwritten_course_is_counted_not_failed(self):
+        import re
+
+        before = re.search(r"(\d+) not written yet", run_validator()[1])  # other planned courses may be unwritten too
+        base = int(before.group(1)) if before else 0
         o = library.outline_from_library(GIT)
         o["slug"] = "git-again"
         for s in o["sections"]:
@@ -237,7 +241,7 @@ class ValidatorStateTests(LibraryCopy):
         rc, out = run_validator()
         self.assertEqual(rc, 0, out[-2000:])
         n = len([k for s in o["sections"] for lesson in s["lessons"] if (k := lesson.get("key"))])
-        self.assertIn(f"{n} not written yet", out)
+        self.assertIn(f"{base + n} not written yet", out)
 
     def test_a_video_without_reading_text_is_an_error(self):
         (core.lesson_dir(f"{GIT}.01") / "lesson.md").unlink()
