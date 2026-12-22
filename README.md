@@ -201,6 +201,9 @@ hand any more (`assign-ids` is gone).
   - A lesson **with no video** gets both files. A lesson whose English video is the pipeline's own, **with no Hindi
     track**, gets its Hindi file (the site takes a Hindi track only next to the pipeline's own video). A lesson that
     has its videos gets nothing, and its existing files are left alone.
+  - **Shared lessons name no course (wm-lms P10-41):** a library lesson (a key that isn't `<slug>.<nn>`, or one
+    marked shared) gets `course_title: ""`, so its one video shows no course name and plays well in every course
+    that lists it. A course's own lessons keep the course title.
   - **One job per lesson:** a lesson id has one English job in the whole renderer (its `validate-jobs` refuses two).
     A shared lesson that another course's folder already holds stays there; its Hindi file goes next to it.
   - An existing file keeps its `"hold"` as it is (released by deleting it or setting `false`); `hold` on a manual
