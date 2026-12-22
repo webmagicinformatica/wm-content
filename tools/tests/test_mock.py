@@ -2,7 +2,7 @@
 
 import unittest
 
-from tools.curriculum.mock import assemble, check_links, domain_problems, shuffle_options
+from tools.curriculum.mock import assemble, check_links, domain_problems, repair, shuffle_options
 
 SPEC = {
     "certification_slug": "demo-cert", "exam_code": "Demo", "duration_minutes": 60,
@@ -46,6 +46,20 @@ class MockTests(unittest.TestCase):
         again = single(1, exam=1)
         again["exam"] = 2
         self.assertTrue(any("repeats" in e for e in domain_problems([again, single(2, exam=2)], SPEC, SPEC["domains"][0], 2, earlier)))
+
+    def test_repair_fixes_mislabelled_types(self):
+        mis = single(1)
+        mis["type"] = "multiple"
+        mis["prompt"] += " (Choose two.)"
+        two = multiple(2)
+        two["type"] = "single"
+        two["prompt"] = "Which two?"
+        fixed = repair([mis, two])
+        self.assertEqual(fixed[0]["type"], "single")
+        self.assertNotIn("Choose two", fixed[0]["prompt"])
+        self.assertEqual(fixed[1]["type"], "multiple")
+        self.assertTrue(fixed[1]["prompt"].endswith("(Choose two.)"))
+        self.assertEqual(domain_problems(fixed, SPEC, SPEC["domains"][0], 1), [])
 
     def test_shuffle_keeps_the_right_answers(self):
         qs = [single(i, right=0) for i in range(8)] + [multiple(9)]

@@ -122,6 +122,28 @@ def _host_ok(url: str, hosts: list[str]) -> bool:
     return u.scheme == "https" and any(host == h or host.endswith("." + h) for h in hosts)
 
 
+def repair(questions: list[dict]) -> list[dict]:
+    """Fixes a question whose shape is unambiguous but mislabelled: marked multiple-answer with 4 options and 1
+    correct (a single-answer question), or marked single-answer with 5 options and 2 correct (Choose two)."""
+    out = []
+    for q in questions:
+        q = dict(q)
+        opts, correct = q.get("options") or [], q.get("correct") or []
+        if q.get("type") == "multiple" and len(opts) == 4 and len(correct) == 1:
+            q["type"] = "single"
+            q["prompt"] = str(q.get("prompt", "")).replace("(Choose two.)", "").rstrip()
+        elif q.get("type") == "single" and len(opts) == 5 and len(correct) == 2:
+            q["type"] = "multiple"
+            if not str(q.get("prompt", "")).rstrip().endswith("(Choose two.)"):
+                q["prompt"] = str(q.get("prompt", "")).rstrip() + " (Choose two.)"
+        out.append(q)
+    return out
+
+
+def part_path(cert: str, domain: dict, exam: int) -> Path:
+    return OUT_DIR / "parts" / cert / f"{domain['section'].replace(' ', '-').lower()}-exam{exam}.json"
+
+
 def domain_problems(questions: list[dict], spec: dict, domain: dict, exam: int, earlier: list[dict] = ()) -> list[str]:
     """What is wrong with one domain's questions for one exam (empty list: good)."""
     errs: list[str] = []
@@ -288,7 +310,8 @@ def mock_stage(slug: str, *, dry_run: bool = False, check_urls: bool = True, con
     if dry_run:
         for d in spec["domains"]:
             for e in range(1, k + 1):
-                client._dry(call(d, e, []))
+                if not part_path(cert, d, e).exists():
+                    client._dry(call(d, e, []))
         print_estimate(client.stats)
         return None
 
@@ -297,7 +320,7 @@ def mock_stage(slug: str, *, dry_run: bool = False, check_urls: bool = True, con
         if isinstance(res, Exception):
             return [], [str(res)]
         try:
-            qs = json.loads(res.text)["questions"]
+            qs = repair(json.loads(res.text)["questions"])
         except (ValueError, KeyError, TypeError) as err:
             return [], [f"answer is not the expected JSON: {err}"]
         return qs, domain_problems(qs, spec, d, e, earlier)
@@ -305,12 +328,21 @@ def mock_stage(slug: str, *, dry_run: bool = False, check_urls: bool = True, con
     def one_domain(d: dict) -> tuple[str, list[dict], list[str]]:
         done: list[dict] = []
         for e in range(1, k + 1):
+            saved = part_path(cert, d, e)
+            if saved.exists():  # written by an earlier run: never paid for twice
+                qs = read_json(saved)
+                log(f"mock:{d['section']}:exam{e}: {len(qs)} questions from {saved.relative_to(ROOT)}")
+                done += qs
+                continue
             qs, problems = attempt(d, e, done)
-            if problems:  # one retry with the problems as feedback
+            for _ in range(2):  # up to two retries with the problems as feedback
+                if not problems:
+                    break
                 log(f"mock:{d['section']}:exam{e}: {len(problems)} problem(s), retrying: {problems[:3]}")
                 qs, problems = attempt(d, e, done, problems)
             if problems:
                 return d["name"], done, [f"exam {e}: {p}" for p in problems]
+            write_json(saved, qs)
             log(f"mock:{d['section']}:exam{e}: {len(qs)} questions ok")
             done += qs
         return d["name"], done, []
