@@ -208,21 +208,14 @@ def _script(key: str, name: str) -> dict | None:
     return core.read_json(p) if p.is_file() else None
 
 
-def shared_video(key: str, meta: dict, slug: str) -> bool:
-    """A lesson whose one video can play in several courses: a library lesson (`core-*`, `gcp-ai.*`, ...), one
-    marked shared, or one more than one course lists. Only a course's own lessons (`<slug>.<nn>`) name the course."""
-    return library.is_shared(meta) or not key.startswith(f"{slug}.")
-
-
 def english_job(key: str, video: dict, *, course: dict, lesson_id: str, hold: bool | None) -> dict:
     meta = library.lesson_meta(key)
     job = retarget(video, meta, slug=course["slug"], course_title=course["title"], lesson_id=lesson_id,
                    lesson_title=meta["title"])
     job.pop("hold", None)
-    if shared_video(key, meta, course["slug"]):
-        # One video plays in every course that lists the lesson, so it names none (P10-41): no course on the
-        # title card, and the closing line reads "See you in the next lesson".
-        job["course_title"] = ""
+    # No video names a course (owner, 22 Dec 2026, wm-lms P10-41): one lesson's video plays in every course that
+    # lists it, and the lesson page shows the course. The renderer ignores the field too.
+    job["course_title"] = ""
     out = {"lesson_id": lesson_id, **{k: v for k, v in job.items() if k != "lesson_id"}}
     if hold is not None:
         out["hold"] = hold
