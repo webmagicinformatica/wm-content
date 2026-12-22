@@ -59,7 +59,7 @@ Keep the trajectory strict for tools that act, and keep the response threshold l
 The support-desk agent has a `get_ticket_status` tool. The project looks like this:
 
 ```text
-support_agent/
+support_desk/
   __init__.py
   agent.py
   ticket_checks.evalset.json
@@ -96,18 +96,18 @@ Here is an evalset with one case:
           }
         }
       ],
-      "session_input": {"app_name": "support_agent", "user_id": "test_user", "state": {}}
+      "session_input": {"app_name": "support_desk", "user_id": "test_user", "state": {}}
     }
   ]
 }
 ```
 
-Run it from the folder that contains `support_agent`:
+Run it from the folder that contains `support_desk`:
 
 ```bash
-adk eval support_agent \
-  support_agent/ticket_checks.evalset.json \
-  --config_file_path=support_agent/test_config.json \
+adk eval support_desk \
+  support_desk/ticket_checks.evalset.json \
+  --config_file_path=support_desk/test_config.json \
   --print_detailed_results
 ```
 
@@ -123,8 +123,8 @@ from google.adk.evaluation.agent_evaluator import AgentEvaluator
 @pytest.mark.asyncio
 async def test_ticket_checks():
     await AgentEvaluator.evaluate(
-        agent_module="support_agent",
-        eval_dataset_file_path_or_dir="support_agent/ticket_checks.evalset.json",
+        agent_module="support_desk",
+        eval_dataset_file_path_or_dir="support_desk/ticket_checks.evalset.json",
         num_runs=2,
     )
 ```
@@ -143,10 +143,10 @@ The case is your specification. Change an expected value only when it is truly w
 
 ## Try it
 
-1. Open Cloud Shell in your lab project. Go to the folder that contains your `support_agent` agent and activate its Python virtual environment.
-2. Run `adk web`, open the web preview on port 8000, select `support_agent` and ask: "What is the status of T-1002?"
+1. Open Cloud Shell in your lab project. Go to the folder that contains your `support_desk` agent and activate its Python virtual environment.
+2. Run `adk web`, open the web preview on port 8000, select `support_desk` and ask: "What is the status of T-1002?"
 3. Open the **Eval** tab, create an evalset named `ticket_checks` and add the current session to it. ADK saves it in the agent folder as a `.evalset.json` file.
-4. Create `support_agent/test_config.json` with the criteria shown above.
+4. Create `support_desk/test_config.json` with the criteria shown above.
 5. Stop `adk web` with Ctrl+C and run the `adk eval` command from the worked example. The summary should show the case passing.
 6. Change the expected `ticket_id` in the evalset to `T-9999`, run it again and read the failure. Then restore `T-1002`.
 7. Clean up: stop any running `adk web` process. Nothing was created in the project. Each run calls the model, which uses a small amount of billing; check the current pricing page.

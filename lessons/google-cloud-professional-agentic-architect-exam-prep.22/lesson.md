@@ -137,7 +137,7 @@ This uses your lab project with the Vertex AI API enabled. The only cost is a fe
    GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID
    GOOGLE_CLOUD_LOCATION=us-central1
    ```
-5. From the folder that contains `triage`, run `adk web --port 8000` and open **Web preview > Preview on port 8000**. Select `triage` and paste a ticket such as "I was charged twice this month."
+5. From the folder that contains `triage`, run `adk web --port 8000` and open **Web preview > Change port** (port `8000`, then **Change and Preview**). Select `triage` and paste a ticket such as "I was charged twice this month."
 6. Check the events: `urgency` and `area` run first, then `drafter`. The state view shows both keys.
 7. Clean up: stop `adk web` with Ctrl+C, run `deactivate`, then delete the folder with `rm -rf triage` (keep it if you plan to build on it).
 

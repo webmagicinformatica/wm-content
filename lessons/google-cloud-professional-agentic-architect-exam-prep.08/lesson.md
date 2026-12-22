@@ -123,6 +123,7 @@ SA="agent-reader@${PROJECT_ID}.iam.gserviceaccount.com"
 2. Create the service account, give it the Viewer role and let yourself impersonate it:
 
 ```bash
+gcloud services enable iamcredentials.googleapis.com
 gcloud iam service-accounts create agent-reader --display-name="Coding agent read-only"
 gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:${SA}" --role="roles/viewer"
 gcloud iam service-accounts add-iam-policy-binding "$SA" --member="user:${ME}" --role="roles/iam.serviceAccountTokenCreator"

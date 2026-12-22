@@ -18,7 +18,7 @@ This lab calls the folder `support_desk`, the service `support-desk-agent` and t
 
 ```bash
 export PROJECT_ID=$(gcloud config get-value project)
-export REGION=$(gcloud config get-value run/region)   # or set it directly, e.g. us-central1
+export REGION=us-central1   # the region you deployed the service to in the previous lab
 export SERVICE=support-desk-agent
 export APP=support_desk
 export AGENT_SA=support-agent@${PROJECT_ID}.iam.gserviceaccount.com
@@ -133,6 +133,13 @@ CLI fallback:
 ```bash
 gcloud run services delete "$SERVICE" --region "$REGION" --quiet
 gcloud artifacts repositories delete cloud-run-source-deploy --location "$REGION" --quiet
+```
+
+Source deploys also upload your code to a Cloud Storage bucket, usually named `run-sources-PROJECT_ID-REGION`. Open **Cloud Storage > Buckets**, find it and delete it, or from Cloud Shell:
+
+```bash
+gcloud storage buckets list --format="value(name)" | grep run-sources
+gcloud storage rm -r "gs://run-sources-${GOOGLE_CLOUD_PROJECT}-${REGION}"
 ```
 
 Keep the agent folder and the agent's service account for the remaining labs.

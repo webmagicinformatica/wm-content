@@ -89,7 +89,7 @@ The output is a table with the time and the method called for each action. If th
 ## Try it
 
 1. In your lab project, open **Logging > Logs Explorer** in the console.
-2. Run the query above, replacing the email with your agent's service account, or with your own account if you have no agent identity yet.
+2. Paste only the filter (the part inside the single quotes) into the query box, replacing the email with your agent's service account, or with your own account if you have no agent identity yet. Set the time range to the last 7 days and click **Run query**. The `--freshness`, `--limit` and `--format` flags belong to `gcloud logging read`, not to Logs Explorer.
 3. Open one entry and find `protoPayload.methodName` and `protoPayload.authenticationInfo`.
 4. Open **IAM & Admin > Audit Logs** and see which Data Access logs are enabled. Do not enable new ones for this exercise, because they can add logging cost.
 5. Write a short inventory entry for the support-desk agent: owner, identity, model, tools, data, Model Armor template and lifecycle stage.

@@ -12,7 +12,7 @@
 
    ```bash
    cd ~/agent-lab
-   source .venv/bin/activate
+   source ~/adk-venv/bin/activate
    ```
 
 2. Open `support_desk/agent.py` in the Cloud Shell Editor and replace its contents with the code below. Set `MODEL` to the same model id you used in the previous lab.
@@ -62,7 +62,7 @@
    adk web
    ```
 
-4. In Cloud Shell, select **Web Preview > Preview on port 8000**. In the agent dropdown at the top left, select **support_desk**.
+4. In Cloud Shell, select **Web preview > Change port** (port `8000`, then **Change and Preview**). In the agent dropdown at the top left, select **support_desk**.
 
 5. Type: `Hi, my name is Priya. What is the status of T-1001?`
 
@@ -143,6 +143,8 @@ Then run `adk web --memory_service_uri="agentengine://ENGINE_ID"` and repeat ste
 - If you created a Memory Bank instance, delete it:
 
   ```python
+  import vertexai
+  client = vertexai.Client(project="agent-lab-xy", location="us-central1")  # your project id
   client.agent_engines.delete(name="projects/.../reasoningEngines/ENGINE_ID", force=True)
   ```
 

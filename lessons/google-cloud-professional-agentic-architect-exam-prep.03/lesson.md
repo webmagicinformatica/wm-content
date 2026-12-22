@@ -70,7 +70,7 @@ CX Agent Studio includes a simulator where you chat with the agent and see which
 
 ## Try it
 
-CX Agent Studio needs a paid Gemini Enterprise edition or a trial, so this exercise is a design you can do anywhere. Check the current pricing page before you start any trial.
+CX Agent Studio may need a paid edition or a trial, depending on how your organisation buys it, so this exercise is a design you can do anywhere. Check the current pricing page before you start any trial.
 
 1. On paper or in a text file, list the pages of a refund journey: Start, Order number, Refund reason, Confirm refund, End.
 2. For each page, write the parameters it collects and mark which are required.

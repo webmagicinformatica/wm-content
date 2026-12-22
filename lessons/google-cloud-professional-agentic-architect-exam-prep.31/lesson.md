@@ -114,13 +114,13 @@ This uses the support-desk agent you deployed to Cloud Run when you deployed an 
    export GOOGLE_CLOUD_LOCATION=us-central1
    gcloud services enable cloudtrace.googleapis.com
    ```
-2. Grant the agent's service account the Cloud Trace Agent role (replace `support-agent-sa` with your service account's name):
+2. Grant the agent's service account the Cloud Trace Agent role (replace `support-agent` with your service account's name):
    ```bash
-   gcloud projects add-iam-policy-binding $GOOGLE_CLOUD_PROJECT --member="serviceAccount:support-agent-sa@$GOOGLE_CLOUD_PROJECT.iam.gserviceaccount.com" --role="roles/cloudtrace.agent"
+   gcloud projects add-iam-policy-binding $GOOGLE_CLOUD_PROJECT --member="serviceAccount:support-agent@$GOOGLE_CLOUD_PROJECT.iam.gserviceaccount.com" --role="roles/cloudtrace.agent"
    ```
 3. Redeploy from the folder that contains your agent folder, with the same options you used before plus `--trace_to_cloud`:
    ```bash
-   adk deploy cloud_run --project=$GOOGLE_CLOUD_PROJECT --region=$GOOGLE_CLOUD_LOCATION --service_name=support-agent --trace_to_cloud ./support_agent
+   adk deploy cloud_run --project=$GOOGLE_CLOUD_PROJECT --region=$GOOGLE_CLOUD_LOCATION --service_name=support-agent --trace_to_cloud ./support_desk
    ```
 4. Send three questions to the service the same way you did after deploying it.
 5. In the console, search for **Trace Explorer**, open one trace and find the longest span.

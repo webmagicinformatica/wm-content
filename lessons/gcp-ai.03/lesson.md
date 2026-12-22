@@ -66,6 +66,7 @@ In the Agent Development Kit (ADK), each agent sets its own model, so the split 
 ```python
 import os
 from google.adk.agents import Agent
+from google.adk.tools.agent_tool import AgentTool
 
 classifier = Agent(
     name="classifier",
@@ -77,10 +78,12 @@ classifier = Agent(
 root_agent = Agent(
     name="planner",
     model=os.environ["PLANNER_MODEL"],
-    instruction="Plan how to resolve the request. Hand simple labelling to the classifier.",
-    sub_agents=[classifier],
+    instruction="Plan how to resolve the request. Use the classifier tool for simple labelling.",
+    tools=[AgentTool(agent=classifier)],
 )
 ```
+
+Wrapping the classifier in `AgentTool` makes it a tool the planner calls and gets an answer back from, so the planner keeps control and writes the reply. Listing it in `sub_agents` instead would transfer the conversation to the classifier.
 
 Set `PLANNER_MODEL` to a capable Gemini model and `WORKER_MODEL` to a faster, lower-cost one, using ids from the current model list. Run the same evaluation on the old and new setups before you switch.
 

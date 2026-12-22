@@ -79,12 +79,12 @@ print(hits)
 
 It prints `[('reset-password', 0.991), ('change-email', 0.979)]`. The refund policy scores about 0.34, so the threshold removes it.
 
-In BigQuery the same idea is a `VECTOR_SEARCH` query. This one assumes a `helpdesk.articles` table with an `embedding` column and a remote embedding model `helpdesk.embedding_model`, as built in the BigQuery retrieval lab:
+In BigQuery the same idea is a `VECTOR_SEARCH` query. This one assumes a `helpdesk.article_embeddings` table with an `embedding` column and a remote embedding model `helpdesk.embedding_model`, as built in the BigQuery retrieval lab:
 
 ```sql
 SELECT base.id, base.title, distance
 FROM VECTOR_SEARCH(
-  TABLE helpdesk.articles, 'embedding',
+  TABLE helpdesk.article_embeddings, 'embedding',
   (SELECT ml_generate_embedding_result AS embedding
    FROM ML.GENERATE_EMBEDDING(
      MODEL helpdesk.embedding_model,

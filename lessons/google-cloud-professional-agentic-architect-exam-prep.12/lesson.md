@@ -12,13 +12,13 @@ Because the agent is ordinary code, it lives in a repository. You can review it,
 
 ## The project layout
 
-An ADK project has one folder per agent. The examples here use a folder named `support_agent`.
+An ADK project has one folder per agent. The examples here use a folder named `support_desk`.
 
 | File | What it does |
 |---|---|
-| `support_agent/agent.py` | Defines the agent and its tools |
-| `support_agent/__init__.py` | One line, `from . import agent`, so ADK can find the agent module |
-| `support_agent/.env` | Settings such as the project and region. Settings, not secrets |
+| `support_desk/agent.py` | Defines the agent and its tools |
+| `support_desk/__init__.py` | One line, `from . import agent`, so ADK can find the agent module |
+| `support_desk/.env` | Settings such as the project and region. Settings, not secrets |
 
 Inside `agent.py`, ADK looks for one variable named `root_agent`. It is the entry point: the agent that receives the user's message. If you give it another name, ADK cannot load your agent.
 
@@ -33,7 +33,7 @@ def get_ticket_status(ticket_id: str) -> dict:
     return {"ticket_id": ticket_id, "status": tickets.get(ticket_id, "not found")}
 
 root_agent = Agent(
-    name="support_agent",
+    name="support_desk",
     model="gemini-2.5-flash",
     instruction="Help with support tickets. Use get_ticket_status to look them up.",
     tools=[get_ticket_status],
@@ -50,7 +50,7 @@ Model names change over time. Replace `gemini-2.5-flash` with a current Gemini m
 
 ## Connecting to Gemini on Agent Platform
 
-Three settings in `support_agent/.env` tell ADK to call Gemini models on Agent Platform in your own project:
+Three settings in `support_desk/.env` tell ADK to call Gemini models on Agent Platform in your own project:
 
 ```bash
 GOOGLE_GENAI_USE_VERTEXAI=TRUE
@@ -69,19 +69,19 @@ So there is no API key in your code and none in `.env`. IAM roles on your identi
 
 ## Three ways to run it
 
-Open a terminal in the folder that contains `support_agent`, not inside it.
+Open a terminal in the folder that contains `support_desk`, not inside it.
 
 | Command | What you get | Use it for |
 |---|---|---|
-| `adk run support_agent` | A chat in your terminal | The quickest check that the agent answers |
+| `adk run support_desk` | A chat in your terminal | The quickest check that the agent answers |
 | `adk web` | A development web UI, on port 8000 by default | Chatting and inspecting every event |
 | `adk api_server` | The same agent as a local API, with no UI | Tests or other code that call the agent |
 
-In Cloud Shell, open the web UI with **Web Preview > Preview on port 8000**. All three are development tools. Deploying to a managed runtime is a separate step.
+In Cloud Shell, open the web UI with **Web preview > Change port** (port `8000`, then **Change and Preview**). All three are development tools. Deploying to a managed runtime is a separate step.
 
 ## One turn, step by step
 
-Pick `support_agent` from the list in the web UI and ask: "What is the status of ticket T-100?"
+Pick `support_desk` from the list in the web UI and ask: "What is the status of ticket T-100?"
 
 1. **User message.** The runner sends your message, the instruction and the tool descriptions to the model.
 2. **Model call.** The model doesn't answer yet. It returns a function call: `get_ticket_status` with `T-100` as the argument.
@@ -105,14 +105,14 @@ pip install google-adk
 3. Create the agent folder:
 
 ```bash
-mkdir -p ~/adk-lab/support_agent
+mkdir -p ~/adk-lab/support_desk
 cd ~/adk-lab
-echo "from . import agent" > support_agent/__init__.py
+echo "from . import agent" > support_desk/__init__.py
 ```
 
-4. In the Cloud Shell Editor, create `support_agent/agent.py` with the code above, and `support_agent/.env` with your project ID.
-5. Run `adk run support_agent` and ask about ticket T-100. The agent should say it is open. Press Ctrl+C to stop.
-6. Run `adk web --port 8000`, open Web Preview on port 8000, select `support_agent`, ask about T-101 and find the function call and function response in the Events tab.
+4. In the Cloud Shell Editor, create `support_desk/agent.py` with the code above, and `support_desk/.env` with your project ID.
+5. Run `adk run support_desk` and ask about ticket T-100. The agent should say it is open. Press Ctrl+C to stop.
+6. Run `adk web --port 8000`, open Web preview on port 8000 (Web preview > Change port), select `support_desk`, ask about T-101 and find the function call and function response in the Events tab.
 7. Clean up: press Ctrl+C to stop `adk web`. If you are not keeping the agent, run `rm -rf ~/adk-lab ~/adk-venv`.
 
 ## Exam tips

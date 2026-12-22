@@ -87,11 +87,13 @@ def get_ticket_status(ticket_id: str) -> dict:
             return {"status": "error", "message": "No such ticket. Ask the user to check the id."}
         if resp.ok:
             return {"status": "ok", "ticket": resp.json()}
+        if resp.status_code != 429 and resp.status_code < 500:
+            return {"status": "error", "message": f"Request refused ({resp.status_code}). Do not retry."}
         time.sleep(2 ** attempt + random.random())
     return {"status": "error", "message": "Ticket system unavailable. Tell the user. Do not retry."}
 ```
 
-Any other failed response, such as a 429, waits and tries again.
+Only transient failures are retried: a timeout, a 429 or a 5xx response waits with backoff and tries again. Other 4xx responses, such as a permission denied, are permanent, so they return at once.
 
 ## Try it
 

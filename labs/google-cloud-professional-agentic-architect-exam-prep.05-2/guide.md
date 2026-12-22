@@ -4,7 +4,7 @@
 
 **Where and cost:** Your Google Cloud lab project, using the console and Cloud Shell. About 12 minutes. Service accounts and IAM grants are free. The queries run on tiny tables and the agent makes a few short Gemini calls, so the cost should be very small. Check the current pricing pages for BigQuery and Gemini on Agent Platform.
 
-**Before you start:** Continue in your ADK agent folder in Cloud Shell from the BigQuery vector search lab. This lab calls the dataset `help_centre` and the table `articles`. If you used different names, use yours. Agent Identity may also be available in your project as a dedicated agent principal (check the current documentation). If it is, you can grant the same roles to it instead. This lab uses a service account because it works in every project.
+**Before you start:** Continue in your ADK agent folder in Cloud Shell from the BigQuery vector search lab. This lab uses the `helpdesk` dataset and its `article_embeddings` table from that lab. If you used different names, use yours. Agent Identity may also be available in your project as a dedicated agent principal (check the current documentation). If it is, you can grant the same roles to it instead. This lab uses a service account because it works in every project.
 
 ## 1. Create the agent's identity with no roles
 
@@ -15,7 +15,7 @@
 
 ## 2. Grant only what the tools need
 
-1. Open **BigQuery > BigQuery Studio**. In **Explorer**, select the `help_centre` dataset.
+1. Open **BigQuery > BigQuery Studio**. In **Explorer**, select the `helpdesk` dataset.
 2. Open the dataset's sharing permissions. Depending on the console version, this is **Sharing > Permissions** or **Share > Manage permissions**.
 3. Click **Add principal**. Paste the service account email and choose **Role:** `BigQuery Data Viewer`. Click **Save**. This grant covers this dataset only.
 4. Go to **IAM & Admin > IAM** and click **Grant access**.
@@ -33,7 +33,7 @@ gcloud iam service-accounts create support-agent \
   --display-name="Support desk agent"
 
 bq query --use_legacy_sql=false \
-  "GRANT \`roles/bigquery.dataViewer\` ON SCHEMA \`${PROJECT_ID}.help_centre\` TO \"serviceAccount:${SA}\""
+  "GRANT \`roles/bigquery.dataViewer\` ON SCHEMA \`${PROJECT_ID}.helpdesk\` TO \"serviceAccount:${SA}\""
 
 gcloud projects add-iam-policy-binding "$PROJECT_ID" \
   --member="serviceAccount:${SA}" --role="roles/bigquery.jobUser" --condition=None
@@ -68,7 +68,7 @@ Each command prints the updated policy or a short confirmation. None of them sho
 
    Open the link it prints, sign in, and paste the code back. It reports that credentials were saved to a file. From now on, local code uses short-lived tokens for `support-agent`. You have no key file.
 
-3. In your agent folder, with the virtual environment active, run `adk web`. Open **Web preview > Preview on port 8000**.
+3. In your agent folder, with the virtual environment active, run `adk web`. Open **Web preview > Change port** (port `8000`, then **Change and Preview**).
 4. Ask a question the help-centre articles answer. The agent should answer from the right article. In the events panel, the retrieval tool call shows the article ids, as it did before.
 
 If the retrieval tool fails with a permission error that names the BigQuery connection, the remote embedding model needs one more role. Grant the service account **BigQuery Connection User** on that connection (**BigQuery > Connections**, select the connection, **Share**). Then try again. Grant only roles that an error shows the tool really needs.
@@ -93,7 +93,7 @@ If the retrieval tool fails with a permission error that names the BigQuery conn
    python check_denied.py
    ```
 
-   It should fail with a `403 Access Denied` error. The error says the user does not have permission to query the `finance_private.refunds` table. The agent can run queries, but it cannot read data outside `help_centre`.
+   It should fail with a `403 Access Denied` error. The error says the user does not have permission to query the `finance_private.refunds` table. The agent can run queries, but it cannot read data outside `helpdesk`.
 
 3. In the console, go to **Logging > Logs Explorer**. Paste this query, replacing the project id, and click **Run query**:
 
@@ -106,7 +106,7 @@ If the retrieval tool fails with a permission error that names the BigQuery conn
 
 ## Check your work
 
-- **IAM & Admin > IAM** shows `support-agent` with only **BigQuery Job User** and **Vertex AI User**, plus **BigQuery Connection User** if you needed it. The dataset permissions on `help_centre` show **BigQuery Data Viewer**.
+- **IAM & Admin > IAM** shows `support-agent` with only **BigQuery Job User** and **Vertex AI User**, plus **BigQuery Connection User** if you needed it. The dataset permissions on `helpdesk` show **BigQuery Data Viewer**.
 - The agent answered a help-centre question while running as `support-agent`.
 - The query on `finance_private.refunds` was refused, and the denial appears in Cloud Audit Logs under the agent's email.
 

@@ -27,7 +27,7 @@ The tools you can add depend on what your admins have enabled. Trigger types, me
 
 ## Worked example: the weekly escalation brief
 
-Here is the Monday routine as a three-step workflow:
+Here is the Monday routine as a trigger and three steps:
 
 1. **Trigger.** The support lead asks in chat, or a weekly schedule starts it.
 2. **Find.** Search the ticket data source for escalations from the last seven days.

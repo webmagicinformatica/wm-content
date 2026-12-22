@@ -6,7 +6,7 @@
 
 **Before you start:**
 
-- You have the ADK agent folder from the earlier labs. This lab calls the parent folder `~/agent-lab` and the agent folder `support_agent`. If your names differ, use your own names in every command.
+- You have the ADK agent folder from the earlier labs. This lab calls the parent folder `~/agent-lab` and the agent folder `support_desk`. If your names differ, use your own names in every command.
 - Your agent has the `get_ticket_status` function tool. It looks up a small dictionary of tickets.
 - ADK labels and file layouts change between versions. If a button or field name differs slightly from what you see here, check the current ADK evaluation documentation.
 
@@ -17,7 +17,7 @@
 
    ```bash
    cd ~/agent-lab
-   source .venv/bin/activate
+   source ~/adk-venv/bin/activate
    gcloud config get-value project
    ```
 
@@ -29,7 +29,7 @@
    ```
 
    pip either installs the packages or reports that they are already satisfied.
-4. Open `support_agent/agent.py` and find the ticket dictionary. Note two ticket ids and the name of the tool's argument. This lab uses `T-1001`, `T-1002` and `ticket_id`. Replace them with your own values where they differ.
+4. Open `support_desk/agent.py` and find the ticket dictionary. Note two ticket ids and the name of the tool's argument. This lab uses `T-1001`, `T-1002` and `ticket_id`. Replace them with your own values where they differ.
 
 ## Record three eval cases in the ADK web UI
 
@@ -39,7 +39,7 @@
    adk web --port 8000
    ```
 
-6. In Cloud Shell, click **Web Preview > Preview on port 8000**. In the agent drop-down at the top left, select `support_agent`.
+6. In Cloud Shell, click **Web preview > Change port** (port `8000`, then **Change and Preview**). In the agent drop-down at the top left, select `support_desk`.
 7. In the left panel, open the **Eval** tab. Click **Create Evaluation Set** (it may appear as a **+** button).
    - Name: `support_desk_evalset`
    - Click **Save** (or **Create**).
@@ -52,14 +52,14 @@
 ADK saves the evalset as a JSON file inside the agent folder. Check that it exists:
 
 ```bash
-ls support_agent/*.evalset.json
+ls support_desk/*.evalset.json
 ```
 
-You should see `support_agent/support_desk_evalset.evalset.json`.
+You should see `support_desk/support_desk_evalset.evalset.json`.
 
 ## Break one expectation and add criteria
 
-13. Click **Open Editor** in Cloud Shell and open `support_agent/support_desk_evalset.evalset.json`.
+13. Click **Open Editor** in Cloud Shell and open `support_desk/support_desk_evalset.evalset.json`.
 14. Find the first case under `eval_cases`. Inside its `conversation`, find `intermediate_data` > `tool_uses`. It looks similar to this (exact field names can vary by ADK version):
 
     ```json
@@ -69,7 +69,7 @@ You should see `support_agent/support_desk_evalset.evalset.json`.
     ```
 
 15. Change `"T-1001"` to `"T-9999"` in that tool call only, then save the file. Do not change the user's question.
-16. Create a new file, `support_agent/test_config.json`, with these thresholds:
+16. Create a new file, `support_desk/test_config.json`, with these thresholds:
 
     ```json
     {
@@ -87,15 +87,15 @@ You should see `support_agent/support_desk_evalset.evalset.json`.
 17. Run the evalset from `~/agent-lab`:
 
     ```bash
-    adk eval support_agent support_agent/support_desk_evalset.evalset.json \
-      --config_file_path support_agent/test_config.json \
+    adk eval support_desk support_desk/support_desk_evalset.evalset.json \
+      --config_file_path support_desk/test_config.json \
       --print_detailed_results
     ```
 
     The run takes a minute or two. The summary should report two cases passed and one failed. In the detailed results for the failed case, the tool trajectory score is below the `1.0` threshold. The expected call (`T-9999`) does not match the actual call (`T-1001`).
 18. Explain the failure in one sentence: the agent behaved correctly, but the expectation was wrong, so the exact-match trajectory check failed. In real work, you investigate first. Usually you fix the agent and leave the test alone. Here the test was broken on purpose, so you fix the test.
 19. In the evalset file, change `"T-9999"` back to `"T-1001"` and save the file.
-20. Run the same `adk eval` command again. The summary should now report all three cases passed.
+20. Run the same `adk eval` command again. The summary should now report all three cases passed. If the out-of-scope case fails only on `response_match_score`, the agent's refusal was simply worded differently from the one you saved: model replies vary between runs. Check that its tool trajectory passed, then either save a new reference reply in the web UI or lower that threshold to `0.3` for this lab.
 
 If a case you didn't edit fails, read its detailed results. The model may have phrased the answer very differently, or it may have called an extra tool. That is a real finding about your agent. Note it, adjust the instruction or the tool description, and run the evalset again.
 

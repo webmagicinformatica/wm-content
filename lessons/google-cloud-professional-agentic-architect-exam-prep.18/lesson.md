@@ -6,7 +6,7 @@ A customer asks your support agent, "Where is my order?" The answer is spread ac
 
 An agent acts through tools: functions with a name, a description and typed arguments. The **Model Context Protocol (MCP)** is an open standard for offering tools from a server, so any MCP-aware agent, including one built with the Agent Development Kit (ADK), can discover and call them. The design question is not *whether* to connect, but *how much freedom* each connection gives the model.
 
-## Three kinds of connector
+## Four kinds of connector
 
 | Connector | Use it for | Who builds it |
 |---|---|---|

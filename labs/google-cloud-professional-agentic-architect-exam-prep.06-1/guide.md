@@ -14,7 +14,7 @@
 2. Change to the folder you ran `adk web` from in the earlier labs. This is the parent folder of your support-desk agent folder. Then activate your virtual environment, for example:
 
    ```bash
-   source .venv/bin/activate
+   source ~/adk-venv/bin/activate
    ```
 
 3. Create the new agent folder and copy the connection settings from your support-desk agent. Replace `support_desk` with your own folder name:
@@ -128,7 +128,7 @@ EOF
 
    The terminal shows that the server is running on port 8000.
 
-8. In Cloud Shell, click **Web Preview > Preview on port 8000**.
+8. In Cloud Shell, click **Web preview > Change port** (port `8000`, then **Change and Preview**).
 9. In the agent drop-down at the top left, select **triage**.
 10. Send each of these tickets. Start a new session before each one, so that earlier tickets do not affect the result:
     - `I was charged twice for my last invoice and need the second charge reversed.`

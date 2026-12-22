@@ -110,7 +110,7 @@ The support-desk triage agent uses one large model everywhere, sends full ticket
 
 ## Try it
 
-1. In Cloud Shell, open your ADK agent folder and record a baseline: `adk eval ./support_agent ./support_agent/support_desk.evalset.json` (use your own folder and evalset file names). Note which cases pass.
+1. In Cloud Shell, open your ADK agent folder and record a baseline: `adk eval ./support_desk ./support_desk/support_desk.evalset.json` (use your own folder and evalset file names). Note which cases pass.
 2. If you deployed the agent, open Trace Explorer, pick a recent request and write down the slowest span.
 3. Make one change: shorten the instruction, or make the ticket tool return only the status field.
 4. Run the same `adk eval` command again and compare the results with your baseline.

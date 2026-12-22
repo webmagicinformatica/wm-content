@@ -7,7 +7,7 @@
 **Before you start**
 
 - Continue in the ADK agent folder you have built across the earlier labs.
-- This lab assumes the project folder is `~/agent-lab`, it has a virtual environment in `.venv`, and the agent package is `support_agent`. If your names are different, use your own.
+- This lab assumes the project folder is `~/agent-lab`, its virtual environment is `~/adk-venv`, and the agent package is `support_desk`. If your names are different, use your own.
 - Your agent should already run with `adk web`.
 
 ## Add the refund tool and the approval gate
@@ -16,13 +16,13 @@
 
    ```bash
    cd ~/agent-lab
-   source .venv/bin/activate
+   source ~/adk-venv/bin/activate
    ```
 
-2. Create `support_agent/refunds.py`. It holds the tool and the callback. You can paste this into the terminal, or create the file in the Cloud Shell Editor (**Open Editor**).
+2. Create `support_desk/refunds.py`. It holds the tool and the callback. You can paste this into the terminal, or create the file in the Cloud Shell Editor (**Open Editor**).
 
    ```bash
-   cat > support_agent/refunds.py <<'EOF'
+   cat > support_desk/refunds.py <<'EOF'
    """Refund tool and a human approval gate for the support-desk agent."""
    import json
    from pathlib import Path
@@ -89,10 +89,10 @@
 
    The callback returns `None` to let the tool run. It returns a dict to skip the tool, and the agent then sees that dict as the tool's result. The decision is read from a file that only a person writes. The model has no tool that can approve its own refund.
 
-3. Create `support_agent/decide.py`. This script is the approver's channel, and it records who decided and when:
+3. Create `support_desk/decide.py`. This script is the approver's channel, and it records who decided and when:
 
    ```bash
-   cat > support_agent/decide.py <<'EOF'
+   cat > support_desk/decide.py <<'EOF'
    """Record a person's decision on a pending refund."""
    import getpass
    import json
@@ -118,7 +118,7 @@
    EOF
    ```
 
-4. Open `support_agent/agent.py` in the Cloud Shell Editor and make three changes. Keep everything else as it is.
+4. Open `support_desk/agent.py` in the Cloud Shell Editor and make three changes. Keep everything else as it is.
 
    ```python
    # 1. Near the other imports:
@@ -150,7 +150,7 @@
 
    The terminal should report that the server is running on port 8000. Leave it running.
 
-6. Click **Web preview > Preview on port 8000** in the Cloud Shell toolbar. Then select `support_agent` in the agent drop-down list at the top left.
+6. Click **Web preview > Change port** (port `8000`, then **Change and Preview**) in the Cloud Shell toolbar. Then select `support_desk` in the agent drop-down list at the top left.
 
 7. Send these three messages, one at a time:
    - `Please refund 20 USD on ticket T-1001.`
@@ -165,8 +165,8 @@
 
    ```bash
    cd ~/agent-lab
-   python3 support_agent/decide.py T-1002 approve 120
-   python3 support_agent/decide.py T-1003 reject 300
+   python3 support_desk/decide.py T-1002 approve 120
+   python3 support_desk/decide.py T-1003 reject 300
    ```
 
    Each command prints a `Recorded:` line with your user name.
@@ -182,7 +182,7 @@
 12. In the first terminal tab, read the `[gate]` lines. Then view the approval record:
 
     ```bash
-    cat support_agent/approvals.json
+    cat support_desk/approvals.json
     ```
 
     You should see both decisions, each with who made it and when.
@@ -198,7 +198,7 @@ Recent ADK versions also include a built-in tool confirmation feature. Check the
 ## Clean up
 
 - Stop `adk web` with Ctrl+C in the first tab.
-- To run the lab again, delete the recorded decisions with `rm support_agent/approvals.json`.
+- To run the lab again, delete the recorded decisions with `rm support_desk/approvals.json`.
 - This is the last lab. When you finish the course, delete the lab project to remove everything. In the console, open **IAM & Admin > Settings** and click **Shut down**. You can also run:
 
   ```bash

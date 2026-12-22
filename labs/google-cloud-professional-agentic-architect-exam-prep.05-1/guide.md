@@ -6,7 +6,7 @@
 
 **Before you start:**
 
-- You need the support-desk agent folder from the ADK labs, with `get_ticket_status`, sessions and memory. This lab calls it `support_agent`. Use your own folder name wherever you see it.
+- You need the support-desk agent folder from the ADK labs, with `get_ticket_status`, sessions and memory. Like the ADK labs, this lab calls it `support_desk`, in `~/agent-lab`. Use your own folder name wherever you see it.
 - These steps use the region `us-central1`. If you set a different region for your lab project, use it everywhere instead. The dataset, the connection and the code must all use the same region.
 
 ## Enable the APIs and create the dataset
@@ -133,8 +133,8 @@ The `echo` command prints the connection's service account. The last command pri
 
 ## Wrap the query in a function tool
 
-16. In Cloud Shell, go to the folder that contains `support_agent`, activate your virtual environment (for example, `source .venv/bin/activate`), and run `pip install google-cloud-bigquery`.
-17. Create `support_agent/retrieval.py` with the following content. It runs a fixed query with a parameter, so the model never writes SQL. It also returns errors as data that the model can act on.
+16. In Cloud Shell, go to the folder that contains `support_desk`, activate your virtual environment (`source ~/adk-venv/bin/activate`), and run `pip install google-cloud-bigquery`.
+17. Create `support_desk/retrieval.py` with the following content. It runs a fixed query with a parameter, so the model never writes SQL. It also returns errors as data that the model can act on.
 
     ```python
     import os
@@ -194,11 +194,11 @@ The `echo` command prints the connection's service account. The last command pri
             return {"status": "error", "error_message": f"Article search failed: {exc}"}
     ```
 
-18. Make three changes in `support_agent/agent.py`:
+18. Make three changes in `support_desk/agent.py`:
     - Add `from .retrieval import search_help_articles` below the other imports.
     - Change the tools list to `tools=[get_ticket_status, search_help_articles]`, keeping any other tools you already have.
     - Add this sentence to the instruction: `For how-to and policy questions, call search_help_articles and answer only from the returned articles. Mention the article_id you used. If no article answers the question, say so.`
-19. From the folder above `support_agent`, run `adk web`. Then click **Web preview > Preview on port 8000** and select your agent.
+19. From the folder above `support_desk`, run `adk web`. Then click **Web preview > Change port**, enter `8000` and click **Change and Preview** and select your agent.
 20. Ask: `How long does a refund take to reach my card?`
 21. In the events panel, click the `search_help_articles` function call, then its response. Check which article ids came back.
 

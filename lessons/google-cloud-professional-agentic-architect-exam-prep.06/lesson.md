@@ -96,7 +96,7 @@ The first part points to the recording by URI and MIME type. The second part is 
 
 ## Try it
 
-This uses your lab project with the Vertex AI API enabled. One small model call costs very little; check the current pricing page.
+This uses your lab project with the Agent Platform (Vertex AI) API enabled. One small model call costs very little; check the current pricing page.
 
 1. Take a screenshot of any error message on your own computer and save it as `error.png`. In Cloud Shell, use **More > Upload** to upload it.
 2. Create a bucket and copy the file:

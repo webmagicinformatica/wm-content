@@ -12,7 +12,7 @@
 
 ## Prepare the deployment
 
-1. Open Cloud Shell and go to the folder that **contains** your agent folder. Activate the virtual environment you created for ADK, for example `source .venv/bin/activate`.
+1. Open Cloud Shell and go to the folder that **contains** your agent folder. Activate the virtual environment you created for ADK, for example `source ~/adk-venv/bin/activate`.
 2. If your tools import extra libraries, list them in a `requirements.txt` file inside the agent folder so the container installs them. For example, the BigQuery retrieval tool needs `google-cloud-bigquery`.
 3. Set some variables. Replace the agent folder name, region and service account with yours. Use the same region as in the earlier labs.
 

@@ -16,7 +16,7 @@
 
    ```bash
    cd ~/agent-lab
-   source .venv/bin/activate
+   source ~/adk-venv/bin/activate
    pip install "google-adk[a2a]"
    ```
 
@@ -65,7 +65,7 @@
 5. Open a second terminal tab. Click the **+** (Open a new tab) icon at the top of the Cloud Shell terminal, then run:
 
    ```bash
-   cd ~/agent-lab && source .venv/bin/activate
+   cd ~/agent-lab && source ~/adk-venv/bin/activate
    curl -s http://localhost:8001/.well-known/agent-card.json | python3 -m json.tool
    ```
 

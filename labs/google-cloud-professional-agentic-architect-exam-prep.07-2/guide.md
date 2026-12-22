@@ -19,7 +19,7 @@
 2. Activate the virtual environment you created for the ADK labs. Then create a folder for this lab and install the SDKs:
 
    ```bash
-   source ~/.venv/bin/activate   # use the path of your own ADK virtual environment
+   source ~/adk-venv/bin/activate
    mkdir -p ~/eval-lab && cd ~/eval-lab
    pip install --upgrade "google-cloud-aiplatform[evaluation]" google-genai pandas
    ```
@@ -193,6 +193,13 @@
 
   ```bash
   python3 -c "from google.cloud import aiplatform as a; a.init(project='$PROJECT_ID', location='$REGION'); a.Experiment('support-desk-eval').delete()"
+  ```
+
+  Experiments can create a backing TensorBoard instance, which bills while it exists. List them and delete any the lab created:
+
+  ```bash
+  gcloud ai tensorboards list --region="$REGION"
+  gcloud ai tensorboards delete TENSORBOARD_ID --region="$REGION"
   ```
 
 - Keep your ADK agent folder and its evalset. You can delete `~/eval-lab` whenever you like. Keep the lab project for the rest of the course.
