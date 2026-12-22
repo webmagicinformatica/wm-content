@@ -1,0 +1,216 @@
+[
+  {
+    "exam": 1,
+    "objective": "1.1 Event handlers in CX Agent Studio",
+    "type": "single",
+    "prompt": "A clinic is building an appointment booking agent in CX Agent Studio. On the page that collects the appointment date, some callers repeatedly give answers the agent cannot interpret as a date. The clinic wants these callers transferred to a live agent after several consecutive failed attempts, and the behavior must be deterministic. What should you do?",
+    "options": [
+      "Add a transition route on the flow's start page with an intent trained on invalid date phrases that targets the handoff page.",
+      "Add an event handler on the date collection page for the repeated no-match event that transitions to the live agent handoff page.",
+      "Add a sentence to the agent's system instructions asking it to offer a human after the caller fails three times.",
+      "Add an event handler on the date collection page for the no-input event that transitions to the live agent handoff page."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "No-match events fire when the user's input cannot be matched to an intent or the expected parameter, and there are variants that fire on consecutive failures. An **event handler** on the page that collects the date can react to the repeated no-match event and transition to the handoff page, which is deterministic and scoped to the right state.\n\n- An intent trained on invalid date phrases cannot cover every possible invalid answer, and it does not count consecutive attempts.\n- A system instruction relies on the model's judgement, so the transfer is not guaranteed.\n- The no-input event fires when the caller says nothing, not when the caller gives an answer that cannot be understood.",
+    "references": [
+      {
+        "title": "Dialogflow CX: State handlers",
+        "url": "https://cloud.google.com/dialogflow/cx/docs/concept/handler"
+      },
+      {
+        "title": "Dialogflow CX: Pages",
+        "url": "https://cloud.google.com/dialogflow/cx/docs/concept/page"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 Transition routes and pages",
+    "type": "single",
+    "prompt": "A bank's support agent in CX Agent Studio has a `Collect identity` page with two required form parameters: account number and date of birth. When both values are collected, the conversation must move to the `Verify identity` page, which calls a webhook. The product owner wants this to happen as soon as both values are known, with no extra confirmation turn from the customer. How should you configure the transition?",
+    "options": [
+      "Add a transition route on the `Collect identity` page whose condition is true when the page's form is complete, targeting `Verify identity`.",
+      "Add an intent route on the `Collect identity` page that waits for the customer to say they are done, targeting `Verify identity`.",
+      "Add a route on the `Verify identity` page that requires both parameters to be set before it accepts the customer's next turn.",
+      "Add an intent route on the flow's start page that matches account numbers and targets the `Verify identity` page directly."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A page's form collects its required parameters, and a **transition route with a condition** that checks form completion moves the session to the target page without needing any further user input. Routes on the current page are evaluated while that page is active, so this is the correct place for the route.\n\n- An intent route that waits for the customer to say they are done adds the confirmation turn the product owner wants to avoid.\n- Routes on `Verify identity` are not evaluated while the session is still on `Collect identity`, so they cannot trigger the transition.\n- An intent route that matches only account numbers would skip collection of the date of birth.",
+    "references": [
+      {
+        "title": "Dialogflow CX: Pages",
+        "url": "https://cloud.google.com/dialogflow/cx/docs/concept/page"
+      },
+      {
+        "title": "Dialogflow CX: Parameters",
+        "url": "https://cloud.google.com/dialogflow/cx/docs/concept/parameter"
+      },
+      {
+        "title": "Dialogflow CX: State handlers",
+        "url": "https://cloud.google.com/dialogflow/cx/docs/concept/handler"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 Few-shot prompt templates",
+    "type": "single",
+    "prompt": "An IT team built a ticket triage agent in Workflow Builder. The agent's prompt template already describes in words that it must return a category and a priority on two labeled lines, but the outputs still vary in wording and layout, which breaks a downstream workflow step. The team wants to fix this in the console without writing code. What should you do?",
+    "options": [
+      "Increase the model temperature so the agent explores more output formats and settles on the clearest one.",
+      "Add an instruction asking the agent to explain its reasoning step by step before it gives the category and priority.",
+      "Add several few-shot examples to the template, each showing a sample ticket and the exact expected two-line output.",
+      "Remove the format description from the template and let the model choose its default layout for each ticket."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "**Few-shot examples** show the model concrete input and output pairs, and they are one of the most effective ways to make output format and wording consistent when a description alone is not enough. This change is made in the prompt template, so no code is needed.\n\n- A higher temperature increases randomness, which makes the format less consistent.\n- Asking for step-by-step reasoning adds free text before the answer, which makes the output harder for the downstream step to parse.\n- Removing the format description gives the model even less guidance and increases variation.",
+    "references": [
+      {
+        "title": "Introduction to prompting",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/prompts/introduction-prompt-design"
+      },
+      {
+        "title": "Gemini API: Prompt design strategies",
+        "url": "https://ai.google.dev/gemini-api/docs/prompting-strategies"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 System instructions and chain-of-thought",
+    "type": "multiple",
+    "prompt": "A finance team uses a Gemini Enterprise agent built in Workflow Builder to check expense claims against company policy. Today the role, scope and policy rules are pasted into a user prompt template that employees sometimes edit, and the agent's tone and scope differ between conversations. The agent also makes mistakes on claims that must satisfy several policy conditions at once. Which two changes should you make? (Choose two.)",
+    "options": [
+      "Move the agent's role, scope and policy rules from the user prompt template into the agent's system instructions.",
+      "Instruct the agent to give only the final approve or reject decision, without any intermediate reasoning.",
+      "Increase the model temperature so the agent considers a wider range of interpretations of the policy.",
+      "Instruct the agent to check each policy condition in turn and state its result before giving a final decision.",
+      "Remove the policy rules from the prompt and rely on the model's general knowledge of expense policies."
+    ],
+    "correct": [
+      0,
+      3
+    ],
+    "explanation": "**System instructions** apply to every conversation and are not edited by end users, so placing the role, scope and rules there makes behavior consistent. A **chain-of-thought** instruction that makes the agent evaluate each condition explicitly before deciding improves accuracy on multi-step rule checks.\n\n- Asking for only the final decision removes the intermediate reasoning that helps with multi-condition cases.\n- A higher temperature adds randomness, which reduces consistency in a policy check.\n- The model does not know this company's specific policy, so removing the rules leads to wrong or invented decisions.",
+    "references": [
+      {
+        "title": "Introduction to prompting",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/prompts/introduction-prompt-design"
+      },
+      {
+        "title": "Gemini API: Prompt design strategies",
+        "url": "https://ai.google.dev/gemini-api/docs/prompting-strategies"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.2 Secure enterprise data access",
+    "type": "single",
+    "prompt": "A law firm is connecting Gemini Enterprise to its document repositories so that lawyers can ask an agent questions about case files. Each case file is restricted to the lawyers assigned to it in the source system. The compliance team requires that the agent never return content from a document that the requesting user cannot open in the source system. What should you do?",
+    "options": [
+      "Ingest all repositories with a single service account that can read every file, and use one shared data store for the whole firm.",
+      "Copy the case files to a Cloud Storage bucket and grant all lawyers read access to the bucket so that the agent can search it.",
+      "Add a rule to the agent's system instructions telling it not to reveal content from documents the user is not assigned to.",
+      "Configure the identity provider and use connectors that sync source access controls so that Agent Search filters results per user."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "Gemini Enterprise and **Agent Search** can enforce document-level permissions when the identity provider is configured and the connector brings the source access control information with the content. Results are then filtered for the signed-in user, so content from restricted documents is never retrieved for that user.\n\n- A single service account with one shared data store gives every user access to everything the service account can read.\n- Granting all lawyers access to a bucket removes the per-case restrictions from the source system.\n- A system instruction is not an access control: the content is still retrieved, and the model may still disclose it.",
+    "references": [
+      {
+        "title": "Gemini Enterprise documentation",
+        "url": "https://cloud.google.com/gemini/enterprise/docs"
+      },
+      {
+        "title": "Vertex AI Search introduction",
+        "url": "https://cloud.google.com/generative-ai-app-builder/docs/introduction"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.2 Structured enterprise data",
+    "type": "single",
+    "prompt": "A retailer wants a Gemini Enterprise agent that answers staff questions such as \"Which waterproof jackets under $100 are in stock?\". The product catalog is a BigQuery table with columns for category, price, features and stock level, and it is refreshed every night. The team wants accurate answers on current data with low operational effort. Which approach should you recommend?",
+    "options": [
+      "Export the catalog each night to PDF files in Cloud Storage and ingest them into a data store as unstructured documents.",
+      "Create an Agent Search data store from the BigQuery table as structured data, keep it in sync, and connect it to the agent.",
+      "Paste the full catalog into the agent's system instructions and replace the text each night after the table refresh.",
+      "Fine-tune a Gemini model on the catalog each night so that it memorizes the current products, prices and stock levels."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Agent Search** can index BigQuery tables as structured data, which keeps field values such as price and stock level available for precise retrieval and filtering, and it grounds answers in current data.\n\n- Converting rows to PDF documents loses the field structure, which makes precise filtering on price and stock unreliable and adds a nightly export job.\n- A large catalog in system instructions is limited by the context window, costs tokens on every request and needs manual updates.\n- Fine-tuning is expensive, does not reliably memorize exact facts, and the model would still hallucinate or go stale between runs.",
+    "references": [
+      {
+        "title": "Vertex AI Search introduction",
+        "url": "https://cloud.google.com/generative-ai-app-builder/docs/introduction"
+      },
+      {
+        "title": "What is BigQuery?",
+        "url": "https://cloud.google.com/bigquery/docs/introduction"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.2 Multimodal video ingestion",
+    "type": "single",
+    "prompt": "A manufacturing company has a library of several thousand training videos in Cloud Storage. Many videos show assembly procedures on screen with little or no narration. Employees want to ask an agent questions and receive answers that cite the relevant video and the timestamp where the step is shown. Which approach should you recommend?",
+    "options": [
+      "Use a Gemini model to turn each video's frames and audio into timestamped segment descriptions, then index them in Agent Search.",
+      "Transcribe only the audio track of each video and index the transcripts in Agent Search with links to the source videos.",
+      "Extract one frame per minute from each video, run text recognition on it, and index the recognized text in Agent Search.",
+      "Keep the videos in Cloud Storage and add the bucket path to the agent's system instructions so it can locate them."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Gemini models can understand video natively, including both the visual content and the audio, and can describe what happens at specific timestamps. Indexing these timestamped descriptions in **Agent Search** with links to the source lets the agent retrieve the right segment and cite the video and time.\n\n- Audio transcripts miss procedures that are shown on screen without narration.\n- One frame per minute with text recognition misses most of the visual steps and captures only on-screen text.\n- A bucket path in system instructions gives the agent no indexed content to search, so it cannot find the relevant segment.",
+    "references": [
+      {
+        "title": "Gemini API: Video understanding",
+        "url": "https://ai.google.dev/gemini-api/docs/video-understanding"
+      },
+      {
+        "title": "Overview of multimodal models",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/multimodal/overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.2 Parsing complex documents",
+    "type": "single",
+    "prompt": "An airline indexes its digitally generated aircraft maintenance manuals in an Agent Search data store with default settings. The manuals contain large tables of torque values and multi-level section headings. Technicians report that the agent often mixes values from different table rows and loses track of which section a value belongs to. What should you do?",
+    "options": [
+      "Keep the current parsing and add a system instruction telling the agent to read each table row by row before answering.",
+      "Convert each manual to plain text with a script before upload and ingest the text files into the data store as unstructured data.",
+      "Configure the data store to use the layout parser with layout-aware chunking so that tables and headings stay intact.",
+      "Keep the current parsing and greatly increase the chunk size so that each chunk contains several complete manual pages."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "The **layout parser** recognizes document elements such as tables and headings, and layout-aware chunking keeps related content together with its section context. This preserves table rows and section structure in the indexed chunks, which fixes the mixing of values.\n\n- A system instruction cannot restore structure that was lost during parsing, because the agent only sees the retrieved chunks.\n- Converting to plain text removes the table and heading structure, which makes the problem worse.\n- Larger chunks do not fix how tables are extracted, and they dilute retrieval relevance and increase token cost.",
+    "references": [
+      {
+        "title": "Parse and chunk documents",
+        "url": "https://cloud.google.com/generative-ai-app-builder/docs/parse-chunk-documents"
+      },
+      {
+        "title": "Vertex AI Search introduction",
+        "url": "https://cloud.google.com/generative-ai-app-builder/docs/introduction"
+      }
+    ]
+  }
+]

@@ -1,0 +1,240 @@
+[
+  {
+    "exam": 1,
+    "objective": "5.1 OAuth 2.0 for agent tools",
+    "type": "single",
+    "prompt": "A travel company is building an ADK agent that books meetings in each employee's calendar, which is hosted by a third-party SaaS provider. The security team forbids shared static API keys. It also requires that the agent act only with the permissions each employee grants and that access can be revoked per user. How should you implement authentication for the calendar tool?",
+    "options": [
+      "Store one administrator API key for the calendar service in Secret Manager and pass it to the tool at runtime.",
+      "Use the OAuth 2.0 authorization code flow so each user consents to scoped access, then call the API with that user's token.",
+      "Use the OAuth 2.0 client credentials flow with the agent's own client ID so that one token serves every user.",
+      "Store each user's calendar password in the session state so the tool can sign in to the service on their behalf."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The **authorization code flow** gives the agent a delegated, scoped access token for each user after that user consents. The tool then acts with only that user's permissions, and each user's grant can be revoked on its own.\n\n- An administrator API key in Secret Manager is still a shared static credential. It grants the same broad access for every user.\n- The **client credentials** flow authenticates the application itself, not a user. It cannot reflect individual consent or support revocation per user.\n- Storing user passwords in session state exposes long-lived secrets and bypasses delegated authorization entirely.",
+    "references": [
+      {
+        "title": "ADK: Authenticating with tools",
+        "url": "https://google.github.io/adk-docs/tools/authentication/"
+      },
+      {
+        "title": "MCP specification: Authorization",
+        "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.1 Principal Access Boundary policies",
+    "type": "single",
+    "prompt": "A bank runs dozens of agents in projects under an `agents-prod` folder, and each agent has its own Agent Identity. Compliance requires that no agent can ever access resources outside that folder. This must hold even if an administrator later grants an agent a role on another project by mistake. What should you do?",
+    "options": [
+      "Create a Principal Access Boundary policy that limits the agent identities to resources in the `agents-prod` folder.",
+      "Review the IAM roles granted to each agent identity every quarter and remove any bindings found outside the folder.",
+      "Configure Model Armor templates that block agent prompts that mention projects outside the `agents-prod` folder.",
+      "Grant each agent identity only the minimum roles it currently needs on the projects inside the `agents-prod` folder."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **Principal Access Boundary (PAB) policy** defines which resources a set of principals is eligible to access. When it is bound to the agent identities, any role granted outside the `agents-prod` folder has no effect, so a mistaken grant cannot widen access.\n\n- Quarterly reviews only detect a mistaken grant after the fact. The agent can use it until the next review.\n- Model Armor screens prompt and response content. It does not control IAM authorization to resources.\n- Granting minimal roles today is good least-privilege practice. It does nothing to stop a future grant elsewhere from taking effect.",
+    "references": [
+      {
+        "title": "Principal access boundary policies",
+        "url": "https://cloud.google.com/iam/docs/principal-access-boundary-policies"
+      },
+      {
+        "title": "Use IAM securely",
+        "url": "https://cloud.google.com/iam/docs/using-iam-securely"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.1 Agent Gateway monitoring",
+    "type": "single",
+    "prompt": "Five teams at a retailer have built agents that run on Agent Runtime, Cloud Run and GKE. The security team needs one central place to see which agents call which tools, MCP servers and other agents, and to track that traffic over time. The solution must not depend on each team instrumenting its own code. What should you recommend?",
+    "options": [
+      "Ask each team to add structured logging of tool calls to its agent code and export the logs to Cloud Logging.",
+      "Enable VPC Flow Logs on every subnet that hosts agents and analyze the recorded flows in BigQuery.",
+      "Route agent traffic to tools, MCP servers and other agents through Agent Gateway and monitor agents there.",
+      "Apply a Model Armor template to every agent and review the prompts and responses that the template screens."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "**Agent Gateway** sits in the path of agent traffic to tools, MCP servers and other agents. It gives a central, consistent view of which agent called which endpoint, and it does not depend on each team's code.\n\n- Per-team logging is exactly the code dependency the security team wants to avoid. It is also inconsistent and easy to skip.\n- VPC Flow Logs record IP-level network flows. They do not identify agents, tools or MCP calls, and they miss traffic that does not cross those subnets.\n- Model Armor screens prompt and response content for threats. It does not track which agents call which tools.",
+    "references": [
+      {
+        "title": "VPC Flow Logs",
+        "url": "https://cloud.google.com/vpc/docs/flow-logs"
+      },
+      {
+        "title": "Cloud Trace overview",
+        "url": "https://cloud.google.com/trace/docs/overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.1 Governance with Agent Registry",
+    "type": "multiple",
+    "prompt": "Teams at an insurance company build agents independently. The CISO wants an authoritative inventory of approved agents, tools and MCP servers that teams can discover and reuse. The CISO also wants every action in the audit logs to be attributed to the specific agent that performed it. Which two actions should you take? (Choose two.)",
+    "options": [
+      "Register approved agents, tools and MCP servers in Agent Registry and require teams to discover capabilities there.",
+      "Give each agent its own Agent Identity instead of a shared service account so that audit entries name the agent.",
+      "Run all agents under one shared service account so that their audit log entries are consolidated in one place.",
+      "Use Sensitive Data Protection to scan the organization's projects and discover which agents have been deployed.",
+      "Keep the inventory in a spreadsheet in Cloud Storage that each team updates manually after every deployment."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "**Agent Registry** provides a governed catalog of approved agents, tools and MCP servers that teams can discover and reuse. **Agent Identity** gives each agent a distinct principal, so Cloud Audit Logs record which agent performed each action.\n\n- A shared service account makes every action look as if one principal performed it. Attribution to individual agents is lost.\n- Sensitive Data Protection discovers and classifies sensitive data. It does not inventory deployed agents.\n- A manually updated spreadsheet is not authoritative, drifts quickly and offers no governance or discovery.",
+    "references": [
+      {
+        "title": "Cloud Audit Logs overview",
+        "url": "https://cloud.google.com/logging/docs/audit"
+      },
+      {
+        "title": "Service accounts overview",
+        "url": "https://cloud.google.com/iam/docs/service-account-overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.1 Model Armor policy enforcement",
+    "type": "single",
+    "prompt": "At a healthcare provider, application teams create their own Model Armor templates for their agents. The security team requires that prompt injection and jailbreak detection can never be turned off or weakened below an agreed confidence level in any project in the organization. What should you do?",
+    "options": [
+      "Configure Model Armor floor settings at the organization level that require prompt injection and jailbreak detection.",
+      "Publish a recommended Model Armor template and ask every application team to copy it into its own project.",
+      "Add a system instruction to every agent that tells the model to refuse prompt injection and jailbreak attempts.",
+      "Create a Cloud Monitoring alert that fires whenever a team edits a Model Armor template in any project."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Model Armor **floor settings** define the minimum filter requirements that templates must meet. When set at the organization level, they apply to every project below it, so teams cannot disable or weaken those filters.\n\n- A recommended template is only guidance. Teams can still change or ignore it.\n- System instructions are not an enforced control, and they are themselves vulnerable to prompt injection.\n- An alert reports a change after it has happened. It does not prevent the weakened configuration.",
+    "references": [
+      {
+        "title": "Model Armor overview",
+        "url": "https://cloud.google.com/security-command-center/docs/model-armor-overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.2 Guardrails against prompt injection",
+    "type": "single",
+    "prompt": "A logistics company's agent reads inbound customer emails, summarizes them, and can call a tool that forwards documents to external addresses. During testing, one email contained hidden text telling the agent to forward all invoices to an unknown address, and the agent tried to comply. Which change addresses this vulnerability?",
+    "options": [
+      "Encrypt the stored emails with customer-managed encryption keys before the agent reads them.",
+      "Screen email content with Model Armor prompt injection and jailbreak detection before the model sees it.",
+      "Move the agent to a private GKE cluster so that its workloads have no public IP addresses.",
+      "Switch the agent to a larger Gemini model, which is less likely to follow instructions in data."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "This is **indirect prompt injection**: untrusted content that the agent reads contains instructions the model then follows. Screening that content with Model Armor's prompt injection and jailbreak detection catches the malicious instructions before they reach the model. Least privilege on the forwarding tool and human approval for external sends are useful extra layers.\n\n- CMEK protects data at rest, but the agent still reads the decrypted text, including the injected instructions.\n- A private cluster changes network exposure. The attack arrives through normal email content, not over the network path.\n- No model size reliably prevents prompt injection, so a larger model is not a security control.",
+    "references": [
+      {
+        "title": "Model Armor overview",
+        "url": "https://cloud.google.com/security-command-center/docs/model-armor-overview"
+      },
+      {
+        "title": "ADK: Safety and security",
+        "url": "https://google.github.io/adk-docs/safety/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.2 Human-in-the-loop approval",
+    "type": "single",
+    "prompt": "A telecom company's support agent can issue account credits through a billing tool. The business lets the agent apply credits below a set amount automatically. Any larger credit must be approved by a supervisor before money is moved. What should you implement?",
+    "options": [
+      "Log every credit to Cloud Logging and have supervisors review the large credits at the end of each day.",
+      "Pause the workflow before the billing tool runs for a large credit and resume only after supervisor approval.",
+      "Configure a Model Armor template that blocks agent responses that mention credits above the set amount.",
+      "Lower the model temperature so that the agent is more conservative about the size of the credits it issues."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The requirement is **human-in-the-loop** approval before a high-impact action takes place. The agent must pause before the billing tool executes a large credit and continue only after a supervisor approves. For example, a confirmation step or a callback can check the amount before the tool call.\n\n- End-of-day log review is detective, not preventive. The money has already moved.\n- Model Armor screens text content. It does not gate tool execution on a business approval.\n- Temperature affects output randomness, not authorization. It cannot guarantee approval for large credits.",
+    "references": [
+      {
+        "title": "ADK: Safety and security",
+        "url": "https://google.github.io/adk-docs/safety/"
+      },
+      {
+        "title": "ADK: Callbacks",
+        "url": "https://google.github.io/adk-docs/callbacks/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.2 Identity propagation to data",
+    "type": "single",
+    "prompt": "A media company's analytics agent answers employee questions by querying BigQuery tables. The tables are protected with row-level security so that each employee can see only their own region's data. The agent currently queries with its own identity, which can read all rows, and its answers include other regions' data. What should you do?",
+    "options": [
+      "Propagate the signed-in employee's identity through delegated OAuth credentials so that BigQuery applies row-level security.",
+      "Add a system instruction that tells the agent to include only data from the employee's own region in its answers.",
+      "Create a separate copy of each table for each region and grant the agent's identity read access to all of the copies.",
+      "Grant the agent's identity the BigQuery Data Viewer role at the dataset level instead of at the project level."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Row-level security filters rows based on the principal that runs the query. When the agent passes the end user's delegated credentials to the tool, BigQuery enforces that user's row access policies, so each employee sees only permitted data.\n\n- A system instruction is not an access control. The agent still retrieves all rows, and the model can leak them.\n- Per-region copies that are all readable by the agent leave the agent's access unchanged. They also add data duplication.\n- Moving the role to the dataset level still lets the agent's own identity read every row in those tables.",
+    "references": [
+      {
+        "title": "Introduction to BigQuery row-level security",
+        "url": "https://cloud.google.com/bigquery/docs/row-level-security-intro"
+      },
+      {
+        "title": "ADK: Authenticating with tools",
+        "url": "https://google.github.io/adk-docs/tools/authentication/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.2 Least privilege and output guardrails",
+    "type": "multiple",
+    "prompt": "An e-commerce company is launching a customer-facing agent that looks up orders in a Cloud SQL database. The security review requires limiting the damage if the agent is manipulated into misusing its tools. It also requires stopping payment card numbers from appearing in agent responses. Which two actions should you take? (Choose two.)",
+    "options": [
+      "Give the agent's identity read-only access limited to the order tables that its tool actually queries.",
+      "Run the agent as the project's default Compute Engine service account, which has the Editor role.",
+      "Screen agent responses with Model Armor, using its Sensitive Data Protection filter for card numbers.",
+      "Rely on a system instruction that tells the model never to reveal payment card numbers to customers.",
+      "Disable Cloud Audit Logs for the agent so that sensitive order data is never written to any logs."
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "**Least privilege** limits the blast radius. If the agent is manipulated, it can only read the tables it needs and cannot modify data or reach other resources. **Model Armor** with its Sensitive Data Protection filter screens responses and blocks or flags card numbers before they reach customers.\n\n- The default Compute Engine service account with Editor has broad project-wide permissions. That greatly increases the damage a manipulated agent can do.\n- A system instruction is not enforced and can be overridden through prompt injection.\n- Disabling audit logs removes the evidence needed to investigate misuse and does nothing to protect responses.",
+    "references": [
+      {
+        "title": "Model Armor overview",
+        "url": "https://cloud.google.com/security-command-center/docs/model-armor-overview"
+      },
+      {
+        "title": "Sensitive Data Protection documentation",
+        "url": "https://cloud.google.com/sensitive-data-protection/docs"
+      },
+      {
+        "title": "Use IAM securely",
+        "url": "https://cloud.google.com/iam/docs/using-iam-securely"
+      }
+    ]
+  }
+]

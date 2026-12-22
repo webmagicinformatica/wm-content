@@ -1,0 +1,262 @@
+[
+  {
+    "exam": 1,
+    "objective": "2.1 MCP servers for coding agents",
+    "type": "single",
+    "prompt": "A team uses Antigravity to write database migrations. They want the coding agent to inspect the current schemas and sample rows in a staging Cloud SQL instance and in several BigQuery datasets while it works. Security requires that no credentials are stored in the repository and that the agent cannot modify any data. What should you do?",
+    "options": [
+      "Configure an MCP server for the databases that authenticates as a dedicated read-only service account, and register it in the agent's MCP settings.",
+      "Paste a read-only database connection string, including the password, into the workspace rules so the agent can connect when needed.",
+      "Let the agent call `gcloud` and `bq` from its terminal using the developer's own credentials, which already have Owner on the project.",
+      "Export the schemas to SQL files in the repository each week and instruct the agent to read those files instead of the databases."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "An MCP server gives the coding agent a standard, tool-based way to query live data sources. Running it as a **dedicated service account with read-only roles** keeps credentials out of the repository and enforces the no-write requirement through IAM rather than through the model's behaviour.\n\n- Putting a connection string with a password in workspace rules stores a secret in files that are often committed and shared.\n- Using the developer's Owner credentials gives the agent far more access than it needs and allows data changes.\n- Weekly schema exports are stale and contain no sample rows, so they do not meet the requirement to inspect current data.",
+    "references": [
+      {
+        "title": "Model Context Protocol: Introduction",
+        "url": "https://modelcontextprotocol.io/introduction"
+      },
+      {
+        "title": "Service accounts overview",
+        "url": "https://cloud.google.com/iam/docs/service-account-overview"
+      },
+      {
+        "title": "Google Antigravity",
+        "url": "https://antigravity.google/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Coding agent tool access",
+    "type": "multiple",
+    "prompt": "A developer's coding agent is connected to a GitHub MCP server and can also run terminal commands. During a long autonomous task, the agent deleted a remote branch and ran a command that removed a shared test environment. The team wants to keep the agent productive while making sure these destructive actions cannot happen without a person agreeing. Which two actions should you take? (Choose two.)",
+    "options": [
+      "Grant the agent Owner credentials so that it never stops mid-task waiting for a permission it lacks.",
+      "Enable only the MCP tools the task needs, leaving the write and delete tools from the GitHub server disabled.",
+      "Add a rule asking the agent to be careful and to avoid running destructive commands during its tasks.",
+      "Require explicit human approval before the agent runs terminal commands that are not on an approved list.",
+      "Enable every tool from every configured MCP server so the agent can choose the best one for each step."
+    ],
+    "correct": [
+      1,
+      3
+    ],
+    "explanation": "Least-privilege tool access is enforced by configuration, not by asking the model nicely. **Enabling only the MCP tools a task needs** removes the ability to delete branches, and **requiring human approval for terminal commands outside an allowlist** puts a person in the loop for risky shell actions.\n\n- Granting Owner credentials widens the blast radius of exactly the mistakes that occurred.\n- A rule asking the agent to be careful is guidance the model can ignore or misinterpret; it does not prevent the action.\n- Enabling every tool from every server is the opposite of least privilege and makes destructive actions more likely.",
+    "references": [
+      {
+        "title": "MCP specification: Tools",
+        "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools"
+      },
+      {
+        "title": "Google Antigravity",
+        "url": "https://antigravity.google/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Secure sandboxes: Cloud Workstations",
+    "type": "single",
+    "prompt": "A bank wants its developers to use coding agents that run commands and edit code autonomously. Source code must stay inside the bank's Google Cloud network boundary and must not be copied to unmanaged devices. The platform team must centrally define the container image and tooling for every development environment. Which approach should you recommend?",
+    "options": [
+      "Run the agents on developer laptops with full-disk encryption and connect to the source repositories over the corporate VPN.",
+      "Run the agents in Cloud Shell sessions so that each developer gets a temporary Google-managed environment with no setup.",
+      "Run the agents in Cloud Workstations in a private cluster inside a VPC Service Controls perimeter, with public IP addresses disabled.",
+      "Run the agents on one shared Compute Engine VM with a public IP address and a single service account for all developers."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "**Cloud Workstations** provides managed development environments that run in your own VPC, with workstation configurations that let the platform team centrally define the container image and tooling. A private cluster with public IPs disabled, inside a **VPC Service Controls** perimeter, keeps code and agent activity within the network boundary.\n\n- Laptops, even encrypted and on VPN, put source code on end-user devices, which the requirement forbids.\n- Cloud Shell runs on Google-managed VMs outside your VPC and is not a centrally configured, governed environment for this purpose.\n- A shared VM with a public IP and one service account removes per-developer isolation and accountability and exposes the environment to the internet.",
+    "references": [
+      {
+        "title": "Cloud Workstations overview",
+        "url": "https://cloud.google.com/workstations/docs/overview"
+      },
+      {
+        "title": "VPC Service Controls overview",
+        "url": "https://cloud.google.com/vpc-service-controls/docs/overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Secure sandboxes: GKE",
+    "type": "single",
+    "prompt": "A platform team runs hundreds of coding-agent tasks per day on GKE. Each task builds and tests AI-generated code from pull requests that may come from external contributors. The team needs strong isolation between tasks and from the node's kernel, and a task must not reach other internal services or use broad node credentials. What should you do?",
+    "options": [
+      "Run each task as a privileged Pod so it can start nested containers, and rely on Kubernetes namespaces to separate the tasks.",
+      "Run all tasks in one long-lived Pod per node and isolate them as separate processes under different Linux user accounts.",
+      "Run each task in a standard node pool that uses the Compute Engine default service account, and delete the Pod when it finishes.",
+      "Run each task as a short-lived Pod in a GKE Sandbox node pool, with Workload Identity Federation for GKE and a deny-by-default egress network policy."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "**GKE Sandbox** uses gVisor to add a kernel isolation layer between untrusted workloads and the host, which is designed for running untrusted code. Short-lived Pods per task limit persistence, **Workload Identity Federation for GKE** gives each workload a narrowly scoped identity instead of node credentials, and a **network policy** restricts egress to internal services.\n\n- Privileged Pods weaken isolation from the node, and namespaces are an administrative boundary, not a security sandbox.\n- Separating tasks as processes in a shared long-lived Pod shares the kernel and filesystem state between untrusted tasks.\n- The Compute Engine default service account is typically over-privileged, and deleting Pods afterwards does nothing to isolate them while they run.",
+    "references": [
+      {
+        "title": "GKE Sandbox",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/concepts/sandbox-pods"
+      },
+      {
+        "title": "About Workload Identity Federation for GKE",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/concepts/workload-identity"
+      },
+      {
+        "title": "Control communication between Pods and Services using network policies",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/how-to/network-policy"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Patching vulnerabilities",
+    "type": "single",
+    "prompt": "Artifact Analysis vulnerability scanning reports a critical CVE in a transitive dependency of a Java service whose container image is deployed to Cloud Run. A fixed version of the library is available. The team uses Claude Code on Google Cloud as its coding agent, and change control requires that every production change is reviewed. How should the team use the agent to remediate the finding?",
+    "options": [
+      "Ask the agent to add the CVE to a scanner allowlist so that the finding stops blocking the release pipeline.",
+      "Ask the agent to pin the dependency to the fixed version on a branch, run the tests, rebuild the image, and open a pull request.",
+      "Ask the agent to apply the upgrade directly on the main branch and deploy to production immediately to close the exposure.",
+      "Ask the agent to copy the vulnerable library into the repository and edit its source to remove the affected code path."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The correct remediation is to **upgrade to the fixed version**, prove nothing broke by running the test suite, rebuild so the image can be rescanned, and submit the change as a **pull request** so it passes the required review.\n\n- Allowlisting the CVE hides the finding without fixing the vulnerability.\n- Committing straight to main and deploying immediately bypasses the change control the company requires.\n- Vendoring and hand-editing the library creates an unmaintained fork, is hard to verify, and is unnecessary when an upstream fix exists.",
+    "references": [
+      {
+        "title": "Artifact Analysis overview",
+        "url": "https://cloud.google.com/artifact-analysis/docs/artifact-analysis"
+      },
+      {
+        "title": "Claude models on Google Cloud",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/partner-models/claude"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Refactoring and runtime optimization",
+    "type": "single",
+    "prompt": "Cloud Trace and Cloud Profiler show that a Python pricing module accounts for most of a Cloud Run service's p95 latency. The team wants its coding agent to refactor the module to reduce latency without changing any results. In a previous attempt, the agent's optimized version silently changed rounding behaviour and nobody noticed until customers complained. What should you do?",
+    "options": [
+      "Have the agent rewrite the whole service in a compiled language in one change, because compiled code is generally faster.",
+      "Have the agent raise the Cloud Run CPU and memory limits, because more resources remove the need to change the module.",
+      "Have the agent first add tests that capture current outputs and a latency benchmark, then refactor the profiled hotspot and verify both.",
+      "Have the agent refactor freely and then update any test expectations that fail, so that the suite reflects the new behaviour."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "**Characterization tests** that record current outputs catch behaviour changes such as altered rounding, and a **benchmark** proves whether the change actually improved latency. Pointing the agent at the hotspot identified by profiling focuses the refactor where it matters.\n\n- A one-shot rewrite of the whole service into another language is high risk, hard to review and not guided by the profile.\n- Raising resource limits may cost more and does not address an algorithmic hotspot in the module.\n- Updating test expectations to match new output is exactly how the earlier rounding regression went unnoticed.",
+    "references": [
+      {
+        "title": "About Cloud Profiler",
+        "url": "https://cloud.google.com/profiler/docs/about-profiler"
+      },
+      {
+        "title": "Cloud Trace overview",
+        "url": "https://cloud.google.com/trace/docs/overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Hooks",
+    "type": "single",
+    "prompt": "A repository requires that every changed file is formatted and linted before commit. The team's Antigravity agent has a workspace rule telling it to run the formatter and linter after each edit, but it sometimes forgets, and CI builds fail. The team wants this step to happen every time, regardless of what the model decides. What should you do?",
+    "options": [
+      "Create a skill that describes how to run the formatter and linter, so the agent can load it when it decides formatting is needed.",
+      "Configure a hook that runs the formatter and linter automatically each time the agent finishes editing a file.",
+      "Strengthen the workspace rule with capital letters and examples so that the agent remembers to run the formatter after editing.",
+      "Add a subagent that reviews formatting once at the end of each task and reports any problems back to the main agent."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **hook** runs a defined action on a lifecycle event, such as after a file edit, so it executes deterministically rather than depending on the model remembering an instruction.\n\n- A skill is loaded when the model judges it relevant, so it still depends on the model's decision.\n- A stronger rule is still guidance in the prompt; the model can continue to skip it.\n- A reviewing subagent at the end of a task relies on model judgement and only reports problems, rather than formatting every edited file automatically.",
+    "references": [
+      {
+        "title": "Google Antigravity",
+        "url": "https://antigravity.google/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Skills",
+    "type": "single",
+    "prompt": "A platform team has a 20-step procedure for scaffolding a new Cloud Run service to company standards, including a Dockerfile template, a Terraform module and a validation script. Developers need it only a few times a month. The procedure currently lives in the always-on workspace rules, and developers report that the agent's context fills up quickly in unrelated sessions. What should you do?",
+    "options": [
+      "Move the full procedure into the global rules so that it applies in every workspace rather than only in this repository.",
+      "Configure a session-start hook that inserts the full procedure into the agent's context at the beginning of every session.",
+      "Keep the procedure in the team wiki and ask developers to paste the relevant steps into the prompt when they need them.",
+      "Package the procedure, templates and validation script as a skill that the agent loads only when a task calls for scaffolding."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "A **skill** bundles instructions with supporting files such as templates and scripts, and the agent loads its full content only when a task makes it relevant. This keeps the procedure available without consuming context in unrelated sessions.\n\n- Global rules apply everywhere, which makes the context problem worse.\n- A session-start hook that injects the procedure loads it into every session, just like an always-on rule.\n- Pasting steps from a wiki is manual and inconsistent, and it does not give the agent the templates and script as reusable assets.",
+    "references": [
+      {
+        "title": "Google Antigravity",
+        "url": "https://antigravity.google/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Plugins and subagents",
+    "type": "multiple",
+    "prompt": "A company has 300 developers using Antigravity. The platform team wants every team to receive the same approved set of skills, hooks and MCP server configurations, versioned and updated centrally. It also wants a thorough security review of each change that does not fill the main agent's context with review details and that can read code but not edit it. Which two actions should you take? (Choose two.)",
+    "options": [
+      "Package the approved skills, hooks and MCP server configurations as a versioned plugin that teams install.",
+      "Email the configuration files to team leads and ask them to copy the files into each repository by hand.",
+      "Define a security-review subagent with its own instructions and read-only tools, and delegate reviews to it.",
+      "Append the full security checklist to the main agent's rules so that the review happens in the same conversation.",
+      "Give the main agent broader write permissions so that it can apply review fixes as soon as it finds issues."
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "A **plugin** bundles skills, hooks and MCP server configurations into one installable, versioned unit, which gives consistent distribution and central updates. A **subagent** runs with its own instructions, its own context and its own tool set, so it can perform a read-only review and return only a summary to the main agent.\n\n- Emailing files for manual copying leads to drift between teams and no versioning.\n- Putting the checklist in the main agent's rules runs the review in the main context, which is what the team wants to avoid.\n- Broader write permissions contradict the requirement that the review can read but not edit code.",
+    "references": [
+      {
+        "title": "Google Antigravity",
+        "url": "https://antigravity.google/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Agents CLI with Antigravity",
+    "type": "single",
+    "prompt": "A team builds ADK agents with Antigravity and wants the coding agent to use Agents CLI to deploy those agents to Agent Runtime and run evaluations as part of its tasks. When the coding agent invokes the CLI, runs stall waiting for interactive confirmations, and the agent misreads the formatted table output. What should you do?",
+    "options": [
+      "Run Agents CLI in agent mode for these calls, so its behaviour and output are designed for consumption by a coding agent.",
+      "Run Agents CLI in human mode for these calls, so its output includes the detailed formatting that people find easiest to read.",
+      "Replace Agents CLI with a script that screen-scrapes the console pages for deployment status and evaluation results.",
+      "Have a developer watch every session, type the confirmations and copy the results back into the agent's chat."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Agents CLI distinguishes between **agent mode**, intended for use by coding agents and automation, and **human mode**, intended for a person at a terminal. Using agent mode when Antigravity calls the CLI avoids interactive prompts and formatting designed for people, so the coding agent can act on the results.\n\n- Human mode is the source of the problem: interactive prompts and formatting meant for people.\n- Screen-scraping console pages is brittle and bypasses the supported command-line interface.\n- Having a developer relay confirmations and results defeats the purpose of letting the coding agent deploy and evaluate agents.",
+    "references": [
+      {
+        "title": "Agent Development Kit documentation",
+        "url": "https://google.github.io/adk-docs/"
+      },
+      {
+        "title": "Agent Engine overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview"
+      }
+    ]
+  }
+]

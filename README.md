@@ -150,6 +150,18 @@ outline prompt, so lessons use the guide's product names and objectives. **Hand-
 `generator/inputs/outlines/<slug>.py`: running one writes the course file and the lesson and lab meta files through
 the same `save_outline` the outline stage uses.
 
+### Mock-test packs (stage `mock`)
+
+A certification's practice exams in wm-lms's format (wm-lms `docs/mock-tests.md`). Hand-write the pack spec
+`generator/inputs/mock-tests/<course-slug>.json` from the official exam guide: certification slug, exam code,
+duration, `certification` facts, exam titles, domains with weights and `per_exam` question counts, allowed
+reference hosts and a fallback reference. Leave out what the exam provider doesn't publish (for example
+`pass_percent`). Then run **Curriculum** with stage `mock` (dry-run first). It makes one live call per domain and
+exam; each exam sees the earlier exams' questions so it doesn't repeat them. It checks counts, options, answer
+positions and reference hosts, retries a failing call once, shuffles options, drops reference links that don't
+load, and writes `mock-tests/<cert-slug>.json` plus `mock-tests/reports/`. Get an independent review, then copy the
+file to wm-lms `backend/app/scripts/data/mock_tests/` and import it there (`import_mock_tests`).
+
 ## Load courses into the site
 
 `.github/workflows/import.yml` posts each course's bundle to the site's content library API

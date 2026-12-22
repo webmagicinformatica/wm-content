@@ -18,9 +18,9 @@ on:
         description: Course slug (courses/<slug>.yaml on the chosen branch)
         required: true
       stage:
-        description: content (lessons, quizzes, labs), outline (a new course from the catalog plan) or check (no API)
+        description: content (lessons, quizzes, labs), outline (a new course from the catalog plan), check (no API) or mock (the mock-test pack from generator/inputs/mock-tests/<slug>.json; live calls, no batch)
         type: choice
-        options: [content, outline, check]
+        options: [content, outline, check, mock]
         default: content
       mode:
         description: dry-run (cost estimate, no API call) or write
@@ -117,6 +117,9 @@ jobs:
               python3 -m tools.curriculum outline "$COURSE" "${args[@]}" 2>&1 | tee gen.log ;;
             check)
               python3 -m tools.curriculum check "$COURSE" 2>&1 | tee gen.log ;;
+            mock)
+              margs=(); [ "$MODE" = dry-run ] && margs+=(--dry-run)
+              python3 -m tools.curriculum mock "$COURSE" "${margs[@]}" 2>&1 | tee gen.log ;;
           esac
           code=${PIPESTATUS[0]}
           echo "code=$code" >> "$GITHUB_OUTPUT"
@@ -143,7 +146,7 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           rm -rf "courses/$COURSE/_dry-run"
-          git add -A courses lessons labs
+          git add -A courses lessons labs mock-tests
           if git diff --cached --quiet; then echo "Nothing new to commit."; exit 0; fi
           if [ "$BRANCH" = main ]; then BRANCH="curriculum/$COURSE-$(date -u +%Y%m%d%H%M)"; git switch -c "$BRANCH"; fi
           export GIT_AUTHOR_NAME="github-actions[bot]" GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
@@ -169,6 +172,7 @@ jobs:
             courses/${{ inputs.course }}*
             lessons/
             labs/
+            mock-tests/
           retention-days: 14
 
       # last, so finished work is committed first: a run whose generator failed is red, not green

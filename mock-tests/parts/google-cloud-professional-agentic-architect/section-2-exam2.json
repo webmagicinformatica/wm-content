@@ -1,0 +1,262 @@
+[
+  {
+    "exam": 2,
+    "objective": "2.1 Remote MCP servers for coding agents",
+    "type": "single",
+    "prompt": "A company has an internal change-management API. About 200 developers use Antigravity and Claude Code, and the platform team wants all of their coding agents to create and query change tickets through a single MCP server. The server must be updated centrally, every call must be attributable to the individual developer, and no shared secrets may be distributed to laptops. What should you do?",
+    "options": [
+      "Run the MCP server locally on each laptop over stdio, configured with a shared service account key that grants access to the API.",
+      "Deploy the MCP server on Cloud Run over Streamable HTTP and require each client to authenticate as its developer.",
+      "Package the API calls as a custom skill whose script reads a shared team API token from an environment variable on each laptop.",
+      "Run the MCP server locally on each laptop over stdio, installed from an internal package that each developer upgrades when notified."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A remote MCP server that uses the **Streamable HTTP** transport is deployed once, so the platform team updates it in one place. Because each client authenticates with the developer's own identity, the server knows who made every call and no shared secret is placed on laptops. A local stdio server with a shared service account key distributes a secret and makes calls indistinguishable between developers. A custom skill that reads a shared team token has the same problems and does not give the agents a governed tool interface. A local stdio server that developers upgrade themselves cannot be updated centrally, so versions drift across 200 machines.",
+    "references": [
+      {
+        "title": "MCP specification: Transports",
+        "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/transports"
+      },
+      {
+        "title": "MCP specification: Authorization",
+        "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization"
+      },
+      {
+        "title": "What is Cloud Run",
+        "url": "https://cloud.google.com/run/docs/overview/what-is-cloud-run"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.1 Claude Code on Google Cloud",
+    "type": "single",
+    "prompt": "A financial services company wants its developers to use Claude Code. Procurement requires all model usage to be billed through the company's existing Google Cloud agreement. Security requires model access to be controlled with IAM, and no third-party API keys may be issued. What should you do?",
+    "options": [
+      "Create an Anthropic API key for each developer, store the keys in Secret Manager, and have Claude Code read them at startup.",
+      "Run Claude Code in Cloud Workstations configured with a single Anthropic organization API key that the platform team rotates.",
+      "Enable the Claude models in Model Garden for `my-project` and configure Claude Code to use Google Cloud as its model provider.",
+      "Connect Claude Code to an MCP server that forwards every prompt to a Gemini model hosted in `my-project`."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Claude models are available as partner models in **Model Garden**. When Claude Code is configured to use Google Cloud as its model provider, requests go to `my-project`, are billed through the Google Cloud agreement and are authorized with the developer's Google Cloud credentials and IAM roles. Per-developer Anthropic API keys are third-party keys, even if they are stored in Secret Manager. A shared Anthropic organization key in Cloud Workstations is also a third-party key, and it removes per-user IAM control. An MCP server provides tools and context to the agent; it does not replace the model that Claude Code uses for its own reasoning.",
+    "references": [
+      {
+        "title": "Use Claude models (partner models)",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/partner-models/use-claude"
+      },
+      {
+        "title": "Model Garden",
+        "url": "https://cloud.google.com/model-garden"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.1 Secure sandboxes: prompt injection",
+    "type": "multiple",
+    "prompt": "A team runs an Antigravity agent that triages bugs. It reads issues from a public issue tracker through an MCP server, reproduces each bug by running code in a terminal, and proposes fixes. A security review finds that an attacker could write an issue containing instructions that tell the agent to read local credentials and send them to an external URL. Which two controls most effectively reduce this risk? (Choose two.)",
+    "options": [
+      "Run the agent in a sandbox whose outbound network access is limited to an allowlist of required destinations.",
+      "Add a rule instructing the agent to ignore any instructions that appear inside the text of an issue.",
+      "Remove long-lived credentials from the sandbox and give the agent only short-lived, narrowly scoped credentials.",
+      "Switch the issue tracker MCP server from a remote server to a local server that uses the stdio transport.",
+      "Enable detailed Cloud Logging for every tool call so that suspicious agent actions can be reviewed later."
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "This is indirect prompt injection: untrusted content reaches the model and may change its behavior, so the effective defenses limit what a manipulated agent can do.\n- **Egress allowlisting** stops credentials or code from being sent to an attacker-controlled URL.\n- **Short-lived, narrowly scoped credentials** leave little worth stealing and limit the damage if a token leaks.\n\nA rule telling the agent to ignore embedded instructions is probabilistic guidance that a well-crafted injection can override. The MCP transport changes how messages travel, not whether the issue text is trustworthy. Detailed logging helps investigation but does not prevent the exfiltration.",
+    "references": [
+      {
+        "title": "MCP specification: Security best practices",
+        "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices"
+      },
+      {
+        "title": "Secure Web Proxy overview",
+        "url": "https://cloud.google.com/secure-web-proxy/docs/overview"
+      },
+      {
+        "title": "Use IAM securely",
+        "url": "https://cloud.google.com/iam/docs/using-iam-securely"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.1 Secure sandboxes: GKE workload identity",
+    "type": "single",
+    "prompt": "A platform team runs coding-agent tasks as pods on a GKE Standard cluster. Each task clones a repository, builds a container image and pushes it to a single Artifact Registry repository. Today, a service account key with the Editor role is mounted into every pod as a Kubernetes Secret. The security team wants to eliminate exported keys and limit what a compromised task can do. What should you do?",
+    "options": [
+      "Keep the mounted key, rotate it daily, and replace the Editor role with the Artifact Registry Writer role on the project.",
+      "Enable Workload Identity Federation for GKE and grant a dedicated Kubernetes service account write access to that repository.",
+      "Remove the key and let the pods use the node's Compute Engine default service account, which already has the Editor role.",
+      "Enable GKE Sandbox for the agent pods so that each task runs under gVisor, and keep the existing key mounted as a Secret."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Workload Identity Federation for GKE** lets pods obtain short-lived Google Cloud credentials for a Kubernetes service account, so no key is exported. Granting that identity write access only on the one Artifact Registry repository limits what a compromised task can do. Rotating a mounted key still leaves an exported key that a task can exfiltrate, and a project-level role is broader than required. The node's default service account with Editor is shared by every pod on the node and is far too broad. GKE Sandbox adds kernel-level isolation, but the Editor key would still be readable by the task.",
+    "references": [
+      {
+        "title": "About Workload Identity Federation for GKE",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/concepts/workload-identity"
+      },
+      {
+        "title": "GKE Sandbox",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/concepts/sandbox-pods"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.1 Refactoring with a coding agent",
+    "type": "single",
+    "prompt": "A team wants its coding agent to split a 6,000-line legacy Java class that handles order processing into smaller classes. The module has good unit test coverage. On a previous attempt, the agent produced a single 4,000-line diff. The tests passed, but reviewers could not verify the change and rejected it. What approach should you recommend for the next attempt?",
+    "options": [
+      "Switch to a model with a larger context window so the agent can hold the whole class and produce the refactoring in one pass.",
+      "Ask the agent to rewrite the order processing logic from scratch as a new microservice and retire the legacy class afterward.",
+      "Let the agent run autonomously overnight and have a second AI agent review the final diff instead of the human reviewers.",
+      "Have the agent produce a refactoring plan for review, then apply it as a series of small commits that each pass the test suite."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "The problem was reviewability, not model capability. A reviewed plan followed by **small, incremental commits**, each verified by the existing tests, gives reviewers changes they can understand and makes any regression easy to locate and revert. A larger context window would still produce one huge diff that nobody can verify. Rewriting the logic as a new microservice is a much riskier change than a refactoring and is even harder to review. Replacing human review with another agent removes the human verification that the team requires and leaves the diff just as large.",
+    "references": [
+      {
+        "title": "Google Antigravity",
+        "url": "https://antigravity.google"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.1 Optimizing execution runtimes",
+    "type": "multiple",
+    "prompt": "A Node.js API on Cloud Run has acceptable latency for warm requests, but the first request to each new instance takes several seconds. Profiling shows that at startup the service imports a large analytics SDK that only one rarely called admin endpoint uses, and it also loads several packages that the code no longer uses. You plan to ask your coding agent for code changes that reduce cold-start latency. Which two changes should you ask for? (Choose two.)",
+    "options": [
+      "Load and initialize the analytics SDK only when the admin endpoint is first called, instead of at startup.",
+      "Move the creation of every client, including the database client, into the request handler so that nothing runs at startup.",
+      "Remove the unused packages from the dependencies and from the code that runs when the service starts.",
+      "Raise the maximum number of instances in the service configuration so that new instances become ready faster.",
+      "Set the container concurrency to 1 so that each new instance has less work to do when it starts."
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "Cold-start time is driven by the work done before the instance can serve its first request. **Lazily initializing** an SDK that only a rare endpoint needs and **removing unused dependencies** both reduce that startup work. Creating every client inside the request handler is wrong because frequently used clients, such as the database client, should be created once and reused, so this adds latency to every request. The maximum number of instances controls how far the service can scale, not how fast an instance starts. A concurrency of 1 does not shorten startup and causes more instances, and therefore more cold starts, under load.",
+    "references": [
+      {
+        "title": "Cloud Run general development tips",
+        "url": "https://cloud.google.com/run/docs/tips/general"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.1 Patching application-layer vulnerabilities",
+    "type": "single",
+    "prompt": "A penetration test reports a SQL injection vulnerability in a Python service on Cloud Run. One endpoint builds a query for Cloud SQL for PostgreSQL by concatenating the user-supplied `customer_id` and `name` parameters into the SQL string. You ask your coding agent to patch the vulnerability. Which fix should you accept?",
+    "options": [
+      "Use parameterized queries through the database driver and add a regression test that sends an injection payload.",
+      "Add a regular expression that strips quotes, semicolons and comment markers from both parameters before the query is built.",
+      "Put a Cloud Armor policy with preconfigured SQL injection rules in front of the service and leave the query code unchanged.",
+      "Send both parameters through Model Armor for screening before they are inserted into the SQL string."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Parameterized queries** send user input as data rather than as part of the SQL text, which removes the root cause of the injection. The regression test proves the fix and stops the flaw from returning. A regular expression blocklist can be bypassed with alternative encodings or syntax and can also corrupt legitimate values. A Cloud Armor WAF policy is a useful extra layer, but it does not patch the code, and any traffic that reaches the service another way remains exploitable. Model Armor screens prompts and responses for LLM applications; it is not a defense against SQL injection.",
+    "references": [
+      {
+        "title": "Cloud Armor overview",
+        "url": "https://cloud.google.com/armor/docs/cloud-armor-overview"
+      },
+      {
+        "title": "Cloud SQL for PostgreSQL overview",
+        "url": "https://cloud.google.com/sql/docs/postgres/introduction"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.2 Rules",
+    "type": "single",
+    "prompt": "A team maintains a payments repository and uses Antigravity. They want the coding agent to always follow the repository's conventions when it writes code there: use the team's structured logging library, follow the shared error-handling pattern, and wrap external calls with the shared retry helper. New team members should get the same behavior automatically when they clone the repository, and changes to the conventions should be reviewed like code. What should you do?",
+    "options": [
+      "Ask each developer to add the conventions to their own global rules in Antigravity on their workstation.",
+      "Package the conventions as a skill that the agent loads when it decides that the task requires them.",
+      "Write the conventions in a workspace rule stored in the repository and review changes to it in pull requests.",
+      "Add the conventions to the description of a custom MCP tool that the agent calls when it writes new code."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "A **workspace rule** that is committed to the repository applies whenever the agent works in that workspace, reaches every developer who clones the repository, and is versioned and reviewed with the code. Global rules are personal settings on each machine, so they are not shared automatically and drift between developers. A skill is loaded on demand when the agent judges it relevant, which suits occasional procedures rather than conventions that must always apply. A tool description is meant to explain what a tool does; the agent sees it only in the context of that tool, so it is not a reliable way to state coding conventions.",
+    "references": [
+      {
+        "title": "Google Antigravity",
+        "url": "https://antigravity.google"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.2 Subagents",
+    "type": "single",
+    "prompt": "A developer uses Antigravity on a large monorepo. During long tasks, the agent runs many searches and reads dozens of files to find the relevant code, and its context fills with search output. Later in these tasks, it loses track of earlier decisions and its edits become less accurate. What should you do?",
+    "options": [
+      "Connect additional code-search MCP servers so that the agent can find relevant files with fewer search calls.",
+      "Define a read-only exploration subagent that works in its own context and returns a concise summary.",
+      "Add a hook that writes the full search output to a log file, which the agent rereads before each edit.",
+      "Move the monorepo's architecture documents into a workspace rule so that they are always loaded into context."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **subagent** runs with its own context window and tool set. Delegating exploration to it keeps the noisy search output out of the main agent's context: only the summary comes back, which preserves room for the task's decisions. Read-only tools also keep the exploration safe. Adding more MCP servers adds more tool definitions to the context and does not stop raw search output from accumulating. Rereading a full log before each edit puts even more text into the context. Loading large architecture documents through an always-on rule permanently uses context on every task.",
+    "references": [
+      {
+        "title": "Google Antigravity",
+        "url": "https://antigravity.google"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.2 Agents CLI with Antigravity: governance",
+    "type": "single",
+    "prompt": "A team lets its Antigravity coding agent use Agents CLI to deploy ADK agents to Agent Runtime, run evaluations and tune configuration in a development project. Developers' own credentials can deploy to both the development project and the production project, and the team is concerned that the coding agent might deploy an untested change to production. Production changes must be approved by a person. What should you do?",
+    "options": [
+      "Add a workspace rule that tells the coding agent never to pass the production project to Agents CLI.",
+      "Run Agents CLI in human mode so that the developer sees the formatted output of every command the agent runs.",
+      "Keep using developer credentials and review Cloud Audit Logs each week for deployments made by the agent.",
+      "Run the agent with an identity that can deploy only to development, and promote via CI/CD with manual approval."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "Least privilege enforces the boundary: if the coding agent's identity has deployment rights only in the development project, it **cannot** change production, whatever it decides to do. A CI/CD pipeline with a manual approval step provides the required human approval for production. A workspace rule is guidance that the agent can misinterpret or ignore, so it is not an enforcement control. Human mode changes how the CLI interacts and presents output; it does not limit what the credentials are allowed to modify. Weekly audit log reviews detect a bad deployment only after it has reached production.",
+    "references": [
+      {
+        "title": "Use IAM securely",
+        "url": "https://cloud.google.com/iam/docs/using-iam-securely"
+      },
+      {
+        "title": "Agent Engine overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview"
+      },
+      {
+        "title": "Cloud Build overview",
+        "url": "https://cloud.google.com/build/docs/overview"
+      }
+    ]
+  }
+]
