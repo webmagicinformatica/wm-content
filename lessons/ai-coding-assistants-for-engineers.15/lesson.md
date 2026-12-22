@@ -9,7 +9,7 @@ An AI reviewer is a fast first pass. Used well, it catches simple problems befor
 Several tools can review a pull request. Names and plans change, so check each tool's current documentation:
 
 - **GitHub Copilot code review.** You can request Copilot as a reviewer on a pull request, and on paid plans you can set up automatic reviews, for example for every new pull request in a repository. Copilot leaves its review as comments, often with a suggested change you can apply. Its review does not count as an approval.
-- **Bugbot in Grok Build (formerly Cursor).** Reviews pull requests and flags likely bugs; it is offered on higher plans.
+- **Bugbot in Grok Build (formerly Cursor).** Reviews pull requests and flags likely bugs; it is billed by usage. Check the current pricing page.
 - **OpenAI Codex review.** Codex can review pull requests and local changes.
 - **An agent in CI.** You run a terminal agent in non-interactive mode in a workflow, for example in GitHub Actions, with a review prompt and read-only permissions, and it posts its findings as a comment.
 

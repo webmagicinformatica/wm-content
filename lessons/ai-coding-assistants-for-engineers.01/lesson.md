@@ -38,7 +38,7 @@ The higher you go, the more the tool does between your checks. With a completion
 
 | Tool | Shapes it covers |
 |---|---|
-| GitHub Copilot | Completions, chat and agent mode in VS Code and other editors; Copilot CLI in the terminal; Copilot cloud agent, which takes an assigned issue, works on GitHub Actions and opens a pull request |
+| GitHub Copilot | Completions, chat and agent mode in VS Code and other editors; Copilot CLI in the terminal; Copilot cloud agent on paid plans, which takes an assigned issue, works in a cloud environment and opens a pull request |
 | Claude Code (Anthropic) | Terminal agent |
 | OpenAI Codex | Codex CLI as a terminal agent; Codex cloud for tasks that run remotely |
 | Grok Build (formerly Cursor) | An AI-first editor with completions, chat and an agent; Cloud Agents on higher plans |

@@ -10,7 +10,7 @@ Some examples as of late 2026:
 
 | Tool | How it works |
 |---|---|
-| GitHub Copilot cloud agent (formerly called coding agent) | You assign an issue to Copilot. It runs on GitHub Actions and opens one pull request per task. It is in public preview. |
+| GitHub Copilot cloud agent (formerly called coding agent) | On paid Copilot plans. You assign an issue to Copilot (issue assignment is in public preview). It works in a cloud environment, with GitHub Actions as one option, and opens one pull request per task. |
 | OpenAI Codex cloud | The hosted version of OpenAI Codex: each task runs in its own cloud environment and can end in a pull request. |
 | Grok Build (formerly Cursor) cloud agents | Agents started from Grok Build that run remotely; available on higher plans. |
 | Claude Code on the web | Claude Code running in a cloud environment against a GitHub repository, working on a branch you can turn into a pull request. |
