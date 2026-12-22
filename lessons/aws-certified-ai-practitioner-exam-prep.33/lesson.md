@@ -72,7 +72,7 @@ The loan model's 1,000 test cases, split by group (illustrative numbers):
 | B | 200 | 160 | 80% | 30 | 15% |
 | Overall | 1,000 | 920 | 92% | 42 | 4.2% |
 
-The overall 92% looks fine. Split by group, group B's accuracy is 15 points lower, and a qualified applicant in group B is ten times more likely to be wrongly rejected. A sensible next step: run Clarify's pre-training checks (group B has far fewer examples), audit group B's labels, collect more data, retrain, then compare again and set up bias drift monitoring.
+The overall 92% looks fine. Split by group, group B's accuracy is 15 points lower, and an applicant in group B is ten times more likely to be wrongly rejected. A sensible next step: run Clarify's pre-training checks (group B has far fewer examples), audit group B's labels, collect more data, retrain, then compare again and set up bias drift monitoring.
 
 ## Try it
 

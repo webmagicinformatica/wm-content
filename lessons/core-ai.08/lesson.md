@@ -89,7 +89,7 @@ Question: How do I reset my password?
 
 The model answers from chunk 1 and cites it: "Open the self-service portal, choose Forgot password and follow the link sent to your email [1]." The employee can open the page and check.
 
-The same pattern serves other business uses: staff asking policy questions, and product support answers drawn from manuals. Cloud platforms also offer managed RAG. For example, Amazon Bedrock Knowledge Bases handles chunking, embedding, storage and retrieval for you; check the current documentation for its options.
+The same pattern serves other business uses: staff asking policy questions, and product support answers drawn from manuals. Cloud platforms also offer managed RAG services that handle chunking, embedding, storage and retrieval for you; check your provider's current documentation for its options.
 
 ## Try it
 
@@ -106,7 +106,7 @@ You only need any chat assistant. Use made-up content, never real confidential d
 - Words like **private**, **internal**, **changes often** or **cite the source** in a scenario point to RAG.
 - RAG does not change the model's weights; fine-tuning does. For tone or output format, think fine-tuning.
 - Know both halves: ingestion (chunk, embed, store) and query (retrieve, augment, generate).
-- On AWS, the managed RAG feature is Amazon Bedrock Knowledge Bases.
+- When documents change, re-ingest (sync) them; you don't retrain the model.
 - RAG reduces hallucinations but does not remove them.
 
 ## Key terms

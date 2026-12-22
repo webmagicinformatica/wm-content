@@ -64,7 +64,7 @@ Every lab uses **US East (N. Virginia), `us-east-1`**, because it has the widest
 
 **Amazon Bedrock** gives you foundation models through one managed service. The labs use **Amazon Nova** models (Micro, Lite and Pro) and **Amazon Titan Text Embeddings V2**.
 
-How access works has changed over time. If the console asks you to request access or accept terms for a model, do it once; after that, the model is ready when a lab needs it. Check the current Bedrock documentation for the details.
+How access works has changed over time. If the console asks you to request access or accept terms for a model, do it once; after that, the model is ready when a lab needs it. Models also retire over time: if a model a lab names is marked **Legacy** or is missing from the catalog, use the newest Amazon Nova model of a similar size (for example Nova 2 Lite) and follow the same steps. Check the current Bedrock documentation for the details.
 
 ## Worked example
 

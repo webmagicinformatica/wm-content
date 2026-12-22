@@ -33,14 +33,14 @@ With that context, the model predicts the most likely next token, adds it to the
 3. At each step it removes a little noise. Your text prompt guides every step, so the shapes that appear match what you asked for.
 4. After many steps, a clear image remains.
 
-Stable Diffusion is a well-known example. On Amazon Bedrock, **Amazon Nova Canvas** generates images from text prompts.
+Stable Diffusion is a well-known example. Amazon Bedrock has offered image-generation models from Stability AI and from Amazon (Amazon Nova Canvas, now retired); which ones are available changes, so check the current model catalog.
 
 ## Multimodal models
 
 A **modality** is a kind of data: text, images, audio or video. A **multimodal model** takes in, or produces, more than one kind.
 
-- **Amazon Nova Pro** can take a photo and a question together and reply in text. For example, it can describe the damage in a picture of a parcel.
-- **Amazon Nova Reel** goes the other way. It turns a text prompt, optionally with an image, into a short video.
+- **Amazon Nova Pro** and **Amazon Nova Lite** can take a photo and a question together and reply in text. For example, they can describe the damage in a picture of a parcel.
+- **Video generation models** go the other way. They turn a text prompt, optionally with an image, into a short video.
 
 So "multimodal" can describe the input, the output or both. The useful question is always: what goes in, and what comes out? Model names and features change over time, so check the current Amazon Bedrock model catalog and documentation for each model's supported inputs and outputs.
 
@@ -49,8 +49,8 @@ So "multimodal" can describe the input, the output or both. The useful question 
 | Model type | Typical input | Typical output | How it works | Examples |
 |---|---|---|---|---|
 | Transformer-based LLM | Text | Text | Attention, then next-token prediction | Text models on Amazon Bedrock, such as Amazon Nova Micro |
-| Diffusion model | Text prompt | Image | Removes noise step by step, guided by the prompt | Stable Diffusion, Amazon Nova Canvas |
-| Multimodal model | Text plus images, video or audio | Text, or another modality | Handles more than one kind of data | Amazon Nova Pro (understanding), Amazon Nova Reel (video) |
+| Diffusion model | Text prompt | Image | Removes noise step by step, guided by the prompt | Stable Diffusion (Stability AI models on Amazon Bedrock) |
+| Multimodal model | Text plus images, video or audio | Text, or another modality | Handles more than one kind of data | Amazon Nova Lite and Nova Pro (text, image and video in, text out) |
 
 The family also includes embedding models, such as Amazon Titan Text Embeddings V2, which return vectors rather than text, as you saw with embeddings and vector search.
 
@@ -68,7 +68,7 @@ Asha runs an online furniture shop. She wants three things, and each maps to a d
 | Need | What goes in | What comes out | Model type |
 |---|---|---|---|
 | Weekly summary of customer reviews | Text | Text | Transformer-based LLM |
-| Banner pictures for a sale, from a written description | Text | Image | Diffusion model, such as Amazon Nova Canvas |
+| Banner pictures for a sale, from a written description | Text | Image | Diffusion model, such as a Stable Diffusion model |
 | Customers upload a photo of a scratched table and ask what to do | Image and text | Text | Multimodal model, such as Amazon Nova Pro |
 
 Notice the method. You don't start from a product name. You start from what goes in and what comes out, then pick the model type, then a specific model.
@@ -79,7 +79,7 @@ This is a read-only tour. It creates nothing.
 
 1. Sign in to the AWS console and set the Region to US East (N. Virginia) `us-east-1`.
 2. Open Amazon Bedrock and go to the model catalog. If the navigation looks different, check the current Amazon Bedrock documentation.
-3. Find four models: Amazon Nova Micro, Amazon Nova Canvas, Amazon Nova Reel and Amazon Nova Pro.
+3. Find Amazon Nova Micro and Amazon Nova Pro, then one image-generation model (filter by output modality **Image**, if the catalog offers that filter).
 4. Open each model's card and note its input and output modalities. Sort them into the three families from the table above.
 5. Optional: open the chat playground with Amazon Nova Pro or Nova Lite, attach a harmless photo and ask a question about it. This costs a small amount for the tokens used; request model access first if the console asks. Image and video generation are priced differently, so check the current Amazon Bedrock pricing page before you try them.
 6. Clean up: nothing to clean up. Playground chats keep no resources.

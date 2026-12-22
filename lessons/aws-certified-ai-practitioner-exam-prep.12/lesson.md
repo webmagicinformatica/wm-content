@@ -70,7 +70,7 @@ You only browse in this exercise. Never click Deploy.
 3. Open one model's card and note the provider and the kinds of input and output it supports.
 4. Open the Amazon SageMaker AI console and find JumpStart (the console path changes over time; check the current documentation). Open one open-source model's card and note the provider, the licence and the instance types it would need.
 5. For each model you looked at, write which door it belongs to: call an API, host it yourself, or train your own.
-6. Clean up: if you only browsed, nothing was created. If the console made you create a SageMaker AI domain to open JumpStart, delete the domain's apps, then the domain, so nothing keeps running.
+6. Clean up: if you only browsed, nothing was created. If the console made you create a SageMaker AI domain to open JumpStart, delete its apps and spaces, then its user profiles, then the domain, so nothing keeps running or storing data (see "Delete a domain" in the SageMaker AI documentation).
 
 ## Exam tips
 

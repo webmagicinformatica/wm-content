@@ -102,14 +102,20 @@ This is the last lab, so you delete everything the course labs built. Delete the
 2. **Delete the log group:** go to **CloudWatch > Logs > Log groups**, select `/aws/bedrock/lab-invocations`, then choose **Actions > Delete log group(s)** and confirm.
 3. **Delete the agent:** go to **Bedrock > Agents**, select `helpdesk-agent` and choose **Delete**. Type `delete` to confirm.
 4. **Delete the guardrail:** go to **Bedrock > Guardrails**, select `helpdesk-guardrail` and choose **Delete**.
-5. **Note the vector store:** go to **Bedrock > Knowledge Bases** and open your knowledge base. Write down the vector store shown in its details, for example the S3 vector bucket name. Deleting the knowledge base does not delete the store.
-6. **Delete the knowledge base:** go back to the list, select the knowledge base and choose **Delete**.
+5. **Note the vector store:** go to **Bedrock > Knowledge Bases** and open `helpdesk-kb`. Write down the vector store shown in its details, for example the S3 vector bucket name. Deleting the knowledge base does not delete the store.
+6. **Delete the knowledge base:** go back to the list, select `helpdesk-kb` and choose **Delete**.
 7. **Delete the vector store:**
    - **S3 Vectors:** go to **S3 > Vector buckets** and open the bucket you noted. Delete its vector indexes first, then delete the vector bucket.
    - **OpenSearch Serverless:** if you used it instead, go to **Amazon OpenSearch Service > Serverless > Collections** and delete the collection. It bills by the hour while it exists.
-8. **Delete your S3 buckets:** go to **S3 > General purpose buckets**. For each bucket you created for the labs, for example the help-desk documents bucket and the evaluation bucket, choose **Empty**, confirm, and then choose **Delete**.
+8. **Delete your S3 buckets:** go to **S3 > General purpose buckets**. For each bucket you created for the labs, such as `helpdesk-docs-...` and, if you didn't delete it in the evaluation lab, `aif-eval-lab-...`, choose **Empty**, confirm, and then choose **Delete**.
 9. **Optional, delete the service roles:** in **IAM > Roles**, you can delete the service roles the console created for the agent, the knowledge base, the evaluation job and logging. Their names usually start with `AmazonBedrock`. These roles cost nothing, so deleting them only keeps the account tidy.
-10. **Keep or delete the budget:** you can keep the budget in **Billing and Cost Management > Budgets** at no cost, or delete it there.
+10. **Check the leftovers from earlier labs.** Each earlier lab had its own clean-up, but make sure nothing was missed:
+    - **Bedrock > Prompt management:** delete `ticket-classifier` if it is still there.
+    - **IAM:** delete the role `bedrock-nova-micro-only` and the policy `bedrock-nova-micro-invoke` if they are still there.
+    - **Amazon SageMaker AI > Domains:** if you created a domain in the SageMaker AI tour lab, delete its apps and then the domain.
+    - **Bedrock > Evaluations:** the `helpdesk-qa-eval` job record costs nothing; delete it if the console offers that option.
+11. **Keep or delete the budget:** you can keep the budget in **Billing and Cost Management > Budgets** at no cost, or delete it there.
+12. **Check your bill:** a day or two later, open **Billing and Cost Management > Bills** (or Cost Explorer) and confirm that no Bedrock, OpenSearch, SageMaker AI or S3 charges are still growing.
 
 With the AWS CLI on your own computer, steps 1 and 2 are:
 

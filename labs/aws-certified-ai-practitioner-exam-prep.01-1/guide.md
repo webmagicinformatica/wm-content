@@ -101,7 +101,7 @@ This step makes one small paid model call, which costs a fraction of a cent.
 
 1. Search for **Amazon Bedrock** and open it. Confirm the Region is us-east-1.
 2. In the left menu, open **Model catalog**. Filter **Provider** to **Amazon** and choose **Amazon Nova Lite**.
-3. If the console asks you to request access or accept terms, do it now. Wait until the model shows as available.
+3. If the console asks you to request access or accept terms, do it now. Wait until the model shows as available. If Nova Lite is marked **Legacy** or isn't listed, use the newest Amazon Nova Lite version the catalog offers (for example Nova 2 Lite), here and in later labs.
 4. Choose **Open in playground**, or open **Playgrounds > Chat / Text**, choose **Select model > Amazon > Nova Lite**, then **Apply**. Menu names in the Bedrock console change from time to time. If yours differ, check the current Amazon Bedrock documentation for the playground.
 5. Type the prompt `In two sentences, what is a foundation model?` and choose **Run**.
 6. Read the answer. Below it, look at the model metrics: input tokens, output tokens and latency.

@@ -86,7 +86,7 @@ A retailer has three years of weekly sales per store and wants next week's figur
 
 - Underline the clue word before you read the options: labels, groups, rewards, milliseconds, intermittent, nightly.
 - For a metric question, ask which error costs the business more: a missed case (recall) or a false alarm (precision).
-- For Bedrock vs SageMaker AI, ask how much control and ML skill the team has: managed API for little, JumpStart for full control.
+- For Bedrock vs SageMaker AI, ask how much control and ML skill the team has: Bedrock's managed API for little, SageMaker AI (including JumpStart) for full control.
 - Scoring is compensatory and there is no penalty for guessing, so answer every question.
 - Product names change; check the current exam guide for the in-scope service list.
 

@@ -36,7 +36,7 @@
 
 8. Scroll to the **Knowledge bases** section and choose **Add**.
 9. Fill in the form:
-   - **Select knowledge base:** choose the knowledge base you created in the knowledge base lab.
+   - **Select knowledge base:** choose `helpdesk-kb`, the knowledge base you created in the knowledge base lab.
    - **Knowledge base instructions for Agent:** paste the text below. The agent reads this description to decide when it should search the knowledge base, so be clear about what is in it.
 
    ```text
@@ -96,12 +96,12 @@ The lab is done when both of these are true:
 
 ## Clean up
 
-- **Keep** `helpdesk-agent`, the knowledge base, its vector store and the S3 bucket. The guardrail lab attaches a guardrail to this agent.
+- **Keep** `helpdesk-agent`, `helpdesk-kb`, its vector store and the `helpdesk-docs-...` bucket. The guardrail lab attaches a guardrail to this agent.
 - **If you stop the course here**, delete everything in this order:
   1. **Bedrock > Agents:** select `helpdesk-agent`, choose **Delete** and confirm.
-  2. **Bedrock > Knowledge Bases:** select your knowledge base, choose **Delete** and confirm.
+  2. **Bedrock > Knowledge Bases:** select `helpdesk-kb`, choose **Delete** and confirm.
   3. **The vector store:**
      - For S3 Vectors: in the S3 console, open **Vector buckets**, delete the index, then delete the vector bucket.
      - If you used OpenSearch Serverless: delete the collection. It bills by the hour.
-  4. **S3 > Buckets:** select the documents bucket, choose **Empty**, then **Delete**.
+  4. **S3 > General purpose buckets:** select your `helpdesk-docs-...` bucket, choose **Empty**, then **Delete**.
   5. **Optional, in IAM > Roles:** delete the service roles the console created. Their names usually start with `AmazonBedrockExecutionRoleForAgents` and `AmazonBedrockExecutionRoleForKnowledgeBase`.

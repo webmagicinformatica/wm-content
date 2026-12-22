@@ -40,7 +40,7 @@ Reinforcement learning (RL) works by trial and error:
 2. The environment returns a **reward** when the action helps, or a **penalty** when it hurts, such as bumping into a shelf.
 3. Over many tries, the agent learns a strategy that collects the most reward over time.
 
-Nobody shows the agent the right move in advance. RL suits robot control and game play. AWS created AWS DeepRacer, a small self-driving model race car with a simulator, to teach RL. Learners write a reward function that scores how well the car drives. Check the current AWS documentation for its availability.
+Nobody shows the agent the right move in advance. RL suits robot control and game play. AWS once taught RL with AWS DeepRacer, a small self-driving model race car with a simulator, where learners wrote a reward function that scored how well the car drove. The DeepRacer console service has since been retired, but the reward-function idea is the part to remember.
 
 The word 'agent' here means the learner in RL. It is not the same thing as an agentic AI assistant, even though the word is shared.
 

@@ -47,6 +47,8 @@ Bedrock runs on AWS infrastructure, so the usual AWS controls apply:
 - **AWS PrivateLink** lets applications in your VPC reach Bedrock without using the public internet.
 - **AWS CloudTrail** records every Bedrock API call: who made it and when.
 
+Responsibility is shared. Under the **AWS shared responsibility model**, AWS secures the infrastructure and runs the service; you decide who has access, what data you send, which safety policies (such as guardrails) you apply and how you use the outputs. Bedrock is also in scope for common compliance programmes, such as SOC and ISO; check AWS Services in Scope and the reports in AWS Artifact for the current list.
+
 ## Why businesses use it
 
 Compare Bedrock with hosting a model yourself, for example on Amazon EC2 or a SageMaker AI endpoint.

@@ -58,6 +58,8 @@ For whole applications, score RAG on retrieval and answer quality, agents on tas
 - **Shared responsibility:** AWS secures the service. You secure your data, access, prompts and configuration.
 - **IAM:** least privilege, for example allowing `bedrock:InvokeModel` on one model's ARN only. AgentCore Identity handles agents acting for a user, and Policy in AgentCore controls what agents can do.
 - **Data protection:** AWS KMS for encryption at rest, TLS in transit, AWS PrivateLink to reach Bedrock from a VPC without the public internet, Amazon Macie to find PII in S3, and AWS Secrets Manager for credentials. Lineage and cataloguing (AWS Glue Data Catalog, AWS Lake Formation, Model Cards) record where data came from.
+- **Threats and grounding:** prompt injection, data leakage and toxicity are met with layers: input and output filters (Guardrails), least-privilege tools, output validation in code and human approval for risky actions. To catch hallucinations, ground answers with RAG and citations, use contextual grounding checks, validate output and hand low-confidence answers to a person.
+- **Data governance:** lifecycle, residency (the Region you choose; watch cross-Region inference), logging, monitoring and retention. Governance protocols add approval policies, a review cadence, transparency standards and team training.
 
 | Service | Its job |
 |---|---|

@@ -85,7 +85,7 @@ This tour only looks at the console. Browsing costs nothing, but creating a Stud
 2. In the left menu, find where Studio, Canvas, Ground Truth, Pipelines, Model Registry and Model Monitor appear. Menu names change, so check the current documentation if one is missing.
 3. Find **JumpStart** and open one model card. Note the provider, licence and supported tasks. Do not click **Deploy**.
 4. Write one line per stage: which feature supports data, training, deployment and monitoring.
-5. Clean up: if the console made you create a domain, delete its apps, then the domain. You can confirm nothing is left with:
+5. Clean up: if the console made you create a domain, delete its apps and spaces, then its user profiles, then the domain itself (choose to delete its storage too). Follow "Delete a domain" in the current SageMaker AI documentation. You can confirm nothing is left with:
 
 ```bash
 aws sagemaker list-domains --region us-east-1

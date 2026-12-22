@@ -108,7 +108,7 @@ You need a recent version of Python 3 on your own computer. It costs nothing. Th
 - Similar meanings sit close together. Cosine similarity and distance measure how close.
 - Chunking means splitting documents *before* embedding them. Know why chunks that are too large or too small hurt retrieval.
 - Don't mix up tokens and embeddings. A token is a piece of text a model reads. An embedding is a vector that represents meaning.
-- Exam questions on where to store embeddings point to vector-capable databases. On AWS, these include Amazon OpenSearch Service, Amazon Aurora, Amazon RDS for PostgreSQL and Amazon Neptune.
+- Questions about where to store embeddings point to vector-capable stores: a dedicated vector database, a search service with vector search, or a relational database with a vector extension such as pgvector for PostgreSQL.
 
 ## Key terms
 

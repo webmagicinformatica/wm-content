@@ -24,7 +24,7 @@
 {"prompt": "What does VPN stand for, and what is it used for?", "referenceResponse": "VPN stands for virtual private network. It creates an encrypted connection from your device to a private network so you can use internal resources safely over the internet.", "category": "Network"}
 {"prompt": "My laptop will not connect to the office Wi-Fi. What are three basic things I should check first?", "referenceResponse": "Check that Wi-Fi is on and airplane mode is off, forget the network and reconnect with the correct password, and restart the laptop.", "category": "Network"}
 {"prompt": "What is multi-factor authentication?", "referenceResponse": "Multi-factor authentication asks for two or more kinds of proof when you sign in, such as a password and a one-time code from an app, so a stolen password alone is not enough.", "category": "Access"}
-{"prompt": "How do I reset my password at Example Corp?", "referenceResponse": "Go to the self-service portal at password.example.com, select Forgot password, confirm the code sent to your registered phone and choose a new password of at least 12 characters.", "category": "Access"}
+{"prompt": "How do I reset my password at Example Corp?", "referenceResponse": "Go to the self-service portal at password.example.com, choose Forgot password, enter your employee ID, approve the request in your authenticator app and choose a new password of at least 14 characters.", "category": "Access"}
 {"prompt": "How do I request a new laptop at Example Corp?", "referenceResponse": "Open a Hardware request ticket in the help-desk portal, choose New laptop, add your manager as approver and expect delivery within five working days.", "category": "Hardware"}
 ```
 
@@ -90,4 +90,4 @@ The first command prints `make_bucket: aif-eval-lab-ab-1234`. The second prints 
 
 CLI fallback: `aws s3 rb s3://aif-eval-lab-ab-1234 --force` deletes the bucket and everything in it. It prints a `delete:` line for each object and then `remove_bucket:`.
 
-You paid only for the tokens of five prompts.
+You paid only for the model tokens the job used (five prompts, plus a few changed copies if you kept Robustness) and a few kilobytes of storage.

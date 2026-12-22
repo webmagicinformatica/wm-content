@@ -24,7 +24,7 @@ The higher the layer, the less you manage. The lower the layer, the more control
 A **foundation model** is a large model pre-trained on broad data that can handle many tasks.
 
 - **Amazon Bedrock** gives you foundation models from Amazon and other providers through one API. There are no servers to manage, and you pay per use (per token for on-demand calls).
-- **Amazon Nova** is Amazon's own family of foundation models, available on Bedrock. It includes text models such as Nova Micro, Nova Lite and Nova Pro, and models that create images (Nova Canvas) and video (Nova Reel). Nova is a model family, not a tool for building apps.
+- **Amazon Nova** is Amazon's own family of foundation models, available on Bedrock. It includes Nova Micro (text only), Nova Lite and Nova Pro (text, image and video in, text out), and newer generations such as Nova 2 Lite; the line-up changes, so check the current model catalog. Nova is a model family, not a tool for building apps.
 - **Strands Agents** is an open-source SDK (software development kit) for building agents in code. An agent uses a model and a set of tools; Strands can use tools reached through the Model Context Protocol (MCP), and it works with models on Bedrock and from other providers.
 - **Amazon Bedrock AgentCore** is about running agents, not writing them. It is a set of services to run and operate agents securely at scale, and it works with any agent framework and any model. Its services include a runtime to host agents, memory, a gateway that turns your APIs into tools, identity, observability and policy controls. Check the current AgentCore documentation for the full list.
 
@@ -88,7 +88,7 @@ This tour creates nothing that costs money, as long as you don't deploy anything
 4. Use the console search bar to find **Amazon Bedrock AgentCore** and read its overview of services.
 5. Read the official documentation pages for Amazon Quick, Kiro and Strands Agents.
 6. Write a small table with four columns: team, need, layer and service. Fill it in for the three teams in the worked example and one team from your own work.
-7. Clean up: nothing was created if you followed the steps. If you did create a SageMaker AI domain, delete its apps and then the domain, following the current documentation.
+7. Clean up: nothing was created if you followed the steps. If you did create a SageMaker AI domain, delete its apps and spaces, then its user profiles, then the domain, following "Delete a domain" in the current documentation.
 
 ## Exam tips
 
