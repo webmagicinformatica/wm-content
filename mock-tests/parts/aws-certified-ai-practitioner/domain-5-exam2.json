@@ -1,0 +1,232 @@
+[
+  {
+    "exam": 2,
+    "objective": "5.1 Least-privilege model access with IAM",
+    "type": "single",
+    "prompt": "A media company uses Amazon Bedrock in a shared AWS account. The marketing team's application should be able to call only one approved foundation model for text generation. The team must not be able to create custom models, change guardrails or invoke any other model. What should the company do?",
+    "options": [
+      "Attach the `AmazonBedrockFullAccess` managed policy to the team's role and review AWS CloudTrail logs every week for misuse.",
+      "Create an Amazon Bedrock guardrail with denied topics that block prompts mentioning any model other than the approved one.",
+      "Attach an IAM identity-based policy to the team's role that allows only `bedrock:InvokeModel` on the approved model's ARN.",
+      "Encrypt every other model in the account with an AWS KMS key that the team's role is not allowed to use."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Least privilege means granting only the actions and resources a principal needs. An IAM policy that allows only `bedrock:InvokeModel` on the approved model's ARN blocks every other model, and it grants no permission to create custom models or change guardrails.\n\n- **Full-access managed policy plus CloudTrail review** grants far more than needed. CloudTrail only detects misuse after it happens and does not prevent it.\n- **A guardrail denied topic** filters the content of prompts and responses. It does not decide which models a principal is authorised to call.\n- **Encrypting other models with a KMS key** is not an access-control method for base foundation models. Customers do not encrypt the provider's models, so this cannot restrict invocation.",
+    "references": [
+      {
+        "title": "Identity and access management for Amazon Bedrock",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/security-iam.html"
+      },
+      {
+        "title": "Security best practices in IAM",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.1 Data leakage prevention with PII masking",
+    "type": "single",
+    "prompt": "An HR department builds an assistant on Amazon Bedrock that summarises employee case notes for managers. The summaries must still be returned. However, any email addresses, phone numbers and internal employee IDs (format `EMP-` followed by six digits) in the model's response must be replaced with placeholders. The team wants a managed control rather than custom code. What should the team configure?",
+    "options": [
+      "A guardrail sensitive information filter that masks the email and phone PII types and uses a regex for the employee IDs",
+      "A guardrail content filter set to high strength for the insults and misconduct categories on model responses",
+      "A guardrail denied topic that blocks any model response that discusses personal information about employees",
+      "A guardrail contextual grounding check that rejects responses with low relevance to the original case notes"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Sensitive information filters in Amazon Bedrock Guardrails detect predefined PII types, such as email addresses and phone numbers. They also detect custom patterns that you define with regular expressions. The filter can mask the detected values instead of blocking the whole response, so the summary is still returned.\n\n- **Content filters** target harmful categories such as hate, insults and misconduct (toxicity). They do not detect PII.\n- **A denied topic** blocks the entire response, so managers would not receive a summary at all.\n- **A contextual grounding check** measures whether a response is grounded in the source and relevant to the query. It does not remove personal data.",
+    "references": [
+      {
+        "title": "Detect and filter harmful content by using Amazon Bedrock Guardrails",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html"
+      },
+      {
+        "title": "Amazon Bedrock Guardrails",
+        "url": "https://aws.amazon.com/bedrock/guardrails/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.1 Controlling agent actions with Policy in AgentCore",
+    "type": "single",
+    "prompt": "A retailer runs a customer-service agent on Amazon Bedrock AgentCore. The agent calls a refund tool through AgentCore Gateway. Security requires two things. The agent must never issue a refund above 500 USD, even if a customer manipulates the conversation. The rule must also be managed centrally, outside the agent's code and prompts. What should the team use?",
+    "options": [
+      "An instruction in the agent's system prompt that tells the model never to approve refunds above the limit",
+      "An Amazon Bedrock guardrail denied topic that blocks any customer message about large refunds",
+      "Amazon Bedrock AgentCore Identity, configured so that the agent signs in to the refund system as the customer",
+      "Policy in AgentCore, with a rule that is evaluated on each refund tool call and denies amounts above the limit"
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "Policy in AgentCore lets a team define rules that are checked against the agent's tool calls as they pass through AgentCore Gateway. Enforcement happens outside the model's reasoning, so a manipulated conversation cannot talk the agent past the limit, and the rules are managed centrally.\n\n- **A system prompt instruction** depends on the model following it. Prompt injection or jailbreaking can override it, so it is not a deterministic control.\n- **A guardrail denied topic** filters conversation content. It would block legitimate refund discussions and cannot check the amount parameter of a tool call.\n- **AgentCore Identity** handles authentication and credentials for agents acting on behalf of users. It does not limit the values an agent passes to a tool.",
+    "references": [
+      {
+        "title": "What is Amazon Bedrock AgentCore?",
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html"
+      },
+      {
+        "title": "Amazon Bedrock AgentCore",
+        "url": "https://aws.amazon.com/bedrock/agentcore/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.1 Documenting data origins with Model Cards",
+    "type": "single",
+    "prompt": "A bank's model risk team is reviewing a credit-risk model that was trained in Amazon SageMaker AI. Auditors ask for a single, versioned record for the model. The record must document the model's intended uses, the sources of its training data, its risk rating and its evaluation results. Which AWS feature should the team use to produce this record?",
+    "options": [
+      "The AWS Glue Data Catalog",
+      "Amazon SageMaker Model Cards",
+      "AWS CloudTrail event history",
+      "AWS Artifact compliance reports"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Amazon SageMaker Model Cards provide one place to document a model's details, including:\n\n- intended uses\n- training data sources (data lineage)\n- risk rating\n- evaluation results\n\nThe cards can be versioned and exported to share with auditors.\n\n- **The AWS Glue Data Catalog** stores technical metadata about datasets and tables. It does not record a model's intended use, risk rating or evaluation results.\n- **CloudTrail event history** records API activity in the account. It does not document the model.\n- **AWS Artifact** provides AWS's own compliance reports and agreements. It does not hold documentation about customer models.",
+    "references": [
+      {
+        "title": "Amazon SageMaker Model Cards",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-cards.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.1 Data access control with Secrets Manager",
+    "type": "single",
+    "prompt": "An AWS Lambda function in a Retrieval Augmented Generation (RAG) application queries an Amazon Aurora PostgreSQL vector store. The database user name and password are currently hard-coded in the function's source code. The security team requires three changes: the credentials must be removed from the code, encrypted, and rotated automatically on a schedule. What should the developers do?",
+    "options": [
+      "Store the credentials in AWS Secrets Manager with rotation turned on, and have the function retrieve them at runtime.",
+      "Move the credentials into Lambda environment variables, and update them manually when the security team asks.",
+      "Add the credentials to the foundation model's system prompt, so that the model can pass them to the database.",
+      "Save the credentials in an Amazon S3 object encrypted with SSE-KMS, and read the object when the function starts."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "AWS Secrets Manager stores credentials encrypted with AWS KMS and supports automatic rotation on a schedule, including for Amazon Aurora databases. The Lambda function retrieves the current secret at runtime through its execution role, so no credentials remain in the code.\n\n- **Lambda environment variables** take the credentials out of the code, but rotation stays manual. This fails the scheduled-rotation requirement.\n- **Putting credentials in a system prompt** exposes them to prompt-exposure and injection attacks, and they could leak in model output.\n- **An S3 object with SSE-KMS** is encrypted, but nothing rotates the credentials automatically.",
+    "references": [
+      {
+        "title": "What is AWS Secrets Manager?",
+        "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html"
+      },
+      {
+        "title": "Rotate AWS Secrets Manager secrets",
+        "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.1 Grounding and confidence-based review",
+    "type": "multiple",
+    "prompt": "A pharmaceutical company runs an internal assistant on Amazon Bedrock that answers staff questions about standard operating procedures (SOPs). Testers find that the assistant sometimes invents procedure steps. The company wants to reduce fabricated answers, and it wants reviewers to catch the remaining ones before they reach staff. Which actions should the company take? (Choose two.)",
+    "options": [
+      "Raise the temperature so that the model explores more possible answers before it responds.",
+      "Ground answers with RAG over the approved SOP documents and show source citations.",
+      "Increase the maximum output length so that the model can explain each procedure in more detail.",
+      "Send answers whose confidence score falls below a set threshold to a human reviewer.",
+      "Shorten the system prompt so that the model relies more on its general pre-training knowledge."
+    ],
+    "correct": [
+      1,
+      3
+    ],
+    "explanation": "Two actions meet the requirements:\n\n- **RAG grounding with citations.** Grounding answers in the approved SOP documents reduces fabricated content. Source citations let staff check each answer against the original document.\n- **Confidence thresholds with human review.** Routing low-confidence answers to a human reviewer catches the hallucinations that remain before they reach staff.\n\nThe other options do not help:\n\n- **Raising the temperature** makes outputs more random, which tends to increase invented content.\n- **A longer maximum output** only allows longer answers. It gives the model no authoritative source.\n- **Relying on general pre-training knowledge** moves the model away from the company's own SOPs, which makes fabrication more likely.",
+    "references": [
+      {
+        "title": "Retrieve data and generate AI responses with Amazon Bedrock Knowledge Bases",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html"
+      },
+      {
+        "title": "Generative AI Lens - AWS Well-Architected",
+        "url": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.2 Governance services: Inspector and Config",
+    "type": "multiple",
+    "prompt": "A company self-hosts an open source foundation model on Amazon EC2 instances that run container images stored in Amazon ECR. Its training data is kept in Amazon S3. The security team has two requirements. First, find known software vulnerabilities in the instances and container images. Second, keep a history of configuration changes to the S3 buckets and evaluate those buckets against rules that the team defines. Which AWS services meet these requirements? (Choose two.)",
+    "options": [
+      "Amazon Inspector",
+      "AWS CloudTrail",
+      "AWS Config",
+      "AWS Trusted Advisor",
+      "AWS Artifact"
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "Each requirement maps to one service:\n\n- **Amazon Inspector** scans EC2 instances and container images in Amazon ECR for known software vulnerabilities and unintended network exposure.\n- **AWS Config** records configuration changes for resources such as S3 buckets over time. It evaluates them against managed or custom rules, which meets the second requirement.\n\nThe other services do not meet either requirement:\n\n- **AWS CloudTrail** records API activity. It does not scan for vulnerabilities or evaluate configurations against rules.\n- **AWS Trusted Advisor** runs a fixed set of best-practice checks. It does not keep a configuration history per resource or support rules the team writes.\n- **AWS Artifact** provides AWS compliance reports and agreements. It does not inspect your resources.",
+    "references": [
+      {
+        "title": "What is Amazon Inspector?",
+        "url": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html"
+      },
+      {
+        "title": "What is AWS Config?",
+        "url": "https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.2 Data residency for generative AI",
+    "type": "single",
+    "prompt": "A company in the EU builds a document assistant on Amazon Bedrock. Its data governance policy requires that prompts, documents and model responses are processed and stored only in AWS Regions inside the EU. The team also wants to use cross-Region inference to handle traffic peaks. Which approach meets the residency requirement?",
+    "options": [
+      "Run the workload in an EU Region, and use a global cross-Region inference profile for peak capacity.",
+      "Run the workload in any Region, and encrypt all prompts and responses with a customer managed AWS KMS key.",
+      "Run the workload in an EU Region, and use an EU geographic cross-Region inference profile for peak capacity.",
+      "Run the workload in any Region, and use Amazon Macie to flag any documents that are processed outside the EU."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Data residency depends on where data is stored and processed. A geographic cross-Region inference profile for the EU routes requests only to Regions within the EU. The team gets extra capacity during peaks, and data stays inside the EU boundary.\n\n- **A global cross-Region inference profile** can route requests to Regions outside the EU, which breaks the residency policy.\n- **Encryption with a KMS key** protects confidentiality. It does not control where data is located or processed.\n- **Amazon Macie** discovers sensitive data in Amazon S3. It does not control or enforce the Region where inference runs.",
+    "references": [
+      {
+        "title": "Increase throughput with cross-Region inference",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html"
+      },
+      {
+        "title": "Data protection in Amazon Bedrock",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.2 Governance protocols: review cadence and training",
+    "type": "single",
+    "prompt": "A company approved three generative AI use cases last year. Since then, new model versions have been released, a relevant regulation has changed and new staff have joined the teams that use the applications. The governance lead wants the governance process to stay effective over time. Which approach should the lead recommend?",
+    "options": [
+      "Keep the original approvals in place, because each use case was fully assessed and documented before launch.",
+      "Define a regular review cadence plus reviews triggered by model or regulation changes, and require staff training.",
+      "Let each application team decide when to review its own use case, without a central policy or a set schedule.",
+      "Replace internal reviews with the model providers' published documentation, and review it when a provider asks."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Effective governance protocols combine documented policies with a defined review cadence. Reviews also run when something material changes, such as a new model version or a new regulation. Training requirements ensure that staff understand the policies before they use the systems.\n\n- **Keeping the original approvals** ignores the changes in models, regulation and staff. A one-time approval goes out of date.\n- **Letting each team decide** removes central policy and consistency, so reviews may never happen.\n- **Relying on provider documentation** covers only the model. It cannot assess the company's own use cases, data or regulatory obligations.",
+    "references": [
+      {
+        "title": "Generative AI Lens - AWS Well-Architected",
+        "url": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html"
+      }
+    ]
+  }
+]

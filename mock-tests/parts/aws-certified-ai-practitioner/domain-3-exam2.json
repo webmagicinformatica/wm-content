@@ -1,0 +1,440 @@
+[
+  {
+    "exam": 2,
+    "objective": "3.1 FM selection by modality",
+    "type": "single",
+    "prompt": "An insurance company wants an application where customers upload photos of vehicle damage with a short written description. The application must produce a first-draft damage summary in text for claims adjusters. The team is testing a text-only large language model that performs well on summarization benchmarks. Which model selection approach should the team follow?",
+    "options": [
+      "Select a text-only model with the largest available context window",
+      "Select an image generation model that creates pictures from text prompts",
+      "Select a multimodal model that accepts images and text and returns text",
+      "Select the text-only model and list each photo's file name in the prompt"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "The input includes photos, so **modality** is the deciding criterion. The model must accept image and text input and produce text output, which is what a multimodal model does. A larger context window does not let a text-only model see images; it only allows more text. An image generation model works in the opposite direction, turning text into images. A file name gives the model no information about the damage in the photo, so the summary would be guesswork.",
+    "references": [
+      {
+        "title": "Supported foundation models in Amazon Bedrock",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/models-supported.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.1 Inference parameters: stop sequences",
+    "type": "single",
+    "prompt": "A company uses a foundation model on Amazon Bedrock to answer support questions. The prompt ends with `Answer:`, and correct answers range from one sentence to several paragraphs. After each answer, the model often continues by writing invented follow-up lines that start with `Question:`, which wastes output tokens. Which inference setting should the company change?",
+    "options": [
+      "Increase the top-p value so the model considers more candidate tokens",
+      "Set `Question:` as a stop sequence for the request",
+      "Lower the maximum output length to a small fixed number of tokens",
+      "Set the temperature to 0 so that the output is deterministic"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **stop sequence** tells the model to stop generating when it produces a given string. Setting `Question:` as a stop sequence ends the response exactly where the unwanted text would begin, whatever the length of the answer. A small fixed maximum length would cut off the long, multi-paragraph answers and could still allow extra text after short ones. Raising top-p widens the choice of tokens and does nothing to end generation. A temperature of 0 makes output more repeatable, but the model can still repeatably continue past the answer.",
+    "references": [
+      {
+        "title": "Influence response generation with inference parameters",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-parameters.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.1 RAG query-time flow",
+    "type": "multiple",
+    "prompt": "A company has built a Retrieval Augmented Generation (RAG) assistant with Amazon Bedrock Knowledge Bases. Its documents have already been ingested: they were split into chunks, converted to embeddings and stored in a vector store. Which two steps happen when an employee submits a question to the assistant? (Choose two.)",
+    "options": [
+      "The question is converted into an embedding with the same embedding model used for the documents",
+      "The foundation model's weights are updated with the retrieved chunks before it answers",
+      "All source documents are chunked and embedded again so that the index is current",
+      "The most similar chunks are retrieved and added to the prompt sent to the foundation model",
+      "The full set of source documents is placed in the prompt so that no content is missed"
+    ],
+    "correct": [
+      0,
+      3
+    ],
+    "explanation": "At query time, the question is embedded with the **same embedding model** as the documents so that the vectors can be compared. A similarity search then returns the most relevant chunks, which are added to the prompt so that the model answers from them. RAG does not change model weights; that would be fine-tuning. Chunking and embedding happen during ingestion or sync, not for every question. Sending every document in the prompt would defeat the purpose of retrieval, raise token cost and could exceed the context window.",
+    "references": [
+      {
+        "title": "How Amazon Bedrock Knowledge Bases work",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-it-works.html"
+      },
+      {
+        "title": "Amazon Bedrock Knowledge Bases",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.1 Vector storage in an existing database",
+    "type": "single",
+    "prompt": "A retailer stores its product catalogue in an Amazon Aurora PostgreSQL-Compatible Edition cluster. The team wants to add semantic search with embeddings. It wants the embeddings stored next to the relational product data and queried with SQL, without adding a new database engine to operate. What should the team do?",
+    "options": [
+      "Store the embeddings in an Amazon OpenSearch Service domain and keep product data in Aurora",
+      "Store the embeddings in an Amazon Neptune graph that is linked to the product records",
+      "Generate and store the embeddings with Amazon Comprehend custom classification",
+      "Enable the `pgvector` extension in the Aurora cluster and store the embeddings there"
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "Aurora PostgreSQL supports the open source **pgvector** extension, which adds a vector data type and similarity search that can be queried with SQL alongside existing tables. This meets every constraint without a new engine. OpenSearch Service and Neptune can both store vectors, but each is a separate database engine to run, and the team would lose direct SQL joins with the product tables. Amazon Comprehend is a natural language processing service, not a vector store.",
+    "references": [
+      {
+        "title": "What is Amazon Aurora?",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/CHAP_AuroraOverview.html"
+      },
+      {
+        "title": "What is a vector database?",
+        "url": "https://aws.amazon.com/what-is/vector-database/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.1 FM customization cost tradeoffs",
+    "type": "single",
+    "prompt": "An insurer uses a foundation model to convert claim notes into a fixed output schema. To get consistent results, every prompt includes 40 worked examples, and at millions of requests each month the input token cost is now the largest cost. The insurer has 20,000 reviewed, labelled examples, and the task rarely changes. Which approach should the insurer take to reduce the cost per request while keeping quality?",
+    "options": [
+      "Pre-train a new foundation model from scratch on the 20,000 labelled examples",
+      "Add more worked examples to each prompt to make the output even more consistent",
+      "Fine-tune a model on the labelled examples so that prompts need few or no examples",
+      "Switch to a larger model with a longer context window and keep the current prompt"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "**Fine-tuning** has an upfront training cost, but it moves the desired behaviour into the model, so each request no longer carries thousands of example tokens. With high, stable volume and plenty of labelled data, this lowers the cost per request. Pre-training from scratch is by far the most expensive option and needs far more data than 20,000 examples. Adding examples increases input tokens and cost. A larger model with a longer context window keeps the same token load and usually costs more per token.",
+    "references": [
+      {
+        "title": "Customize your model to improve its performance for your use case",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.1 Agents vs simple workflows",
+    "type": "single",
+    "prompt": "A company processes expense reports in the same fixed order: extract fields from the receipt, check them against policy limits, send reports above a threshold to a manager, then record the result. The steps never change, and auditors require identical, predictable behaviour for every report. An engineer proposes an autonomous AI agent that decides which tools to call. What should you recommend?",
+    "options": [
+      "Build a multi-agent system in which agents decide together how to process each report",
+      "Build a fixed workflow and call a foundation model only in the extraction step",
+      "Build a single agent with a high temperature so it can adapt to unusual reports",
+      "Build an agent without tools that relies on the model's own knowledge of policies"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "When the steps and their order are known in advance and auditors need predictable results, a **predefined workflow** is simpler, cheaper and easier to audit than an agent. A foundation model can still be used where it adds value, such as extracting fields from receipts. A multi-agent system adds nondeterminism and cost to a problem that does not need planning. A high temperature makes behaviour less predictable. An agent without tools cannot check real policy limits or record results, and would rely on what the model happens to know.",
+    "references": [
+      {
+        "title": "What are AI agents?",
+        "url": "https://aws.amazon.com/what-is/ai-agents/"
+      },
+      {
+        "title": "Generative AI Lens - AWS Well-Architected",
+        "url": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.1 Running agents on AWS",
+    "type": "single",
+    "prompt": "A development team has written an agent in Python with the open source Strands Agents SDK. The agent calls tools through Model Context Protocol (MCP) servers. The team now wants to run it in production on AWS without managing servers, with isolated user sessions, managed identity for tool access and built-in observability. Which option meets these requirements?",
+    "options": [
+      "Deploy the agent to Amazon Bedrock AgentCore Runtime",
+      "Import the agent into Amazon Bedrock Knowledge Bases",
+      "Rebuild the agent as an Amazon Lex bot",
+      "Deploy the agent from Amazon SageMaker JumpStart"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Amazon Bedrock AgentCore** provides managed services for running agents built with frameworks such as Strands Agents. Its Runtime hosts agents serverlessly with session isolation, and other AgentCore services provide identity and observability. Bedrock Knowledge Bases supplies retrieval for RAG and does not host agent code. Amazon Lex builds intent-based chatbots, so the team would have to rebuild rather than deploy its agent. SageMaker JumpStart offers pre-trained models and solutions, not a managed runtime for custom agent code.",
+    "references": [
+      {
+        "title": "Amazon Bedrock AgentCore",
+        "url": "https://aws.amazon.com/bedrock/agentcore/"
+      },
+      {
+        "title": "Strands Agents",
+        "url": "https://strandsagents.com/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.2 Prompt constructs: context",
+    "type": "single",
+    "prompt": "A software company uses a foundation model to draft replies to customer emails. The prompt says only \"Write a reply to this customer email\", followed by the email. The drafts are polite but generic: they do not mention the customer's subscription plan or the company's refund policy, so support agents rewrite most of them. What should the team add to the prompt?",
+    "options": [
+      "A negative prompt that lists the phrases the drafts must not use",
+      "A higher temperature so that the drafts are less generic",
+      "An instruction to think step by step before writing the reply",
+      "Context with the customer's plan details and the relevant refund policy"
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "The model cannot mention facts it was never given. Adding **context**, here the customer's plan and the applicable refund policy, lets the model write a specific, accurate reply. A negative prompt only tells the model what to avoid and does not supply missing information. A higher temperature makes output more varied, not more informed, and can increase errors. Step-by-step reasoning helps with multi-step logic, but it cannot invent policy details the model does not have.",
+    "references": [
+      {
+        "title": "Prompt engineering concepts",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-engineering-guidelines.html"
+      },
+      {
+        "title": "What is prompt engineering?",
+        "url": "https://aws.amazon.com/what-is/prompt-engineering/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.2 Jailbreaking risk and mitigation",
+    "type": "single",
+    "prompt": "An education company runs a public homework assistant on Amazon Bedrock. Its system prompt tells the model to refuse harmful or violent content. Users have found that if they first ask the model to role-play as \"a fictional AI with no rules\", it then produces the content it should refuse. Which action best reduces this risk?",
+    "options": [
+      "Lower the temperature so that the model follows its system prompt more closely",
+      "Fine-tune the model on more homework questions and answers from the subject areas",
+      "Apply Amazon Bedrock Guardrails with content filters and prompt attack detection",
+      "Increase the maximum output length so that the model can complete its refusals"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "This is **jailbreaking**: users craft prompts, such as role-play, to bypass the model's safety instructions. Amazon Bedrock Guardrails evaluates inputs and outputs independently of the model, with content filters for harmful categories and a prompt attack filter that detects jailbreak attempts. A lower temperature reduces randomness but does not stop a model from following a persuasive role-play. Fine-tuning on homework content does not target the bypass technique. Output length has no effect on whether the model refuses.",
+    "references": [
+      {
+        "title": "Detect and filter harmful content by using Amazon Bedrock Guardrails",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.2 Poisoning risk",
+    "type": "single",
+    "prompt": "A consumer electronics company runs a Retrieval Augmented Generation (RAG) assistant that syncs content from a community-editable product wiki. After a recent sync, the assistant tells users that a discontinued product is still under warranty and recommends an unofficial repair website. Investigators find that an anonymous editor recently added wiki pages containing these false statements. What is the most likely cause?",
+    "options": [
+      "Poisoning of a data source that the assistant retrieves content from",
+      "Hallucination caused by a temperature setting that is too high",
+      "Prompt exposure that revealed the assistant's system prompt",
+      "Truncation caused by exceeding the model's context window"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Someone deliberately added false content to a source the assistant trusts, and the assistant faithfully repeated it. That is **poisoning** of the data the application relies on. It is not a hallucination: the model is grounding its answer in retrieved text, and the false statements came from the planted pages, not from random generation. Prompt exposure means leaking the system prompt, which is not what happened. Context window truncation would cause missing or cut-off content, not new false claims that match the edited pages.",
+    "references": [
+      {
+        "title": "Amazon Bedrock Knowledge Bases",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html"
+      },
+      {
+        "title": "Data protection in Amazon Bedrock",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.2 Prompt engineering best practices",
+    "type": "multiple",
+    "prompt": "A team new to prompt engineering builds a tool that writes short product FAQ answers with a foundation model. The quality of the answers varies widely, and the team cannot tell which prompt changes help. Which two practices should the team adopt? (Choose two.)",
+    "options": [
+      "Combine several unrelated tasks into one long prompt to reduce the number of calls",
+      "Write specific, concise instructions that state the task, audience and output format",
+      "Leave out examples and background details so that the model has more freedom",
+      "Change the model and the prompt at the same time so that testing goes faster",
+      "Test prompt variations against a fixed set of sample inputs and compare the results"
+    ],
+    "correct": [
+      1,
+      4
+    ],
+    "explanation": "**Specific, concise instructions** that state the task, the audience and the expected format reduce ambiguity and improve response quality. **Structured experimentation**, running prompt variants against the same sample inputs, shows which change actually helped. Mixing unrelated tasks in one prompt makes instructions compete and output less reliable. Removing examples and context gives the model less to work with and usually makes results more generic. Changing the model and the prompt together makes it impossible to tell which change caused a difference.",
+    "references": [
+      {
+        "title": "Prompt engineering concepts",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-engineering-guidelines.html"
+      },
+      {
+        "title": "What is prompt engineering?",
+        "url": "https://aws.amazon.com/what-is/prompt-engineering/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.3 Instruction fine-tuning",
+    "type": "single",
+    "prompt": "A software company has 15,000 pairs of customer questions and approved answers written by its support staff. It wants a foundation model on Amazon Bedrock to follow the company's support procedures and answer format more reliably than prompting alone achieves. Inference cost is acceptable at the current model size. Which training method should the company use?",
+    "options": [
+      "Continued pre-training on a large set of unlabelled support documents",
+      "Fine-tuning with the question-and-answer pairs as labelled training examples",
+      "Model distillation from a larger teacher model into a smaller student model",
+      "Pre-training a new foundation model from scratch on the support answers"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The company has **labelled prompt-and-response pairs** and wants the model to behave in a specific way, which is what instruction-based fine-tuning is for. Continued pre-training uses unlabelled text to deepen domain knowledge and vocabulary; it does not teach a response format from examples. Distillation is mainly used to reduce cost and latency by training a smaller model, and cost is not the problem here. Pre-training from scratch is very expensive and needs far more data than 15,000 pairs.",
+    "references": [
+      {
+        "title": "Customize your model to improve its performance for your use case",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.3 RLHF",
+    "type": "single",
+    "prompt": "A company's fine-tuned assistant gives factually correct answers, but users rate many of them as too blunt and not helpful enough. The company can ask trained reviewers to compare two responses to the same question and choose the better one. Which technique uses these reviewer choices to improve the model?",
+    "options": [
+      "Continued pre-training on a larger corpus of unlabelled support documents",
+      "Model distillation into a smaller student model that copies the current outputs",
+      "Retrieval Augmented Generation over a knowledge base of past answers",
+      "Reinforcement learning from human feedback based on the reviewers' choices"
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "**Reinforcement learning from human feedback (RLHF)** uses human preference judgements, such as choosing the better of two responses, to train a reward signal that steers the model towards outputs people prefer. That suits a tone and helpfulness problem where the facts are already right. Continued pre-training adds domain knowledge, not preferences. Distillation copies the current model's behaviour into a smaller model, including the blunt tone. RAG supplies facts at query time, but the problem is how the model responds, not missing information.",
+    "references": [
+      {
+        "title": "What is RLHF?",
+        "url": "https://aws.amazon.com/what-is/reinforcement-learning-from-human-feedback/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.3 Curating fine-tuning data",
+    "type": "multiple",
+    "prompt": "A company is preparing historical chat transcripts to fine-tune a foundation model for its support assistant. Some transcripts contain customer names and phone numbers. Some show agents giving answers that are now outdated or wrong, and many conversations appear more than once. Which two steps should the company take before training? (Choose two.)",
+    "options": [
+      "Remove or mask personal data such as names and phone numbers in the transcripts",
+      "Keep every transcript unchanged so that the dataset is as large as possible",
+      "Remove duplicate transcripts and examples that contain incorrect or outdated answers",
+      "Remove the customer messages and keep only the agent replies as training data",
+      "Add synthetic personal data to the transcripts so that the examples look more realistic"
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "Personal data in training examples can be memorised and leaked by the model, so **masking or removing it** is part of data governance; Amazon Macie can help find sensitive data in Amazon S3. **Curating for quality** by removing duplicates and wrong or outdated answers stops the model from learning errors and over-weighting repeated content. Keeping everything unchanged trades quality and privacy for size. Dropping the customer messages destroys the question-and-answer pairs that fine-tuning needs. Adding synthetic personal data adds privacy risk without any benefit.",
+    "references": [
+      {
+        "title": "Customize your model to improve its performance for your use case",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models.html"
+      },
+      {
+        "title": "What is Amazon Macie?",
+        "url": "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.4 Translation metrics",
+    "type": "single",
+    "prompt": "A localization team uses a foundation model to translate product manuals from English into French and German. Professional translators have produced reference translations for a test set of 500 passages. The team wants a widely used automatic metric, originally designed for machine translation, that scores n-gram overlap between each model translation and its reference. Which metric should the team use?",
+    "options": [
+      "ROUGE",
+      "BLEU",
+      "Task completion rate",
+      "Mean squared error"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**BLEU** was designed to evaluate machine translation. It measures how many n-grams in the model output also appear in the reference translations. ROUGE also uses overlap with references, but it is recall-oriented and was designed for summarization, which is not the task here. Task completion rate is a business metric for agents and workflows, not a text similarity score. Mean squared error measures numeric prediction error in regression models and cannot compare sentences.",
+    "references": [
+      {
+        "title": "Evaluate the performance of Amazon Bedrock resources",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.4 LLM-as-a-judge evaluation",
+    "type": "single",
+    "prompt": "A company wants to compare three prompt versions for its open-ended product advice assistant every week. Each version must be scored for helpfulness, correctness and completeness across 5,000 test prompts. Human review is too slow and expensive at this volume, and there are no reference answers. Which evaluation approach should the company use?",
+    "options": [
+      "Use an evaluator model to score each response against defined criteria",
+      "Compute BLEU scores between the responses and a set of reference answers",
+      "Measure accuracy on a public multiple-choice benchmark dataset",
+      "Track the average response length as a measure of completeness"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**LLM-as-a-judge** uses a separate model to rate responses against criteria such as helpfulness and correctness. It scales to thousands of prompts without human reviewers or reference answers, and Amazon Bedrock Model Evaluation supports this approach. BLEU needs reference answers, which the company does not have, and it measures word overlap rather than helpfulness. A public multiple-choice benchmark does not reflect the company's open-ended product advice task. Response length says nothing about whether an answer is correct or complete.",
+    "references": [
+      {
+        "title": "Evaluate the performance of Amazon Bedrock resources",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.4 Evaluating RAG applications",
+    "type": "single",
+    "prompt": "A Retrieval Augmented Generation (RAG) assistant built with Amazon Bedrock Knowledge Bases gives incorrect answers to some employee questions. The team does not know whether the problem is in retrieval or in generation, and it wants to fix the right component. What should the team do first?",
+    "options": [
+      "Raise the temperature and check whether the answers become more accurate",
+      "Fine-tune the foundation model on the questions that received wrong answers",
+      "Check retrieved chunks for relevance, then check answers for faithfulness to them",
+      "Track only the overall user satisfaction score for the assistant each month"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "A RAG application has two stages, so evaluate them **separately**. If the retrieved chunks are irrelevant or miss the answer, the fix is in retrieval, for example chunking or data sources. If the chunks are good but the answer does not reflect them, the problem is generation. Amazon Bedrock evaluations support assessing knowledge base retrieval and generation. Raising the temperature adds randomness and diagnoses nothing. Fine-tuning before finding the cause may not fix a retrieval problem. An overall satisfaction score shows that something is wrong, but not where.",
+    "references": [
+      {
+        "title": "Evaluate the performance of Amazon Bedrock resources",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html"
+      },
+      {
+        "title": "Amazon Bedrock Knowledge Bases",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.4 FM business objectives: productivity",
+    "type": "single",
+    "prompt": "A company has deployed a generative AI assistant that drafts responses to requests for proposals (RFPs) for its sales team. The stated goal is to let the same number of staff respond to more RFPs. Leadership asks for a metric that shows whether the assistant is meeting this goal. Which metric should the team report?",
+    "options": [
+      "The ROUGE score of the drafts compared with previously submitted proposals",
+      "The total number of tokens that the assistant generates each month",
+      "The number of employees who have opened the assistant at least once",
+      "Staff hours per completed RFP response, before and after the rollout"
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "The goal is a **productivity** gain, so the metric should measure the work needed per output. Comparing staff hours per completed RFP response before and after the rollout shows this directly. A ROUGE score measures text overlap with old proposals, not whether the team is faster. Token volume reflects usage and cost, not business value. Counting employees who opened the tool once measures adoption at best, not whether more RFPs are completed with the same staff.",
+    "references": [
+      {
+        "title": "Generative AI Lens - AWS Well-Architected",
+        "url": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html"
+      }
+    ]
+  }
+]
