@@ -2,7 +2,7 @@
 <p>Continue from <strong>Lab: Share one blob with a user delegation SAS</strong>: you need the storage account <code>stshopkart&lt;tag&gt;</code> in <code>rg-azlab-st</code>, with your data role and the <code>invoices</code> container.</p>
 <p><strong>Goal:</strong> host a static page from the storage account, then lock the account down with its firewall.</p>
 <h2>1. Host a static website</h2>
-<ol><li>Select <strong>Data management</strong> &gt; <strong>Static website</strong>. Static website = <strong>Enabled</strong>, Index document name = <code>index.html</code>, Error document path = <code>index.html</code>. <strong>Save</strong>.</li><li>Copy the <strong>Primary endpoint</strong> it shows (ending in <code>web.core.windows.net</code>).</li></ol>
+<ol><li>In the storage account menu, search for <strong>Static website</strong> and open it. Static website = <strong>Enabled</strong>, Index document name = <code>index.html</code>, Error document path = <code>index.html</code>. <strong>Save</strong>.</li><li>Azure creates a container named <code>$web</code>. Copy the <strong>Primary endpoint</strong> it shows (ending in <code>web.core.windows.net</code>).</li></ol>
 <p>Create and upload the page from Cloud Shell (set <code>SA</code> to the name you chose):</p>
 <pre><code class="language-bash">SA=stshopkart$TAG
 echo '&lt;h1&gt;ShopKart&lt;/h1&gt;&lt;p&gt;Fresh masala tea, delivered.&lt;/p&gt;' &gt; index.html
@@ -11,9 +11,9 @@ az storage blob upload --account-name $SA -c '$web' -n index.html -f index.html 
 curl -s $(az storage account show -n $SA --query primaryEndpoints.web -o tsv)
 </code></pre>
 <p><strong>What you should see:</strong> your HTML in Cloud Shell and in the browser at the primary endpoint.</p>
-<p>For your own domain and an edge cache, Azure Front Door goes in front. Look at <strong>Front Door and CDN profiles</strong> &gt; <strong>Create</strong> and the pricing page, then cancel: the Standard tier has a monthly base fee.</p>
+<p>For your own domain and an edge cache, Azure Front Door goes in front. In the storage account menu, search for <strong>Front Door and CDN</strong> and look at the Standard and Premium options, then leave without creating anything: the Standard tier has a monthly base fee.</p>
 <h2>2. Close the firewall</h2>
-<ol><li>Generate a fresh read-only SAS for <code>invoice.txt</code> as in <strong>Lab: Share one blob with a user delegation SAS</strong> (the first one has probably expired) and copy its URL.</li><li>Select <strong>Security + networking</strong> &gt; <strong>Networking</strong>. Under public network access choose the option that allows only selected virtual networks and IP addresses, add no addresses, and <strong>Save</strong>.</li><li>Open your SAS URL again.</li></ol>
+<ol><li>Generate a fresh read-only SAS for <code>invoice.txt</code> as in <strong>Lab: Share one blob with a user delegation SAS</strong> (the first one has probably expired) and copy its URL. A banner notes that shared key access is off, so only <strong>User delegation key</strong> is available.</li><li>In the storage account menu, search for <strong>Networking</strong> and open it. <strong>Public network access</strong> shows <strong>Enabled from all networks</strong>. Select <strong>Manage</strong>, keep <strong>Enable</strong>, and change the scope to <strong>Enabled from selected networks</strong>. A warning asks for at least one rule: add no virtual networks and no IP addresses, and <strong>Save</strong>. Access rules now show none.</li><li>Open your SAS URL again.</li></ol>
 <p><strong>What you should see:</strong> an <strong>AuthorizationFailure</strong> (403) error. The firewall now refuses every network you have not allowed. With key access off, only Entra ID can authorize requests.</p>
 <h2>3. Check your work</h2>
 <pre><code class="language-bash">az storage account show -n $SA --query "{sku:sku.name, tls:minimumTlsVersion, publicBlob:allowBlobPublicAccess, sharedKey:allowSharedKeyAccess, firewall:networkRuleSet.defaultAction}" -o table

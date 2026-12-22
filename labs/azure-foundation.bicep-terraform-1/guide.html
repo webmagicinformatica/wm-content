@@ -1,5 +1,5 @@
 <p><strong>Where / cost:</strong> the Azure portal and Cloud Shell (Bash), which includes Bicep. About 17 minutes. Infrastructure as code is written in files, so this lab is closer to half portal, half CLI: you write and run the file in Cloud Shell, and use the portal to deploy a template, read deployment history and export a template. One Standard LRS storage account costs well under ₹1.</p>
-<p><strong>Goal:</strong> deploy a storage account from a template in the portal, preview and deploy a Bicep file with what-if, change a parameter, and read deployment history.</p>
+<p><strong>Goal:</strong> deploy a storage account from a template in the portal, preview changes to a Bicep file with what-if, deploy a safe change, and read deployment history.</p>
 <h2>1. Write the Bicep file</h2>
 <ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <strong>Create</strong>. On <strong>Basics</strong>: Subscription = your subscription, Resource group = <code>rg-azlab-iac</code>, Region = <strong>(Asia Pacific) Central India</strong>. Select <strong>Review + create</strong>, then <strong>Create</strong>.</li><li>Open Cloud Shell (Bash) and run the block below. It writes <code>main.bicep</code> and compiles it to an ARM template, <code>main.json</code>.</li></ol>
 <pre><code class="language-bash">mkdir -p ~/iac &amp;&amp; cd ~/iac
@@ -28,25 +28,30 @@ EOF
 az bicep build --file main.bicep
 code main.json
 </code></pre>
-<p><strong>What you should see:</strong> the editor opens <code>main.json</code>. Compare its length with the 20-line Bicep file. Copy the whole JSON; you need it next.</p>
+<p><strong>What you should see:</strong> the editor opens <code>main.json</code>. Compare its length (about 50 lines) with the 20-line Bicep file. Copy the whole JSON; you need it next.</p>
 <h2>2. Deploy the template from the portal</h2>
-<ol><li>In the portal search bar, type <strong>Deploy a custom template</strong> and open it. Select <strong>Build your own template in the editor</strong>.</li><li>Replace the editor contents with the JSON you copied and select <strong>Save</strong>.</li><li><strong>Basics</strong>: Resource group = <code>rg-azlab-iac</code>. The parameters <strong>Location</strong> and <strong>Sku Name</strong> appear from the template; leave <strong>Standard_LRS</strong>. <strong>Review + create</strong>, <strong>Create</strong>.</li><li>When it finishes, open <strong>Outputs</strong> on the deployment page to see <code>storageId</code>.</li></ol>
+<ol><li>In the portal search bar, type <strong>Deploy a custom template</strong> and open it. Select <strong>Build your own template in the editor</strong>.</li><li>Replace the editor contents with the JSON you copied. The outline shows two parameters, one variable and one resource. Select <strong>Save</strong>.</li><li><strong>Basics</strong>: Resource group = <code>rg-azlab-iac</code>. The parameters <strong>Location</strong> and <strong>Sku Name</strong> appear from the template; leave <strong>Standard_LRS</strong>. <strong>Review + create</strong>, <strong>Create</strong>.</li><li>When it finishes, open <strong>Outputs</strong> on the deployment page to see <code>storageId</code>.</li></ol>
 <p><em>Why it matters:</em> the portal, the CLI and templates all go through Resource Manager. A template gives the same result every time.</p>
 <h2>3. Preview and redeploy with what-if</h2>
 <pre><code class="language-bash">cd ~/iac
 az deployment group what-if -g rg-azlab-iac --template-file main.bicep
 az deployment group what-if -g rg-azlab-iac --template-file main.bicep --parameters skuName=Standard_ZRS
 </code></pre>
-<p><strong>What you should see:</strong> the first what-if shows no changes (the account appears as <code>Nochange</code> or <code>Ignore</code>): deploying the same file twice changes nothing, which is idempotency. The second shows <code>~ Modify</code> of <code>sku.name</code>.</p>
-<pre><code class="language-bash">az deployment group create -g rg-azlab-iac --template-file main.bicep --parameters skuName=Standard_ZRS --output none
+<p><strong>What you should see:</strong> the first what-if shows <code>Nochange</code>: deploying the same file twice changes nothing, which is idempotency. The second is stopped by the preflight check: Azure cannot switch an existing account from LRS to ZRS in place. What-if catches it before anything changes.</p>
+<p>So change something Azure can change: set the <code>env</code> tag to <code>demo</code> and preview again.</p>
+<pre><code class="language-bash">sed -i "s/env: 'lab'/env: 'demo'/" main.bicep
+az deployment group what-if -g rg-azlab-iac --template-file main.bicep
+</code></pre>
+<p><strong>What you should see:</strong> <code>~ Modify</code> of <code>tags.env</code>, from <code>"lab"</code> to <code>"demo"</code>, and one resource to modify.</p>
+<pre><code class="language-bash">az deployment group create -g rg-azlab-iac --template-file main.bicep --output none
 az deployment group create -g rg-azlab-iac --template-file main.bicep --parameters skuName=Standard_GRS
 </code></pre>
 <p><strong>What you should see:</strong> the first succeeds; the second fails validation because <code>Standard_GRS</code> is not in the <code>@allowed</code> list. The file stops bad values before anything is deployed.</p>
 <h2>4. Read deployment history and export</h2>
-<ol><li>Open <code>rg-azlab-iac</code> &gt; <strong>Settings</strong> &gt; <strong>Deployments</strong>. You see the portal deployment and the CLI ones, each with status, time and inputs.</li><li>Open the storage account &gt; <strong>Overview</strong>: Replication is now <strong>Zone-redundant storage (ZRS)</strong>.</li><li>In the resource group select <strong>Automation</strong> &gt; <strong>Export template</strong>. Look at the generated template, and note that exported templates are a starting point, not clean code.</li></ol>
+<ol><li>Open <code>rg-azlab-iac</code> &gt; <strong>Settings</strong> &gt; <strong>Deployments</strong>. You see the portal deployment and the CLI one, each with status and time.</li><li>Open the storage account &gt; <strong>Overview</strong>: Replication is still <strong>Locally-redundant storage (LRS)</strong>, and the tags are <code>app: shopkart</code> and <code>env: demo</code>, from the file.</li><li>In the resource group select <strong>Automation</strong> &gt; <strong>Export template</strong>. Azure writes a template for what exists, as ARM, Bicep or Terraform. Names are hard-coded and every setting is listed. Note that exported templates are a starting point, not clean code.</li></ol>
 <p><em>Why it matters:</em> the default deployment mode is incremental. Complete mode would also delete anything in the group that is not in the file, so use it with care.</p>
 <h2>5. Check your work</h2>
-<p>In the portal: <code>rg-azlab-iac</code> has one storage account with ZRS replication and tags <code>app</code> and <code>env</code>, and its <strong>Deployments</strong> page lists several deployments. Or:</p>
+<p>In the portal: <code>rg-azlab-iac</code> has one storage account with LRS replication and tags <code>app: shopkart</code> and <code>env: demo</code>, and its <strong>Deployments</strong> page lists the portal and CLI deployments. Or:</p>
 <pre><code class="language-bash">az resource list -g rg-azlab-iac --query "[].{name:name, sku:sku.name, tags:tags}" -o table
 </code></pre>
 <h2>6. Clean up</h2>
