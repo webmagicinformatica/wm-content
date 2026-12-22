@@ -260,6 +260,8 @@ def assemble(spec: dict, by_domain: dict[str, list[dict]]) -> dict:
         pack["pass_percent"] = spec["pass_percent"]
     if spec.get("certification"):
         pack["certification"] = spec["certification"]
+        if spec.get("certification_fill_empty"):
+            pack["certification_fill_empty"] = True
     pack["domains"] = [{"name": d["name"], "weight": d["weight"]} for d in spec["domains"]]
     pack["exams"] = exams
     return pack
