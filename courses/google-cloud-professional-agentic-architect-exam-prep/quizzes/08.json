@@ -1,0 +1,116 @@
+{
+  "section": "Deploying, monitoring and troubleshooting agents",
+  "title": "Deploying, monitoring and troubleshooting agents: Section Quiz",
+  "questions": [
+    {
+      "question": "Your team wants to host an ADK support agent with as little operational work as possible. It needs managed sessions and long-term memory, and you don't want to run your own session store. Which runtime fits best?",
+      "options": [
+        "Agent Runtime, which provides managed sessions and memory",
+        "GKE, with a session database that you deploy and operate",
+        "Cloud Run, using the in-memory session service in production",
+        "Cloud Run, keeping session state in environment variables"
+      ],
+      "correct_index": 0,
+      "explanation": "Agent Runtime is managed agent hosting with sessions, memory and evaluation built in, so you don't operate a session store. Cloud Run suits agents behind your own API, but the in-memory session service is for tests and loses state between instances."
+    },
+    {
+      "question": "An architect suggests GKE for a new agent, even though GKE means more to operate than Agent Runtime or Cloud Run. Which requirement makes that extra operational work worth it?",
+      "options": [
+        "You want the agent to scale to zero when nobody uses it",
+        "You want sessions and memory managed for you by default",
+        "You need GPUs and full control to self-host a model",
+        "You want the shortest path from ADK code to an endpoint"
+      ],
+      "correct_index": 2,
+      "explanation": "GKE gives full control, GPUs and room for self-hosted models, at the cost of more to operate. Scaling to zero is a strength of Cloud Run, so it doesn't justify choosing GKE."
+    },
+    {
+      "question": "To test quickly, a teammate deployed the support agent to Cloud Run with unauthenticated access allowed. The agent can read ticket data. What should you do?",
+      "options": [
+        "Keep it public but share the service URL only with your team",
+        "Require authentication and have callers send an identity token",
+        "Tell the agent in its instruction to refuse requests from strangers",
+        "Add a shared API key to the system instruction and check it"
+      ],
+      "correct_index": 1,
+      "explanation": "Agent endpoints should never be public and unauthenticated: require authentication and call the service with an identity token, for example from gcloud auth print-identity-token. A hidden URL is not access control, because anyone who finds it can still call the agent."
+    },
+    {
+      "question": "A deployed agent's tool needs an API key for a third-party ticketing system. Where should that key live?",
+      "options": [
+        "Pass it as a plain environment variable in the deploy command",
+        "Write it into the instruction so the tool can read it there",
+        "Hard-code it in agent.py and keep the repository private",
+        "Store it in Secret Manager and expose it to the service"
+      ],
+      "correct_index": 3,
+      "explanation": "Secrets for a deployed agent belong in Secret Manager, with access granted to the agent's service identity. A plain environment variable or hard-coded value is visible to anyone who can read the service configuration or the code."
+    },
+    {
+      "question": "A user reports a slow answer. Cloud Logging shows the request took nine seconds and ended without an error. What does Cloud Trace add that the logs don't show?",
+      "options": [
+        "An automatic timeout added to whichever tool was slowest",
+        "The full text of each prompt, with personal data left unmasked",
+        "A waterfall of spans timing each model and tool call",
+        "Proof that the answer was grounded in the right documents"
+      ],
+      "correct_index": 2,
+      "explanation": "A trace breaks one request into spans for each model and tool call, so you can see where the nine seconds went. Traces don't prove grounding or fix anything automatically, and personal data should be kept out of logs and traces alike."
+    },
+    {
+      "question": "A trace shows the agent calling its search_orders tool eight times with the same arguments before the request times out. What is the most likely problem and the first fix?",
+      "options": [
+        "Drift; pin the model version and re-run the evaluation",
+        "A reasoning loop; add a step limit and clearer tool errors",
+        "A quota limit; request more quota and add retries with backoff",
+        "A slow tool; put a cache in front of search_orders"
+      ],
+      "correct_index": 1,
+      "explanation": "Repeated calls to the same tool with the same arguments are the trace pattern of a reasoning loop; a step limit stops it, and a clearer tool error lets the model act differently. Caching would make each call faster but the agent would still loop."
+    },
+    {
+      "question": "After the model version behind your agent changed, some answers became noticeably different, although your code and prompts did not change. What is the best response?",
+      "options": [
+        "Add retries with backoff to every call the agent makes to the model",
+        "Pin the model version and re-run the evalset before upgrading",
+        "Clear session state and Memory Bank entries for every user",
+        "Raise the tool timeouts so the model has more time to answer"
+      ],
+      "correct_index": 1,
+      "explanation": "This is drift caused by a model version change: pin the version so it changes only when you choose, and re-evaluate before moving to a new one. Retries with backoff help with system failures such as timeouts, not with answers that have changed."
+    },
+    {
+      "question": "A trace shows two independent lookups running one after the other for about two seconds each, and the inventory tool sometimes hangs for thirty seconds. Which change fixes the tool-invocation latency?",
+      "options": [
+        "Add more few-shot examples so the model picks tools more quickly",
+        "Switch to a larger model so the agent plans the calls faster",
+        "Raise the step limit so the agent has room to finish the work",
+        "Run the independent calls in parallel and set a timeout on each"
+      ],
+      "correct_index": 3,
+      "explanation": "The slow spans are in the tools, so the fix is in the tools: run independent calls in parallel and add timeouts so one hanging call can't stall the request. A larger model adds cost and latency to the model calls and does nothing about the slow tools."
+    },
+    {
+      "question": "Hundreds of requests an hour call the same product-catalogue tool with the same arguments, and the catalogue changes only once a day. How can you cut cost and latency?",
+      "options": [
+        "Cache tool results in Memorystore for Redis with a daily expiry",
+        "Copy the whole catalogue into each user's session state",
+        "Use the largest model for every step to avoid repeat calls",
+        "Call the tool twice in parallel and keep whichever answers first"
+      ],
+      "correct_index": 0,
+      "explanation": "Repeated identical lookups over data that changes slowly are a good fit for caching with Memorystore for Redis, with an expiry that matches how often the data changes. Calling the tool twice in parallel doubles the work instead of reducing it."
+    },
+    {
+      "question": "You moved a routine step to a smaller model, and cost per request dropped. How do you prove that the change didn't lower answer quality?",
+      "options": [
+        "Run the same evalset before and after and compare the scores",
+        "Ask the new smaller model to score its own answers",
+        "Check on the dashboard that latency percentiles went down afterwards",
+        "Confirm that no errors appear in Cloud Logging for a day"
+      ],
+      "correct_index": 0,
+      "explanation": "Every optimisation should be measured against the evalset: the same cases, run before and after, compared with your success criteria. Lower latency or a clean error log shows the agent is faster or stable, not that its answers are still correct."
+    }
+  ]
+}

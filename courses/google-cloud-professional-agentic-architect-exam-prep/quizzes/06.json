@@ -1,0 +1,116 @@
+{
+  "section": "Orchestrating multi-agent systems",
+  "title": "Orchestrating multi-agent systems: Section Quiz",
+  "questions": [
+    {
+      "question": "Your support-desk agent must hand refund disputes to a billing agent that another team builds and runs. A dispute can take a long time to resolve. Which protocol fits this need?",
+      "options": [
+        "Neither; both agents should share one session so state is visible",
+        "MCP, so the support agent can call the billing agent's database",
+        "MCP, so the billing agent is loaded as a tool inside the support agent",
+        "A2A, so the support agent can delegate the task to the billing agent"
+      ],
+      "correct_index": 3,
+      "explanation": "A2A is for one agent delegating a task to another agent, and its tasks support long-running work. MCP is for an agent calling tools and reading resources on a server, not for handing a job to a peer agent run by another team."
+    },
+    {
+      "question": "Before a coordinator delegates to a remote agent over A2A, it fetches the remote agent's agent card. What does the agent card give the coordinator?",
+      "options": [
+        "The list of MCP tools the remote agent is allowed to call",
+        "What the agent does and where other agents can reach it",
+        "The full conversation history that the two agents share so far",
+        "The access token a caller must send with every request"
+      ],
+      "correct_index": 1,
+      "explanation": "Agents discover each other through agent cards, which describe what an agent can do and how to reach it. The card is a published description, not a store of tool permissions, conversation history or tokens."
+    },
+    {
+      "question": "A triage pipeline must label each ticket's urgency and product area, then draft a reply that uses both labels. The two labels do not depend on each other. Which design fits best?",
+      "options": [
+        "A SequentialAgent running urgency, then product area, then the drafter",
+        "Parallel classifiers inside a sequence that ends with the drafter",
+        "A LoopAgent that reruns the classifiers until the drafter approves",
+        "A ParallelAgent running both classifiers and the drafter at once"
+      ],
+      "correct_index": 1,
+      "explanation": "Independent steps suit a ParallelAgent, and a SequentialAgent around it makes sure the drafter runs only after both labels exist. A purely sequential design works but runs the independent classifiers one after another for no reason."
+    },
+    {
+      "question": "In an ADK SequentialAgent, the drafting sub-agent needs the urgency label that an earlier sub-agent produced in the same run. How does the drafter get it?",
+      "options": [
+        "The user is asked to repeat the urgency so the drafter can see it",
+        "The label is saved to Memory Bank and loaded in the next session",
+        "The first agent saves it to shared state with an output key",
+        "The drafter calls the first agent again as a tool to ask for it"
+      ],
+      "correct_index": 2,
+      "explanation": "Workflow agents pass results through shared session state: an output key writes the result, and later sub-agents read it. Memory Bank is for long-term facts across sessions, not for handing results between steps of one run."
+    },
+    {
+      "question": "A LoopAgent refines a draft reply until it is good enough. Each pass costs another model call. What keeps the loop from running on and on?",
+      "options": [
+        "An exit check plus a maximum number of iterations",
+        "A lower temperature so each pass returns the same draft",
+        "Running the refining sub-agents in parallel instead",
+        "Trusting the model to stop once the draft seems done"
+      ],
+      "correct_index": 0,
+      "explanation": "Loops need explicit stopping conditions: a check that ends the loop when the draft is good, and a hard limit on iterations to cap cost. Relying on the model to decide on its own gives no guarantee the loop ends."
+    },
+    {
+      "question": "Your coordinator needs a short summary from a summariser agent, and then the coordinator itself must keep talking to the user. How should it use the summariser?",
+      "options": [
+        "Call it as a tool, so the result returns to the coordinator",
+        "Wrap both agents in a LoopAgent that alternates between them",
+        "Transfer control to it, so it replies to the user from now on",
+        "Expose it as an MCP resource the coordinator reads at startup"
+      ],
+      "correct_index": 0,
+      "explanation": "Using an agent as a tool returns its result to the caller, which stays in charge of the conversation. Transferring control hands the conversation to the sub-agent, which is the opposite of what this coordinator needs."
+    },
+    {
+      "question": "Users report that a billing request bounces between the billing and technical sub-agents until it times out. What is the most likely fix?",
+      "options": [
+        "Add more sub-agents so every request has another place to go",
+        "Move both sub-agents to a larger model with a longer context",
+        "Give each sub-agent a distinct description and limit handoffs",
+        "Give both sub-agents the same broad description so either fits"
+      ],
+      "correct_index": 2,
+      "explanation": "Delegation is driven by sub-agent descriptions, so clear, non-overlapping descriptions stop agents passing a task back and forth, and a limit on handoffs stops a runaway loop. Overlapping descriptions cause exactly this ping-pong."
+    },
+    {
+      "question": "Your team moves an ADK agent onto Agent Runtime instead of building its own hosting. What does Agent Runtime manage for you?",
+      "options": [
+        "Deciding which IAM roles each agent identity should hold",
+        "Writing the eval cases that define the agent's success",
+        "Writing the agent's instruction and choosing its tools",
+        "Hosting, with sessions, memory and scaling built in"
+      ],
+      "correct_index": 3,
+      "explanation": "Agent Runtime, formerly Agent Engine, is managed hosting that provides sessions, memory and scaling. The agent's design, its permissions and its test cases remain your team's job."
+    },
+    {
+      "question": "A security review requires that only the coordinator may call the refund agent, and every other agent must be refused. What meets this requirement?",
+      "options": [
+        "Give each agent its own identity and a policy on who may call",
+        "Remove the refund agent's description from its registry entry",
+        "Let all agents share one service account with narrow roles",
+        "Add a line to every other agent's instruction not to call it"
+      ],
+      "correct_index": 0,
+      "explanation": "An identity per agent plus agent policies on which agent may call which lets the platform enforce the rule on every call. An instruction is only a request to the model, and a shared service account makes it impossible to tell the callers apart."
+    },
+    {
+      "question": "Billing, technical and escalation agents run as separate agents on Google Cloud. The billing team needs to ship a fix to its agent today. If the agents are independently deployable, what happens?",
+      "options": [
+        "Every agent in the system is redeployed together with billing",
+        "Billing ships a new version without redeploying the other agents",
+        "All agents must first move to the same model version as billing",
+        "The coordinator is rebuilt with the billing code merged inside it"
+      ],
+      "correct_index": 1,
+      "explanation": "Keeping each agent independently deployable means one team can release or roll back its agent without touching the others. Redeploying everything together is what you are trying to avoid with this design."
+    }
+  ]
+}
