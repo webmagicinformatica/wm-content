@@ -5,6 +5,8 @@
   outline <slug> [--force] [--dry-run]     detailed outline -> courses/<slug>.yaml, lesson and lab meta files
   content <slug> [--only k1,k2] [--force] [--batch] [--concurrency 4] [--dry-run]
                                            lessons/<key>/{lesson.md,video.json}, section quizzes, lab guides
+  mock <slug> [--dry-run] [--no-link-check] a certification's mock-test pack -> mock-tests/<cert-slug>.json, from the
+                                           pack spec generator/inputs/mock-tests/<slug>.json and the exam guide
   check <slug>                             re-check what is on disk (validate-jobs --strict, quiz and lab checks)
   report <slug>                            courses/<slug>/reports/REPORT.md (counts, failures, tokens and cost)
   build-bundle <slug> [--out PATH] [--built YYYY-MM-DD]
@@ -53,6 +55,11 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--concurrency", type=int, default=4)
     a.add_argument("--dry-run", action="store_true")
 
+    a = sub.add_parser("mock")
+    a.add_argument("slug")
+    a.add_argument("--dry-run", action="store_true")
+    a.add_argument("--no-link-check", action="store_true")
+
     for name in ("check", "report"):
         a = sub.add_parser(name)
         a.add_argument("slug")
@@ -88,6 +95,15 @@ def main(argv: list[str] | None = None) -> int:
             res = content_stage(args.slug, only=only, force=args.force, batch=args.batch, concurrency=args.concurrency, dry_run=args.dry_run)
             if res["failures"]:
                 print(f"{len(res['failures'])} item(s) failed; see courses/{args.slug}/reports/failures.json")
+                return 3
+        elif args.cmd == "mock":
+            from .llm import GenerationError
+            from .mock import mock_stage
+
+            try:
+                mock_stage(args.slug, dry_run=args.dry_run, check_urls=not args.no_link_check)
+            except GenerationError as e:
+                print(f"error: {e}", file=sys.stderr)
                 return 3
         elif args.cmd == "check":
             from .stages import check_stage

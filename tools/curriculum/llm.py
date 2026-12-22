@@ -26,7 +26,7 @@ NO_KEY = (
 )
 
 # Rough output sizes for the dry-run estimate (thinking counts as output).
-EST_OUTPUT = {"outline": 30000, "lesson": 14000, "quiz": 6000, "lab": 8000}
+EST_OUTPUT = {"outline": 30000, "lesson": 14000, "quiz": 6000, "lab": 8000, "mock": 22000}
 
 
 class GenerationError(RuntimeError):
