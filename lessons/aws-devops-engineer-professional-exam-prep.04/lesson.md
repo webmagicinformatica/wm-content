@@ -18,7 +18,7 @@ This review covers the last three domains in one pass: monitoring and logging, i
 - **Metric filters** turn matching log lines into metrics. **Subscription filters** stream log events to **Kinesis Data Streams, Amazon Data Firehose, Lambda or OpenSearch**.
 - **Cross-account centralisation**: subscription filters to a destination in a central account, or CloudWatch **cross-account observability**.
 - Query with **Logs Insights**; for logs in S3, use **Athena**.
-- **CloudTrail**: an organization trail to a central bucket, **log file validation**, and CloudTrail Lake for SQL queries.
+- **CloudTrail**: an organization trail to a central bucket, **log file validation**, and Athena (or CloudWatch Logs Insights) for SQL queries. CloudTrail Lake closed to new customers on 31 May 2026.
 
 ## Domain 5: Incident and Event Response (14%)
 

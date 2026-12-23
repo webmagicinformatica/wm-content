@@ -40,7 +40,7 @@ AWS Systems Manager Parameter Store keeps configuration values. A **SecureString
 |---|---|---|
 | Built-in rotation | Yes | No (you would build it) |
 | Cross-Region replication | Yes | No |
-| Resource policy | Yes | No |
+| Resource policy | Yes | Advanced tier only, to share through AWS RAM |
 | Cost | Per secret per month plus API calls | Standard parameters have no storage charge; check pricing for advanced parameters and throughput |
 
 Choose Parameter Store for configuration and simple secrets that don't need rotation. Parameter Store can also reference a Secrets Manager secret (`/aws/reference/secretsmanager/<secret-name>`), so an application can read both through one API. Choose Secrets Manager when the requirement says rotation, replication or cross-account sharing.

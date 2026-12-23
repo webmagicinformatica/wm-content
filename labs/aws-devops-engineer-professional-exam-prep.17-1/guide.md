@@ -9,18 +9,12 @@
 - Sign in as an administrator and select **US East (N. Virginia)**.
 - Check **CloudTrail > Trails**. The root sign-in alert relies on CloudTrail delivering events to EventBridge, which needs a trail. If you have none, choose **Create trail**, name `dop-trail`, let it create a new S3 bucket, and keep management events only. The first copy of management events in a trail has no CloudTrail charge; the S3 storage is tiny.
 
-## Step 1: Enable GuardDuty and generate sample findings
+## Step 1: Enable GuardDuty
 
 1. Open **GuardDuty > Get started > Enable GuardDuty**.
-2. Open **Settings**, section **Sample findings**, **Generate sample findings**.
-3. Open **Findings**. You see one sample of each finding type, prefixed `[SAMPLE]`, with Low, Medium, High and, for some types, Critical severity.
+2. Don't generate sample findings yet. GuardDuty sends a new finding to EventBridge within about five minutes, but a repeated sample counts as an update, which is published on a slower schedule (six hours by default). Creating the rule first means the first samples reach it.
 
-CLI fallback:
-
-```bash
-D=$(aws guardduty list-detectors --query 'DetectorIds[0]' --output text)
-aws guardduty create-sample-findings --detector-id "$D"
-```
+If GuardDuty was already on and you generated samples before, open **Settings** and set **Findings export options > Frequency for updated findings** to **15 minutes**.
 
 ## Step 2: Create the SNS topic
 
@@ -65,9 +59,16 @@ GuardDuty severity is a number: 7.0 to 8.9 is High and 9.0 and above is Critical
 
 7. **Confirm**, **Next** through to **Create rule**. The console adds permission for EventBridge to publish to the topic.
 
-## Step 4: Generate the findings again
+## Step 4: Generate sample findings
 
-Choose **Generate sample findings** again (or rerun `create-sample-findings`). Within a few minutes you receive emails such as:
+Open **Settings**, section **Sample findings**, **Generate sample findings**. In **Findings** you see one sample of each finding type, prefixed `[SAMPLE]`, with Low, Medium, High and, for some types, Critical severity. CLI fallback:
+
+```bash
+D=$(aws guardduty list-detectors --query 'DetectorIds[0]' --output text)
+aws guardduty create-sample-findings --detector-id "$D"
+```
+
+Within a few minutes you receive emails such as:
 
 `GuardDuty finding CryptoCurrency:EC2/BitcoinTool.B with severity 8 in account 111122223333 (us-east-1).`
 

@@ -22,7 +22,7 @@ Most load tools can exit with a non-zero code when a threshold is missed. In k6,
 
 ## Synthetic monitoring with CloudWatch Synthetics
 
-**Amazon CloudWatch Synthetics** runs **canaries**: small scripts (Node.js or Python, using a browser or plain HTTP) that act like a user on a schedule, every minute if you like. Blueprints cover heartbeat checks, API checks, broken link checks, visual monitoring and multi-step user interface workflows. Each run stores screenshots, HAR files and logs in Amazon S3 and publishes CloudWatch metrics such as `SuccessPercent` and `Duration`.
+**Amazon CloudWatch Synthetics** runs **canaries**: small scripts (Node.js, Python or Java, using a browser or plain HTTP) that act like a user on a schedule, every minute if you like. Blueprints cover heartbeat checks, API checks, broken link checks, visual monitoring and multi-step user interface workflows. Each run stores screenshots, HAR files and logs in Amazon S3 and publishes CloudWatch metrics such as `SuccessPercent` and `Duration`.
 
 Canaries help in two places:
 

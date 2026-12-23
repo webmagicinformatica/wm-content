@@ -53,6 +53,20 @@ Automation you have never exercised may fail when it matters. Test it with **gam
 
 A web application runs behind an Application Load Balancer in three zones, with an Auto Scaling group that uses ELB health checks. One instance hangs: the load balancer marks it unhealthy, and the group replaces it. Later, one zone starts returning errors. Zonal autoshift is on for the load balancer, so traffic moves to the two healthy zones, and because the group was sized for static stability, users notice nothing.
 
+For a single instance outside an Auto Scaling group, an alarm on the system status check recovers it onto healthy hardware after two failed minutes:
+
+```bash
+aws cloudwatch put-metric-alarm \
+  --alarm-name web-1-system-check \
+  --namespace AWS/EC2 --metric-name StatusCheckFailed_System \
+  --dimensions Name=InstanceId,Value=i-0123456789abcdef0 \
+  --statistic Maximum --period 60 --evaluation-periods 2 \
+  --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold \
+  --alarm-actions arn:aws:automate:us-east-1:ec2:recover
+```
+
+And when a zone misbehaves, a manual zonal shift moves traffic away from it:
+
 ```bash
 aws arc-zonal-shift start-zonal-shift \
   --resource-identifier arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/app/web-alb/1234567890abcdef \

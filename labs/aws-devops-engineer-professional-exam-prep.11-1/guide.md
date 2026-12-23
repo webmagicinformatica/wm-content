@@ -100,7 +100,7 @@ aws dynamodb delete-table --region us-west-2 --table-name dop-dr-items-restored
 aws dynamodb delete-table --region us-east-1 --table-name dop-dr-items
 ```
 
-2. In **AWS Backup > Vaults**, open each vault in its Region, select every recovery point and choose **Actions > Delete**.
+2. In **AWS Backup > Vaults**, open each vault in its Region, select every recovery point (including any the plan's daily rule created, if it ran) and choose **Actions > Delete**.
 3. Delete both vaults (**Delete vault**); a vault must be empty first.
 4. In us-east-1, open `dop-plan`, delete the resource assignment `dop-table`, then **Delete** the plan.
 5. Keep `AWSBackupDefaultServiceRole`; it is harmless and AWS Backup reuses it.

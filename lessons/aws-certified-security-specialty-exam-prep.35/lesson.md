@@ -73,7 +73,7 @@ Five whys lead to long-term keys used by a build server to assume the role; the 
 
 Detective has a 30-day free trial per Region (only the first time you enable it). It works without GuardDuty, but the GuardDuty sample findings in step 1 give it something to show.
 
-1. In the console (us-east-1), open **GuardDuty > Settings** and choose **Generate sample findings** if you still have GuardDuty from the detection labs.
+1. In the console (us-east-1), open **GuardDuty > Settings** and choose **Generate sample findings** if GuardDuty is turned on in your account.
 2. Open **Amazon Detective** and choose **Get started**, then **Enable Amazon Detective**.
 3. Open **Finding groups** and **Search**, and look up an IAM role or IP address from your account. New behaviour graphs take time to fill, so expect little data at first.
 4. Clean up: in **Detective > Settings > General**, choose **Disable Amazon Detective**, and archive the sample findings in GuardDuty.

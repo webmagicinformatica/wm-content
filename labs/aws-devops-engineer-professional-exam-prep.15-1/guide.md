@@ -60,6 +60,8 @@ What each part does:
 
 ## Step 3: Act as the team admin
 
+A new role can take a few seconds to become usable. If `assume-role` returns AccessDenied straight after Step 2, wait about 10 seconds and run it again.
+
 ```bash
 CREDS=$(aws sts assume-role --role-arn arn:aws:iam::$ACCOUNT:role/dop-team-admin --role-session-name team-admin --query Credentials --output json)
 export AWS_ACCESS_KEY_ID=$(echo "$CREDS" | jq -r .AccessKeyId)

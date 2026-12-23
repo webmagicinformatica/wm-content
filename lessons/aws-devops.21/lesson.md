@@ -59,6 +59,14 @@ aws lambda put-provisioned-concurrency-config \
   --provisioned-concurrent-executions 50
 ```
 
+The ECS front end registers its service as a scalable target between 2 and 20 tasks, ready for a target tracking policy:
+
+```bash
+aws application-autoscaling register-scalable-target \
+  --service-namespace ecs --scalable-dimension ecs:service:DesiredCount \
+  --resource-id service/web-cluster/web --min-capacity 2 --max-capacity 20
+```
+
 ## Try it
 
 1. Create a small Lambda function in the console.

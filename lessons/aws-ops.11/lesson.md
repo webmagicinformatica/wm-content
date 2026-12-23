@@ -62,7 +62,7 @@ To send events to another account, the receiving bus needs a **resource-based po
 |---|---|
 | Pattern matches the real event | Use **Test event pattern** in the console with a sample event; case and arrays matter |
 | Right bus and Region | AWS service events go to the default bus in the Region where they happen |
-| CloudTrail-based events | Need CloudTrail to record the API call (management events are recorded by default in Event history) |
+| CloudTrail-based events | Need a trail that is logging in that Region; Event history alone doesn't feed EventBridge, and read-only calls need the rule state that includes all management events |
 | Target permissions | Lambda, SNS and SQS need a resource policy allowing `events.amazonaws.com`; other targets need the rule's IAM role |
 | Metrics | `MatchedEvents` (pattern works), `Invocations`, `FailedInvocations` (target problem) |
 | Retries and DLQ | EventBridge retries with backoff for up to 24 hours by default; attach an SQS **dead-letter queue** to keep events that still fail |
