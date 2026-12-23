@@ -1,0 +1,424 @@
+[
+  {
+    "exam": 1,
+    "objective": "2.1.2 Authorizing API calls with user pools",
+    "type": "single",
+    "prompt": "A mobile app signs users in with an Amazon Cognito user pool. A REST API in API Gateway must accept only requests that carry a valid token from that user pool, with no custom code. What should the developer configure?",
+    "options": [
+      "A Cognito user pool authorizer on the API methods",
+      "IAM authorization on the methods with SigV4 signing",
+      "An API key in a usage plan for each signed-in user",
+      "A resource policy that allows the mobile app's IP range"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **Cognito user pool authorizer** validates the ID or access token in the request header with no code. IAM authorization needs AWS credentials, which the app doesn't have from a user pool alone. API keys identify callers for usage plans and aren't for authentication. IP ranges don't fit mobile users.",
+    "references": [
+      {
+        "title": "Control access to REST APIs using Amazon Cognito user pools as an authorizer",
+        "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-integrate-with-cognito.html"
+      },
+      {
+        "title": "Amazon Cognito user pools",
+        "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1.1 Identity pools for per-user access",
+    "type": "single",
+    "prompt": "Signed-in users of a photo app must upload directly to Amazon S3, and each user may write only under their own prefix. The app already uses a Cognito user pool. What should the developer do?",
+    "options": [
+      "Create an IAM user for each app user and store keys in the app",
+      "Use an identity pool role scoped with the `cognito-identity.amazonaws.com:sub` variable",
+      "Make the bucket public for writes and validate every upload with a Lambda function later",
+      "Give the app one shared access key that has write permission for the whole bucket"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **Cognito identity pool** exchanges the user pool token for **temporary credentials** for an IAM role. A **policy variable** for the identity ID limits each user to their own prefix. IAM users per app user don't scale and expose long-term keys. A public bucket or a shared key lets any user write anywhere.",
+    "references": [
+      {
+        "title": "Amazon Cognito identity pools",
+        "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-identity.html"
+      },
+      {
+        "title": "IAM policy elements: variables and tags",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_variables.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1.2 Requiring MFA",
+    "type": "single",
+    "prompt": "A team's IAM policy allows developers to call `ec2:TerminateInstances`. The security team wants that action allowed only when the developer signed in with MFA. Which condition should the policy statement use?",
+    "options": [
+      "`aws:SecureTransport` set to true",
+      "`aws:MultiFactorAuthPresent` set to true",
+      "`aws:PrincipalTag/mfa` set to yes",
+      "`aws:SourceIp` set to the office range"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "`aws:MultiFactorAuthPresent` is true when the temporary credentials were obtained with MFA, so a condition on it limits the action to MFA sessions. `aws:SecureTransport` checks for TLS. A principal tag is set by administrators, not by the sign-in. A source IP condition doesn't prove MFA.",
+    "references": [
+      {
+        "title": "Configure MFA-protected API access",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_configure-api-require.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1.3 Programmatic access for developers",
+    "type": "single",
+    "prompt": "Developers in a company use the AWS CLI on their laptops. The security team wants to remove all long-term access keys and use the company's existing identity provider for sign-in. What should developers use?",
+    "options": [
+      "IAM users with access keys rotated every 30 days",
+      "IAM Identity Center with `aws configure sso` and `aws sso login`",
+      "The root user's access keys stored in an encrypted file",
+      "Access keys kept in environment variables in each shell profile"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**IAM Identity Center** connects to the company identity provider, and the CLI's SSO profile gets **short-lived credentials** after `aws sso login`. Rotated IAM user keys and keys in environment variables are still long-term keys. Root user keys should never be created.",
+    "references": [
+      {
+        "title": "What is IAM Identity Center?",
+        "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html"
+      },
+      {
+        "title": "Configuring IAM Identity Center authentication with the AWS CLI",
+        "url": "https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1.4 Presigned URLs",
+    "type": "single",
+    "prompt": "A Lambda function creates S3 presigned GET URLs that are valid for 1 hour. Users report that the links stop working after a few minutes, well before the hour ends. What is the most likely cause?",
+    "options": [
+      "The bucket has versioning turned on for all objects",
+      "The signing role's temporary credentials expired before the URL did",
+      "S3 presigned URLs can never be valid for more than five minutes",
+      "The objects use SSE-S3 encryption, which needs an extra request header"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A presigned URL is only valid while the **credentials that signed it** are valid. Temporary credentials from a role can expire before the URL's own expiry. Versioning and SSE-S3 don't shorten URLs. Presigned URLs can last up to 7 days when signed with long-term credentials.",
+    "references": [
+      {
+        "title": "Sharing objects with presigned URLs",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/ShareObjectPreSignedURL.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1.5 Signing requests",
+    "type": "single",
+    "prompt": "A service running on Amazon ECS calls a REST API in API Gateway that uses IAM authorization. The calls are rejected with `403 Missing Authentication Token`, because the service sends plain HTTP requests. What should the developer do?",
+    "options": [
+      "Add an `x-api-key` header with a key from a usage plan",
+      "Sign each request with SigV4 using the task role's credentials",
+      "Send the task role's ARN in the request's `Authorization` header",
+      "Switch the API to use a Cognito user pool authorizer"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "IAM-authorized APIs need requests **signed with SigV4**. The SDKs or a signing library can sign with the task role's temporary credentials. API keys aren't authentication. A role ARN isn't a credential. Switching to Cognito would mean issuing user tokens to a service.",
+    "references": [
+      {
+        "title": "AWS Signature Version 4 for API requests",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv.html"
+      },
+      {
+        "title": "Control access to REST APIs",
+        "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-control-access-to-api.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1.6 Policy evaluation",
+    "type": "single",
+    "prompt": "A developer's role has an identity-based policy that allows `s3:*` on a bucket. The bucket policy has a statement that denies `s3:DeleteObject` for every principal except a backup role. What happens when the developer calls `DeleteObject`?",
+    "options": [
+      "It succeeds, because the identity policy allows `s3:*`",
+      "It's denied, because an explicit deny overrides any allow",
+      "It succeeds, because the bucket is in the same account",
+      "It's denied only if the bucket has versioning turned on"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "In IAM policy evaluation an **explicit deny** in any applicable policy overrides every allow. The identity policy's allow and same-account access don't change that. Versioning doesn't affect authorization.",
+    "references": [
+      {
+        "title": "Policy evaluation logic",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1.7 Cross-account roles",
+    "type": "multiple",
+    "prompt": "A Lambda function in account A must read items from a DynamoDB table in account B. The team will create a role in account B with read access to the table. Which other steps are required? (Choose two.)",
+    "options": [
+      "Add a trust policy to the role in account B that trusts the function's execution role",
+      "Allow `sts:AssumeRole` on the account B role in the function's execution role",
+      "Add a resource-based policy to the Lambda function that names account B",
+      "Create an IAM user in account B and store its keys in the function",
+      "Turn on DynamoDB global tables between the two accounts"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Cross-account role use needs both sides: the role's **trust policy** must allow the caller, and the caller's own policy must allow **`sts:AssumeRole`** on the role. The function then calls the table with the returned credentials. A Lambda resource policy controls who can invoke the function. IAM user keys are long-term secrets. Global tables replicate data and aren't an access mechanism.",
+    "references": [
+      {
+        "title": "Cross-account resource access in IAM",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies-cross-account-resource-access.html"
+      },
+      {
+        "title": "AssumeRole",
+        "url": "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2.4 Encrypting large data",
+    "type": "single",
+    "prompt": "An application must encrypt 50 MB files with a customer managed AWS KMS key before storing them. A developer's call to `kms:Encrypt` fails for these files. What should the developer do?",
+    "options": [
+      "Split each file into 4 KB chunks and call `Encrypt` for each one",
+      "Use `GenerateDataKey`, encrypt locally, and store the encrypted data key with the file",
+      "Request a service quota increase so that `Encrypt` accepts larger payloads",
+      "Use an AWS managed key instead of the customer managed key for files"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "KMS `Encrypt` accepts at most **4 KB**. For larger data use **envelope encryption**: `GenerateDataKey` returns a plaintext and an encrypted data key; encrypt the file locally, discard the plaintext key and store the encrypted key alongside. Chunking would make thousands of slow calls. The 4 KB limit isn't a quota that can be raised. Key type doesn't change the limit.",
+    "references": [
+      {
+        "title": "AWS KMS cryptography essentials: envelope encryption",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html#enveloping"
+      },
+      {
+        "title": "GenerateDataKey",
+        "url": "https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKey.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2.1 KMS request throttling",
+    "type": "single",
+    "prompt": "An application writes thousands of small objects per second to an S3 bucket that uses SSE-KMS. Writes start failing with KMS throttling errors. What is the simplest fix?",
+    "options": [
+      "Turn on S3 Bucket Keys for the bucket",
+      "Switch the bucket to client-side encryption",
+      "Create a new KMS key for every object",
+      "Turn off encryption for small objects"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**S3 Bucket Keys** let S3 use a bucket-level key derived from KMS, which greatly reduces calls to KMS and their cost. Client-side encryption still needs keys. A new key per object adds cost and still calls KMS. Turning off encryption isn't acceptable, and S3 encrypts all new objects anyway.",
+    "references": [
+      {
+        "title": "Reducing the cost of SSE-KMS with Amazon S3 Bucket Keys",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2.2 Certificates for CloudFront",
+    "type": "single",
+    "prompt": "A team requests a public certificate in AWS Certificate Manager in eu-west-1 for `www.example.com`. When they try to attach it to a CloudFront distribution, it doesn't appear in the list. What should they do?",
+    "options": [
+      "Export the certificate and import it into CloudFront",
+      "Request or import the certificate in us-east-1",
+      "Use AWS Private CA to issue the certificate instead",
+      "Wait 24 hours for the certificate to replicate"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "CloudFront uses ACM certificates from **US East (N. Virginia), us-east-1** only. Request (or import) the certificate there. CloudFront has no separate certificate store. A private CA certificate isn't trusted by browsers. ACM certificates don't replicate between Regions.",
+    "references": [
+      {
+        "title": "Supported Regions for ACM certificates with CloudFront",
+        "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-regions.html"
+      },
+      {
+        "title": "What is AWS Certificate Manager?",
+        "url": "https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2.3 Client-side encryption",
+    "type": "single",
+    "prompt": "A healthcare app must make sure that data is encrypted before it leaves the application, so that not even the storage service ever sees plaintext. The team wants a library that handles data keys and message formats for them. What should the developer use?",
+    "options": [
+      "SSE-S3 default encryption on the destination bucket",
+      "The AWS Encryption SDK with a KMS keyring",
+      "SSE-KMS on the bucket with an AWS managed key",
+      "TLS 1.3 on every connection between the app and S3"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The **AWS Encryption SDK** does **client-side** envelope encryption, using KMS keys through a keyring, and produces a portable encrypted message. SSE-S3 and SSE-KMS encrypt on the server, so S3 receives plaintext over TLS. TLS protects data only in transit.",
+    "references": [
+      {
+        "title": "What is the AWS Encryption SDK?",
+        "url": "https://docs.aws.amazon.com/encryption-sdk/latest/developer-guide/introduction.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2.7 Rotating database credentials",
+    "type": "single",
+    "prompt": "A Lambda function connects to an Amazon RDS database with a password stored in an environment variable. Auditors require the password to be rotated every 30 days without code changes or downtime. What should the developer do?",
+    "options": [
+      "Store the password in AWS Secrets Manager with managed rotation and read it at runtime",
+      "Store the password in a Parameter Store String parameter and change it by hand",
+      "Encrypt the environment variable with a KMS key that rotates every year",
+      "Put the password in the code and redeploy the function every 30 days"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Secrets Manager** can rotate RDS credentials on a schedule, and the function reads the current value at runtime (caching it briefly, for example with the Parameters and Secrets Lambda extension). Changing a parameter by hand isn't rotation. KMS key rotation changes the key, not the password. Redeploying with a hard-coded password exposes it in code.",
+    "references": [
+      {
+        "title": "Rotate AWS Secrets Manager secrets",
+        "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html"
+      },
+      {
+        "title": "Use AWS Secrets Manager secrets in AWS Lambda functions",
+        "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/retrieving-secrets_lambda.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2.6 Masking sensitive data in logs",
+    "type": "single",
+    "prompt": "Application logs in CloudWatch Logs sometimes contain email addresses and credit card numbers. Developers need to keep reading the logs, but only a security role should see those values unmasked. What should the team use?",
+    "options": [
+      "A metric filter that counts lines with sensitive data",
+      "A CloudWatch Logs data protection policy on the log group",
+      "A shorter retention period on the log group",
+      "A subscription filter that sends logs to Firehose"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **data protection policy** detects and masks sensitive data types in a log group. Only principals with `logs:Unmask` can see the original values. A metric filter counts matches but doesn't hide them. Shorter retention still exposes data while it's kept. A subscription filter copies the data elsewhere.",
+    "references": [
+      {
+        "title": "Help protect sensitive log data with masking",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/mask-sensitive-log-data.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3.3 Redacting PII in AI responses",
+    "type": "single",
+    "prompt": "A customer support assistant built on Amazon Bedrock sometimes repeats customers' phone numbers in its answers. The team wants phone numbers masked in model outputs, while other content passes through. What should the developer configure?",
+    "options": [
+      "A denied topic in a guardrail that covers phone numbers",
+      "A guardrail sensitive information filter that masks phone numbers",
+      "A lower temperature value in the inference configuration",
+      "A system prompt that asks the model not to repeat numbers"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A guardrail's **sensitive information filter** detects PII types such as phone numbers and can **mask** (anonymize) or block them in inputs or outputs. Denied topics block whole subjects of conversation. Temperature changes randomness, not content rules. A prompt instruction isn't a reliable control.",
+    "references": [
+      {
+        "title": "Remove PII from conversations by using sensitive information filters",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-sensitive-filters.html"
+      },
+      {
+        "title": "Detect and filter harmful content by using Amazon Bedrock Guardrails",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3.4 Securing agent actions",
+    "type": "multiple",
+    "prompt": "An AI agent built on Amazon Bedrock can look up orders and issue refunds by calling tools. The security team worries that a prompt injection could make the agent issue refunds it shouldn't. Which controls should the developer add? (Choose two.)",
+    "options": [
+      "Require human approval before the refund tool runs",
+      "Run each tool with a role that allows only the actions it needs",
+      "Raise the model's maximum output tokens for each request",
+      "Give the agent one admin role so tools never fail on permissions",
+      "Add a sentence to the system prompt asking the agent to be careful"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "A **human-in-the-loop** step for sensitive actions stops a manipulated agent from completing them alone, and **least-privilege tool permissions** limit what any tool can do even if it's called wrongly. Output length doesn't affect safety. An admin role widens the damage a prompt injection can cause. Prompt instructions can be overridden by injected text.",
+    "references": [
+      {
+        "title": "Use a tool to complete an Amazon Bedrock model response",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use.html"
+      },
+      {
+        "title": "Amazon Bedrock AgentCore",
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3.5 Invocation logs",
+    "type": "single",
+    "prompt": "A team turns on Amazon Bedrock model invocation logging to an S3 bucket for debugging. Prompts may contain customer personal data. What should the developer do?",
+    "options": [
+      "Store the logs in a bucket with public read access for the support team",
+      "Encrypt the log bucket with KMS, restrict access to it and set a retention rule",
+      "Keep the logs indefinitely so every past conversation can be reviewed",
+      "Turn off encryption on the log bucket so logs can be searched quickly"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Invocation logs can contain full prompts and responses, so treat them as sensitive: **encrypt** with KMS, **restrict access** with IAM and bucket policies, and use **lifecycle rules** to delete them when no longer needed. Public access or unlimited retention increases exposure, and encryption doesn't stop authorized searching.",
+    "references": [
+      {
+        "title": "Monitor model invocation using CloudWatch Logs",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html"
+      },
+      {
+        "title": "Security best practices for Amazon S3",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html"
+      }
+    ]
+  }
+]

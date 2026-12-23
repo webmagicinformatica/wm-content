@@ -137,7 +137,7 @@ def search_help_articles(query: str) -> dict:
 
 root_agent = Agent(
     name="support_desk",
-    model="gemini-2.5-flash",  # use a current Gemini model name
+    model="gemini-3.8-flash",  # use a current Gemini model name
     instruction="You help customers with support tickets and how-to questions. "
                 "Use the tools and never guess a ticket status.",
     tools=[get_ticket_status, search_help_articles],

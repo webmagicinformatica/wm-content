@@ -26,12 +26,13 @@
 
    Expect pip to finish with a `Successfully installed ...` line, or report that the packages are already satisfied.
 
-3. Set the variables the scripts read. For `MODEL`, use a current Gemini Flash model id from Model Garden. `gemini-2.5-flash` is an example. If that name has been retired, use the current one.
+3. Set the variables the scripts read. For `MODEL`, use a current Gemini Flash model id from Model Garden. `gemini-3.8-flash` is an example. If that name has been retired, use the current one. The scripts use two locations: `MODEL_LOCATION` (`global`) for the Gemini calls that generate the answers, because current Flash models are offered there, and `REGION` (`us-central1`) for the Gen AI evaluation service and the experiment. The evaluation service also accepts `global`; these labs keep it in `us-central1` with your other resources.
 
    ```bash
    export PROJECT_ID=$(gcloud config get-value project)
    export REGION=us-central1
-   export MODEL=gemini-2.5-flash
+   export MODEL_LOCATION=global
+   export MODEL=gemini-3.8-flash
    ```
 
 4. Create the five test cases. Each one has a question, the policy text the answer must come from, and a reference answer:
@@ -76,7 +77,7 @@
    from google.genai import types
    from lab_data import SYSTEM, CASES
 
-   client = genai.Client(vertexai=True, project=os.environ["PROJECT_ID"], location=os.environ["REGION"])
+   client = genai.Client(vertexai=True, project=os.environ["PROJECT_ID"], location=os.environ["MODEL_LOCATION"])
 
    rows = []
    for case in CASES:
@@ -96,7 +97,7 @@
    python3 generate.py
    ```
 
-   Expect `Saved 5 answers to answers.jsonl`.
+   Expect `Saved 5 answers to answers.jsonl`. If you see `NOT_FOUND` or "model not found", check `MODEL` and that the model is offered at the location in `MODEL_LOCATION`.
 
 6. Create the evaluation script. It always runs groundedness. It adds the custom rubric only when you pass `--rubric`, and it logs each run to an experiment named `support-desk-eval`:
 

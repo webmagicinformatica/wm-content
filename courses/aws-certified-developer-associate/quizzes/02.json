@@ -1,0 +1,116 @@
+{
+  "section": "Calling AWS from code: SDKs, credentials and resilient patterns",
+  "title": "Calling AWS from code: SDKs, credentials and resilient patterns: Section Quiz",
+  "questions": [
+    {
+      "question": "An application runs on a developer's laptop with environment variables AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY set, and also has a default profile in ~/.aws/credentials. Which credentials does the SDK use?",
+      "options": [
+        "The environment variables",
+        "Neither, it asks for an IAM role",
+        "Both, merged together",
+        "The default profile"
+      ],
+      "correct_index": 0,
+      "explanation": "The default credential provider chain checks environment variables before the shared credentials and config files."
+    },
+    {
+      "question": "Where does code running in a Lambda function get its AWS credentials?",
+      "options": [
+        "From access keys that you add as encrypted environment variables",
+        "From the credentials of the developer who last deployed it",
+        "From the root user, whose credentials Lambda caches securely",
+        "From temporary credentials for the function's execution role"
+      ],
+      "correct_index": 3,
+      "explanation": "Lambda assumes the execution role and supplies short-lived credentials to the runtime. The SDK finds them automatically; never add long-term keys."
+    },
+    {
+      "question": "What does aws configure sso set up?",
+      "options": [
+        "A long-term access key and secret key for a new IAM user",
+        "A virtual MFA device registered to the account's root user",
+        "A profile that gets short-term credentials via IAM Identity Center",
+        "A Cognito user pool that the CLI uses to sign developers in"
+      ],
+      "correct_index": 2,
+      "explanation": "aws configure sso creates a profile linked to IAM Identity Center. aws sso login then gets temporary credentials for that profile."
+    },
+    {
+      "question": "Why do you need paginators when listing items with an AWS API?",
+      "options": [
+        "List APIs return one page and a token, so one call may be partial",
+        "Paginators encrypt each response before it reaches your code",
+        "Paginators turn an asynchronous API call into a synchronous one",
+        "Only Amazon S3 list calls return more than one page of results"
+      ],
+      "correct_index": 0,
+      "explanation": "Many list and query APIs return a limited page plus a token such as NextToken. A paginator follows the tokens so you get every page."
+    },
+    {
+      "question": "Which error is generally safe to retry with backoff?",
+      "options": [
+        "ValidationException",
+        "ThrottlingException",
+        "AccessDeniedException",
+        "ResourceNotFoundException"
+      ],
+      "correct_index": 1,
+      "explanation": "Throttling and most 5xx server errors are temporary, so retries with exponential backoff help. Access and validation errors will fail again until you fix the request."
+    },
+    {
+      "question": "Why do the SDKs add jitter to exponential backoff?",
+      "options": [
+        "To make each retry happen sooner than the previous one",
+        "To sign each retried request with a fresh signature",
+        "To spread out retries so many clients don't retry at once",
+        "To skip the first retry when the error is a throttle"
+      ],
+      "correct_index": 2,
+      "explanation": "Without jitter, many clients that failed together retry together. Randomising the wait spreads the load."
+    },
+    {
+      "question": "A client retries a CreateOrder call after a timeout. How do you stop it creating two orders?",
+      "options": [
+        "Raise the client timeout so the call never times out",
+        "Send an idempotency key so repeats return the first result",
+        "Turn off automatic retries in the SDK for every API call",
+        "Read the order back from a FIFO queue after each call"
+      ],
+      "correct_index": 1,
+      "explanation": "An idempotency key (or client token) lets the service recognise a repeated request and return the original result instead of doing the work twice."
+    },
+    {
+      "question": "You need to send a small image inside a JSON request body. What should you do?",
+      "options": [
+        "Base64-encode the bytes and put the result in a string",
+        "Put the raw image bytes directly inside a JSON string",
+        "Send it as a JSON object with one key per byte",
+        "Convert each pixel to a number inside a JSON array"
+      ],
+      "correct_index": 0,
+      "explanation": "JSON is text, so binary data is base64-encoded into a string. For large files, upload to S3 (for example with a presigned URL) and send a reference instead."
+    },
+    {
+      "question": "An order service must accept orders even when the slow invoicing service is down for a few minutes. What fits best?",
+      "options": [
+        "Call the invoicing API synchronously and retry for ten minutes",
+        "Send invoice requests to an SQS queue the invoice service reads",
+        "Raise the API Gateway timeout so the call can wait longer",
+        "Keep pending orders in each customer's browser storage"
+      ],
+      "correct_index": 1,
+      "explanation": "A queue decouples the two services. The order service succeeds immediately, and the invoicing service works through the queue when it's available."
+    },
+    {
+      "question": "Several services need to react to an OrderPlaced event, and one of them only wants orders over a certain total, routed on fields inside the event. What fits best?",
+      "options": [
+        "An S3 bucket notification",
+        "A synchronous call from the order service to each service",
+        "One SQS queue read by all services",
+        "Amazon EventBridge rules with event patterns"
+      ],
+      "correct_index": 3,
+      "explanation": "EventBridge routes events by matching patterns on their content, and each rule can target a different service. SNS fan-out also works for simple broadcasts, with filter policies for basic filtering."
+    }
+  ]
+}

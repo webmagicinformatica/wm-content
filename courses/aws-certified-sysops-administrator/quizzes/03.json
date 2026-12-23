@@ -1,0 +1,116 @@
+{
+  "section": "Events, Systems Manager and automated remediation",
+  "title": "Events, Systems Manager and automated remediation: Section Quiz",
+  "questions": [
+    {
+      "question": "An EventBridge rule should send an SNS message when any EC2 instance stops, but its Monitoring tab shows zero invocations after an instance stopped. What is the most likely cause?",
+      "options": [
+        "CloudTrail has not been turned on for management events",
+        "The event pattern does not match the EC2 state-change event",
+        "The SNS topic access policy blocks EventBridge from publishing",
+        "The rule is attached to a custom event bus, which is always faster"
+      ],
+      "correct_index": 1,
+      "explanation": "Zero invocations means the rule never matched, so check the event pattern (source, detail-type and detail values). A blocked target shows invocations with failed invocations instead. EC2 state-change events go to the default bus without CloudTrail."
+    },
+    {
+      "question": "An EventBridge rule targets a Lambda function. Some events fail delivery because the function is throttled, and the team needs to keep and inspect those events. What should they configure?",
+      "options": [
+        "A dead-letter queue (Amazon SQS) on the rule's target",
+        "Reserved concurrency of zero on the Lambda function",
+        "A second event bus that receives copies of every event",
+        "An input transformer on the rule's target"
+      ],
+      "correct_index": 0,
+      "explanation": "A target dead-letter queue keeps events that EventBridge couldn't deliver after its retries. An input transformer only reshapes the event, and zero reserved concurrency would block every invocation."
+    },
+    {
+      "question": "A new EC2 instance does not appear in Systems Manager Fleet Manager. It runs Amazon Linux 2023 in a private subnet with no NAT gateway. Which two things are most likely missing?",
+      "options": [
+        "An SSH key pair, and an inbound rule for port 22 from the VPC CIDR",
+        "An Elastic IP address, and an inbound rule for port 443 from anywhere",
+        "An instance profile with AmazonSSMManagedInstanceCore, and VPC endpoints for Systems Manager",
+        "Detailed monitoring, and the CloudWatch agent installed on the instance"
+      ],
+      "correct_index": 2,
+      "explanation": "The SSM Agent needs IAM permissions (AmazonSSMManagedInstanceCore) and outbound HTTPS to the ssm, ssmmessages and ec2messages endpoints; in a private subnet without NAT that means interface VPC endpoints. No inbound ports or keys are needed."
+    },
+    {
+      "question": "A security team wants administrators to get shell access to Linux instances without opening inbound ports, without managing SSH keys, and with every session logged. What should they use?",
+      "options": [
+        "Systems Manager Session Manager with session logging to CloudWatch Logs or Amazon S3",
+        "A site-to-site VPN and SSH keys stored in AWS Secrets Manager",
+        "A bastion host in a public subnet that accepts SSH from the office IP range",
+        "EC2 Instance Connect with port 22 open to the AWS IP ranges"
+      ],
+      "correct_index": 0,
+      "explanation": "Session Manager needs no inbound ports or keys, access is controlled with IAM, and session activity can be logged to CloudWatch Logs or S3. The other options all still use SSH and open ports or manage keys."
+    },
+    {
+      "question": "An application on EC2 needs a database password at startup. The password must be encrypted at rest and readable only by that application's role. What is the simplest suitable option?",
+      "options": [
+        "A Parameter Store SecureString parameter, with the role allowed to get it and decrypt with its KMS key",
+        "An environment variable set in the AMI, with the AMI shared only with the account",
+        "The password stored in the instance user data, and the user data encrypted with KMS",
+        "A String parameter in Parameter Store, protected by an S3 bucket policy"
+      ],
+      "correct_index": 0,
+      "explanation": "SecureString parameters are encrypted with AWS KMS, and reading the plain value needs both ssm:GetParameter and kms:Decrypt. User data and AMI settings are readable by anyone who can describe the instance or launch the image."
+    },
+    {
+      "question": "Operators must regularly restart a stopped EC2 instance as part of a recovery procedure, with as little custom code as possible. What should they use?",
+      "options": [
+        "A CloudFormation stack update that changes the instance type",
+        "The AWS-owned Automation runbook AWS-StartEC2Instance",
+        "A cron job on a separate instance that runs the AWS CLI",
+        "A Lambda function that calls StartInstances, written in Python"
+      ],
+      "correct_index": 1,
+      "explanation": "AWS provides owned Automation runbooks for common tasks such as AWS-StartEC2Instance, AWS-RestartEC2Instance and AWS-StopEC2Instance. Check for an AWS-owned runbook before writing your own code."
+    },
+    {
+      "question": "Security patches must be installed on production instances only on Sundays between 02:00 and 04:00, and only patches released at least 7 days ago. What should be configured?",
+      "options": [
+        "An AMI rebuild every Sunday, with instances replaced manually by an operator",
+        "An EventBridge rule that runs AWS-RunPatchBaseline whenever a patch is released",
+        "A patch baseline with a 7-day auto-approval delay, and a maintenance window that runs AWS-RunPatchBaseline",
+        "A State Manager association that runs yum update every hour on all instances"
+      ],
+      "correct_index": 2,
+      "explanation": "The patch baseline controls which patches are approved, including an auto-approval delay in days. The maintenance window controls when AWS-RunPatchBaseline runs, and on which targets."
+    },
+    {
+      "question": "Any security group that allows SSH from 0.0.0.0/0 must be fixed automatically, with the least operational overhead. What should be used?",
+      "options": [
+        "A Lambda function on a schedule that scans every security group in each Region",
+        "A daily report from AWS Trusted Advisor, reviewed by the operations team",
+        "VPC Flow Logs with a metric filter and alarm on port 22 traffic",
+        "The AWS Config restricted-ssh rule with automatic remediation using an AWS-owned runbook"
+      ],
+      "correct_index": 3,
+      "explanation": "An AWS Config managed rule detects the drift, and automatic remediation runs a Systems Manager Automation runbook (such as AWS-DisableIncomingSSHOnPort22) to fix it. The other options detect or report but don't fix it without custom code."
+    },
+    {
+      "question": "Every new object uploaded to an S3 bucket must be processed by three separate consumers, and some consumers only want files under a certain prefix and size. What should be configured?",
+      "options": [
+        "Turn on S3 server access logging and parse the logs every hour",
+        "Create three S3 Event Notifications to the same Lambda function with no filters",
+        "Use S3 Inventory reports and process them daily with AWS Glue",
+        "Turn on Amazon EventBridge for the bucket and create rules for each consumer"
+      ],
+      "correct_index": 3,
+      "explanation": "With EventBridge turned on, S3 sends events to the default bus, where each rule can match advanced filters (such as object size) and send to its own targets. Inventory and access logs are not event-driven."
+    },
+    {
+      "question": "After a deployment, error rates rise. The on-call engineer wants a tool that correlates the alarm with logs, traces and the recent deployment, and suggests a mitigation for a person to approve. Which AWS service fits?",
+      "options": [
+        "AWS Trusted Advisor",
+        "AWS DevOps Agent",
+        "Amazon Inspector",
+        "AWS Config"
+      ],
+      "correct_index": 1,
+      "explanation": "AWS DevOps Agent investigates incidents from alarms or tickets, correlates telemetry with recent changes, and suggests mitigations; people approve any change. Config records configuration, Inspector finds vulnerabilities and Trusted Advisor checks best practices."
+    }
+  ]
+}

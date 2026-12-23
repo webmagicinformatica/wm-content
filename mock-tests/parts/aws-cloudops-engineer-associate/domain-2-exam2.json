@@ -1,0 +1,332 @@
+[
+  {
+    "objective": "2.1.1 warm pools",
+    "type": "single",
+    "prompt": "An application takes 12 minutes to start because it loads a large dataset into memory. When load jumps, new Auto Scaling instances arrive too late. The team wants scale-out within a minute or two without paying for idle running instances all day. What should they use?",
+    "options": [
+      "A warm pool of pre-initialized instances kept in the stopped state",
+      "A larger maximum capacity on the Auto Scaling group with no policy",
+      "A longer default instance warmup setting on the Auto Scaling group",
+      "A spread placement group for the instances in the Auto Scaling group"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A warm pool keeps instances that have already run their start-up steps, stopped (or hibernated), so they join the group quickly when it scales out, and stopped instances incur storage charges but not compute. Maximum capacity doesn't speed launches, a longer warmup only changes how metrics are counted, and placement groups don't affect start-up time.",
+    "references": [
+      {
+        "title": "Warm pools for Amazon EC2 Auto Scaling",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-warm-pools.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.1.1 instance refresh",
+    "type": "single",
+    "prompt": "An operations team built a new AMI and created a new launch template version for an Auto Scaling group of 20 instances. They must replace all instances with no more than 10% capacity out of service at once, and roll back automatically if a CloudWatch alarm fires. What should they use?",
+    "options": [
+      "An instance refresh with a 90% minimum healthy percentage and auto rollback with the alarm",
+      "A scheduled action that sets desired capacity to 0, and then back to 20 an hour later",
+      "A launch lifecycle hook that waits for an approval before each instance with the new AMI is allowed to launch",
+      "A step scaling policy that adds 2 instances each time the CPU alarm goes into ALARM"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Instance refresh replaces instances in rolling batches using the group's new launch template version, keeps the minimum healthy percentage in service, and can roll back automatically on failure or when a chosen alarm fires. Setting capacity to zero causes an outage, and hooks and scaling policies don't replace existing instances.",
+    "references": [
+      {
+        "title": "Use an instance refresh to update instances in an Auto Scaling group",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-instance-refresh.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.1.2 CloudFront hit ratio",
+    "type": "single",
+    "prompt": "A CloudFront distribution in front of a website has a low cache hit rate. The cache policy includes all query strings, all cookies and all headers in the cache key, but the content only varies by the `lang` query string. What should be changed?",
+    "options": [
+      "Use a cache policy whose cache key includes only the lang query string",
+      "Shorten the minimum TTL to 0 seconds so that objects refresh more often",
+      "Add more origins to the distribution and spread requests across them",
+      "Create an invalidation for all paths every time the website is updated"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Every value in the cache key splits the cache, so forwarding all headers, cookies and query strings makes almost every request unique. A key with only `lang` lets requests share cached objects. Shorter TTLs, more origins and invalidations all lower the hit rate further.",
+    "references": [
+      {
+        "title": "Control the cache key with a policy",
+        "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/controlling-the-cache-key.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.1.2 session state",
+    "type": "single",
+    "prompt": "Users of a web application are logged out whenever Auto Scaling removes an instance, because sessions are stored in each web server's memory. The team wants web servers to be replaceable at any time. What should they do?",
+    "options": [
+      "Store sessions in Amazon ElastiCache or DynamoDB so that any instance can serve any user",
+      "Turn on sticky sessions with a seven-day cookie duration on the load balancer's target group",
+      "Turn on scale-in protection for every instance so that Auto Scaling never removes it",
+      "Increase the deregistration delay to one hour so that sessions can finish before removal"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Keeping sessions in an external store makes the web tier stateless, so instances can be added or removed freely. Sticky sessions still lose sessions when an instance is removed, scale-in protection stops the group scaling in, and a long deregistration delay only slows scale-in.",
+    "references": [
+      {
+        "title": "What is Amazon ElastiCache?",
+        "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.1.3 hot partition",
+    "type": "multiple",
+    "prompt": "A DynamoDB table in on-demand mode throttles writes for one partition key value, a popular product ID that receives most writes during a sale. Other keys are fine. Which two changes address this? (Choose two.)",
+    "options": [
+      "Add a random or calculated suffix to the key to spread writes across partitions",
+      "Redesign the partition key to use a higher-cardinality attribute for the writes",
+      "Switch the table to provisioned capacity with auto scaling and a 70% target",
+      "Put DynamoDB Accelerator in front of the table to absorb the write traffic",
+      "Create a global secondary index with the product ID as its partition key"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "One key receiving most traffic exceeds per-partition throughput whatever the table's capacity. Write sharding with a suffix, or a key with more distinct values, spreads the writes. Provisioned capacity doesn't lift per-partition limits, DAX caches reads, and a GSI on the same key adds another hot partition.",
+    "references": [
+      {
+        "title": "Best practices for designing and using partition keys effectively in DynamoDB",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.1.3 Aurora scaling",
+    "type": "single",
+    "prompt": "An Amazon Aurora MySQL cluster has a writer and two Aurora Replicas. Read traffic varies widely during the day, and the replicas sometimes reach 90% CPU. The application already uses the reader endpoint. What should the team do?",
+    "options": [
+      "Turn on Aurora Auto Scaling for replicas with a target tracking policy on average CPU",
+      "Point read traffic at the cluster endpoint so that the writer serves part of it",
+      "Create a cross-Region Aurora read replica cluster and send half of the read traffic to its reader endpoint",
+      "Turn on storage autoscaling for the cluster with a higher maximum storage threshold"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Aurora Auto Scaling adds and removes Aurora Replicas to hold a target such as average CPU, and the reader endpoint spreads connections across them. Sending reads to the writer adds load to it, a cross-Region cluster adds latency and cost, and Aurora storage already grows automatically.",
+    "references": [
+      {
+        "title": "Replication with Amazon Aurora",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Replication.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.2.1 Route 53 failover",
+    "type": "single",
+    "prompt": "A company runs its website in us-east-1 with a static maintenance site in an S3 bucket in us-west-2. If the main site stops responding, DNS must send users to the maintenance site automatically. What should be configured in Route 53?",
+    "options": [
+      "Failover routing with a health check on the primary record and the maintenance site as secondary",
+      "Weighted routing with 50% of traffic to each of the two sites and a 60-second TTL on both records",
+      "Geolocation routing that sends users in the western United States to the maintenance site",
+      "Simple routing with both sites' addresses in one record so that clients choose one at random"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Failover routing answers with the primary record while its health check passes and with the secondary record when it fails. Weighted and geolocation routing split traffic by design, and simple routing has no health checks.",
+    "references": [
+      {
+        "title": "Amazon Route 53 health checks",
+        "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html"
+      },
+      {
+        "title": "Choosing a routing policy",
+        "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.2.1 502 errors",
+    "type": "single",
+    "prompt": "An Application Load Balancer returns intermittent HTTP 502 errors. Access logs show that the target closed the connection before sending a complete response. HTTPCode_Target_5XX_Count is zero. Where should the team look first?",
+    "options": [
+      "The application and web server on the targets, such as keep-alive timeouts shorter than the load balancer's idle timeout",
+      "The Auto Scaling group's maximum size, which is stopping it from registering more targets with the target group",
+      "The load balancer's ACM certificate, which must be renewed before it can forward requests to the targets",
+      "The DNS TTL on the load balancer's alias record, which causes some clients to resolve the wrong addresses"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A 502 is generated by the load balancer when a target closes the connection or returns a malformed response. A common cause is a web server keep-alive timeout shorter than the ALB idle timeout. Capacity limits lead to 503s, and certificate or DNS problems don't produce 502s from the targets.",
+    "references": [
+      {
+        "title": "Troubleshoot your Application Load Balancers",
+        "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html"
+      },
+      {
+        "title": "Access logs for your Application Load Balancer",
+        "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.2.2 stateless design",
+    "type": "multiple",
+    "prompt": "A web application runs on two EC2 instances in one Availability Zone and stores user uploads on each instance's EBS volume. The company wants it to survive the loss of an Availability Zone. Which two changes are needed? (Choose two.)",
+    "options": [
+      "Run the instances in an Auto Scaling group across subnets in at least two Availability Zones behind a load balancer",
+      "Store the uploads on Amazon EFS or Amazon S3 instead of on each instance's EBS volume",
+      "Take hourly EBS snapshots of each instance's volume with Amazon Data Lifecycle Manager",
+      "Move both instances into a cluster placement group for lower latency between them",
+      "Increase the instance size so that each server can handle all of the traffic alone"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Spreading instances across Availability Zones behind a load balancer survives a zone failure, and moving uploads to shared storage (EFS is multi-AZ, S3 is Regional) means no instance holds data the others need. Snapshots help recovery but don't keep the service running, a cluster placement group is in one zone, and larger instances don't add zones.",
+    "references": [
+      {
+        "title": "What is Amazon Elastic File System?",
+        "url": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html"
+      },
+      {
+        "title": "What is Amazon EC2 Auto Scaling?",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.3.2 encrypted snapshot sharing",
+    "type": "single",
+    "prompt": "An RDS snapshot encrypted with the AWS managed key aws/rds must be shared with a separate account for testing. The attempt to share fails. What should the team do?",
+    "options": [
+      "Copy the snapshot with a customer managed KMS key, share the copy, and allow the other account to use the key",
+      "Add the other account to the key policy of the aws/rds key, then share the original snapshot again",
+      "Make the snapshot public for one hour, then remove public access after the other account copies it",
+      "Turn off encryption on the snapshot with the modify command, then share the unencrypted snapshot"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Snapshots encrypted with the default aws/rds key can't be shared, and AWS managed key policies can't be edited. Copy the snapshot with a customer managed key, share it, and grant the other account use of the key. Encrypted snapshots can't be made public, and encryption can't be removed from a snapshot.",
+    "references": [
+      {
+        "title": "Sharing a DB snapshot for Amazon RDS",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ShareSnapshot.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.3.2 DynamoDB PITR",
+    "type": "single",
+    "prompt": "A script deleted thousands of items from a DynamoDB table 20 minutes ago. Point-in-time recovery is turned on. What happens when the team restores the table to a time before the script ran?",
+    "options": [
+      "A new table is created with the data as it was at that time; settings such as alarms and auto scaling must be set again",
+      "The existing table is rolled back in place, keeping its name, alarms, tags and auto scaling settings unchanged",
+      "Only the deleted items are put back into the existing table, and items changed since then are left as they are",
+      "The table is restored from the most recent on-demand backup, and newer changes since that backup are lost"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "DynamoDB point-in-time recovery restores to any second in the recovery period, always into a new table. Some settings, such as auto scaling policies, alarms, tags, streams and TTL, aren't copied and must be configured again.",
+    "references": [
+      {
+        "title": "Point-in-time backups for DynamoDB",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Point-in-time-recovery.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.3.3 replication",
+    "type": "single",
+    "prompt": "A company turned on S3 Cross-Region Replication from a versioned bucket in eu-west-1 to a versioned bucket in eu-central-1. New objects replicate, but the 2 million objects that existed before the rule don't. What should the team do?",
+    "options": [
+      "Run S3 Batch Replication for the existing objects",
+      "Turn on S3 Replication Time Control for the rule",
+      "Turn on delete marker replication in the rule",
+      "Copy every object onto itself with a daily script"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Replication rules apply to objects uploaded after the rule exists. S3 Batch Replication replicates existing objects (and retries failed ones) as a managed job. Replication Time Control adds a 15-minute target for new objects, delete marker replication only affects deletes, and a script is custom work.",
+    "references": [
+      {
+        "title": "Replicating objects within and across Regions",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.3.4 Elastic Disaster Recovery",
+    "type": "single",
+    "prompt": "A company runs 40 on-premises Windows and Linux servers. It needs recovery into AWS with an RPO of seconds and an RTO of minutes, low ongoing cost, and the ability to run non-disruptive recovery drills. Which service fits?",
+    "options": [
+      "AWS Elastic Disaster Recovery with continuous block-level replication to a low-cost staging area",
+      "AWS Backup with daily backups of the servers copied to an S3 bucket in the chosen recovery Region",
+      "AWS DataSync with an hourly scheduled task that copies each server's files into Amazon EFS",
+      "AWS Application Migration Service with a one-time cutover of every server to Amazon EC2"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Elastic Disaster Recovery replicates servers' disks continuously to a staging area with lightweight resources, launches recovery instances in minutes, and supports drills without affecting replication. Daily backups give an RPO of a day, file copies don't recover whole servers, and Application Migration Service is for one-time migrations, not ongoing DR.",
+    "references": [
+      {
+        "title": "What is AWS Elastic Disaster Recovery?",
+        "url": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.3.1 EBS snapshots",
+    "type": "multiple",
+    "prompt": "An operations team must take snapshots of all EBS volumes tagged `snapshot=12h` every 12 hours, keep the last 14, and copy each snapshot to another Region. Accidentally deleted snapshots must be recoverable for 7 days. Which two features meet these requirements? (Choose two.)",
+    "options": [
+      "An Amazon Data Lifecycle Manager policy targeting the tag, with cross-Region copy",
+      "A Recycle Bin retention rule for EBS snapshots with a 7-day retention period",
+      "EBS fast snapshot restore turned on for every snapshot in both of the Regions",
+      "The EBS snapshot archive tier for every snapshot after it has been created",
+      "S3 Versioning on the bucket that stores the EBS snapshots in each Region"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Data Lifecycle Manager creates, retains and copies EBS snapshots on a schedule for tagged volumes. Recycle Bin keeps deleted snapshots for the retention period so they can be recovered. Fast snapshot restore speeds up new volumes, the archive tier lowers long-term cost, and EBS snapshots aren't stored in buckets you can see.",
+    "references": [
+      {
+        "title": "Amazon Data Lifecycle Manager",
+        "url": "https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-lifecycle.html"
+      },
+      {
+        "title": "Recycle Bin",
+        "url": "https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin.html"
+      }
+    ],
+    "exam": 2
+  }
+]

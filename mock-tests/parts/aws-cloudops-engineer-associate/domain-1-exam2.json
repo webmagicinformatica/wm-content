@@ -1,0 +1,348 @@
+[
+  {
+    "objective": "1.1.2 CloudWatch agent configuration",
+    "type": "single",
+    "prompt": "An operations team must send /var/log/app/*.log files from 300 EC2 instances to CloudWatch Logs, and change the configuration later in one place. The instances are managed by Systems Manager. What should the team do?",
+    "options": [
+      "Store the CloudWatch agent configuration in Parameter Store and apply it to the instances with Systems Manager",
+      "Create a log group for each instance by hand and install a cron job that copies the log files every minute",
+      "Turn on detailed monitoring for every instance, which sends application log files to CloudWatch Logs",
+      "Create a CloudTrail trail with data events turned on for the application log files on every instance"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The agent can read its configuration from a Parameter Store parameter, and Systems Manager (Run Command or State Manager with `AmazonCloudWatch-ManageAgent`) installs and configures the agent across the fleet, so a change is made once. Cron jobs are custom work, detailed monitoring only changes metric frequency, and CloudTrail records API calls, not files on instances.",
+    "references": [
+      {
+        "title": "Collect metrics, logs and traces with the CloudWatch agent",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Install-CloudWatch-Agent.html"
+      },
+      {
+        "title": "AWS Systems Manager Parameter Store",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.1.3 missing data",
+    "type": "single",
+    "prompt": "An alarm watches a custom metric that a batch job publishes only while it runs. Between runs, the alarm shows INSUFFICIENT_DATA, and the team considers this noise. Missing data between runs is normal and should not change the alarm state. What should they change?",
+    "options": [
+      "Set the alarm's missing data treatment to ignore, so the alarm keeps its current state",
+      "Set the alarm's missing data treatment to breaching, so that missing data points count as bad",
+      "Change the statistic from Average to Maximum so that empty periods count as zero",
+      "Raise the alarm's evaluation period to 24 hours so that every period has data"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Missing data treatment controls how the alarm handles periods with no data: `ignore` keeps the current state, `notBreaching` treats them as good, `breaching` as bad, and `missing` (the default) can lead to INSUFFICIENT_DATA. Treating missing data as breaching would raise false alarms, and changing the statistic doesn't create data points.",
+    "references": [
+      {
+        "title": "Using Amazon CloudWatch alarms",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.1.1 container monitoring",
+    "type": "single",
+    "prompt": "A team runs microservices on Amazon EKS and already uses Prometheus metrics and PromQL queries. They want a managed, scalable Prometheus-compatible service for these metrics, without running Prometheus servers for long-term storage. What should they use?",
+    "options": [
+      "Amazon Managed Service for Prometheus with a collector that sends metrics from the cluster",
+      "CloudWatch Logs metric filters that parse Prometheus metrics from the container logs into custom CloudWatch metrics",
+      "AWS X-Ray with the X-Ray daemon running as a DaemonSet in each of the clusters",
+      "AWS Config with custom rules that record each pod's metrics as configuration items"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Amazon Managed Service for Prometheus stores and queries Prometheus metrics with PromQL, and scales without servers to run; a managed collector or agent sends metrics from EKS. Metric filters work on log text, X-Ray traces requests, and AWS Config records configuration, not metrics.",
+    "references": [
+      {
+        "title": "What is Amazon Managed Service for Prometheus?",
+        "url": "https://docs.aws.amazon.com/prometheus/latest/userguide/what-is-Amazon-Managed-Service-Prometheus.html"
+      },
+      {
+        "title": "Container Insights",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/ContainerInsights.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.1.1 CloudTrail integrity",
+    "type": "single",
+    "prompt": "A security auditor needs proof that CloudTrail log files delivered to Amazon S3 haven't been changed or deleted since CloudTrail delivered them. What should be turned on?",
+    "options": [
+      "CloudTrail log file integrity validation",
+      "S3 server access logging on the bucket",
+      "CloudWatch Logs encryption with a customer managed AWS KMS key",
+      "Amazon Macie automated data discovery"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Log file integrity validation creates digest files that are signed and chained, so you can check with the AWS CLI whether any log file was changed, deleted or added after delivery. Server access logs record requests to the bucket, KMS encryption protects confidentiality, and Macie finds sensitive data.",
+    "references": [
+      {
+        "title": "Validating CloudTrail log file integrity",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html"
+      },
+      {
+        "title": "What is AWS CloudTrail?",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.1.5 alarms through EventBridge",
+    "type": "single",
+    "prompt": "When any CloudWatch alarm in an account enters the ALARM state, a team wants to open a ticket through a third-party API and also start a Systems Manager Automation runbook. CloudWatch alarm actions can't call the ticketing API directly. What should they do?",
+    "options": [
+      "Create an EventBridge rule for CloudWatch Alarm State Change events in the ALARM state, with an API destination and the Automation runbook as targets",
+      "Add a Lambda function as an action to every alarm, and have it poll the CloudWatch API for alarm states once every minute",
+      "Turn on CloudWatch alarm history export to Amazon S3, and have the ticketing system read the exported files once a day",
+      "Create a composite alarm for all the alarms, and set its action to call the ticketing API directly over HTTPS"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Alarm state changes are published as events to the default EventBridge bus. A rule matching `CloudWatch Alarm State Change` with `state.value` ALARM can send to an API destination (an HTTPS endpoint) and to Systems Manager Automation. Polling and daily exports add delay and code, and alarm actions can't call arbitrary HTTPS endpoints.",
+    "references": [
+      {
+        "title": "What is Amazon EventBridge?",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html"
+      },
+      {
+        "title": "Using Amazon CloudWatch alarms",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.2.2 EventBridge input transformer",
+    "type": "single",
+    "prompt": "An EventBridge rule sends EC2 Instance State-change Notification events to an SNS topic, and the on-call team receives the full JSON event. They want a short message such as \"Instance i-0abc is now stopped\". What should be configured?",
+    "options": [
+      "An input transformer on the rule's SNS target, with an input path and an input template",
+      "A dead-letter queue on the rule's SNS target, which formats each message before it is delivered to the topic",
+      "A second event bus, which receives a copy of each event with only the needed fields",
+      "An SNS subscription filter policy, which removes unneeded fields from each message"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "An input transformer extracts values from the event with an input path, such as `$.detail.instance-id`, and builds the target input from a template. Dead-letter queues hold failed deliveries, an extra bus doesn't change the event, and SNS filter policies decide which messages a subscriber receives, not their content.",
+    "references": [
+      {
+        "title": "Amazon EventBridge input transformation",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-transform-target-input.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.2.3 custom runbook",
+    "type": "single",
+    "prompt": "An operations team has a multi-step procedure: take an EBS snapshot, wait for it to complete, stop the instance, change its instance type, start it, then wait for a manager's approval before deleting the old snapshot. They want it automated and auditable. What should they build?",
+    "options": [
+      "A custom Systems Manager Automation runbook with action steps and an aws:approve step",
+      "A Run Command document with a shell script that runs every step on the instance itself",
+      "A State Manager association that applies the procedure to the instance every 30 minutes",
+      "An AWS Config rule with automatic remediation that changes the instance type when needed"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Automation runbooks chain AWS API actions (create snapshot, wait, stop, modify, start), support an `aws:approve` step that pauses for named approvers, and record every execution. Run Command runs scripts inside the instance, which can't stop and resize itself cleanly; State Manager keeps a desired state; and Config remediation reacts to compliance results.",
+    "references": [
+      {
+        "title": "AWS Systems Manager Automation",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-automation.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.3.1 Compute Optimizer",
+    "type": "single",
+    "prompt": "An operations team turned on AWS Compute Optimizer last week. It shows CPU-based recommendations for EC2 instances, but the instances run a Java application whose memory use is the main concern, and no recommendation considers memory. What should the team do?",
+    "options": [
+      "Install the CloudWatch agent on the instances to publish memory utilization metrics",
+      "Turn on detailed monitoring so that Compute Optimizer receives one-minute data for memory as well",
+      "Activate cost allocation tags on the instances in the AWS Billing console",
+      "Move the instances into an Auto Scaling group with a target tracking policy"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Compute Optimizer can only take memory into account when the CloudWatch agent publishes memory utilization, because EC2 can't see memory from the hypervisor. Detailed monitoring, tags and Auto Scaling don't provide memory data.",
+    "references": [
+      {
+        "title": "What is AWS Compute Optimizer?",
+        "url": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html"
+      },
+      {
+        "title": "Collect metrics, logs and traces with the CloudWatch agent",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Install-CloudWatch-Agent.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.3.1 burstable instances",
+    "type": "multiple",
+    "prompt": "A t3.large instance in standard credit mode runs a reporting job each morning. After about an hour the job slows down sharply until the afternoon, and CPUCreditBalance reaches zero each time. The job must finish quickly. Which two changes would fix this? (Choose two.)",
+    "options": [
+      "Switch the instance's credit specification to unlimited mode",
+      "Change to a fixed-performance instance type such as an m7i.large",
+      "Turn on detailed monitoring for the instance to get more frequent data",
+      "Move the instance into a cluster placement group in its Availability Zone",
+      "Attach a gp3 volume with higher throughput to hold the job's temporary files"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "In standard mode a T instance is held at its baseline when credits run out. Unlimited mode lets it keep bursting (with charges for surplus credits), and a fixed-performance type delivers full CPU at all times. Monitoring, placement groups and storage changes don't affect CPU credits.",
+    "references": [
+      {
+        "title": "Burstable performance instances",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.3.2 EBS bottleneck",
+    "type": "single",
+    "prompt": "A gp3 volume provisioned with 16,000 IOPS is attached to an m5.large instance. A load test reaches only about 3,600 IOPS, while VolumeQueueLength stays high. The volume's own metrics show no throttling. What is the most likely cause?",
+    "options": [
+      "The instance type's maximum EBS performance is lower than the volume's provisioned IOPS",
+      "gp3 volumes deliver their provisioned IOPS only after a 24-hour warm-up period",
+      "The volume needs a larger size, because gp3 IOPS are tied to its size in GiB",
+      "The volume was created from a snapshot and fast snapshot restore is turned off"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Each instance type has a maximum EBS bandwidth and IOPS, so a small instance can cap a large volume; a larger or different instance type fixes it. gp3 IOPS are provisioned separately from size (up to 500 IOPS per GiB, so 16,000 IOPS needs only 32 GiB), and gp3 needs no warm-up. Restored volumes have slow first reads, but that wouldn't cap a sustained test at a steady level.",
+    "references": [
+      {
+        "title": "Amazon EBS volume types",
+        "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+      },
+      {
+        "title": "Amazon CloudWatch metrics for Amazon EBS",
+        "url": "https://docs.aws.amazon.com/ebs/latest/userguide/using_cloudwatch_ebs.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.3.3 lifecycle",
+    "type": "single",
+    "prompt": "A bucket stores application logs that are read often for 30 days, rarely for the next 60 days, and then must be kept for seven years for audits but almost never read. Uploads sometimes fail and leave incomplete multipart uploads. What should be configured?",
+    "options": [
+      "A lifecycle rule that transitions objects to Standard-IA, then Glacier Deep Archive, expires them after seven years, and aborts incomplete multipart uploads",
+      "S3 Intelligent-Tiering for all objects, with versioning turned on and a replication rule to a second bucket in the same Region",
+      "S3 Object Lock in compliance mode for seven years, with every object written directly to the S3 Glacier Flexible Retrieval class",
+      "A daily AWS Lambda function that copies objects older than 30 days to a second bucket and deletes them from the first bucket"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Lifecycle rules can transition objects between storage classes by age, expire them after the retention period, and abort incomplete multipart uploads, which otherwise keep costing storage. Intelligent-Tiering and replication don't expire data or clean up uploads, Object Lock protects data but doesn't move it, and a Lambda function is custom work.",
+    "references": [
+      {
+        "title": "Managing the lifecycle of objects",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html"
+      },
+      {
+        "title": "Uploading and copying objects using multipart upload",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.3.5 Performance Insights",
+    "type": "single",
+    "prompt": "An Amazon RDS for MySQL database has high CPU utilization. The team needs to find which SQL statements and wait events contribute most to database load. What should they use?",
+    "options": [
+      "CloudWatch Database Insights (formerly Performance Insights) for the DB instance",
+      "Enhanced Monitoring with a one-second interval and its operating system process list",
+      "RDS event subscriptions that send instance events to an Amazon SNS topic",
+      "VPC Flow Logs for the database subnets, queried with CloudWatch Logs Insights"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "CloudWatch Database Insights, which replaced the Performance Insights console, shows database load broken down by wait events, SQL statements, hosts and users. Enhanced Monitoring shows operating system metrics and processes, not SQL; RDS events describe instance changes; and flow logs show network traffic.",
+    "references": [
+      {
+        "title": "Monitoring DB load with Performance Insights on Amazon RDS",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PerfInsights.html"
+      },
+      {
+        "title": "Monitoring OS metrics with Enhanced Monitoring",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_Monitoring.OS.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.3.4 EFS",
+    "type": "single",
+    "prompt": "A Linux web fleet shares content on an Amazon EFS file system. Most files aren't read after 30 days, but the team wants them moved back automatically if they are read again, and wants throughput to follow unpredictable load without planning. Which configuration fits?",
+    "options": [
+      "Elastic throughput, with lifecycle policies that move files to Infrequent Access after 30 days and back on first access",
+      "Provisioned throughput set to the peak load, with a daily script that deletes files not read for 30 days",
+      "Bursting throughput, with replication to a One Zone file system that holds files older than 30 days",
+      "Max I/O performance mode, with an AWS DataSync task that copies old files to S3 Glacier each night"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Elastic throughput scales automatically with the workload, and EFS lifecycle policies move files not accessed for a set period to Infrequent Access (or Archive) and can move them back to Standard on first access. Provisioned throughput at peak wastes money, scripts and DataSync tasks add work, and replication doesn't tier files.",
+    "references": [
+      {
+        "title": "What is Amazon Elastic File System?",
+        "url": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html"
+      },
+      {
+        "title": "Amazon EFS performance specifications",
+        "url": "https://docs.aws.amazon.com/efs/latest/ug/performance.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.3.3 DataSync",
+    "type": "single",
+    "prompt": "A company must move 60 TB from an on-premises NFS file server to Amazon EFS over its existing network link, verify the copied data, and keep the copy in sync each night until the cutover weekend. What should the company use?",
+    "options": [
+      "AWS DataSync with an agent deployed on premises and a scheduled task",
+      "AWS Transfer Family with an SFTP server that writes to the file system",
+      "S3 Transfer Acceleration on a staging bucket, then copy into the file system",
+      "AWS Snowball Edge devices shipped to AWS once every night until cutover"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "DataSync moves data online from NFS or SMB shares to EFS, FSx or S3, with parallel transfers, integrity verification, scheduling and bandwidth limits; an agent runs next to the on-premises source. Transfer Family provides SFTP, FTPS and FTP access, Transfer Acceleration only speeds up S3 transfers, and Snowball is for when the network can't carry the data, not for nightly syncs.",
+    "references": [
+      {
+        "title": "What is AWS DataSync?",
+        "url": "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html"
+      }
+    ],
+    "exam": 2
+  }
+]

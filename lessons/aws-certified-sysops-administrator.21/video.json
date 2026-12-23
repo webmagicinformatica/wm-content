@@ -1,0 +1,513 @@
+{
+  "course_slug": "aws-certified-sysops-administrator",
+  "course_url": "https://webmagicinformatica.com/courses/aws-certified-sysops-administrator",
+  "lesson_title": "IAM in practice: password policies, MFA, federation, policy conditions and the policy simulator",
+  "course_title": "AWS Certified CloudOps Engineer – Associate (SOA-C03) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "IAM in practice: password policies, MFA, federation, policy conditions and the policy simulator",
+    "description": "Everyday IAM settings decide who can do what in an AWS account. You will see how password policies and MFA enforcement work, why roles and federation replace access keys, which condition keys matter, and how to trace an AccessDenied error to the exact policy with the IAM policy simulator and CloudTrail.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/aws-certified-sysops-administrator\n\nBrand: WebMagic Informatica\n\n#AWS #IAM #CloudOps #WebMagicInformatica",
+    "tags": [
+      "IAM policy simulator",
+      "enforce MFA IAM policy",
+      "aws:MultiFactorAuthPresent",
+      "explicit deny vs implicit deny",
+      "IAM AccessDenied troubleshooting",
+      "IAM credential report",
+      "IAM federation SAML OIDC",
+      "AWS IAM",
+      "AWS security",
+      "AWS operations",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "aws-iam-in-practice-troubleshooting",
+    "title": "IAM in practice: password policies, MFA, federation, policy conditions and the policy simulator",
+    "subtitle": "Tighten everyday access, then find out exactly why a request was denied",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A developer messages you: \"I get AccessDenied on the reports bucket, but my policy allows it.\" You could keep adding permissions until the error goes away."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A better operator finds the exact policy that said no, fixes only that, and removes access nobody uses. Let's see how."
+      },
+      {
+        "id": "b1",
+        "scene": "basics",
+        "emo": "calm",
+        "text": "Start with the everyday settings. The account password policy sets length, character types, expiry and reuse rules for IAM users' console passwords.",
+        "say": "Start with the everyday settings. The account password policy sets length, character types, expiry and reuse rules for I A M users' console passwords."
+      },
+      {
+        "id": "b2",
+        "scene": "basics",
+        "emo": "calm",
+        "text": "It applies to IAM users only, not to the root user, and not to people who sign in through IAM Identity Center.",
+        "say": "It applies to I A M users only, not to the root user, and not to people who sign in through I A M Identity Center."
+      },
+      {
+        "id": "b3",
+        "scene": "basics",
+        "emo": "calm",
+        "text": "Next, MFA. Turning it on for a user doesn't force them to use it. To enforce it, you write a policy that denies actions when MFA is missing.",
+        "say": "Next, M F A. Turning it on for a user doesn't force them to use it. To enforce it, you write a policy that denies actions when M F A is missing."
+      },
+      {
+        "id": "b4",
+        "scene": "basics",
+        "emo": "calm",
+        "text": "And for workloads, use roles instead of access keys: an instance profile for EC2, an execution role for Lambda. The credentials are temporary and refresh on their own.",
+        "say": "And for workloads, use roles instead of access keys: an instance profile for E C 2, an execution role for Lambda. The credentials are temporary and refresh on their own."
+      },
+      {
+        "id": "b5",
+        "scene": "basics",
+        "emo": "calm",
+        "text": "People can use federation. Your identity provider signs them in with SAML or OpenID Connect, and they assume a role. GitHub Actions can do the same, with no stored secret.",
+        "say": "People can use federation. Your identity provider signs them in with sammel or OpenID Connect, and they assume a role. GitHub Actions can do the same, with no stored secret."
+      },
+      {
+        "id": "m1",
+        "scene": "mfa",
+        "emo": "calm",
+        "text": "Here's the classic MFA policy. It denies everything except the few actions a user needs to set up MFA, when MFA isn't present.",
+        "say": "Here's the classic M F A policy. It denies everything except the few actions a user needs to set up M F A, when M F A isn't present."
+      },
+      {
+        "id": "m2",
+        "scene": "mfa",
+        "emo": "calm",
+        "text": "The important detail is BoolIfExists. Calls signed with long-term access keys carry no MFA key at all, so a plain Bool test wouldn't match them.",
+        "say": "The important detail is bool if exists. Calls signed with long-term access keys carry no M F A key at all, so a plain bool test wouldn't match them."
+      },
+      {
+        "id": "m3",
+        "scene": "mfa",
+        "emo": "calm",
+        "text": "With IfExists, a missing key counts as a match, so the deny applies to those calls too."
+      },
+      {
+        "id": "c1",
+        "scene": "conditions",
+        "emo": "calm",
+        "text": "A few more condition keys come up again and again. aws:SourceIp checks the caller's public IP address, for example your office range.",
+        "say": "A few more condition keys come up again and again. A W S source I P checks the caller's public I P address, for example your office range."
+      },
+      {
+        "id": "c2",
+        "scene": "conditions",
+        "emo": "calm",
+        "text": "aws:RequestedRegion keeps work in approved Regions. aws:PrincipalOrgID lets anyone in your organization use a shared bucket, without listing accounts.",
+        "say": "A W S requested Region keeps work in approved Regions. A W S principal org I D lets anyone in your organization use a shared bucket, without listing accounts."
+      },
+      {
+        "id": "c3",
+        "scene": "conditions",
+        "emo": "calm",
+        "text": "aws:SecureTransport denies plain HTTP, and resource tag conditions let each team manage only its own tagged resources.",
+        "say": "A W S secure transport denies plain H T T P, and resource tag conditions let each team manage only its own tagged resources."
+      },
+      {
+        "id": "c4",
+        "scene": "conditions",
+        "emo": "calm",
+        "text": "One trap: through a VPC endpoint, the source address is private, so aws:SourceIp won't match. Use aws:SourceVpce for that path.",
+        "say": "One trap: through a V P C endpoint, the source address is private, so A W S source I P won't match. Use A W S source V P C E for that path."
+      },
+      {
+        "id": "e1",
+        "scene": "eval",
+        "emo": "calm",
+        "text": "Now the denied request. IAM looks at every policy that applies: service control policies, resource policies, permissions boundaries, session policies and identity policies.",
+        "say": "Now the denied request. I A M looks at every policy that applies: service control policies, resource policies, permissions boundaries, session policies and identity policies."
+      },
+      {
+        "id": "e2",
+        "scene": "eval",
+        "emo": "calm",
+        "text": "An explicit deny anywhere always wins. If nothing denies but nothing allows either, the result is an implicit deny."
+      },
+      {
+        "id": "e3",
+        "scene": "eval",
+        "emo": "calm",
+        "text": "Many error messages now name the policy type. \"No identity-based policy allows\" means an implicit deny, so you add an allow."
+      },
+      {
+        "id": "e4",
+        "scene": "eval",
+        "emo": "calm",
+        "text": "\"An explicit deny in a service control policy\" means an SCP blocks it, and changing the user's own policy won't help at all.",
+        "say": "\"An explicit deny in a service control policy\" means an S C P blocks it, and changing the user's own policy won't help at all."
+      },
+      {
+        "id": "e5",
+        "scene": "eval",
+        "emo": "calm",
+        "text": "Amazon EC2 is different: it returns an encoded message. You decode it with the STS decode authorization message command to see the details.",
+        "say": "Amazon E C 2 is different: it returns an encoded message. You decode it with the S T S decode authorization message command to see the details."
+      },
+      {
+        "id": "s1",
+        "scene": "sim",
+        "emo": "calm",
+        "text": "To test a fix before you make it, use the IAM policy simulator. Choose a user or role, pick actions, and run the simulation.",
+        "say": "To test a fix before you make it, use the I A M policy simulator. Choose a user or role, pick actions, and run the simulation."
+      },
+      {
+        "id": "s2",
+        "scene": "sim",
+        "emo": "calm",
+        "text": "It answers allowed, explicitly denied or implicitly denied, and points to the statement that decided."
+      },
+      {
+        "id": "s3",
+        "scene": "sim",
+        "emo": "calm",
+        "text": "You can add context keys, such as MFA present or the requested Region, to see how your conditions behave.",
+        "say": "You can add context keys, such as M F A present or the requested Region, to see how your conditions behave."
+      },
+      {
+        "id": "s3b",
+        "scene": "sim",
+        "emo": "calm",
+        "text": "You can also paste in a new policy and test it before you attach it to anyone, which is a safe way to try a change."
+      },
+      {
+        "id": "s4",
+        "scene": "sim",
+        "emo": "calm",
+        "text": "CloudTrail tells you what really happened. A denied call has an errorCode, such as AccessDenied, plus the caller and the source IP address.",
+        "say": "CloudTrail tells you what really happened. A denied call has an error code, such as access denied, plus the caller and the source I P address."
+      },
+      {
+        "id": "u1",
+        "scene": "sim",
+        "emo": "calm",
+        "text": "Then remove access nobody uses. The credential report lists every IAM user, with password and access key last used dates and whether MFA is on.",
+        "say": "Then remove access nobody uses. The credential report lists every I A M user, with password and access key last used dates and whether M F A is on."
+      },
+      {
+        "id": "u2",
+        "scene": "sim",
+        "emo": "calm",
+        "text": "Last accessed information shows when a user, role or policy last used each service. Permissions that are never used can go."
+      },
+      {
+        "id": "x1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Back to the developer. Her CloudTrail event says no identity-based policy allows s3:GetObject. The simulator agrees: implicitly denied.",
+        "say": "Back to the developer. Her CloudTrail event says no identity-based policy allows S 3 get object. The simulator agrees: implicitly denied."
+      },
+      {
+        "id": "x2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Her policy names the bucket ARN, but objects need the bucket ARN followed by slash star. You fix the resource and the simulator shows allowed.",
+        "say": "Her policy names the bucket A R N, but objects need the bucket A R N followed by slash star. You fix the resource and the simulator shows allowed."
+      },
+      {
+        "id": "x3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Notice what you didn't do. You didn't attach a broad managed policy, and you didn't guess. One wrong resource, one precise fix."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A user has MFA turned on, but still runs CLI commands with plain access keys, and your deny-without-MFA policy doesn't stop them. What's wrong?",
+        "say": "Quick question. A user has M F A turned on, but still runs C L I commands with plain access keys, and your deny-without-MFA policy doesn't stop them. What's wrong?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The condition uses Bool instead of BoolIfExists. Access key calls carry no MFA key, so only IfExists makes the deny apply.",
+        "say": "The condition uses bool instead of bool if exists. Access key calls carry no M F A key, so only if exists makes the deny apply."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So: password policies cover IAM users, and MFA is enforced with a deny and BoolIfExists.",
+        "say": "So: password policies cover I A M users, and M F A is enforced with a deny and bool if exists."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Roles and federation replace long-term access keys."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "An explicit deny always wins, the simulator explains a decision, and CloudTrail records the errorCode."
+      },
+      {
+        "id": "r4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Credential reports and last accessed data help you remove what nobody uses."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at IAM Access Analyzer, which finds resources shared outside your account and permissions nobody uses.",
+        "say": "Next, we'll look at I A M Access Analyzer, which finds resources shared outside your account and permissions nobody uses."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "basics",
+        "template": "bullets",
+        "title": "Everyday IAM settings",
+        "items": [
+          "**Password policy**: IAM users only",
+          "**MFA**: enforce it with a policy",
+          "**Roles**: temporary credentials for EC2 and Lambda",
+          "**Federation**: SAML or OpenID Connect"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "password",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "MFA",
+            "action": "show"
+          },
+          {
+            "line": "b4",
+            "keyword": "roles",
+            "action": "show"
+          },
+          {
+            "line": "b5",
+            "keyword": "federation",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "mfa",
+        "template": "code",
+        "title": "Enforcing MFA",
+        "items": [
+          "Deny when MFA is missing",
+          "**IfExists** catches access key calls"
+        ],
+        "code": "{\n  \"Effect\": \"Deny\",\n  \"NotAction\": [\"iam:EnableMFADevice\", \"sts:GetSessionToken\"],\n  \"Resource\": \"*\",\n\n  \"Condition\": {\n    \"BoolIfExists\": {\n      \"aws:MultiFactorAuthPresent\": \"false\"\n    }\n  }\n}",
+        "language": "json",
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "denies",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "BoolIfExists",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "conditions",
+        "template": "bullets",
+        "title": "Condition keys to know",
+        "items": [
+          "`aws:SourceIp`: the public caller address",
+          "`aws:RequestedRegion` and `aws:PrincipalOrgID`",
+          "`aws:SecureTransport` and resource tags",
+          "Through an endpoint: `aws:SourceVpce`"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "public",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "approved",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "plain",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "trap",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "eval",
+        "template": "diagram",
+        "title": "Why a request is denied",
+        "items": [
+          "Request -> SCPs -> Resource policy",
+          "Resource policy -> Permissions boundary -> Identity policy",
+          "Identity policy -> Allowed or denied"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "service",
+            "action": "show"
+          },
+          {
+            "line": "e1",
+            "keyword": "boundaries",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "explicit",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "sim",
+        "template": "bullets",
+        "title": "Find the deciding policy",
+        "items": [
+          "**Policy simulator**: allowed or denied, and why",
+          "Add context keys such as **MFA**",
+          "**AWS CloudTrail**: errorCode and caller",
+          "**Credential report** and **last accessed** data"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "simulator",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "context",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "CloudTrail",
+            "action": "show"
+          },
+          {
+            "line": "u1",
+            "keyword": "credential",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "compare",
+        "title": "The bucket that said no",
+        "items": [
+          "Before | After",
+          "Resource: the bucket ARN | Resource: bucket ARN plus /*",
+          "Simulator: implicitly denied | Simulator: allowed"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "simulator",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "fix",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Your deny-without-MFA policy doesn't stop CLI calls made with access keys. Why?",
+        "items": [
+          "The user has no MFA device",
+          "The condition uses Bool, not BoolIfExists",
+          "The policy is missing a Principal",
+          "Access keys ignore every Deny"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Bool",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Password policy for IAM users; enforce MFA with BoolIfExists",
+          "Roles and federation replace access keys",
+          "Explicit deny wins; the simulator explains it",
+          "Credential reports remove unused access"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "password",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Roles",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "explicit",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "Credential",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "items": [
+          "Next: IAM Access Analyzer"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,284 @@
+[
+  {
+    "objective": "5.1.1 NAT gateway",
+    "type": "single",
+    "prompt": "Instances in a private subnet must download software updates from the internet but must not be reachable from the internet. The VPC has an internet gateway and public subnets. What should be configured?",
+    "options": [
+      "A NAT gateway in a public subnet, with a 0.0.0.0/0 route to it in the private subnet's route table",
+      "An internet gateway route in the private subnet's route table, with public IPv4 addresses on the instances",
+      "An egress-only internet gateway, with a 0.0.0.0/0 route to it in the private route table",
+      "A gateway VPC endpoint for the internet, added to the private subnet's route table"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A NAT gateway in a public subnet lets private instances start outbound IPv4 connections while blocking connections started from the internet. Routing to the internet gateway with public IPs makes instances reachable, egress-only internet gateways are for IPv6 only, and gateway endpoints only exist for S3 and DynamoDB.",
+    "references": [
+      {
+        "title": "NAT gateways",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "5.1.1 NACL",
+    "type": "single",
+    "prompt": "A security group allows inbound HTTPS from anywhere, and the subnet's network ACL has inbound rule 100 allowing TCP 443 from 0.0.0.0/0. Clients still can't complete connections. The NACL's outbound rules allow only TCP 443. What should be fixed?",
+    "options": [
+      "Add an outbound NACL rule allowing the ephemeral port range 1024-65535 to the clients",
+      "Add an outbound security group rule allowing return traffic on port 443 to the clients",
+      "Add an inbound NACL rule allowing the ephemeral port range 1024-65535 from the clients",
+      "Change the security group to allow TCP 443 inbound from the subnet's CIDR block only"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Network ACLs are stateless, so responses to clients leave from port 443 to the clients' ephemeral ports and need an outbound rule for that range. Security groups are stateful and allow return traffic automatically, an inbound ephemeral rule doesn't help responses, and narrowing the security group blocks clients.",
+    "references": [
+      {
+        "title": "Control subnet traffic with network access control lists",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "5.1.2 gateway endpoint",
+    "type": "single",
+    "prompt": "Instances in private subnets download large amounts of data from S3 in the same Region through a NAT gateway, and NAT gateway data processing charges are high. What is the most cost-effective fix?",
+    "options": [
+      "Create an S3 gateway endpoint and associate it with the private subnets' route tables",
+      "Create an S3 interface endpoint in every private subnet with private DNS turned on and a policy for the buckets",
+      "Replace the NAT gateway with a NAT instance on a larger instance type in one subnet",
+      "Turn on S3 Transfer Acceleration for the buckets that the instances download from"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A gateway endpoint for S3 adds routes to S3 prefix lists in the chosen route tables, keeps traffic off the NAT gateway, and has no hourly or data processing charge. Interface endpoints work but cost per hour and per GB, a NAT instance adds management, and Transfer Acceleration adds cost for long-distance transfers.",
+    "references": [
+      {
+        "title": "Gateway endpoints",
+        "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html"
+      },
+      {
+        "title": "NAT gateways",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "5.1.2 PrivateLink",
+    "type": "single",
+    "prompt": "A SaaS provider wants to offer its service, running behind a Network Load Balancer in its VPC, to hundreds of customer VPCs with overlapping CIDR ranges, without exposing the service to the internet. What should it use?",
+    "options": [
+      "AWS PrivateLink with an endpoint service that customers connect to through interface endpoints",
+      "VPC peering connections between the provider's VPC and every customer VPC that uses it",
+      "A transit gateway shared through AWS RAM that attaches every customer VPC to the provider's VPC with propagation",
+      "An internet-facing Application Load Balancer restricted by security group to customer IPs"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "PrivateLink publishes a service behind an NLB (or GWLB) as an endpoint service, and consumers reach it through interface endpoints in their own VPCs; overlapping CIDRs don't matter because traffic isn't routed between VPCs. Peering and transit gateways need non-overlapping CIDRs, and an internet-facing load balancer exposes the service.",
+    "references": [
+      {
+        "title": "What is AWS PrivateLink?",
+        "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "5.1.3 DNS Firewall",
+    "type": "single",
+    "prompt": "An audit finds that compromised instances could exfiltrate data through DNS queries to malicious domains. The team wants to block DNS queries from its VPCs to known malicious domains using AWS managed lists. What should they configure?",
+    "options": [
+      "Route 53 Resolver DNS Firewall with a rule group using AWS managed domain lists, associated with the VPCs",
+      "AWS WAF with a web ACL using the Amazon IP reputation list managed rule group, associated with each of the VPCs",
+      "Security group outbound rules that deny UDP and TCP port 53 to the malicious domains' IP addresses",
+      "AWS Shield Advanced on the VPCs, with proactive engagement from the AWS Shield Response Team"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "DNS Firewall filters outbound DNS queries that go through Route 53 Resolver, with block or alert actions on domain lists, including AWS managed lists of malicious domains. WAF protects HTTP applications, security groups can't deny and don't work on domain names, and Shield protects against DDoS.",
+    "references": [
+      {
+        "title": "Route 53 Resolver DNS Firewall",
+        "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "5.1.3 WAF",
+    "type": "single",
+    "prompt": "A web application behind an Application Load Balancer is receiving a flood of requests from a few IP addresses that try many login attempts per second. The team wants to block any IP address that sends more than 500 requests in 5 minutes to /login. What should they configure?",
+    "options": [
+      "An AWS WAF rate-based rule scoped to the /login path, in a web ACL associated with the load balancer",
+      "A network ACL rule that denies the source IP addresses, updated by hand whenever a new address appears",
+      "A security group with a connection limit on port 443, attached to the load balancer and its targets",
+      "Amazon GuardDuty, which automatically blocks IP addresses that make too many requests to a site"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "AWS WAF rate-based rules count requests per IP address over a time window, can be scoped down with conditions such as the URI path, and block addresses above the limit. NACLs need manual updates and are limited in number of rules, security groups have no request rate limits, and GuardDuty detects but doesn't block.",
+    "references": [
+      {
+        "title": "AWS WAF",
+        "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "5.1.4 network cost",
+    "type": "multiple",
+    "prompt": "A company's bill shows high charges for data transfer between Availability Zones. Application servers in one zone call a cache cluster in another zone for every request. Which two changes reduce the cost? (Choose two.)",
+    "options": [
+      "Have application servers prefer cache nodes or replicas in their own Availability Zone",
+      "Cache frequently requested keys in application memory so that fewer requests cross zones",
+      "Move the cache cluster into a different Region close to the application servers",
+      "Assign public IPv4 addresses to all instances so that traffic uses the internet",
+      "Turn on VPC Flow Logs on the subnets to reduce the amount of data transferred"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Data transfer between Availability Zones is charged in both directions, so reading from cache nodes or replicas in the same zone, and caching hot keys locally so that fewer requests leave the instance, reduce cross-AZ traffic. Other Regions cost more, public IPv4 addresses are charged hourly, and flow logs only record traffic.",
+    "references": [
+      {
+        "title": "Amazon EC2 On-Demand pricing: data transfer",
+        "url": "https://aws.amazon.com/ec2/pricing/on-demand/"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "5.2.2 routing policy",
+    "type": "single",
+    "prompt": "A company runs its application in us-east-1 and ap-southeast-1 and wants Route 53 to send each user to the Region that gives them the lowest network latency, failing over if a Region is unhealthy. Which routing policy should be used?",
+    "options": [
+      "Latency-based routing with health checks on each Regional record",
+      "Geolocation routing with a default record for unmatched locations",
+      "Weighted routing with equal weights and no health checks attached",
+      "Simple routing with both Regional endpoints listed in one record"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Latency routing answers with the record for the Region that has the lowest latency for the user, and health checks remove unhealthy Regions. Geolocation routes by user location, which isn't always lowest latency, weighted routing splits traffic by ratio, and simple routing has no health checks.",
+    "references": [
+      {
+        "title": "Choosing a routing policy",
+        "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html"
+      },
+      {
+        "title": "Amazon Route 53 health checks",
+        "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "5.2.1 Resolver endpoints",
+    "type": "single",
+    "prompt": "Servers in an on-premises data centre, connected through AWS Direct Connect, must resolve records in a Route 53 private hosted zone associated with a VPC. What should be configured?",
+    "options": [
+      "A Route 53 Resolver inbound endpoint in the VPC, with on-premises DNS forwarding the zone to it",
+      "A Route 53 Resolver outbound endpoint with a forwarding rule for the private hosted zone's domain",
+      "A public hosted zone with the same domain name and the same records as the private hosted zone",
+      "A DHCP options set in the VPC that points to the on-premises DNS servers for every domain name"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "An inbound endpoint gives on-premises resolvers IP addresses in the VPC to forward queries to, so they can resolve private hosted zones. Outbound endpoints and forwarding rules send queries from the VPC to on-premises DNS, a public zone exposes the records, and DHCP options change resolution for instances in the VPC.",
+    "references": [
+      {
+        "title": "What is Route 53 Resolver?",
+        "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html"
+      },
+      {
+        "title": "Working with private hosted zones",
+        "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/hosted-zones-private.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "5.2.3 Global Accelerator",
+    "type": "single",
+    "prompt": "A multiplayer game uses UDP on Network Load Balancers in three Regions. Players need two fixed IP addresses to allow-list, and traffic must fail over between Regions within seconds without depending on DNS caching. What should be used?",
+    "options": [
+      "AWS Global Accelerator with endpoint groups for the three Network Load Balancers",
+      "Amazon CloudFront with an origin group that contains the three Network Load Balancers as origins",
+      "Route 53 failover routing with a 60-second TTL on each Regional record",
+      "Elastic IP addresses attached to the Network Load Balancers in each Region"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Global Accelerator gives two static anycast IP addresses, carries TCP and UDP over the AWS network to the nearest healthy endpoint, and fails over without waiting for DNS caches. CloudFront serves HTTP(S), not arbitrary UDP, DNS failover depends on client caching, and Regional Elastic IPs don't give a global entry point.",
+    "references": [
+      {
+        "title": "What is AWS Global Accelerator?",
+        "url": "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "5.3.1 Reachability Analyzer",
+    "type": "single",
+    "prompt": "An instance in a private subnet can't connect to an RDS database in another subnet of the same VPC on port 5432. The team wants to identify which configuration blocks the path without sending test traffic. What should they use?",
+    "options": [
+      "VPC Reachability Analyzer with the instance as source and the database's network interface as destination",
+      "VPC Flow Logs on the database subnet, then waiting for new connection attempts to appear in the flow log records",
+      "CloudWatch Internet Monitor with a monitor for the VPC and the database's endpoint name",
+      "AWS Trusted Advisor checks for security groups with unrestricted access on specific ports"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Reachability Analyzer analyses configuration (route tables, security groups, NACLs and more) between a source and destination and names the component that blocks the path, without sending packets. Flow logs need traffic and only show accept or reject, Internet Monitor measures internet performance, and Trusted Advisor flags open ports.",
+    "references": [
+      {
+        "title": "What is Reachability Analyzer?",
+        "url": "https://docs.aws.amazon.com/vpc/latest/reachability/what-is-reachability-analyzer.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "5.3.3 CloudFront caching",
+    "type": "single",
+    "prompt": "After a website update, users still see old CSS files from a CloudFront distribution for up to a day. The team wants future updates to appear immediately without having to run an invalidation after every deployment. What should they do?",
+    "options": [
+      "Put a version identifier in the file names (for example, style.v2.css) and reference the new names in HTML",
+      "Set the cache policy's maximum TTL to zero seconds for every path served by the distribution",
+      "Create an invalidation for /* after every deployment, as the last step of the deployment pipeline that uploads the files",
+      "Turn off the regional edge caches for the distribution in its general settings page"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Versioned file names make each update a new object that isn't in the cache, so it appears immediately, while unchanged files keep caching well. A zero TTL sends every request to the origin, invalidations must be run on every deployment, take time to complete, and cost per path beyond 1,000 free paths a month, and regional edge caches can't be turned off.",
+    "references": [
+      {
+        "title": "Invalidate files to remove content",
+        "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html"
+      },
+      {
+        "title": "Control the cache key with a policy",
+        "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/controlling-the-cache-key.html"
+      }
+    ],
+    "exam": 1
+  }
+]

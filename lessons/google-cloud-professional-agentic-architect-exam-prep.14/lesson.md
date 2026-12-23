@@ -51,7 +51,7 @@ def remember_customer(name: str, tool_context: ToolContext) -> dict:
 
 root_agent = Agent(
     name="support_desk",
-    model="gemini-2.5-flash",  # use a current Gemini model name
+    model="gemini-3.8-flash",  # use a current Gemini model name
     instruction=(
         "You help customers with support tickets. "
         "The customer's name, if known, is {user:customer_name?}. "

@@ -1,0 +1,116 @@
+{
+  "section": "Provisioning and deployment: AMIs, CloudFormation, the CDK and Terraform",
+  "title": "Provisioning and deployment: AMIs, CloudFormation, the CDK and Terraform: Section Quiz",
+  "questions": [
+    {
+      "question": "A team shared an AMI with another AWS account, but launches from it fail in that account. The AMI's snapshots are encrypted with a customer managed KMS key. What must be done?",
+      "options": [
+        "Make the AMI public so the other account can find and launch it",
+        "Allow the other account to use the KMS key in its key policy",
+        "Turn on EBS encryption by default in the other account's settings",
+        "Copy the AMI into the same Region again using the default EBS key"
+      ],
+      "correct_index": 1,
+      "explanation": "Launching from a shared encrypted AMI needs permission to use the key that encrypts its snapshots. AMIs encrypted with the default EBS key can't be shared at all, and encrypted AMIs can't be made public."
+    },
+    {
+      "question": "An operations team wants a new hardened AMI every week, based on the latest Amazon Linux 2023, tested before use, and copied to two Regions. Which service fits with the least custom work?",
+      "options": [
+        "Amazon Data Lifecycle Manager with an AMI policy for tagged instances",
+        "AWS Backup with a weekly plan that copies EC2 recovery points",
+        "A weekly Lambda function that calls CreateImage on a running instance",
+        "An EC2 Image Builder pipeline with a recipe, tests and distribution settings"
+      ],
+      "correct_index": 3,
+      "explanation": "Image Builder pipelines build from a base image and components on a schedule, test the image on a fresh instance, and distribute it to Regions and accounts. The other options copy existing instances rather than build and test new images."
+    },
+    {
+      "question": "Before updating a production stack, an engineer creates a change set. The RDS instance shows Action Modify with Replacement True. What does this mean?",
+      "options": [
+        "The DB instance will reboot once but keep the same endpoint",
+        "The DB instance will be changed in place with no interruption",
+        "The update would create a new DB instance and delete the old one",
+        "The change set failed and must be deleted before trying again"
+      ],
+      "correct_index": 2,
+      "explanation": "Replacement True means CloudFormation creates a new physical resource and deletes the old one, which for a database means a new, empty instance unless the data is protected. Stop and review before executing."
+    },
+    {
+      "question": "A CloudFormation stack contains an RDS instance. If the instance is ever removed from the template or the stack is deleted, a final snapshot must be kept. What should be set on the resource?",
+      "options": [
+        "Termination protection on the stack",
+        "A stack policy that denies Update:Modify",
+        "DeletionPolicy: Snapshot",
+        "DeletionPolicy: Delete"
+      ],
+      "correct_index": 2,
+      "explanation": "DeletionPolicy Snapshot takes a final snapshot before the resource is deleted. A stack policy controls updates, and termination protection stops stack deletion but not removal of a resource from the template."
+    },
+    {
+      "question": "A stack is in the UPDATE_ROLLBACK_FAILED state because an engineer deleted one of its resources by hand during the update. What is the correct next step?",
+      "options": [
+        "Fix what blocks the rollback, then continue the update rollback, skipping resources if needed",
+        "Turn on termination protection, then delete the stack and recreate it",
+        "Run drift detection, which resets the stack to its last good state",
+        "Run a new stack update with the original template to clear the state"
+      ],
+      "correct_index": 0,
+      "explanation": "A stack in UPDATE_ROLLBACK_FAILED can't be updated. Fix the cause, then use Continue update rollback, optionally skipping resources that can't roll back. Drift detection only reports differences."
+    },
+    {
+      "question": "A security team must deploy the same IAM role to every account in an OU, including accounts added later, with as little manual work as possible. What should they use?",
+      "options": [
+        "AWS Service Catalog with a portfolio shared to the OU",
+        "CloudFormation StackSets with service-managed permissions and automatic deployment",
+        "AWS Resource Access Manager to share the IAM role with the OU",
+        "CloudFormation StackSets with self-managed permissions and manual instance adds"
+      ],
+      "correct_index": 1,
+      "explanation": "Service-managed StackSets target OUs through AWS Organizations and deploy automatically to accounts that join. RAM can't share IAM roles, and Service Catalog relies on someone launching the product."
+    },
+    {
+      "question": "A networking account wants application accounts to launch EC2 instances into its centrally managed subnets, and to use its Transit Gateway. Which service shares these resources?",
+      "options": [
+        "AWS Resource Access Manager",
+        "AWS IAM Identity Center",
+        "AWS Service Catalog",
+        "AWS CloudFormation StackSets"
+      ],
+      "correct_index": 0,
+      "explanation": "AWS RAM shares subnets (for shared VPCs), Transit Gateways, Route 53 Resolver rules and other resources with accounts or OUs. StackSets deploy copies of resources rather than share one."
+    },
+    {
+      "question": "A developer runs cdk deploy in a new account and Region, and the deployment fails saying the environment hasn't been bootstrapped. What does running cdk bootstrap do?",
+      "options": [
+        "Turns on drift detection for all stacks the CDK deploys in that Region",
+        "Converts every existing CloudFormation stack in the account into a CDK app",
+        "Installs the CDK CLI and the language packages into the developer's shell",
+        "Creates the CDKToolkit stack with an asset bucket, an ECR repository and deployment roles"
+      ],
+      "correct_index": 3,
+      "explanation": "Bootstrapping prepares an account and Region for CDK deployments by creating the CDKToolkit stack: storage for assets and IAM roles the CDK uses to deploy. It runs once per account and Region."
+    },
+    {
+      "question": "Two engineers sometimes run terraform apply against the same AWS environment at the same time, corrupting state. Which setup prevents this?",
+      "options": [
+        "Running terraform plan twice before every terraform apply",
+        "A remote S3 backend for the state with state locking turned on",
+        "Storing the state file in the Git repository with the code",
+        "Separate local state files on each engineer's own laptop"
+      ],
+      "correct_index": 1,
+      "explanation": "A shared S3 backend with locking (S3 lock files, or a DynamoDB table in older setups) stops two applies running at once. Local or Git-stored state leads to conflicting copies, and state can contain secrets."
+    },
+    {
+      "question": "An Auto Scaling group in a /28 subnet fails to launch new instances during an instance refresh with InsufficientFreeAddressesInSubnet. The subnet has 9 running instances. What is the best fix?",
+      "options": [
+        "Add larger subnets, using a secondary CIDR if needed, and add them to the group",
+        "Change the group to a different instance type in the same subnet",
+        "Resize the existing subnet from /28 to /24 in the VPC console",
+        "Request a Service Quotas increase for running On-Demand instances"
+      ],
+      "correct_index": 0,
+      "explanation": "A /28 has only 11 usable addresses after the 5 AWS reserves, and a refresh runs old and new instances together. Subnets can't be resized, so add larger subnets. This is an IP limit, not a quota or capacity problem."
+    }
+  ]
+}

@@ -103,7 +103,7 @@ def require_refund_approval(
 
 root_agent = Agent(
     name="support_desk",
-    model="gemini-2.5-flash",  # use a current Gemini model name
+    model="gemini-3.8-flash",  # use a current Gemini model name
     instruction="You help customers with orders. Explain clearly when a refund is waiting for approval.",
     tools=[issue_refund],
     before_tool_callback=require_refund_approval,
@@ -116,12 +116,12 @@ The `approved_order` flag in session state must be written by your approval syst
 
 1. In Cloud Shell, activate the Python virtual environment where `google-adk` is installed.
 2. Create a folder `refund_agent` with an `__init__.py` containing `from . import agent`, and save the code above as `agent.py`.
-3. In the same folder, create a `.env` file (replace the project and region with your own):
+3. In the same folder, create a `.env` file (replace the project id with your own; `global` is the location where current Gemini Flash models are offered):
 
 ```bash
 GOOGLE_GENAI_USE_VERTEXAI=TRUE
 GOOGLE_CLOUD_PROJECT=agent-lab-xx
-GOOGLE_CLOUD_LOCATION=us-central1
+GOOGLE_CLOUD_LOCATION=global
 ```
 
 4. From the parent folder, run `adk web --port 8000` and open the web preview on port 8000.

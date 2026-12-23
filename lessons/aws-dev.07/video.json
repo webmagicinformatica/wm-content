@@ -1,0 +1,460 @@
+{
+  "course_slug": "aws-certified-developer-associate",
+  "course_url": "https://webmagicinformatica.com/courses/aws-certified-developer-associate",
+  "lesson_title": "Lambda errors and retries: destinations, dead-letter queues and partial batch failures",
+  "course_title": "AWS Certified Developer – Associate (DVA-C03) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Lambda errors and retries: destinations, dead-letter queues and partial batch failures",
+    "description": "Learn how AWS Lambda retries failed asynchronous events and how on-success and on-failure destinations compare with dead-letter queues. See how SQS sources use a redrive policy and ReportBatchItemFailures, how stream sources avoid a blocked shard with bisect and retry limits, and why handlers must be idempotent.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/aws-certified-developer-associate\n\nBrand: WebMagic Informatica\n\n#AWS #AWSLambda #Serverless #WebMagicInformatica",
+    "tags": [
+      "Lambda destinations",
+      "Lambda dead-letter queue",
+      "Lambda asynchronous retries",
+      "ReportBatchItemFailures",
+      "Lambda SQS partial batch response",
+      "Lambda Kinesis bisect batch",
+      "Lambda idempotency",
+      "Lambda error handling",
+      "AWS developer",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "aws-dev.07",
+    "title": "Lambda errors and retries: destinations, dead-letter queues and partial batch failures",
+    "subtitle": "Give every failed event somewhere to go",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "One bad message arrives in a batch of ten. Your function throws, and all ten come back again, including the nine that worked."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Or an event fails a few times and is simply gone. Neither has to happen, once you switch on the right failure path for each kind of invocation."
+      },
+      {
+        "id": "a1",
+        "scene": "async",
+        "emo": "calm",
+        "text": "Start with asynchronous invocations, from sources like Amazon S3, Amazon SNS and Amazon EventBridge. Lambda keeps these events in its own queue.",
+        "say": "Start with asynchronous invocations, from sources like Amazon S three, Amazon S N S and Amazon EventBridge. Lambda keeps these events in its own queue."
+      },
+      {
+        "id": "a2",
+        "scene": "async",
+        "emo": "calm",
+        "text": "On an error, Lambda retries. Maximum retry attempts can be zero, one or two, and two is the default."
+      },
+      {
+        "id": "a4",
+        "scene": "async",
+        "emo": "calm",
+        "text": "Lambda waits a little between those retries, so a short outage in a downstream service may be over before the attempts run out."
+      },
+      {
+        "id": "a3",
+        "scene": "async",
+        "emo": "calm",
+        "text": "Maximum event age sets how long an event may wait, up to six hours. When both run out, the event is discarded, unless you've given it somewhere to go."
+      },
+      {
+        "id": "d1",
+        "scene": "dest",
+        "emo": "calm",
+        "text": "That somewhere is a destination. You can set one on success and one on failure."
+      },
+      {
+        "id": "d2",
+        "scene": "dest",
+        "emo": "calm",
+        "text": "A destination can be an Amazon SQS queue, an Amazon SNS topic, an EventBridge bus or another Lambda function. On failure, it can also be an Amazon S3 bucket.",
+        "say": "A destination can be an Amazon S Q S queue, an Amazon S N S topic, an EventBridge bus or another Lambda function. On failure, it can also be an Amazon S three bucket."
+      },
+      {
+        "id": "d3",
+        "scene": "dest",
+        "emo": "calm",
+        "text": "The record holds the request payload, the response or error, and why it failed, for example retries exhausted."
+      },
+      {
+        "id": "d4",
+        "scene": "dest",
+        "emo": "calm",
+        "text": "The older option is a dead-letter queue on the function. It's an SQS queue or SNS topic that catches asynchronous failures only, and keeps only the original payload.",
+        "say": "The older option is a dead-letter queue on the function. It's an S Q S queue or S N S topic that catches asynchronous failures only, and keeps only the original payload."
+      },
+      {
+        "id": "d6",
+        "scene": "dest",
+        "emo": "calm",
+        "text": "Remember the permissions too. The execution role needs rights to send to the destination, for example send message on the queue."
+      },
+      {
+        "id": "d5",
+        "scene": "dest",
+        "emo": "calm",
+        "text": "So destinations are the richer, newer choice. They tell you what went in, what came out, and how many times Lambda tried."
+      },
+      {
+        "id": "s1",
+        "scene": "sqs",
+        "emo": "calm",
+        "text": "Queues work differently. With an Amazon SQS event source mapping, the queue does the retrying, not Lambda.",
+        "say": "Queues work differently. With an Amazon S Q S event source mapping, the queue does the retrying, not Lambda."
+      },
+      {
+        "id": "s2",
+        "scene": "sqs",
+        "emo": "calm",
+        "text": "If the function fails, the whole batch becomes visible again after the visibility timeout, and it's processed again."
+      },
+      {
+        "id": "s3",
+        "scene": "sqs",
+        "emo": "calm",
+        "text": "Give the source queue a redrive policy, with a max receive count and a dead-letter queue. A message that keeps failing moves there."
+      },
+      {
+        "id": "s4",
+        "scene": "sqs",
+        "emo": "calm",
+        "text": "And turn on report batch item failures. Then your function returns only the IDs of the failed messages, and Lambda deletes the rest.",
+        "say": "And turn on report batch item failures. Then your function returns only the I Ds of the failed messages, and Lambda deletes the rest."
+      },
+      {
+        "id": "s5",
+        "scene": "sqs",
+        "emo": "calm",
+        "text": "Also set the queue's visibility timeout to at least six times the function timeout, so a batch isn't handed out again while it's still running."
+      },
+      {
+        "id": "x1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's how that looks in a handler. You loop over the records, and process each one inside a try block."
+      },
+      {
+        "id": "x2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "When one fails, you add its message ID to a list of failures, and carry on with the rest of the batch.",
+        "say": "When one fails, you add its message I D to a list of failures, and carry on with the rest of the batch."
+      },
+      {
+        "id": "x3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "At the end you return that list as batch item failures. An empty list means everything worked."
+      },
+      {
+        "id": "x4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "But if the handler raises instead of returning, Lambda treats the whole batch as failed, so catch errors per record."
+      },
+      {
+        "id": "k1",
+        "scene": "stream",
+        "emo": "calm",
+        "text": "Streams are stricter. With Amazon Kinesis or DynamoDB Streams, order matters, so a failing batch is retried and blocks its shard.",
+        "say": "Streams are stricter. With Amazon Kinesis or Dynamo D B Streams, order matters, so a failing batch is retried and blocks its shard."
+      },
+      {
+        "id": "k2",
+        "scene": "stream",
+        "emo": "calm",
+        "text": "New records pile up behind it. By default, Lambda keeps retrying until the records expire from the stream."
+      },
+      {
+        "id": "k3",
+        "scene": "stream",
+        "emo": "calm",
+        "text": "To unblock it, turn on bisect batch on error, which splits the batch in half to find the bad record."
+      },
+      {
+        "id": "k4",
+        "scene": "stream",
+        "emo": "calm",
+        "text": "Then set a maximum retry count, a maximum record age, and an on-failure destination that receives details of the records you skipped."
+      },
+      {
+        "id": "i1",
+        "scene": "stream",
+        "emo": "calm",
+        "text": "One last rule covers all of this. Every path can deliver an event more than once, so make your handler idempotent."
+      },
+      {
+        "id": "i2",
+        "scene": "stream",
+        "emo": "calm",
+        "text": "Record each order ID you've processed, and skip repeats. Powertools for AWS Lambda has an idempotency utility that does this for you.",
+        "say": "Record each order I D you've processed, and skip repeats. Powertools for A W S Lambda has an idempotency utility that does this for you."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. An SQS batch of ten has two bad messages. How do you retry only those two?",
+        "say": "Quick question. An S Q S batch of ten has two bad messages. How do you retry only those two?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Turn on report batch item failures, and return the two failed message IDs. Lambda deletes the other eight.",
+        "say": "Turn on report batch item failures, and return the two failed message I Ds. Lambda deletes the other eight."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, asynchronous events get up to two retries and six hours, then go to a destination or a dead-letter queue."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Destinations carry the request and the response. Dead-letter queues carry only the failed payload."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "SQS sources need a redrive policy and partial batch responses, and stream sources need bisect, limits and an on-failure destination.",
+        "say": "S Q S sources need a redrive policy and partial batch responses, and stream sources need bisect, limits and an on-failure destination."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Before you ship a function, ask one question: where does a failed event end up?"
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Lambda errors and retries: destinations, dead-letter queues and partial batch failures",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "async",
+        "template": "bullets",
+        "title": "Asynchronous retries",
+        "items": [
+          "Lambda keeps events in **its own queue**",
+          "Retry attempts **0 to 2** (default 2)",
+          "Event age up to **6 hours**, then discarded"
+        ],
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "queue",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "retry",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "discarded",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "dest",
+        "template": "compare",
+        "title": "Destinations vs dead-letter queues",
+        "items": [
+          "Destinations | Dead-letter queues",
+          "On **success** and on **failure** | Failures only",
+          "SQS, SNS, EventBridge, Lambda, S3 | SQS queue or SNS topic",
+          "Request, response and **reason** | Original **payload** only"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "success",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "destination",
+            "action": "show"
+          },
+          {
+            "line": "d4",
+            "keyword": "payload",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "sqs",
+        "template": "bullets",
+        "title": "Amazon SQS sources",
+        "items": [
+          "Failed batch **returns** to the queue",
+          "Redrive policy with **maxReceiveCount**",
+          "**ReportBatchItemFailures**: only the failed IDs"
+        ],
+        "cues": [
+          {
+            "line": "s2",
+            "keyword": "visible",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "redrive",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "report",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "Return only the failed messages",
+        "items": [
+          "Catch errors **per record**",
+          "Empty list: all succeeded"
+        ],
+        "code": "import json\n\ndef handler(event, context):\n    failures = []\n\n    for record in event[\"Records\"]:\n        try:\n            order = json.loads(record[\"body\"])\n            if order[\"total\"] < 0:\n                raise ValueError(\"negative total\")\n        except Exception:\n            failures.append({\"itemIdentifier\": record[\"messageId\"]})\n\n    return {\"batchItemFailures\": failures}",
+        "language": "python",
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "handler",
+            "action": "show"
+          },
+          {
+            "line": "x1",
+            "keyword": "loop",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "failures",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "return",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "stream",
+        "template": "bullets",
+        "title": "Stream sources and idempotency",
+        "items": [
+          "A failing batch **blocks** its shard",
+          "**Bisect** the batch on error",
+          "Retry and record-age **limits**",
+          "**On-failure destination** for skipped records",
+          "Make handlers **idempotent**"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "blocks",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "bisect",
+            "action": "show"
+          },
+          {
+            "line": "k4",
+            "keyword": "maximum",
+            "action": "show"
+          },
+          {
+            "line": "k4",
+            "keyword": "destination",
+            "action": "show"
+          },
+          {
+            "line": "i1",
+            "keyword": "idempotent",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "An SQS batch of ten has two bad messages. How do you retry only those two?",
+        "items": [
+          "Add an on-success destination",
+          "Return the failed IDs with ReportBatchItemFailures",
+          "Set maximum retry attempts to zero",
+          "Raise an exception for the whole batch"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "report",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Async: **2 retries**, 6 hours, then a destination",
+          "Destinations carry more than **DLQs**",
+          "SQS: **redrive** and partial batches; streams: **bisect**"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "asynchronous",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Destinations",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "redrive",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          ""
+        ],
+        "cues": []
+      }
+    ]
+  }
+}

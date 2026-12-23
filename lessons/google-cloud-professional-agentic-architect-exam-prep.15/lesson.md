@@ -35,22 +35,24 @@ A simple rule: if it describes *how to do a task*, make it a skill. If it must h
 
 ## Agent mode vs human mode
 
-The exam guide names these two modes directly. The question behind them is simple: who is driving the CLI?
+The exam guide names these two modes directly. The question behind them is simple: who is driving the CLI? In the Agents CLI reference, you choose between them with flags:
 
 | | Human mode | Agent mode |
 |---|---|---|
 | Who drives | A person types the commands | A coding agent, such as Antigravity, runs the commands |
-| Interaction | Can ask questions and wait for confirmations | Should not stall waiting for a keypress |
-| Output | Readable messages and tables | Structured output a program can parse |
+| How you get it | Add `-i` (`--interactive`): the CLI prompts for missing values and asks for confirmations | The default (the reference calls it programmatic mode): every required value is passed as a flag, and the CLI does not stop to ask |
+| Confirmations | You answer them at the keyboard | Add `-y` (`--yes`, `--auto-approve`) to skip prompts and use the defaults |
 
-The mode changes how the CLI talks to its caller. It does not change what the caller is allowed to do. In agent mode, the coding agent should still work with scoped, short-lived credentials and least-privilege roles. A person should still review what it deploys. Check the current documentation for how to select a mode and exactly what each one changes.
+For example, `agents-cli create my-agent -i` walks a person through the choices, while `agents-cli create my-agent -y` creates the project with the defaults and never waits for a keypress.
+
+The mode changes how the CLI talks to its caller. It does not change what the caller is allowed to do. In agent mode, the coding agent should still work with scoped, short-lived credentials and least-privilege roles, and `-y` should not replace a person reviewing what it deploys. Flags can change between releases, so check `agents-cli --help` and the current Agents CLI reference.
 
 ## Pairing Agents CLI with Antigravity
 
 Antigravity is Google's agent-first development environment (CLI, SDK and app). The exam guide pairs it with Agents CLI to **build, scale, govern and optimise** deployed agents. The loop looks like this:
 
 1. You give Antigravity a goal, for example "add a refund skill to the support-desk agent".
-2. Antigravity drives Agents CLI in agent mode.
+2. Antigravity drives Agents CLI in agent mode: it passes every value as a flag, so the CLI never stops to ask.
 3. The CLI builds and deploys the change, then reports status back in a form the coding agent can read.
 4. Antigravity shows you the changes, and you approve or reject them.
 
@@ -69,20 +71,20 @@ The session below follows the support-desk agent from a new project to a deploye
 | 5 | Deploy it to Agent Runtime | It runs on a managed runtime |
 | 6 | List your deployed agents | You confirm it is there |
 
-If Antigravity runs these steps for you, it uses agent mode. If you type them yourself, you use human mode. The steps and the result are the same either way.
+If Antigravity runs these steps for you, it uses agent mode and passes every value as a flag. If you type them yourself, you can add `-i` and answer the prompts. The steps and the result are the same either way.
 
 ## Try it
 
 1. Open Cloud Shell in your lab project.
 2. Check the current Agent Platform documentation for how to install or open Agents CLI in your environment.
 3. Run the CLI's top-level help (`--help`). Find the commands for creating, running, deploying and listing agents.
-4. In the help or the documentation, find how the CLI selects agent mode or human mode, and what changes between them.
+4. Run `agents-cli create --help` and find the `-i` (`--interactive`) and `-y` (`--auto-approve`) options. Note which one a person would use and which one a coding agent would use.
 5. Create a test agent project in a new folder named `cli-test` in your home directory, as the documentation shows. Do not deploy it.
 6. Clean up: delete the folder with `rm -rf ~/cli-test`. Nothing was deployed, so nothing else needs removing.
 
 ## Exam tips
 
-- If a scenario has a coding agent such as Antigravity running the CLI unattended, think **agent mode**. If a person is at the keyboard, think **human mode**.
+- If a scenario has a coding agent such as Antigravity running the CLI unattended, think **agent mode** (all values as flags, `-y` to skip prompts). If a person is at the keyboard, think **human mode** (`-i` for interactive prompts).
 - Separate skills from plugins: a skill is task knowledge loaded when needed; a plugin is behaviour applied across every relevant call (logging, policy checks).
 - Agent mode does not grant extra permissions. Least privilege, scoped credentials and human review still apply.
 - Agents CLI covers the agent lifecycle from the terminal: create, run, deploy, manage. Paired with Antigravity, it helps build, scale, govern and optimise deployed agents.
@@ -93,7 +95,7 @@ If Antigravity runs these steps for you, it uses agent mode. If you type them yo
 - **Agents CLI**: the command-line tool in Agent Platform to create, run, deploy and manage agents.
 - **Skill**: packaged instructions, sometimes with scripts, for one job, loaded when a task needs it.
 - **Plugin**: an extension that adds behaviour across the whole agent, around its calls.
-- **Human mode**: the CLI set up for a person: prompts, confirmations, readable output.
-- **Agent mode**: the CLI set up for a coding agent: no stalling on prompts, structured output.
+- **Human mode**: the CLI used by a person, with interactive prompts and confirmations (`-i`, `--interactive`).
+- **Agent mode**: the CLI used by a coding agent: every value passed as a flag (the reference calls this programmatic mode), with `-y` (`--auto-approve`) to skip prompts.
 - **Antigravity**: Google's agent-first development environment (CLI, SDK and app).
 - **Skill Registry**: a place to share skills across agents.

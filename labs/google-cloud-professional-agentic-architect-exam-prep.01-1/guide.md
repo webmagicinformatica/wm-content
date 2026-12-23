@@ -44,7 +44,7 @@ Remember from the lesson on lab setup that a budget alert only sends an email. I
 ## Set defaults in Cloud Shell and enable the API
 
 11. Click the **Activate Cloud Shell** icon (`>_`) at the top right of the console. A terminal opens at the bottom of the page. If you are asked, click **Continue** and then **Authorize**.
-12. Set your project and region. Replace `PROJECT_ID` with the ID you wrote down. The labs use `us-central1`. If you want a different region, check the documentation to see which regions offer Gemini models.
+12. Set your project and region. Replace `PROJECT_ID` with the ID you wrote down. The labs use `us-central1` for regional services such as Cloud Run, BigQuery and Cloud Storage. Gemini model calls go to the `global` location instead, because current Gemini Flash models are offered there and not in `us-central1`.
 
 ```bash
 gcloud config set project PROJECT_ID
@@ -67,7 +67,7 @@ gcloud services list --enabled --filter="name:aiplatform.googleapis.com"
 
 ## Send a test prompt to Gemini
 
-14. Find a current model ID. Model names change, so look this up rather than copying one from older material. Open **Model Garden** in the console (it is under Vertex AI or Agent Platform in the navigation menu), search for `Gemini`, and open a **Flash** model. Copy its model ID. You can also copy it from the Google models page in the Vertex AI documentation.
+14. Find a current model ID. Model names change, so look this up rather than copying one from older material. Open **Model Garden** in the console (it is under Vertex AI or Agent Platform in the navigation menu), search for `Gemini`, and open a **Flash** model. Copy its model ID, for example `gemini-3.8-flash`. You can also copy it from the Google models page in the Vertex AI documentation.
 15. The next command makes one small billable model call. In Cloud Shell, replace `REPLACE_WITH_MODEL_ID` with the ID you copied, then run the whole block:
 
 ```bash
@@ -85,7 +85,7 @@ curl -s -X POST \
    You should see one sentence that explains what an AI agent is.
 
    If you see `null`, run the command again without the final `| jq ...` line to read the full JSON response:
-   - A `NOT_FOUND` error usually means the model ID is wrong, or the model is not offered at the `global` location. In the second case, use the region the model page lists: change the host to `https://us-central1-aiplatform.googleapis.com` and `locations/global` to `locations/us-central1`.
+   - A `NOT_FOUND` error usually means the model ID is wrong, or the model is not offered at the location you call. Check the model ID, then check the locations listed on the model's page. Current Gemini Flash models are offered at `global`, so keep the command as it is unless the model page says otherwise.
    - A billing error means the project is not linked to a billing account. Go back to step 5.
 
 ## Check your work
