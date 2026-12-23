@@ -37,16 +37,16 @@ Together: "A soft watercolour illustration of a lighthouse on a rocky coast at s
 
 ## In code: images.generate
 
-The playground's **View code** option shows the code. With the OpenAI client (from the Foundry SDK's `get_openai_client()`, or the OpenAI SDK against the OpenAI v1 endpoint), you call `images.generate`. The result holds **base64 image data**, which you decode and save as a PNG file:
+The playground's **View code** option shows the code. Microsoft's image samples call the resource's **OpenAI v1 endpoint** (`https://<resource>.openai.azure.com/openai/v1/`, not the project endpoint) with the OpenAI SDK, signing in with an API key or a Microsoft Entra ID token. You call `images.generate`. The result holds **base64 image data**, which you decode and save as a PNG file:
 
 ```python
 import base64, os
-from azure.ai.projects import AIProjectClient
-from azure.identity import DefaultAzureCredential
+from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+from openai import OpenAI
 
-project = AIProjectClient(endpoint=os.environ["PROJECT_ENDPOINT"],
-                          credential=DefaultAzureCredential())
-client = project.get_openai_client()
+token_provider = get_bearer_token_provider(DefaultAzureCredential(),
+                                           "https://cognitiveservices.azure.com/.default")
+client = OpenAI(base_url=os.environ["OPENAI_ENDPOINT"], api_key=token_provider)
 
 img = client.images.generate(
     model=os.environ["IMAGE_DEPLOYMENT"],

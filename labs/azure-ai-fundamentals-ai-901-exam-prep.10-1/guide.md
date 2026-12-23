@@ -59,4 +59,4 @@ You're done when you can show:
 
 ## Clean up
 
-Nothing to delete: running an analysis creates no resources, and the portal keeps nothing that bills. Content Understanding charges only per page or minute analysed, so a few samples cost very little. Keep the Foundry project and your notes for the next lab, where you call the same analyzer from Python.
+Nothing to delete: running an analysis creates no resources. If the portal deployed default models for Content Understanding in step 1, they are standard deployments billed per token, so they cost nothing while idle; the final lab deletes them with the resource group. Content Understanding charges only per page or minute analysed, so a few samples cost very little. Keep the Foundry project and your notes for the next lab, where you call the same analyzer from Python.

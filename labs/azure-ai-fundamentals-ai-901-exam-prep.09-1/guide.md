@@ -48,13 +48,16 @@
    ```
 
    You see the image file names. Pick one for the next steps. (To use your own photo instead, select **Manage files** > **Upload** in the Cloud Shell toolbar.)
-4. Set the environment variables. Copy the **Project endpoint** from your project's **Home** page and use your own deployment names:
+4. Set the environment variables. Copy the **Project endpoint** and the **Azure OpenAI endpoint** from your project's **Home** page and use your own deployment names:
 
    ```bash
    export PROJECT_ENDPOINT="https://<your-resource>.services.ai.azure.com/api/projects/<your-project>"
    export MODEL_DEPLOYMENT="gpt-5.4-mini"
    export IMAGE_DEPLOYMENT="<your-image-deployment-name>"
+   export OPENAI_ENDPOINT="https://<your-resource>.openai.azure.com/openai/v1/"
    ```
+
+   The chat call goes through the project endpoint. Image generation uses the Azure OpenAI v1 endpoint, as Microsoft's image samples do; it signs in with your Azure account too, so no key is needed.
 
 5. Create `vision.py` (or run `code vision.py` and paste the Python part):
 
@@ -94,17 +97,24 @@
 
    Expect `Description:` followed by a paragraph about the hardware.
 
-**If it fails:** 401 or 403 means your account needs the **Foundry User** role: in the Azure portal, open the Foundry resource in `rg-ai901-labs` > **Access control (IAM)** > **Add** > **Add role assignment** > **Foundry User** > add your account > **Review + assign**, wait a few minutes and retry. 404 means a wrong endpoint or deployment name: check with `echo $PROJECT_ENDPOINT $MODEL_DEPLOYMENT`.
+**If it fails:** 401 or 403 means your account needs the **Foundry User** role: in the Azure portal, open the Foundry resource in `rg-ai901-labs` > **Access control (IAM)** > **Add** > **Add role assignment** > **Foundry User** > add your account > **Review + assign**, wait a few minutes and retry. Assigning a role needs the **Owner** or **User Access Administrator** role on the resource or its resource group (**Contributor** isn't enough); if you created the subscription yourself, you are its Owner. 404 means a wrong endpoint or deployment name: check with `echo $PROJECT_ENDPOINT $MODEL_DEPLOYMENT`.
 
 ## 4. Generate and save an image from Python
 
-1. Add the image generation part to the end of `vision.py`:
+1. Add the image generation part to the end of `vision.py`. It makes a second OpenAI client for the Azure OpenAI v1 endpoint, signed in with your account:
 
    ```bash
    cat >> vision.py <<'EOF'
 
+   from azure.identity import get_bearer_token_provider
+   from openai import OpenAI
+
+   token_provider = get_bearer_token_provider(DefaultAzureCredential(),
+                                              "https://cognitiveservices.azure.com/.default")
+   image_client = OpenAI(base_url=os.environ["OPENAI_ENDPOINT"], api_key=token_provider)
+
    try:
-       img = client.images.generate(
+       img = image_client.images.generate(
            model=os.environ["IMAGE_DEPLOYMENT"],
            prompt="A vintage PC with a CRT monitor",
            size="1024x1024",
@@ -117,7 +127,7 @@
    EOF
    ```
 
-2. Run it again with the same image file. Expect the description, then `Saved output.png` after up to a minute.
+2. Run it again with the same image file. Expect the description, then `Saved output.png` after up to a minute. A 404 here usually means `OPENAI_ENDPOINT` or `IMAGE_DEPLOYMENT` is wrong: the endpoint must end in `/openai/v1/`.
 3. Check the file exists: `ls -l output.png` shows a file of several hundred kilobytes or more.
 4. In the Cloud Shell toolbar, select **Manage files** > **Download**, enter `vision-app/output.png` and select **Download**. Open the file on your computer.
 

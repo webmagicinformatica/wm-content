@@ -90,7 +90,7 @@ python3 extract.py
 
 Expect `Analysing with prebuilt-receipt ...`, a pause of a few seconds while the job runs, then the receipt's text as Markdown and one line per field, such as the merchant name, the transaction date and the total, each with a confidence score. Line items print as nested data. If any field is below 0.8, it ends with `<-- check`. Write down the field with the lowest score.
 
-**If it fails:** a **401** or **403** means your account has no role on the Foundry resource: in the Azure portal, open the Foundry resource in `rg-ai901-labs` > **Access control (IAM)** > **Add role assignment**, assign **Foundry User** to yourself, wait a few minutes and retry. A **404** or connection error means the endpoint is wrong. An error about missing model deployments means Content Understanding has no default models set: open the Receipt analyzer in the portal once and follow its set-up prompts. A `KeyError` means a variable isn't set in this shell.
+**If it fails:** a **401** or **403** means your account has no role on the Foundry resource: in the Azure portal, open the Foundry resource in `rg-ai901-labs` > **Access control (IAM)** > **Add role assignment**, assign **Foundry User** to yourself, wait a few minutes and retry. Assigning a role needs the **Owner** or **User Access Administrator** role on the resource or its resource group (**Contributor** isn't enough); if you created the subscription yourself, you are its Owner. A **404** or connection error means the endpoint is wrong. An error about missing model deployments means Content Understanding has no default models set: open the Receipt analyzer in the portal once and follow its set-up prompts. A `KeyError` means a variable isn't set in this shell.
 
 ## 5. Compare with prebuilt-read
 

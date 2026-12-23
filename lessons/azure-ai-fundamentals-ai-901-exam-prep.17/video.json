@@ -55,8 +55,8 @@
         "id": "n3",
         "scene": "need",
         "emo": "calm",
-        "text": "Then install azure AI projects, azure identity and openai, and put the project endpoint and both deployment names in environment variables.",
-        "cap": "Then install azure-ai-projects, azure-identity and openai, and put the project endpoint and both deployment names in environment variables."
+        "text": "Then install azure AI projects, azure identity and openai, and put the project endpoint, the OpenAI endpoint and both deployment names in environment variables.",
+        "cap": "Then install azure-ai-projects, azure-identity and openai, and put the project endpoint, the OpenAI endpoint and both deployment names in environment variables."
       },
       {
         "id": "n4",
@@ -69,8 +69,8 @@
         "id": "f1",
         "scene": "flow",
         "emo": "calm",
-        "text": "One client does both jobs. The project client connects with Microsoft Entra ID, and get OpenAI client returns an OpenAI client.",
-        "cap": "One client does both jobs. The project client connects with Microsoft Entra ID, and get_openai_client returns an OpenAI client."
+        "text": "Two clients do the work. The project client connects with Microsoft Entra ID, and get OpenAI client returns an OpenAI client for your chat deployment.",
+        "cap": "Two clients do the work. The project client connects with Microsoft Entra ID, and get_openai_client returns an OpenAI client for your chat deployment."
       },
       {
         "id": "f2",
@@ -82,13 +82,13 @@
         "id": "f3",
         "scene": "flow",
         "emo": "calm",
-        "text": "And it sends a prompt to the image deployment and gets an image back."
+        "text": "For images, a second OpenAI client points at the resource's OpenAI v1 endpoint, where Microsoft's image samples send requests. It sends a prompt to the image deployment and gets an image back."
       },
       {
         "id": "f4",
         "scene": "flow",
         "emo": "calm",
-        "text": "The alternative is the OpenAI SDK pointed at the resource's OpenAI v1 endpoint, which is what the playground's code view shows. The calls are the same either way."
+        "text": "That second client also signs in with Entra ID, through a token provider, so there's still no key in your code. The calls are the same ones the playground's code view shows."
       },
       {
         "id": "k1",
@@ -200,7 +200,7 @@
         "id": "p1",
         "scene": "recap",
         "emo": "calm",
-        "text": "So, one OpenAI client from the Foundry SDK calls both your chat deployment and your image deployment."
+        "text": "So, the project's OpenAI client calls your chat deployment, and a client on the OpenAI v1 endpoint calls your image deployment."
       },
       {
         "id": "p2",
@@ -281,10 +281,10 @@
         "template": "diagram",
         "title": "One client, two deployments",
         "items": [
-          "Foundry SDK -> OpenAI client: get_openai_client",
-          "OpenAI client -> Chat deployment: photo in, text out",
-          "OpenAI client -> Image deployment: prompt in, image out",
-          "OpenAI v1 endpoint -> OpenAI client: the alternative"
+          "Foundry SDK -> Project client: get_openai_client",
+          "Project client -> Chat deployment: photo in, text out",
+          "OpenAI v1 endpoint -> Image client: prompt in, image out",
+          "Entra token -> Image client: no key"
         ],
         "cues": [
           {
@@ -304,7 +304,7 @@
           },
           {
             "line": "f4",
-            "keyword": "alternative",
+            "keyword": "token",
             "action": "show"
           }
         ]
@@ -317,7 +317,7 @@
           "`input_image`: a data URL",
           "`b64_json`: decode and save"
         ],
-        "code": "with open(\"desk.jpg\", \"rb\") as f:\n    url = \"data:image/jpeg;base64,\" + base64.b64encode(f.read()).decode()\n\nr = client.responses.create(model=os.environ[\"MODEL_DEPLOYMENT\"],\n    input=[{\"role\": \"user\", \"content\": [\n        {\"type\": \"input_text\", \"text\": \"Describe this photo.\"},\n        {\"type\": \"input_image\", \"image_url\": url}]}])\nprint(r.output_text)\n\nimg = client.images.generate(model=os.environ[\"IMAGE_DEPLOYMENT\"],\n    prompt=\"A tidy wooden desk, soft morning light\", size=\"1024x1024\")\nwith open(\"output.png\", \"wb\") as f:\n    f.write(base64.b64decode(img.data[0].b64_json))",
+        "code": "with open(\"desk.jpg\", \"rb\") as f:\n    url = \"data:image/jpeg;base64,\" + base64.b64encode(f.read()).decode()\n\nr = client.responses.create(model=os.environ[\"MODEL_DEPLOYMENT\"],\n    input=[{\"role\": \"user\", \"content\": [\n        {\"type\": \"input_text\", \"text\": \"Describe this photo.\"},\n        {\"type\": \"input_image\", \"image_url\": url}]}])\nprint(r.output_text)\n\nimg = image_client.images.generate(model=os.environ[\"IMAGE_DEPLOYMENT\"],\n    prompt=\"A tidy wooden desk, soft morning light\", size=\"1024x1024\")\nwith open(\"output.png\", \"wb\") as f:\n    f.write(base64.b64decode(img.data[0].b64_json))",
         "language": "python",
         "cues": [
           {
@@ -430,11 +430,11 @@
         "title": "Your image prompt is blocked by guardrails. What does your Python app receive?",
         "items": [
           "An empty PNG file",
-          "A 400 BadRequestError",
+          "A placeholder image",
           "A 404 not found error",
-          "A placeholder image"
+          "A 400 BadRequestError"
         ],
-        "answer": "B",
+        "answer": "D",
         "cues": [
           {
             "line": "q2",
@@ -448,7 +448,7 @@
         "template": "recap",
         "title": "Quick recap",
         "items": [
-          "One client, **two** deployments",
+          "**Two** clients, two deployments",
           "Photo in: **base64 data URL**",
           "Image out: decode **b64_json**",
           "JSON and error handling"

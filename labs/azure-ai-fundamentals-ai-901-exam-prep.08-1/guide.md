@@ -2,7 +2,7 @@
 
 **Goal:** create an agent named `speech-agent`, turn on **Voice mode** so it listens and answers with speech through Azure Speech Voice Live, hold a short spoken conversation with it, and then use the Speech playground to transcribe a recording and hear one sentence in two voices.
 
-**Where and cost:** your own Azure subscription, in the Microsoft Foundry portal (https://ai.azure.com) in your browser. About 20 minutes. You need a microphone and speakers or headphones on your computer. Voice sessions are billed per minute of audio, and the playground bills for the audio it processes; a few minutes of testing costs a few cents at most. Check the current Azure Speech pricing page for your region. End each voice session as soon as you finish.
+**Where and cost:** your own Azure subscription, in the Microsoft Foundry portal (https://ai.azure.com) in your browser. About 20 minutes. You need a microphone and speakers or headphones on your computer. Voice sessions are billed for the audio and text tokens they process (Voice Live counts audio as tokens for each second), and the playground bills for the audio it processes; a few minutes of testing costs a few cents at most. Check the current Azure Speech pricing page for your region. End each voice session as soon as you finish.
 
 **Before you start:** you need the Foundry project and the gpt-5.4-mini deployment from the earlier labs (or any gpt-5 or later chat deployment; use your own deployment name wherever this lab says `gpt-5.4-mini`). Use a browser that can use your microphone, such as Microsoft Edge or Google Chrome.
 
@@ -71,6 +71,6 @@ You are done when:
 
 ## Clean up
 
-- Make sure every voice session has ended (select the **X** icon), because voice sessions bill per audio minute.
+- Make sure every voice session has ended (select the **X** icon), because an open voice session keeps processing, and billing for, audio.
 - Delete `speech-agent` if you won't use it again: in **Build** > **Agents**, select the agent's **...** menu and choose **Delete**. An idle agent costs nothing, so you can also keep it.
 - The playground creates nothing to delete. Keep the Foundry project and the gpt-5.4-mini deployment for the next labs.

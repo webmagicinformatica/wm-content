@@ -11,28 +11,32 @@ You've described a photo in the playground and generated a picture in the images
 python3 -m venv .venv && source .venv/bin/activate
 pip install "azure-ai-projects>=2.3.0" azure-identity openai
 export PROJECT_ENDPOINT="https://<resource>.services.ai.azure.com/api/projects/<project>"
+export OPENAI_ENDPOINT="https://<resource>.openai.azure.com/openai/v1/"
 export MODEL_DEPLOYMENT="gpt-5.4-mini"
 export IMAGE_DEPLOYMENT="<your-image-deployment>"
 ```
 
 Use your own deployment names. The project endpoint accepts Microsoft Entra ID only, so sign in with `az login` (Azure Cloud Shell is already signed in).
 
-## One client for both jobs
+## Two clients, one sign-in
 
-`AIProjectClient` connects to the project, and `get_openai_client()` returns an OpenAI client that can call both deployments:
+`AIProjectClient` connects to the project, and `get_openai_client()` returns an OpenAI client for your chat deployment. For image generation, Microsoft's image samples call the resource's **OpenAI v1 endpoint** (`https://<resource>.openai.azure.com/openai/v1/`, shown on the project's **Home** page) rather than the project endpoint, so the app makes a second OpenAI client for it. Both sign in with Microsoft Entra ID, so no key is stored:
 
 ```python
 import base64, json, os
 from azure.ai.projects import AIProjectClient
-from azure.identity import DefaultAzureCredential
-from openai import BadRequestError
+from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+from openai import BadRequestError, OpenAI
 
-project = AIProjectClient(endpoint=os.environ["PROJECT_ENDPOINT"],
-                          credential=DefaultAzureCredential())
+credential = DefaultAzureCredential()
+project = AIProjectClient(endpoint=os.environ["PROJECT_ENDPOINT"], credential=credential)
 client = project.get_openai_client()
+
+token_provider = get_bearer_token_provider(credential, "https://cognitiveservices.azure.com/.default")
+image_client = OpenAI(base_url=os.environ["OPENAI_ENDPOINT"], api_key=token_provider)
 ```
 
-The alternative is the OpenAI SDK pointed at the resource's OpenAI v1 endpoint (`https://<resource>.openai.azure.com/openai/v1/`) with an API key or an Entra ID token, which is what the playground's code view shows. The calls are the same either way.
+The playground's code view shows the same calls with the OpenAI SDK and an API key on the v1 endpoint.
 
 ## Image in: describe a photo
 
@@ -60,13 +64,13 @@ A free-text description is fine for people. If your program needs to use the ans
 
 ## Image out: generate and save
 
-Call `images.generate` on the **image deployment**. The result holds base64 image data that you decode and write to a file:
+Call `images.generate` on the **image deployment**, through `image_client`. The result holds base64 image data that you decode and write to a file:
 
 ```python
 try:
-    img = client.images.generate(model=os.environ["IMAGE_DEPLOYMENT"],
-                                 prompt="A tidy wooden desk with a laptop and a plant, soft morning light",
-                                 size="1024x1024")
+    img = image_client.images.generate(model=os.environ["IMAGE_DEPLOYMENT"],
+                                       prompt="A tidy wooden desk with a laptop and a plant, soft morning light",
+                                       size="1024x1024")
     with open("output.png", "wb") as f:
         f.write(base64.b64decode(img.data[0].b64_json))
     print("Saved output.png")
@@ -91,14 +95,14 @@ You run `python3 vision.py` in Azure Cloud Shell with a photo of a desk. The app
 
 ## Try it
 
-1. In Azure Cloud Shell, create the virtual environment, install the packages and export the three variables.
+1. In Azure Cloud Shell, create the virtual environment, install the packages and export the four variables.
 2. Upload a photo (**Manage files** > **Upload**), then write `vision.py` from the blocks above.
 3. Run it and check that the description, the object list and `output.png` all appear.
 4. Clean up: delete the image deployment when you finish, because image generation bills per image. Keep the chat deployment if you will use it again.
 
 ## Exam tips
 
-- The OpenAI client from `get_openai_client()` calls both **vision** (`responses.create` with `input_image`) and **image generation** (`images.generate`).
+- The OpenAI client from `get_openai_client()` calls the chat deployment for **vision** (`responses.create` with `input_image`); an OpenAI client on the resource's OpenAI v1 endpoint calls **image generation** (`images.generate`).
 - A local image goes in as a **base64 data URL**; a generated image comes back as **base64** in `data[0].b64_json`.
 - Ask for **JSON** when code must use the answer, and parse it safely.
 - A blocked prompt raises a **400** error: catch it and explain it to the user.

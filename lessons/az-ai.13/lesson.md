@@ -63,7 +63,7 @@ In testing, a caller says "I have a problem with... my order", pausing in the mi
 2. Turn on **Voice mode**, pick a voice and save.
 3. Start a voice session, allow your microphone, and ask "How does speech recognition work?" Then interrupt the answer with a new question.
 4. End the session and read the transcript.
-5. Clean up: end the voice session (voice sessions bill per audio minute) and delete the agent if you won't use it again.
+5. Clean up: end the voice session (voice sessions bill for the audio and text tokens they process) and delete the agent if you won't use it again.
 
 ## Exam tips
 
