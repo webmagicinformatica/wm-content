@@ -10,7 +10,7 @@ The Certified Kubernetes Security Specialist (CKS) exam has no multiple-choice q
 | Tasks | 15 to 20 tasks on the command line |
 | Time | 2 hours |
 | Passing score | 67% |
-| Prerequisite | A passed CKA (Certified Kubernetes Administrator) exam |
+| Prerequisite | An active CKA (Certified Kubernetes Administrator) certification |
 | Kubernetes version | v1.37 at the time of writing; the exam follows new minor versions within about 4 to 8 weeks of release |
 | Price | US$445 for the exam at the time of writing, including two attempts and two exam-simulator sessions |
 | Validity | 2 years |
@@ -57,7 +57,7 @@ From the browser inside the exam desktop only: the Kubernetes documentation (kub
 
 ## Common mistakes
 
-- Booking the exam before passing CKA: it is a hard prerequisite.
+- Booking the exam without an active CKA: it is a hard prerequisite.
 - Practising only on managed clusters, where you can't edit control plane manifests.
 - Leaving tasks half done: a change that isn't applied or doesn't survive a restart gets no marks.
 - Studying the old Pod Security Policy or AppArmor annotations from outdated guides: the exam uses current Kubernetes.

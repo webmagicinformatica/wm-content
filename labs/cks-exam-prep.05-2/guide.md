@@ -116,7 +116,7 @@ Upgrade your kubeadm cluster by one minor version, from v1.36 to v1.37, the vers
 
 ## Upgrade worker1
 
-9. On **worker1** (`multipass shell worker1`), switch the repository and install the v1.37 kubeadm:
+9. On **worker1** (`multipass shell worker1`), switch the repository, install the v1.37 kubeadm and upgrade the node's configuration:
 
    ```bash
    sudo sed -i 's#/v1.36/#/v1.37/#' /etc/apt/sources.list.d/kubernetes.list
@@ -126,7 +126,10 @@ Upgrade your kubeadm cluster by one minor version, from v1.36 to v1.37, the vers
    sudo apt-mark unhold kubeadm
    sudo apt-get install -y kubeadm="$KVER"
    sudo apt-mark hold kubeadm
+   sudo kubeadm upgrade node
    ```
+
+   `kubeadm upgrade node` ends with a message that the configuration for this node was upgraded. Keep this shell open: step 11 uses `$KVER` again.
 
 10. On **cp1**, drain worker1. The test pods have nowhere else to go (cp1 has the control plane taint), so they show `Pending` until worker1 is back. In a real cluster you would have more workers.
 
@@ -134,10 +137,9 @@ Upgrade your kubeadm cluster by one minor version, from v1.36 to v1.37, the vers
     kubectl drain worker1 --ignore-daemonsets --delete-emptydir-data
     ```
 
-11. On **worker1**, upgrade the node's kubelet configuration, then the kubelet and kubectl:
+11. On **worker1**, in the same shell, upgrade the kubelet and kubectl:
 
     ```bash
-    sudo kubeadm upgrade node
     sudo apt-mark unhold kubelet kubectl
     sudo apt-get install -y kubelet="$KVER" kubectl="$KVER"
     sudo apt-mark hold kubelet kubectl
@@ -145,7 +147,7 @@ Upgrade your kubeadm cluster by one minor version, from v1.36 to v1.37, the vers
     sudo systemctl restart kubelet
     ```
 
-    `kubeadm upgrade node` ends with a message that the configuration for this node was upgraded.
+    `systemctl status kubelet` shows it active again.
 
 12. On **cp1**, uncordon worker1:
 

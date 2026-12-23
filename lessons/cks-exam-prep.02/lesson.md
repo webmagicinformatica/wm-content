@@ -26,7 +26,7 @@ Both run **Ubuntu 24.04 LTS** in **Multipass**, Canonical's free tool for launch
 ## The steps, in outline
 
 1. `multipass launch 24.04 --name cp1 --cpus 2 --memory 4G --disk 20G`, and the same for `worker1` with 3G.
-2. On both: turn swap off, load the `overlay` and `br_netfilter` kernel modules, enable IP forwarding, install containerd and the three Kubernetes packages, and hold their versions.
+2. On both: turn swap off, load the `overlay` and `br_netfilter` kernel modules, enable IP forwarding, install containerd 2.x and the three Kubernetes packages, and hold their versions.
 3. On `cp1`: `kubeadm init` with a pod network range that doesn't overlap your VM network, then copy `/etc/kubernetes/admin.conf` to `~/.kube/config`.
 4. On `worker1`: run the `kubeadm join` command that `init` printed.
 5. Install Cilium and wait for `cilium status` to report OK; `kubectl get nodes` then shows both nodes Ready.

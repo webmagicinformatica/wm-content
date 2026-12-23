@@ -56,7 +56,7 @@ The same command can be written imperatively: `kubectl create ingress shop -n sh
 
 ## Redirecting HTTP to HTTPS
 
-Most controllers redirect plain HTTP to HTTPS automatically for hosts that have TLS configured. With the community ingress-nginx controller this is the default, controlled by the annotation `nginx.ingress.kubernetes.io/ssl-redirect` (`"true"` or `"false"`), and `force-ssl-redirect` forces it even without a TLS section. The redirect answer is a 308 Permanent Redirect.
+Most controllers redirect plain HTTP to HTTPS automatically for hosts that have TLS configured. With the community ingress-nginx controller this is the default, controlled by the annotation `nginx.ingress.kubernetes.io/ssl-redirect` (`"true"` or `"false"`), and `force-ssl-redirect` forces it even without a TLS section. ingress-nginx answers with a 308 Permanent Redirect; other controllers, such as Cilium's, answer with 301 Moved Permanently.
 
 **A note on controllers.** The Kubernetes project retired the community ingress-nginx controller in March 2026: it gets no more releases or security fixes. The Ingress API itself, including `spec.tls`, is stable and every controller honours it. The successor API is **Gateway API**: a `Gateway` with an HTTPS listener refers to the TLS Secret in `certificateRefs`, and `HTTPRoute` objects attach routes to it. Check which controller your cluster runs before relying on its annotations.
 
@@ -66,7 +66,7 @@ Before DNS points at the cluster, test with `--resolve`, which tells curl which 
 
 ```bash
 curl -sI http://shop.example.com --resolve shop.example.com:80:203.0.113.10
-# HTTP/1.1 308 Permanent Redirect, Location: https://shop.example.com
+# HTTP/1.1 301 or 308, Location: https://shop.example.com
 curl -kv https://shop.example.com --resolve shop.example.com:443:203.0.113.10 2>&1 | grep subject
 # subject: CN=shop.example.com
 openssl s_client -connect 203.0.113.10:443 -servername shop.example.com </dev/null | openssl x509 -noout -subject -dates

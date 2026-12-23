@@ -36,9 +36,9 @@ spec:
 
 ## Bound tokens
 
-Since Kubernetes v1.24, the mounted token is a **bound service account token**, delivered through a projected volume:
+Since Kubernetes v1.22, the mounted token is a **bound service account token**, delivered through a projected volume:
 
-- **Short-lived**: it expires (about an hour by default for the projected token), and the kubelet refreshes the file before then.
+- **Short-lived**: the kubelet requests a token valid for about an hour and refreshes the file before then. For compatibility, the API server by default extends the token's real validity (up to a year) and logs any use after the first hour.
 - **Audience-bound**: it is only valid for the audience it was issued for, the API server by default.
 - **Bound to the pod**: when the pod is deleted, the token stops being valid.
 

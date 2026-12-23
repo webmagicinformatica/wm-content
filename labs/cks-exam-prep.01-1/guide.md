@@ -75,20 +75,25 @@ Do every step in this part on **cp1 and then again on worker1**. Open a shell wi
 
    The last command prints each setting it applies, including the three lines above set to `1`.
 
-7. Install containerd and switch it to the systemd cgroup driver, which the kubelet expects:
+7. Install containerd 2.x and switch it to the systemd cgroup driver, which the kubelet expects. Recent Kubernetes releases need containerd 2.x; Ubuntu 24.04's own `containerd` package is 1.7, so install the `containerd.io` package from Docker's apt repository instead:
 
    ```bash
    sudo apt-get update
-   sudo apt-get install -y containerd apt-transport-https ca-certificates curl gpg
+   sudo apt-get install -y apt-transport-https ca-certificates curl gpg
+   sudo install -m 0755 -d /etc/apt/keyrings
+   curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+   echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+   sudo apt-get update
+   sudo apt-get install -y containerd.io
+   containerd --version
    sudo mkdir -p /etc/containerd
    containerd config default | sudo tee /etc/containerd/config.toml > /dev/null
    sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
    sudo systemctl restart containerd
    grep SystemdCgroup /etc/containerd/config.toml
-   containerd --version
    ```
 
-   The `grep` prints `SystemdCgroup = true`. Note the containerd version; the gVisor lab needs it.
+   `containerd --version` must print a version starting with `2.`; if it prints 1.x, the package source is wrong, so check the containerd and Kubernetes container runtime docs before you go on. The `grep` prints `SystemdCgroup = true`. If it prints nothing, add `SystemdCgroup = true` under the runc `options` section of the config by hand, as the Kubernetes container runtimes page shows, and restart containerd. Note the containerd version; the gVisor lab needs it.
 
 8. Add the Kubernetes v1.36 package repository from pkgs.k8s.io, install the three tools and hold their versions so a routine `apt upgrade` doesn't move them:
 

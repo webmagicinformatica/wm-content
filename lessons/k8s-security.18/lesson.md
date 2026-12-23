@@ -66,7 +66,7 @@ kubectl uncordon worker1
 
 ## Before you start: a short checklist
 
-- Read the release notes of the target minor version, especially "Urgent upgrade notes" and removed APIs. Tools such as `kubectl convert` and API deprecation warnings in `kubectl` output help you find manifests that need changes.
+- Read the release notes of the target minor version, especially "Urgent upgrade notes" and removed APIs. The `kubectl convert` plugin (installed separately as `kubectl-convert`) and API deprecation warnings in `kubectl` output help you find manifests that need changes.
 - Check that every add-on you run (the CNI plugin, ingress controller, storage drivers, admission webhooks) supports the target version. A CNI plugin that doesn't support the new version can leave every node NotReady.
 - Take an etcd snapshot (`etcdctl snapshot save`) and keep copies of `/etc/kubernetes`.
 - Make sure workloads can survive a node draining: more than one replica, and pod disruption budgets that allow at least one pod to move.
