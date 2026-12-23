@@ -54,6 +54,8 @@ An agent plans steps and calls tools, for example to look up an order and then r
 - **Agents**: the model must take actions in other systems.
 - **Fine-tuning**: rarely; for style, format or narrow domain language, not for facts that change.
 
+Many assistants combine them: a prompt, grounded by RAG, inside an agent that can act when it needs to.
+
 ## Worked example
 
 An insurer has twenty product teams. It creates an AI platform account with an API Gateway endpoint reached over private endpoints from workload accounts. Each team gets an application inference profile tagged `team=<name>`. SCPs allow only three approved models in two EU Regions. A knowledge base over policy documents uses S3 Vectors. The claims team's agent runs in AgentCore Runtime and calls a claims API through AgentCore Gateway. The finance team now sees token cost per team, and security can answer all three questions.
