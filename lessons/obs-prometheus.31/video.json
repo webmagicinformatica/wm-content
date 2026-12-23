@@ -1,0 +1,458 @@
+{
+  "course_slug": "prometheus-certified-associate-pca-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/prometheus-certified-associate-pca-exam-prep",
+  "lesson_title": "The Pushgateway: when to push and when not to",
+  "course_title": "Prometheus Certified Associate (PCA) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "The Pushgateway: when to push and when not to | Prometheus Certified Associate (PCA) Exam Prep",
+    "description": "You will learn how short-lived batch jobs push metrics to the Pushgateway and how Prometheus scrapes them with honor_labels. The lesson explains the pitfalls, from the single point of failure to metrics that never expire, and when the node exporter textfile collector is the better choice.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/prometheus-certified-associate-pca-exam-prep\n\nBrand: WebMagic Informatica\n\n#Prometheus #Observability #WebMagicInformatica",
+    "tags": [
+      "Prometheus Pushgateway",
+      "Pushgateway honor_labels",
+      "push_to_gateway Python",
+      "batch job monitoring Prometheus",
+      "push vs pull monitoring",
+      "textfile collector",
+      "Prometheus tutorial",
+      "observability",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "obs-prometheus-pushgateway",
+    "title": "The Pushgateway: when to push and when not to",
+    "subtitle": "A metrics cache for short-lived jobs",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A nightly backup runs for three minutes and exits. By the next scrape it's gone, along with everything it knew. So how does Prometheus learn whether it worked?"
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "For this one case, there's the Pushgateway. Let's see what it does, and why you should use it sparingly."
+      },
+      {
+        "id": "c1",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "The Pushgateway is a small service that acts as a metrics cache. It listens on port ninety ninety one.",
+        "cap": "The Pushgateway is a small service that acts as a metrics cache. It listens on port 9091."
+      },
+      {
+        "id": "c2",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "A short-lived job pushes its metrics to it just before exiting. The Pushgateway keeps them, and Prometheus scrapes it like any other target."
+      },
+      {
+        "id": "c3",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "So Prometheus stays pull-based. The Pushgateway is only a bridge for jobs that don't live long enough to be scraped."
+      },
+      {
+        "id": "f1",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "Here's the flow. A cron job finishes its backup and pushes its last success timestamp to the Pushgateway."
+      },
+      {
+        "id": "f2",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "Prometheus scrapes the Pushgateway, and the metric arrives with the job's own labels."
+      },
+      {
+        "id": "f3",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "Then the job exits. The metric stays in the Pushgateway, and Prometheus keeps reading the same value on every scrape until the next push."
+      },
+      {
+        "id": "f4",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "That's useful for a nightly job, and dangerous for anything else, because the value looks fresh even when the job hasn't run for weeks."
+      },
+      {
+        "id": "p1",
+        "scene": "push",
+        "emo": "calm",
+        "text": "You push over HTTP, to a path that names the group: metrics, slash job, the job name, and optionally slash instance and a name.",
+        "cap": "You push over HTTP, to a path that names the group: /metrics/job/<job>, and optionally /instance/<instance>."
+      },
+      {
+        "id": "p2",
+        "scene": "push",
+        "emo": "calm",
+        "text": "A PUT replaces the whole group. A POST replaces only the metrics with the names you send. A DELETE removes the group."
+      },
+      {
+        "id": "p3",
+        "scene": "push",
+        "emo": "calm",
+        "text": "From Python, push to gateway sends a PUT. Use a separate registry, so the job pushes only its own metrics.",
+        "cap": "From Python, push_to_gateway sends a PUT. Use a separate registry, so the job pushes only its own metrics."
+      },
+      {
+        "id": "p4",
+        "scene": "push",
+        "emo": "calm",
+        "text": "From a shell script, one line is enough. Echo the metric line and send it with curl, using data binary, to the job's path.",
+        "cap": "From a shell script, one line is enough. Echo the metric line and send it with curl --data-binary to the job's path."
+      },
+      {
+        "id": "h1",
+        "scene": "honor",
+        "emo": "calm",
+        "text": "When Prometheus scrapes, it attaches job and instance labels for the target. Here, that target is the Pushgateway itself."
+      },
+      {
+        "id": "h2",
+        "scene": "honor",
+        "emo": "calm",
+        "text": "Without help, the pushed labels are renamed to exported job and exported instance, and you lose the clean job name.",
+        "cap": "Without help, the pushed labels are renamed to exported_job and exported_instance, and you lose the clean job name."
+      },
+      {
+        "id": "h3",
+        "scene": "honor",
+        "emo": "calm",
+        "text": "So set honor labels to true on the Pushgateway scrape job. The pushed job and instance labels are kept, as if Prometheus had scraped the job itself.",
+        "cap": "So set honor_labels: true on the Pushgateway scrape job. The pushed job and instance labels are kept, as if Prometheus had scraped the job itself."
+      },
+      {
+        "id": "x1",
+        "scene": "pitfalls",
+        "emo": "calm",
+        "text": "Now the pitfalls. The Pushgateway is a single point of failure. If it's down, every job that pushes through it loses its metrics."
+      },
+      {
+        "id": "x2",
+        "scene": "pitfalls",
+        "emo": "calm",
+        "text": "There's no up metric per job. A job that crashed before pushing looks exactly like one that ran fine yesterday."
+      },
+      {
+        "id": "x3",
+        "scene": "pitfalls",
+        "emo": "calm",
+        "text": "Pushed metrics never expire. A job retired months ago still shows its last values, until someone deletes them."
+      },
+      {
+        "id": "x4",
+        "scene": "pitfalls",
+        "emo": "calm",
+        "text": "And it is not a way to turn Prometheus into a push system. Long-running services should be scraped directly."
+      },
+      {
+        "id": "x5",
+        "scene": "pitfalls",
+        "emo": "calm",
+        "text": "To see when each group last pushed, the Pushgateway adds a push time seconds metric for every group.",
+        "cap": "To see when each group last pushed, the Pushgateway adds a push_time_seconds metric for every group."
+      },
+      {
+        "id": "g1",
+        "scene": "good",
+        "emo": "calm",
+        "text": "The good use is a service-level batch job, one not tied to a single machine, like a nightly database backup. Push the last success timestamp and the duration."
+      },
+      {
+        "id": "g2",
+        "scene": "good",
+        "emo": "calm",
+        "text": "Then alert when the time since the last success grows too long. That catches a job that failed, and also one that never started."
+      },
+      {
+        "id": "g3",
+        "scene": "good",
+        "emo": "calm",
+        "text": "For a cron job that belongs to one host, use the node exporter's textfile collector instead. Its metrics then share the host's lifecycle."
+      },
+      {
+        "id": "g4",
+        "scene": "good",
+        "emo": "calm",
+        "text": "A short test before you push: is the job short-lived, and is it not tied to one machine? If both are true, push. Otherwise, scrape it, or use the textfile collector."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Pushed batch metrics show up in Prometheus with job equals pushgateway, and an extra exported job label. What's missing?",
+        "cap": "Quick question. Pushed batch metrics show up in Prometheus with job=\"pushgateway\", and an extra exported_job label. What's missing?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Honor labels set to true on the Pushgateway scrape job. With it, the pushed job label is kept instead of being renamed.",
+        "cap": "honor_labels: true on the Pushgateway scrape job. With it, the pushed job label is kept instead of being renamed."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, the Pushgateway is a metrics cache for short-lived jobs, and Prometheus scrapes it."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Set honor labels to true, so pushed job and instance labels survive.",
+        "cap": "Set honor_labels: true, so pushed job and instance labels survive."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Remember the pitfalls: one point of failure, no up per job, and metrics that never expire. Use it for service-level batch jobs only."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Before you push anything, ask whether the job could be scraped instead. Push only what can't wait for a scrape."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "The Pushgateway: when to push and when not to",
+        "items": [
+          "A metrics cache for short-lived jobs"
+        ],
+        "cues": []
+      },
+      {
+        "id": "concept",
+        "template": "bullets",
+        "title": "What the Pushgateway is",
+        "items": [
+          "A **metrics cache** on port 9091",
+          "Jobs **push**, Prometheus **scrapes**",
+          "Prometheus stays **pull-based**"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "cache",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "pushes",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "pull",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "flow",
+        "template": "diagram",
+        "title": "Push, scrape, and the job is gone",
+        "items": [
+          "Cron job -> Pushgateway: push",
+          "Prometheus -> Pushgateway: scrape",
+          "Pushgateway -> Last value kept: after the job exits"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "pushes",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "scrapes",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "stays",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "push",
+        "template": "bullets",
+        "title": "How to push",
+        "items": [
+          "`/metrics/job/<job>/instance/<instance>`",
+          "**PUT** replaces the group, **POST** same names",
+          "**DELETE** removes the group",
+          "Python: `push_to_gateway`, own registry"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "path",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "POST",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "DELETE",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "Python",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "honor",
+        "template": "code",
+        "title": "Keep the pushed labels",
+        "items": [
+          "Otherwise: `exported_job`",
+          "Pushed `job` and `instance` win"
+        ],
+        "code": "- job_name: pushgateway\n  honor_labels: true\n  static_configs:\n    - targets: [\"pushgateway.example.com:9091\"]",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "h3",
+            "keyword": "honor",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "pitfalls",
+        "template": "bullets",
+        "title": "The pitfalls",
+        "items": [
+          "A **single point** of failure",
+          "No `up` **per job**",
+          "Metrics **never expire**",
+          "Not a general **push** model"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "single",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "per",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "expire",
+            "action": "show"
+          },
+          {
+            "line": "x4",
+            "keyword": "push",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "good",
+        "template": "compare",
+        "title": "Pushgateway or textfile collector",
+        "items": [
+          "Pushgateway | Textfile collector",
+          "Service-level batch job | Host-level cron job",
+          "Nightly database backup | Local log rotation",
+          "Pushed over HTTP | Written to a .prom file"
+        ],
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "service",
+            "action": "show"
+          },
+          {
+            "line": "g1",
+            "keyword": "nightly",
+            "action": "show"
+          },
+          {
+            "line": "g3",
+            "keyword": "textfile",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Pushed metrics arrive with job=\"pushgateway\" and an exported_job label. What's missing?",
+        "items": [
+          "A `DELETE` after every push",
+          "`honor_labels: true` on the scrape job",
+          "A separate registry in the job",
+          "An `instance` in the push URL"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "honor",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "A **cache** for short-lived jobs",
+          "`honor_labels: true` keeps pushed labels",
+          "Single point of failure, no `up`, **never expires**"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "cache",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "honor",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "pitfalls",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "section": "Alerting with Prometheus and Alertmanager",
+  "title": "Alerting with Prometheus and Alertmanager: Section Quiz",
+  "questions": [
+    {
+      "question": "Your team wants to page the on-call engineer at night for only one of these conditions. Which one best meets the rule that a page must be a user-facing, urgent and actionable symptom?",
+      "options": [
+        "CPU usage above 80% on one database replica for 10 minutes",
+        "Checkout error ratio above 5% for 5 minutes",
+        "A single pod restarted once in the last hour",
+        "Memory usage above 90% on a cache node for 10 minutes"
+      ],
+      "correct_index": 1,
+      "explanation": "The error ratio is a symptom users feel, it is urgent and someone can act on it. High CPU is a cause that often fires while users are fine, so it belongs on a dashboard."
+    },
+    {
+      "question": "An alerting rule has `for: 10m`. Its expression starts returning a series 4 minutes ago and still returns it now. In which state is this alert?",
+      "options": [
+        "Pending",
+        "Resolved",
+        "Inactive",
+        "Firing"
+      ],
+      "correct_index": 0,
+      "explanation": "The expression is true but has not stayed true for the full 10 minutes, so the alert is pending. It becomes firing only after 10 minutes of continuous matches."
+    },
+    {
+      "question": "An alert's condition clears for one evaluation now and then, and each time people receive a resolved message followed by a new page. Which rule field addresses this directly?",
+      "options": [
+        "`repeat_interval: 10m` on the Alertmanager route",
+        "`for: 10m`, to delay firing",
+        "`group_wait: 10m` on the Alertmanager route",
+        "`keep_firing_for: 10m`, to delay resolving"
+      ],
+      "correct_index": 3,
+      "explanation": "`keep_firing_for` keeps the alert firing for the given time after the condition was last true, so brief gaps don't resolve it. `for` only delays the start of firing, not the resolution."
+    },
+    {
+      "question": "You want an alert's summary to name the affected server and show the measured value. Which annotation template does that?",
+      "options": [
+        "`Host {{ $labels.instance }} at {{ $value }}`",
+        "`Host {{ .instance }} at {{ .value }}`",
+        "`Host {{ $instance }} at {{ $result }}`",
+        "`Host ${instance} at ${value}`"
+      ],
+      "correct_index": 0,
+      "explanation": "In alerting rule templates, `$labels` holds the alert instance's labels and `$value` holds the expression's value. The other forms are not variables that Prometheus provides to annotation templates."
+    },
+    {
+      "question": "A route has `group_wait: 30s`, `group_interval: 5m` and `repeat_interval: 4h`. A group already sent its first notification, and a new alert joins it. Which setting decides when the group sends an update about it?",
+      "options": [
+        "group_wait, so about 30 seconds later",
+        "repeat_interval, so within 4 hours",
+        "group_interval, so within 5 minutes",
+        "None: it is sent immediately"
+      ],
+      "correct_index": 2,
+      "explanation": "`group_interval` controls notifications about new alerts added to a group that has already sent. `group_wait` applies only to a new group's first notification, and `repeat_interval` to re-sending an unchanged notification."
+    },
+    {
+      "question": "The root route has two child routes: the first matches `severity=\"page\"` without `continue`, the second matches `team=\"database\"`. Where does an alert with `severity=\"page\", team=\"database\"` go?",
+      "options": [
+        "Only to the second child's receiver",
+        "Only to the first child's receiver",
+        "To both children's receivers",
+        "Only to the root's default receiver"
+      ],
+      "correct_index": 1,
+      "explanation": "An alert stops at the first matching child route unless that route sets `continue: true`. With `continue: true` on the first child, it would also reach the second."
+    },
+    {
+      "question": "While a `DatacenterDown` alert fires, you want the `InstanceDown` alerts of that same datacenter to stop notifying automatically. What do you configure?",
+      "options": [
+        "A longer `group_wait` on the root route",
+        "A silence on InstanceDown created in the web UI",
+        "An inhibition rule with `equal: ['datacenter']`",
+        "A `mute_time_intervals` window on the route"
+      ],
+      "correct_index": 2,
+      "explanation": "An inhibition rule mutes target alerts while a matching source alert fires, and `equal` limits it to alerts with the same datacenter. A silence is manual and time-based, not driven by another alert."
+    },
+    {
+      "question": "Ticket alerts should notify only between 09:00 and 18:00 on weekdays. How do you configure this in Alertmanager?",
+      "options": [
+        "Use a time interval as `active_time_intervals` on the ticket route",
+        "Add a silence that repeats every weekday evening",
+        "Set the time interval as `mute_time_intervals` on the root route",
+        "Set `repeat_interval: 9h` on the ticket route"
+      ],
+      "correct_index": 0,
+      "explanation": "A named time interval with weekdays and times, used as `active_time_intervals` on the route, limits notifications to those hours. The root route cannot have mute or active time intervals, and silences do not repeat."
+    },
+    {
+      "question": "You run two Alertmanagers for high availability. How should your Prometheus servers send alerts to them?",
+      "options": [
+        "Through a load balancer in front of both Alertmanagers",
+        "Only to the first one, which forwards to the second",
+        "To one Alertmanager per Prometheus server",
+        "To all Alertmanagers, listed in the alerting block"
+      ],
+      "correct_index": 3,
+      "explanation": "Every Prometheus should send to every Alertmanager; the cluster gossips silences and notification state so only one notification goes out. A load balancer would give each Alertmanager only part of the alerts."
+    },
+    {
+      "question": "Before reloading Alertmanager, you want to confirm the new file is valid and that `severity=page` alerts reach the pager receiver. Which commands do that?",
+      "options": [
+        "`amtool silence query` and `amtool alert query`",
+        "`amtool check-config` and `amtool config routes test`",
+        "`promtool check config` and `promtool test rules`",
+        "`promtool check rules` and `amtool config routes show`"
+      ],
+      "correct_index": 1,
+      "explanation": "`amtool check-config` validates an Alertmanager file, and `amtool config routes test` prints the receivers a set of labels would reach. promtool checks Prometheus files and rules, not Alertmanager routing."
+    }
+  ]
+}

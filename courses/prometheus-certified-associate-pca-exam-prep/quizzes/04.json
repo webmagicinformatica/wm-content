@@ -1,0 +1,116 @@
+{
+  "section": "Prometheus fundamentals: configuration, scraping and limits",
+  "title": "Prometheus fundamentals: configuration, scraping and limits: Section Quiz",
+  "questions": [
+    {
+      "question": "A prometheus.yml has a scrape job with no interval or timeout set, and the global block sets neither. How often is each target scraped, and when does a scrape time out?",
+      "options": [
+        "Every 1 minute, timing out after 10 seconds",
+        "Every 30 seconds, timing out after 15 seconds",
+        "Every 1 minute, timing out after 1 minute",
+        "Every 15 seconds, timing out after 10 seconds"
+      ],
+      "correct_index": 0,
+      "explanation": "The defaults are a 1m scrape_interval and a 10s scrape_timeout. Many example files set 15s, which is why that option is tempting, but it is not the built-in default."
+    },
+    {
+      "question": "You want Prometheus to store its database on a different disk. Where do you make that change?",
+      "options": [
+        "In a storage block under scrape_configs",
+        "With the --storage.tsdb.path command-line flag",
+        "In the global block of prometheus.yml",
+        "With an external_labels entry for the path"
+      ],
+      "correct_index": 1,
+      "explanation": "The storage path is a command-line flag, like the listen address, so changing it needs a restart. The global block holds scrape and evaluation defaults, not where data lives."
+    },
+    {
+      "question": "Before reloading, you run promtool check config prometheus.yml and it prints FAILED. What has happened?",
+      "options": [
+        "The file was checked and found invalid; nothing was loaded",
+        "The targets in the file were scraped and some were down",
+        "The reload went ahead with the valid parts of the file",
+        "The running server has rolled back its configuration"
+      ],
+      "correct_index": 0,
+      "explanation": "promtool only checks the file (and the rule files it lists) without touching the running server. It does not scrape targets, and an invalid file would also be rejected by a reload."
+    },
+    {
+      "question": "A target's application hangs, and scrapes start timing out. Which series tells you the scrape failed, and which shows it took about as long as the timeout?",
+      "options": [
+        "up shows 0, and scrape_duration_seconds shows the time",
+        "up shows 1, and scrape_samples_scraped shows the time",
+        "up is deleted, and scrape_duration_seconds shows 0",
+        "scrape_series_added shows 0, and up shows the time"
+      ],
+      "correct_index": 0,
+      "explanation": "Prometheus writes up (0 for a failed scrape) and scrape_duration_seconds for every target on every scrape. up is not deleted when a scrape fails; it records the failure."
+    },
+    {
+      "question": "A target exposes its own job label, and the scrape config leaves honor_labels at its default. What do you see in Prometheus?",
+      "options": [
+        "Both values are joined into a single job label",
+        "Prometheus keeps its job label and stores the target's as exported_job",
+        "The target's job label replaces the configured job name",
+        "The scrape fails and up becomes 0 for that target"
+      ],
+      "correct_index": 1,
+      "explanation": "With honor_labels false (the default), clashing scraped labels are renamed with an exported_ prefix. Setting honor_labels: true would make the target's label win instead."
+    },
+    {
+      "question": "You want to stop storing one expensive histogram from a target, but still scrape the target. Where does the drop rule belong?",
+      "options": [
+        "In alert_relabel_configs, matching on alertname",
+        "In relabel_configs, matching on __address__",
+        "In metric_relabel_configs, matching on __name__",
+        "In write_relabel_configs, matching on instance"
+      ],
+      "correct_index": 2,
+      "explanation": "metric_relabel_configs runs on samples after the scrape and before storage, so it can drop series by metric name. A drop in relabel_configs would remove the whole target before it is scraped."
+    },
+    {
+      "question": "Kubernetes discovery gives each target labels such as __meta_kubernetes_pod_label_app. Which relabel action copies every pod label to a normal label with the same name in one rule?",
+      "options": [
+        "replace, with target_label set to app",
+        "drop, with a regex on the label name",
+        "labelmap, with regex __meta_kubernetes_pod_label_(.+)",
+        "keep, with a regex on the label value"
+      ],
+      "correct_index": 2,
+      "explanation": "labelmap works on label names: every name that matches the regex is copied to the name built from the replacement, $1 by default. replace writes one target_label at a time."
+    },
+    {
+      "question": "A job uses file_sd_configs with a JSON file. You add a new target to the file and save it. What happens next?",
+      "options": [
+        "Prometheus restarts itself to read the new file",
+        "Prometheus notices the change and starts scraping the target",
+        "Nothing until you send a reload request",
+        "The target is added after the next two-hour block is cut"
+      ],
+      "correct_index": 1,
+      "explanation": "Prometheus watches file_sd files and applies changes without a reload; it also re-reads them every refresh_interval (5m by default) as a fallback. A reload is only needed for changes to prometheus.yml."
+    },
+    {
+      "question": "Prometheus was started without any retention option. How long is local data kept?",
+      "options": [
+        "7 days",
+        "Until the disk is full",
+        "30 days",
+        "15 days"
+      ],
+      "correct_index": 3,
+      "explanation": "When no retention time or size is set, in the configuration file's storage.tsdb.retention block or with the older, deprecated --storage.tsdb.retention flags, retention defaults to 15 days. Size-based retention is off unless you set it, so data is not kept until the disk fills."
+    },
+    {
+      "question": "You need alerts to keep working if one Prometheus server fails, and a year of history kept durably. Which design fits?",
+      "options": [
+        "One server that pushes to the Pushgateway for backups",
+        "Two federated servers that each scrape half the targets",
+        "One server with a 365-day retention flag",
+        "Two identical servers and remote write to long-term storage"
+      ],
+      "correct_index": 3,
+      "explanation": "Two identical servers give HA, with Alertmanager deduplicating their alerts, and remote write sends data to durable long-term storage. One server with long retention still has a single local disk that is not replicated."
+    }
+  ]
+}
