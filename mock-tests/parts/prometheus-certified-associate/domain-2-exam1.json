@@ -1,0 +1,302 @@
+[
+  {
+    "exam": 1,
+    "objective": "2.1 System architecture: Pushgateway",
+    "type": "single",
+    "prompt": "A data team runs a nightly ETL batch job as a Kubernetes CronJob that finishes in about 40 seconds, after which its pod is removed. They want Prometheus to record when the job last succeeded and how many rows it processed. The Prometheus server scrapes its targets every 30 seconds. Which approach should you recommend?",
+    "options": [
+      "Have the job push its metrics to a Pushgateway that Prometheus scrapes",
+      "Lower the job's `scrape_interval` so Prometheus scrapes the pod before it exits",
+      "Have the job send its metrics to Alertmanager just before it finishes",
+      "Have the job write its metrics into the Prometheus WAL directory on exit"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A service-level batch job that is too short-lived to be scraped reliably is the main use case for the **Pushgateway**: the job pushes its final metrics, and Prometheus scrapes the Pushgateway on its normal schedule.\n\n- Lowering the scrape interval only makes catching the pod more likely; a job can still start and finish between scrapes, and scraping very often wastes resources.\n- Alertmanager receives alerts from Prometheus, not metrics, so it cannot store job results.\n- The WAL is an internal file of the TSDB; external processes cannot write samples into it.",
+    "references": [
+      {
+        "title": "When to use the Pushgateway",
+        "url": "https://prometheus.io/docs/practices/pushing/"
+      },
+      {
+        "title": "Overview",
+        "url": "https://prometheus.io/docs/introduction/overview/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 System architecture: local TSDB",
+    "type": "multiple",
+    "prompt": "An operations team runs a single Prometheus 3 server with local storage only. It was started without any retention settings in its flags or configuration file. Before planning disk space and backups, they want to confirm how the local TSDB behaves. Which two statements are correct? (Choose two.)",
+    "options": [
+      "Data older than 15 days is deleted, because that is the default retention",
+      "Recent samples held in memory are protected against crashes by a write-ahead log",
+      "Every sample is copied to a second Prometheus server for durability by default",
+      "Data is kept until the disk is half full, because that is the default size limit",
+      "Incoming samples are written directly to compacted blocks every 30 seconds"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "When neither a time nor a size retention is set, Prometheus keeps data for **15 days**. Recent samples live in the in-memory head block and are protected by the **write-ahead log (WAL)**, which is replayed after a restart or crash.\n\n- Local storage is not clustered or replicated, so no copy goes to another server unless you set up remote write or a second server yourself.\n- There is no default size limit; a size-based limit only applies if you configure one.\n- Samples are first kept in the head block and WAL and are cut into persistent blocks about every two hours, not every 30 seconds.",
+    "references": [
+      {
+        "title": "Storage",
+        "url": "https://prometheus.io/docs/prometheus/latest/storage/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Configuration: scrape defaults",
+    "type": "single",
+    "prompt": "A platform engineer reviews this `prometheus.yml` for a new Prometheus 3 server:\n\n```yaml\nglobal:\n  evaluation_interval: 30s\nscrape_configs:\n  - job_name: node\n    static_configs:\n      - targets: ['node-1.example.com:9100']\n```\n\nHow often is the `node` job scraped, and how long can a scrape take before it fails?",
+    "options": [
+      "Every 1m, and a scrape fails after 10s",
+      "Every 30s, and a scrape fails after 10s",
+      "Every 15s, and a scrape fails after 15s",
+      "Every 1m, and a scrape fails after 1m"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Neither the global block nor the job sets `scrape_interval` or `scrape_timeout`, so the built-in defaults apply: `scrape_interval` defaults to **1m** and `scrape_timeout` to **10s**.\n\n- `evaluation_interval` controls how often recording and alerting rules are evaluated; it does not change the scrape interval, so 30s is wrong.\n- 15s is a common value in example configuration files, but it is not the default.\n- The timeout defaults to 10s, not to the full scrape interval.",
+    "references": [
+      {
+        "title": "Configuration",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/configuration/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Scraping: honor_labels",
+    "type": "single",
+    "prompt": "An application exposes its own `job=\"billing-worker\"` label on every series it serves. The team scrapes it with a scrape config named `job_name: apps` and does not set `honor_labels`. Which labels will they see on the stored series?",
+    "options": [
+      "`job=\"apps\"` and `exported_job=\"billing-worker\"`",
+      "`job=\"billing-worker\"` and no other job label",
+      "`job=\"apps\"` and no other job label",
+      "No stored series, because the scrape fails"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`honor_labels` defaults to `false`. In that case Prometheus resolves conflicts by renaming the label from the scraped data to `exported_<name>` and attaching its own server-side value, so the series get `job=\"apps\"` and `exported_job=\"billing-worker\"`.\n\n- Keeping only the target's `job=\"billing-worker\"` is what happens with `honor_labels: true`, which is used for cases such as federation and the Pushgateway.\n- The target's value is not silently discarded; it is kept under the `exported_` name.\n- A label conflict does not make the scrape fail.",
+    "references": [
+      {
+        "title": "Configuration",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/configuration/"
+      },
+      {
+        "title": "Jobs and instances",
+        "url": "https://prometheus.io/docs/concepts/jobs_instances/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Configuration: relabel_configs",
+    "type": "single",
+    "prompt": "A team uses `kubernetes_sd_configs` with the `pod` role. They only want Prometheus to scrape pods that carry the annotation `prometheus.io/scrape: \"true\"`, and to skip all other pods entirely. Which rule should they add?",
+    "options": [
+      "`action: keep` on `__meta_kubernetes_pod_annotation_prometheus_io_scrape`, `regex: true`, in `relabel_configs`",
+      "`action: drop` on `__meta_kubernetes_pod_annotation_prometheus_io_scrape`, `regex: true`, in `relabel_configs`",
+      "`action: keep` on `__meta_kubernetes_pod_annotation_prometheus_io_scrape`, `regex: true`, in `metric_relabel_configs`",
+      "`action: labelmap` with `regex: __meta_kubernetes_pod_annotation_(.+)`, in `relabel_configs`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Target relabeling (`relabel_configs`) runs on discovered targets before they are scraped, and the `__meta_kubernetes_pod_annotation_*` labels exist only at this stage. A `keep` rule drops every target whose source label does not match `true`, so only annotated pods are scraped.\n\n- A `drop` rule with the same regex does the opposite and skips exactly the annotated pods.\n- `metric_relabel_configs` runs on scraped samples, after the scrape; the meta labels are no longer present, and every pod would still be scraped.\n- `labelmap` copies annotation values into labels but does not remove any target.",
+    "references": [
+      {
+        "title": "Configuration",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/configuration/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Configuration: metric_relabel_configs",
+    "type": "single",
+    "prompt": "A Node Exporter target exposes about 3,000 series of `node_systemd_unit_state` that no dashboard or alert uses, and the TSDB keeps growing. The team wants to stop storing this one metric while keeping every other metric from the same target. What should they configure in the job?",
+    "options": [
+      "A `metric_relabel_configs` rule with `action: drop` matching the metric on `__name__`",
+      "A `relabel_configs` rule with `action: drop` matching the metric on `__name__`",
+      "A `sample_limit` set just below the number of series the target exposes today",
+      "A longer `scrape_interval` so that fewer samples of the metric are stored"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`metric_relabel_configs` is applied to scraped samples as the last step before ingestion, and the documentation names dropping series that are too expensive to ingest as one of its uses. A `drop` rule on `__name__` removes only that metric.\n\n- `relabel_configs` acts on targets before the scrape; there is no `__name__` label at that stage, so the rule would not drop the metric.\n- Exceeding `sample_limit` makes the whole scrape fail, so the team would lose every metric from the target.\n- A longer scrape interval stores fewer samples of every metric but keeps the unwanted series.",
+    "references": [
+      {
+        "title": "Configuration",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/configuration/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 Limitations: long-term storage",
+    "type": "single",
+    "prompt": "A company must keep metrics for 13 months for capacity reports, and the data must survive the loss of any single server's disk. They run Prometheus 3 with its local TSDB today. What is the recommended approach?",
+    "options": [
+      "Configure `remote_write` to a remote storage system designed for long-term data",
+      "Set local retention to 400 days and rely on the TSDB's built-in replication",
+      "Run Prometheus in agent mode so that its WAL keeps the data for 13 months",
+      "Federate every raw series into a second Prometheus server's local TSDB"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Prometheus local storage is not clustered or replicated, so it is not durable against disk or node failure; the documentation recommends remote storage integrations, fed by **remote write**, for durable long-term data.\n\n- A long local retention is possible, but there is no built-in replication, so one failed disk still loses the data.\n- Agent mode keeps only a short WAL buffer for forwarding and does not store data for querying.\n- Federation is meant for pulling selected, usually aggregated series; copying every raw series does not scale and still ends in unreplicated local storage.",
+    "references": [
+      {
+        "title": "Storage",
+        "url": "https://prometheus.io/docs/prometheus/latest/storage/"
+      },
+      {
+        "title": "Federation",
+        "url": "https://prometheus.io/docs/prometheus/latest/federation/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 Limitations: when Prometheus does not fit",
+    "type": "multiple",
+    "prompt": "A fintech startup is evaluating Prometheus for several requirements across its platform. Which two requirements is Prometheus a poor fit for? (Choose two.)",
+    "options": [
+      "Billing customers per API request with an exact count on every invoice",
+      "Storing and searching the full text of every application error message",
+      "Alerting when the 5-minute error ratio of the payment API exceeds 1%",
+      "Tracking CPU and memory of containers that start and stop in Kubernetes",
+      "Keeping monitoring usable while parts of the infrastructure are failing"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Prometheus values reliability over completeness: if you need **100% accuracy**, such as per-request billing, the documentation says it is not a good choice, because collected data may not be detailed and complete enough. It is a metrics system that stores numeric time series, so storing and searching **individual log messages** belongs in a log system such as Loki.\n\n- Alerting on an aggregated error ratio is a core Prometheus use case.\n- Dynamic, service-oriented environments such as Kubernetes are a strength, thanks to service discovery.\n- Each server is standalone and does not depend on network storage, which is designed to keep it working during outages.",
+    "references": [
+      {
+        "title": "Overview",
+        "url": "https://prometheus.io/docs/introduction/overview/"
+      },
+      {
+        "title": "FAQ",
+        "url": "https://prometheus.io/docs/introduction/faq/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.4 Data model: label cardinality",
+    "type": "single",
+    "prompt": "A developer adds a `user_id` label to `http_requests_total` in a service that has about 2 million active users and runs as 10 replicas. Soon after the release, memory use on the Prometheus server climbs sharply and queries slow down. What is the most likely cause?",
+    "options": [
+      "Each distinct `user_id` value creates new time series for every other label combination",
+      "Label values are copied into every stored sample, so each sample takes more space",
+      "Prometheus rebuilds the index of all existing series when a new label name appears",
+      "Counters with many labels are converted to histograms, which keep extra bucket series"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A time series is identified by its metric name plus its full set of label key-value pairs, so every new `user_id` value multiplies the number of series. Unbounded values such as user IDs cause a **cardinality explosion**, and each active series costs memory and index space.\n\n- Labels belong to the series, not to each sample; samples hold only a value and a timestamp.\n- Adding a label name does not trigger a rebuild of the existing index.\n- Prometheus never changes a counter into a histogram.",
+    "references": [
+      {
+        "title": "Data model",
+        "url": "https://prometheus.io/docs/concepts/data_model/"
+      },
+      {
+        "title": "Metric and label naming",
+        "url": "https://prometheus.io/docs/practices/naming/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.4 Data model: empty label values",
+    "type": "single",
+    "prompt": "An exporter used to expose `queue_depth{queue=\"orders\",region=\"\"}`. After a release it exposes `queue_depth{queue=\"orders\"}` instead, with no `region` label. The team worries that the release split the data into two series and broke their dashboards. What actually happens?",
+    "options": [
+      "Both forms identify the same series, because an empty label value equals no label",
+      "They are two different series, because the label sets have different label names",
+      "The old form was never stored, because empty label values are rejected at scrape time",
+      "The new form is stored with `region=\"unknown\"`, which creates a separate series"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "In the Prometheus data model, **labels with an empty value are considered equivalent to labels that do not exist**. Both forms therefore have the same identity, and the history continues in one series.\n\n- Treating them as two series ignores that an empty label is dropped from the label set.\n- Empty label values are not rejected; they are simply treated as absent.\n- Prometheus does not invent default values such as `unknown` for missing labels.",
+    "references": [
+      {
+        "title": "Data model",
+        "url": "https://prometheus.io/docs/concepts/data_model/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.5 Exposition format: histograms",
+    "type": "single",
+    "prompt": "A team writes a custom exporter that serves this histogram in the Prometheus text format:\n\n```text\n# TYPE job_duration_seconds histogram\njob_duration_seconds_bucket{le=\"1\"} 4\njob_duration_seconds_bucket{le=\"5\"} 9\njob_duration_seconds_bucket{le=\"10\"} 11\njob_duration_seconds_sum 52.3\njob_duration_seconds_count 12\n```\n\nWhat is wrong with this exposition?",
+    "options": [
+      "It lacks the `le=\"+Inf\"` bucket, whose value must equal `_count`",
+      "Buckets must hold per-range counts, not cumulative counts",
+      "The `_sum` series must carry an `le` label like the buckets",
+      "The `TYPE` line must say `counter`, since all parts only rise"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A histogram in the text format must have a bucket with `{le=\"+Inf\"}`, and its value must be identical to `_count` (here 12). The exposition stops at `le=\"10\"`, so the one observation above 10 seconds is only visible in `_count`.\n\n- Histogram buckets are cumulative by design, so the increasing values 4, 9 and 11 are correct.\n- `_sum` and `_count` have no `le` label; only the `_bucket` series do.\n- The `TYPE` line must name the metric family's type, `histogram`; calling it a counter would lose the bucket semantics.",
+    "references": [
+      {
+        "title": "Exposition formats",
+        "url": "https://prometheus.io/docs/instrumenting/exposition_formats/"
+      },
+      {
+        "title": "Metric types",
+        "url": "https://prometheus.io/docs/concepts/metric_types/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.5 Exposition format: Content-Type in Prometheus 3",
+    "type": "single",
+    "prompt": "After upgrading from Prometheus 2.x to 3.x, scrapes of an in-house legacy exporter start failing although they worked before. The exporter returns valid Prometheus text-format metrics but sends no `Content-Type` header, and it cannot be changed soon. What should you do?",
+    "options": [
+      "Set `fallback_scrape_protocol: PrometheusText0.0.4` in that job",
+      "Set `honor_labels: true` so the target's own metadata is trusted",
+      "Set `metric_name_validation_scheme: legacy` for that job",
+      "Start Prometheus with `--web.enable-remote-write-receiver`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Prometheus 3 is stricter about the `Content-Type` header: where 2.x fell back to the text format, 3.x fails the scrape when the header is missing, unparsable or unrecognised. The `fallback_scrape_protocol` setting tells Prometheus which format to assume for such a target.\n\n- `honor_labels` only decides how label conflicts between target and server are resolved.\n- `metric_name_validation_scheme: legacy` restores the old name validation rules; it does not affect how the body format is detected.\n- The remote write receiver lets other systems push samples to Prometheus; the exporter would still be scraped and still fail.",
+    "references": [
+      {
+        "title": "Prometheus 3.0 migration guide",
+        "url": "https://prometheus.io/docs/prometheus/latest/migration/"
+      },
+      {
+        "title": "Configuration",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/configuration/"
+      },
+      {
+        "title": "Exposition formats",
+        "url": "https://prometheus.io/docs/instrumenting/exposition_formats/"
+      }
+    ]
+  }
+]
