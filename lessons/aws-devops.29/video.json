@@ -1,0 +1,474 @@
+{
+  "course_slug": "aws-devops-engineer-professional-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/aws-devops-engineer-professional-exam-prep",
+  "lesson_title": "Troubleshooting failed deployments: CodePipeline, CodeBuild, CodeDeploy and CloudFormation",
+  "course_title": "AWS Certified DevOps Engineer – Professional (DOP-C02) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Troubleshooting failed deployments: CodePipeline, CodeBuild, CodeDeploy and CloudFormation",
+    "description": "How to find why a pipeline or deployment failed, starting at the failing CodePipeline action and following it into CodeBuild, CodeDeploy and CloudFormation. It covers the logs to read, the most common causes and their fixes, and a fixed troubleshooting order.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/aws-devops-engineer-professional-exam-prep\n\nBrand: WebMagic Informatica\n\n#AWS #DevOps #CICD #WebMagicInformatica",
+    "tags": [
+      "troubleshoot CodeDeploy ValidateService",
+      "CodeDeploy agent logs",
+      "CodeBuild phase details",
+      "UPDATE_ROLLBACK_FAILED continue-update-rollback",
+      "CloudFormation CREATE_FAILED",
+      "CodeBuild VPC NAT gateway",
+      "CodePipeline failed action",
+      "CloudWatch Synthetics rollback",
+      "AWS DevOps Engineer Professional",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "aws-devops.29",
+    "title": "Troubleshooting failed deployments: CodePipeline, CodeBuild, CodeDeploy and CloudFormation",
+    "subtitle": "From the red stage to the exact log line, in the same order every time",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Twenty minutes before a release window, the pipeline turns red. The team starts guessing: a bad commit, a permission, a flaky test, an AWS problem."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Here's a path that replaces guessing: from the failed stage, to the right logs, to the one line that names the cause."
+      },
+      {
+        "id": "s1",
+        "scene": "start",
+        "emo": "calm",
+        "text": "Start at the pipeline. Open the failed execution, and the summary shows which stage and action failed, with a Details link. Follow it before you retry, because a retry can hide the evidence."
+      },
+      {
+        "id": "s2",
+        "scene": "start",
+        "emo": "calm",
+        "text": "For a build, phase details show which phase failed and why, and the build log in CloudWatch Logs shows the last commands before it."
+      },
+      {
+        "id": "s3",
+        "scene": "start",
+        "emo": "calm",
+        "text": "For a deployment, CodeDeploy shows which lifecycle event failed on which instance, and the agent and script logs say why."
+      },
+      {
+        "id": "s4",
+        "scene": "start",
+        "emo": "calm",
+        "text": "For infrastructure, CloudFormation's stack events hold the answer, in the first failure rather than the last."
+      },
+      {
+        "id": "d1",
+        "scene": "drill",
+        "emo": "calm",
+        "text": "Here the deploy stage is red. The Details link opens a CodeDeploy deployment on EC2."
+      },
+      {
+        "id": "d2",
+        "scene": "drill",
+        "emo": "calm",
+        "text": "The lifecycle events show that ValidateService failed on two instances. That's the hook that checks the application after it starts."
+      },
+      {
+        "id": "d3",
+        "scene": "drill",
+        "emo": "calm",
+        "text": "The deployment's scripts log on the instance holds what the check printed: it could not connect to the application's port."
+      },
+      {
+        "id": "d4",
+        "scene": "drill",
+        "emo": "calm",
+        "text": "The agent log shows the start script ran, but the new version needs a setting that was never added. The team adds it, and the next release passes."
+      },
+      {
+        "id": "c1",
+        "scene": "causes",
+        "emo": "calm",
+        "text": "If every instance fails, or the deployment just waits, check that the CodeDeploy agent is installed and running."
+      },
+      {
+        "id": "c2",
+        "scene": "causes",
+        "emo": "calm",
+        "text": "The instance also needs an instance profile whose role can read the revision from Amazon S3."
+      },
+      {
+        "id": "c3",
+        "scene": "causes",
+        "emo": "calm",
+        "text": "A hook script that runs longer than its timeout in the AppSpec file fails the event, even if it would have finished later."
+      },
+      {
+        "id": "c4",
+        "scene": "causes",
+        "emo": "calm",
+        "text": "And any script that exits with an error fails its event, which is what happened in our example."
+      },
+      {
+        "id": "b1",
+        "scene": "build",
+        "emo": "calm",
+        "text": "In CodeBuild, an access denied error usually means the build's service role is missing a permission, such as reading a parameter or pulling from Amazon ECR."
+      },
+      {
+        "id": "b2",
+        "scene": "build",
+        "emo": "calm",
+        "text": "A build that runs in a VPC needs a route out, through a NAT gateway or VPC endpoints. Without one, downloads and AWS calls time out."
+      },
+      {
+        "id": "b3",
+        "scene": "build",
+        "emo": "calm",
+        "text": "Building Docker images inside the build needs privileged mode turned on for the project."
+      },
+      {
+        "id": "b4",
+        "scene": "build",
+        "emo": "calm",
+        "text": "For ECS and Lambda deployments, look at the hook functions, such as before allow traffic, and at alarms that triggered a rollback. New ECS tasks may also be failing health checks.",
+        "cap": "For ECS and Lambda deployments, look at the hook functions, such as BeforeAllowTraffic, and at alarms that triggered a rollback. New ECS tasks may also be failing health checks."
+      },
+      {
+        "id": "e1",
+        "scene": "events",
+        "emo": "calm",
+        "text": "This command lists the stack's events with their status, resource and reason. Events come back newest first."
+      },
+      {
+        "id": "e2",
+        "scene": "events",
+        "emo": "calm",
+        "text": "Read from the bottom up. The queue says only that its creation was cancelled. The earliest failure, on the role, is the real cause: the deployment role is not allowed to create IAM roles."
+      },
+      {
+        "id": "e3",
+        "scene": "events",
+        "emo": "calm",
+        "text": "Other stack states have their own fixes. For update rollback failed, fix the cause and run continue update rollback, skipping resources if you must. A bucket that won't delete is usually not empty.",
+        "cap": "Other stack states have their own fixes. For UPDATE_ROLLBACK_FAILED, fix the cause and run continue-update-rollback, skipping resources if you must. A bucket that won't delete is usually not empty."
+      },
+      {
+        "id": "e4",
+        "scene": "events",
+        "emo": "calm",
+        "text": "A template that creates IAM resources also needs a capability acknowledgement, such as capability named IAM. Without it, the stack operation is refused before anything starts.",
+        "cap": "A template that creates IAM resources also needs a capability acknowledgement, such as CAPABILITY_NAMED_IAM. Without it, the stack operation is refused before anything starts."
+      },
+      {
+        "id": "o2",
+        "scene": "order",
+        "emo": "calm",
+        "text": "Use the same order every time. Read the failing action and its message first, then open its logs: the build log, agent and script logs, or the stack events."
+      },
+      {
+        "id": "o3",
+        "scene": "order",
+        "emo": "calm",
+        "text": "If it looks like permissions, search CloudTrail for access denied events from the role involved."
+      },
+      {
+        "id": "o4",
+        "scene": "order",
+        "emo": "calm",
+        "text": "Only then look at what changed recently: the commit, the template, the role or the image. And after a release, Synthetics canaries that start failing are a signal to roll back."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A stack is stuck in update rollback failed, because someone deleted one of its resources by hand. What do you do?",
+        "cap": "Quick question. A stack is stuck in UPDATE_ROLLBACK_FAILED, because someone deleted one of its resources by hand. What do you do?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Run continue update rollback, skipping the resource that can't be rolled back. The stack returns to a stable state, and you can update it again.",
+        "cap": "Run continue-update-rollback, skipping the resource that can't be rolled back. The stack returns to a stable state, and you can update it again."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, start at the failed action and follow its Details link. Then read the phase details, the agent and script logs, or the stack events."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "In CloudFormation, the first failure holds the cause. And whatever failed, use the same order every time, so you never have to guess."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next time a pipeline turns red, resist the retry button until you've read the log line that explains it."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Troubleshooting failed deployments",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "start",
+        "template": "bullets",
+        "title": "Where to look first",
+        "items": [
+          "**AWS CodePipeline**: failed stage and action",
+          "**AWS CodeBuild**: phase details and build log",
+          "**AWS CodeDeploy**: lifecycle events and agent logs",
+          "**AWS CloudFormation**: the first failed event"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "execution",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "phase",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "lifecycle",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "infrastructure",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "drill",
+        "template": "diagram",
+        "title": "A red stage, opened up",
+        "items": [
+          "CodePipeline -> CodeDeploy: Details link",
+          "CodeDeploy -> ValidateService: failed",
+          "ValidateService -> scripts.log: cannot connect",
+          "Agent log -> Missing setting"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "Details",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "ValidateService",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "connect",
+            "action": "show"
+          },
+          {
+            "line": "d4",
+            "keyword": "setting",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "causes",
+        "template": "bullets",
+        "title": "Common causes on EC2",
+        "items": [
+          "**CodeDeploy agent** not installed or not running",
+          "No **instance profile** to read from S3",
+          "Hook script **timed out**",
+          "Script **exited** with an error"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "agent",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "profile",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "timeout",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "exits",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "build",
+        "template": "bullets",
+        "title": "CodeBuild, ECS and Lambda",
+        "items": [
+          "**Access denied**: the service role",
+          "**VPC builds** need NAT or endpoints",
+          "**Docker** builds need privileged mode",
+          "**Hooks and alarms** roll back ECS and Lambda"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "denied",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "route",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "privileged",
+            "action": "show"
+          },
+          {
+            "line": "b4",
+            "keyword": "hook",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "events",
+        "template": "code",
+        "title": "CloudFormation: find the first failure",
+        "items": [
+          "Events are listed **newest first**",
+          "The **earliest** failure is the cause"
+        ],
+        "code": "aws cloudformation describe-stack-events --stack-name web-prod \\\n  --query \"StackEvents[].[ResourceStatus,LogicalResourceId,ResourceStatusReason]\" --output text\n\nROLLBACK_IN_PROGRESS  web-prod   The following resource(s) failed to create: [AppQueue, AppRole]\nCREATE_FAILED         AppQueue   Resource creation cancelled\nCREATE_FAILED         AppRole    ...is not authorized to perform: iam:CreateRole\nCREATE_IN_PROGRESS    AppRole    -",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "lists",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "bottom",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "order",
+        "template": "bullets",
+        "title": "A fixed order",
+        "items": [
+          "Read the **failing action** and its message",
+          "Open its **logs**",
+          "Check **CloudTrail** for AccessDenied",
+          "Then check **recent changes**"
+        ],
+        "cues": [
+          {
+            "line": "o2",
+            "keyword": "failing",
+            "action": "show"
+          },
+          {
+            "line": "o2",
+            "keyword": "logs",
+            "action": "show"
+          },
+          {
+            "line": "o3",
+            "keyword": "CloudTrail",
+            "action": "show"
+          },
+          {
+            "line": "o4",
+            "keyword": "changed",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A stack is in UPDATE_ROLLBACK_FAILED after someone deleted a resource by hand. What do you do?",
+        "items": [
+          "Delete the stack and start again",
+          "Run continue-update-rollback, skipping it",
+          "Run another update with the same template",
+          "Turn on termination protection"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "continue",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Follow the **Details** link from the failed action",
+          "Read **phase details**, agent logs or stack events",
+          "The **first** CloudFormation failure is the cause",
+          "Same **order** every time"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "Details",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "phase",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "first",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "order",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,246 @@
+[
+  {
+    "exam": 1,
+    "objective": "5.1 AWS Health events",
+    "type": "single",
+    "prompt": "A company with 90 accounts wants a ticket opened automatically in its ITSM tool whenever AWS Health reports a scheduled change or issue that affects any of its resources in any account. The operations team works from a delegated administrator account. What should the DevOps engineer set up?",
+    "options": [
+      "An SNS subscription to the AWS Health Dashboard RSS feed in every account",
+      "The organizational view, with an EventBridge rule for Health events",
+      "A daily Lambda function in each account that calls `DescribeEvents` and emails a summary",
+      "A CloudTrail organization trail with a metric filter for Health API calls"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The **organizational view** aggregates Health events across accounts, and **AWS Health events** arrive in EventBridge, where a rule can send them to an API destination or a Lambda function that opens a ticket.\n\n- The public RSS feed covers general service status, not your account-specific events.\n- Daily polling is slow and custom.\n- Health events aren't CloudTrail API calls.",
+    "references": [
+      {
+        "title": "Aggregating AWS Health events across accounts",
+        "url": "https://docs.aws.amazon.com/health/latest/ug/aggregate-events.html"
+      },
+      {
+        "title": "Monitoring AWS Health events with Amazon EventBridge",
+        "url": "https://docs.aws.amazon.com/health/latest/ug/cloudwatch-events-health.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.1 Reliable event delivery",
+    "type": "single",
+    "prompt": "An EventBridge rule sends order events to an API destination for a partner system. The target's retry policy has a maximum event age of one hour. When the partner's API was down for two hours, events were dropped after the retries ran out, and orders were lost. What should the DevOps engineer configure so events are never silently lost?",
+    "options": [
+      "A second rule that sends every event to CloudWatch Logs",
+      "A dead-letter queue on the target and an archive for replay",
+      "A higher invocation rate limit on the API destination",
+      "A longer timeout on the connection used by the API destination"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **dead-letter queue** on the target keeps events that couldn't be delivered after the retry policy, and an **archive** lets you replay events from a time range once the partner is back.\n\n- Logging events keeps a copy but gives no simple way to redeliver them.\n- A higher rate limit sends more requests to a system that is down.\n- A longer timeout doesn't help when the API is unavailable for hours.",
+    "references": [
+      {
+        "title": "Using dead-letter queues to process undelivered events in EventBridge",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-dlq.html"
+      },
+      {
+        "title": "Archiving and replaying events in Amazon EventBridge",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-archive.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.1 Fan-out with filtering",
+    "type": "single",
+    "prompt": "A security event must go to five consumers: a ticketing system, a chat webhook, an email list and two SQS queues. One queue should only receive HIGH severity events, and the other only events from production accounts. The team wants to add more consumers later without changing the event source. What should the DevOps engineer use?",
+    "options": [
+      "One SQS queue that every consumer polls in turn",
+      "One rule targeting an SNS topic with filter policies",
+      "Five separate EventBridge rules on five different event buses",
+      "A Lambda function that calls each consumer directly and filters in code"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**SNS** fans out one message to many subscribers, and **subscription filter policies** (scoped to the message body, because EventBridge doesn't set message attributes) let each subscriber receive only matching messages. Adding a consumer is just a new subscription.\n\n- With one queue, each message goes to only one consumer.\n- Separate buses and rules duplicate configuration.\n- A Lambda router is custom code to maintain.",
+    "references": [
+      {
+        "title": "Amazon SNS message filtering",
+        "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-message-filtering.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.1 Asynchronous failures",
+    "type": "single",
+    "prompt": "S3 uploads trigger a Lambda function asynchronously. Some invocations fail after all retries because of bad files, and the team only finds out when customers complain. They want failed events, with the error details, kept for investigation and an alert raised. What should the DevOps engineer configure?",
+    "options": [
+      "An on-failure destination to SQS, with an alarm on the queue",
+      "A reserved concurrency of 1 so that failures are processed one at a time",
+      "A longer function timeout and a larger memory size",
+      "An S3 Lifecycle rule that moves failed files to another prefix"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "For asynchronous invocations, an **on-failure destination** receives the event plus the error details after retries are exhausted. An alarm on the queue tells the team. (A dead-letter queue works too, but carries less detail.)\n\n- Reserved concurrency limits scaling, not failures.\n- More time and memory don't fix bad input.\n- Lifecycle rules don't know which files failed.",
+    "references": [
+      {
+        "title": "Capturing records of Lambda asynchronous invocations",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.2 Automatic remediation",
+    "type": "single",
+    "prompt": "Security requires that any S3 bucket that becomes publicly readable is fixed within minutes, in every account of the organization, with every action recorded. The team wants to use managed building blocks wherever possible. What should the DevOps engineer implement?",
+    "options": [
+      "A nightly Lambda function in each account that scans bucket policies and ACLs",
+      "An organization conformance pack with automatic remediation",
+      "An SCP that denies `s3:PutBucketPolicy` for all principals",
+      "Amazon Macie automated discovery with findings sent to Security Hub"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "An AWS Config rule that detects publicly readable buckets, with **automatic remediation** using an AWS-managed **Automation runbook** (such as one that turns on Block Public Access), fixes the bucket quickly. An **organization conformance pack** deploys it everywhere, and Config and Automation record every action.\n\n- A nightly scan is slow and custom.\n- Denying every bucket policy change would block legitimate work.\n- Macie finds sensitive data; it doesn't fix public access.",
+    "references": [
+      {
+        "title": "Remediating noncompliant resources with AWS Config rules",
+        "url": "https://docs.aws.amazon.com/config/latest/developerguide/remediation.html"
+      },
+      {
+        "title": "Conformance packs",
+        "url": "https://docs.aws.amazon.com/config/latest/developerguide/conformance-packs.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.3 Deployment failures",
+    "type": "single",
+    "prompt": "A CodeDeploy in-place deployment to EC2 fails on every instance in the ApplicationStop event. The team discovers that the previous revision's stop script was deleted by hand from the instances, so it can't run. The new revision is correct. What is the quickest safe fix?",
+    "options": [
+      "Delete the deployment group and create a new one",
+      "Redeploy with the option to ignore ApplicationStop failures",
+      "Change the deployment configuration to AllAtOnce",
+      "Remove the ApplicationStop hook from the new revision's AppSpec file"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The ApplicationStop event runs the script from the **last successful revision**, so changing the new AppSpec doesn't help. Redeploying with **ignore ApplicationStop failures** (the `--ignore-application-stop-failures` option) lets the deployment continue.\n\n- A new deployment group doesn't fix the instances.\n- AllAtOnce changes how many instances deploy at once, not the failing script.\n- The failing script comes from the previous revision.",
+    "references": [
+      {
+        "title": "Troubleshoot EC2/On-Premises deployment issues",
+        "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/troubleshooting-deployments.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.3 Stack recovery",
+    "type": "single",
+    "prompt": "A CloudFormation update failed and the rollback also failed, because an IAM role the stack needs was deleted by hand. The stack is now in UPDATE_ROLLBACK_FAILED and can't be updated. What should the DevOps engineer do?",
+    "options": [
+      "Delete the stack and recreate all its resources from the template",
+      "Recreate the role or skip it, then continue the rollback",
+      "Run drift detection to reset the stack status",
+      "Update the stack with the previous template"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**ContinueUpdateRollback** retries the rollback. Fix the cause (for example, recreate the role), or list resources that can't be rolled back in **ResourcesToSkip**, so the stack returns to UPDATE_ROLLBACK_COMPLETE.\n\n- Deleting the stack causes an outage and may lose data.\n- Drift detection doesn't change the stack's status.\n- A stack in UPDATE_ROLLBACK_FAILED can't be updated.",
+    "references": [
+      {
+        "title": "Continue rolling back an update",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-continueupdaterollback.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.3 Container permissions",
+    "type": "multiple",
+    "prompt": "An ECS task on Fargate fails to start with an error saying it couldn't retrieve a secret from Secrets Manager. After that is fixed, the application inside the container gets AccessDenied when it writes to a DynamoDB table. Which changes fix both problems? (Choose two.)",
+    "options": [
+      "Allow `secretsmanager:GetSecretValue` on the secret for the task execution role",
+      "Allow the DynamoDB write actions on the table for the task role",
+      "Allow both actions for the Fargate service-linked role",
+      "Attach both permissions to the container instance role",
+      "Add the DynamoDB permissions to the task execution role"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "The **task execution role** is used by ECS to pull images, send logs and inject secrets when the task starts. The **task role** gives the application code its AWS permissions.\n\n- The service-linked role is for ECS to manage resources such as network interfaces.\n- Fargate has no container instance role.\n- The application doesn't use the execution role's permissions.",
+    "references": [
+      {
+        "title": "Amazon ECS task execution IAM role",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html"
+      },
+      {
+        "title": "Amazon ECS task IAM role",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.3 Operational issue tracking",
+    "type": "single",
+    "prompt": "A company that recently started using AWS wants one place to track operational issues from CloudWatch alarms, EventBridge events and AWS Config, with related resources, history and runbooks to fix them. It doesn't need on-call paging from AWS. What should the DevOps engineer use?",
+    "options": [
+      "AWS Systems Manager Incident Manager response plans",
+      "AWS Systems Manager OpsCenter",
+      "AWS Trusted Advisor",
+      "AWS Health Dashboard"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**OpsCenter** collects issues as OpsItems, with related resources, history and links to Automation runbooks. AWS Systems Manager Incident Manager closed to new customers on 7 November 2025.\n\n- Trusted Advisor gives best-practice checks.\n- The Health Dashboard shows AWS events, not your own operational issues.",
+    "references": [
+      {
+        "title": "AWS Systems Manager OpsCenter",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/OpsCenter.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.3 Throttling",
+    "type": "multiple",
+    "prompt": "An SQS queue triggers a Lambda function that writes to a third-party API. During a spike, the function scaled out, the API started returning rate-limit errors, and messages were retried many times. The team wants to protect the API and keep failed messages for later. Which actions should the DevOps engineer take? (Choose two.)",
+    "options": [
+      "Set maximum concurrency on the SQS event source mapping",
+      "Configure a dead-letter queue with a redrive policy on the source queue",
+      "Remove the visibility timeout from the source queue",
+      "Change the queue to an SNS topic with a Lambda subscription",
+      "Increase the function's reserved concurrency to the account limit"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "**Maximum concurrency** on the event source mapping caps how many function instances process the queue, protecting the API. A **dead-letter queue** with a redrive policy (maxReceiveCount) keeps messages that keep failing.\n\n- The visibility timeout prevents other consumers from receiving a message while it is processed; removing it causes duplicates.\n- SNS pushes without buffering, which makes the problem worse.\n- More concurrency sends more requests to the API.",
+    "references": [
+      {
+        "title": "Configuring scaling behavior for SQS event source mappings",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-scaling.html"
+      },
+      {
+        "title": "Using dead-letter queues in Amazon SQS",
+        "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+      }
+    ]
+  }
+]

@@ -51,7 +51,7 @@ mainSteps:
     inputs:
       Approvers: ['arn:aws:iam::111122223333:role/OnCallLead']
       MinRequiredApprovals: 1
-  - name: restart
+  - name: stop
     action: aws:changeInstanceState
     inputs: { InstanceIds: ['{{ InstanceId }}'], DesiredState: stopped }
   - name: start

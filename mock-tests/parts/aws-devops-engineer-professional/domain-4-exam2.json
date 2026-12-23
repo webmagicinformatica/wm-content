@@ -1,0 +1,258 @@
+[
+  {
+    "exam": 2,
+    "objective": "4.1 High-resolution metrics",
+    "type": "single",
+    "prompt": "A trading application publishes a custom latency metric. The business needs an alarm that reacts within about 30 seconds when latency rises, but the current alarm with a 1-minute period on a standard-resolution metric reacts in several minutes. What should the DevOps engineer change?",
+    "options": [
+      "Turn on detailed monitoring for the application's EC2 instances",
+      "Publish it as a high-resolution metric with a 10-second alarm",
+      "Use a metric math expression that averages the last five datapoints",
+      "Send the metric through a metric stream to Amazon Data Firehose"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**High-resolution** custom metrics are stored at 1-second resolution, and alarms on them can use 10-second or 30-second periods.\n\n- Detailed monitoring only affects EC2's own metrics, at 1-minute granularity.\n- Averaging more datapoints makes the alarm slower.\n- Metric streams send data elsewhere; they don't change alarm speed.",
+    "references": [
+      {
+        "title": "Metrics concepts: high-resolution metrics",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Missing data in alarms",
+    "type": "single",
+    "prompt": "A batch job publishes a `RecordsFailed` metric only when it runs, every 30 minutes. Between runs there is no data, and the alarm keeps switching to INSUFFICIENT_DATA, which confuses the on-call team. A failure should still alarm when the job reports one. How should the alarm treat missing data?",
+    "options": [
+      "As breaching, so the alarm fires whenever the job isn't running",
+      "As not breaching, so gaps keep the alarm in its OK state",
+      "As missing, the default, and add a second alarm for gaps",
+      "By publishing zero every second from a separate Lambda function"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "With **missing data treated as notBreaching**, gaps count as good, so the alarm stays OK between runs and still fires when a reported value breaches the threshold.\n\n- Breaching fires between every run.\n- The default produces the INSUFFICIENT_DATA state the team wants to avoid.\n- Publishing fake zeros every second adds cost and code.",
+    "references": [
+      {
+        "title": "Configuring how CloudWatch alarms treat missing data",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.1 Audit logging across accounts",
+    "type": "single",
+    "prompt": "Auditors require that API activity in all current and future accounts is logged to a central bucket, that member accounts can't turn the logging off, and that the team can prove log files weren't changed after delivery. What should the DevOps engineer configure?",
+    "options": [
+      "A trail in every account created by each account's administrator",
+      "An organization trail with log file validation to a log archive bucket",
+      "AWS Config recorders in every account with delivery to the central bucket",
+      "VPC Flow Logs in every account sent to the central bucket"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "An **organization trail** created in the management account (or by a delegated administrator) logs every member account, and members can't stop it. **Log file validation** creates signed digest files to prove the logs weren't changed.\n\n- Account-level trails can be deleted by account administrators.\n- AWS Config records resource configuration, not every API call.\n- Flow Logs record network traffic, not API activity.",
+    "references": [
+      {
+        "title": "Creating a trail for an organization",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html"
+      },
+      {
+        "title": "Validating CloudTrail log file integrity",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.1 Network traffic analysis",
+    "type": "single",
+    "prompt": "The security team needs to analyse which sources connect to databases in private subnets over the past 90 days, at the lowest storage cost, with SQL queries run a few times a month. What should the DevOps engineer set up?",
+    "options": [
+      "VPC Flow Logs to CloudWatch Logs with 90-day retention, queried with Logs Insights",
+      "Flow Logs to S3 in Parquet with hourly partitions, queried with Athena",
+      "Traffic Mirroring to an EC2 instance that writes packet captures to EBS",
+      "CloudTrail data events for the database subnets, queried in CloudTrail Lake"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Flow Logs delivered to **S3** cost less to store than CloudWatch Logs, and **Parquet** with partitions makes occasional **Athena** queries fast and cheap.\n\n- CloudWatch Logs costs more for large volumes that are rarely queried.\n- Traffic Mirroring captures full packets, which is far more data and effort.\n- CloudTrail doesn't record network connections.",
+    "references": [
+      {
+        "title": "Publish flow logs to Amazon S3",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-s3.html"
+      },
+      {
+        "title": "Query flow logs using Amazon Athena",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-athena.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.1 Metrics from logs in Lambda",
+    "type": "single",
+    "prompt": "A Lambda function must publish business metrics, such as orders per payment method, with several dimensions. The team wants no extra latency or API calls in the function and wants the detailed log record kept too. What should the developers use?",
+    "options": [
+      "`PutMetricData` calls at the end of every invocation",
+      "The CloudWatch embedded metric format in structured log lines",
+      "A metric filter for each combination of payment method and Region",
+      "A metric stream from the function's log group"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "With the **embedded metric format**, the function writes a JSON log line that CloudWatch turns into metrics automatically, with dimensions, while the log line remains available. No API calls are made from the function.\n\n- `PutMetricData` adds latency and API calls.\n- Metric filters for every combination are hard to maintain.\n- Metric streams export metrics; they don't create them from logs.",
+    "references": [
+      {
+        "title": "Embedding metrics within logs",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.3 Automated response to alarms",
+    "type": "single",
+    "prompt": "When a CloudWatch alarm on an EC2 instance's disk space goes into ALARM, operations wants a Systems Manager Automation runbook to clean up temporary files on that instance automatically. What is the most direct way to connect them?",
+    "options": [
+      "Add an SNS action to the alarm that emails the on-call engineer the runbook name",
+      "An EventBridge rule on the alarm state change that runs the runbook",
+      "Create an AWS Config rule that runs the runbook as remediation every hour",
+      "Run the runbook from a cron job on a separate management instance"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "CloudWatch sends **alarm state change events** to EventBridge, and a rule can start an **Automation runbook** as its target, passing the instance ID from the alarm's dimensions.\n\n- An email still needs a person.\n- AWS Config doesn't evaluate disk space.\n- A cron instance is extra infrastructure.",
+    "references": [
+      {
+        "title": "Alarm events and EventBridge",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch-and-eventbridge.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Service level objectives",
+    "type": "single",
+    "prompt": "A team runs microservices on Amazon ECS and EKS. It wants automatic dashboards of latency, errors and request volume per service and operation, and alerts when it is about to miss its 99.9% availability objective. Instrumentation should use OpenTelemetry. What should the DevOps engineer use?",
+    "options": [
+      "AWS X-Ray groups for each service and a static alarm on each group",
+      "CloudWatch Application Signals with SLOs for each service",
+      "Container Insights with a dashboard per cluster",
+      "A metric filter on each service's access log group"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Application Signals** uses OpenTelemetry-based instrumentation to collect standard application metrics per service and operation, and lets you define **service level objectives** with attainment and burn-rate alarms.\n\n- X-Ray groups and static alarms don't track an SLO's error budget.\n- Container Insights shows container and cluster resources, not application operations and SLOs.\n- Metric filters per service are manual.",
+    "references": [
+      {
+        "title": "Application Signals",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Application-Monitoring-Sections.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Container metrics",
+    "type": "single",
+    "prompt": "An EKS cluster runs 40 services. The platform team wants CPU, memory, network and restart metrics for clusters, nodes, pods and containers, with dashboards, without building its own metrics pipeline. What should the DevOps engineer turn on?",
+    "options": [
+      "Container Insights through the CloudWatch Observability add-on",
+      "AWS X-Ray tracing turned on in every one of the services",
+      "VPC Flow Logs for all of the cluster's subnets, sent to S3",
+      "AWS Config recording for the cluster's Kubernetes resources"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Container Insights**, installed through the CloudWatch Observability EKS add-on, collects metrics and logs for clusters, nodes, pods and containers, with prebuilt dashboards.\n\n- X-Ray traces requests, not resource use.\n- Flow Logs record network flows only.\n- AWS Config doesn't collect performance metrics.",
+    "references": [
+      {
+        "title": "Container Insights",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/ContainerInsights.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.1 Log storage lifecycle",
+    "type": "single",
+    "prompt": "Application logs are delivered to S3 by Amazon Data Firehose. They are queried often for 30 days, rarely for a year, and must be kept for seven years for compliance at the lowest cost. What should the DevOps engineer configure?",
+    "options": [
+      "S3 Intelligent-Tiering for all objects with no expiration",
+      "A Lifecycle rule moving logs to colder classes, expiring at 7 years",
+      "A Lambda function that copies old logs to a second bucket each month",
+      "CloudWatch Logs retention of seven years on the source log groups"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "An **S3 Lifecycle** configuration moves objects to cheaper storage classes as they age and expires them when retention ends, with no code.\n\n- Intelligent-Tiering adds monitoring charges and needs an expiration anyway.\n- Copying with Lambda is custom and doubles storage.\n- Seven years in CloudWatch Logs costs much more than S3 archive classes.",
+    "references": [
+      {
+        "title": "Managing the lifecycle of objects",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.1 Sensitive data in logs",
+    "type": "single",
+    "prompt": "An application sometimes writes customer email addresses and card numbers into CloudWatch Logs. Developers will fix the code, but in the meantime the data must be masked for most readers, and the security team must be alerted when it appears. What should the DevOps engineer do?",
+    "options": [
+      "Delete the affected log groups every day with a scheduled job",
+      "Attach a data protection policy with audit findings to the log groups",
+      "Encrypt the affected log groups with a customer managed KMS key",
+      "Move the affected log groups to the Infrequent Access log class"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **data protection policy** detects sensitive data types such as email addresses and credit card numbers, masks them for users without the `logs:Unmask` permission, and can send audit findings for alerts.\n\n- Deleting log groups loses all the logs.\n- KMS encryption protects data at rest but doesn't mask it from readers.\n- The log class doesn't hide data.",
+    "references": [
+      {
+        "title": "Help protect sensitive log data with masking",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/mask-sensitive-log-data.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.3 Monitoring at scale",
+    "type": "multiple",
+    "prompt": "A company wants every new account in its organization to start with the same CloudWatch alarms for root user sign-ins and CloudTrail configuration changes, and to send alarm notifications to a central SNS topic. Accounts are added weekly. Which actions meet these requirements with the least ongoing effort? (Choose two.)",
+    "options": [
+      "Define the metric filters, alarms and SNS publishing in a CloudFormation template",
+      "Deploy the template with a service-managed StackSet with automatic deployment to the OUs",
+      "Ask each account owner to create the alarms from a runbook after their account is ready",
+      "Create the alarms in the management account only, which covers every member account",
+      "Use AWS Config conformance packs to create CloudWatch alarms in each account"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "A **CloudFormation template** captures the metric filters and alarms, and a **service-managed StackSet** with automatic deployment creates them in every account that joins the target OUs.\n\n- Manual runbooks are slow and inconsistent.\n- Alarms in the management account don't see member accounts' logs (unless logs are centralized).\n- Conformance packs deploy Config rules and remediations, not CloudWatch alarms.",
+    "references": [
+      {
+        "title": "Working with AWS CloudFormation StackSets",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/what-is-cfnstacksets.html"
+      },
+      {
+        "title": "Creating CloudWatch alarms for CloudTrail events: examples",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudwatch-alarms-for-cloudtrail.html"
+      }
+    ]
+  }
+]

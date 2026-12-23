@@ -1,0 +1,308 @@
+[
+  {
+    "exam": 2,
+    "objective": "6.1 Organization guardrails",
+    "type": "single",
+    "prompt": "A company wants to make sure no one in any member account, including account administrators, can leave the organization, turn off GuardDuty or use Regions outside the two it operates in. What should the DevOps engineer use?",
+    "options": [
+      "IAM policies attached to every administrator role in each account",
+      "Service control policies attached to the organization's root or OUs",
+      "Permissions boundaries on every IAM role in the member accounts",
+      "AWS Config rules that report these actions as noncompliant"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**SCPs** set the maximum permissions for every principal in member accounts, including administrators, and a deny in an SCP can't be overridden by account policies. A condition on `aws:RequestedRegion` restricts Regions, with exceptions for global services.\n\n- Account administrators can change IAM policies and boundaries.\n- AWS Config reports after the fact and doesn't prevent actions.",
+    "references": [
+      {
+        "title": "Service control policies (SCPs)",
+        "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "6.1 Data perimeter",
+    "type": "single",
+    "prompt": "Security wants to make sure the company's S3 buckets and KMS keys can be accessed only by principals from the company's own organization, even if someone writes a bucket policy that grants access to an outside account. The rule must apply to all accounts at once. What should the DevOps engineer use?",
+    "options": [
+      "An SCP that denies `s3:GetObject` for all principals",
+      "An RCP denying principals outside the organization",
+      "A permissions boundary on every role in the member accounts",
+      "IAM Access Analyzer external access findings, reviewed weekly"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Resource control policies (RCPs)** set the maximum permissions on resources in member accounts, so a deny for principals outside the organization applies even when a bucket or key policy grants access. Exceptions can be added for AWS service principals.\n\n- SCPs limit the company's own principals, not outside ones.\n- Boundaries apply to principals, not resources.\n- Access Analyzer finds external access but doesn't prevent it.",
+    "references": [
+      {
+        "title": "Resource control policies (RCPs)",
+        "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "6.1 Workload identity on EKS",
+    "type": "single",
+    "prompt": "Pods on an Amazon EKS cluster need to read from one DynamoDB table. Today the node role has DynamoDB permissions, so every pod on every node can read the table. The team wants each Kubernetes service account to get only its own permissions, with the simplest setup. What should the DevOps engineer use?",
+    "options": [
+      "An IAM user's access keys stored as a Kubernetes secret in the namespace",
+      "EKS Pod Identity associations between the service account and an IAM role",
+      "A larger node role that lists every table each application uses",
+      "Security groups for pods that allow traffic to DynamoDB"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**EKS Pod Identity** links a Kubernetes service account to an IAM role through an association, and pods using that service account get the role's temporary credentials. (IRSA with an OIDC provider is the older alternative.)\n\n- Stored access keys are long-term secrets.\n- The node role is shared by every pod.\n- Security groups control network traffic, not IAM permissions.",
+    "references": [
+      {
+        "title": "Learn how EKS Pod Identity grants pods access to AWS services",
+        "url": "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "6.1 Credential hygiene",
+    "type": "single",
+    "prompt": "An internal audit finds long-term IAM user access keys used by build agents on EC2 instances and by an on-premises job server. The company wants to remove all long-term keys. What should the DevOps engineer do?",
+    "options": [
+      "Rotate the keys every 30 days with a Lambda function",
+      "Instance profiles on EC2 and IAM Roles Anywhere on premises",
+      "Store the keys in Secrets Manager and read them at startup",
+      "Attach an SCP that denies `iam:CreateAccessKey` and keep the existing keys"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Instance profiles** give EC2 temporary role credentials. **IAM Roles Anywhere** lets on-premises servers with X.509 certificates from a trusted CA get temporary credentials.\n\n- Rotating or storing keys still uses long-term keys.\n- The SCP stops new keys but leaves the existing ones.",
+    "references": [
+      {
+        "title": "IAM roles for Amazon EC2",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2.html"
+      },
+      {
+        "title": "What is IAM Roles Anywhere?",
+        "url": "https://docs.aws.amazon.com/rolesanywhere/latest/userguide/introduction.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "6.1 Root access at scale",
+    "type": "single",
+    "prompt": "A company has 200 member accounts, each with root user credentials that someone must protect with MFA and keep track of. The security team wants to remove root credentials from member accounts and still be able to fix a misconfigured bucket policy that locks everyone out. What should the DevOps engineer turn on?",
+    "options": [
+      "An SCP that denies all actions by the root user",
+      "Centralized root access with privileged root sessions",
+      "A hardware MFA device for the root user of every account",
+      "A break-glass IAM user with administrator access in every account"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Centralized root access** lets the management account (or a delegated administrator) delete root credentials in member accounts and start short **privileged root sessions** for tasks such as deleting a bucket policy that locks everyone out.\n\n- An SCP blocks root actions but leaves the credentials to manage.\n- MFA on 200 roots is still 200 credentials to manage.\n- Break-glass users add long-term credentials.",
+    "references": [
+      {
+        "title": "Centrally manage root access for member accounts",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "6.2 Isolating workloads",
+    "type": "single",
+    "prompt": "A tier of application servers must accept traffic only from the load balancer and connect only to the database tier, and the rules must keep working as instances scale in and out. What should the DevOps engineer configure?",
+    "options": [
+      "Network ACL rules that list the current private IP address of every instance",
+      "Security group rules that reference the other tiers' groups",
+      "Route tables that send traffic between tiers through a NAT gateway",
+      "AWS WAF rules attached to the application servers"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Security group references** allow traffic from any resource that uses the referenced group, so rules stay correct as instances change.\n\n- Lists of IP addresses break as instances scale.\n- A NAT gateway is for outbound internet access.\n- AWS WAF attaches to load balancers and similar resources, not instances.",
+    "references": [
+      {
+        "title": "Security group rules",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "6.2 Private service access",
+    "type": "single",
+    "prompt": "Applications in private subnets call S3 and DynamoDB. The company wants that traffic to stay off the internet, at the lowest cost, and only allow access to the company's own buckets. What should the DevOps engineer configure?",
+    "options": [
+      "A NAT gateway in each Availability Zone with a security group",
+      "Gateway endpoints with an endpoint policy limiting buckets",
+      "Interface endpoints for S3 and DynamoDB in every subnet",
+      "A VPN connection from the VPC to the AWS public endpoints"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Gateway endpoints** for S3 and DynamoDB have no hourly or data processing charges and keep traffic on the AWS network. An **endpoint policy** can restrict access to the company's buckets.\n\n- NAT gateways cost per hour and per GB and send traffic to public endpoints.\n- Interface endpoints work but cost more.\n- A VPN doesn't reach AWS public endpoints this way.",
+    "references": [
+      {
+        "title": "Gateway endpoints",
+        "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "6.2 Encrypting data at rest",
+    "type": "single",
+    "prompt": "The company must make sure every new EBS volume in every account and Region is encrypted with a company key, and that no one creates unencrypted volumes from older snapshots. The team wants a single setting where possible. What should the DevOps engineer use?",
+    "options": [
+      "A Lambda function that encrypts volumes after they are created",
+      "EBS encryption by default with a customer managed key",
+      "An AWS Config rule that deletes unencrypted volumes every night",
+      "S3 default encryption on the bucket where snapshots are stored"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**EBS encryption by default** makes every new volume and snapshot copy in the Region encrypted, even from unencrypted snapshots, using the key you choose. It's set per Region in each account, so roll it out with StackSets or an Automation runbook; an SCP condition on `ec2:Encrypted` can also deny unencrypted volumes.\n\n- Volumes can't be encrypted after creation in place.\n- Deleting volumes nightly loses data.\n- Snapshots aren't in a bucket you manage.",
+    "references": [
+      {
+        "title": "Amazon EBS encryption",
+        "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "6.2 Key management",
+    "type": "multiple",
+    "prompt": "A company uses customer managed KMS keys for data in several accounts. Security requires yearly key rotation without re-encrypting data, and a guarantee that only the key administrators can disable or schedule deletion of a key. Which actions meet these requirements? (Choose two.)",
+    "options": [
+      "Turn on automatic key rotation for each customer managed key",
+      "Allow `kms:DisableKey` and `kms:ScheduleKeyDeletion` only to the key administrator role in the key policy",
+      "Create a new key every year and re-encrypt all data with it",
+      "Use AWS owned keys for every service so no one can delete them",
+      "Use multi-Region keys so that a deleted key can be restored from a replica"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "**Automatic rotation** creates new key material every year (or on a period you choose) while old data can still be decrypted. The **key policy** controls who can disable or delete the key.\n\n- Re-encrypting is the work the company wants to avoid.\n- AWS owned keys give no control or visibility.\n- Multi-Region keys are copies for other Regions, not a backup; deleted key material can't be restored, so the key policy is what prevents deletion.",
+    "references": [
+      {
+        "title": "Rotate AWS KMS keys",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html"
+      },
+      {
+        "title": "Key policies in AWS KMS",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "6.3 Detecting misconfiguration",
+    "type": "single",
+    "prompt": "An auditor wants evidence that S3 buckets, security groups and IAM policies in all accounts were configured correctly at every point in the last year, including the history of each change. What should the DevOps engineer set up?",
+    "options": [
+      "AWS Trusted Advisor checks downloaded once a year",
+      "An AWS Config recorder with an aggregator in a central account",
+      "CloudWatch metrics for each resource type with one-year retention",
+      "Amazon Inspector scans of every account"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**AWS Config** records each resource's configuration and changes over time and checks them against rules. An **aggregator** gives one view across accounts and Regions.\n\n- Trusted Advisor shows current checks, not history.\n- Metrics don't record configuration.\n- Inspector scans for software vulnerabilities and network exposure.",
+    "references": [
+      {
+        "title": "What is AWS Config?",
+        "url": "https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html"
+      },
+      {
+        "title": "Multi-account multi-Region data aggregation",
+        "url": "https://docs.aws.amazon.com/config/latest/developerguide/aggregate-data.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "6.3 Vulnerability management",
+    "type": "single",
+    "prompt": "The security team must find software vulnerabilities in EC2 instances, container images in ECR and Lambda functions across the organization, continuously, and rank them by risk. The team had used Amazon CodeGuru Security for code scanning. What should the DevOps engineer use?",
+    "options": [
+      "Amazon Inspector with a delegated administrator",
+      "Amazon CodeGuru Security with a scan for each repository",
+      "AWS Trusted Advisor's security checks in the management account",
+      "Amazon Macie with automated sensitive data discovery"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Amazon Inspector** scans EC2, ECR images and Lambda functions (including code scanning) continuously and gives each finding a risk score. CodeGuru Security was discontinued on 20 November 2025, and AWS points customers to Inspector.\n\n- Trusted Advisor doesn't scan software.\n- Macie looks for sensitive data in S3.",
+    "references": [
+      {
+        "title": "What is Amazon Inspector?",
+        "url": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "6.3 Central findings",
+    "type": "multiple",
+    "prompt": "Findings from GuardDuty, Inspector, Macie and AWS Config across 50 accounts must appear in one place, deduplicated, in a common format, and high severity findings must open tickets automatically. Which actions should the DevOps engineer take? (Choose two.)",
+    "options": [
+      "Turn on Security Hub CSPM with a delegated administrator and cross-Region aggregation",
+      "Create an EventBridge rule on imported findings that targets the ticketing integration",
+      "Export each service's findings to a separate S3 bucket per account",
+      "Create a CloudWatch dashboard per account for each security service",
+      "Turn on CloudTrail data events for all S3 buckets"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "**Security Hub CSPM** collects findings from these services in the AWS Security Finding Format, across accounts and Regions, and sends them to **EventBridge** for automated response.\n\n- Separate buckets and dashboards don't give one deduplicated view.\n- CloudTrail data events record object access; they aren't findings.",
+    "references": [
+      {
+        "title": "Aggregating findings across Regions",
+        "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/finding-aggregation.html"
+      },
+      {
+        "title": "Using EventBridge for automated response and remediation",
+        "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cloudwatch-events.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "6.3 Investigation",
+    "type": "single",
+    "prompt": "GuardDuty reports that an IAM role made unusual API calls from an IP address on a threat list. The security team needs to see the role's activity over the last weeks, related findings and the entities involved, without writing queries. What should they use?",
+    "options": [
+      "AWS Trusted Advisor",
+      "Amazon Detective",
+      "AWS Audit Manager",
+      "AWS Config advanced queries"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Amazon Detective** builds a behaviour graph from CloudTrail, VPC Flow Logs and GuardDuty findings, and shows profiles, related findings and finding groups for investigation.\n\n- Trusted Advisor gives best-practice checks.\n- Audit Manager collects evidence for compliance frameworks.\n- Config queries show configuration, not activity.",
+    "references": [
+      {
+        "title": "What is Amazon Detective?",
+        "url": "https://docs.aws.amazon.com/detective/latest/userguide/what-is-detective.html"
+      }
+    ]
+  }
+]

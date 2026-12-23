@@ -1,0 +1,250 @@
+[
+  {
+    "exam": 1,
+    "objective": "3.1 Single points of failure",
+    "type": "single",
+    "prompt": "An application runs on an Auto Scaling group across three Availability Zones in private subnets, behind an Application Load Balancer. All private subnets route outbound traffic through one NAT gateway in the first AZ. During an AZ outage, instances in the healthy AZs lost access to a payment API on the internet. What should the DevOps engineer change?",
+    "options": [
+      "Replace the NAT gateway with a larger NAT instance in the same Availability Zone",
+      "Create a NAT gateway in each AZ and route each private subnet to the one in its own AZ",
+      "Move the instances into public subnets and give each of them an Elastic IP address",
+      "Add a second Application Load Balancer in another AZ for outbound connections"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A NAT gateway is zonal. **One NAT gateway per AZ**, with each AZ's route table pointing to its own, removes the single point of failure.\n\n- A NAT instance in the same AZ is still a single point of failure and needs patching.\n- Public instances widen the attack surface.\n- Load balancers handle inbound traffic, not outbound internet access.",
+    "references": [
+      {
+        "title": "NAT gateways",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Static stability",
+    "type": "single",
+    "prompt": "A service needs 12 instances to handle peak load and runs in three Availability Zones. The business requires that losing one AZ causes no degradation, even if the Auto Scaling or EC2 APIs are slow during the event. How should the DevOps engineer size the group?",
+    "options": [
+      "12 instances in total, with a target tracking policy that scales out quickly",
+      "12 instances in total, with warm pools in the other Regions",
+      "18 instances in total, 6 in each AZ, so any two AZs can carry the peak",
+      "4 instances in total, with predictive scaling that adds the rest"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "**Static stability** means the system keeps working through a failure without needing to launch anything. With 6 instances per AZ, the two remaining AZs still have 12 instances.\n\n- Scaling out depends on launches succeeding during the event.\n- Warm pools are per group and Region; they still need instances to start.\n- Predictive scaling forecasts demand; it doesn't protect against AZ loss.",
+    "references": [
+      {
+        "title": "Static stability using Availability Zones",
+        "url": "https://aws.amazon.com/builders-library/static-stability-using-availability-zones/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Multi-Region databases",
+    "type": "single",
+    "prompt": "A global gaming company needs a key-value store where players in North America, Europe and Asia can write with single-digit millisecond latency to their nearest Region, and the application must keep working if a Region fails. Which solution fits best?",
+    "options": [
+      "Amazon Aurora Global Database with a writer in each Region",
+      "Amazon DynamoDB global tables with replicas in the three Regions",
+      "Amazon RDS for MySQL with cross-Region read replicas",
+      "Amazon ElastiCache for Redis OSS with snapshots copied to each Region"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**DynamoDB global tables** are multi-active: every replica accepts reads and writes locally, and changes replicate to the other Regions.\n\n- Aurora Global Database has one writer Region (write forwarding still sends writes to the primary).\n- RDS cross-Region replicas are read-only.\n- ElastiCache snapshots aren't a multi-Region write solution.",
+    "references": [
+      {
+        "title": "Global tables: multi-active, multi-Region replication",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Planned Region switch",
+    "type": "single",
+    "prompt": "A company runs Aurora Global Database with the writer in us-east-1 and a secondary cluster in us-west-2. It wants to move the writer to us-west-2 for a planned Regional maintenance window without losing any committed transactions. Which operation should the DevOps engineer use?",
+    "options": [
+      "A failover with `--allow-data-loss`, then rebuild the old primary as a secondary",
+      "A switchover, which synchronizes the secondary before changing roles",
+      "Detach the secondary cluster and point the application at it",
+      "Restore a snapshot of the primary in us-west-2 and update DNS"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **switchover** (managed planned failover) waits for the secondary to catch up, then changes roles, so no data is lost and the global topology stays in place.\n\n- A failover with data loss allowed is for unplanned outages.\n- Detaching breaks replication and can lose recent writes.\n- Restoring a snapshot loses all changes since the snapshot.",
+    "references": [
+      {
+        "title": "Using switchover or failover in Amazon Aurora Global Database",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-disaster-recovery.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Scaling metric for workers",
+    "type": "single",
+    "prompt": "Worker instances in an Auto Scaling group process messages from an SQS queue. Each instance handles about 50 messages a minute. During spikes, the queue grows for an hour while CPU stays around 40%, so the CPU-based policy never scales out. What should the DevOps engineer do?",
+    "options": [
+      "Lower the CPU target of the scaling policy from 60% to 20%",
+      "Target tracking on a backlog-per-instance metric",
+      "Add a scheduled action that doubles capacity every morning",
+      "Increase the SQS visibility timeout so that messages wait longer"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Backlog per instance** (visible messages divided by running instances) compared with what one instance can process tracks the real demand. Publishing it as a custom metric, or using metric math in the policy, lets target tracking scale on it.\n\n- A lower CPU target still doesn't follow queue depth and wastes capacity.\n- Spikes don't follow a fixed schedule.\n- A longer visibility timeout doesn't add workers.",
+    "references": [
+      {
+        "title": "Scaling policy based on Amazon SQS",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Graceful scale-in",
+    "type": "single",
+    "prompt": "When an Auto Scaling group scales in, instances are terminated while they are still uploading processed results to S3, and some results are lost. Each upload takes up to 4 minutes. What should the DevOps engineer do?",
+    "options": [
+      "Turn on scale-in protection permanently for every instance in the group",
+      "Add a termination lifecycle hook that lets uploads finish first",
+      "Increase the group's default cooldown period to 10 minutes",
+      "Change the group's termination policy to `OldestLaunchTemplate`"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **termination lifecycle hook** puts the instance in `Terminating:Wait`, giving time to finish work. The script (or an EventBridge-triggered automation) calls `CompleteLifecycleAction` when done.\n\n- Permanent scale-in protection stops the group from scaling in at all.\n- Cooldowns control the timing of scaling activities, not what happens to the terminating instance.\n- Termination policies choose which instance ends, not when.",
+    "references": [
+      {
+        "title": "Amazon EC2 Auto Scaling lifecycle hooks",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Slow-starting instances",
+    "type": "single",
+    "prompt": "An application takes 12 minutes to start because it loads a large model into memory. During sudden traffic increases, new instances arrive too late. The team wants faster scale-out without paying for running instances all the time. What should the DevOps engineer configure?",
+    "options": [
+      "A larger instance type with more vCPUs and memory for the group",
+      "A warm pool of initialized instances kept in the Stopped state",
+      "A shorter health check grace period on the group",
+      "Spot Instances with a capacity-optimized allocation strategy"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **warm pool** keeps pre-initialized instances stopped (or hibernated), so they pay only for storage and join the group much faster when it scales out.\n\n- A larger type may not shorten loading much and costs more all the time.\n- A shorter grace period doesn't speed up the start.\n- Spot reduces cost but not start time.",
+    "references": [
+      {
+        "title": "Warm pools for Amazon EC2 Auto Scaling",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-warm-pools.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Container capacity",
+    "type": "single",
+    "prompt": "An ECS service on EC2 instances uses service auto scaling. During peaks, new tasks stay in PROVISIONING because no instance has room, and the team adds instances by hand. What should the DevOps engineer configure?",
+    "options": [
+      "A task placement strategy of `spread` across Availability Zones",
+      "A capacity provider with managed scaling for the group",
+      "A larger desired count on the service before each peak",
+      "A CloudWatch alarm that emails the team when tasks are pending"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **capacity provider** with **managed scaling** adjusts the Auto Scaling group based on the tasks that need placing, so instances are added automatically.\n\n- Spread placement distributes tasks but doesn't add capacity.\n- A larger desired count creates more pending tasks.\n- An email still needs manual work.",
+    "references": [
+      {
+        "title": "Amazon ECS capacity providers for EC2 workloads",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/asg-capacity-providers.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Choosing a DR strategy",
+    "type": "single",
+    "prompt": "An internal reporting system can be down for up to 4 hours and lose up to 15 minutes of data in a Regional disaster. The company wants the lowest cost that meets these targets. The data is in an Aurora MySQL cluster and the application runs on EC2. Which strategy fits?",
+    "options": [
+      "Multi-site active-active with a second full production environment",
+      "Warm standby with a scaled-down copy running in the DR Region",
+      "Pilot light, with the database replicated and servers launched when needed",
+      "Backup and restore from daily snapshots copied to the DR Region"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "A 15-minute RPO needs continuous or frequent data replication, while a 4-hour RTO allows the application tier to be started on demand. **Pilot light** fits at low cost.\n\n- Active-active and warm standby exceed the requirements at higher cost.\n- Daily snapshots give an RPO of up to 24 hours.",
+    "references": [
+      {
+        "title": "Disaster recovery options in the cloud",
+        "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Protected backups",
+    "type": "multiple",
+    "prompt": "After a ransomware incident at another company, the board requires that backups of production EBS volumes and RDS databases survive both the loss of a Region and the full compromise of the production account, including an attacker with administrator access there. Which actions meet these requirements? (Choose two.)",
+    "options": [
+      "Copy backups to a vault in a separate backup account in another Region",
+      "Apply AWS Backup Vault Lock in compliance mode to the backup account's vault",
+      "Turn on EBS fast snapshot restore for all production volumes",
+      "Keep more snapshots in the production account with a longer retention",
+      "Encrypt backups with the AWS managed RDS key"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "**Cross-account and cross-Region copies** keep backups outside the production account and Region. **Vault Lock** in compliance mode prevents anyone, including administrators, from deleting recovery points before their retention ends.\n\n- Fast snapshot restore speeds up restores but doesn't protect backups.\n- More snapshots in the compromised account can be deleted by the attacker.\n- AWS managed keys can't be shared across accounts, which blocks cross-account copies.",
+    "references": [
+      {
+        "title": "Creating backup copies across AWS accounts",
+        "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html"
+      },
+      {
+        "title": "AWS Backup Vault Lock",
+        "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Server replication for DR",
+    "type": "single",
+    "prompt": "A company runs 200 servers in its own data centre and wants to recover them on AWS within minutes with an RPO of seconds after a disaster, while paying little for idle DR infrastructure. Which service fits?",
+    "options": [
+      "AWS Backup with hourly backups",
+      "AWS Elastic Disaster Recovery",
+      "AWS Application Migration Service",
+      "AWS DataSync scheduled tasks"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Elastic Disaster Recovery** replicates servers continuously to a low-cost staging area and launches recovery instances in minutes, with an RPO of seconds.\n\n- Hourly backups give an RPO of up to an hour.\n- Application Migration Service is for migrations, not ongoing DR.\n- DataSync copies files, not whole servers, on a schedule.",
+    "references": [
+      {
+        "title": "What is AWS Elastic Disaster Recovery?",
+        "url": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"
+      }
+    ]
+  }
+]

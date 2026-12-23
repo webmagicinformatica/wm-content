@@ -1,0 +1,332 @@
+[
+  {
+    "exam": 1,
+    "objective": "2.1 CloudFormation helper scripts",
+    "type": "single",
+    "prompt": "A CloudFormation stack creates an Auto Scaling group of web servers that install and configure software at launch through `AWS::CloudFormation::Init` metadata. The stack often reports CREATE_COMPLETE while the servers are still configuring, and a later stack that depends on them fails. What should the DevOps engineer do?",
+    "options": [
+      "Add a `DependsOn` attribute from the later stack's resources to the Auto Scaling group",
+      "Add a CreationPolicy to the group and run `cfn-signal` after `cfn-init` in user data",
+      "Move the configuration commands from the metadata into a longer user data script",
+      "Add a `WaitConditionHandle` and let CloudFormation signal it after 15 minutes"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **CreationPolicy** makes CloudFormation wait for a number of success signals within a timeout. Each instance runs `cfn-signal` with the result of `cfn-init`, so the group only completes when the servers are configured; a failure rolls the stack back.\n\n- `DependsOn` only orders resource creation; the group is still \"complete\" before configuration finishes.\n- A longer user data script doesn't tell CloudFormation when it's done.\n- CloudFormation doesn't signal a wait condition by itself; a fixed delay is unreliable.",
+    "references": [
+      {
+        "title": "CreationPolicy attribute",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-attribute-creationpolicy.html"
+      },
+      {
+        "title": "cfn-signal",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/cfn-signal.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Secrets in templates",
+    "type": "single",
+    "prompt": "A template creates an RDS database. The master password must not appear in the template, in parameters shown in the console, or in the stack's events, and it must be rotated automatically. What is the best approach?",
+    "options": [
+      "A `NoEcho` parameter whose value developers enter when updating the stack",
+      "Set `ManageMasterUserPassword` so RDS keeps the password in Secrets Manager",
+      "A mapping in the template with an encrypted password for each environment",
+      "An SSM `String` parameter referenced with a dynamic reference"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "With **ManageMasterUserPassword**, RDS creates and stores the master password in Secrets Manager and can rotate it, so it never appears in the template or stack. (A `{{resolve:secretsmanager:...}}` dynamic reference is another way to avoid plain text.)\n\n- A `NoEcho` parameter still needs someone to handle the password and doesn't rotate it.\n- A mapping puts secret material in the template.\n- A plain `String` parameter isn't encrypted.",
+    "references": [
+      {
+        "title": "Password management with Amazon RDS and AWS Secrets Manager",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-secrets-manager.html"
+      },
+      {
+        "title": "Get values stored in other services using dynamic references",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Policy as code at deployment",
+    "type": "single",
+    "prompt": "A security team wants every CloudFormation stack in an account to be blocked from creating an S3 bucket without default encryption and versioning, including stacks deployed by hand from the console. Pipeline checks alone are not enough. What should the DevOps engineer implement?",
+    "options": [
+      "A cfn-lint step in every team's pipeline with a custom rule",
+      "An AWS Config rule that marks noncompliant buckets after they are created",
+      "A CloudFormation Guard Hook activated in the account with failure mode set to fail",
+      "A stack policy attached to every stack that denies updates to buckets"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "A **Hook** runs inside CloudFormation before resources are created or updated, for every stack in the account, whatever deploys it. A Guard Hook evaluates Guard rules, and the fail mode stops the operation.\n\n- Pipeline linting misses console deployments.\n- AWS Config detects after creation instead of blocking.\n- Stack policies protect existing resources from updates; they don't check new resources' properties.",
+    "references": [
+      {
+        "title": "CloudFormation Hooks user guide",
+        "url": "https://docs.aws.amazon.com/cloudformation-cli/latest/hooks-userguide/what-is-cloudformation-hooks.html"
+      },
+      {
+        "title": "Guard Hooks",
+        "url": "https://docs.aws.amazon.com/cloudformation-cli/latest/hooks-userguide/guard-hooks.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 AWS CDK governance",
+    "type": "single",
+    "prompt": "Teams build infrastructure with the AWS CDK in TypeScript. The platform team wants `cdk synth` to fail when any construct creates a security group open to `0.0.0.0/0` on port 22, using common best-practice rule packs where possible. What should they add?",
+    "options": [
+      "An AWS Config conformance pack deployed after each CDK deployment",
+      "cdk-nag rule packs applied as Aspects to every app",
+      "A CloudFormation stack policy generated by each app",
+      "An SCP that denies `ec2:AuthorizeSecurityGroupIngress`"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Aspects** visit every construct before synthesis and can add errors. **cdk-nag** provides rule packs as Aspects, so the check runs on the developer's machine and in the pipeline.\n\n- Config checks after deployment.\n- Stack policies don't evaluate resource properties at synthesis.\n- An SCP denying all ingress changes would block legitimate rules too.",
+    "references": [
+      {
+        "title": "Aspects and the AWS CDK",
+        "url": "https://docs.aws.amazon.com/cdk/v2/guide/aspects.html"
+      },
+      {
+        "title": "Check AWS CDK applications for best practices with cdk-nag",
+        "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/patterns/check-aws-cdk-applications-or-cloudformation-templates-for-best-practices-by-using-cdk-nag-rule-packs.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Self-service provisioning",
+    "type": "single",
+    "prompt": "Data scientists need to launch approved SageMaker notebook environments in their accounts. They must not receive IAM permissions to create the underlying resources, and only instance types from an approved list may be chosen. What should the DevOps engineer configure in AWS Service Catalog?",
+    "options": [
+      "A portfolio with a tag update constraint and a notification constraint",
+      "A product with a launch constraint role and a template constraint on instance types",
+      "A product shared with a permissions boundary attached to each user",
+      "A portfolio that grants each scientist AdministratorAccess for one hour"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **launch constraint** names the role Service Catalog uses to provision, so users only need access to the product. A **template constraint** limits parameter values, such as instance types.\n\n- Tag update and notification constraints don't control permissions or parameter values.\n- Permissions boundaries and temporary admin access would still give users the create permissions.",
+    "references": [
+      {
+        "title": "AWS Service Catalog launch constraints",
+        "url": "https://docs.aws.amazon.com/servicecatalog/latest/adminguide/constraints-launch.html"
+      },
+      {
+        "title": "AWS Service Catalog template constraints",
+        "url": "https://docs.aws.amazon.com/servicecatalog/latest/adminguide/catalogs_constraints_template-constraints.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Account onboarding events",
+    "type": "single",
+    "prompt": "A company uses AWS Control Tower. When Account Factory finishes creating an account, the company must register it in an inventory database, create a budget and share a central transit gateway with it. The process must start immediately and run without people. What should the DevOps engineer do?",
+    "options": [
+      "Schedule a Lambda function every hour that compares the account list with the database",
+      "Start a Step Functions workflow from a `CreateManagedAccount` EventBridge rule",
+      "Add an AWS Config rule in the management account that detects new accounts",
+      "Ask the account requester to run a script after the account is ready"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Control Tower sends **lifecycle events** such as `CreateManagedAccount` to EventBridge in the management account when the action completes. A rule can start a workflow at once, with the new account ID in the event.\n\n- An hourly comparison is slower and custom.\n- AWS Config doesn't record new accounts as a resource change for this purpose.\n- A manual script breaks the no-people requirement.",
+    "references": [
+      {
+        "title": "Lifecycle events in AWS Control Tower",
+        "url": "https://docs.aws.amazon.com/controltower/latest/userguide/lifecycle-events.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 GitOps account vending",
+    "type": "single",
+    "prompt": "A platform team manages everything with Terraform and Git pull requests. Teams must request new accounts through a pull request, and every new account must automatically get baseline Terraform customizations, with extra modules for some account types. The organization uses AWS Control Tower. What fits best?",
+    "options": [
+      "Customizations for AWS Control Tower with a manifest of CloudFormation templates",
+      "Account Factory for Terraform (AFT) with global and account customizations",
+      "AWS Organizations `CreateAccount` called by a GitHub Actions workflow",
+      "Service Catalog with a Terraform product for each account type"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**AFT** reads account requests from a Git repository, provisions accounts through Account Factory, and applies global customizations to every account and account customizations by name.\n\n- CfCT uses CloudFormation, not Terraform.\n- Calling `CreateAccount` directly bypasses Control Tower governance and needs custom onboarding.\n- Service Catalog products provision resources in accounts; they don't vend accounts through Git.",
+    "references": [
+      {
+        "title": "Overview of AWS Control Tower Account Factory for Terraform (AFT)",
+        "url": "https://docs.aws.amazon.com/controltower/latest/userguide/aft-overview.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Organization guardrails",
+    "type": "single",
+    "prompt": "Compliance requires that no workload account can create resources outside two approved Regions, except for global services such as IAM. Account administrators must not be able to change this. What should the DevOps engineer use?",
+    "options": [
+      "IAM policies with a Region condition attached to every role in each account",
+      "An SCP on the OU denying other Regions, with global services exempt",
+      "An AWS Config rule that deletes resources created in other Regions",
+      "A permissions boundary on each account's administrator role"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "An **SCP** with a `Deny` on `aws:RequestedRegion` outside the approved list, using `NotAction` to exempt global services, applies to every principal in member accounts, including administrators. (Control Tower's Region deny control implements the same idea.)\n\n- IAM policies and boundaries can be changed by account administrators.\n- AWS Config reacts after creation and doesn't prevent it.",
+    "references": [
+      {
+        "title": "Service control policies (SCPs)",
+        "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+      },
+      {
+        "title": "Example SCPs",
+        "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_examples_general.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 Configuration drift on servers",
+    "type": "single",
+    "prompt": "A fleet of 600 Linux instances in several accounts must always have a specific auditing agent configuration file. Administrators sometimes change it by hand. New instances join every day and are tagged `Env=prod`. What should the DevOps engineer do?",
+    "options": [
+      "Create a scheduled State Manager association that targets the tag",
+      "Run a Run Command document once against all instances after each change",
+      "Add the configuration to the AMI and rebuild all instances every month",
+      "Turn on AWS Config recording for EC2 instances and review the history weekly"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **State Manager association** with tag targets applies to new instances automatically and runs on a schedule, so manual changes are corrected and compliance is reported.\n\n- Run Command runs once and doesn't correct later drift.\n- Baking into the AMI doesn't fix changes made after launch.\n- AWS Config only records and reports; it doesn't put the file back.",
+    "references": [
+      {
+        "title": "AWS Systems Manager State Manager",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-state.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 Replacing AWS OpsWorks",
+    "type": "multiple",
+    "prompt": "A company used AWS OpsWorks Stacks with Chef cookbooks and also has Ansible playbooks for some servers. OpsWorks has reached end of life. The company wants to keep its existing code and manage the servers with AWS services. Which actions meet these requirements? (Choose two.)",
+    "options": [
+      "Run the Chef recipes with the `AWS-ApplyChefRecipes` Systems Manager document",
+      "Run the Ansible playbooks with the `AWS-ApplyAnsiblePlaybooks` Systems Manager document",
+      "Create new OpsWorks for Chef Automate servers for the Chef cookbooks",
+      "Convert the cookbooks to AWS Config custom rules",
+      "Store the playbooks in AWS AppConfig and deploy them with a linear strategy"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Systems Manager runs existing configuration code through documents such as **AWS-ApplyChefRecipes** and **AWS-ApplyAnsiblePlaybooks**, often scheduled with State Manager associations.\n\n- OpsWorks for Chef Automate also reached end of life and can't be used.\n- AWS Config rules evaluate resources; they don't configure servers.\n- AppConfig delivers application configuration data, not server configuration code.",
+    "references": [
+      {
+        "title": "Using Systems Manager to run Chef recipes and Ansible playbooks",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-state-manager-ansible.html"
+      },
+      {
+        "title": "AWS OpsWorks end of life",
+        "url": "https://docs.aws.amazon.com/opsworks/latest/userguide/stacks-eol-faqs.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 Human approval in automation",
+    "type": "single",
+    "prompt": "A weekly job finds unattached EBS volumes in 120 accounts. Before deletion, an operations manager must review the list and approve, which can take up to three days. Deletion must then run in every account with retries. What should the DevOps engineer build?",
+    "options": [
+      "A single Lambda function that waits for the approval inside its handler",
+      "A Standard workflow with a Map state and a `.waitForTaskToken` task",
+      "An Express workflow with a Wait state of three days",
+      "An EventBridge Scheduler schedule that deletes the volumes after three days"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **Standard** workflow can run for up to a year. A **Map** state processes the accounts with retries, and a task using **.waitForTaskToken** pauses until the approval system returns the token.\n\n- Lambda functions time out after 15 minutes.\n- Express workflows run for at most five minutes.\n- Deleting on a timer skips the approval.",
+    "references": [
+      {
+        "title": "Wait for a callback with the task token",
+        "url": "https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html"
+      },
+      {
+        "title": "Map state",
+        "url": "https://docs.aws.amazon.com/step-functions/latest/dg/state-map.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 Cross-account automation",
+    "type": "single",
+    "prompt": "A Lambda function in a central operations account must tag noncompliant resources in all 80 member accounts every night. Security forbids long-lived credentials. What is the recommended way for the function to work in each account?",
+    "options": [
+      "Use access keys for an IAM user in each account, stored in Secrets Manager",
+      "Assume a role in each account that trusts the operations account, deployed with StackSets",
+      "Run the function in the management account, which can access member resources directly",
+      "Share the member accounts' resources with the operations account through AWS RAM"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A role deployed to every account (for example with a **service-managed StackSet**) trusts the operations account's function role. The function lists accounts with Organizations and uses STS to assume the role in each one.\n\n- IAM user keys are long-lived credentials.\n- The management account has no automatic access to member resources, and it shouldn't run daily workloads.\n- AWS RAM shares specific resource types; it doesn't grant tagging access to everything.",
+    "references": [
+      {
+        "title": "Cross-account resource access in IAM",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies-cross-account-resource-access.html"
+      },
+      {
+        "title": "Create a stack set with service-managed permissions",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-orgs-associate-stackset-with-org.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Protecting stateful resources",
+    "type": "multiple",
+    "prompt": "A production stack contains an Amazon RDS database. A developer's template change once caused the database to be replaced, losing data. The team must prevent accidental replacement during updates and keep a copy if the stack or resource is ever deleted. Which actions meet these requirements? (Choose two.)",
+    "options": [
+      "Apply a stack policy that denies `Update:Replace` and `Update:Delete` on the database",
+      "Set `DeletionPolicy` and `UpdateReplacePolicy` to `Snapshot` on the database",
+      "Turn on termination protection for the Auto Scaling groups in the stack",
+      "Run drift detection on the stack after every update",
+      "Add `DependsOn` from every other resource to the database"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "A **stack policy** blocks update actions that would replace or delete the protected resource. **DeletionPolicy** and **UpdateReplacePolicy** set to `Snapshot` keep a snapshot if the resource is deleted or replaced.\n\n- Termination protection on the stack (not on Auto Scaling groups) prevents deleting the whole stack, but not replacement during updates.\n- Drift detection reports manual changes after the fact.\n- `DependsOn` controls creation order only.",
+    "references": [
+      {
+        "title": "Prevent updates to stack resources",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/protect-stack-resources.html"
+      },
+      {
+        "title": "DeletionPolicy attribute",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-attribute-deletionpolicy.html"
+      }
+    ]
+  }
+]

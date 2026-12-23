@@ -80,7 +80,7 @@ It fails: no boundary, so the `StringEquals` condition doesn't match. With `--pe
 
 ## Try it
 
-The lab that follows builds this end to end. To look first without creating anything:
+To look at it first without creating anything:
 
 1. In the IAM console, open **Roles** and choose any role.
 2. On the **Permissions** tab, find **Permissions boundary** and note whether one is set.
