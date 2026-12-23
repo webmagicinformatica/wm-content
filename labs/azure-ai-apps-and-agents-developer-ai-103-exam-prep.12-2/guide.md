@@ -20,7 +20,7 @@ The sample invoice is a public Microsoft sample: `https://raw.githubusercontent.
 Prebuilt invoice gives you a fixed set of fields. A custom analyzer gives you your own.
 
 1. Create a new **custom analyzer** (or **Create task** > **Single file analysis**, depending on the portal version) based on **Document** (`prebuilt-document`).
-2. Name it `bikeInvoice`. Analyzer ids allow letters, numbers, dots and underscores, so avoid hyphens.
+2. Name it `bikeInvoice`. Analyzer ids are 1 to 64 characters: letters, numbers, dots, underscores and hyphens, no spaces.
 3. Add four fields:
 
 | Field | Type | Method | Description |
@@ -87,11 +87,11 @@ PY
 python analyze.py
 ```
 
-Expect the start of the invoice as Markdown (headings, the line-item table as a Markdown table), then the four fields with values and confidence scores, and a review list. `category` is likely `service`, because the sample bills for services.
+Expect the start of the invoice as Markdown (headings and text; the line-item table comes as an HTML `<table>` inside the Markdown, the default table format), then the four fields with values and confidence scores, and a review list. `category` is likely `service`, because the sample bills for services.
 
 The 0.8 threshold is a business choice: below it, a person checks the field before the invoice is paid. Fields without a confidence score (some classify fields) also go to review in this script; you might decide otherwise.
 
-Run `python analyze.py prebuilt-invoice` to compare with the prebuilt analyzer's fields.
+Run `python analyze.py prebuilt-invoice` to compare with the prebuilt analyzer's fields. Some prebuilt fields, such as the total, are objects with sub-fields (amount and currency), so this simple script prints `None` for them.
 
 ## 4. Clean up the course
 
@@ -113,6 +113,7 @@ az cognitiveservices account purge --name ai103-xx-foundry --resource-group rg-a
 
 4. If you no longer want the budget alert, delete the budget `ai103-labs-budget` in **Cost Management** > **Budgets**.
 5. In Cloud Shell, remove the lab folders if you like: `rm -rf ~/ai103 ~/maf ~/agent ~/vision ~/images ~/text ~/speech ~/cu`.
+6. Delete the Cloud Shell storage account you mounted in the setup lab, unless you want to keep Cloud Shell storage for other work. It isn't in `rg-ai103-labs`: Cloud Shell usually puts it in its own resource group named `cloud-shell-storage-<region>`. Find it with `az group list --query "[?starts_with(name, 'cloud-shell-storage')].name" -o tsv`, check in the Azure portal that it holds nothing else you need, then delete that resource group (or only the storage account). Do this last, from the Azure portal or after you close Cloud Shell, because the session uses that storage.
 
 ## Check your work
 
@@ -120,4 +121,4 @@ You're done when `analyze.py` prints the invoice Markdown and the four fields wi
 
 ## Clean up
 
-This lab deletes everything: the resource group and all course resources. Check **Cost Management** the next day to confirm the charges have stopped.
+This lab deletes everything: the resource group, all course resources and, unless you keep it, the Cloud Shell storage account. Check **Cost Management** the next day to confirm the charges have stopped.

@@ -60,7 +60,7 @@ Language support and quality vary by language pair for both options, so test the
 
 ## Controlling terminology
 
-- **Translator**: a **Custom Translator** model trained on your own parallel sentences learns your terms in context. A dictionary forces specific translations of specific words or phrases. Check the current documentation for the dictionary options.
+- **Translator**: a **Custom Translator** model trained on your own parallel sentences learns your terms in context. A dictionary forces specific translations of specific words or phrases. To keep a term untranslated, send the text as HTML (`textType=html`) and wrap the term in `<span class="notranslate">`. Check the current documentation for the dictionary options.
 - **LLM**: a **glossary** and a **do-not-translate list** in the instructions. Check the output in code: every protected term should appear unchanged in the translation.
 
 ## Quality checks
@@ -71,7 +71,7 @@ Language support and quality vary by language pair for both options, so test the
 
 ## Worked example
 
-The description "Waterproof daypack with a padded laptop sleeve. The TrailPack 30 fits under most airline seats." goes through both paths into German. Translator returns an accurate, neutral translation, and keeps "TrailPack 30" because it looks like a name. The LLM flow returns a slightly shorter, friendlier version that uses "Tagesrucksack" from the glossary every time. For the four thousand pages, the shop picks Translator with a custom model for cost and consistency, and uses the LLM flow for the fifty highest-traffic pages, where the brand voice matters most. Both paths are checked against the same reference set.
+The description "Waterproof daypack with a padded laptop sleeve. The TrailPack 30 fits under most airline seats." goes through both paths into German. Translator returns an accurate, neutral translation, with "TrailPack 30" wrapped in notranslate markup so it stays unchanged. The LLM flow returns a slightly shorter, friendlier version that uses "Tagesrucksack" from the glossary every time. For the four thousand pages, the shop picks Translator with a custom model for cost and consistency, and uses the LLM flow for the fifty highest-traffic pages, where the brand voice matters most. Both paths are checked against the same reference set.
 
 The same choices come up when you translate speech: a dedicated service for scale and speed, or a model when style and combined tasks matter.
 

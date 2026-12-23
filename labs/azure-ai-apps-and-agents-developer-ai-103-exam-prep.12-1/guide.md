@@ -2,14 +2,14 @@
 
 **Goal:** run the same five questions against your `bikes-kb` index as keyword, vector, hybrid and (if your service offers it) hybrid with semantic ranking, and decide from evidence which query type suits this knowledge base.
 
-**Where and cost:** your own Azure subscription, in the Azure portal and Azure Cloud Shell. About 30 minutes. Queries on the Free search tier cost nothing; embeddings for five questions cost a fraction of a cent. The semantic ranker has a free plan with a monthly query allowance; this lab uses about ten queries.
+**Where and cost:** your own Azure subscription, in the Azure portal and Azure Cloud Shell. About 30 minutes. Queries on the Free search tier cost nothing; embeddings for five questions cost a fraction of a cent. Search services start on the semantic ranker's Free plan, a monthly request allowance at no charge on every tier, including the Free tier; this lab uses about ten semantic queries.
 
-**Before you start:** finish the RAG lab, so the search service, the `bikes-kb` index with eight documents and the `SEARCH_ENDPOINT` and `EMBEDDING_DEPLOYMENT` variables exist. Run `source ~/ai103/bin/activate && cd ~`.
+**Before you start:** finish the RAG lab, so the search service, the `bikes-kb` index with eight documents and the `SEARCH_ENDPOINT` and `EMBEDDING_DEPLOYMENT` variables exist. Run `source ~/ai103/bin/activate && cd ~`, then check `echo $SEARCH_ENDPOINT`; if it prints nothing, run `export SEARCH_ENDPOINT="https://ai103-xx-search.search.windows.net"` again with your search service name.
 
-## 1. Turn on the semantic ranker if you can
+## 1. Check the semantic ranker plan
 
-1. In the Azure portal, open your search service and select **Settings** > **Semantic ranker**.
-2. If it offers the **Free** plan, select it and save. If the page says your tier doesn't support it, skip the semantic parts of this lab and note that: the other three query types still work.
+1. In the Azure portal, open your search service and select **Settings** > **Premium features** (older portal versions call the page **Semantic ranker**).
+2. Check that **Semantic ranker** is on the **Free** plan. It's the default, so you normally change nothing. Don't pick **Standard**: it's pay-as-you-go and needs the Basic tier or higher. If your region doesn't offer the semantic ranker, skip the semantic parts of this lab and note that: the other three query types still work.
 
 ## 2. Add a semantic configuration to the index
 
@@ -98,7 +98,7 @@ PY
 python compare.py
 ```
 
-If the semantic ranker isn't available, the semantic query fails with an error about the tier or plan: run `python compare.py --no-semantic`.
+If the semantic ranker isn't available in your region, or the monthly free allowance is used up, the semantic query fails with an error about availability or billing: run `python compare.py --no-semantic`.
 
 ## 4. Read the results
 

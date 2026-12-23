@@ -39,7 +39,7 @@ EMAILS = [
 PY
 ```
 
-The names, phone numbers and addresses are invented. The phone numbers use ranges reserved for drama and examples.
+The names, phone numbers and addresses are invented. The UK number is in a range reserved for drama and the email domains are reserved for examples; don't replace them with real people's details.
 
 ## 3. Extract fields with a strict schema
 

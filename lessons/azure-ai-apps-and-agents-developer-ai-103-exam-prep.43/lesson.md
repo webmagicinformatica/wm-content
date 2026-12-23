@@ -1,6 +1,6 @@
 # Domains 3 to 5 review: vision, text, speech and information extraction
 
-Domains 3, 4 and 5 are 10 to 15 percent each: computer vision, text analysis (including speech) and information extraction. Together they are as large as domain 1, and each one is roughly 5 to 8 questions in a 50-question practice exam. The questions are usually "which service or setting?", so this review lays out the key services as three columns, then resolves six scenarios to one of them.
+Domains 3, 4 and 5 are 10 to 15 percent each: computer vision, text analysis (including speech) and information extraction. Together they are as large as domain 1, and each one is roughly 5 to 8 questions in a 50-question practice exam (an estimate worked out from the weights, not an official count). The questions are usually "which service or setting?", so this review lays out the key services as three columns, then resolves six scenarios to one of them.
 
 ## Column 1: vision
 

@@ -1,6 +1,6 @@
 # Domain 1 review: plan, manage, secure and govern an Azure AI solution
 
-Domain 1, "Plan and manage an Azure AI solution", is 25 to 30 percent of the AI-103 exam, so in each 50-question practice exam expect roughly 13 to 15 of its questions. Most are short scenarios: a company, a constraint, and four plausible options. The fastest way to answer them is to know the handful of decisions this domain tests and the **clue words** that point to each one. This review walks through the four branches and then five worked scenarios.
+Domain 1, "Plan and manage an Azure AI solution", is 25 to 30 percent of the AI-103 exam, so in each 50-question practice exam expect roughly 13 to 15 of its questions (an estimate worked out from the weight, not an official count). Most are short scenarios: a company, a constraint, and four plausible options. The fastest way to answer them is to know the handful of decisions this domain tests and the **clue words** that point to each one. This review walks through the four branches and then five worked scenarios.
 
 ## Branch 1: choose models and services
 

@@ -1,6 +1,6 @@
 # Domain 2 review: generative AI apps and agents
 
-Domain 2, "Implement generative AI and agentic solutions", is the largest part of AI-103 at 30 to 35 percent, so expect roughly 15 to 18 of its questions in each 50-question practice exam. Many include Python code: a client, a call, a tool definition. This review maps the domain into three branches, apps, agents and operations, then works through five scenarios and their clue words.
+Domain 2, "Implement generative AI and agentic solutions", is the largest part of AI-103 at 30 to 35 percent, so expect roughly 15 to 18 of its questions in each 50-question practice exam (an estimate worked out from the weight, not an official count). Many include Python code: a client, a call, a tool definition. This review maps the domain into three branches, apps, agents and operations, then works through five scenarios and their clue words.
 
 ## Branch 1: building apps
 

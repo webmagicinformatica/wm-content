@@ -27,7 +27,10 @@ az search service update -g rg-ai103-labs -n ai103-xx-search --auth-options aadO
    ```bash
    pip install azure-search-documents
    export SEARCH_ENDPOINT="https://ai103-xx-search.search.windows.net"
+   echo 'export SEARCH_ENDPOINT="https://ai103-xx-search.search.windows.net"' >> ~/ai103/bin/activate
    ```
+
+   Replace `xx` with your initials in both lines. The second line saves the endpoint in the environment's activate script, so later labs get it back with `source ~/ai103/bin/activate`.
 
 2. Create `load.py`:
 

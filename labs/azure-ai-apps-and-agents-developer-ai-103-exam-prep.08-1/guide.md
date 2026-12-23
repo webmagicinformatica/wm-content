@@ -4,7 +4,7 @@
 
 **Where and cost:** your own Azure subscription, in the Microsoft Foundry portal and Azure Cloud Shell. About 30 minutes. Application Insights bills per GB of data ingested after a monthly free allowance; this lab sends a few kilobytes. Tokens cost a few cents.
 
-**Before you start:** finish the RAG lab, so `rag.py`, the `bikes-kb` index and the `SEARCH_ENDPOINT` variable exist in your Cloud Shell home folder. Run `source ~/ai103/bin/activate && cd ~` and check `ls rag.py`. To view traces you need read access to the Application Insights data: as the subscription Owner or Contributor you have it; otherwise ask for **Log Analytics Reader** on the Application Insights resource.
+**Before you start:** finish the RAG lab, so `rag.py`, the `bikes-kb` index and the `SEARCH_ENDPOINT` variable exist in your Cloud Shell home folder. Run `source ~/ai103/bin/activate && cd ~` and check `ls rag.py`. Check `echo $SEARCH_ENDPOINT` too: the RAG lab exported it only in that session, so if it prints nothing, run `export SEARCH_ENDPOINT="https://ai103-xx-search.search.windows.net"` again with your search service name (add the line to `~/ai103/bin/activate` if you want it to stay). To view traces you need read access to the Application Insights data: as the subscription Owner or Contributor you have it; otherwise ask for **Log Analytics Reader** on the Application Insights resource.
 
 ## 1. Connect Application Insights to the project
 

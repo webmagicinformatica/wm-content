@@ -72,7 +72,7 @@ Without deletion tracking, the assistant keeps quoting a withdrawn policy.
 
 ## Worked example
 
-A scanned supplier invoice goes through Content Understanding: OCR reads it, the line items come back as a Markdown table, and the chunk is stored with `title: "Invoice 1043"`, `page: 1` and the blob URL. A service manual page becomes three chunks, one per heading, each with its section name and page, and the torque table stays whole in the "Rear brake" chunk. Both land in the same index with vectors and a `permissions` field.
+A scanned supplier invoice goes through Content Understanding: OCR reads it, the line items come back as a table inside the Markdown, and the chunk is stored with `title: "Invoice 1043"`, `page: 1` and the blob URL. A service manual page becomes three chunks, one per heading, each with its section name and page, and the torque table stays whole in the "Rear brake" chunk. Both land in the same index with vectors and a `permissions` field.
 
 ## Try it
 

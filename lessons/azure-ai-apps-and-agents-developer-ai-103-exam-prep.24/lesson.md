@@ -6,9 +6,9 @@ The bike shop's support app sends every message to the same model: "what time do
 
 The **model router** in Microsoft Foundry is a **single deployment** that looks at each prompt and sends it to one of several underlying chat models. Your app calls it like any other deployment, using its deployment name as the model.
 
-- A **routing mode** sets the priority: favour **quality**, favour **cost**, or **balance** the two.
+- A **routing mode** sets the priority: **Balanced** (the default) picks the cheapest model within a small quality range of the best, **Quality** picks the best model whatever it costs, and **Cost** accepts a wider quality range to save more.
 - Simple prompts tend to go to smaller, cheaper models; harder ones to larger or reasoning models.
-- The response reports which underlying model answered, so you can see the routing in traces and evaluations.
+- Each response's `model` field names the underlying model that answered, so you can see the routing in traces and evaluations.
 
 Use it when your traffic is mixed and you don't want to write routing logic yourself. Check the current documentation for the models it can route to and the regions where it is available.
 
@@ -99,7 +99,7 @@ A cascade that saves money but drops groundedness is not a saving.
 ## Key terms
 
 - **Model router**: a Foundry deployment that routes each prompt to an underlying model.
-- **Routing mode**: the router's priority: quality, cost or balance.
+- **Routing mode**: the router's priority: Balanced (default), Quality or Cost.
 - **Cascade**: trying a smaller model first and escalating on failed validation.
 - **Hybrid engine**: a model for language and judgement, rules for what must always hold.
 - **AI gateway**: a proxy in front of model deployments for load balancing, limits and metering.

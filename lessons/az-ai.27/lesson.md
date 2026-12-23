@@ -58,7 +58,7 @@ Traces are batched, so they appear in the portal two to five minutes after the r
 
 Token attributes on every model span let you answer cost questions:
 
-- **input, cached and output tokens** per model deployment (cached input tokens appear where the model reports them);
+- **input, cached and output tokens** per model deployment (cached input tokens appear only where your instrumentation records them; check the attributes on your own spans);
 - per **agent**, from the agent name on the span;
 - per **user** or customer tier, if you add your own attribute, such as a pseudonymous user id. Never put names or email addresses in attributes.
 

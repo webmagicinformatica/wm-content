@@ -20,7 +20,7 @@ Without a mask, the model treats the whole image as editable. That suits **style
 - **fully transparent** pixels mark the area the model **may change**;
 - **opaque** pixels mark the area to **keep**.
 
-So for the sunset, the mask is opaque everywhere except a transparent rectangle over the sky. The prompt still matters: describe the whole result you want ("Replace the sky with a sunset. Keep the street and the bike as they are."), not only the masked area. The model blends the edge of the masked area with the rest, so a mask that follows the object's outline gives a cleaner result than a rough rectangle.
+So for the sunset, the mask is opaque everywhere except a transparent rectangle over the sky. The prompt still matters: describe the whole result you want ("Replace the sky with a sunset. Keep the street and the bike as they are."), not only the masked area. With gpt-image models the mask guides the edit rather than acting as a pixel-exact stencil: the model blends the edge and may not follow the mask's shape precisely, so a mask that follows the object's outline gives a cleaner result than a rough rectangle.
 
 You can make a mask in any image editor that saves PNG with transparency, or in code with a library such as Pillow.
 
@@ -44,7 +44,7 @@ result = openai.images.edit(
 open("sunset.png", "wb").write(base64.b64decode(result.data[0].b64_json))
 ```
 
-The result comes back as base64 in `b64_json`, like a generated image. The street and the bike are unchanged; only the transparent rectangle now shows an orange evening sky. Run the same call without `mask` and the sky changes, but the bike's colour or the light on the street may change too.
+The result comes back as base64 in `b64_json`, like a generated image. The street and the bike stay essentially as they were, and the transparent rectangle now shows an orange evening sky. Run the same call without `mask` and the sky changes, but the bike's colour or the light on the street may change too.
 
 ## Reference media
 

@@ -6,7 +6,7 @@ The bike shop signs service contracts with corporate customers: twenty pages of 
 
 | Output | Looks like | Use it for |
 |---|---|---|
-| **Markdown** | Headings, paragraphs, Markdown tables, figure descriptions, page markers | Reasoning and retrieval: RAG chunks, context for a model |
+| **Markdown** | Headings, paragraphs, tables (HTML by default; Markdown if you set the table format), figure descriptions, page markers | Reasoning and retrieval: RAG chunks, context for a model |
 | **JSON fields** | `customer_name`, `monthly_fee`, `renewal_date` with values and confidence | Automation: databases, workflows, agent tool results |
 
 Markdown keeps the document's structure in a form models read well, so a chunk about response times still sits under its heading and next to its table. Fields are what your code acts on: no parsing, just values with types.
@@ -20,7 +20,7 @@ You can define an analyzer in the Foundry portal (or Content Understanding Studi
 - **Field schema**: the fields, each with a type, a method (extract, classify or generate) and a description.
 - **Models**: which of your model deployments it uses, or the resource's defaults.
 
-Analyzer IDs use letters, digits, dots and underscores, such as `contractTerms` or `contractTerms.v2`.
+Analyzer IDs are up to 64 letters, digits, dots, underscores and hyphens, such as `contractTerms` or `contractTerms.v2`.
 
 ## Calling it from Python
 
@@ -80,10 +80,10 @@ The Northwind contract goes to `contractTerms`. The Markdown becomes 14 chunks i
 
 ## Try it
 
-1. With the `bikeInvoice` analyzer and `AI_ENDPOINT` from the Content Understanding lab, install `azure-ai-contentunderstanding`.
+1. Do this during the Content Understanding lab, after you build `bikeInvoice` and before its clean-up step: with `AI_ENDPOINT` set as in that lab, install `azure-ai-contentunderstanding`.
 2. Run the first script above with `analyzer_id="bikeInvoice"` and the lab's sample invoice URL; print the Markdown and the fields.
 3. Wrap the call in `get_invoice_fields` and test it on its own.
-4. Nothing new was created in Azure; the lab's clean-up step removes the analyzer with the resource group.
+4. Nothing new was created in Azure; the lab's clean-up step then removes the analyzer with the resource group.
 
 ## Exam tips
 

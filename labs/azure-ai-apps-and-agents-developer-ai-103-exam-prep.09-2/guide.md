@@ -2,7 +2,7 @@
 
 **Goal:** deploy an image generation model, generate a product image from a prompt, then change only one region of it with a mask and compare that with an edit that has no mask.
 
-**Where and cost:** your own Azure subscription, in the Microsoft Foundry portal and Azure Cloud Shell. About 25 minutes. Image models bill per image (by size and quality); the four images in this lab cost well under US$1. You delete the deployment at the end.
+**Where and cost:** your own Azure subscription, in the Microsoft Foundry portal and Azure Cloud Shell. About 25 minutes. Image models bill per image (by size and quality); the three images in this lab cost little, but check the model's price on the Azure OpenAI pricing page before you start. You delete the deployment at the end.
 
 **Before you start:** have the project and the `~/ai103` virtual environment with `PROJECT_ENDPOINT` exported. Run `source ~/ai103/bin/activate && mkdir -p ~/images && cd ~/images && pip install --quiet pillow`.
 
@@ -41,7 +41,7 @@ If the call is blocked, read the error: the prompt passes through the deployment
 
 ## 3. Make a mask
 
-A mask is a PNG the same size as the image. Fully transparent pixels mark the area the model may change; opaque pixels must stay. This script makes everything above the bottom third transparent, where the wall usually is. Adjust the numbers after you look at your image.
+A mask is a PNG with an alpha channel, the same size and format as the image. Fully transparent pixels mark the area the model should change; opaque pixels should stay. With gpt-image models the mask is guidance for the model, not a pixel-exact stencil, so expect small changes near the edge or even outside it. This script makes everything above the bottom third transparent, where the wall usually is. Adjust the numbers after you look at your image.
 
 ```bash
 cat > make_mask.py <<'PY'
@@ -56,7 +56,7 @@ PY
 python make_mask.py
 ```
 
-The bike usually crosses the masked area. The model keeps the bike's pixels below the line exactly, and blends the rest; perfect masks follow the object's outline, which is beyond this lab.
+The bike usually crosses the masked area. The model mostly keeps the area below the line and blends the rest, but it may not follow the mask's shape precisely; masks that follow the object's outline work better, which is beyond this lab.
 
 ## 4. Edit with the mask, then without
 
@@ -90,14 +90,14 @@ Download `edited_mask.png` and `edited_nomask.png` and put them next to `bike.pn
 
 Expect:
 
-1. With the mask, the hedge replaces the wall in the transparent area and the bottom of the picture is unchanged.
+1. With the mask, the hedge replaces the wall in the transparent area and the bottom of the picture stays largely the same (the mask guides the model; it isn't pixel-exact).
 2. Without the mask, the model treats the whole image as editable: the hedge appears, but the bike's colour, angle, the ground or the light may change too.
 
 Write one sentence on when you'd use a mask (product shots that must stay accurate) and when an unmasked edit is fine (style changes).
 
 ## Check your work
 
-You're done when `edited_mask.png` shows a hedge in the masked area with the rest of the picture unchanged, and the unmasked edit changes more of the picture.
+You're done when `edited_mask.png` shows a hedge in the masked area with the rest of the picture largely unchanged, and the unmasked edit changes more of the picture.
 
 ## Clean up
 

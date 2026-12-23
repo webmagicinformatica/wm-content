@@ -26,7 +26,7 @@ You can embed the query yourself and send the vector, or add a **vectorizer** to
 
 The **semantic ranker** is a second stage. After the first query, a language-understanding model re-reads the top results against the question and re-orders them. It can also return **captions** (the most relevant passage) and **answers** (a short extract that answers the question).
 
-To use it, add a **semantic configuration** to the index that names the title field, the content fields and, optionally, keyword fields. Then send `query_type="semantic"` with the configuration's name. The semantic ranker has a free plan with a monthly query allowance and a paid plan, and tier support varies: check the current documentation and pricing page.
+To use it, add a **semantic configuration** to the index that names the title field, the content fields and, optionally, keyword fields. Then send `query_type="semantic"` with the configuration's name. Every search service starts on the semantic ranker's free plan, a monthly request allowance available on all tiers, including Free; the pay-as-you-go standard plan needs the Basic tier or higher. Check the pricing page for the allowance.
 
 ```python
 from azure.search.documents.models import VectorizableTextQuery
