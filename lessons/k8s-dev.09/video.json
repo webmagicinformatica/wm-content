@@ -1,0 +1,476 @@
+{
+  "course_slug": "ckad-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/ckad-exam-prep",
+  "lesson_title": "Canary releases with labels, replica ratios and a shared Service",
+  "course_title": "CKAD: Certified Kubernetes Application Developer Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Canary releases with labels, replica ratios and a shared Service",
+    "description": "A canary release sends a small share of real traffic to a new version before all of it. You will see how to run a stable and a canary Deployment behind one Service so traffic splits by the number of ready Pods, how to watch, promote or roll back the canary, and where the plain approach reaches its limits.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/ckad-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #CKAD #WebMagicInformatica",
+    "tags": [
+      "Kubernetes canary release",
+      "canary deployment with labels",
+      "replica ratio traffic split",
+      "canary vs rolling update",
+      "Kubernetes deployment strategies",
+      "Kubernetes Service selector",
+      "CKAD exam prep",
+      "Kubernetes tutorial",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-dev-09",
+    "title": "Canary releases with labels, replica ratios and a shared Service",
+    "subtitle": "Send a small share of traffic to a new version, then promote or roll back",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A new version of your web app passed every test, but you still don't trust it with all your users at once."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You'd rather send it a small share of real traffic, watch what happens, and then decide. That's a canary release, and plain Kubernetes can do it with two Deployments and one Service."
+      },
+      {
+        "id": "i1",
+        "scene": "idea",
+        "emo": "calm",
+        "text": "The stable Deployment runs the current version with nine replicas. Its Pods carry the labels app equals web and track equals stable.",
+        "cap": "The stable Deployment runs the current version with nine replicas. Its Pods carry the labels app=web and track=stable."
+      },
+      {
+        "id": "i2",
+        "scene": "idea",
+        "emo": "calm",
+        "text": "The canary Deployment runs the new version with just one replica. Its Pods carry app equals web and track equals canary.",
+        "cap": "The canary Deployment runs the new version with just one replica. Its Pods carry app=web and track=canary."
+      },
+      {
+        "id": "i3",
+        "scene": "idea",
+        "emo": "calm",
+        "text": "The Service selects only app equals web. It ignores the track label, so all ten ready Pods become its endpoints.",
+        "cap": "The Service selects only app=web. It ignores the track label, so all ten ready Pods become its endpoints."
+      },
+      {
+        "id": "i4",
+        "scene": "idea",
+        "emo": "calm",
+        "text": "Each new connection goes to one of those ready Pods. Over many connections, about one in ten reaches the canary."
+      },
+      {
+        "id": "s1",
+        "scene": "split",
+        "emo": "calm",
+        "text": "Picture it as a flow. Clients send requests to the Service."
+      },
+      {
+        "id": "s2",
+        "scene": "split",
+        "emo": "calm",
+        "text": "Roughly nine requests in ten land on the stable Pods, which run the version your users already know."
+      },
+      {
+        "id": "s3",
+        "scene": "split",
+        "emo": "calm",
+        "text": "About one in ten lands on the canary Pod, which runs the new version."
+      },
+      {
+        "id": "s4",
+        "scene": "split",
+        "emo": "calm",
+        "text": "Only ready Pods get traffic. If the canary's readiness probe fails, it gets nothing at all, which protects your users while you look into it."
+      },
+      {
+        "id": "s5",
+        "scene": "split",
+        "emo": "calm",
+        "text": "The share simply follows the Pod counts. Three stable and one canary gives about a quarter; one and one gives about half."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's the canary Deployment. Its own selector includes the track label, so it never claims the stable Pods, and the stable one never claims its Pod."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "The Service selects just app equals web, so both tracks sit behind it.",
+        "cap": "The Service selects just app=web, so both tracks sit behind it."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "To see the split, run a loop of twenty requests from a temporary busybox Pod and print the Server header of each answer. About two should come from the new version."
+      },
+      {
+        "id": "e4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Each request opens a new connection. With only twenty requests, the exact count changes from run to run."
+      },
+      {
+        "id": "w1",
+        "scene": "decide",
+        "emo": "calm",
+        "text": "While the canary runs, watch it closely. Read its logs with a label selector for track equals canary.",
+        "cap": "While the canary runs, watch it closely. Read its logs with a label selector for track=canary."
+      },
+      {
+        "id": "w2",
+        "scene": "decide",
+        "emo": "calm",
+        "text": "Check its restarts and whether it stays ready, because an unready canary drops out of the Service."
+      },
+      {
+        "id": "w3",
+        "scene": "decide",
+        "emo": "calm",
+        "text": "If it looks good, promote it. Scale the canary up and the stable Deployment down in steps, then move stable to the new image and delete the canary."
+      },
+      {
+        "id": "w4",
+        "scene": "decide",
+        "emo": "calm",
+        "text": "If it looks bad, delete the canary Deployment. Stable never changed, so all traffic is back on the old version as soon as the canary Pods are gone."
+      },
+      {
+        "id": "l1",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "This plain approach has limits. The split follows Pod counts, not exact percentages. For ten percent you need ten Pods, and for one percent you'd need a hundred.",
+        "cap": "This plain approach has limits. The split follows Pod counts, not exact percentages. For 10% you need ten Pods, and for 1% you'd need a hundred."
+      },
+      {
+        "id": "l2",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "Connections are spread without regard to who the user is, so you can't send one user group or one region to the canary."
+      },
+      {
+        "id": "l2b",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "Long-lived connections also stay on the Pod they first reached, so the real share can drift away from the ratio."
+      },
+      {
+        "id": "l3",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "For finer control, Gateway API routes can split by weight, and a service mesh or Argo Rollouts can split by weight or by request."
+      },
+      {
+        "id": "m1",
+        "scene": "compare",
+        "emo": "calm",
+        "text": "How is this different from a rolling update? A rolling update also runs old and new Pods side by side, but only on its way to replacing every Pod."
+      },
+      {
+        "id": "m2",
+        "scene": "compare",
+        "emo": "calm",
+        "text": "It keeps going until all Pods run the new version, unless it fails or you pause it."
+      },
+      {
+        "id": "m3",
+        "scene": "compare",
+        "emo": "calm",
+        "text": "A canary is a separate Deployment that stays at a small share for as long as you want, and stable stays untouched until you decide."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. You run four stable replicas and one canary replica, all ready, behind a Service that selects app equals web. Roughly what share of traffic reaches the canary?",
+        "cap": "Quick question. You run four stable replicas and one canary replica, all ready, behind a Service that selects app=web. Roughly what share of traffic reaches the canary?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "About twenty percent. The canary is one of five ready Pods, and the Service spreads connections across all of them.",
+        "cap": "About 20%. The canary is one of five ready Pods, and the Service spreads connections across all of them."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, a stable and a canary Deployment share one label, and the Service selects only that label."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Traffic splits roughly by the number of ready Pods in each track."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Watch the canary, then promote it by scaling, or roll back by deleting it."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it with nine stable Pods and one canary, and count which version answers twenty requests."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Canary releases",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "idea",
+        "template": "bullets",
+        "title": "Two tracks, one Service",
+        "items": [
+          "**Stable**: 9 replicas, `track=stable`",
+          "**Canary**: 1 replica, `track=canary`",
+          "Service selects only `app=web`",
+          "About **1 in 10** reaches the canary"
+        ],
+        "cues": [
+          {
+            "line": "i1",
+            "keyword": "stable",
+            "action": "show"
+          },
+          {
+            "line": "i2",
+            "keyword": "canary",
+            "action": "show"
+          },
+          {
+            "line": "i3",
+            "keyword": "selects",
+            "action": "show"
+          },
+          {
+            "line": "i4",
+            "keyword": "ten",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "split",
+        "template": "diagram",
+        "title": "How the traffic splits",
+        "items": [
+          "Clients -> Service web",
+          "Service web -> Stable Pods: about 9 in 10",
+          "Service web -> Canary Pod: about 1 in 10",
+          "Readiness probe -> Canary Pod: gates traffic"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "Clients",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "stable",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "canary",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "ready",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "The canary and the shared Service",
+        "items": [
+          "Selectors include `track`",
+          "Service ignores `track`"
+        ],
+        "code": "# web-canary Deployment\nreplicas: 1\nselector:\n  matchLabels: {app: web, track: canary}\n\n# Service web\nselector:\n  app: web\n\nkubectl run tmp --rm -it --image=busybox:1.37 -- sh -c \\\n  'for i in $(seq 1 20); do wget -S -O /dev/null http://web 2>&1 | grep Server:; done'",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "canary",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "Service",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "loop",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "decide",
+        "template": "bullets",
+        "title": "Watch, then decide",
+        "items": [
+          "**Logs**: `-l app=web,track=canary`",
+          "Restarts and **readiness**",
+          "**Promote**: scale canary up, stable down",
+          "**Roll back**: delete the canary"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "logs",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "restarts",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "promote",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "delete",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "limits",
+        "template": "bullets",
+        "title": "Limits of the plain approach",
+        "items": [
+          "Split follows **Pod counts**",
+          "No routing by **user group**",
+          "Finer splits: Gateway API, meshes, Argo Rollouts"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "counts",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "user",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "Gateway",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "compare",
+        "template": "compare",
+        "title": "Canary or rolling update",
+        "items": [
+          "Canary | Rolling update",
+          "A separate Deployment | The same Deployment",
+          "Stays at a small share | Goes on to every Pod",
+          "Stable untouched until you decide | Old Pods replaced as it goes"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "replacing",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "keeps",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "untouched",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "4 stable and 1 canary replica, all ready, behind one Service. Roughly what share reaches the canary?",
+        "items": [
+          "About 1%",
+          "About 10%",
+          "About 20%",
+          "About 50%"
+        ],
+        "answer": "C",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "twenty",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Two Deployments share **one label**",
+          "Traffic splits by **ready Pods**",
+          "Promote by scaling, **roll back** by deleting"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "share",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "splits",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "promote",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

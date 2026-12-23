@@ -1,0 +1,466 @@
+{
+  "course_slug": "ckad-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/ckad-exam-prep",
+  "lesson_title": "Jobs in depth: completions, parallelism, backoff limits, deadlines and clean-up",
+  "course_title": "CKAD: Certified Kubernetes Application Developer Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Jobs in depth: completions, parallelism, backoff limits, deadlines and clean-up",
+    "description": "A Kubernetes Job runs Pods until a set number succeed, then stops. This lesson explains completions, parallelism and Indexed Jobs, how backoffLimit and restartPolicy handle failures, and how activeDeadlineSeconds and ttlSecondsAfterFinished control time and clean-up, with a worked kubectl example.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/ckad-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #CKAD #WebMagicInformatica",
+    "tags": [
+      "Kubernetes Job completions parallelism",
+      "Indexed Job JOB_COMPLETION_INDEX",
+      "Kubernetes backoffLimit",
+      "activeDeadlineSeconds",
+      "ttlSecondsAfterFinished",
+      "kubectl create job",
+      "Kubernetes Jobs",
+      "Kubernetes tutorial",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-dev-05",
+    "title": "Jobs in depth: completions, parallelism, backoff limits, deadlines and clean-up",
+    "subtitle": "Run work to completion, in parallel, with retries, deadlines and automatic clean-up",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A nightly task has to resize six hundred images. It should run four at a time, give up on a broken image after two tries, and stop if it runs past an hour."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A Deployment can't do that, because it keeps Pods running forever. A Job can, once you know five of its fields."
+      },
+      {
+        "id": "c1",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "A Job creates Pods from a template and watches them. When a Pod's containers exit with code zero, that counts as one completion."
+      },
+      {
+        "id": "c2",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "The completions field says how many Pods must succeed. It defaults to one."
+      },
+      {
+        "id": "c3",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "The parallelism field says how many may run at the same time. It also defaults to one."
+      },
+      {
+        "id": "c4",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "Set only parallelism, and leave completions empty, when the Pods pull work from a queue. The Job is done when one Pod succeeds and the others have stopped."
+      },
+      {
+        "id": "x1",
+        "scene": "timeline",
+        "emo": "calm",
+        "text": "Picture completions six and parallelism two. The Job starts two Pods."
+      },
+      {
+        "id": "x2",
+        "scene": "timeline",
+        "emo": "calm",
+        "text": "Each time one succeeds, it starts another, so there are never more than two running."
+      },
+      {
+        "id": "x3",
+        "scene": "timeline",
+        "emo": "calm",
+        "text": "One Pod fails. The Job starts a replacement and counts the failure against its backoff limit."
+      },
+      {
+        "id": "x4",
+        "scene": "timeline",
+        "emo": "calm",
+        "text": "After the sixth success, the Job is complete and starts nothing more."
+      },
+      {
+        "id": "i1",
+        "scene": "indexed",
+        "emo": "calm",
+        "text": "Sometimes each Pod needs its own share of the work. Set completion mode to Indexed.",
+        "cap": "Sometimes each Pod needs its own share of the work. Set completionMode to Indexed."
+      },
+      {
+        "id": "i2",
+        "scene": "indexed",
+        "emo": "calm",
+        "text": "Each Pod then gets a number, from zero up to completions minus one, in the variable JOB_COMPLETION_INDEX.",
+        "say": "Each Pod then gets a number, from zero up to completions minus one, in the variable job completion index."
+      },
+      {
+        "id": "i3",
+        "scene": "indexed",
+        "emo": "calm",
+        "text": "Your code reads the number and picks its part, like the third file of a batch. The Job finishes when every index has succeeded once."
+      },
+      {
+        "id": "f1",
+        "scene": "failures",
+        "emo": "calm",
+        "text": "Now failures. The restart policy in a Job's Pod template must be Never or OnFailure. Always is rejected.",
+        "cap": "Now failures. The restartPolicy in a Job's Pod template must be Never or OnFailure. Always is rejected."
+      },
+      {
+        "id": "f2",
+        "scene": "failures",
+        "emo": "calm",
+        "text": "With Never, a failed Pod stays failed and the Job creates a new one, so you can still read the old logs."
+      },
+      {
+        "id": "f3",
+        "scene": "failures",
+        "emo": "calm",
+        "text": "With OnFailure, the kubelet restarts the container inside the same Pod.",
+        "say": "With OnFailure, the cubelet restarts the container inside the same Pod."
+      },
+      {
+        "id": "f4",
+        "scene": "failures",
+        "emo": "calm",
+        "text": "Either way, failures count toward the backoff limit, which defaults to six. Past it, the Job is marked failed.",
+        "cap": "Either way, failures count toward backoffLimit, which defaults to six. Past it, the Job is marked failed."
+      },
+      {
+        "id": "f5",
+        "scene": "failures",
+        "emo": "calm",
+        "text": "A pod failure policy can fail the Job at once on a known exit code, when retrying would not help.",
+        "cap": "A podFailurePolicy can fail the Job at once on a known exit code, when retrying would not help."
+      },
+      {
+        "id": "d1",
+        "scene": "deadline",
+        "emo": "calm",
+        "text": "Two more fields control time. Active deadline seconds limits the whole Job, however many retries are left.",
+        "cap": "Two more fields control time. activeDeadlineSeconds limits the whole Job, however many retries are left."
+      },
+      {
+        "id": "d2",
+        "scene": "deadline",
+        "emo": "calm",
+        "text": "When it runs out, the Job's Pods are stopped and the Job fails with the reason DeadlineExceeded.",
+        "say": "When it runs out, the Job's Pods are stopped and the Job fails with the reason deadline exceeded."
+      },
+      {
+        "id": "d3",
+        "scene": "deadline",
+        "emo": "calm",
+        "text": "TTL seconds after finished cleans up. The cluster deletes the Job and its Pods that long after it completes or fails.",
+        "cap": "ttlSecondsAfterFinished cleans up. The cluster deletes the Job and its Pods that long after it completes or fails.",
+        "say": "T T L seconds after finished cleans up. The cluster deletes the Job and its Pods that long after it completes or fails."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's the fast way to write one. Generate the Job with kubectl create job and a dry run, because there are no flags for these fields.",
+        "say": "Here's the fast way to write one. Generate the Job with cube control create job and a dry run, because there are no flags for these fields."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Then add completions, parallelism, the backoff limit, the deadline and the TTL under spec. Restart policy goes in the Pod template.",
+        "say": "Then add completions, parallelism, the backoff limit, the deadline and the T T L under spec. Restart policy goes in the Pod template."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Apply it, wait for the complete condition, and read the output with kubectl logs job slash pi.",
+        "cap": "Apply it, wait for the complete condition, and read the output with kubectl logs job/pi.",
+        "say": "Apply it, wait for the complete condition, and read the output with cube control logs job slash pi."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A Job has a backoff limit of six and an active deadline of sixty seconds. Its Pods keep failing. What stops it first?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Whichever comes first, and the deadline wins over the retry count. After sixty seconds the Job fails with DeadlineExceeded, even with retries left.",
+        "say": "Whichever comes first, and the deadline wins over the retry count. After sixty seconds the Job fails with deadline exceeded, even with retries left."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, completions says how many Pods must succeed, and parallelism how many run at once."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Indexed Jobs give each Pod its own number for its share of the work."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "The backoff limit caps retries, the deadline caps time, and the TTL cleans up afterwards.",
+        "say": "The backoff limit caps retries, the deadline caps time, and the T T L cleans up afterwards."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it on a small Job: set completions and parallelism, and watch the Pods take turns."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Jobs in depth",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "concept",
+        "template": "bullets",
+        "title": "How a Job counts success",
+        "items": [
+          "Exit code 0 = one **completion**",
+          "`completions`: how many must succeed",
+          "`parallelism`: how many run at once",
+          "Queue workers: set only **parallelism**"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "completion",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "completions",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "parallelism",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "queue",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "timeline",
+        "template": "diagram",
+        "title": "Six completions, two at a time",
+        "items": [
+          "Job -> Pod 1 -> Pod 3: success",
+          "Job -> Pod 2 -> Pod 4: success",
+          "Pod 3 -> Retry: failed",
+          "Retry -> Complete: 6 of 6"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "starts",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "another",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "replacement",
+            "action": "show"
+          },
+          {
+            "line": "x4",
+            "keyword": "complete",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "indexed",
+        "template": "bullets",
+        "title": "Indexed Jobs",
+        "items": [
+          "`completionMode: Indexed`",
+          "Each Pod gets `JOB_COMPLETION_INDEX`",
+          "Done when **every index** succeeds"
+        ],
+        "cues": [
+          {
+            "line": "i1",
+            "keyword": "Indexed",
+            "action": "show"
+          },
+          {
+            "line": "i2",
+            "keyword": "number",
+            "action": "show"
+          },
+          {
+            "line": "i3",
+            "keyword": "finishes",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "failures",
+        "template": "compare",
+        "title": "Retries and restart policy",
+        "items": [
+          "restartPolicy: Never | restartPolicy: OnFailure",
+          "New Pod for each failure | Container restarts in place",
+          "Old logs stay readable | Old logs are replaced",
+          "Counts toward backoffLimit | Counts toward backoffLimit"
+        ],
+        "cues": [
+          {
+            "line": "f2",
+            "keyword": "creates",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "logs",
+            "action": "show"
+          },
+          {
+            "line": "f4",
+            "keyword": "count",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "deadline",
+        "template": "bullets",
+        "title": "Deadlines and clean-up",
+        "items": [
+          "`activeDeadlineSeconds`: limit the **whole Job**",
+          "Time up: reason **DeadlineExceeded**",
+          "`ttlSecondsAfterFinished`: delete when done"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "limits",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "fails",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "deletes",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "A Job with every field",
+        "items": [
+          "No flags for these: edit the YAML",
+          "`restartPolicy` goes in the template"
+        ],
+        "code": "kubectl create job pi --image=perl:5.34.0 --dry-run=client -o yaml \\\n  -- perl -Mbignum=bpi -wle 'print bpi(200)' > pi.yaml\n\nspec:\n  completions: 6\n  parallelism: 2\n  backoffLimit: 2\n  activeDeadlineSeconds: 600\n  ttlSecondsAfterFinished: 300\n\nkubectl apply -f pi.yaml\nkubectl wait --for=condition=complete job/pi --timeout=300s\nkubectl logs job/pi",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "Generate",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "completions",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "Apply",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "backoffLimit 6, activeDeadlineSeconds 60, Pods keep failing. What stops the Job first?",
+        "items": [
+          "Always the sixth failed Pod",
+          "Whichever comes first: the deadline can win",
+          "The TTL after it finishes",
+          "Nothing: the Job retries forever"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Whichever",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**completions** and **parallelism** shape the run",
+          "Indexed Jobs give each Pod a number",
+          "backoffLimit, deadline and TTL control the end"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "completions",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Indexed",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "backoff",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
