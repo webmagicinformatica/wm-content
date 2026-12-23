@@ -1,0 +1,258 @@
+[
+  {
+    "exam": 1,
+    "objective": "5.4 Alerting on symptoms",
+    "type": "single",
+    "prompt": "An e-commerce team pages its on-call engineer whenever CPU usage on any checkout pod exceeds 80%. Most pages arrive during traffic peaks when customers notice nothing, and engineers have started to ignore them. The team wants pages that reflect real user pain. What should the team do?",
+    "options": [
+      "Page on the checkout error ratio and latency that users experience",
+      "Lower the CPU alert threshold to 70% so that problems are caught earlier",
+      "Add a memory usage alert so that each page carries more context",
+      "Page on CPU usage only when it stays above 80% for a full hour"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Prometheus alerting guidance is to page on **symptoms** that users experience, such as high latency and errors, rather than on possible causes. High CPU at peak load is normal and not actionable on its own, so it trains people to ignore pages.\n\n- Lowering the CPU threshold makes the noise worse.\n- Adding a memory alert adds another cause-based page instead of fixing the signal.\n- A longer duration on the CPU alert still pages on a cause that may not hurt users at all.",
+    "references": [
+      {
+        "title": "Alerting best practices",
+        "url": "https://prometheus.io/docs/practices/alerting/"
+      },
+      {
+        "title": "Monitoring distributed systems (SRE Book)",
+        "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.2 The for clause",
+    "type": "single",
+    "prompt": "A rule `HighErrorRate` uses `expr: job:request_errors:ratio_rate5m > 0.05`. Short spikes that last one or two evaluation cycles keep producing notifications that resolve on their own within a minute. The team wants a notification only when the condition has held continuously for 10 minutes. What should the team change?",
+    "options": [
+      "Add `for: 10m` to the rule so the alert stays pending first",
+      "Add `keep_firing_for: 10m` to the rule so the alert stays active",
+      "Set `group_wait: 10m` on the Alertmanager route for this alert",
+      "Set `evaluation_interval: 10m` for the rule group that holds it"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "With `for: 10m`, an alert whose expression becomes true goes to the **pending** state and only moves to **firing** (and is sent to Alertmanager) if the condition is still true at every evaluation for 10 minutes.\n\n- `keep_firing_for` does the opposite job: it keeps an already firing alert active after the condition clears.\n- `group_wait` only delays the first notification for a new group; a short spike would still fire and later resolve.\n- A 10-minute evaluation interval just samples less often, so a spike that happens to fall on an evaluation still fires and real problems are detected later.",
+    "references": [
+      {
+        "title": "Alerting rules",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.2 Annotations and templating",
+    "type": "single",
+    "prompt": "An alerting rule for disk space fires across 200 nodes. On-call engineers complain that every notification just says \"Disk almost full\" and they have to open Prometheus to find out which node and how much space is left. The team wants each notification to name the node and show the measured value. What should the team do?",
+    "options": [
+      "Use `{{ $labels.instance }}` and `{{ $value }}` in annotations",
+      "Add a separate alerting rule for each node with its name in `alertname`",
+      "Set `group_by: ['...']` so that Alertmanager sends one alert per message",
+      "Write the node name and value into a recording rule's labels instead"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Annotations in an alerting rule are templated: `$labels` holds the labels of the alert instance and `$value` holds the evaluated value of the expression, so `summary: \"Disk on {{ $labels.instance }} is {{ $value }}% full\"` gives every notification its own detail.\n\n- One rule per node does not scale and is not needed, because each series already produces its own alert instance.\n- Grouping by all labels changes how alerts are batched into notifications; it does not add the measured value, and the summary text stays the same generic message.\n- A recording rule cannot carry a changing value in a label, and it does not change the alert text.",
+    "references": [
+      {
+        "title": "Alerting rules",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/"
+      },
+      {
+        "title": "Template examples",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/template_examples/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.3 Alertmanager grouping",
+    "type": "single",
+    "prompt": "A network outage makes 150 services in cluster `eu-1` fail at almost the same moment. Alertmanager uses this route, with every other setting at its default:\n\n```yaml\nroute:\n  receiver: on-call\n  group_by: ['alertname', 'cluster']\n```\n\nThe 150 `ServiceDown` alerts reach Alertmanager within 20 seconds of each other. What will the on-call receiver most likely get first?",
+    "options": [
+      "One notification that lists the `ServiceDown` alerts for `eu-1`",
+      "150 notifications, one for each service, sent as each alert arrives",
+      "Nothing for 5 minutes, then a single notification for all of the alerts",
+      "Nothing for 4 hours, then a summary of every alert still firing"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Alerts with the same `alertname` and `cluster` belong to one group. When a new group is created, Alertmanager waits `group_wait` (30 seconds by default) to collect alerts before sending its first notification, so alerts that arrive within 20 seconds of each other go out together.\n\n- One notification per service would happen only if grouping split them, for example by grouping on a service or instance label.\n- 5 minutes is the default `group_interval`, which spaces out later notifications about changes to an existing group, not the first one.\n- 4 hours is the default `repeat_interval`, which governs re-sending an unchanged group.",
+    "references": [
+      {
+        "title": "Alertmanager configuration",
+        "url": "https://prometheus.io/docs/alerting/latest/configuration/"
+      },
+      {
+        "title": "Alertmanager",
+        "url": "https://prometheus.io/docs/alerting/latest/alertmanager/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.3 Inhibition",
+    "type": "single",
+    "prompt": "When a whole cluster is unreachable, the team receives a `ClusterDown` alert with `severity=\"critical\"` plus dozens of `severity=\"warning\"` alerts from the same cluster that add nothing. The team wants the warnings suppressed only while a critical alert is active for the same cluster, and wants them back automatically afterwards. What should the team configure in Alertmanager?",
+    "options": [
+      "An inhibition rule: critical source, warning target, `equal: ['cluster']`",
+      "A silence that matches `severity=\"warning\"` and expires one hour after it is created",
+      "A child route for `severity=\"warning\"` that sends the alerts to a receiver with no integrations",
+      "A mute time interval for warning alerts that covers the hours when outages usually happen"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Inhibition** mutes target alerts while a matching source alert is firing. `source_matchers` select the critical alert, `target_matchers` select the warnings, and `equal: ['cluster']` limits it to warnings from the same cluster. When the source alert resolves, the warnings notify again with no manual step.\n\n- A silence is manual and time-based; it mutes warnings from every cluster and does not follow the critical alert.\n- A blackhole receiver drops all warnings all the time, not only during an outage.\n- A mute time interval follows the clock, not the state of other alerts.",
+    "references": [
+      {
+        "title": "Alertmanager configuration",
+        "url": "https://prometheus.io/docs/alerting/latest/configuration/"
+      },
+      {
+        "title": "Alertmanager",
+        "url": "https://prometheus.io/docs/alerting/latest/alertmanager/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.3 Silences",
+    "type": "single",
+    "prompt": "A database team will upgrade the `orders-db` instances on Saturday between 02:00 and 04:00 UTC. They expect `orders-db` alerts during that window and do not want anyone paged, but every other alert must still notify as usual and nothing should need to be undone afterwards. What should the team do?",
+    "options": [
+      "A silence for `service=\"orders-db\"` that starts and ends with the window",
+      "Comment out the `orders-db` alerting rules in Prometheus, then reload it",
+      "An inhibition rule that uses `service=\"orders-db\"` as its source and target",
+      "A `repeat_interval` of two hours on the `orders-db` route during the window"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **silence** is a set of matchers with a start and end time. Alerts that match it are muted in Alertmanager for that period and the silence expires on its own, which fits planned maintenance. It can be created in the Alertmanager web UI or with `amtool silence add`, and can be scheduled in advance.\n\n- Commenting out rules stops evaluation and must be undone, and it is easy to forget.\n- Inhibition depends on another alert firing; it is not a time-bounded mute.\n- `repeat_interval` only controls re-sending; the first notification for each new group is still sent.",
+    "references": [
+      {
+        "title": "Alertmanager",
+        "url": "https://prometheus.io/docs/alerting/latest/alertmanager/"
+      },
+      {
+        "title": "Alertmanager configuration",
+        "url": "https://prometheus.io/docs/alerting/latest/configuration/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.3 Alertmanager high availability",
+    "type": "multiple",
+    "prompt": "A platform team runs three Alertmanager instances so that notifications still go out if one instance fails. Two Prometheus servers send alerts. The team wants no lost alerts and no duplicate notifications when all three instances are healthy. Which two configuration choices support this? (Choose two.)",
+    "options": [
+      "Join the instances in one cluster with the `--cluster.peer` flags",
+      "List all three instances as targets in each Prometheus `alerting` block",
+      "Put a load balancer in front and give Prometheus only its address",
+      "Send each Prometheus server's alerts to a different single instance",
+      "Give each instance its own `route` tree so that they split the receivers"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Alertmanager instances form a cluster through a gossip protocol (configured with `--cluster.peer` and related flags) and share silences and the notification log, so only one instance sends each notification. Prometheus must send every alert to **all** instances, not through a load balancer, so that any one of them can notify if the others fail.\n\n- A load balancer delivers each alert to only one instance; if that one dies, the alert can be lost until Prometheus sends it again.\n- Pinning each Prometheus to one instance has the same weakness.\n- Different route trees per instance would break deduplication and make behaviour depend on which instance answers; the instances should share one configuration.",
+    "references": [
+      {
+        "title": "Alertmanager high availability",
+        "url": "https://prometheus.io/docs/alerting/latest/high_availability/"
+      },
+      {
+        "title": "Alertmanager",
+        "url": "https://prometheus.io/docs/alerting/latest/alertmanager/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.1 Grafana template variables",
+    "type": "single",
+    "prompt": "A team has one Grafana dashboard per host for 40 Linux hosts monitored by node_exporter. Every new host means copying a dashboard and editing its queries by hand. The team wants one dashboard with a drop-down list of hosts that stays current as hosts are added. What should the team do?",
+    "options": [
+      "A query variable from `label_values(node_uname_info, instance)` used as `$instance`",
+      "A constant variable that lists all 40 instance addresses and use it in each panel query",
+      "A recording rule that sums every host's metrics and point the dashboard panels at it",
+      "Dashboard links to each of the 40 existing dashboards from a shared home dashboard"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A Grafana **query variable** on a Prometheus data source can call `label_values(metric, label)` to fill its list from the label values Prometheus currently has, so new hosts appear on their own. Panels then filter with `instance=\"$instance\"` (or `=~` for multi-value).\n\n- A constant variable holds one fixed value and has to be edited by hand.\n- A recording rule that sums all hosts loses the per-host view the team needs.\n- Links between the existing dashboards keep the copy-and-edit problem.",
+    "references": [
+      {
+        "title": "Grafana: Add variables",
+        "url": "https://grafana.com/docs/grafana/latest/dashboards/variables/add-template-variables/"
+      },
+      {
+        "title": "Grafana: Prometheus data source",
+        "url": "https://grafana.com/docs/grafana/latest/datasources/prometheus/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.4 SLO burn-rate alerts",
+    "type": "single",
+    "prompt": "An API has a 99.9% availability SLO over 30 days. The team follows the SRE Workbook's multiwindow, multi-burn-rate approach and wants a page when 2% of the monthly error budget is being spent in one hour, which is a burn rate of 14.4. Recording rules give the error ratio over several windows. Which alert expression fits this approach?",
+    "options": [
+      "`error_ratio_rate1h > (14.4 * 0.001) and error_ratio_rate5m > (14.4 * 0.001)`",
+      "`error_ratio_rate1h > 0.001 and error_ratio_rate5m > 0.001` with a `for: 14m` clause",
+      "`error_ratio_rate30d > (14.4 * 0.001)` so that the whole SLO period is used",
+      "`error_ratio_rate5m > (14.4 * 0.999)` so that it tracks the availability target"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Burn rate is the error ratio divided by the budget (`1 - 0.999 = 0.001`), so a burn rate of 14.4 means an error ratio above `14.4 * 0.001`. The 1-hour window gives significance, and the short 5-minute window (1/12 of the long one) lets the alert stop soon after the problem is fixed.\n\n- Comparing with `0.001` alone is a burn rate of 1, far too sensitive for a page; adding `for` delays detection without fixing that.\n- A 30-day window reacts far too slowly and keeps firing long after recovery.\n- Multiplying by `0.999` compares the error ratio with an availability figure, which can never be met.",
+    "references": [
+      {
+        "title": "Alerting on SLOs (SRE Workbook)",
+        "url": "https://sre.google/workbook/alerting-on-slos/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.1 Prometheus web UI",
+    "type": "multiple",
+    "prompt": "During an incident, Grafana is unavailable and an engineer opens the Prometheus server's built-in web UI. The engineer wants to see which alerting rules are pending or firing and to graph an ad hoc PromQL query over the last hour. Which two things can the engineer do in the Prometheus web UI? (Choose two.)",
+    "options": [
+      "Open the Alerts page to see each rule's state and its active alerts",
+      "Run the PromQL expression on the Query page and switch to the graph view",
+      "Create a silence for the noisy alert from the Alerts page of Prometheus",
+      "Edit the alerting rule's threshold on the Rules page and save it",
+      "Change the Alertmanager route for the alert from the Status page"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "The Prometheus UI shows the configured alerting rules with their inactive, pending or firing state and active alerts, and its query page (the expression browser) runs PromQL and can show the result as a table or a graph over a chosen range.\n\n- Silences live in Alertmanager, not in Prometheus.\n- The Rules page is read-only; rules change in the rule files followed by a reload.\n- Routing is part of Alertmanager's own configuration, which Prometheus neither shows nor edits.",
+    "references": [
+      {
+        "title": "Expression browser",
+        "url": "https://prometheus.io/docs/visualization/browser/"
+      },
+      {
+        "title": "Alerting rules",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/"
+      }
+    ]
+  }
+]

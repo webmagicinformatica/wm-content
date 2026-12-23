@@ -1,0 +1,258 @@
+[
+  {
+    "exam": 1,
+    "objective": "4.1 Client libraries: histograms vs summaries",
+    "type": "single",
+    "prompt": "A team runs 40 replicas of a Go API behind a load balancer and instruments them with the official client library. For an SLO dashboard they need the 95th percentile request latency across all replicas, and they may want a different percentile later without redeploying. Which instrumentation should they use?",
+    "options": [
+      "A histogram of request duration in seconds, queried with `histogram_quantile()` over bucket rates summed across replicas",
+      "A summary of request duration in seconds with a 0.95 quantile objective on every replica, combined across replicas with `avg()`",
+      "A gauge set to the duration of each request in seconds, with `quantile_over_time()` applied to the series of every replica",
+      "A counter of total request time in milliseconds on every replica, divided by a request counter to derive the 95th percentile"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **histogram** exposes cumulative bucket counters that can be summed across replicas (`sum by (le) (rate(..._bucket[5m]))`) before `histogram_quantile()` is applied, and any percentile can be computed at query time.\n\n- Summary quantiles are calculated inside each process; averaging them across replicas is statistically meaningless, and the chosen quantiles are fixed in code.\n- A gauge only shows the last observed request at each scrape, so most requests are never seen.\n- Dividing total time by a request count gives the mean, not a percentile, and milliseconds break the base-unit convention.",
+    "references": [
+      {
+        "title": "Histograms and summaries",
+        "url": "https://prometheus.io/docs/practices/histograms/"
+      },
+      {
+        "title": "Metric types",
+        "url": "https://prometheus.io/docs/concepts/metric_types/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Instrumentation: batch jobs",
+    "type": "single",
+    "prompt": "A nightly batch job rebuilds the search index for an entire service and runs for about 4 minutes. The on-call team wants an alert when the job has not completed successfully for more than 26 hours. Which metric should the job report when it finishes?",
+    "options": [
+      "A gauge holding the Unix timestamp of the last successful run",
+      "A gauge holding the seconds elapsed since the last successful run, which the job updates every time it starts",
+      "A counter of successful runs that the job increments by one when it finishes",
+      "A histogram of rebuild duration in seconds, observed once at the end of each run"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The key metric of a batch job is **the last time it succeeded**, exported as a Unix timestamp gauge; an alert can then compute the age at query time from `time()` without any update logic in the job.\n\n- A gauge of elapsed seconds is only correct at the moment it is written: it stops growing when the job doesn't run, which is exactly when you need it.\n- Each run is a new process, so a pushed counter starts again at 1 every night and its value never shows when the last success happened.\n- A duration histogram describes how long runs take, not when the last one succeeded, and the Pushgateway keeps serving its last values even after the job stops running.",
+    "references": [
+      {
+        "title": "Instrumentation (best practices)",
+        "url": "https://prometheus.io/docs/practices/instrumentation/"
+      },
+      {
+        "title": "When to use the Pushgateway",
+        "url": "https://prometheus.io/docs/practices/pushing/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.3 Exporters: Pushgateway and honor_labels",
+    "type": "single",
+    "prompt": "Several batch jobs push their metrics to a Pushgateway, each with its own `job` name in the grouping key, such as `invoice-export`. In Prometheus the series appear with `job=\"pushgateway\"` and an extra `exported_job=\"invoice-export\"` label, which breaks alert rules that filter on `job`. What should you change?",
+    "options": [
+      "Set `honor_labels: true` in the scrape configuration of the job that scrapes the Pushgateway",
+      "Add a relabel rule to the Pushgateway scrape job that copies `__param_job` into the `job` label",
+      "Push every group with an `instance` label set to the Pushgateway address so the job label is kept",
+      "Rename the Prometheus scrape job for the Pushgateway from `pushgateway` to `invoice-export`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "By default Prometheus overwrites a scraped `job` or `instance` label with the target's own label and saves the original as `exported_job`/`exported_instance`. The Pushgateway README says to always set **`honor_labels: true`** on its scrape job, so the labels from the push are kept.\n\n- `__param_job` only exists when a `job` URL parameter is configured for the scrape, which is not how pushed groups are identified.\n- An `instance` label on the push does not change how the `job` conflict is resolved.\n- Renaming the scrape job would give every batch job's metrics the same `job` value, which is still wrong for the other jobs.",
+    "references": [
+      {
+        "title": "Pushgateway (README)",
+        "url": "https://github.com/prometheus/pushgateway"
+      },
+      {
+        "title": "Configuration: scrape_config",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/configuration/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.3 Exporters: blackbox multi-target pattern",
+    "type": "single",
+    "prompt": "A team probes two websites with the blackbox exporter using this scrape job:\n\n```yaml\n- job_name: blackbox-http\n  metrics_path: /probe\n  params:\n    module: [http_2xx]\n  static_configs:\n    - targets: [https://shop.example.com, https://api.example.com]\n  relabel_configs:\n    - source_labels: [__address__]\n      target_label: __param_target\n    - target_label: __address__\n      replacement: blackbox-exporter:9115\n```\n\nBoth probes run, but every result has `instance=\"blackbox-exporter:9115\"`, so a dashboard cannot show which site failed. What should you change?",
+    "options": [
+      "Add a relabel rule that copies `__param_target` into the `instance` label",
+      "Set `honor_labels: true` so the exporter's own `target` label is kept",
+      "Move both URLs into `params.target` next to `module` and remove `static_configs`",
+      "Add a `metric_relabel_configs` rule that copies `__address__` into `instance`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "In the multi-target pattern the site URL travels as the `target` URL parameter (`__param_target`), while `__address__` is rewritten to the exporter. Because `instance` defaults to the final `__address__`, you must **copy `__param_target` into `instance`** during target relabeling.\n\n- The blackbox exporter does not add a `target` label to its probe results, so `honor_labels` has nothing to keep.\n- Listing URLs under `params.target` does not create one target per URL, and `instance` would still be the exporter address.\n- Labels starting with `__` are removed after target relabeling, so they are not available to `metric_relabel_configs`, and `__address__` holds the exporter anyway.",
+    "references": [
+      {
+        "title": "Understanding and using the multi-target exporter pattern",
+        "url": "https://prometheus.io/docs/guides/multi-target-exporter/"
+      },
+      {
+        "title": "Blackbox exporter (README)",
+        "url": "https://github.com/prometheus/blackbox_exporter"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.3 Exporters: node exporter textfile collector",
+    "type": "single",
+    "prompt": "Each of 300 Linux hosts runs a nightly cron job that installs security updates. The operations team wants every host's last successful update time and the number of updated packages in Prometheus, with the same `instance` label as that host's other node metrics. Every host already runs node exporter. What should the cron job do?",
+    "options": [
+      "Write the metrics to a `.prom` file in the node exporter textfile collector directory with an atomic rename",
+      "Push the metrics to a central Pushgateway with an `instance` grouping label set to the host name of each machine",
+      "Start a small HTTP server that serves the metrics, and add every host's server to a static Prometheus scrape job",
+      "Send the metrics to the node exporter `/metrics` endpoint with an HTTP POST request at the end of each run"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "For batch jobs tied to a machine, the Prometheus documentation recommends the **node exporter textfile collector**: the job writes a `*.prom` file in the directory set by `--collector.textfile.directory`, atomically via a rename, and the metrics are scraped with the host's own labels.\n\n- The Pushgateway is meant for service-level batch jobs; per-instance groups are never forgotten when hosts are renamed or removed.\n- A cron job's HTTP server only exists while the job runs, so most scrapes would fail.\n- Node exporter does not accept pushed metrics; its `/metrics` endpoint is only read by scrapes.",
+    "references": [
+      {
+        "title": "When to use the Pushgateway",
+        "url": "https://prometheus.io/docs/practices/pushing/"
+      },
+      {
+        "title": "Node exporter (README)",
+        "url": "https://github.com/prometheus/node_exporter"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.4 Naming: metric names",
+    "type": "multiple",
+    "prompt": "A team reviews the metric names proposed for a new payments service before its first release. Which two proposals follow the Prometheus naming best practices? (Choose two.)",
+    "options": [
+      "`payments_request_duration_seconds`: a histogram of request latency",
+      "`payments_build_info`: a gauge with value 1 and `version` and `revision` labels",
+      "`payments_request_duration_milliseconds`: a histogram of request latency",
+      "`payments_requests_by_method_total`: a counter with a `method` label",
+      "`payments_disk_usage_percent`: a gauge that goes from 0 to 100"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Metric names should use **base units** with a unit suffix (`_seconds`), and metadata about the running binary is exposed as an **`_info`** pseudo-metric with value 1 and the details as labels.\n\n- Milliseconds are not a base unit; durations should be in seconds and converted by graphing tools.\n- Label names do not belong in the metric name (`by_method`), because the name becomes confusing once the label is aggregated away.\n- Percentages should be exposed as a ratio from 0 to 1, with a `_ratio` suffix.",
+    "references": [
+      {
+        "title": "Metric and label naming",
+        "url": "https://prometheus.io/docs/practices/naming/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.4 Labels: cardinality",
+    "type": "single",
+    "prompt": "HTTP middleware labels `http_requests_total` with the raw request path, so series appear for `/orders/18273`, `/orders/18274` and thousands more, and the number of series grows every day. The team still wants per-endpoint request rates. What should they do?",
+    "options": [
+      "Hash each path into a short value before using it as the label",
+      "Label requests with the route template, such as `/orders/:id`, instead of the raw path",
+      "Move the path into the metric name, such as `http_requests_orders_18273_total`",
+      "Keep the raw path but lower `scrape_interval` so fewer samples are stored"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Every distinct label value is a separate time series, so raw paths that contain IDs create unbounded cardinality. The route template is a small, bounded set of values that still gives per-endpoint rates.\n\n- Hashing shortens values but keeps one series per path.\n- Metric names must never be generated from data; this creates the same number of series and breaks aggregation.\n- A different scrape interval changes how many samples are stored, not how many series exist.",
+    "references": [
+      {
+        "title": "Metric and label naming",
+        "url": "https://prometheus.io/docs/practices/naming/"
+      },
+      {
+        "title": "Instrumentation (best practices)",
+        "url": "https://prometheus.io/docs/practices/instrumentation/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Instrumentation: online-serving systems",
+    "type": "multiple",
+    "prompt": "A team instruments an HTTP API that customers call synchronously. They want Prometheus to compute an error ratio and latency percentiles for their SLOs, across all instances of the service. Which two metrics should they add? (Choose two.)",
+    "options": [
+      "A counter of handled requests, labelled by method and status code",
+      "A histogram of request duration in seconds",
+      "A gauge of the percentage of failed requests in the last minute",
+      "A gauge of the duration of the most recent request",
+      "A gauge of the average request duration since process start"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "For online-serving systems the key metrics are **requests, errors and latency**. A request counter with a status code label gives both total and failed requests, so `rate()` and division compute the error ratio, and a **histogram** gives aggregatable latency percentiles.\n\n- A percentage computed in the application cannot be correctly averaged across instances; expose counters and let Prometheus compute ratios.\n- The duration of the most recent request misses every request between scrapes.\n- An average since process start hides recent changes, and Prometheus can compute averages itself from a histogram's `_sum` and `_count`.",
+    "references": [
+      {
+        "title": "Instrumentation (best practices)",
+        "url": "https://prometheus.io/docs/practices/instrumentation/"
+      },
+      {
+        "title": "Writing exporters",
+        "url": "https://prometheus.io/docs/instrumenting/writing_exporters/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.3 Exporters: writing exporters",
+    "type": "single",
+    "prompt": "A team writes an exporter for an in-house queue server. The exporter polls the server's stats API every 60 seconds on its own timer, caches the results and exposes them with the poll time as an explicit sample timestamp. A reviewer asks them to follow the Prometheus guidelines for exporters. What should they change?",
+    "options": [
+      "Fetch the stats when Prometheus scrapes the exporter, and expose them without explicit timestamps",
+      "Keep the 60-second timer, and set the Prometheus scrape interval to exactly 60 seconds so samples line up",
+      "Keep the explicit timestamps, and push the results to a Pushgateway after every poll of the stats API",
+      "Poll every 5 seconds instead, and expose the average of the last 12 polls with an explicit timestamp"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Exporters should collect from the application **synchronously, when Prometheus scrapes them**, and should not set timestamps; Prometheus assigns the scrape time. Caching is only acceptable for metrics that are very expensive to fetch, and that should be noted in the HELP string.\n\n- Aligning intervals still leaves an independent timer, so data can be up to a full interval stale and the two clocks drift.\n- The Pushgateway is for service-level batch jobs, not for a long-running exporter, and its documentation advises against pushing timestamps.\n- Averaging polls in the exporter discards detail that Prometheus could compute itself with its own functions.",
+    "references": [
+      {
+        "title": "Writing exporters",
+        "url": "https://prometheus.io/docs/instrumenting/writing_exporters/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.4 Structuring metrics: counter vs gauge",
+    "type": "single",
+    "prompt": "A custom collector exposes the current number of queued jobs as a metric of type counter named `worker_queue_jobs_total`. When the queue drains, the value drops, and dashboards that use `rate()` on it show large false spikes. What should the team do?",
+    "options": [
+      "Expose the value as a gauge named `worker_queue_jobs` and graph it directly",
+      "Keep the counter and use `irate()` so only the last two samples are used",
+      "Keep the counter type but drop the `_total` suffix so PromQL treats it as a gauge",
+      "Expose a histogram of queue lengths that the collector observes on each scrape"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "If a value can go down, it is a **gauge**; the `_total` suffix is reserved for counters. The current queue length is a snapshot, so it should be a gauge graphed as is (you never take `rate()` of a gauge).\n\n- `irate()` also treats every drop as a counter reset, so the false spikes remain.\n- PromQL functions do not change behaviour based on the metric name, and the type would still be wrong.\n- A histogram of observed queue lengths adds series and complexity for a value that is a simple point-in-time reading.",
+    "references": [
+      {
+        "title": "Instrumentation (best practices)",
+        "url": "https://prometheus.io/docs/practices/instrumentation/"
+      },
+      {
+        "title": "Metric types",
+        "url": "https://prometheus.io/docs/concepts/metric_types/"
+      }
+    ]
+  }
+]

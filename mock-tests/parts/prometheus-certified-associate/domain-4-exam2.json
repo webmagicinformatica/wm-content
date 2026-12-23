@@ -1,0 +1,246 @@
+[
+  {
+    "exam": 2,
+    "objective": "4.1 Client libraries: multi-process applications",
+    "type": "single",
+    "prompt": "A Python web application runs under Gunicorn with 8 worker processes per host and uses the official Python client library. Each scrape of `/metrics` is answered by whichever worker receives it, so counters jump up and down between scrapes and `rate()` graphs are erratic. What should the team do?",
+    "options": [
+      "Use the client library's multiprocess mode, which combines values that workers write to a shared directory",
+      "Add a `worker` label to every metric and let the load balancer spread scrapes evenly across the 8 workers",
+      "Push each worker's metrics every 15 seconds to a Pushgateway, all of them using the same grouping key",
+      "Replace the counters with summaries, because Prometheus merges summary quantiles reported by each worker"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The Python client's **multiprocess mode** is designed for pre-fork servers such as Gunicorn: each worker writes its values to files in a shared directory, and the `/metrics` handler aggregates them into one consistent view.\n\n- A `worker` label does not help when each scrape still reaches a single random worker, so most series are missing from each scrape.\n- Pushes to the same grouping key replace each other, so only the last worker's values would survive.\n- Summary quantiles cannot be merged by Prometheus, and the scrape would still see only one worker.",
+    "references": [
+      {
+        "title": "Prometheus Python client (README)",
+        "url": "https://github.com/prometheus/client_python"
+      },
+      {
+        "title": "Client libraries",
+        "url": "https://prometheus.io/docs/instrumenting/clientlibs/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.1 Client libraries: initialising labelled metrics",
+    "type": "single",
+    "prompt": "A service counts requests with `myapp_http_requests_total` and a `code` label. After every deployment, the error ratio panel shows no data instead of 0 until the first HTTP 500 occurs, and an alert on that ratio cannot fire during that time. What should the developers change in the code?",
+    "options": [
+      "Initialise the counter for each expected `code` value at startup so it is exported as 0",
+      "Start the counter at 1 instead of 0 so `rate()` always has two samples to compare at the first scrape",
+      "Replace the label with one metric per code, such as `myapp_http_500_total`, created when the service starts",
+      "Convert the counter to a gauge that the service resets to 0 after every scrape of its `/metrics` endpoint"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Series that only appear when something happens are hard to query. Client libraries export 0 automatically only for metrics **without labels**; for labelled metrics you should **initialise the known label values** at startup so they are exported as 0.\n\n- Starting at 1 misreports the count and does not create series for codes that have not occurred.\n- Building metric names from data (one name per code) goes against the rule that names are never procedurally generated, and prevents aggregation over a label.\n- A gauge reset on every scrape breaks with more than one Prometheus server and loses the counter semantics that `rate()` relies on.",
+    "references": [
+      {
+        "title": "Instrumentation (best practices)",
+        "url": "https://prometheus.io/docs/practices/instrumentation/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Instrumentation: offline processing",
+    "type": "multiple",
+    "prompt": "A data pipeline has several stages that read items from a queue, transform them and pass them on. Nobody waits for an immediate response, and the team wants to see throughput and backlog for each stage. Which two metrics should each stage expose? (Choose two.)",
+    "options": [
+      "A counter of items received by the stage",
+      "A gauge of items currently in progress",
+      "A gauge of items per second over the last minute",
+      "A counter of items labelled by batch ID",
+      "A gauge of average processing time since start"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "For offline processing, the instrumentation guide says to track, for each stage, **the items coming in, how many are in progress**, the last time something was processed and how many items were sent out.\n\n- A per-second rate computed in the application duplicates what `rate()` does more accurately from a counter.\n- A batch ID label is unbounded and creates a new series for every batch.\n- An average since process start hides recent changes; a histogram or `_sum`/`_count` pair lets Prometheus compute averages over any window.",
+    "references": [
+      {
+        "title": "Instrumentation (best practices)",
+        "url": "https://prometheus.io/docs/practices/instrumentation/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Instrumentation: performance-critical code",
+    "type": "single",
+    "prompt": "A Go service processes about 500,000 messages per second in a tight loop. Profiling shows measurable time spent on `requestsTotal.WithLabelValues(topic).Inc()`, which is called for every message; there are only five topics. The team wants to keep the metric and its `topic` label. What should they do?",
+    "options": [
+      "Look up the child counter for each topic once, keep it, and call `Inc()` on that stored child inside the loop",
+      "Replace the counter with a gauge, keep a running total in a local variable and call `Set()` for each message",
+      "Replace the counter with a histogram, because client libraries record histogram observations more cheaply",
+      "Replace the counter with a summary that has quantile objectives, because summaries batch updates internally"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The instrumentation guide notes that in code called very often you should limit metric updates and **cache the result of the label lookup**, for example the value returned by `With()` or `WithLabelValues()` in Go. Incrementing a stored child avoids the label lookup on every message.\n\n- A gauge set to a running total is the wrong type for a monotonically increasing count and is no cheaper.\n- A histogram observation updates more values than a counter increment, not fewer.\n- Summaries with quantile objectives are among the most expensive types to update.",
+    "references": [
+      {
+        "title": "Instrumentation (best practices)",
+        "url": "https://prometheus.io/docs/practices/instrumentation/"
+      },
+      {
+        "title": "Prometheus Go client library",
+        "url": "https://github.com/prometheus/client_golang"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.3 Exporters: Pushgateway pitfalls",
+    "type": "multiple",
+    "prompt": "A platform team proposes that all 200 instances of their long-running microservices push metrics every 15 seconds to one central Pushgateway instead of being scraped by Prometheus. Which two problems does this design introduce? (Choose two.)",
+    "options": [
+      "The `up` metric no longer shows the health of each service instance",
+      "Series of removed instances stay exposed until deleted through the API",
+      "The Pushgateway sums counters from all instances into one series",
+      "The Pushgateway drops a group five minutes after its last push",
+      "Prometheus refuses counters that arrive through a Pushgateway"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "The Pushgateway documentation lists the pitfalls of using it for general collection: Prometheus only scrapes the Pushgateway, so **`up` reflects the Pushgateway, not each instance**, and the Pushgateway **never forgets pushed series** unless they are deleted through its API. It also becomes a single point of failure and a bottleneck.\n\n- The Pushgateway stores each group as pushed; it does not aggregate counters across groups.\n- It has no expiry; that missing expiry is exactly the stale-series problem.\n- Prometheus scrapes pushed counters like any other metric type.",
+    "references": [
+      {
+        "title": "When to use the Pushgateway",
+        "url": "https://prometheus.io/docs/practices/pushing/"
+      },
+      {
+        "title": "Pushgateway (README)",
+        "url": "https://github.com/prometheus/pushgateway"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.3 Exporters: Pushgateway PUT and POST",
+    "type": "single",
+    "prompt": "A two-step batch job pushes to the same Pushgateway group, `/metrics/job/nightly-export`. Step 1 pushes `export_rows_processed`; step 2 later pushes `export_last_success_timestamp_seconds`. Both use PUT, and after step 2 the rows metric is gone from the group. What should the team change?",
+    "options": [
+      "Send the step 2 push with POST, which replaces only metrics with the same name in the group",
+      "Set `honor_labels: true` on the Pushgateway scrape job so the metrics of both pushes are kept",
+      "Add explicit timestamps to each pushed sample so the Pushgateway keeps both pushed versions",
+      "Send a DELETE for the group before step 2 so the step 2 push is merged with the step 1 metrics"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **PUT** replaces all metrics in the group identified by the grouping key, while a **POST** replaces only metrics with the same names as those in the push. In the Python client these correspond to `push_to_gateway` and `pushadd_to_gateway`.\n\n- `honor_labels` controls label conflicts when Prometheus scrapes; it does not change what the Pushgateway stores.\n- Timestamps do not make the Pushgateway keep several versions of a group, and pushing them is discouraged.\n- A DELETE removes step 1's metrics, which is the opposite of what is needed.",
+    "references": [
+      {
+        "title": "Pushgateway (README)",
+        "url": "https://github.com/prometheus/pushgateway"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.3 Exporters: node exporter collectors",
+    "type": "single",
+    "prompt": "On a group of hosts, one node exporter collector that is enabled by default, `hwmon`, takes several seconds per scrape because of a slow hardware sensor driver, which makes those scrapes time out. The team does not need hardware sensor data from these hosts and wants to keep every other default collector. What should they do?",
+    "options": [
+      "Start node exporter on those hosts with the `--no-collector.hwmon` flag",
+      "Add a `metric_relabel_configs` rule that drops every `node_hwmon_` series",
+      "Raise the scrape interval for those hosts from 15 seconds to 2 minutes",
+      "Start node exporter on those hosts with `--collector.disable-defaults`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A collector that is enabled by default is turned off with **`--no-collector.<name>`**, so the slow driver is no longer read during scrapes.\n\n- Metric relabeling runs in Prometheus after the scrape, so the collector still runs on the host and the scrape still times out.\n- A longer interval makes slow scrapes less frequent but each one still waits for the sensors.\n- `--collector.disable-defaults` turns off every default collector, including CPU, memory and filesystem, unless each one is enabled again.",
+    "references": [
+      {
+        "title": "Node exporter (README)",
+        "url": "https://github.com/prometheus/node_exporter"
+      },
+      {
+        "title": "Monitoring Linux host metrics with the Node Exporter",
+        "url": "https://prometheus.io/docs/guides/node-exporter/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.3 Exporters: deploying exporters",
+    "type": "single",
+    "prompt": "A company runs 30 instances of an in-house queue server that has no native Prometheus metrics. One engineer proposes a single central exporter that reads the list of instances from its own configuration file, queries all of them on every scrape and adds an `instance` label to each result. Which approach do the Prometheus exporter guidelines recommend instead?",
+    "options": [
+      "Run one exporter beside each queue server and let Prometheus service discovery find each exporter as a target",
+      "Run the central exporter, and point it at a load balancer so that each scrape reads a single random instance",
+      "Have every queue server push its statistics to a shared Pushgateway, with the host name in the grouping key",
+      "Run the central exporter, and give it one HTTP port per instance so that Prometheus scrapes each port in turn"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The guidelines say **each exporter should monitor exactly one application instance**, preferably on the same machine, and that **all service discovery is done in Prometheus**, not in exporters. That way each instance is a target with its own `up` metric and labels.\n\n- Reading a random instance through a load balancer only suits business queries where it does not matter which instance answers, not per-instance health.\n- The Pushgateway is meant for service-level batch jobs, not for long-running servers.\n- Separate ports on one central exporter still keep service discovery inside the exporter and make it a single point of failure.",
+    "references": [
+      {
+        "title": "Writing exporters",
+        "url": "https://prometheus.io/docs/instrumenting/writing_exporters/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.4 Structuring metrics: totals and ratios",
+    "type": "single",
+    "prompt": "An exporter exposes cache statistics like this:\n\n```\nmyapp_cache_requests_total{result=\"hit\"} 900\nmyapp_cache_requests_total{result=\"miss\"} 100\nmyapp_cache_requests_total{result=\"total\"} 1000\n```\n\nDashboards that use `sum(rate(myapp_cache_requests_total[5m]))` report twice the real request rate. How should the exporter expose these statistics?",
+    "options": [
+      "As two counters: `myapp_cache_requests_total` for all lookups and `myapp_cache_hits_total` for hits",
+      "With the `result` label kept, plus a `result=\"ratio\"` series that holds the hit percentage",
+      "With the `total` series replaced by an unlabelled `myapp_cache_requests_total` sample in the metric",
+      "As a single gauge, `myapp_cache_hit_ratio_percent`, computed by the exporter on a scale of 0 to 100"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A metric should make sense when summed, so it must never include its own total as a label value. For hits and misses the exporter guidelines recommend **one counter for the total and one for the hits**, which makes the hit ratio a simple division of rates.\n\n- A `ratio` series mixes a percentage with counts in one metric, so `sum()` is still meaningless.\n- An unlabelled sample beside labelled ones in the same metric also breaks `sum()`, and the guidelines explicitly say not to do it.\n- A precomputed percentage loses the raw counts and cannot be aggregated across instances; ratios should be computed in Prometheus.",
+    "references": [
+      {
+        "title": "Writing exporters",
+        "url": "https://prometheus.io/docs/instrumenting/writing_exporters/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.4 Labels: target labels",
+    "type": "single",
+    "prompt": "A team builds an application that other teams deploy into many Kubernetes clusters in several regions. Users want `region` and `env` labels on all of the application's metrics. A developer plans to read both values from environment variables and attach them to every metric in the code. What should the team do instead?",
+    "options": [
+      "Leave both labels out of the code and let Prometheus attach them as target labels when scraping",
+      "Encode both values in every metric name at startup, for example as `myapp_eu_prod_requests_total`",
+      "Push all metrics through a Pushgateway, with `region` and `env` added to each group's grouping key",
+      "Expose both values as labels on the `up` metric, so they are joined automatically to the other series"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Labels such as region, cluster or environment describe where a target sits in your infrastructure, so they are **target labels**: Prometheus attaches them through service discovery and relabeling in the scrape configuration. An application should not decide its own place in the label taxonomy.\n\n- Metric names must never be generated from data; this also prevents aggregating across regions.\n- The Pushgateway is meant for service-level batch jobs, not for long-running applications.\n- `up` is generated by Prometheus for each scrape, an application cannot set its labels, and no automatic join exists.",
+    "references": [
+      {
+        "title": "Writing exporters",
+        "url": "https://prometheus.io/docs/instrumenting/writing_exporters/"
+      },
+      {
+        "title": "Configuration: scrape_config and relabeling",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/configuration/"
+      }
+    ]
+  }
+]
