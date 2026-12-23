@@ -144,3 +144,28 @@ and KCNA can list any of them where a hands-on app lesson fits.
 | `k8s-dev.16` | ResourceQuota and LimitRange: namespace budgets and defaults | 6 |
 | `k8s-dev.17` | Troubleshooting access to an app: Service selectors, ports, EndpointSlices and DNS | 7 |
 | `k8s-dev.18` | Ingress rules in depth: hosts, paths, pathType, ingressClassName and default backends | 7 |
+
+## `cloudnative.*`: planned and written by CB32 (KCNA)
+
+Overview depth (what it is, why it exists, the main options, the words that point to each answer), current names as
+of Dec 2026, 5-6 minutes, course-neutral. KCNA reuses `k8s-core.*`, `k8s-dev.13` and `.17` (kubectl debug, troubleshooting access)
+and `k8s-security.*` (4Cs, NetworkPolicy) for hands-on topics, so these cover only what those families don't.
+CB32 also writes the library lesson `core-containers.07` (Beyond Docker: OCI, containerd, Podman and orchestration).
+
+| Key | Title | Minutes |
+|---|---|---|
+| `cloudnative.01` | What cloud native means: the CNCF definition, microservices and the twelve factors | 6 |
+| `cloudnative.02` | Container runtimes in Kubernetes: the CRI, containerd, CRI-O and sandboxed runtimes | 6 |
+| `cloudnative.03` | Service mesh: what Istio and Linkerd add, sidecar and ambient modes | 6 |
+| `cloudnative.04` | How an API request is checked: authentication, authorization and admission control | 6 |
+| `cloudnative.05` | Cloud native application delivery: CI/CD pipelines and container builds | 5 |
+| `cloudnative.06` | Progressive delivery: rolling, blue-green and canary with Argo Rollouts and Flagger | 5 |
+| `cloudnative.07` | GitOps tools compared: Argo CD and Flux | 5 |
+| `cloudnative.08` | Serverless on Kubernetes: Knative, functions and scale to zero | 5 |
+| `cloudnative.09` | Open standards that make cloud native portable: OCI, CRI, CNI, CSI and OpenTelemetry | 5 |
+| `cloudnative.10` | Telemetry on Kubernetes: Prometheus, OpenTelemetry, Fluent Bit and where signals go | 6 |
+| `cloudnative.11` | Cost management for Kubernetes: rightsizing, autoscaling and OpenCost | 5 |
+| `cloudnative.12` | The CNCF: governance, the TOC and project maturity (sandbox, incubating, graduated) | 5 |
+| `cloudnative.13` | How Kubernetes is built: SIGs, KEPs, the release cycle and how to contribute | 6 |
+| `cloudnative.14` | A map of the CNCF landscape: the key projects by category | 6 |
+| `cloudnative.15` | Cloud native roles: DevOps, SRE, platform engineering and internal developer platforms | 5 |
