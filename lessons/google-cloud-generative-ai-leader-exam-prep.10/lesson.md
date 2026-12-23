@@ -32,7 +32,7 @@ An **agent** is software that pursues a goal by reasoning, using tools and takin
 
 Unlike a chatbot that only answers, an agent can take actions in other systems, within the limits you set.
 
-Agents can be **built** with Agent Platform, or used **ready-made** in **Gemini Enterprise**, Google's agent platform for employees.
+Agents can be **built** with Agent Platform, or used **ready-made** in **Gemini Enterprise**, Google's front door to AI and agents for employees.
 
 ## 5. Applications
 

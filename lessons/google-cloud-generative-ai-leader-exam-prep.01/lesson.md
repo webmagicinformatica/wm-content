@@ -57,16 +57,16 @@ Each topic group ends with a quiz, and most have a hands-on lab in free tools. A
 
 ## A worked example: planning study time by weight
 
-Meera is a sales operations manager. She can study for about five hours a week for six weeks, which is thirty hours in total. She divides her time roughly by weight:
+Meera is a sales operations manager. She can study for about five hours a week for six weeks, which is thirty hours in total. She gives the first five weeks (25 hours) to the four domains, roughly by weight:
 
 | Domain | Weight | Her hours |
 |---|---|---|
-| Fundamentals | about 30% | 9 |
-| Google Cloud offerings | about 35% | 10 |
-| Improving output | about 20% | 6 |
-| Business strategy | about 15% | 5 |
+| Fundamentals | about 30% | 8 |
+| Google Cloud offerings | about 35% | 9 |
+| Improving output | about 20% | 5 |
+| Business strategy | about 15% | 3 |
 
-She keeps the final week for the practice exams and for revising the topics she got wrong. The numbers are illustrative; the point is that time follows weight, adjusted for what you already know.
+She keeps the final week's five hours for the practice exams and for revising the topics she got wrong. The numbers are illustrative; the point is that time follows weight, adjusted for what you already know.
 
 ## Try it
 
