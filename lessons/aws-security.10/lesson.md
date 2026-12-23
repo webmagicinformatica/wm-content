@@ -14,7 +14,7 @@ Your account has dozens of servers, a few container images, some Lambda function
 
 **Amazon GuardDuty** continuously watches for malicious or unexpected activity. It analyses AWS CloudTrail management events, VPC Flow Logs and DNS logs, and can add optional protection plans (for example for Amazon S3 data events or Amazon EKS). It uses threat intelligence (lists of known bad IP addresses and domains) and machine learning to spot unusual behaviour.
 
-Typical findings: an EC2 instance communicating with a known crypto-mining server, API calls from a known malicious IP address, or credentials being used from an unusual location. You turn it on with a few clicks, and there is no agent to install for the basic data sources. New accounts get a 30-day free trial.
+Typical findings: an EC2 instance communicating with a known crypto-mining server, API calls from a known malicious IP address, or credentials being used from an unusual location. You turn it on with a few clicks, and there is no agent to install for the basic data sources. The first time you enable it in an account and Region, you get a 30-day free trial.
 
 ## Amazon Inspector: vulnerability scanning
 
@@ -30,7 +30,7 @@ Typical findings: an EC2 instance communicating with a known crypto-mining serve
 
 ## AWS Security Hub: one view
 
-**AWS Security Hub** collects findings from GuardDuty, Inspector, Macie and other services and partner tools into one place. It also runs checks against standards such as **AWS Foundational Security Best Practices** and the **CIS AWS Foundations Benchmark**, and gives you a security score.
+**AWS Security Hub** collects findings from GuardDuty, Inspector, Macie and other services and partner tools into one place. Its posture checks against standards such as **AWS Foundational Security Best Practices** and the **CIS AWS Foundations Benchmark**, with a security score, now run in **AWS Security Hub CSPM**, the original Security Hub renamed in December 2025. Exam questions call both simply AWS Security Hub.
 
 ## Network controls are different
 
@@ -55,7 +55,7 @@ Typical findings: an EC2 instance communicating with a known crypto-mining serve
 
 ## Try it
 
-1. In the AWS Management Console open **Amazon GuardDuty** and read the overview page. If you enable it, the 30-day free trial applies to new accounts.
+1. In the AWS Management Console open **Amazon GuardDuty** and read the overview page. If you enable it, the 30-day free trial applies the first time you turn it on in an account and Region.
 2. Open **Findings** and choose **Generate sample findings** to see example findings without any real threat.
 3. Clean up: if you enabled GuardDuty only to explore, go to **Settings** and choose **Disable GuardDuty** (or suspend it) so you are not charged after the trial.
 

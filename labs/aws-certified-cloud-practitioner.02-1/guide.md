@@ -14,8 +14,9 @@
    - Name: `clf-lab-shop`
    - Description: `Small web shop for the review lab`
    - Environment: **Pre-production**
+   - Review owner: your name or email address
    - Regions: **AWS Regions**, then `us-east-1`
-4. Choose **Next**. On the lens page, keep **AWS Well-Architected Framework** selected, then choose **Define workload**.
+4. Choose **Next**. On **Apply profile**, choose **Next** without selecting one. On the lens page, keep **AWS Well-Architected Framework** selected, then choose **Define workload**.
 
 The workload page opens with the overview and a **Start reviewing** button.
 

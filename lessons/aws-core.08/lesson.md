@@ -26,6 +26,8 @@ What drives the choice: how quickly it must move, the cost and risk of change, t
 - **Migration Evaluator** builds a business case: what your current estate would cost on AWS.
 - **AWS Migration Hub** gives one place to track the progress of migrations across tools.
 
+AWS Application Discovery Service and AWS Migration Hub closed to new customers on 7 November 2025; **AWS Transform** is AWS's recommended path for discovery and migration planning. Both still appear in the exam guide, so learn what they do.
+
 **Move servers**
 
 - **AWS Application Migration Service** is the main service for **rehosting**: it continuously replicates source servers (physical, virtual or in another cloud) to AWS at the block level, lets you test, and then cuts over with minimal downtime.
@@ -43,13 +45,13 @@ What drives the choice: how quickly it must move, the cost and risk of change, t
 |---|---|---|
 | Old intranet, rarely used | Retire | None |
 | Customer website on Linux servers | Rehost | Application Discovery Service, then Application Migration Service |
-| Orders database on Oracle | Replatform to Amazon Aurora PostgreSQL | AWS SCT to convert, AWS DMS with ongoing replication, then cut over |
+| Orders database on Oracle | Refactor (re-architect) to Amazon Aurora PostgreSQL, because the engine changes | AWS SCT to convert, AWS DMS with ongoing replication, then cut over |
 
 All three are tracked in **AWS Migration Hub**.
 
 ## Try it
 
-1. In the AWS Management Console, open **AWS Migration Hub** and read the overview page of the migration journey.
+1. Open the **AWS Transform** page on aws.amazon.com and read how it discovers servers and plans migrations.
 2. Open **AWS Application Migration Service** and **AWS Database Migration Service** and read their getting started pages. Don't create anything; nothing to clean up.
 
 ## Exam tips

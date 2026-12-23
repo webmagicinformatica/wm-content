@@ -32,7 +32,7 @@ EOF
 ```
 
 3. Run `cat bucket.yaml` to check it. You'll see the same YAML.
-4. Download it to your computer: choose **Actions**, then **Download file**, and type `bucket.yaml`.
+4. Download it to your computer: choose **Actions**, then **Download file**, and type `/home/cloudshell-user/bucket.yaml`.
 
 The template doesn't name the bucket, so CloudFormation picks a unique name for you.
 
@@ -60,9 +60,9 @@ cat bucket.yaml
 
 The `Tags` list now has `project` and `owner`. You can use your first name instead of `learner`.
 
-2. Download the file again (**Actions**, **Download file**, `bucket.yaml`).
+2. Download the file again (**Actions**, **Download file**, `/home/cloudshell-user/bucket.yaml`).
 3. In CloudFormation, select `clf-lab-stack`, choose **Stack actions**, then **Create change set for current stack**.
-4. Choose **Replace current template**, **Upload a template file**, choose the new `bucket.yaml`, and go through **Next** to **Submit**. Name the change set `add-owner-tag`.
+4. Choose **Replace existing template**, **Upload a template file**, choose the new `bucket.yaml`, and go through **Next** to **Submit**. Name the change set `add-owner-tag`.
 5. Open the change set and read the **Changes**: one **Modify** action on `LabBucket`, with **Replacement** `False`. The bucket will be updated in place, not rebuilt.
 6. Choose **Execute change set**, keep the defaults, and choose **Execute change set**. Wait for `UPDATE_COMPLETE`.
 

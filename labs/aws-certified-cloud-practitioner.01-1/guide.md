@@ -10,7 +10,7 @@
 
 1. Sign in at the AWS console with **Root user** and your account email address.
 2. Choose your account name at the top right, then **Security credentials**.
-3. Under **Multi-factor authentication (MFA)**, choose **Assign MFA device**.
+3. Under **Multi-factor authentication (MFA)**, choose **Assign MFA device**. If a device is already listed (AWS now asks root users to register one at sign-in), skip to section 2.
 4. Device name: `root-mfa`. Choose **Authenticator app** (or **Passkey or security key**) and choose **Next**.
 5. For an authenticator app, scan the QR code, then type two codes in a row into **MFA code 1** and **MFA code 2**. Choose **Add MFA**.
 

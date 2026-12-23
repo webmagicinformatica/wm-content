@@ -48,7 +48,7 @@ The **AWS Well-Architected Tool** in the console asks structured questions about
 
 A small company runs its whole web shop, database included, on one large server.
 
-1. **Design for failure:** move the database to **Amazon RDS** with a standby in a second Availability Zone, and run the web tier on two instances in two Availability Zones behind a load balancer.
+1. **Design for failure:** move the database to **Amazon RDS** with a standby in a second Availability Zone, and run the web tier on two instances in two Availability Zones behind a load balancer. If the main database's zone fails, RDS fails over to the standby automatically and the connection endpoint stays the same.
 2. **Loose coupling:** send "order placed" messages to an **Amazon SQS** queue, so a slow email service no longer slows checkout.
 3. **Automation:** describe the whole setup in an **AWS CloudFormation** template, so a new test environment takes minutes.
 4. **Managed services:** backups and patching of the database are now done by AWS.

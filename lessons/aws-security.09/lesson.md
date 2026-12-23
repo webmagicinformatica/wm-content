@@ -8,6 +8,7 @@ On Monday morning a storage bucket is gone, a security group allows traffic from
 
 - **Event history** shows the last **90 days** of management events in each Region by default, at no extra charge.
 - To keep logs longer, create a **trail** that delivers log files to an **Amazon S3** bucket (and optionally to Amazon CloudWatch Logs).
+- A trail in a locked-down S3 bucket (ideally in a separate logging account) keeps the record even if someone later tries to cover their tracks.
 - Think of it as the building's visitor book.
 
 ## AWS Config: what changed

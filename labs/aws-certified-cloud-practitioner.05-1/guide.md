@@ -31,7 +31,7 @@
 2. In the **Visual** editor, choose service **S3**.
 3. Under **Actions allowed**, expand **List** and tick **ListBucket**; expand **Read** and tick **GetObject**.
 4. Under **Resources**, choose **Specific**. For **bucket**, choose **Add ARNs** and type the bucket name `clf-lab-example-bucket`. For **object**, add the same bucket name and tick **Any object name**.
-5. Choose **JSON** to see the result. It should look like this (spacing may differ):
+5. Choose **JSON** to see the result. It should contain these actions and resources, possibly combined in one statement with a `Sid` such as `VisualEditor0` (layout may differ):
 
 ```json
 {

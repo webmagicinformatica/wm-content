@@ -29,6 +29,8 @@ These are **AWS's** reports about **AWS's** controls. They help your auditors, b
 3. Open one event. Read the **User name**, **Event time**, **Source IP address** and **AWS region**.
 4. Choose **View event** (or expand **Event record**) to see the JSON, including whether MFA was used (`MFAUsed`).
 
+If no event appears, switch the Region selector to the Region your console opened in after sign-in and look again: sign-in events are recorded in the Region of the sign-in endpoint.
+
 ## 4. Filter by service
 
 1. Clear the filter. Choose **Event source** and type `s3.amazonaws.com`.

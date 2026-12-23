@@ -11,7 +11,7 @@ The exam is for anyone who needs **overall knowledge of the AWS Cloud**, technic
 | Item | Detail |
 |---|---|
 | Questions | **65**: 50 scored and **15 unscored** (not marked, and you can't tell which they are) |
-| Time | **90 minutes** |
+| Time | **90 minutes** (a little under 1.5 minutes per question) |
 | Question types | **Multiple choice** (one right answer from four) and **multiple response** (two or more right answers from five or more) |
 | Multiple response | You must choose **every** right answer to score the question |
 | Delivery | A Pearson VUE test centre, or online with a proctor |

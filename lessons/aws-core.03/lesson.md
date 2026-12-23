@@ -32,7 +32,7 @@ Two benefits come up again and again:
 
 ## What AWS runs, and what you still own
 
-Moving to the cloud doesn't hand over everything. AWS runs the physical data centres, the hardware, the network and the software that operates its services. You still decide what you build, who can access it, how your data is protected and how your resources are configured. This split is called the **shared responsibility model**, and it gets its own close look when we study security.
+Moving to the cloud doesn't hand over everything. AWS runs the physical data centres, the hardware, the network and the software that operates its services. You still decide what you build, who can access it, how your data is protected and how your resources are configured. This split is called the **shared responsibility model**, and it is a topic of its own.
 
 ## Worked example: the festival week
 

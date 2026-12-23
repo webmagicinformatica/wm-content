@@ -10,12 +10,12 @@ When you create an AWS account, you sign up with an email address and password. 
 
 A small set of tasks needs the root user. Examples from the AWS documentation:
 
-- Change account settings: the account name, root email address, root password and root access keys.
+- Change the root user's email address, password or access keys (for a standalone account; other settings such as the account name and contacts don't need root).
 - Restore IAM user permissions, for example when the only administrator has locked themselves out.
 - Activate IAM access to the Billing and Cost Management console.
 - View certain tax invoices.
-- Close the AWS account.
-- Change or cancel your AWS Support plan.
+- Close a standalone AWS account, or reopen an account you closed.
+- Edit or delete an Amazon SQS queue policy that denies all principals.
 - Register as a seller in the Reserved Instance Marketplace.
 - Configure an Amazon S3 bucket for **MFA delete**.
 - Edit or delete an S3 bucket policy that denies all principals.
@@ -66,7 +66,7 @@ Applications need secrets too, such as database passwords. Keep them out of code
 
 ## Exam tips
 
-- Closing an account, changing the support plan, or changing the root email address needs the **root user**.
+- Closing a standalone account, changing the root email address or password, or turning on S3 MFA delete needs the **root user**. Changing the support plan no longer does.
 - Best practice for root: enable **MFA**, remove root access keys, and use it only for root-only tasks.
 - For applications on AWS, prefer **IAM roles** (temporary credentials) to long-term access keys.
 - Password rules for IAM users are set with an **IAM password policy**.

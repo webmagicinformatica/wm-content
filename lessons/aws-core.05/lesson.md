@@ -4,7 +4,7 @@ A ticket website goes on sale at nine in the morning. At 8:59 it has a few hundr
 
 ## High availability and fault tolerance
 
-- **High availability** means a system keeps serving users when a part of it fails. On AWS the usual way is to run copies of your application in **more than one Availability Zone**, behind a load balancer. If one Availability Zone has a problem, the others carry on.
+- **High availability** means a system keeps serving users when a part of it fails. On AWS the usual way is to run copies of your application in **more than one Availability Zone**, behind a load balancer. If one Availability Zone has a problem, the others carry on. Each Availability Zone has its own power and networking, and the zones in a Region are physically separate but joined by fast private links.
 - **Fault tolerance** is a stronger promise: the system keeps working with **no interruption at all** when a component fails, usually by running fully redundant parts at the same time. High availability may allow a short recovery; fault tolerance aims for none.
 - **Durability** is different again: it is about **not losing data**. Amazon S3, for example, is designed for very high durability by storing data redundantly across multiple Availability Zones. Data can be durable but briefly unavailable, and the exam likes that distinction.
 

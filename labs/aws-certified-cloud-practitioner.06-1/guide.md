@@ -31,7 +31,7 @@ GuardDuty **detects**; it doesn't fix. You (or an automated response) act on the
 1. Open **AWS Trusted Advisor** and choose **Security** in the left menu.
 2. Find the core checks available to every account, such as **MFA on Root Account**, **Security Groups – Specific Ports Unrestricted**, **Amazon S3 Bucket Permissions** and **IAM Use**.
 3. Open **MFA on Root Account**. After the first lab, it should show no problem.
-4. Note that more checks (and the cost-optimisation category) need a higher support plan.
+4. Note that the full set of checks, including cost optimisation, needs AWS Business Support+ or a higher support plan.
 
 ## 4. Find a product in AWS Marketplace
 

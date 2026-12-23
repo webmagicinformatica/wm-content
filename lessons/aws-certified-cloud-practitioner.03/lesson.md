@@ -41,7 +41,7 @@ Domains 1 and 2 together are **54%** of the exam. This review is a cheat sheet: 
 
 **Identity**:
 
-- The **root user** has full access. Use it only for the few tasks that need it (such as changing the support plan or closing the account), turn on **MFA**, and don't create access keys for it.
+- The **root user** has full access. Use it only for the few tasks that need it (such as closing a standalone account or changing the root email address), turn on **MFA**, and don't create access keys for it.
 - **IAM users** are people or apps with long-term credentials; **groups** collect users; **roles** give temporary credentials; **policies** are JSON documents that allow or deny actions.
 - **Least privilege**: grant only what is needed.
 - **IAM Identity Center** gives staff single sign-on to many accounts; **federation** lets users sign in with an existing identity provider.
