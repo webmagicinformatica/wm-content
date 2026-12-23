@@ -1,0 +1,116 @@
+{
+  "section": "Deployments, rolling updates and release strategies",
+  "title": "Deployments, rolling updates and release strategies: Section Quiz",
+  "questions": [
+    {
+      "question": "A Deployment has 4 replicas, maxSurge: 1 and maxUnavailable: 0. What happens during a rolling update?",
+      "options": [
+        "At most 5 Pods exist, and 4 stay available throughout",
+        "Up to 8 Pods run, then the old 4 are removed together",
+        "One old Pod stops first, leaving 3 available for a while",
+        "All 4 old Pods stop before any new Pod starts"
+      ],
+      "correct_index": 0,
+      "explanation": "maxSurge allows one extra Pod above 4, and maxUnavailable 0 means no Pod below 4 ready. So it adds one new Pod, waits for it, then removes an old one."
+    },
+    {
+      "question": "A rollout went wrong. Which command returns to the revision before the current one?",
+      "options": [
+        "kubectl rollout history deploy/web --revert",
+        "kubectl rollout status deploy/web --undo",
+        "kubectl rollout restart deploy/web",
+        "kubectl rollout undo deploy/web"
+      ],
+      "correct_index": 3,
+      "explanation": "undo goes back one revision, or to --to-revision=N. restart only recreates Pods with the same template."
+    },
+    {
+      "question": "You want to make three changes to a Deployment but trigger just one rollout. What do you do?",
+      "options": [
+        "Scale it to zero, make the changes, then scale back",
+        "Pause the rollout, make the changes, then resume it",
+        "Run each change with --dry-run=server first",
+        "Add the changes with --record so they are grouped"
+      ],
+      "correct_index": 1,
+      "explanation": "kubectl rollout pause stops new ReplicaSets being created; resume starts a single rollout with all the changes."
+    },
+    {
+      "question": "Which change to a Deployment creates a new ReplicaSet?",
+      "options": [
+        "Adding a label to the Deployment's metadata",
+        "Changing the container image in the Pod template",
+        "Changing the strategy's maxSurge value",
+        "Changing spec.replicas from 3 to 5"
+      ],
+      "correct_index": 1,
+      "explanation": "Only changes to spec.template start a rollout. Scaling and Deployment-level metadata or strategy changes do not."
+    },
+    {
+      "question": "In a blue/green release on plain Kubernetes, how do you switch all traffic to green?",
+      "options": [
+        "Delete the Service and create one for green",
+        "Set maxSurge to 100% on the blue Deployment",
+        "Scale blue to zero and wait for DNS to update",
+        "Change the Service selector to the green version's label"
+      ],
+      "correct_index": 3,
+      "explanation": "Both versions run as separate Deployments; editing the Service's selector moves every new connection to green at once."
+    },
+    {
+      "question": "After switching to green, errors climb. What is the fastest safe rollback?",
+      "options": [
+        "Point the Service selector back to blue",
+        "Run kubectl rollout undo on the green Deployment",
+        "Delete green and wait for blue to rescale",
+        "Restart every Pod in the green Deployment"
+      ],
+      "correct_index": 0,
+      "explanation": "Blue is still running, so switching the selector back restores it immediately. That is the main benefit of keeping blue up."
+    },
+    {
+      "question": "How does a canary on plain Kubernetes, without a mesh, split traffic?",
+      "options": [
+        "The Service has a weight field for each Deployment",
+        "kube-proxy reads the canary label and sends 10% there",
+        "One Service selects both Deployments; replica counts set the share",
+        "An annotation on the Service sets a percentage"
+      ],
+      "correct_index": 2,
+      "explanation": "A Service spreads connections roughly evenly over ready Pods, so 1 canary Pod among 9 stable ones gets about 10%. There is no weight field."
+    },
+    {
+      "question": "The canary looks healthy. How do you promote it?",
+      "options": [
+        "Update the stable Deployment's image, then remove the canary",
+        "Rename the canary Deployment to the stable one's name",
+        "Run kubectl rollout promote on the canary Deployment",
+        "Change the Service type to LoadBalancer for the canary"
+      ],
+      "correct_index": 0,
+      "explanation": "Plain Kubernetes has no promote command. You roll the stable Deployment to the new version and delete or scale down the canary."
+    },
+    {
+      "question": "When would you choose the Recreate strategy over RollingUpdate?",
+      "options": [
+        "When the image is pulled from a private registry",
+        "When you need zero downtime during the update",
+        "When two versions must never run at the same time",
+        "When the Deployment has more than ten replicas"
+      ],
+      "correct_index": 2,
+      "explanation": "Recreate stops all old Pods before starting new ones, which causes downtime but avoids running both versions, for example with an incompatible schema."
+    },
+    {
+      "question": "What is the main cost of blue/green compared with a rolling update?",
+      "options": [
+        "Rollback needs a full redeploy of the old version",
+        "Two full copies of the app run during the release",
+        "Traffic switches gradually over several minutes",
+        "The Service must be recreated on every release"
+      ],
+      "correct_index": 1,
+      "explanation": "Running blue and green side by side doubles the resources for a while. Switching is instant and rollback is just a selector change."
+    }
+  ]
+}

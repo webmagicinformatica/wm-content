@@ -1,0 +1,116 @@
+{
+  "section": "Security for applications: access, service accounts and securityContext",
+  "title": "Security for applications: access, service accounts and securityContext: Section Quiz",
+  "questions": [
+    {
+      "question": "In what order does the API server handle a request?",
+      "options": [
+        "Admission, then authentication, then authorization",
+        "Authentication, then authorization, then admission",
+        "Authentication, then admission, then authorization",
+        "Authorization, then authentication, then admission"
+      ],
+      "correct_index": 1,
+      "explanation": "It first checks who you are, then whether RBAC allows the action, then admission controllers can change or reject the object."
+    },
+    {
+      "question": "You need read access to Pods in one namespace only. Which pair fits?",
+      "options": [
+        "A Role and a RoleBinding in that namespace",
+        "A Role and a ClusterRoleBinding",
+        "A ServiceAccount and a NetworkPolicy",
+        "A ClusterRole and a ClusterRoleBinding"
+      ],
+      "correct_index": 0,
+      "explanation": "A Role grants rights inside one namespace and a RoleBinding gives them to a subject there. A ClusterRoleBinding would grant cluster-wide."
+    },
+    {
+      "question": "Which command lets ServiceAccount app in namespace shop use Role reader?",
+      "options": [
+        "kubectl -n shop create clusterrolebinding app-read --role=reader --sa=app",
+        "kubectl -n shop create rolebinding app-read --role=reader --serviceaccount=shop:app",
+        "kubectl -n shop create rolebinding app-read --role=reader --user=app",
+        "kubectl -n shop create rolebinding app-read --role=reader --serviceaccount=app"
+      ],
+      "correct_index": 1,
+      "explanation": "--serviceaccount takes namespace:name. --user would bind a user called app, not the ServiceAccount."
+    },
+    {
+      "question": "How do you check that ServiceAccount app in shop can list Pods?",
+      "options": [
+        "kubectl -n shop auth can-i list pods --as=app --as-group=shop",
+        "kubectl -n shop auth can-i list pods --as=system:serviceaccount:shop:app",
+        "kubectl -n shop get pods --token=$(kubectl -n shop create token app)",
+        "kubectl -n shop auth check list pods --serviceaccount=shop:app"
+      ],
+      "correct_index": 1,
+      "explanation": "--as needs the full system:serviceaccount:namespace:name form. --as=app checks a user called app."
+    },
+    {
+      "question": "Where do Pods get their ServiceAccount tokens in current Kubernetes?",
+      "options": [
+        "A long-lived Secret created with every ServiceAccount",
+        "An environment variable the kubelet sets at start",
+        "A short-lived bound token mounted by a projected volume",
+        "A file baked into the image at build time"
+      ],
+      "correct_index": 2,
+      "explanation": "Tokens are requested from the TokenRequest API, bound to the Pod and rotated. kubectl create token gives one on demand."
+    },
+    {
+      "question": "A Pod never calls the Kubernetes API. How do you stop the token being mounted?",
+      "options": [
+        "Set automountServiceAccountToken: false",
+        "Set serviceAccountName to an empty string",
+        "Add readOnlyRootFilesystem: true",
+        "Delete the default ServiceAccount"
+      ],
+      "correct_index": 0,
+      "explanation": "The field works on the Pod or the ServiceAccount. Deleting the default ServiceAccount breaks Pod creation in the namespace."
+    },
+    {
+      "question": "A Pod sets runAsNonRoot: true but the image runs as root with no runAsUser. What happens?",
+      "options": [
+        "It runs as root and logs a warning event",
+        "The Pod is admitted and runs normally as root",
+        "The container fails to start with a config error",
+        "The kubelet quietly switches it to user 1000"
+      ],
+      "correct_index": 2,
+      "explanation": "The kubelet checks the user before starting the container. Set runAsUser or change the image's USER to fix it."
+    },
+    {
+      "question": "A container must bind port 80 as a non-root user, with nothing else extra. What do you set?",
+      "options": [
+        "add: [SYS_ADMIN] and keep the rest",
+        "privileged: true on the container",
+        "runAsUser: 0 with drop: [ALL]",
+        "drop: [ALL] and add: [NET_BIND_SERVICE]"
+      ],
+      "correct_index": 3,
+      "explanation": "Dropping all capabilities and adding back only NET_BIND_SERVICE allows low ports. privileged or SYS_ADMIN grant far more."
+    },
+    {
+      "question": "What do readOnlyRootFilesystem and allowPrivilegeEscalation: false do?",
+      "options": [
+        "Block writes to the image's files and stop gaining more privileges",
+        "Block every volume mount and stop the process running as root",
+        "Hide the root user and stop the container from being restarted",
+        "Block reads of mounted Secrets and stop all outbound network access"
+      ],
+      "correct_index": 0,
+      "explanation": "The root filesystem becomes read-only, so mount an emptyDir for scratch space. No privilege escalation stops setuid binaries raising privileges."
+    },
+    {
+      "question": "How do you make a namespace reject Pods that break the restricted Pod Security Standard?",
+      "options": [
+        "Label it security.kubernetes.io/mode=strict",
+        "Annotate it with podsecuritypolicy: restricted",
+        "Create a PodSecurityPolicy called restricted",
+        "Label it pod-security.kubernetes.io/enforce=restricted"
+      ],
+      "correct_index": 3,
+      "explanation": "Pod Security Admission reads enforce, audit and warn labels on the namespace. PodSecurityPolicy was removed in v1.25."
+    }
+  ]
+}
