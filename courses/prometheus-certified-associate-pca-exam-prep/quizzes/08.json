@@ -1,0 +1,116 @@
+{
+  "section": "Instrumentation and exporters",
+  "title": "Instrumentation and exporters: Section Quiz",
+  "questions": [
+    {
+      "question": "In a Python service you track how many jobs are waiting in an in-memory queue, a number that rises and falls. Which client library code fits?",
+      "options": [
+        "A Counter, updated with `inc()` and `dec()`",
+        "A Gauge, updated with `inc()` and `dec()`",
+        "A Counter, reset with `set(0)` when the queue empties",
+        "A Histogram, updated with `observe()` on each change"
+      ],
+      "correct_index": 1,
+      "explanation": "A value that can go down is a gauge, and Python gauges have `set()`, `inc()` and `dec()`. A counter only has `inc()`: it can never go down or be set."
+    },
+    {
+      "question": "You add `prometheus_client` to a Python app on Linux and expose `/metrics` before writing any instrumentation. What will the page already show?",
+      "options": [
+        "HTTP request counters for every route in the app",
+        "Nothing until you register your first metric",
+        "Only the `up` metric for the application",
+        "Process metrics such as `process_cpu_seconds_total`"
+      ],
+      "correct_index": 3,
+      "explanation": "The default registry includes collectors for process metrics, platform information and Python garbage collection. `up` is added by Prometheus at scrape time, not by the client library."
+    },
+    {
+      "question": "Your service has never returned a 500, and the error ratio query `sum(rate(app_requests_total{code=\"500\"}[5m])) / sum(rate(app_requests_total[5m]))` returns no data. What is the fix?",
+      "options": [
+        "Lower the scrape interval so the missing series gets collected",
+        "Use `irate()` instead of `rate()` in the query",
+        "Call `labels(code=\"500\")` at start-up so the series exists at 0",
+        "Change the counter to a gauge so it can start at 0"
+      ],
+      "correct_index": 2,
+      "explanation": "Labelled series only exist after first use, so a 500 series that never happened is missing, not 0. Initialising known label values creates it with 0; changing the query function does not create the series."
+    },
+    {
+      "question": "A nightly export job runs for two minutes and then exits. Which metric does the Prometheus guidance call the key one for this kind of job?",
+      "options": [
+        "The number of requests it served per second",
+        "Its current number of in-progress requests",
+        "The timestamp of the last time it succeeded",
+        "The resident memory it used during the run"
+      ],
+      "correct_index": 2,
+      "explanation": "For a batch job the key metric is the last time it succeeded, exported as a timestamp. Requests and in-progress counts are the signals of an online-serving system."
+    },
+    {
+      "question": "A team wants to expose how long requests take. Which metric name follows the Prometheus naming conventions?",
+      "options": [
+        "`api_request_duration_milliseconds`",
+        "`api_request_duration_seconds`",
+        "`api_request_duration_ms_avg`",
+        "`api_requestDuration_seconds_total`"
+      ],
+      "correct_index": 1,
+      "explanation": "Prometheus uses base units, so time is in seconds with the unit as a plural suffix in snake_case. Milliseconds are not a base unit, and `_total` is for counters."
+    },
+    {
+      "question": "You want to expose the running version of your app so dashboards can show it next to other metrics. Which metric follows the conventions?",
+      "options": [
+        "`app_version_total` with the value 142 for version 1.4.2",
+        "`app_build_info{version=\"1.4.2\"}` with the value 1",
+        "`app_build_count{version=\"1.4.2\"}` incremented on each start",
+        "`app_version{value=\"1.4.2\"}` with the current timestamp"
+      ],
+      "correct_index": 1,
+      "explanation": "An info metric ends in `_info`, has the value 1 and carries its facts in labels. `_total` marks a counter, which a version number is not."
+    },
+    {
+      "question": "You need Prometheus metrics from etcd and from a MySQL database. What do you need for each?",
+      "options": [
+        "A scrape job for etcd's own endpoint, and an exporter beside MySQL",
+        "The Pushgateway for both, since databases cannot be scraped",
+        "An exporter for etcd, and a scrape job for MySQL's native endpoint",
+        "An exporter for both, because neither speaks the Prometheus format"
+      ],
+      "correct_index": 0,
+      "explanation": "etcd exposes `/metrics` natively, so a scrape job is enough. A database such as MySQL needs an exporter that queries it and translates its statistics."
+    },
+    {
+      "question": "In a blackbox exporter scrape job, what does the relabel rule that copies `__address__` into `__param_target` achieve?",
+      "options": [
+        "It adds `?target=<site>` to the scrape URL sent to the exporter",
+        "It renames the series' instance label to the exporter address",
+        "It selects the probe module from the target's hostname",
+        "It sends the scrape directly to the site being probed"
+      ],
+      "correct_index": 0,
+      "explanation": "Labels starting with `__param_` become URL parameters, so the site is passed to the exporter as `target`. A separate rule sets `__address__` to the exporter, which is where the scrape actually goes."
+    },
+    {
+      "question": "Pushed batch metrics appear in Prometheus with `job=\"pushgateway\"` and an extra `exported_job` label. Which change keeps the job name the batch job pushed?",
+      "options": [
+        "Set `honor_labels: true` on the Pushgateway scrape job",
+        "Push with POST instead of PUT",
+        "Add the job name to `metric_relabel_configs` with a drop",
+        "Push to the URL path without a `/job/` segment"
+      ],
+      "correct_index": 0,
+      "explanation": "With `honor_labels: true`, labels from the scraped data win over the target labels, so the pushed `job` is kept. The HTTP method only changes which pushed metrics are replaced."
+    },
+    {
+      "question": "A team retired a batch job three months ago, but its last success timestamp still appears in Prometheus. Why?",
+      "options": [
+        "Prometheus caches series for three months after the last scrape",
+        "The textfile collector re-reads the old value on every scrape",
+        "The job's `up` series keeps its last value until a restart",
+        "The Pushgateway keeps pushed metrics until someone deletes them"
+      ],
+      "correct_index": 3,
+      "explanation": "The Pushgateway never expires pushed groups, so the last values are scraped until a DELETE removes them. Prometheus itself marks series stale soon after they stop appearing, and pushed jobs have no `up` of their own."
+    }
+  ]
+}
