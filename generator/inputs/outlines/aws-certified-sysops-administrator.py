@@ -278,7 +278,7 @@ S.append({
              "Store a SecureString parameter /lab/db/password and read it back with aws ssm get-parameter --with-decryption."],
             "A Session Manager shell opened with no inbound ports, the Run Command shows Success for the tagged instance and the parameter decrypts.",
             "Terminate the instance, delete the parameter and the IAM role."),
-        LAB("Lab: Auto-remediate a stopped tag with EventBridge and Systems Manager Automation", 5, 25,
+        LAB("Lab: Auto-restart a stopped instance with EventBridge and Systems Manager Automation", 5, 25,
             ["Create an SNS topic with your email subscription.",
              "Create an EventBridge rule on EC2 Instance State-change Notification events with state 'stopped'.",
              "Set two targets: the SNS topic (with an input transformer that says which instance stopped) and the Systems Manager Automation runbook AWS-StartEC2Instance with the instance id taken from the event.",
