@@ -6,7 +6,7 @@ Three weeks after you leave Saffron Freight, the drafts stop appearing at 9 on a
 
 The exit is not the last week's job. In the first weeks, ask one question and write the answer in the scope document: **who at the customer owns this system after we leave?** It must be a named person with a team behind them, not "IT".
 
-At Saffron, the owner is Anil Desai's IT platform team, with Meera Iyer owning how the assistant is used in support. Once you know the owner, involve their engineers early: let them review your code, sit in on deployments and join the incident in week four. A handover is easier when the people taking over have already seen the system work and break.
+At Saffron, the owner is Anil Desai's IT platform team, with Meera Iyer owning how the assistant is used in support. Once you know the owner, involve their engineers early: let them review your code, sit in on deployments and join the incident call in week five. A handover is easier when the people taking over have already seen the system work and break.
 
 ## The handover pack
 
@@ -38,7 +38,7 @@ First steps:
 Owner: Saffron IT platform team; escalate to Aster AI support
 ```
 
-This entry comes straight from the week-four incident, when a weekend change turned `IN_TRANSIT` into `in-transit`. Your incidents are the best source of runbook entries.
+This entry comes straight from the week-five incident, when change CHG-4471 upgraded TrackOne and turned `IN_TRANSIT` into `in-transit`. The lasting fix was to normalise status codes (case and separators) before mapping them. Your incidents are the best source of runbook entries.
 
 ## Train the people who will run it
 

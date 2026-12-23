@@ -29,13 +29,13 @@
 
 **Measured results.**
 
-| Measure | Baseline | Week 3 | Week 6 |
+| Measure | Baseline | Week 3 | Week 4 | Week 6 |
 |---|---|---|---|
-| Median WISMO handling time | 9 minutes | 7.4 minutes | 6.5 minutes |
-| Draft accuracy (golden set) | not applicable | 88% | 92% |
-| Drafts accepted with no or light edits | not applicable | 55% | 68% |
-| CSAT | 78% | 78% | 79% |
-| Wrong status sent to a customer | not applicable | none | none (two caught by agents before sending) |
+| Median WISMO handling time | 9 minutes | 7.4 minutes | 7.1 minutes | 6.5 minutes |
+| Draft accuracy (golden set of 150 redacted tickets) | not applicable | 86% | 88% | 92% |
+| Drafts accepted with no or light edits | not applicable | 52% | 58% | 68% |
+| CSAT | 78% | 78% | 78% | 79% |
+| Wrong status sent to a customer | not applicable | none | none | none (two caught by agents before sending) |
 
 The handling times are measured from HelpDesk Cloud timestamps, ticket opened to reply sent, so they include the agent's time to read and edit the draft.
 
@@ -52,7 +52,7 @@ The handling times are measured from HelpDesk Cloud timestamps, ticket opened to
 
 **Field notes from the pilot.**
 
-- Week 4: after a weekend change by Saffron IT, TrackOne returned status codes in a new format (`IN_TRANSIT` became `in-transit`). About half of Monday morning's drafts said "status unknown" until the mapping was fixed the same day. Agents caught it; no wrong status was sent.
+- Week 5, Monday: change CHG-4471 (a TrackOne upgrade, approved by Saffron's Thursday change board) changed the format of multi-word status codes (`IN_TRANSIT` became `in-transit`). From 07:58 to 11:40, 112 of 214 drafts (52%) said "status unknown". It was handled as a SEV2 incident; the fix normalises status codes (case and separators) before mapping them. No wrong status was sent.
 - Agents say drafts save them two or three system look-ups per ticket. Sneha, who answers about a third of her tickets in Hindi, edits Hindi drafts more heavily.
 - Kunal Shah, a sceptical team lead, now supports the pilot but wants refund-status tickets next. That was deferred to phase two.
 - Coimbatore and Hindi-first queues were out of scope and have not been tested.
@@ -86,7 +86,7 @@ The handling times are measured from HelpDesk Cloud timestamps, ticket opened to
 
 1. Re-read the kill criterion in your scope document. Was it triggered at week 3? Write one sentence on slide 4 that says so.
 2. Make sure the missed handling-time target appears on slide 3 in plain words, not rounded and not buried.
-3. Check that the recommendation follows from the evidence: if you say "go", the conditions must cover the missed target and the week-4 incident; if you say "extend", say what the extension must prove and by when.
+3. Check that the recommendation follows from the evidence: if you say "go", the conditions must cover the missed target and the week-5 incident; if you say "extend", say what the extension must prove and by when.
 4. Go through the checklist below and fix any gap.
 
 ## Check your work
@@ -132,14 +132,14 @@ Checks: 27,000 x 2.5 = 67,500 minutes = 1,125 hours; 1,125 x 450 = 5,06,250. Mon
 | CSAT | not below 78% | 79% | Held |
 | Wrong status sent | none | none; two caught by agents | Held |
 
-**Slide 4.** Kill criterion (accuracy under 80% at week 3) not triggered: accuracy was 88% at week 3.
+**Slide 4.** Kill criterion (accuracy under 80% at week 3) not triggered: accuracy was 86% at week 3, then 88% at week 4.
 
 **Slide 7, recommendation.** Go, in phases, with conditions.
 
-- Reasons: accuracy and adoption targets met, both guardrails held, handling time improved by 2.5 minutes and was still falling between week 3 and week 6, and the business case is positive even in the conservative column.
+- Reasons: accuracy and adoption targets met, both guardrails held, handling time improved by 2.5 minutes and fell steadily from 7.4 minutes at week 3 to 7.1 at week 4 and 6.5 at week 6, and the business case is positive even in the conservative column.
 - Condition 1: phase one covers all WISMO agents in Pune, with agent approval of every draft kept.
 - Condition 2: re-measure median handling time four weeks into phase one; the target stays 6 minutes. If it does not improve, review the drafts that agents edit most heavily.
-- Condition 3: alerts on unknown TrackOne status values and a runbook entry, from the week-4 incident.
+- Condition 3: alerts on unknown TrackOne status values and a runbook entry, from the week-5 incident (CHG-4471); the status-code normalisation stays in place.
 - Condition 4: Coimbatore and Hindi replies only after their own golden-set check.
 
 An "extend" recommendation is also acceptable if it says what the extension must prove (for example, a stable median at or below 6 minutes over four more weeks with the same 40 agents) and by when.

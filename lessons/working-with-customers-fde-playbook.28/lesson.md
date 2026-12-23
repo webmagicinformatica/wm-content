@@ -44,7 +44,7 @@ A reasonable recommendation is **go, in phases, with conditions**:
 
 - **Phase one**: all WISMO agents in Pune, with agent approval of every draft kept in place.
 - **Condition**: re-measure the median handling time after four more weeks; the target stays 6 minutes.
-- **Condition**: alerts on unknown TrackOne status values, after the week-four incident with the changed status format.
+- **Condition**: alerts on unknown TrackOne status values, after the week-five incident (change CHG-4471) that changed the status format; the status-code normalisation added then stays in place.
 - **Later**: Coimbatore and Hindi replies only after their own golden-set check.
 
 "Extend" would also be defensible if the team believed the time saving was not yet stable. What matters is that the reasons are written down and match the evidence.

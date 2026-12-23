@@ -1,6 +1,6 @@
 # The product feedback loop: turning field work into product
 
-During the Saffron Freight pilot you wrote a table that maps TrackOne's status codes to the words the assistant uses in a reply. In week four, a weekend change broke it. At the next Aster AI team meeting, two other FDEs mention that they built almost the same table for two other logistics customers, by hand, and one of them broke the same way. Three engineers solved one problem three times. That is not a coincidence; it is a product feature nobody has built yet.
+During the Saffron Freight pilot you wrote a table that maps TrackOne's status codes to the words the assistant uses in a reply. In week five, a TrackOne upgrade (change CHG-4471) changed the code format and broke it. At the next Aster AI team meeting, two other FDEs mention that they built almost the same table for two other logistics customers, by hand, and one of them broke the same way. Three engineers solved one problem three times. That is not a coincidence; it is a product feature nobody has built yet.
 
 ## You are the company's eyes on real customers
 
@@ -39,7 +39,7 @@ A product team gets many requests. The ones that get built are clear and backed 
 >
 > **Impact.** About two engineering days per engagement to build and test the mapping, and one customer-visible incident.
 >
-> **Suggested direction.** A configurable status-mapping step in the connector, with an "unknown value" alert built in.
+> **Suggested direction.** A configurable status normalisation and mapping step in the connector (case, separators, then mapping), with an "unknown value" alert built in.
 
 Notice what is missing: complaints, blame and adjectives. The product manager, Lena Fischer at Aster AI, can take this straight into planning.
 

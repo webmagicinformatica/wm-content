@@ -12,13 +12,13 @@
 
 - HelpDesk Cloud sends a signed webhook for each new ticket; polling every 5 minutes is the fallback.
 - The assistant service (run by Aster AI in the cloud region Saffron chose) classifies the ticket, calls `get_ticket` and `get_shipment_status`, and writes a draft with `draft_reply`. Agents approve every draft.
-- TrackOne is read with an OAuth 2.0 client (scope `shipments.read`). A status-mapping table turns TrackOne codes into reply wording.
+- TrackOne is read with an OAuth 2.0 client (scope `shipments.read`). Status codes are normalised (case and separators) and a status-mapping table turns them into reply wording.
 - Logs keep ticket ids, tool calls and outcomes, with customer details masked, for 30 days.
-- The golden set started as the 25 redacted WISMO tickets from the evaluation work and grew with hard cases found during the pilot; it was re-run after every change.
+- The golden set has 150 redacted WISMO tickets with expected status and reply points; it was re-run after every change, including the fix for incident CHG-4471.
 
 **Who is who after you leave.**
 
-- Anil Desai, IT platform manager: agreed in week 1 that his team owns the integration in production. Two of his engineers, Rohit and Deepa, joined the week-4 incident call.
+- Anil Desai, IT platform manager: agreed in week 1 that his team owns the integration in production. Two of his engineers, Rohit and Deepa, joined the week-5 incident call.
 - Meera Iyer, VP Customer Support: owns how the assistant is used in support.
 - Priya Menon and Kunal Shah, team leads: weekly quality spot checks.
 - Aster AI support desk: business hours, Monday to Saturday, with an urgent route for production outages. Vikram Rao (account executive) for contract questions. Lena Fischer is Aster AI's product manager for the assistant.
@@ -35,7 +35,7 @@
 **Your field notes.**
 
 1. Week 2: TrackOne's status codes did not match what agents say to customers (`OFD` means "out for delivery", `RTO_INIT` means "being returned"). You hand-built a mapping table of 23 codes with Priya. It took about two days, including testing.
-2. Week 4: a weekend TrackOne change turned `IN_TRANSIT` into `in-transit`. About half of Monday morning's drafts said "status unknown" until you added the new values. You added a custom alert on unknown values afterwards.
+2. Week 5, Monday: change CHG-4471 (TrackOne 5.0) turned multi-word codes such as `IN_TRANSIT` into `in-transit`. From 07:58 to 11:40, 112 of 214 drafts (52%) said "status unknown" (a SEV2 incident). You added a normalisation step (case and separators) before the mapping, and a custom alert on unknown values.
 3. In the Aster AI FDE channel, two other FDEs said they built similar status mappings for two other logistics customers this year. One also had an outage when the customer's codes changed.
 4. Hindi drafts: agents such as Sneha edit Hindi and Hinglish drafts more heavily than English ones. You have only a handful of Hindi examples in the golden set, so you cannot yet say how often this happens.
 5. A team lead asked for the drafts to use Saffron's exact sign-off line. You changed the template in ten minutes.
@@ -130,10 +130,10 @@ Entry 2, webhooks stop: signal is no new drafts for 15 minutes during business h
 >
 > **Who has it.** Saffron Freight and two other logistics customers this year (three engagements).
 >
-> **How often.** Every engagement that reads shipment status. Two of the three had an outage when codes changed; at Saffron, about half of one Monday morning's drafts said "status unknown".
+> **How often.** Every engagement that reads shipment status. Two of the three had an outage when codes changed; at Saffron, 112 of 214 drafts (52%) said "status unknown" one Monday morning after change CHG-4471.
 >
-> **Workaround.** A mapping table in each customer's code (23 codes at Saffron) and a custom alert on unknown values.
+> **Workaround.** A mapping table in each customer's code (23 codes at Saffron), a normalisation step for case and separators added after the incident, and a custom alert on unknown values.
 >
 > **Impact.** About two engineering days per engagement to build and test, plus customer-visible incidents.
 >
-> **Suggested direction.** A configurable status-mapping step in the connector, editable by the customer's team, with an unknown-value alert built in. I can share the table structure and test cases, with no customer data.
+> **Suggested direction.** A configurable status normalisation and mapping step in the connector, editable by the customer's team, with an unknown-value alert built in. I can share the table structure and test cases, with no customer data.
