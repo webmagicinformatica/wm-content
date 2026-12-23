@@ -142,4 +142,4 @@ The response shows `"version": "1"`.
 
 3. Delete `variant.json` if you created it.
 
-Keep `helpdesk-agent`, the knowledge base, its vector store and the S3 bucket from the earlier labs. The guardrail lab later in the course uses them.
+Keep the `helpdesk-agent` files in CloudShell, the knowledge base, its vector store and the S3 bucket from the earlier labs. The guardrail lab later in the course uses them.

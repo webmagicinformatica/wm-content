@@ -12,7 +12,7 @@
 
 - Sign in as your admin user, not the root user.
 - Check that the Region picker in the top bar shows **US East (N. Virginia)**.
-- Continue with `helpdesk-agent`, `helpdesk-guardrail` and the knowledge base from the earlier labs. If you already deleted them, use the chat playground instead.
+- Continue with the `helpdesk-agent` files in CloudShell, `helpdesk-guardrail` and the knowledge base from the earlier labs. If you already deleted them, use the chat playground instead.
 
 ## Create a log group and turn on invocation logging
 
@@ -42,7 +42,7 @@ If the labels on this page differ from the ones above, check the current Amazon 
     - `How do I reset my password?`
     - `What should I do if my VPN won't connect?`
 
-    You can also ask the same questions in the **Test** panel of `helpdesk-agent` (**Agents > helpdesk-agent > Test**). The playground calls the model directly, so its calls are the most reliable ones to find in the log. If your agent calls don't appear, use the playground.
+    You can also ask your agent in CloudShell: `source ~/helpdesk-env/bin/activate && cd ~/helpdesk-agent`, set `KB_ID` and `GUARDRAIL_ID` again (from the Knowledge Bases and Guardrails pages; run `sudo dnf install -y python3.11` first if `python` isn't found), then `python agent.py "How do I reset my password?"`. The agent calls Nova Lite through the Converse API (streaming), so each of its model calls appears in the log as well, including the one that asked for the `search_helpdesk` tool.
 11. Wait one or two minutes. Then go to **CloudWatch > Logs > Log groups** and choose `/aws/bedrock/lab-invocations`.
 12. On the **Log streams** tab, open the newest stream. Expand the newest log events. Each event is a JSON record that includes:
     - the time
@@ -61,12 +61,12 @@ If the labels on this page differ from the ones above, check the current Amazon 
 15. In the filter, choose the lookup attribute **Event source** and enter `bedrock.amazonaws.com`. Set the time range to the last hour.
 16. You should see events such as:
     - `PutModelInvocationLoggingConfiguration`, from when you turned on logging
-    - model calls such as `Converse`, `ConverseStream` or `InvokeModel`, from the playground
+    - model calls such as `Converse`, `ConverseStream` or `InvokeModel`, from the playground or your agent
 
     Events can take a few minutes to appear.
 17. Choose one model-call event. Note the **User name**, the **Event time** and, in the event record, `userIdentity` and `sourceIPAddress`. Notice what is missing: CloudTrail records who called which API, and when, but it does not record your prompt or the model's answer. That is why you need model invocation logging as well.
 
-Calls to the agent itself are recorded as CloudTrail data events. Event history shows only management events, so the agent calls may not appear here. Data events need a trail that is set up to record them. Check the current CloudTrail documentation for Amazon Bedrock if you want to capture them.
+If you ran your agent, its model calls show up here as `ConverseStream` (or `Converse`) events. Its knowledge base searches (`Retrieve`) are recorded as CloudTrail data events, and Event history shows only management events, so those searches may not appear here. Data events need a trail that is set up to record them. Check the current CloudTrail documentation for Amazon Bedrock if you want to capture them.
 
 ## Find the compliance reports in AWS Artifact
 
@@ -100,7 +100,7 @@ This is the last lab, so you delete everything the course labs built. Delete the
 
 1. **Turn off logging:** go to **Bedrock > Settings**, turn off **Model invocation logging** and choose **Save settings**.
 2. **Delete the log group:** go to **CloudWatch > Logs > Log groups**, select `/aws/bedrock/lab-invocations`, then choose **Actions > Delete log group(s)** and confirm.
-3. **Delete the agent:** go to **Bedrock > Agents**, select `helpdesk-agent` and choose **Delete**. Type `delete` to confirm.
+3. **Delete the agent:** in **CloudShell**, run `deactivate; rm -rf ~/helpdesk-agent ~/helpdesk-env`.
 4. **Delete the guardrail:** go to **Bedrock > Guardrails**, select `helpdesk-guardrail` and choose **Delete**.
 5. **Note the vector store:** go to **Bedrock > Knowledge Bases** and open `helpdesk-kb`. Write down the vector store shown in its details, for example the S3 vector bucket name. Deleting the knowledge base does not delete the store.
 6. **Delete the knowledge base:** go back to the list, select `helpdesk-kb` and choose **Delete**.
@@ -108,7 +108,7 @@ This is the last lab, so you delete everything the course labs built. Delete the
    - **S3 Vectors:** go to **S3 > Vector buckets** and open the bucket you noted. Delete its vector indexes first, then delete the vector bucket.
    - **OpenSearch Serverless:** if you used it instead, go to **Amazon OpenSearch Service > Serverless > Collections** and delete the collection. It bills by the hour while it exists.
 8. **Delete your S3 buckets:** go to **S3 > General purpose buckets**. For each bucket you created for the labs, such as `helpdesk-docs-...` and, if you didn't delete it in the evaluation lab, `aif-eval-lab-...`, choose **Empty**, confirm, and then choose **Delete**.
-9. **Optional, delete the service roles:** in **IAM > Roles**, you can delete the service roles the console created for the agent, the knowledge base, the evaluation job and logging. Their names usually start with `AmazonBedrock`. These roles cost nothing, so deleting them only keeps the account tidy.
+9. **Optional, delete the service roles:** in **IAM > Roles**, you can delete the service roles the console created for the knowledge base, the evaluation job and logging. Their names usually start with `AmazonBedrock`. These roles cost nothing, so deleting them only keeps the account tidy.
 10. **Check the leftovers from earlier labs.** Each earlier lab had its own clean-up, but make sure nothing was missed:
     - **Bedrock > Prompt management:** delete `ticket-classifier` if it is still there.
     - **IAM:** delete the role `bedrock-nova-micro-only` and the policy `bedrock-nova-micro-invoke` if they are still there.
