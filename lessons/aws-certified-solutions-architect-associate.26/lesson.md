@@ -77,7 +77,7 @@ After:
 
 ## Exam tips
 
-- SAA-C03 questions about "reduce NAT gateway cost for S3 or DynamoDB traffic" point to gateway endpoints.
+- Scenario questions about "reduce NAT gateway cost for S3 or DynamoDB traffic" point to gateway endpoints.
 - "Reduce data transfer out cost for global users" points to CloudFront.
 - "Steady, large transfers from on premises with consistent performance" points to Direct Connect.
 - "Two VPCs exchanging a lot of data" points to peering; "many VPCs" points to Transit Gateway.

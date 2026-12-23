@@ -53,7 +53,7 @@ For each one, the chosen strategy is the cheapest that meets both numbers.
 
 ## Exam tips
 
-- SAA-C03 questions give an RPO and RTO and ask for the MOST cost-effective strategy: pick the cheapest one that still meets both.
+- Scenario questions give an RPO and RTO and ask for the MOST cost-effective strategy: pick the cheapest one that still meets both.
 - "Hours of downtime acceptable, lowest cost" points to backup and restore.
 - "Core database replicated, servers started only when needed" describes pilot light; "scaled-down but fully functional copy" describes warm standby.
 - "Near-zero RPO and RTO" or "active-active in two Regions" points to multi-site, often with DynamoDB global tables or Aurora Global Database.

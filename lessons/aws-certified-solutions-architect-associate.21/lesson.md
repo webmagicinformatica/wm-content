@@ -69,7 +69,7 @@ Discovery agents ran for several weeks first, so servers that talk to each other
 
 ## Exam tips
 
-- SAA-C03 questions about "lift and shift servers with minimal downtime" point to AWS Application Migration Service, not DMS.
+- Scenario questions about "lift and shift servers with minimal downtime" point to AWS Application Migration Service, not DMS.
 - "Migrate a database with minimal downtime" points to AWS DMS with CDC; "different engine" adds DMS Schema Conversion.
 - "Identify dependencies between on-premises servers" points to Application Discovery Service with agents (it retires on 31 March 2027; new migration planning uses AWS Transform).
 - "Move VMware workloads without changes" points to VMware Cloud on AWS.

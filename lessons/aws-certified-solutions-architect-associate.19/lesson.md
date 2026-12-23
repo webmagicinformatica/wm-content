@@ -78,7 +78,7 @@ FROM raw.orders_csv;
 
 ## Exam tips
 
-- SAA-C03 questions about "run SQL on data in S3 without managing servers" point to Athena.
+- Scenario questions about "run SQL on data in S3 without managing servers" point to Athena.
 - "Discover schemas and build a catalog" points to Glue crawlers and the Glue Data Catalog.
 - "Reduce Athena cost or improve performance" points to Parquet or ORC, compression and partitioning.
 - "Column-level or row-level access to data lake tables" or "share tables across accounts" points to Lake Formation, not S3 bucket policies.

@@ -1,0 +1,444 @@
+[
+  {
+    "exam": 1,
+    "objective": "2.1.1 Workforce federation",
+    "type": "single",
+    "prompt": "A company with 60 AWS accounts uses an external identity provider for all employees. Joiners and leavers are frequent, and access to accounts must follow group membership in the identity provider automatically, with single sign-on to the AWS console and CLI, and the least ongoing administration. What should the solutions architect implement?",
+    "options": [
+      "IAM users in each account synchronized by a nightly script",
+      "IAM Identity Center with SAML 2.0 federation and SCIM provisioning",
+      "An IAM SAML identity provider created separately in each account",
+      "Amazon Cognito user pools federated with the identity provider"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "IAM Identity Center federates with the external provider over SAML 2.0 and uses SCIM to provision users and groups automatically. IAM users and scripts create long-term credentials to manage. Per-account SAML providers work but need many roles and trust setups to maintain, and Cognito is for application users, not workforce access to AWS accounts.",
+    "references": [
+      {
+        "title": "What is IAM Identity Center?",
+        "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html"
+      },
+      {
+        "title": "Automatic provisioning with SCIM",
+        "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/provision-automatically.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1.2 Workload authorization",
+    "type": "single",
+    "prompt": "Several applications run as pods on an Amazon EKS cluster. Each application must access different S3 buckets with its own least-privilege permissions, and the platform team wants to manage the role associations through the EKS API without configuring an OIDC provider for each cluster. What should be used?",
+    "options": [
+      "The node instance profile with a broad S3 policy",
+      "Amazon EKS Pod Identity associations for each service account",
+      "Access keys stored as Kubernetes secrets in each namespace",
+      "A single IAM role shared by every pod in the cluster"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "EKS Pod Identity associates an IAM role with a Kubernetes service account through the EKS API, giving each application its own temporary credentials without per-cluster OIDC setup. The node instance profile gives every pod the same permissions. Access keys in secrets are long-term credentials, and a shared role breaks least privilege.",
+    "references": [
+      {
+        "title": "Amazon EKS Pod Identity",
+        "url": "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1.3 Cross-account access",
+    "type": "single",
+    "prompt": "A company grants a third-party monitoring vendor access to its account through an IAM role. The vendor serves thousands of customers using the same AWS account. The security team is worried that another customer could trick the vendor into reading this company's data. What should be added to the role's trust policy?",
+    "options": [
+      "A condition requiring a unique `sts:ExternalId` value",
+      "A condition on `aws:SourceIp` for the vendor's offices",
+      "A permissions boundary that limits the vendor's actions",
+      "A condition requiring MFA for every session"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "An external ID that is unique to this customer prevents the confused deputy problem: the vendor can only assume the role when it passes the value agreed with this customer. Source IP conditions don't distinguish the vendor's customers, a permissions boundary limits what the role can do but not who triggers it, and the vendor's automation cannot use MFA.",
+    "references": [
+      {
+        "title": "Access to AWS accounts owned by third parties",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1.4 Data perimeter",
+    "type": "single",
+    "prompt": "A company wants to ensure that its Amazon S3 buckets and AWS KMS keys can only be accessed by principals from its own organization, even if a developer later writes a bucket policy that grants access to another account. Which control enforces this centrally?",
+    "options": [
+      "A service control policy that denies `s3:*` outside the organization",
+      "A resource control policy that denies access when `aws:PrincipalOrgID` does not match",
+      "IAM Access Analyzer external access findings with daily review",
+      "Amazon Macie discovery jobs on all buckets"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Resource control policies set the maximum permissions on supported resources such as S3 buckets and KMS keys in member accounts, whatever their resource policies say, so a deny on non-organization principals cannot be overridden. SCPs limit only the organization's own principals, not outsiders. Access Analyzer detects but does not prevent access, and Macie finds sensitive data.",
+    "references": [
+      {
+        "title": "Resource control policies",
+        "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html"
+      },
+      {
+        "title": "Data perimeters on AWS",
+        "url": "https://aws.amazon.com/identity/data-perimeters-on-aws/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1.4 Network perimeter",
+    "type": "multiple",
+    "prompt": "Applications in private subnets reach Amazon S3 through a gateway VPC endpoint. A compliance rule says data must never be copied from these VPCs to S3 buckets owned outside the company's organization, even with valid credentials. What should the solutions architect configure? (Choose two.)",
+    "options": [
+      "A VPC endpoint policy that allows access only when `aws:ResourceOrgID` matches the organization",
+      "A security group rule that denies traffic to S3 prefix lists",
+      "An SCP that denies S3 actions on resources outside the organization using `aws:ResourceOrgID`",
+      "An S3 Lifecycle rule on every company bucket",
+      "Amazon GuardDuty S3 Protection in every account"
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "An endpoint policy with `aws:ResourceOrgID` stops requests through the endpoint to buckets in other organizations, and an SCP with the same condition stops company principals from writing to outside buckets by any path. Security groups cannot tell which bucket a request targets, Lifecycle rules manage object storage classes, and GuardDuty detects threats rather than preventing data movement.",
+    "references": [
+      {
+        "title": "Control access to VPC endpoints using endpoint policies",
+        "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html"
+      },
+      {
+        "title": "Data perimeters on AWS",
+        "url": "https://aws.amazon.com/identity/data-perimeters-on-aws/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1.5 Hybrid workload identity",
+    "type": "single",
+    "prompt": "Batch servers in an on-premises data centre upload files to Amazon S3 using IAM user access keys that are rarely rotated. The company already runs an internal certificate authority that issues X.509 certificates to these servers. How can the servers get temporary AWS credentials instead?",
+    "options": [
+      "Use IAM Roles Anywhere with a trust anchor for the internal CA",
+      "Store the access keys in AWS Secrets Manager with rotation",
+      "Use Amazon Cognito identity pools with unauthenticated access",
+      "Create an IAM Identity Center user for each server"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "IAM Roles Anywhere lets workloads outside AWS exchange a certificate from a trusted CA for temporary credentials of an IAM role, removing long-term keys. Rotating keys in Secrets Manager still leaves long-term keys on servers. Unauthenticated identity pools are for app guests, and Identity Center is for people, not machines.",
+    "references": [
+      {
+        "title": "What is IAM Roles Anywhere?",
+        "url": "https://docs.aws.amazon.com/rolesanywhere/latest/userguide/introduction.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2.1 Encryption at rest",
+    "type": "single",
+    "prompt": "A company replicates encrypted DynamoDB items and S3 objects from us-east-1 to eu-west-1 for disaster recovery. Applications in eu-west-1 must decrypt the data with the same key material even when us-east-1 is unavailable, and the key must rotate automatically. What should the solutions architect use?",
+    "options": [
+      "A single-Region KMS key in us-east-1 with cross-Region grants",
+      "A multi-Region KMS customer managed key with a replica in eu-west-1",
+      "An AWS managed key in each Region",
+      "Separate KMS keys with the key material exported between Regions"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Multi-Region keys share the same key ID and key material across Regions, so data encrypted in one Region can be decrypted in the other without calling the first Region, and the primary key's rotation applies to replicas. A single-Region key needs us-east-1 to be available. AWS managed keys are separate in each Region and can't be shared, and KMS key material cannot be exported.",
+    "references": [
+      {
+        "title": "Multi-Region keys in AWS KMS",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/multi-region-keys-overview.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2.2 Encryption in transit",
+    "type": "single",
+    "prompt": "A company has 400 internal microservices that must use mutual TLS with certificates from a private hierarchy. Certificates must be issued and renewed automatically, and the security team wants a managed root and subordinate CA instead of running its own CA servers. What should the solutions architect recommend?",
+    "options": [
+      "Public certificates from AWS Certificate Manager",
+      "AWS Private CA issuing certificates managed through ACM",
+      "Self-signed certificates stored in Secrets Manager",
+      "AWS KMS asymmetric keys used directly by each service"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "AWS Private CA provides a managed private CA hierarchy, and ACM can issue and renew private certificates from it for integrated services. Public ACM certificates are for public domain names, self-signed certificates have no shared trust or automatic renewal, and KMS keys alone do not provide certificates.",
+    "references": [
+      {
+        "title": "What is AWS Private CA?",
+        "url": "https://docs.aws.amazon.com/privateca/latest/userguide/PcaWelcome.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2.3 Dedicated HSMs",
+    "type": "single",
+    "prompt": "A payment processor must keep keys in single-tenant hardware security modules under its exclusive control and integrate an existing application that uses the PKCS#11 interface. Which service should the solutions architect choose?",
+    "options": [
+      "AWS KMS with customer managed keys",
+      "AWS CloudHSM clusters",
+      "AWS KMS with an AWS managed key",
+      "AWS Secrets Manager with rotation"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "CloudHSM provides dedicated, single-tenant HSMs that the customer controls, with standard interfaces including PKCS#11, JCE and OpenSSL. KMS uses shared validated HSMs through its own API, and Secrets Manager stores secrets rather than providing HSM operations.",
+    "references": [
+      {
+        "title": "What is AWS CloudHSM?",
+        "url": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2.4 Post-quantum cryptography",
+    "type": "single",
+    "prompt": "A government contractor signs firmware images and must move to a quantum-resistant digital signature algorithm while keeping private keys in a managed service that never exposes them. What should the solutions architect recommend?",
+    "options": [
+      "AWS KMS asymmetric keys with an ML-DSA key spec",
+      "AWS KMS symmetric keys with HMAC signing",
+      "RSA 4096 keys generated in AWS Secrets Manager",
+      "Hybrid post-quantum TLS on the build servers"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "AWS KMS supports ML-DSA (Module-Lattice Digital Signature Algorithm) key specs for quantum-resistant signing, with the private key staying inside KMS. HMAC is a symmetric message authentication code, not a public-key signature. RSA is not quantum-resistant, and hybrid post-quantum TLS protects data in transit rather than signing firmware.",
+    "references": [
+      {
+        "title": "ML-DSA keys in AWS KMS",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/asymmetric-key-specs.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3.1 Landing zones",
+    "type": "single",
+    "prompt": "A fast-growing company wants every new account to be created in the right organizational unit with mandatory guardrails, centralized logging and a baseline network already applied, through a self-service request process. Which approach requires the least custom development?",
+    "options": [
+      "AWS Control Tower with Account Factory",
+      "AWS Organizations API calls from a custom Lambda function",
+      "CloudFormation StackSets run manually after account creation",
+      "AWS Service Catalog without AWS Control Tower"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Control Tower sets up a landing zone with log archive and audit accounts, applies controls to OUs, and Account Factory provisions governed accounts, with customizations for baselines. A custom Lambda function and manual StackSets require building and maintaining the process, and Service Catalog alone doesn't create a governed landing zone.",
+    "references": [
+      {
+        "title": "What is AWS Control Tower?",
+        "url": "https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3.2 Centralized logging",
+    "type": "multiple",
+    "prompt": "A regulated company must keep a tamper-resistant record of all API activity in every account and a record of every prompt and response sent to Amazon Bedrock models. Logs must be stored centrally where workload administrators can't change them. Which actions meet these requirements? (Choose two.)",
+    "options": [
+      "Create an organization trail in AWS CloudTrail delivering to a log archive account bucket with S3 Object Lock",
+      "Enable Bedrock model invocation logging in each account, replicated to the log archive",
+      "Enable VPC Flow Logs for every VPC",
+      "Create a CloudTrail trail in each account that writes to its own bucket",
+      "Enable AWS Config recording for all resource types"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "An organization trail records API activity for every account into a bucket in the log archive account, and Object Lock prevents changes. Bedrock model invocation logging captures request and response content, which CloudTrail does not; it writes to a bucket in the same account and Region, and S3 Replication copies the logs to the log archive bucket. Flow Logs record network traffic, per-account trails can be altered by local administrators, and Config records resource configurations.",
+    "references": [
+      {
+        "title": "Creating a trail for an organization",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html"
+      },
+      {
+        "title": "Monitor model invocation using CloudWatch Logs and Amazon S3",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3.3 Resource sharing",
+    "type": "single",
+    "prompt": "A networking account owns a transit gateway and a set of Route 53 Resolver forwarding rules. Fifty workload accounts in the same organization need to use both without copies being made. What should the solutions architect use?",
+    "options": [
+      "AWS Resource Access Manager shares to the organization or OUs",
+      "CloudFormation StackSets that create a copy in each account",
+      "VPC peering between the networking VPC and each workload VPC",
+      "IAM roles in the networking account assumed by workload accounts"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "AWS RAM shares resources such as transit gateways and Resolver rules with accounts, OUs or the whole organization, so workload accounts use the owner's resources directly. StackSets would create separate copies, peering does not share either resource, and assuming roles in the networking account doesn't attach resources to workload VPCs.",
+    "references": [
+      {
+        "title": "What is AWS Resource Access Manager?",
+        "url": "https://docs.aws.amazon.com/ram/latest/userguide/what-is.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3.4 SCPs and RCPs",
+    "type": "single",
+    "prompt": "Developers in workload accounts have the `AdministratorAccess` policy. The company wants to make sure nobody in those accounts can stop the organization CloudTrail trail or leave the organization. What is the most effective control?",
+    "options": [
+      "An IAM permissions boundary on every developer role",
+      "A service control policy on the workload OU denying those actions",
+      "An AWS Config rule that reports when the trail stops",
+      "A resource control policy on the CloudTrail trail"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "An SCP sets the maximum permissions for principals in member accounts, so denying `cloudtrail:StopLogging`, `cloudtrail:DeleteTrail` and `organizations:LeaveOrganization` applies even to administrators. Boundaries must be attached to each role and can be removed by administrators. A Config rule only detects, and RCPs restrict access to supported resources by any principal rather than limiting your own principals' actions like leaving the organization.",
+    "references": [
+      {
+        "title": "Service control policies",
+        "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3.5 Compliance monitoring",
+    "type": "single",
+    "prompt": "An auditor asks for continuous evidence that every account in the organization follows a set of CIS-aligned configuration checks, with a single aggregated view of compliance. The company wants a managed solution. What should the solutions architect deploy?",
+    "options": [
+      "AWS Security Hub CSPM with the CIS standard and a delegated admin",
+      "Amazon Inspector in every account with a delegated administrator",
+      "Amazon GuardDuty with Malware Protection in every account",
+      "AWS Trusted Advisor checks reviewed weekly by the audit team"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Security Hub CSPM runs automated checks against standards such as the CIS AWS Foundations Benchmark across accounts and aggregates the results in a delegated administrator account. Inspector finds software vulnerabilities, GuardDuty detects threats, and Trusted Advisor gives best-practice checks without organization-wide standards evidence.",
+    "references": [
+      {
+        "title": "What is AWS Security Hub CSPM?",
+        "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.4.4 Data residency",
+    "type": "single",
+    "prompt": "A European bank must keep customer data only in eu-central-1 and eu-west-1. It must be impossible for any team to create resources in other Regions, but global services such as IAM must keep working. What should the solutions architect implement?",
+    "options": [
+      "An SCP denying actions when `aws:RequestedRegion` is elsewhere, exempting global services",
+      "An AWS Config rule and conformance pack that report resources in other Regions",
+      "An AWS Budgets alert for any spending outside the two approved Regions",
+      "An IAM policy attached to each user and role that lists the allowed Regions"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "An SCP on `aws:RequestedRegion`, with global services exempted, prevents creating resources elsewhere for every principal in the accounts; AWS Control Tower offers the same as its Region deny control. A Config rule and a budget only detect afterwards, and per-user IAM policies can be changed by administrators and miss roles.",
+    "references": [
+      {
+        "title": "Example SCPs: deny access based on Region",
+        "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_examples_general.html"
+      },
+      {
+        "title": "Region deny control",
+        "url": "https://docs.aws.amazon.com/controltower/latest/controlreference/primary-region-deny-policy.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.4.5 Compliance evidence",
+    "type": "single",
+    "prompt": "A company preparing for an external audit needs copies of AWS's own SOC 2 and ISO 27001 reports to show its auditor. Where should the compliance team get them?",
+    "options": [
+      "AWS Artifact",
+      "AWS Audit Manager",
+      "AWS Config",
+      "AWS Security Hub CSPM"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "AWS Artifact provides on-demand access to AWS's compliance reports and agreements, such as SOC and ISO reports. Audit Manager collects evidence from the customer's own accounts, Config records resource configurations, and Security Hub CSPM checks the customer's posture.",
+    "references": [
+      {
+        "title": "What is AWS Artifact?",
+        "url": "https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.5.1 Generative AI controls",
+    "type": "single",
+    "prompt": "A bank's customer assistant uses Amazon Bedrock. It must refuse to give investment recommendations, mask customer email addresses in responses, and detect prompt injection attempts, with the same rules applied to every model the bank uses. What should the solutions architect implement?",
+    "options": [
+      "Instructions in the system prompt of each application and model",
+      "An Amazon Bedrock guardrail with denied topics, PII and prompt attack filters",
+      "A Lambda function that searches every response for a list of banned words",
+      "Amazon Comprehend sentiment analysis on every prompt before invocation"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Bedrock Guardrails apply denied topics, sensitive information filters that mask PII, and prompt attack detection consistently to any model, and can also be applied through the ApplyGuardrail API. System prompts can be bypassed and are not enforced. A keyword Lambda misses paraphrases, and sentiment analysis doesn't detect topics or attacks.",
+    "references": [
+      {
+        "title": "Amazon Bedrock Guardrails",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.5.3 Human oversight",
+    "type": "single",
+    "prompt": "An AI agent drafts refunds for customer complaints. Refunds above US$500 must be approved by a supervisor before payment, and every decision must be auditable. What should the solutions architect add?",
+    "options": [
+      "A Step Functions workflow that waits for approval with a task token",
+      "A lower temperature setting on the model for refunds above the limit",
+      "A CloudWatch alarm that emails the supervisor after each payment",
+      "A daily report of all refunds sent to the finance team for review"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A Step Functions workflow can pause at a task token until a supervisor approves or rejects, then continue, with the execution history as an audit trail. Changing model parameters adds no oversight, and alarms or reports after payment don't prevent an unapproved refund.",
+    "references": [
+      {
+        "title": "Wait for a callback with a task token",
+        "url": "https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html"
+      }
+    ]
+  }
+]

@@ -60,7 +60,7 @@ Processing data where it is created, then sending only the results (an alert, a 
 
 ## Exam tips
 
-- SAA-C03 questions about "data residency in our data centre" with AWS services point to Outposts.
+- Scenario questions about "data residency in our data centre" with AWS services point to Outposts.
 - "Single-digit-millisecond latency for users in a specific city" points to Local Zones.
 - "Mobile or 5G edge applications" points to Wavelength.
 - "Run containers on existing on-premises servers with ECS" points to ECS Anywhere; Outposts is wrong when the company wants to keep its own hardware.
