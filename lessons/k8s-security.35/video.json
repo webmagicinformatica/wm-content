@@ -1,0 +1,432 @@
+{
+  "course_slug": "cks-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cks-exam-prep",
+  "lesson_title": "Kubernetes audit logging: policy levels, stages and API server flags",
+  "course_title": "CKS: Certified Kubernetes Security Specialist Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Kubernetes audit logging: policy levels, stages and API server flags",
+    "description": "Audit logging makes the API server record who did what in the cluster. You will understand audit stages and levels, how a Policy file's rules are matched in order with the first match winning, why Secrets are logged at Metadata only, and which API server flags and mounts turn audit logging on.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cks-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #CKS #WebMagicInformatica",
+    "tags": [
+      "Kubernetes audit logging",
+      "audit policy",
+      "audit levels Metadata RequestResponse",
+      "audit-policy-file",
+      "audit-log-path",
+      "audit stages",
+      "CKS exam prep",
+      "Kubernetes security",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-security-35",
+    "title": "Kubernetes audit logging: policy levels, stages and API server flags",
+    "subtitle": "Record what matters about every API request, and find the log on the node",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "On Monday morning, a Secret in production has a different value, and nobody admits to changing it. The object itself can't tell you who did."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Audit logging can. The API server writes a record of every request it handles. Let's choose what to record, and turn it on."
+      },
+      {
+        "id": "s1",
+        "scene": "stages",
+        "emo": "calm",
+        "text": "Every request to the API server can produce audit events, one at each stage it passes through. The first stage is request received, as soon as it arrives."
+      },
+      {
+        "id": "s2",
+        "scene": "stages",
+        "emo": "calm",
+        "text": "Response started happens only for long-running requests, such as a watch, when the response headers are sent."
+      },
+      {
+        "id": "s3",
+        "scene": "stages",
+        "emo": "calm",
+        "text": "Response complete is written when the response is finished, so it carries the result. Panic is written if the API server crashed while handling the request."
+      },
+      {
+        "id": "s4",
+        "scene": "stages",
+        "emo": "calm",
+        "text": "Most policies drop the request received stage with omit stages, because response complete records the same request together with its result."
+      },
+      {
+        "id": "l1",
+        "scene": "levels",
+        "emo": "calm",
+        "text": "Each event is recorded at a level. None records nothing at all."
+      },
+      {
+        "id": "l2",
+        "scene": "levels",
+        "emo": "calm",
+        "text": "Metadata records who made the request, what they did, when, from where, and the response code, but no bodies."
+      },
+      {
+        "id": "l3",
+        "scene": "levels",
+        "emo": "calm",
+        "text": "Request adds the request body, and request response adds the response body too. More detail, and a much bigger log."
+      },
+      {
+        "id": "l5",
+        "scene": "levels",
+        "emo": "calm",
+        "text": "The level is a trade-off. Too little and you can't answer questions later. Too much and the log fills the disk, and may hold data you never wanted to store."
+      },
+      {
+        "id": "l4",
+        "scene": "levels",
+        "emo": "calm",
+        "text": "For Secrets, use Metadata only. At the higher levels, the secret values would be written into the audit log, which turns the log into a copy of your Secrets."
+      },
+      {
+        "id": "p1",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "An audit policy is a list of rules. For each request, the API server checks them in order, and the first rule that matches decides the level. Later rules aren't considered."
+      },
+      {
+        "id": "p2",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "So Secrets and ConfigMaps come first, at Metadata. A request to read a Secret stops here."
+      },
+      {
+        "id": "p3",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "Exec into pods is recorded in full, at request response, so you can see what was run."
+      },
+      {
+        "id": "p4",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "And a rule with only a level matches everything else, so it goes last. Rules can also match on users, groups, verbs, namespaces and resource names."
+      },
+      {
+        "id": "f1",
+        "scene": "flags",
+        "emo": "calm",
+        "text": "In the kube-apiserver manifest, audit policy file points at the policy, and audit log path says where to write. Without a log path, there's no log at all.",
+        "say": "In the cube A P I server manifest, audit policy file points at the policy, and audit log path says where to write. Without a log path, there's no log at all."
+      },
+      {
+        "id": "f2",
+        "scene": "flags",
+        "emo": "calm",
+        "text": "Max age is the number of days to keep old files, max backup the number of old files, and max size the megabytes before a file is rotated."
+      },
+      {
+        "id": "f3",
+        "scene": "flags",
+        "emo": "calm",
+        "text": "Then two host path volumes, each with a matching mount. The policy file, which can be read-only, and the log directory, which must be writable."
+      },
+      {
+        "id": "f5",
+        "scene": "flags",
+        "emo": "calm",
+        "text": "When the API server is back, read a Secret, then look at the newest lines of the audit log on the node. Your own request should be there."
+      },
+      {
+        "id": "f4",
+        "scene": "flags",
+        "emo": "calm",
+        "text": "Forget either one, and the API server can't start. Back up the manifest before you edit it, so you can always go back."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Follow one request. Someone runs kubectl get secret. The API server checks the rules in order, and the first one matches secrets.",
+        "say": "Follow one request. Someone runs cube control get secret. The API server checks the rules in order, and the first one matches secrets."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "So it writes one event at Metadata level, at the response complete stage. The user, the verb, the Secret's name and the response code are recorded, but not the value."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "The event lands in the audit log on the node as one JSON object per line, ready to search with grep or jq.",
+        "say": "The event lands in the audit log on the node as one JSON object per line, ready to search with grep or J Q."
+      },
+      {
+        "id": "e4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "A log file on the control-plane node is easy to lose, and easy for an attacker there to change. The webhook backend sends events to an external collector, such as a SIEM, where they're kept safe.",
+        "say": "A log file on the control-plane node is easy to lose, and easy for an attacker there to change. The webhook backend sends events to an external collector, such as a sim, where they're kept safe."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. The first rule logs everything at request response. The second puts secrets at Metadata. How are Secret reads logged?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "At request response, because the first matching rule wins. The secrets rule is never reached, so secret values end up in the log. Put specific rules first."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Requests pass through stages, and most policies omit request received. The levels are none, Metadata, request and request response."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "The first matching rule wins, so put Secrets at Metadata near the top. Then add the policy file flag, the log path and two host path mounts."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it on a test cluster. Turn on auditing, read a Secret, and find your own request in the log."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "stages",
+        "template": "bullets",
+        "title": "Stages of a request",
+        "items": [
+          "`RequestReceived`: as it arrives",
+          "`ResponseStarted`: long-running only",
+          "`ResponseComplete`: with the result",
+          "`Panic`: when something broke"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "received",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "started",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "complete",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "Panic",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "levels",
+        "template": "bullets",
+        "title": "Four levels",
+        "items": [
+          "`None`: nothing",
+          "`Metadata`: who, what, when, where",
+          "`Request`: plus the request body",
+          "`RequestResponse`: plus both bodies"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "nothing",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "Metadata",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "body",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "response",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "policy",
+        "template": "code",
+        "title": "First matching rule wins",
+        "items": [
+          "Specific rules **first**",
+          "A catch-all rule **last**"
+        ],
+        "code": "apiVersion: audit.k8s.io/v1\nkind: Policy\nomitStages: [\"RequestReceived\"]\nrules:\n\n- level: Metadata\n  resources:\n  - group: \"\"\n    resources: [\"secrets\", \"configmaps\"]\n\n- level: RequestResponse\n  resources:\n  - group: \"\"\n    resources: [\"pods/exec\"]\n\n- level: Metadata",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "policy",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "Secrets",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "Exec",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "last",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "flags",
+        "template": "code",
+        "title": "Turn it on in the API server",
+        "items": [
+          "Two **hostPath** volumes",
+          "The log mount must be **writable**"
+        ],
+        "code": "- --audit-policy-file=/etc/kubernetes/audit/policy.yaml\n- --audit-log-path=/var/log/kubernetes/audit/audit.log\n- --audit-log-maxage=30\n- --audit-log-maxbackup=10\n- --audit-log-maxsize=100\n\nvolumes:\n- name: audit-policy\n  hostPath: {path: /etc/kubernetes/audit/policy.yaml, type: File}\n- name: audit-log\n  hostPath: {path: /var/log/kubernetes/audit/, type: DirectoryOrCreate}",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "policy",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "volumes",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "diagram",
+        "title": "One request through the policy",
+        "items": [
+          "kubectl get secret -> Secrets rule: first match",
+          "Secrets rule -> Metadata event: ResponseComplete",
+          "Metadata event -> audit.log: one JSON line"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "Someone",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "writes",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "lands",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "The first rule logs everything at RequestResponse; the second puts secrets at Metadata. How are Secret reads logged?",
+        "items": [
+          "At Metadata, the more specific rule",
+          "At RequestResponse, the first match",
+          "At both levels, as two events",
+          "Not at all, the rules conflict"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "first",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Stages, and omitStages RequestReceived",
+          "None, Metadata, Request, RequestResponse",
+          "First matching rule wins",
+          "Secrets at Metadata only",
+          "Policy file, log path and two hostPath mounts"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "stages",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "levels",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "first",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Secrets",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "flag",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

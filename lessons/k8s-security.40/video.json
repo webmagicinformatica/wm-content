@@ -1,0 +1,478 @@
+{
+  "course_slug": "cks-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cks-exam-prep",
+  "lesson_title": "Investigating a suspicious pod: crictl, /proc, processes and connections",
+  "course_title": "CKS: Certified Kubernetes Security Specialist Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Investigating a suspicious pod: crictl, /proc, processes and connections",
+    "description": "When an alert fires on a node, you need to find which container is responsible and what it is doing. You will understand how to go from a container ID or a network connection to a process, a pod and its deployment with crictl, how to read a process's details in /proc, how to see its connections, and how to contain it without losing evidence.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cks-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #CKS #WebMagicInformatica",
+    "tags": [
+      "crictl inspect",
+      "investigate suspicious pod",
+      "/proc pid exe cmdline",
+      "ss -tnp nsenter",
+      "Kubernetes incident response",
+      "container forensics",
+      "CKS exam prep",
+      "Kubernetes security",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-security-40",
+    "title": "Investigating a suspicious pod: crictl, /proc, processes and connections",
+    "subtitle": "Trace a suspicious process to its container, pod and deployment, and collect the evidence",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A node's CPU is pegged, and top shows a process called k worker d that nobody recognises. Or a Falco alert names a container that's talking to an unknown address.",
+        "cap": "A node's CPU is pegged, and top shows a process called kworkerd that nobody recognises. Or a Falco alert names a container that's talking to an unknown address."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You have a process ID or a container ID. Which pod is it, what's it running, what's it connected to, and who deployed it? Let's trace it."
+      },
+      {
+        "id": "p1",
+        "scene": "path",
+        "emo": "calm",
+        "text": "Every investigation follows the same trail. A connection leads to a process ID, through ss."
+      },
+      {
+        "id": "p2",
+        "scene": "path",
+        "emo": "calm",
+        "text": "The process's cgroup names its container.",
+        "say": "The process's C group names its container."
+      },
+      {
+        "id": "p3",
+        "scene": "path",
+        "emo": "calm",
+        "text": "crictl inspect turns the container into a pod name and namespace.",
+        "say": "cry control inspect turns the container into a pod name and namespace."
+      },
+      {
+        "id": "p4",
+        "scene": "path",
+        "emo": "calm",
+        "text": "And the pod's owner references lead to the ReplicaSet and the deployment. You can start anywhere on this trail and walk either way."
+      },
+      {
+        "id": "c1",
+        "scene": "crictl",
+        "emo": "calm",
+        "text": "Falco's output includes the container ID. On the node, crictl talks to the runtime directly. crictl ps with that ID shows the image and the pod ID, and crictl inspect shows everything, including the pod's name and namespace in its labels.",
+        "say": "Falco's output includes the container ID. On the node, cry control talks to the runtime directly. cry control ps with that ID shows the image and the pod ID, and cry control inspect shows everything, including the pod's name and namespace in its labels."
+      },
+      {
+        "id": "c2",
+        "scene": "crictl",
+        "emo": "calm",
+        "text": "The info dot pid field is the container's main process ID on the node. A go template prints just that number.",
+        "cap": "The info.pid field is the container's main process ID on the node. A go-template prints just that number."
+      },
+      {
+        "id": "c3",
+        "scene": "crictl",
+        "emo": "calm",
+        "text": "Starting from a process instead? Its cgroup file names the container, after cri containerd. The exact path varies, but the ID is always there.",
+        "cap": "Starting from a process instead? Its cgroup file names the container, after cri-containerd. The exact path varies, but the ID is always there.",
+        "say": "Starting from a process instead? Its C group file names the container, after cri containerd. The exact path varies, but the ID is always there."
+      },
+      {
+        "id": "r1",
+        "scene": "proc",
+        "emo": "calm",
+        "text": "Every process has a directory under slash proc on the node. The exe link points to the binary actually running, even if the file was deleted.",
+        "cap": "Every process has a directory under /proc on the node. The exe link points to the binary actually running, even if the file was deleted."
+      },
+      {
+        "id": "r2",
+        "scene": "proc",
+        "emo": "calm",
+        "text": "Cmdline is the full command line, and environ holds its environment variables, which may include secrets. Both are separated by null characters, so pipe them through tr."
+      },
+      {
+        "id": "r3",
+        "scene": "proc",
+        "emo": "calm",
+        "text": "The fd directory lists open files and sockets, and root shows the container's filesystem as the process sees it."
+      },
+      {
+        "id": "r4",
+        "scene": "proc",
+        "emo": "calm",
+        "text": "A binary under slash tmp or slash dev slash shm, or an exe link marked deleted, is a strong sign that something was dropped in after the container started.",
+        "cap": "A binary under /tmp or /dev/shm, or an exe link marked deleted, is a strong sign that something was dropped in after the container started."
+      },
+      {
+        "id": "n1",
+        "scene": "network",
+        "emo": "calm",
+        "text": "ss minus t n p lists TCP connections with the process behind each one. On the node, it shows the node's own network namespace, which includes host network pods.",
+        "cap": "ss -tnp lists TCP connections with the process behind each one. On the node, it shows the node's own network namespace, which includes hostNetwork pods."
+      },
+      {
+        "id": "n2",
+        "scene": "network",
+        "emo": "calm",
+        "text": "A normal pod has its own network namespace. nsenter minus t, the process ID, minus n runs ss inside it, using the node's tools, so it works even when the container has no shell.",
+        "cap": "A normal pod has its own network namespace. nsenter -t, the process ID, -n runs ss inside it, using the node's tools, so it works even when the container has no shell."
+      },
+      {
+        "id": "n3",
+        "scene": "network",
+        "emo": "calm",
+        "text": "Here, the k worker d process holds a connection to an unknown address on port three three three three.",
+        "cap": "Here, the kworkerd process holds a connection to an unknown address on port 3333."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Put it together. The exe link for process four three two one points to slash tmp slash k worker d, a binary that isn't part of the image.",
+        "cap": "Put it together. The exe link for process 4321 points to /tmp/kworkerd, a binary that isn't part of the image."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Its cgroup gives the container ID, and crictl inspect shows the pod web in the shop namespace.",
+        "say": "Its C group gives the container ID, and cry control inspect shows the pod web in the shop namespace."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "The pod's owner references name a ReplicaSet, and the ReplicaSet's owner is the deployment web. The deployment's template shows the image it was built from."
+      },
+      {
+        "id": "e4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Now you can answer every question. Which pod, what it's running, what it's connected to, and which deployment keeps creating it."
+      },
+      {
+        "id": "k1",
+        "scene": "contain",
+        "emo": "calm",
+        "text": "First, isolate it. A NetworkPolicy that selects the pod's labels and allows nothing cuts it off from everyone."
+      },
+      {
+        "id": "k2",
+        "scene": "contain",
+        "emo": "calm",
+        "text": "Then save evidence. The inspect output, the pod's YAML and logs, the command line and environment, the connections, and a copy of the binary, taken from its exe link."
+      },
+      {
+        "id": "k3",
+        "scene": "contain",
+        "emo": "calm",
+        "text": "Finally, stop it. Scale the deployment to zero, or delete it, as the task asks. Delete only the pod, and the ReplicaSet simply creates a new one."
+      },
+      {
+        "id": "k4",
+        "scene": "contain",
+        "emo": "calm",
+        "text": "The order matters. Once the pod is gone, its process, its connections and its dropped binary are gone too. If a task asks for answers in a file, write them before you delete anything."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. A pod has no shell. How do you list its TCP connections from the node?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Use nsenter with the container's process ID and the network flag, then run ss. Plain ss on the node only shows the node's own network namespace."
+      },
+      {
+        "id": "r5",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Follow the trail from connection to process, container, pod and deployment. crictl inspect gives the process ID and the pod, and slash proc shows what it's running.",
+        "cap": "Follow the trail from connection to process, container, pod and deployment. crictl inspect gives the process ID and the pod, and /proc shows what it's running.",
+        "say": "Follow the trail from connection to process, container, pod and deployment. cry control inspect gives the process ID and the pod, and slash proc shows what it's running."
+      },
+      {
+        "id": "r6",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Use nsenter to see a pod's connections. Then isolate it, save the evidence, and stop the deployment."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it on a test node. Pick any running pod, and walk the trail from its process to its deployment."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "path",
+        "template": "diagram",
+        "title": "The trail to follow",
+        "items": [
+          "Connection -> Process ID: ss -tnp",
+          "Process ID -> Container: /proc cgroup",
+          "Container -> Pod: crictl inspect",
+          "Pod -> Deployment: ownerReferences"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "connection",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "cgroup",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "inspect",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "owner",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "crictl",
+        "template": "code",
+        "title": "From an alert to a pod with crictl",
+        "items": [
+          "`info.pid`: the process on the node",
+          "Pod name and namespace in the **labels**"
+        ],
+        "code": "sudo crictl ps --id 3f2a9c1d7e4b\nsudo crictl inspect 3f2a9c1d7e4b\n\nsudo crictl inspect --output go-template \\\n  --template '{{.info.pid}}' 3f2a9c1d7e4b\n4321\n\ncat /proc/4321/cgroup\n0::/kubepods.slice/.../cri-containerd-3f2a9c1d7e4b....scope",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "talks",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "process",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "cgroup",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "proc",
+        "template": "bullets",
+        "title": "What is it running? /proc",
+        "items": [
+          "`exe`: the real binary",
+          "`cmdline`: the full command",
+          "`environ`: its variables",
+          "`fd/`: open files and sockets",
+          "`root/`: its filesystem"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "exe",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Cmdline",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "environ",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "fd",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "root",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "network",
+        "template": "code",
+        "title": "What is it connected to?",
+        "items": [
+          "Node tools, pod's network",
+          "Works with no shell in the container"
+        ],
+        "code": "sudo ss -tnp\n\nsudo nsenter -t 4321 -n ss -tnp\nESTAB 0 0 10.0.1.23:41872 203.0.113.50:3333 users:((\"kworkerd\",pid=4321,fd=7))",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "n1",
+            "keyword": "lists",
+            "action": "show"
+          },
+          {
+            "line": "n2",
+            "keyword": "normal",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "diagram",
+        "title": "From a connection to a deployment",
+        "items": [
+          "kworkerd -> /tmp/kworkerd: not in the image",
+          "kworkerd -> Pod web-7d9f8b6c5-x2kq4",
+          "Pod web-7d9f8b6c5-x2kq4 -> ReplicaSet web-7d9f8b6c5",
+          "ReplicaSet web-7d9f8b6c5 -> Deployment web"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "exe",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "cgroup",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "ReplicaSet",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "deployment",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "contain",
+        "template": "bullets",
+        "title": "Contain, but save evidence first",
+        "items": [
+          "**Isolate** with a deny-all NetworkPolicy",
+          "**Save**: inspect, YAML, logs, /proc, the binary",
+          "**Stop** the deployment, not just the pod"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "isolate",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "save",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "stop",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A pod has no shell. How do you list its TCP connections from the node?",
+        "items": [
+          "kubectl exec the pod and run ss",
+          "nsenter -t PID -n ss -tnp on the node",
+          "ss -tnp on the node, unchanged",
+          "crictl logs the container"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "nsenter",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Connection, process, container, pod, deployment",
+          "crictl inspect gives the pid and the pod",
+          "/proc shows exe, cmdline, environ and fd",
+          "nsenter -n to see a pod's connections",
+          "Isolate, save evidence, then stop the deployment"
+        ],
+        "cues": [
+          {
+            "line": "r5",
+            "keyword": "trail",
+            "action": "show"
+          },
+          {
+            "line": "r5",
+            "keyword": "inspect",
+            "action": "show"
+          },
+          {
+            "line": "r5",
+            "keyword": "running",
+            "action": "show"
+          },
+          {
+            "line": "r6",
+            "keyword": "nsenter",
+            "action": "show"
+          },
+          {
+            "line": "r6",
+            "keyword": "isolate",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,419 @@
+{
+  "course_slug": "cks-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cks-exam-prep",
+  "lesson_title": "Immutable containers at runtime: read-only filesystems, no shells and drift detection",
+  "course_title": "CKS: Certified Kubernetes Security Specialist Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Immutable containers at runtime: read-only filesystems, no shells and drift detection",
+    "description": "An immutable container runs exactly what was built into its image and nothing else. You will understand how a read-only root filesystem, images without shells or package managers, and non-root users make containers immutable, why removing a shell at start-up is fragile, how Falco detects drift, and how to find pods that are not immutable.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cks-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #CKS #WebMagicInformatica",
+    "tags": [
+      "immutable containers",
+      "readOnlyRootFilesystem",
+      "container drift detection",
+      "distroless images",
+      "Falco drift",
+      "Kubernetes runtime security",
+      "CKS exam prep",
+      "Kubernetes security",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-security-39",
+    "title": "Immutable containers at runtime: read-only filesystems, no shells and drift detection",
+    "subtitle": "Stop running containers from being changed, and notice when someone tries",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "An attacker gets into a web container through an application bug. First they try to download a tool, install a package, or drop a binary and run it."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "If the container can't be changed, every one of those steps fails. Let's make containers immutable, and notice when someone tries to change one anyway."
+      },
+      {
+        "id": "w1",
+        "scene": "what",
+        "emo": "calm",
+        "text": "An immutable container runs exactly what was built into its image. Nothing is installed after it starts."
+      },
+      {
+        "id": "w2",
+        "scene": "what",
+        "emo": "calm",
+        "text": "No new binaries are written and run, and no configuration or application files are edited."
+      },
+      {
+        "id": "w3",
+        "scene": "what",
+        "emo": "calm",
+        "text": "If something needs to change, you build a new image and roll it out. The running container is never patched in place."
+      },
+      {
+        "id": "w4",
+        "scene": "what",
+        "emo": "calm",
+        "text": "That also makes behaviour predictable. And when a workload always does the same things, anything unusual stands out."
+      },
+      {
+        "id": "h1",
+        "scene": "how",
+        "emo": "calm",
+        "text": "First, a read-only root filesystem. Nothing can be written to the image's files. For the few paths the app needs, like slash tmp or a cache, mount an emptyDir at exactly those paths.",
+        "cap": "First, a read-only root filesystem. Nothing can be written to the image's files. For the few paths the app needs, like /tmp or a cache, mount an emptyDir at exactly those paths."
+      },
+      {
+        "id": "h2",
+        "scene": "how",
+        "emo": "calm",
+        "text": "Second, an image with no shell and no package manager. Minimal or distroless images hold the app and its runtime, so an attacker with code execution has no tools."
+      },
+      {
+        "id": "h3",
+        "scene": "how",
+        "emo": "calm",
+        "text": "Third, run as non root with no privilege escalation, so even the writable paths are limited to what an ordinary user can change."
+      },
+      {
+        "id": "h4",
+        "scene": "how",
+        "emo": "calm",
+        "text": "And fourth, no privileged mode and no writable host paths, because those can change the node itself."
+      },
+      {
+        "id": "h5",
+        "scene": "how",
+        "emo": "calm",
+        "text": "You may see pods that delete their own shell at start-up with a probe or a command. That's fragile. It needs a writable filesystem and leaves every other binary in place. Prefer images built without the tools."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's an immutable web pod. An unprivileged nginx image, a read-only root, no escalation, and one emptyDir at slash tmp.",
+        "cap": "Here's an immutable web pod. An unprivileged nginx image, a read-only root, no escalation, and one emptyDir at /tmp.",
+        "say": "Here's an immutable web pod. An unprivileged engine X image, a read-only root, no escalation, and one emptyDir at slash tmp."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Try to write into the web root, and it fails with read-only file system. Write to slash tmp, and it works, because that's the emptyDir.",
+        "cap": "Try to write into the web root, and it fails with read-only file system. Write to /tmp, and it works, because that's the emptyDir."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "The same command in a pod without a read-only root succeeds, and an attacker could drop a binary there and run it."
+      },
+      {
+        "id": "e5",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Notice the image runs as an ordinary user, on an unprivileged port. That's why it needs no capabilities, and why it's a good fit for a read-only root."
+      },
+      {
+        "id": "e4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "If the app won't start after you make the root read-only, read its logs. It usually names the path it needs, and you add an emptyDir for that path."
+      },
+      {
+        "id": "d1",
+        "scene": "drift",
+        "emo": "calm",
+        "text": "Drift is any change to a running container compared with its image. Even with prevention in place, you want to know when someone tries."
+      },
+      {
+        "id": "d2",
+        "scene": "drift",
+        "emo": "calm",
+        "text": "Falco's default rules include detection of a binary being run that wasn't part of the container's image."
+      },
+      {
+        "id": "d3",
+        "scene": "drift",
+        "emo": "calm",
+        "text": "And you can write rules for writes below directories like slash bin or slash etc, or for package managers being run. From an immutable workload, a drift alert is a strong sign of an attack.",
+        "cap": "And you can write rules for writes below directories like /bin or /etc, or for package managers being run. From an immutable workload, a drift alert is a strong sign of an attack."
+      },
+      {
+        "id": "d4",
+        "scene": "drift",
+        "emo": "calm",
+        "text": "Prevention and detection work together. The read-only root stops the change, and the alert tells you someone tried, so you can find out how they got in."
+      },
+      {
+        "id": "f1",
+        "scene": "find",
+        "emo": "calm",
+        "text": "A common task says, find the pods in a namespace that aren't immutable, and delete them. A quick grep over the pods' YAML shows the fields that matter."
+      },
+      {
+        "id": "f2",
+        "scene": "find",
+        "emo": "calm",
+        "text": "Or use a JSON path to print each pod's name, its read-only root setting and its privileged setting in columns.",
+        "cap": "Or use a JSONPath to print each pod's name, its read-only root setting and its privileged setting in columns."
+      },
+      {
+        "id": "f3",
+        "scene": "find",
+        "emo": "calm",
+        "text": "A pod isn't immutable if a container is privileged, if read only root filesystem is missing or false, or if it mounts a writable host path. And if it belongs to a deployment, change the deployment, or it comes back."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. An app fails to start after you set read only root filesystem to true. What's the usual fix?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Mount an emptyDir at the path it writes, which its logs usually name. The rest of the filesystem stays read-only, so the container stays immutable."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Immutable means no changes after start. Use a read-only root with emptyDirs for the writable paths, and images without shells or package managers."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Falco detects drift. And to find mutable pods, check privileged, the read-only root setting and host paths."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it on a test cluster. Make one pod immutable, then try to write a file in it, and read the error."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "what",
+        "template": "bullets",
+        "title": "What immutable means",
+        "items": [
+          "No **packages** installed at runtime",
+          "No new **binaries** written and run",
+          "No edited **config** or app files",
+          "Change means a **new image**"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "installed",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "binaries",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "edited",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "build",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "how",
+        "template": "bullets",
+        "title": "Four ways to get there",
+        "items": [
+          "`readOnlyRootFilesystem: true` + **emptyDir**",
+          "No **shell** or package manager in the image",
+          "**Non-root**, no privilege escalation",
+          "No **privileged** mode or writable hostPath"
+        ],
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "read-only",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "shell",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "non",
+            "action": "show"
+          },
+          {
+            "line": "h4",
+            "keyword": "privileged",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "Immutable, and proved",
+        "items": [
+          "`/tmp` stays writable",
+          "Everything else is read-only"
+        ],
+        "code": "containers:\n- name: web\n  image: nginxinc/nginx-unprivileged:1.27\n  securityContext:\n    readOnlyRootFilesystem: true\n    allowPrivilegeEscalation: false\n  volumeMounts: [{name: tmp, mountPath: /tmp}]\nvolumes: [{name: tmp, emptyDir: {}}]\n\n$ kubectl exec web-immutable -- touch /etc/nginx/x\ntouch: /etc/nginx/x: Read-only file system\n$ kubectl exec web-immutable -- touch /tmp/x",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "immutable",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "write",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "drift",
+        "template": "bullets",
+        "title": "Detecting drift",
+        "items": [
+          "**Drift**: a change since the image",
+          "**Falco**: binaries not in the image",
+          "Writes below **/bin** or **/etc**"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "change",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "Falco",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "writes",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "find",
+        "template": "code",
+        "title": "Find the pods that aren't immutable",
+        "items": [
+          "`privileged: true`",
+          "`readOnlyRootFilesystem` missing or false",
+          "Writable **hostPath**"
+        ],
+        "code": "kubectl get pods -n prod -o yaml | grep -E \"name:|readOnlyRootFilesystem|privileged|hostPath\"\n\nkubectl get pods -n prod -o jsonpath='{range .items[*]}{.metadata.name}{\"\\t\"}{.spec.containers[*].securityContext.readOnlyRootFilesystem}{\"\\t\"}{.spec.containers[*].securityContext.privileged}{\"\\n\"}{end}'",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "grep",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "path",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "An app fails to start after you set readOnlyRootFilesystem true. What's the usual fix?",
+        "items": [
+          "Set privileged true on the container",
+          "Mount an emptyDir at the path it writes",
+          "Remove the securityContext again",
+          "Add a hostPath for the whole root"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "emptyDir",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Immutable means no changes after start",
+          "Read-only root with emptyDir for writable paths",
+          "Images without shells or package managers",
+          "Falco detects drift",
+          "Check privileged, read-only root and hostPath"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "Immutable",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "read-only",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "images",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "drift",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "privileged",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

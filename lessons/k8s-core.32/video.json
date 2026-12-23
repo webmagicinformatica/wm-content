@@ -1,0 +1,554 @@
+{
+  "course_slug": "kubernetes-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/kubernetes-for-beginners",
+  "lesson_title": "Troubleshooting workloads: Pending, CrashLoopBackOff, ImagePullBackOff and Services with no endpoints",
+  "course_title": "Kubernetes: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Troubleshooting workloads: Pending, CrashLoopBackOff, ImagePullBackOff and Services with no",
+    "description": "Most Kubernetes workload failures fall into a few patterns. You will learn a repeatable method with get, describe, events and logs, how to diagnose Pending Pods, ImagePullBackOff, CreateContainerConfigError, CrashLoopBackOff and Services with no endpoints, and how kubectl debug lets you inspect a running Pod or node.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/kubernetes-for-beginners\n\nBrand: WebMagic Informatica\n\n#Kubernetes #Troubleshooting #DevOps #WebMagicInformatica",
+    "tags": [
+      "CrashLoopBackOff",
+      "ImagePullBackOff",
+      "Pod Pending",
+      "Service no endpoints",
+      "kubectl debug",
+      "CreateContainerConfigError",
+      "Kubernetes troubleshooting",
+      "Kubernetes for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-core-troubleshooting-workloads",
+    "title": "Troubleshooting workloads: Pending, CrashLoopBackOff, ImagePullBackOff and Services with no endpoints",
+    "subtitle": "A repeatable method for the most common workload failures",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You deploy a new version, and the page returns errors. Someone starts changing settings at random: more memory, another tag, a restart."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Sometimes that works, but nobody learns why. Most failures fall into a few patterns, and a fixed method finds them quickly."
+      },
+      {
+        "id": "m0",
+        "scene": "method",
+        "emo": "calm",
+        "text": "Work like a doctor: symptoms first, then the chart, then tests, and only then the treatment."
+      },
+      {
+        "id": "m1",
+        "scene": "method",
+        "emo": "calm",
+        "text": "Start with the symptom. What exactly fails, and for whom? One Pod, every Pod, or one route?"
+      },
+      {
+        "id": "m2",
+        "scene": "method",
+        "emo": "calm",
+        "text": "Then kubectl get pods: the status, how many containers are ready, and the restart count."
+      },
+      {
+        "id": "m3",
+        "scene": "method",
+        "emo": "calm",
+        "text": "Then kubectl describe: the container's state, its last exit code, and the events at the bottom."
+      },
+      {
+        "id": "m4",
+        "scene": "method",
+        "emo": "calm",
+        "text": "Then the logs, with the previous flag if the container has restarted.",
+        "cap": "Then the logs, with --previous if the container has restarted."
+      },
+      {
+        "id": "m5",
+        "scene": "method",
+        "emo": "calm",
+        "text": "And finally the dependencies: the Service, DNS, config, storage and network policies."
+      },
+      {
+        "id": "p0",
+        "scene": "pending",
+        "emo": "calm",
+        "text": "A Pending Pod hasn't been placed. Look for the failed scheduling event: it says how many nodes failed each check."
+      },
+      {
+        "id": "p1",
+        "scene": "pending",
+        "emo": "calm",
+        "text": "The usual causes: requests for more CPU or memory than any node has free."
+      },
+      {
+        "id": "p2",
+        "scene": "pending",
+        "emo": "calm",
+        "text": "A node selector or affinity rule that no node matches."
+      },
+      {
+        "id": "p3",
+        "scene": "pending",
+        "emo": "calm",
+        "text": "Taints that the Pod doesn't tolerate."
+      },
+      {
+        "id": "p4",
+        "scene": "pending",
+        "emo": "calm",
+        "text": "A persistent volume claim that isn't bound yet."
+      },
+      {
+        "id": "p5",
+        "scene": "pending",
+        "emo": "calm",
+        "text": "Or a quota that's used up. That one shows on the ReplicaSet's events, because the Pod was never created."
+      },
+      {
+        "id": "p6",
+        "scene": "pending",
+        "emo": "calm",
+        "text": "Fix the cause, and the scheduler places the Pod on its next try. You don't need to recreate it."
+      },
+      {
+        "id": "w1",
+        "scene": "waiting",
+        "emo": "calm",
+        "text": "If the container is waiting with image pull back off, the node couldn't pull the image. Usually the name or the tag is wrong.",
+        "cap": "If the container is waiting with ImagePullBackOff, the node couldn't pull the image. Usually the name or the tag is wrong."
+      },
+      {
+        "id": "w2",
+        "scene": "waiting",
+        "emo": "calm",
+        "text": "Or it's a private registry and the Pod has no image pull secrets, or the registry is limiting requests. The event shows the registry's error.",
+        "cap": "Or it's a private registry and the Pod has no imagePullSecrets, or the registry is limiting requests. The event shows the registry's error."
+      },
+      {
+        "id": "w3",
+        "scene": "waiting",
+        "emo": "calm",
+        "text": "Create container config error is different. The Pod refers to a ConfigMap or Secret, or a key in one, that doesn't exist. The event names which.",
+        "cap": "CreateContainerConfigError is different. The Pod refers to a ConfigMap or Secret, or a key in one, that doesn't exist. The event names which."
+      },
+      {
+        "id": "w4",
+        "scene": "waiting",
+        "emo": "calm",
+        "text": "Both show up in the events, so describe usually gives you the answer in seconds."
+      },
+      {
+        "id": "c1",
+        "scene": "crash",
+        "emo": "calm",
+        "text": "Crash loop back off means the container starts, exits, and is restarted with a growing delay. Read the previous container's log first.",
+        "cap": "CrashLoopBackOff means the container starts, exits, and is restarted with a growing delay. Read the previous container's log first."
+      },
+      {
+        "id": "c2",
+        "scene": "crash",
+        "emo": "calm",
+        "text": "Then the exit code in describe. Exit code one means the app failed: a missing setting, or a database it can't reach.",
+        "cap": "Then the exit code in describe. Exit code 1 means the app failed: a missing setting, or a database it can't reach."
+      },
+      {
+        "id": "c3",
+        "scene": "crash",
+        "emo": "calm",
+        "text": "Exit code 137 means it was killed. With the reason OOMKilled, the memory limit is too low.",
+        "cap": "Exit code 137 means it was killed. With the reason OOMKilled, the memory limit is too low.",
+        "say": "Exit code one thirty-seven means it was killed. With the reason O O M killed, the memory limit is too low."
+      },
+      {
+        "id": "c4",
+        "scene": "crash",
+        "emo": "calm",
+        "text": "Exit code 143 means SIGTERM, often from a liveness probe that keeps failing. A wrong command can also cause the loop.",
+        "say": "Exit code one forty-three means sig term, often from a liveness probe that keeps failing. A wrong command can also cause the loop."
+      },
+      {
+        "id": "r1",
+        "scene": "reach",
+        "emo": "calm",
+        "text": "Now the Pods run, but requests fail. Start with the Service's endpoints. An empty list means no Pod is selected, or none is Ready."
+      },
+      {
+        "id": "r2",
+        "scene": "reach",
+        "emo": "calm",
+        "text": "Compare the Service's selector with the Pods' labels. One wrong letter breaks the link."
+      },
+      {
+        "id": "r3",
+        "scene": "reach",
+        "emo": "calm",
+        "text": "If the labels match, check readiness. If there are endpoints but connections fail, the target port doesn't match the port the app listens on.",
+        "cap": "If the labels match, check readiness. If there are endpoints but connections fail, the targetPort doesn't match the port the app listens on."
+      },
+      {
+        "id": "r4",
+        "scene": "reach",
+        "emo": "calm",
+        "text": "And if it only fails from some Pods, or another namespace, check network policies and the full DNS name."
+      },
+      {
+        "id": "r5",
+        "scene": "reach",
+        "emo": "calm",
+        "text": "Test from inside the cluster too, with a throwaway Pod, so you know whether the problem is the Service or the path to it."
+      },
+      {
+        "id": "d0",
+        "scene": "debug",
+        "emo": "calm",
+        "text": "Many production images have no shell. kubectl debug brings the tools without changing the image."
+      },
+      {
+        "id": "d1",
+        "scene": "debug",
+        "emo": "calm",
+        "text": "It can add an ephemeral container to the running Pod. With the target flag, it shares the app container's processes, so you can see them.",
+        "cap": "It can add an ephemeral container to the running Pod. With --target, it shares the app container's processes, so you can see them."
+      },
+      {
+        "id": "d2",
+        "scene": "debug",
+        "emo": "calm",
+        "text": "It can make a copy of the Pod that runs a shell instead of the app, which helps when the app crashes at start-up."
+      },
+      {
+        "id": "d3",
+        "scene": "debug",
+        "emo": "calm",
+        "text": "Or it can start a Pod on a node, with the node's filesystem mounted under slash host.",
+        "cap": "Or it can start a Pod on a node, with the node's filesystem mounted under /host."
+      },
+      {
+        "id": "d3b",
+        "scene": "debug",
+        "emo": "calm",
+        "text": "If the namespace enforces the restricted Pod Security level, set the profile flag to restricted, so the debug container is allowed in.",
+        "cap": "If the namespace enforces the restricted Pod Security level, use --profile=restricted, so the debug container is allowed in."
+      },
+      {
+        "id": "d4",
+        "scene": "debug",
+        "emo": "calm",
+        "text": "Afterwards, delete the copies and debug Pods, and fix the cause in your manifests, not with live edits."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A Pod keeps restarting, and describe shows exit code 137 with the reason OOMKilled. What do you change?",
+        "say": "Quick question. A Pod keeps restarting, and describe shows exit code one thirty-seven with the reason O O M killed. What do you change?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The memory limit. The container used more memory than its limit allowed, so the kernel killed it. Raise the limit, or find out why the app uses so much."
+      },
+      {
+        "id": "z1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, follow the method: get, describe, logs with previous, then the dependencies."
+      },
+      {
+        "id": "z2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Pending means it can't be placed: the failed scheduling event says why."
+      },
+      {
+        "id": "z3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Waiting means it can't start: an image pull, or a missing ConfigMap or Secret. A crash loop means read the previous logs and the exit code."
+      },
+      {
+        "id": "z4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And a Service with no endpoints means check the selector, the labels and readiness. kubectl debug fills in the rest."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Whenever something fails, follow the same steps in the same order, and write down what you found."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Troubleshooting workloads: Pending, CrashLoopBackOff, ImagePullBackOff and Services with no endpoints",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "method",
+        "template": "diagram",
+        "title": "The method",
+        "items": [
+          "Symptom -> get",
+          "get -> describe: events",
+          "describe -> logs: --previous",
+          "logs -> Dependencies"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "symptom",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "get",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "describe",
+            "action": "show"
+          },
+          {
+            "line": "m4",
+            "keyword": "logs",
+            "action": "show"
+          },
+          {
+            "line": "m5",
+            "keyword": "dependencies",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "pending",
+        "template": "bullets",
+        "title": "Pending: can't be placed",
+        "items": [
+          "Not enough **CPU or memory**",
+          "No node matches **affinity**",
+          "**Taints** without tolerations",
+          "An unbound **PVC**",
+          "A used-up **quota**"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "memory",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "affinity",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "taints",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "claim",
+            "action": "show"
+          },
+          {
+            "line": "p5",
+            "keyword": "quota",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "waiting",
+        "template": "compare",
+        "title": "Waiting: can't start",
+        "items": [
+          "ImagePullBackOff | CreateContainerConfigError",
+          "Wrong name or tag | Missing ConfigMap or Secret",
+          "No imagePullSecrets | Missing key in one",
+          "Registry rate limits | Event names which one"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "tag",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "secrets",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "key",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "crash",
+        "template": "bullets",
+        "title": "CrashLoopBackOff: keeps exiting",
+        "items": [
+          "Read **--previous** logs",
+          "Exit **1**: the app failed",
+          "Exit **137**: killed, often OOMKilled",
+          "Exit **143**: SIGTERM, often liveness"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "previous",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "one",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "137",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "143",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "reach",
+        "template": "code",
+        "title": "Running, but not reachable",
+        "items": [
+          "Empty: **selector** or **readiness**",
+          "Endpoints but no answer: **targetPort**"
+        ],
+        "code": "kubectl get endpointslices \\\n  -l kubernetes.io/service-name=web\n\nkubectl get service web \\\n  -o jsonpath='{.spec.selector}'\n\nkubectl get pods -l app=web --show-labels",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "endpoints",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "selector",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "labels",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "debug",
+        "template": "code",
+        "title": "kubectl debug",
+        "items": [
+          "**--target**: see the app's processes",
+          "**--profile**: general, restricted…"
+        ],
+        "code": "kubectl debug -it web-7d9c6b5f4-x2klm \\\n  --image=busybox:1.37 --target=web\n\nkubectl debug web-7d9c6b5f4-x2klm -it \\\n  --copy-to=web-debug --container=web -- sh\n\nkubectl debug node/worker-1 -it --image=busybox:1.37",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "ephemeral",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "copy",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "node",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A Pod restarts again and again. describe shows Last State: Terminated, Reason: OOMKilled, Exit Code: 137. What do you change?",
+        "items": [
+          "The image tag",
+          "The memory limit",
+          "The liveness probe",
+          "The Service targetPort"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "memory",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**get**, **describe**, **logs**, then dependencies",
+          "**Pending**: read FailedScheduling",
+          "**Waiting**: image or config errors",
+          "**No endpoints**: selector or readiness"
+        ],
+        "cues": [
+          {
+            "line": "z1",
+            "keyword": "method",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "pending",
+            "action": "show"
+          },
+          {
+            "line": "z3",
+            "keyword": "waiting",
+            "action": "show"
+          },
+          {
+            "line": "z4",
+            "keyword": "endpoints",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
