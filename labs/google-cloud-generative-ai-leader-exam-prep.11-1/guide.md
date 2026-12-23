@@ -46,7 +46,7 @@
 
 1. Add a subheading `ROI`, then list your assumptions for **value** and **costs**. Include all four cost types: licences, usage, people and change (training).
 
-   Example (illustrative units): value = 80 hours saved a month × 12 months × 25 units an hour = **24,000**. Costs: usage 4,000 + set-up by a partner 8,000 + support team time 3,000 + training 1,000 = **16,000**.
+   Example (illustrative units): value = 80 hours saved a month × 12 months × 25 units an hour = **24,000**. Costs: licences 0 (usage-based pricing) + usage 4,000 + set-up by a partner 8,000 + support team time 3,000 + training 1,000 = **16,000**.
 
 2. Write the formula with your numbers: `ROI = (value − cost) ÷ cost`. Example: (24,000 − 16,000) ÷ 16,000 = 0.5, or **50%**.
 3. Add one sentence naming the assumption you are least sure of, for example the hours saved.

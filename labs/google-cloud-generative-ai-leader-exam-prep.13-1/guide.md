@@ -28,7 +28,7 @@ Then add two or more that fit your case. Example rows for the orders and returns
 
 | Risk | Area | Likelihood | Impact | Mitigation | Owner |
 |---|---|---|---|---|---|
-| Assistant shows one customer's order details to another | Privacy | Low | High | Look up orders only for the signed-in customer; IAM least privilege for the assistant's service account | IT lead |
+| Assistant shows one customer's order details to another | Privacy | Low | High | Look up orders only for the signed-in customer; IAM least privilege for the assistant's own identity | IT lead |
 | Customers type card numbers into the chat, which end up in logs | Privacy | Medium | High | Sensitive Data Protection to mask card numbers in prompts and logs; retention limit on logs | Data protection lead |
 | Answers are less helpful for customers writing in other languages or informal English | Bias | Medium | Medium | Test answers across customer groups before launch; monitor CSAT by group | Customer experience manager |
 | A customer message tries to make the assistant ignore its rules and promise refunds | Security | Medium | High | Model Armor to screen prompts and responses; the assistant cannot issue refunds itself | IT lead |

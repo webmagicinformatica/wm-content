@@ -41,7 +41,7 @@ Truly anonymised data is generally no longer personal data. But anonymisation is
 - **Find** sensitive data, such as names, phone numbers, card numbers and identity numbers, in text, files and tables.
 - **De-identify** it:
   - **Masking**: hide some or all characters, such as showing only the last four digits of a card.
-  - **Tokenisation**: replace a value with a token; some methods let an authorised holder of the key reverse it, which is pseudonymisation.
+  - **Tokenisation** (pseudonymisation): replace a value with a token; some methods also let an authorised key holder reverse it.
   - **Generalisation**: replace an exact value with a range or category, such as an age band.
 
 ## Governance

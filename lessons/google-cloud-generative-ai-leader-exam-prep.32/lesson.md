@@ -14,12 +14,12 @@ You get this layer automatically. The other layers you configure.
 
 ## Identity and Access Management (IAM): the door
 
-**Cloud IAM** decides **who and what can use which resources**. "Who" means people; "what" means services and AI agents, which get their own identities, called **service accounts**.
+**Cloud IAM** decides **who and what can use which resources**. "Who" means people. "What" means services, which use **service accounts**, and AI agents, which on Agent Platform can get their own **Agent Identity**, a per-agent identity managed in IAM.
 
 - Grant **least privilege**: each person, service or agent gets only the access its job needs. An assistant that answers product questions has no reason to read payroll data.
 - Control which models, data stores and tools each identity can use.
 
-Example: the bank's assistant runs as its own service account. It can read the product FAQ and call one account-lookup tool. It cannot read the HR database or change accounts.
+Example: the bank's assistant runs under its own identity in IAM. It can read the product FAQ and call one account-lookup tool. It cannot read the HR database or change accounts.
 
 ## Model Armor: at the prompt
 
@@ -59,7 +59,7 @@ The bank's assistant, layer by layer:
 
 | Question | Tool |
 |---|---|
-| Who and what can reach it? | **Cloud IAM**: its own service account, least privilege |
+| Who and what can reach it? | **Cloud IAM**: its own identity, least privilege |
 | What stops tricks and leaks in conversation? | **Model Armor** screens every prompt and response |
 | What keeps account numbers out? | **Sensitive Data Protection** masks them in documents and logs |
 | How do we see risks across projects? | **Security Command Center** |
@@ -85,7 +85,7 @@ All of it runs on secure-by-design infrastructure. No single tool is enough on i
 ## Key terms
 
 - **Least privilege**: giving only the access a job needs.
-- **Service account**: an identity for an application, service or agent, rather than a person.
+- **Service account**: an identity for an application or service.
 - **Jailbreak**: an input designed to get around a model's safety rules.
 - **Security posture**: how well protected your resources are overall.
 - **Audit log**: a record of who did what, where and when.

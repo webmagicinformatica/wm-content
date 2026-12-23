@@ -9,7 +9,7 @@ When a model writes, it picks one **token** at a time. A **token** is a small pi
 **Token count** is the number of tokens in a request: your **input** (instructions, documents, the question) and the model's **output**.
 
 - It is **what you pay for**: pricing is usually per token, often with different rates for input and output. Check the current pricing page.
-- It **fills the context window**, the maximum amount of text the model can consider at once. A long document plus a long answer uses more of it. A long document plus a long answer uses more of it.
+- It **fills the context window**, the maximum amount of text the model can consider at once. A long document plus a long answer uses more of it.
 
 Business meaning: shorter prompts and shorter answers cost less and return faster.
 

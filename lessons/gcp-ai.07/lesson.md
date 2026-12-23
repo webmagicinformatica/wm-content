@@ -84,7 +84,7 @@ All three share the same access controls, monitoring and billing.
 1. Open the Google Cloud console in a project you own and search for **Agent Platform**.
 2. Open **Model Garden** and browse it. Find one Google model, one partner model and one open model.
 3. Open **Agent Studio** and read the options for a new prompt, without running anything that costs money.
-4. Clean up: nothing was created. If you enabled an API, you can leave it disabled in future projects.
+4. Clean up: nothing was created. If you enabled the Agent Platform API only for this, you can disable it in APIs & Services.
 
 Consoles change. If a page has moved, check the current Agent Platform documentation.
 
