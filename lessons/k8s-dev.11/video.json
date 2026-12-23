@@ -1,0 +1,476 @@
+{
+  "course_slug": "ckad-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/ckad-exam-prep",
+  "lesson_title": "Kustomize in depth: overlays, patches, image overrides and generators",
+  "course_title": "CKAD: Certified Kubernetes Application Developer Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Kustomize in depth: overlays, patches, image overrides and generators",
+    "description": "Kustomize, built into kubectl, keeps one base set of manifests and describes each environment as an overlay of changes. You will see how overlays set namespaces, prefixes and labels, how images and replicas override tags and counts, how strategic merge and JSON 6902 patches differ, and why generated ConfigMaps get a hash suffix that rolls out new Pods.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/ckad-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #Kustomize #CKAD #WebMagicInformatica",
+    "tags": [
+      "Kustomize overlays and patches",
+      "kubectl apply -k",
+      "kubectl kustomize",
+      "Kustomize images newTag",
+      "configMapGenerator hash suffix",
+      "strategic merge patch vs JSON 6902",
+      "Kustomize tutorial",
+      "CKAD exam prep",
+      "Kubernetes tutorial",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-dev-11",
+    "title": "Kustomize in depth: overlays, patches, image overrides and generators",
+    "subtitle": "One set of manifests, shaped for every environment",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your app runs in dev with one replica, and in prod with three replicas, a newer image tag and its own configuration."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Two copies of the YAML drift apart the first time someone fixes only one. Kustomize keeps one copy and describes each environment as a small set of changes."
+      },
+      {
+        "id": "c1",
+        "scene": "layout",
+        "emo": "calm",
+        "text": "The shared manifests live in a folder called the base, with a file named kustomization dot yaml that lists them as resources.",
+        "cap": "The shared manifests live in a folder called the base, with a file named kustomization.yaml that lists them as resources."
+      },
+      {
+        "id": "c2",
+        "scene": "layout",
+        "emo": "calm",
+        "text": "Each environment gets an overlay folder. Its kustomization file points at the base with a relative path, dot dot slash dot dot slash base.",
+        "cap": "Each environment gets an overlay folder. Its kustomization file points at the base with a relative path, ../../base."
+      },
+      {
+        "id": "c3",
+        "scene": "layout",
+        "emo": "calm",
+        "text": "The dev overlay might only set a namespace. The prod overlay adds a prefix, more replicas, a new tag and generated configuration."
+      },
+      {
+        "id": "c4",
+        "scene": "layout",
+        "emo": "calm",
+        "text": "Kustomize is built into kubectl. kubectl kustomize prints the rendered YAML, and kubectl apply dash k renders and applies it in one step.",
+        "cap": "Kustomize is built into kubectl. kubectl kustomize prints the rendered YAML, and kubectl apply -k renders and applies it in one step.",
+        "say": "Kustomize is built into cube control. cube control kustomize prints the rendered YAML, and cube control apply dash k renders and applies it in one step."
+      },
+      {
+        "id": "c5",
+        "scene": "layout",
+        "emo": "calm",
+        "text": "Always read the printed result first. It shows a wrong path, or a patch that matched nothing, before anything reaches the cluster."
+      },
+      {
+        "id": "f1",
+        "scene": "fields",
+        "emo": "calm",
+        "text": "Some fields change every object at once. Namespace sets the namespace of every namespaced object, but it doesn't create the namespace itself."
+      },
+      {
+        "id": "f2",
+        "scene": "fields",
+        "emo": "calm",
+        "text": "Name prefix and name suffix rename every object, and Kustomize updates the references to those names.",
+        "cap": "namePrefix and nameSuffix rename every object, and Kustomize updates the references to those names."
+      },
+      {
+        "id": "f3",
+        "scene": "fields",
+        "emo": "calm",
+        "text": "Labels and common annotations add metadata everywhere. Labels only touch selectors when you ask, which matters because a Deployment's selector can't change later.",
+        "cap": "labels and commonAnnotations add metadata everywhere. labels only touch selectors when you ask, which matters because a Deployment's selector can't change later."
+      },
+      {
+        "id": "f4",
+        "scene": "fields",
+        "emo": "calm",
+        "text": "The images field changes an image wherever it's used. Give the image name, then a new tag, a new name, or both.",
+        "cap": "The images field changes an image wherever it's used. Give the image name, then newTag, newName, or both."
+      },
+      {
+        "id": "f5",
+        "scene": "fields",
+        "emo": "calm",
+        "text": "The replicas field sets a Deployment's count, again without touching the base."
+      },
+      {
+        "id": "f6",
+        "scene": "fields",
+        "emo": "calm",
+        "text": "Quote a tag such as one point two seven, so YAML keeps it as text and not as a number.",
+        "cap": "Quote a tag such as \"1.27\", so YAML keeps it as text and not as a number."
+      },
+      {
+        "id": "p1",
+        "scene": "patches",
+        "emo": "calm",
+        "text": "For anything else, there are patches, and the patches field takes two kinds."
+      },
+      {
+        "id": "p2",
+        "scene": "patches",
+        "emo": "calm",
+        "text": "A strategic merge patch looks like a partial manifest. It names the kind and the object, and holds only the fields you change."
+      },
+      {
+        "id": "p3",
+        "scene": "patches",
+        "emo": "calm",
+        "text": "A JSON 6902 patch is a list of operations, such as add, replace and remove, at exact paths in a target object.",
+        "say": "A Jason sixty nine oh two patch is a list of operations, such as add, replace and remove, at exact paths in a target object."
+      },
+      {
+        "id": "p4",
+        "scene": "patches",
+        "emo": "calm",
+        "text": "The difference shows with lists. A merge patch matches containers by name, while a JSON patch points at an item by its index, like container zero.",
+        "say": "The difference shows with lists. A merge patch matches containers by name, while a Jason patch points at an item by its index, like container zero."
+      },
+      {
+        "id": "p5",
+        "scene": "patches",
+        "emo": "calm",
+        "text": "Use a merge patch to add or change fields, and a JSON patch for exact changes, such as removing a field.",
+        "say": "Use a merge patch to add or change fields, and a Jason patch for exact changes, such as removing a field."
+      },
+      {
+        "id": "g1",
+        "scene": "generators",
+        "emo": "calm",
+        "text": "Generators create ConfigMaps and Secrets for you, from literals, files or env files."
+      },
+      {
+        "id": "g2",
+        "scene": "generators",
+        "emo": "calm",
+        "text": "Each one gets a hash suffix made from its data, and every reference to it in your Deployments is rewritten to the new name."
+      },
+      {
+        "id": "g3",
+        "scene": "generators",
+        "emo": "calm",
+        "text": "So when the data changes, the name changes, the Pod template changes with it, and the Deployment rolls out Pods that read the new configuration."
+      },
+      {
+        "id": "g4",
+        "scene": "generators",
+        "emo": "calm",
+        "text": "You can turn the suffix off with a generator option, but then a change in the data no longer triggers a rollout."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's a prod overlay. It points at the base, and sets the namespace and the prefix."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Then it moves the nginx image to tag one point two seven, and sets three replicas for the Deployment called web.",
+        "cap": "Then it moves the nginx image to tag 1.27, and sets three replicas for the Deployment called web."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "A config map generator adds a ConfigMap called web config, with one literal value.",
+        "cap": "A configMapGenerator adds a ConfigMap called web-config, with one literal value."
+      },
+      {
+        "id": "e4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Finally, a patch from a file adds resource requests. Notice that patches and replicas use the base name, web, even though the result is called prod web.",
+        "cap": "Finally, a patch from a file adds resource requests. Notice that patches and replicas use the base name, web, even though the result is called prod-web."
+      },
+      {
+        "id": "e5",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Render it with kubectl kustomize, read the result, then apply it with dash k.",
+        "cap": "Render it with kubectl kustomize, read the result, then apply it with -k.",
+        "say": "Render it with cube control kustomize, read the result, then apply it with dash k."
+      },
+      {
+        "id": "e6",
+        "scene": "example",
+        "emo": "calm",
+        "text": "The namespace field doesn't create the namespace, so create prod first, or the apply fails."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. You change a literal in a config map generator and apply the overlay again. What happens to the Deployment that uses it?",
+        "cap": "Quick question. You change a literal in a configMapGenerator and apply the overlay again. What happens to the Deployment that uses it?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "It rolls out new Pods. The ConfigMap gets a new hash suffix, the reference in the Pod template changes, and that change starts a rollout."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, a base holds the shared manifests, and each overlay points at it and lists its changes."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Images and replicas change tags and counts, and two kinds of patch handle everything else."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Generators add a hash suffix, so a change in the data rolls out new Pods."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Build a base with a dev and a prod overlay, and compare their output side by side before you apply."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Kustomize in depth",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "layout",
+        "template": "diagram",
+        "title": "One base, two overlays",
+        "items": [
+          "Base -> Deployment + Service",
+          "Dev overlay -> Base: ../../base",
+          "Prod overlay -> Base: ../../base",
+          "Prod overlay -> kubectl apply -k: rendered YAML"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "base",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "overlay",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "prod",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "renders",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "fields",
+        "template": "bullets",
+        "title": "Changes for every object",
+        "items": [
+          "`namespace`: does not create it",
+          "`namePrefix`, `nameSuffix`",
+          "`labels`, `commonAnnotations`",
+          "`images`: `newTag`, `newName`",
+          "`replicas`: set the count"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "Namespace",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "rename",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "Labels",
+            "action": "show"
+          },
+          {
+            "line": "f4",
+            "keyword": "images",
+            "action": "show"
+          },
+          {
+            "line": "f5",
+            "keyword": "replicas",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "patches",
+        "template": "compare",
+        "title": "Two kinds of patch",
+        "items": [
+          "Strategic merge | JSON 6902",
+          "A partial manifest | A list of operations",
+          "Finds its object by kind and name | Finds it by a target",
+          "Merges containers by name | Points at items by index"
+        ],
+        "cues": [
+          {
+            "line": "p2",
+            "keyword": "partial",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "target",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "lists",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "generators",
+        "template": "bullets",
+        "title": "Generators and the hash suffix",
+        "items": [
+          "`configMapGenerator`, `secretGenerator`",
+          "Name gets a **hash** of the data",
+          "New data, new name: Pods **roll**"
+        ],
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "Generators",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "hash",
+            "action": "show"
+          },
+          {
+            "line": "g3",
+            "keyword": "rolls",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "A prod overlay",
+        "items": [
+          "Patches use the **base** name",
+          "Read the output, then apply"
+        ],
+        "code": "resources: [../../base]\nnamespace: prod\nnamePrefix: prod-\n\nimages:\n- {name: nginx, newTag: \"1.27\"}\nreplicas:\n- {name: web, count: 3}\n\nconfigMapGenerator:\n- {name: web-config, literals: [MODE=prod]}\npatches:\n- path: resources-patch.yaml\n\n# kubectl kustomize overlays/prod, then apply -k",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "points",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "image",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "generator",
+            "action": "show"
+          },
+          {
+            "line": "e5",
+            "keyword": "Render",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "You change a literal in a configMapGenerator and apply again. What happens to the Deployment?",
+        "items": [
+          "Nothing until you restart it",
+          "It rolls out new Pods",
+          "The old ConfigMap is edited in place",
+          "kubectl apply -k fails"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "rolls",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "A **base** plus one **overlay** per environment",
+          "`images`, `replicas` and two kinds of patch",
+          "Generators add a **hash**: new data rolls Pods"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "base",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Images",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "Generators",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,446 @@
+{
+  "course_slug": "ckad-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/ckad-exam-prep",
+  "lesson_title": "Multi-container patterns in practice: sidecar, ambassador and adapter",
+  "course_title": "CKAD: Certified Kubernetes Application Developer Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Multi-container patterns in practice: sidecar, ambassador and adapter",
+    "description": "Containers in one Kubernetes Pod share a network and can share volumes, which lets a small helper container do one job beside your app. You will see the sidecar, ambassador and adapter patterns, how native sidecars (init containers with restartPolicy Always) start and stop, and how to read one container with kubectl logs and exec.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/ckad-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #CKAD #WebMagicInformatica",
+    "tags": [
+      "Kubernetes sidecar ambassador adapter",
+      "native sidecar containers",
+      "multi-container Pod",
+      "init container restartPolicy Always",
+      "kubectl logs -c",
+      "Kubernetes design patterns",
+      "CKAD exam prep",
+      "Kubernetes tutorial",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-dev-07",
+    "title": "Multi-container patterns in practice: sidecar, ambassador and adapter",
+    "subtitle": "Helper containers that share the network and a volume with your app",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your web app writes its access log to a file, and your team wants every line sent to a central log store. You could add that code to the app, but there is a simpler way."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Put a second, small container in the same Pod that does only that job. Three patterns describe what such helpers do: sidecar, ambassador and adapter."
+      },
+      {
+        "id": "c1",
+        "scene": "share",
+        "emo": "calm",
+        "text": "Containers in one Pod share a network namespace. They have the same IP address, and they reach each other on localhost.",
+        "say": "Containers in one Pod share a network namespace. They have the same I P address, and they reach each other on localhost."
+      },
+      {
+        "id": "c2",
+        "scene": "share",
+        "emo": "calm",
+        "text": "They can also share volumes. When two containers mount the same empty dir volume, a file that one writes, the other can read.",
+        "cap": "They can also share volumes. When two containers mount the same emptyDir volume, a file that one writes, the other can read."
+      },
+      {
+        "id": "c3",
+        "scene": "share",
+        "emo": "calm",
+        "text": "Everything else stays separate. Each container has its own image, its own filesystem, its own requests and limits, and its own probes."
+      },
+      {
+        "id": "c4",
+        "scene": "share",
+        "emo": "calm",
+        "text": "Think of a helper as a co-driver: same car, same road, a different job. And because they share one network, two containers can't listen on the same port."
+      },
+      {
+        "id": "p1",
+        "scene": "patterns",
+        "emo": "calm",
+        "text": "The sidecar is the most common pattern. It adds a feature next to the app, like a log shipper that tails a file in a shared volume and sends the lines on."
+      },
+      {
+        "id": "p2",
+        "scene": "patterns",
+        "emo": "calm",
+        "text": "The ambassador pattern is about outgoing connections. Your app always talks to a fixed address on localhost."
+      },
+      {
+        "id": "p3",
+        "scene": "patterns",
+        "emo": "calm",
+        "text": "The helper forwards each connection to the real backend. A database proxy is the classic case: only the proxy knows where the database is and how to reach it."
+      },
+      {
+        "id": "p4",
+        "scene": "patterns",
+        "emo": "calm",
+        "text": "The adapter pattern works in the other direction. A helper reads the app's own output and converts it into a standard format."
+      },
+      {
+        "id": "p5",
+        "scene": "patterns",
+        "emo": "calm",
+        "text": "For example, an exporter reads an app's status page over localhost and serves it as metrics that your monitoring system can scrape."
+      },
+      {
+        "id": "p6",
+        "scene": "patterns",
+        "emo": "calm",
+        "text": "All three are ordinary containers. The pattern is in the job they do, not in a special field."
+      },
+      {
+        "id": "n1",
+        "scene": "native",
+        "emo": "calm",
+        "text": "Now, when do helpers start and stop? Plain init containers run one at a time, in order, and each must finish before the next one starts."
+      },
+      {
+        "id": "n2",
+        "scene": "native",
+        "emo": "calm",
+        "text": "A native sidecar is an init container with its restart policy set to Always. Native sidecars are stable since Kubernetes version one point thirty three.",
+        "cap": "A native sidecar is an init container with its restartPolicy set to Always. Native sidecars are stable since Kubernetes v1.33."
+      },
+      {
+        "id": "n3",
+        "scene": "native",
+        "emo": "calm",
+        "text": "It starts before the app containers and keeps running beside them. If it exits, Kubernetes restarts it."
+      },
+      {
+        "id": "n4",
+        "scene": "native",
+        "emo": "calm",
+        "text": "When the Pod shuts down, the sidecar stops after the app, so the last log lines still get shipped. And it doesn't keep a Job's Pod from completing."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's a log shipper as a native sidecar. It's listed under init containers with restart policy Always, and it tails the shared log file.",
+        "cap": "Here's a log shipper as a native sidecar. It's listed under initContainers with restartPolicy Always, and it tails the shared log file."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "The app container mounts the same empty dir volume at the same path, and writes its access log there.",
+        "cap": "The app container mounts the same emptyDir volume at the same path, and writes its access log there."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "To read one container, add dash c. kubectl logs web dash c log shipper shows the sidecar's output, and kubectl exec with dash c app opens a shell in the app.",
+        "cap": "To read one container, add -c. kubectl logs web -c log-shipper shows the sidecar's output, and kubectl exec with -c app opens a shell in the app.",
+        "say": "To read one container, add dash c. cube control logs web dash c log shipper shows the sidecar's output, and cube control exec with dash c app opens a shell in the app."
+      },
+      {
+        "id": "e4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Without dash c, kubectl picks a default container and prints a short message about it, which is easy to miss.",
+        "cap": "Without -c, kubectl picks a default container and prints a short message about it, which is easy to miss.",
+        "say": "Without dash c, cube control picks a default container and prints a short message about it, which is easy to miss."
+      },
+      {
+        "id": "m1",
+        "scene": "compare",
+        "emo": "calm",
+        "text": "So the two kinds of init container behave very differently. A plain one runs once and exits, while a native sidecar keeps running."
+      },
+      {
+        "id": "m2",
+        "scene": "compare",
+        "emo": "calm",
+        "text": "The app waits for a plain init container to finish, but only waits for a sidecar to start. Sidecars can also have probes, which plain init containers can't."
+      },
+      {
+        "id": "m3",
+        "scene": "compare",
+        "emo": "calm",
+        "text": "And at shutdown, a plain init container is long gone, while a sidecar stays until the app has stopped."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Your app connects to localhost, and a helper container in the same Pod forwards each connection to the real database. Which pattern is that?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "It's the ambassador. It represents the app to the outside world, so the app only ever needs to know localhost."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, containers in a Pod share the network and can share volumes, but each keeps its own image, resources and probes."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "A sidecar adds a feature, an ambassador forwards outgoing connections, and an adapter converts output into a standard format."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "A native sidecar is an init container with restart policy Always, and dash c picks one container for logs and exec.",
+        "cap": "A native sidecar is an init container with restartPolicy Always, and -c picks one container for logs and exec."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it: run a Pod with a native sidecar, then read each container's logs with dash c.",
+        "cap": "Try it: run a Pod with a native sidecar, then read each container's logs with -c."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Multi-container patterns",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "share",
+        "template": "bullets",
+        "title": "What containers in a Pod share",
+        "items": [
+          "One **network**: same IP, localhost",
+          "Shared **volumes**, such as emptyDir",
+          "Own image, resources and **probes**",
+          "No two containers on the **same port**"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "network",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "volumes",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "image",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "port",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "patterns",
+        "template": "diagram",
+        "title": "Three helper patterns",
+        "items": [
+          "App -> Log shipper: shared volume",
+          "App -> Ambassador: localhost",
+          "Ambassador -> Database: real backend",
+          "App -> Adapter: raw output",
+          "Adapter -> Monitoring: standard format"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "shipper",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "localhost",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "backend",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "converts",
+            "action": "show"
+          },
+          {
+            "line": "p5",
+            "keyword": "monitoring",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "native",
+        "template": "bullets",
+        "title": "Native sidecars",
+        "items": [
+          "Init containers run **in order**, then exit",
+          "`restartPolicy: Always` makes a sidecar",
+          "Starts **before** the app, keeps running",
+          "Stops **after** the app"
+        ],
+        "cues": [
+          {
+            "line": "n1",
+            "keyword": "order",
+            "action": "show"
+          },
+          {
+            "line": "n2",
+            "keyword": "Always",
+            "action": "show"
+          },
+          {
+            "line": "n3",
+            "keyword": "starts",
+            "action": "show"
+          },
+          {
+            "line": "n4",
+            "keyword": "stops",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "A log shipper as a native sidecar",
+        "items": [
+          "Same volume in both containers",
+          "`-c` picks the container"
+        ],
+        "code": "initContainers:\n- name: log-shipper\n  image: busybox:1.37\n  restartPolicy: Always\n  command: [\"sh\", \"-c\", \"tail -F /var/log/app/access.log\"]\n  volumeMounts:\n  - {name: logs, mountPath: /var/log/app}\n\ncontainers:\n- name: app\n  image: busybox:1.37\n  volumeMounts:\n  - {name: logs, mountPath: /var/log/app}\n\nkubectl logs web -c log-shipper\nkubectl exec -it web -c app -- sh",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "shipper",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "app",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "logs",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "compare",
+        "template": "compare",
+        "title": "Init container or native sidecar",
+        "items": [
+          "Plain init container | Native sidecar",
+          "Runs once, then exits | Keeps running",
+          "App waits for it to finish | App waits for it to start",
+          "No probes | Can have probes",
+          "Gone before the app starts | Stops after the app"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "runs",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "waits",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "probes",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "shutdown",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "The app connects to localhost and a helper forwards to the real database. Which pattern?",
+        "items": [
+          "Sidecar log shipper",
+          "Ambassador",
+          "Adapter",
+          "Plain init container"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "ambassador",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Shared **network**, shared volumes on request",
+          "Sidecar, **ambassador**, adapter: one job each",
+          "Native sidecar: init + `restartPolicy: Always`"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "share",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "sidecar",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "native",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

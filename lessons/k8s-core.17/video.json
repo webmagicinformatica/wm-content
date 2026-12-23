@@ -1,0 +1,479 @@
+{
+  "course_slug": "kubernetes-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/kubernetes-for-beginners",
+  "lesson_title": "The Kubernetes network model: Pod IPs, CNI plugins and kube-proxy",
+  "course_title": "Kubernetes: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "The Kubernetes network model: Pod IPs, CNI plugins and kube-proxy | Kubernetes: Zero to Pro",
+    "description": "Kubernetes gives every Pod its own IP address and lets Pods reach each other without address translation. You will see how a CNI plugin wires each Pod into a routed or overlay network, how kube-proxy turns a Service's virtual IP into a healthy Pod's address, and which kube-proxy modes are current.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/kubernetes-for-beginners\n\nBrand: WebMagic Informatica\n\n#Kubernetes #Networking #WebMagicInformatica",
+    "tags": [
+      "Kubernetes network model",
+      "Kubernetes CNI plugin",
+      "kube-proxy modes",
+      "nftables kube-proxy",
+      "Pod IP address",
+      "EndpointSlices",
+      "overlay network VXLAN",
+      "Kubernetes networking",
+      "Kubernetes for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-core-network-model",
+    "title": "The Kubernetes network model: Pod IPs, CNI plugins and kube-proxy",
+    "subtitle": "How Pods get addresses, reach each other and sit behind Services",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A Pod on one node calls a Pod on another node by its IP address, and it just works. No port mapping, no address translation."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Then that Pod is replaced with a new address, and callers using a Service never notice. A few simple rules, and two pieces of software, make this work."
+      },
+      {
+        "id": "r1",
+        "scene": "rules",
+        "emo": "calm",
+        "text": "Rule one: every Pod gets its own IP address, unique in the cluster. Think of it as every Pod having its own phone number."
+      },
+      {
+        "id": "r2",
+        "scene": "rules",
+        "emo": "calm",
+        "text": "Rule two: Pods can reach all other Pods, on any node, without NAT, network address translation. The address a Pod sees for itself is the address others use.",
+        "say": "Rule two: Pods can reach all other Pods, on any node, without nat, network address translation. The address a Pod sees for itself is the address others use."
+      },
+      {
+        "id": "r3",
+        "scene": "rules",
+        "emo": "calm",
+        "text": "Rule three: agents on a node, such as the kubelet, can reach every Pod on that node.",
+        "say": "Rule three: agents on a node, such as the cube-let, can reach every Pod on that node."
+      },
+      {
+        "id": "r3b",
+        "scene": "rules",
+        "emo": "calm",
+        "text": "Being able to reach every Pod isn't the same as being allowed to. Network policies restrict that, and they're a topic of their own."
+      },
+      {
+        "id": "r4",
+        "scene": "rules",
+        "emo": "calm",
+        "text": "So a Pod feels like a small machine on a flat network. Your app doesn't care which node it's on, or which ports other apps use."
+      },
+      {
+        "id": "r5",
+        "scene": "rules",
+        "emo": "calm",
+        "text": "Inside one Pod, the containers share a single network namespace: one IP, one set of ports. They talk to each other over localhost."
+      },
+      {
+        "id": "r6",
+        "scene": "rules",
+        "emo": "calm",
+        "text": "That also means two containers in one Pod can't both listen on the same port."
+      },
+      {
+        "id": "c1",
+        "scene": "cni",
+        "emo": "calm",
+        "text": "Kubernetes itself doesn't build the Pod network. When a Pod starts, the kubelet asks the container runtime to set it up.",
+        "say": "Kubernetes itself doesn't build the Pod network. When a Pod starts, the cube-let asks the container runtime to set it up."
+      },
+      {
+        "id": "c2",
+        "scene": "cni",
+        "emo": "calm",
+        "text": "The runtime calls a CNI plugin. CNI stands for Container Network Interface, a standard way to plug networking in."
+      },
+      {
+        "id": "c3",
+        "scene": "cni",
+        "emo": "calm",
+        "text": "The plugin creates the Pod's network interface, gives it an IP address, often from a range set aside for its node, and sets up routes to other Pods."
+      },
+      {
+        "id": "c4",
+        "scene": "cni",
+        "emo": "calm",
+        "text": "Which plugin you run decides how your network behaves. Calico, Cilium and Flannel are common, cloud plugins such as the Amazon VPC CNI give Pods addresses from the cloud network, and kind uses kindnet."
+      },
+      {
+        "id": "x1",
+        "scene": "cross",
+        "emo": "calm",
+        "text": "Across nodes, plugins use one of two approaches. In a routed network, the network knows which node owns which Pod range, and packets travel as they are."
+      },
+      {
+        "id": "x2",
+        "scene": "cross",
+        "emo": "calm",
+        "text": "In an overlay, each packet is wrapped inside another packet addressed to the other node, using VXLAN or Geneve, and unwrapped when it arrives."
+      },
+      {
+        "id": "x3",
+        "scene": "cross",
+        "emo": "calm",
+        "text": "Overlays work almost anywhere, at the cost of a little overhead. Routed networks avoid that overhead, but need a network that cooperates."
+      },
+      {
+        "id": "x4",
+        "scene": "cross",
+        "emo": "calm",
+        "text": "Your plugin's documentation tells you which approach it uses, and many plugins support both."
+      },
+      {
+        "id": "s1",
+        "scene": "svc",
+        "emo": "calm",
+        "text": "Pod IPs change whenever Pods are replaced. So clients use a Service: a stable name, and a stable virtual IP that no machine actually owns."
+      },
+      {
+        "id": "s2",
+        "scene": "svc",
+        "emo": "calm",
+        "text": "Kube-proxy runs on every node. It watches Services and programs packet rules into the node's kernel.",
+        "cap": "kube-proxy runs on every node. It watches Services and programs packet rules into the node's kernel."
+      },
+      {
+        "id": "s3",
+        "scene": "svc",
+        "emo": "calm",
+        "text": "When a packet goes to the virtual IP, those rules rewrite it to the address of one healthy Pod."
+      },
+      {
+        "id": "s4",
+        "scene": "svc",
+        "emo": "calm",
+        "text": "Which Pods are healthy? The control plane keeps EndpointSlices: lists of the ready Pod addresses behind each Service. A Pod that fails its readiness probe drops out."
+      },
+      {
+        "id": "s5",
+        "scene": "svc",
+        "emo": "calm",
+        "text": "So in most modes, the virtual IP isn't a real interface. It often won't answer ping; only the Service's ports are handled."
+      },
+      {
+        "id": "m1",
+        "scene": "modes",
+        "emo": "calm",
+        "text": "kube-proxy has modes. iptables is still the default on most clusters.",
+        "say": "Cube proxy has modes. I P tables is still the default on most clusters."
+      },
+      {
+        "id": "m2",
+        "scene": "modes",
+        "emo": "calm",
+        "text": "nftables has been generally available since version one point thirty-three, and it's the recommended choice on Linux.",
+        "cap": "nftables has been generally available since v1.33, and it's the recommended choice on Linux.",
+        "say": "N F tables has been generally available since version one point thirty-three, and it's the recommended choice on Linux."
+      },
+      {
+        "id": "m3",
+        "scene": "modes",
+        "emo": "calm",
+        "text": "The ipvs mode was deprecated in version one point thirty-five, so plan to move off it.",
+        "cap": "The ipvs mode was deprecated in v1.35, so plan to move off it.",
+        "say": "The I P V S mode was deprecated in version one point thirty-five, so plan to move off it."
+      },
+      {
+        "id": "m4",
+        "scene": "modes",
+        "emo": "calm",
+        "text": "And some plugins, such as Cilium, can replace kube-proxy entirely, handling Services with eBPF programs in the kernel. Clusters can also run dual-stack, with both IPv4 and IPv6, if the cluster and plugin support it.",
+        "cap": "And some plugins, such as Cilium, can replace kube-proxy entirely, handling Services with eBPF programs in the kernel. Clusters can also run dual-stack, with both IPv4 and IPv6, if the cluster and plugin support it.",
+        "say": "And some plugins, such as Cilium, can replace cube proxy entirely, handling Services with e B P F programs in the kernel. Clusters can also run dual-stack, with both I P v four and I P v six, if the cluster and plugin support it."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Two containers in the same Pod need to talk to each other. What address should one use?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Localhost, with the other container's port. Containers in a Pod share one IP and one network namespace, so there's no separate container address."
+      },
+      {
+        "id": "z1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, every Pod has its own IP, and reaches every other Pod without NAT.",
+        "say": "So, every Pod has its own I P, and reaches every other Pod without nat."
+      },
+      {
+        "id": "z2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "A CNI plugin wires each Pod in, with a routed or an overlay network between nodes."
+      },
+      {
+        "id": "z3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Kube-proxy, or a replacement, turns a Service's virtual IP into a healthy Pod's address.",
+        "cap": "kube-proxy, or a replacement, turns a Service's virtual IP into a healthy Pod's address."
+      },
+      {
+        "id": "z4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And EndpointSlices keep the list of ready Pods behind each Service."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "On a cluster you use, run kubectl get pods with the wide output, and match each Pod's IP to its node.",
+        "cap": "On a cluster you use, run kubectl get pods -o wide, and match each Pod's IP to its node."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "The Kubernetes network model: Pod IPs, CNI plugins and kube-proxy",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "rules",
+        "template": "bullets",
+        "title": "The network rules",
+        "items": [
+          "Every Pod gets **its own IP**",
+          "Pods reach all Pods **without NAT**",
+          "Node agents reach **local Pods**",
+          "Containers in a Pod share **localhost**"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "own",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "without",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "agents",
+            "action": "show"
+          },
+          {
+            "line": "r5",
+            "keyword": "localhost",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "cni",
+        "template": "diagram",
+        "title": "A CNI plugin wires each Pod",
+        "items": [
+          "kubelet -> Container runtime: start Pod",
+          "Container runtime -> CNI plugin: add network",
+          "CNI plugin -> Pod: interface and IP",
+          "CNI plugin -> Routes to other Pods"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "runtime",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "plugin",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "interface",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "routes",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "cross",
+        "template": "compare",
+        "title": "Pod to Pod across nodes",
+        "items": [
+          "Routed | Overlay",
+          "Network knows each node's Pod range | Packet wrapped in another packet",
+          "Packets travel as they are | VXLAN or Geneve",
+          "Needs a network that cooperates | Works almost anywhere"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "routed",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "wrapped",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "almost",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "svc",
+        "template": "diagram",
+        "title": "Services and kube-proxy",
+        "items": [
+          "Client Pod -> Service virtual IP",
+          "Service virtual IP -> kube-proxy rules",
+          "kube-proxy rules -> Pod A",
+          "kube-proxy rules -> Pod B",
+          "kube-proxy rules -> Pod C"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "virtual",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "rules",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "healthy",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "Pod",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "EndpointSlices",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "modes",
+        "template": "bullets",
+        "title": "kube-proxy modes",
+        "items": [
+          "**iptables**: still the common default",
+          "**nftables**: recommended on Linux",
+          "**ipvs**: deprecated since v1.35",
+          "**eBPF** plugins can replace kube-proxy"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "iptables",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "nftables",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "deprecated",
+            "action": "show"
+          },
+          {
+            "line": "m4",
+            "keyword": "replace",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Two containers in the same Pod need to talk. What address should one use to reach the other?",
+        "items": [
+          "The other container's own IP",
+          "localhost and the other's port",
+          "The Service's virtual IP",
+          "The node's IP and a NodePort"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "localhost",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Every Pod has its **own IP**, no NAT",
+          "A **CNI plugin** wires each Pod",
+          "**kube-proxy** turns Service IPs into Pod IPs",
+          "**EndpointSlices** list the ready Pods"
+        ],
+        "cues": [
+          {
+            "line": "z1",
+            "keyword": "own",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "plugin",
+            "action": "show"
+          },
+          {
+            "line": "z3",
+            "keyword": "Kube",
+            "action": "show"
+          },
+          {
+            "line": "z4",
+            "keyword": "EndpointSlices",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

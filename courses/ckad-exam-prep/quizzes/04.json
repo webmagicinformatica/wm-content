@@ -1,0 +1,116 @@
+{
+  "section": "Workloads: choose and use the right resource",
+  "title": "Workloads: choose and use the right resource: Section Quiz",
+  "questions": [
+    {
+      "question": "You need a log collector on every node, including new ones. Which workload fits?",
+      "options": [
+        "A Job with parallelism set to the node count",
+        "A Deployment with one replica per node",
+        "A StatefulSet with node names as ordinals",
+        "A DaemonSet"
+      ],
+      "correct_index": 3,
+      "explanation": "A DaemonSet runs one Pod per matching node and adds one when a node joins. A Deployment gives no per-node guarantee."
+    },
+    {
+      "question": "What does a bare Pod lack that a Deployment provides?",
+      "options": [
+        "Replacement when it or its node fails",
+        "The ability to mount volumes",
+        "A cluster IP address of its own",
+        "Access to the cluster DNS"
+      ],
+      "correct_index": 0,
+      "explanation": "Nobody recreates a bare Pod if it is deleted or its node dies. A Deployment's ReplicaSet keeps the replica count and handles rollouts."
+    },
+    {
+      "question": "A Job has completions: 6 and parallelism: 2. What happens?",
+      "options": [
+        "6 Pods start at once and any 2 of them must succeed",
+        "2 Pods each run the whole task 6 times in a row",
+        "It runs 6 batches of 2 Pods, 12 in all",
+        "Up to 2 Pods run at a time until 6 have succeeded"
+      ],
+      "correct_index": 3,
+      "explanation": "completions is how many successful Pods are needed; parallelism caps how many run at once."
+    },
+    {
+      "question": "In an Indexed Job, how does each Pod know which part of the work is its own?",
+      "options": [
+        "From the Pod's IP address order",
+        "From the restart count of the container",
+        "From the JOB_COMPLETION_INDEX environment variable",
+        "From a ConfigMap the Job creates per Pod"
+      ],
+      "correct_index": 2,
+      "explanation": "completionMode: Indexed gives each Pod an index from 0 to completions minus 1, exposed in JOB_COMPLETION_INDEX and an annotation."
+    },
+    {
+      "question": "A Job's container keeps failing. What stops it from retrying forever?",
+      "options": [
+        "backoffLimit, which defaults to 6",
+        "restartPolicy: Always on the template",
+        "ttlSecondsAfterFinished",
+        "terminationGracePeriodSeconds"
+      ],
+      "correct_index": 0,
+      "explanation": "After backoffLimit retries the Job is marked Failed. restartPolicy Always is not even allowed in a Job."
+    },
+    {
+      "question": "How do activeDeadlineSeconds and ttlSecondsAfterFinished differ?",
+      "options": [
+        "The first deletes the Job; the second limits run time",
+        "The first limits run time; the second deletes a finished Job",
+        "Both delete the Job once it has succeeded",
+        "Both limit how long a single Pod may run"
+      ],
+      "correct_index": 1,
+      "explanation": "activeDeadlineSeconds fails a Job that runs too long. ttlSecondsAfterFinished cleans up the Job and its Pods after it ends."
+    },
+    {
+      "question": "A CronJob run is still going when the next one is due. With concurrencyPolicy: Replace, what happens?",
+      "options": [
+        "Both runs continue side by side",
+        "The CronJob is suspended until you resume it",
+        "The running Job is stopped and the new one starts",
+        "The new run is skipped until the old one ends"
+      ],
+      "correct_index": 2,
+      "explanation": "Replace cancels the current Job for the new one. Forbid skips the new run; Allow, the default, runs both."
+    },
+    {
+      "question": "A CronJob must run at 02:00 in Tokyo whatever the cluster's clock. What do you set?",
+      "options": [
+        "timeZone: Asia/Tokyo with schedule 0 2 * * *",
+        "TZ=Asia/Tokyo as an env variable on the container",
+        "schedule: CRON_TZ=Asia/Tokyo 0 2 * * *",
+        "schedule: 0 2 * * * +09:00"
+      ],
+      "correct_index": 0,
+      "explanation": "spec.timeZone takes an IANA name. Putting CRON_TZ or TZ inside the schedule is not supported, and an env variable only affects the container."
+    },
+    {
+      "question": "How do you run a CronJob once right now to test it?",
+      "options": [
+        "kubectl patch cronjob backup -p '{\"spec\":{\"run\":true}}'",
+        "kubectl create job test-run --from=cronjob/backup",
+        "kubectl rollout restart cronjob/backup",
+        "kubectl scale cronjob backup --replicas=1"
+      ],
+      "correct_index": 1,
+      "explanation": "create job --from copies the CronJob's Job template into a new Job immediately. CronJobs cannot be scaled or restarted."
+    },
+    {
+      "question": "A CronJob keeps only the last finished Jobs. Which fields control how many?",
+      "options": [
+        "revisionHistoryLimit and minReadySeconds",
+        "successfulJobsHistoryLimit and failedJobsHistoryLimit",
+        "backoffLimit and completions on the Job template",
+        "startingDeadlineSeconds and suspend on the CronJob"
+      ],
+      "correct_index": 1,
+      "explanation": "They default to 3 successful and 1 failed Job. revisionHistoryLimit belongs to Deployments."
+    }
+  ]
+}

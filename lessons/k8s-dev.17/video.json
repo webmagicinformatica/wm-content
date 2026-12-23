@@ -1,0 +1,444 @@
+{
+  "course_slug": "ckad-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/ckad-exam-prep",
+  "lesson_title": "Troubleshooting access to an app: Service selectors, ports, EndpointSlices and DNS",
+  "course_title": "CKAD: Certified Kubernetes Application Developer Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Troubleshooting access to an app: Service selectors, ports, EndpointSlices and DNS",
+    "description": "When an app can't be reached through its Kubernetes Service, the fault is usually the selector, the ports or readiness. This lesson follows a request from DNS name to container process, shows how to read EndpointSlices, how port, targetPort and containerPort differ, how Service DNS names work across namespaces, and how to test with a temporary Pod and port-forward.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/ckad-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #CKAD #WebMagicInformatica",
+    "tags": [
+      "Kubernetes Service no endpoints",
+      "EndpointSlice troubleshooting",
+      "Service targetPort vs port",
+      "Kubernetes Service DNS name",
+      "kubectl port-forward service",
+      "connection refused Kubernetes Service",
+      "troubleshoot Kubernetes networking",
+      "Kubernetes tutorial",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-dev-17",
+    "title": "Troubleshooting access to an app: Service selectors, ports, EndpointSlices and DNS",
+    "subtitle": "Follow the request from name to process, and fix the first broken step",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "The frontend says connection refused when it calls the API on port eight thousand and eighty. The API Pods are running, and their logs look healthy.",
+        "say": "The frontend says connection refused when it calls the A P I on port eight thousand and eighty. The A P I Pods are running, and their logs look healthy."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Guessing wastes time here. A request to a Service passes through a short chain of steps, and checking them in order finds the broken one."
+      },
+      {
+        "id": "c1",
+        "scene": "chain",
+        "emo": "calm",
+        "text": "First, the client looks up a DNS name and gets the Service's cluster IP.",
+        "say": "First, the client looks up a D N S name and gets the Service's cluster I P."
+      },
+      {
+        "id": "c2",
+        "scene": "chain",
+        "emo": "calm",
+        "text": "It connects to the Service port. The Service picks one of its endpoints, the addresses of ready Pods that match its selector."
+      },
+      {
+        "id": "c3",
+        "scene": "chain",
+        "emo": "calm",
+        "text": "Traffic arrives at the Pod on the target port, and a process in the container must be listening there."
+      },
+      {
+        "id": "c4",
+        "scene": "chain",
+        "emo": "calm",
+        "text": "In practice, the fault is almost always in one of three places: the selector, the ports, or readiness."
+      },
+      {
+        "id": "s1",
+        "scene": "endpoints",
+        "emo": "calm",
+        "text": "So start with endpoints. List the EndpointSlices whose service name label matches your Service."
+      },
+      {
+        "id": "s2",
+        "scene": "endpoints",
+        "emo": "calm",
+        "text": "If there are no addresses, then no Pod is both matching and ready."
+      },
+      {
+        "id": "s3",
+        "scene": "endpoints",
+        "emo": "calm",
+        "text": "Compare the Service's selector with the Pods' labels. App equals API is not the same as app equals API server, and one character is enough to break it.",
+        "cap": "Compare the Service's selector with the Pods' labels. app=api is not the same as app=api-server, and one character is enough to break it.",
+        "say": "Compare the Service's selector with the Pods' labels. App equals A P I is not the same as app equals A P I server, and one character is enough to break it."
+      },
+      {
+        "id": "s4",
+        "scene": "endpoints",
+        "emo": "calm",
+        "text": "If the labels match, check readiness. Pods failing their readiness probe are left out on purpose, and describe shows why."
+      },
+      {
+        "id": "s5",
+        "scene": "endpoints",
+        "emo": "calm",
+        "text": "The older Endpoints API is deprecated since version one point three three, so read EndpointSlices instead.",
+        "cap": "The older Endpoints API is deprecated since v1.33, so read EndpointSlices instead.",
+        "say": "The older Endpoints A P I is deprecated since version one point three three, so read EndpointSlices instead."
+      },
+      {
+        "id": "p1",
+        "scene": "ports",
+        "emo": "calm",
+        "text": "Next, the ports. The Service port is what clients connect to."
+      },
+      {
+        "id": "p2",
+        "scene": "ports",
+        "emo": "calm",
+        "text": "The target port is where the Service sends traffic on the Pod. It can be a number, or the name of a container port."
+      },
+      {
+        "id": "p3",
+        "scene": "ports",
+        "emo": "calm",
+        "text": "The container port field only documents a port and names it. It doesn't open or block anything."
+      },
+      {
+        "id": "p4",
+        "scene": "ports",
+        "emo": "calm",
+        "text": "The classic bug: the app listens on eighty, but the target port says eight thousand and eighty. The Service has endpoints, and every connection is refused."
+      },
+      {
+        "id": "p5",
+        "scene": "ports",
+        "emo": "calm",
+        "text": "Named ports help here. If the container port is named http, the Service can say target port http, and the number can change in one place.",
+        "cap": "Named ports help here. If the containerPort is named http, the Service can say targetPort: http, and the number can change in one place."
+      },
+      {
+        "id": "p6",
+        "scene": "ports",
+        "emo": "calm",
+        "text": "For a NodePort Service there's a fourth number, the node port, opened on every node, by default between thirty thousand and thirty two thousand seven hundred sixty seven.",
+        "cap": "For a NodePort Service there's a fourth number, the nodePort, opened on every node, by default between 30000 and 32767."
+      },
+      {
+        "id": "d1",
+        "scene": "dns",
+        "emo": "calm",
+        "text": "Then names. In the same namespace, the short name works. From another namespace, add the namespace, like api dot shop.",
+        "cap": "Then names. In the same namespace, the short name works. From another namespace, add the namespace, like api.shop."
+      },
+      {
+        "id": "d2",
+        "scene": "dns",
+        "emo": "calm",
+        "text": "The full name adds svc dot cluster dot local, and works from anywhere in the cluster.",
+        "cap": "The full name adds svc.cluster.local, and works from anywhere in the cluster."
+      },
+      {
+        "id": "d3",
+        "scene": "dns",
+        "emo": "calm",
+        "text": "If a name doesn't resolve, check the spelling and the namespace first, then whether the cluster DNS Pods are running.",
+        "say": "If a name doesn't resolve, check the spelling and the namespace first, then whether the cluster D N S Pods are running."
+      },
+      {
+        "id": "x1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "To test all of this, run a throwaway Pod. kubectl run with remove, interactive, and the busybox image.",
+        "cap": "To test all of this, run a throwaway Pod. kubectl run with --rm, -it, and the busybox image.",
+        "say": "To test all of this, run a throwaway Pod. Cube control run with remove, interactive, and the busybox image."
+      },
+      {
+        "id": "x2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Ask nslookup for the name, then fetch the URL with wget and a short timeout.",
+        "say": "Ask N S lookup for the name, then fetch the U R L with W get and a short timeout."
+      },
+      {
+        "id": "x3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Port forward is the other test. Forward to the Service, then to a single Pod. If the Pod answers and the Service doesn't, the fault is in the Service."
+      },
+      {
+        "id": "x4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "And if names resolve but requests time out with everything else right, look for a network policy that drops the traffic."
+      },
+      {
+        "id": "x5",
+        "scene": "example",
+        "emo": "calm",
+        "text": "One more habit: when you write a Service by hand, it's easy to get the selector wrong. kubectl expose copies the selector from the Deployment for you.",
+        "say": "One more habit: when you write a Service by hand, it's easy to get the selector wrong. Cube control expose copies the selector from the Deployment for you."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A Service has endpoints listed, its selector is right, but every connection is refused. What do you check next?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The target port. Endpoints prove the selector and readiness are fine, so traffic reaches the Pods on a port nothing is listening on."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, follow the chain: name, Service port, endpoints, target port, process."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "No endpoints means a selector mismatch or Pods that aren't ready."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Endpoints but refused connections means the target port is wrong. And a temporary busybox Pod tests it all from inside."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Break a Service on purpose, once with a label and once with a port, and practise finding each."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Troubleshooting access to an app",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "chain",
+        "template": "diagram",
+        "title": "The path of a request",
+        "items": [
+          "Client -> DNS: name",
+          "Client -> Service: port",
+          "Service -> EndpointSlice: ready Pods",
+          "EndpointSlice -> Pod: targetPort"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "DNS",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "Service",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "endpoints",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "target",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "endpoints",
+        "template": "bullets",
+        "title": "No endpoints?",
+        "items": [
+          "`get endpointslices -l kubernetes.io/service-name=api`",
+          "**Selector** vs Pod labels",
+          "Pods not **ready**",
+          "Endpoints API deprecated since v1.33"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "EndpointSlices",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "selector",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "readiness",
+            "action": "show"
+          },
+          {
+            "line": "s5",
+            "keyword": "deprecated",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "ports",
+        "template": "compare",
+        "title": "Which port is which",
+        "items": [
+          "Field | Meaning",
+          "port | What clients connect to",
+          "targetPort | Where traffic goes on the Pod",
+          "containerPort | Documents and names it"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "Service",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "target",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "container",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "dns",
+        "template": "bullets",
+        "title": "Service names",
+        "items": [
+          "Same namespace: `api`",
+          "Other namespace: `api.shop`",
+          "Full: `api.shop.svc.cluster.local`"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "short",
+            "action": "show"
+          },
+          {
+            "line": "d1",
+            "keyword": "namespace",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "full",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "Test from inside and outside",
+        "items": [
+          "`--rm` deletes the test Pod",
+          "Pod answers, Service doesn't: fix the Service"
+        ],
+        "code": "kubectl run tmp --rm -it --image=busybox:1.37 --restart=Never \\\n  -- nslookup api.shop.svc.cluster.local\n\nkubectl run tmp --rm -it --image=busybox:1.37 --restart=Never \\\n  -- wget -qO- -T 3 http://api.shop:8080\n\nkubectl port-forward svc/api 8080:8080\nkubectl port-forward pod/api-7d9c-abcde 8080:80",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "throwaway",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "nslookup",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "forward",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Endpoints are listed and the selector is right, but connections are refused. Check next?",
+        "items": [
+          "The Service's selector",
+          "The Service's targetPort",
+          "The cluster DNS Pods",
+          "The Deployment's replica count"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "target",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Name, port, endpoints, **targetPort**, process",
+          "No endpoints: **selector** or readiness",
+          "Refused with endpoints: the target port"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "chain",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "selector",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "refused",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

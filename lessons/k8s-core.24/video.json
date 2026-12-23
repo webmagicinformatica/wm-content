@@ -1,0 +1,451 @@
+{
+  "course_slug": "kubernetes-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/kubernetes-for-beginners",
+  "lesson_title": "PersistentVolumes, PersistentVolumeClaims and StorageClasses",
+  "course_title": "Kubernetes: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "PersistentVolumes, PersistentVolumeClaims and StorageClasses | Kubernetes: Zero to Pro",
+    "description": "A PersistentVolumeClaim is an app's request for storage, and a StorageClass with a CSI driver creates a PersistentVolume to satisfy it. You will learn how dynamic provisioning and WaitForFirstConsumer work, what each access mode and reclaim policy means, how volumes grow and are snapshotted, and why a claim can stay Pending.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/kubernetes-for-beginners\n\nBrand: WebMagic Informatica\n\n#Kubernetes #DevOps #WebMagicInformatica",
+    "tags": [
+      "PersistentVolumeClaim",
+      "Kubernetes PersistentVolume",
+      "Kubernetes StorageClass",
+      "CSI driver",
+      "access modes ReadWriteOnce",
+      "reclaim policy Retain",
+      "WaitForFirstConsumer",
+      "Kubernetes storage",
+      "Kubernetes for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-core-persistent-volumes",
+    "title": "PersistentVolumes, PersistentVolumeClaims and StorageClasses",
+    "subtitle": "Durable storage on demand with claims, classes and CSI drivers",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your database Pod moves to another node, and every row is gone, because the data lived inside the Pod."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You need storage that outlives Pods. And the person writing the app's manifest shouldn't need to know which disk sits underneath."
+      },
+      {
+        "id": "s1",
+        "scene": "split",
+        "emo": "calm",
+        "text": "Kubernetes splits the problem in two. A Pod mounts a persistent volume claim: a request for storage, in the app's own namespace.",
+        "cap": "Kubernetes splits the problem in two. A Pod mounts a PersistentVolumeClaim: a request for storage, in the app's own namespace."
+      },
+      {
+        "id": "s2",
+        "scene": "split",
+        "emo": "calm",
+        "text": "That claim is bound to a persistent volume: an actual piece of storage in the cluster, such as a cloud disk or a file share. The binding is one to one.",
+        "cap": "That claim is bound to a PersistentVolume: an actual piece of storage in the cluster, such as a cloud disk or a file share. The binding is one to one."
+      },
+      {
+        "id": "s3",
+        "scene": "split",
+        "emo": "calm",
+        "text": "Think of the claim as a request to the storage department: twenty gigabytes, fast. The volume is the actual locker you're given.",
+        "cap": "Think of the claim as a request to the storage department: 20 GB, fast. The volume is the actual locker you're given."
+      },
+      {
+        "id": "s4",
+        "scene": "split",
+        "emo": "calm",
+        "text": "Nobody creates those volumes by hand any more. A StorageClass is the catalogue. It names a provisioner and its parameters, such as a disk type."
+      },
+      {
+        "id": "s5",
+        "scene": "split",
+        "emo": "calm",
+        "text": "The provisioner is usually a CSI driver, a storage plugin following the Container Storage Interface. Cloud disk drivers work this way, and kind uses a local path provisioner."
+      },
+      {
+        "id": "s6",
+        "scene": "split",
+        "emo": "calm",
+        "text": "When a claim names a class, or the cluster's default class, the driver creates a new disk, wraps it in a volume, and binds it to the claim."
+      },
+      {
+        "id": "s6b",
+        "scene": "split",
+        "emo": "calm",
+        "text": "kubectl get storageclass shows which class is the default."
+      },
+      {
+        "id": "c1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Here's a claim called data. It asks for one gibibyte, read-write by one node, from the standard class."
+      },
+      {
+        "id": "c2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "The Pod lists a volume that points to the claim by name, and mounts it like any other volume. Delete the Pod and create it again, and the data is still there."
+      },
+      {
+        "id": "c3",
+        "scene": "code",
+        "emo": "calm",
+        "text": "On a kind cluster, the standard class keeps the data in a folder on the node. That's fine for practice, but not for production."
+      },
+      {
+        "id": "b1",
+        "scene": "bind",
+        "emo": "calm",
+        "text": "A class also has a binding mode. Immediate creates the volume as soon as the claim exists."
+      },
+      {
+        "id": "b2",
+        "scene": "bind",
+        "emo": "calm",
+        "text": "Wait for first consumer waits until a Pod using the claim is scheduled.",
+        "cap": "WaitForFirstConsumer waits until a Pod using the claim is scheduled."
+      },
+      {
+        "id": "b3",
+        "scene": "bind",
+        "emo": "calm",
+        "text": "Then it creates the disk in the zone where the Pod landed. Cloud disks belong to one zone, so this avoids a disk in one zone and a Pod stuck in another. Prefer it."
+      },
+      {
+        "id": "b4",
+        "scene": "bind",
+        "emo": "calm",
+        "text": "Many cloud classes use it already. Check yours with kubectl get storageclass."
+      },
+      {
+        "id": "m1",
+        "scene": "modes",
+        "emo": "calm",
+        "text": "Access modes say who may mount a volume. Read write once means one node at a time, and that's what most block disks offer.",
+        "cap": "Access modes say who may mount a volume. ReadWriteOnce means one node at a time, and that's what most block disks offer."
+      },
+      {
+        "id": "m2",
+        "scene": "modes",
+        "emo": "calm",
+        "text": "Read only many allows many nodes to read. Read write many lets many nodes write, but it needs shared file storage, such as NFS or a cloud file service.",
+        "cap": "ReadOnlyMany allows many nodes to read. ReadWriteMany lets many nodes write, but it needs shared file storage, such as NFS or a cloud file service."
+      },
+      {
+        "id": "m3",
+        "scene": "modes",
+        "emo": "calm",
+        "text": "And read write once Pod limits a volume to a single Pod in the whole cluster.",
+        "cap": "And ReadWriteOncePod limits a volume to a single Pod in the whole cluster."
+      },
+      {
+        "id": "m4",
+        "scene": "modes",
+        "emo": "calm",
+        "text": "Reclaim policies decide what happens when the claim is deleted. Delete, the default for dynamic volumes, deletes the disk and its data. Retain keeps them for an admin to handle."
+      },
+      {
+        "id": "m5",
+        "scene": "modes",
+        "emo": "calm",
+        "text": "For data you can't afford to lose to a mistaken delete command, use a class with Retain."
+      },
+      {
+        "id": "p1",
+        "scene": "pending",
+        "emo": "calm",
+        "text": "When a claim stays Pending, describe it and read the events. The first cause: no storage class, because the claim names none and there's no default, or it names one that doesn't exist."
+      },
+      {
+        "id": "p2",
+        "scene": "pending",
+        "emo": "calm",
+        "text": "The second: no matching volume, for example when volumes are created by hand and none has the size or access mode you asked for."
+      },
+      {
+        "id": "p3",
+        "scene": "pending",
+        "emo": "calm",
+        "text": "The third isn't a problem at all: waiting for the first consumer. The claim stays Pending until a Pod uses it."
+      },
+      {
+        "id": "p4",
+        "scene": "pending",
+        "emo": "calm",
+        "text": "Two more abilities are worth knowing. With volume expansion allowed, raise the size on the claim and the driver grows the disk. And volume snapshots take point-in-time copies, where the driver supports them."
+      },
+      {
+        "id": "p5",
+        "scene": "pending",
+        "emo": "calm",
+        "text": "Volumes can grow, but they never shrink, so start with a sensible size."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A new claim stays Pending. Its class waits for the first consumer, and no Pod uses it yet. What does that mean?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "It's waiting for a Pod, and that's normal. The disk is created once a Pod using the claim is scheduled, in that Pod's zone."
+      },
+      {
+        "id": "z1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, a Pod mounts a claim, and the claim binds to a volume."
+      },
+      {
+        "id": "z2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "A StorageClass creates volumes on demand, through a CSI driver."
+      },
+      {
+        "id": "z3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Wait for first consumer puts the disk in the Pod's zone.",
+        "cap": "WaitForFirstConsumer puts the disk in the Pod's zone."
+      },
+      {
+        "id": "z4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And the access mode and reclaim policy decide who can mount it, and what happens to the data when the claim goes."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Before you store anything important, check one thing: what is your storage class's reclaim policy?"
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "PersistentVolumes, PersistentVolumeClaims and StorageClasses",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "split",
+        "template": "diagram",
+        "title": "Who asks, who provides",
+        "items": [
+          "Pod -> PVC: mounts",
+          "PVC -> PV: bound",
+          "StorageClass -> CSI driver: provisions",
+          "CSI driver -> PV: new disk"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "mounts",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "bound",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "StorageClass",
+            "action": "show"
+          },
+          {
+            "line": "s5",
+            "keyword": "driver",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "A claim and a Pod that uses it",
+        "items": [
+          "Pods mount the **claim**",
+          "**standard**: kind's default class"
+        ],
+        "code": "kind: PersistentVolumeClaim\nmetadata:\n  name: data\nspec:\n  accessModes: [\"ReadWriteOnce\"]\n  storageClassName: standard\n  resources:\n    requests:\n      storage: 1Gi\n\n# in the Pod spec\nvolumes:\n- name: data\n  persistentVolumeClaim:\n    claimName: data",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "claim",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "Pod",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "bind",
+        "template": "bullets",
+        "title": "When the disk is created",
+        "items": [
+          "**Immediate**: as soon as the claim exists",
+          "**WaitForFirstConsumer**: when a Pod lands",
+          "Disk in the **Pod's zone**"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "immediate",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "wait",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "zone",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "modes",
+        "template": "compare",
+        "title": "Access modes",
+        "items": [
+          "Access mode | Meaning",
+          "ReadWriteOnce | One node, read-write",
+          "ReadOnlyMany | Many nodes, read-only",
+          "ReadWriteMany | Many nodes, needs shared files",
+          "ReadWriteOncePod | One Pod only"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "once",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "Read",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "shared",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "Pod",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "pending",
+        "template": "bullets",
+        "title": "A claim stuck in Pending",
+        "items": [
+          "No **StorageClass** or no default",
+          "No **matching** volume",
+          "**Waiting** for its first Pod: normal"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "class",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "matching",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "waiting",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A new PVC stays Pending, and its class uses WaitForFirstConsumer. No Pod uses it yet. What does this mean?",
+        "items": [
+          "The provisioner has failed",
+          "It's waiting for a Pod: normal",
+          "The cluster is out of disk space",
+          "The access mode is not supported"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "waiting",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Pods mount a **PVC**; it binds to a **PV**",
+          "A **StorageClass** provisions through **CSI**",
+          "Prefer **WaitForFirstConsumer**",
+          "Know your **access mode** and **reclaim policy**"
+        ],
+        "cues": [
+          {
+            "line": "z1",
+            "keyword": "claim",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "StorageClass",
+            "action": "show"
+          },
+          {
+            "line": "z3",
+            "keyword": "wait",
+            "action": "show"
+          },
+          {
+            "line": "z4",
+            "keyword": "access",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

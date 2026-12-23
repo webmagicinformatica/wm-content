@@ -1,0 +1,116 @@
+{
+  "section": "Networking: Services, DNS, Ingress and Gateway API",
+  "title": "Networking: Services, DNS, Ingress and Gateway API: Section Quiz",
+  "questions": [
+    {
+      "question": "Which statement matches the Kubernetes network model?",
+      "options": [
+        "Every Pod gets its own IP and can reach every other Pod without NAT",
+        "Pods can reach other Pods only through a Service in the same namespace",
+        "Each namespace gets its own private network that others can't route to",
+        "Pods share their node's IP and are told apart only by port numbers"
+      ],
+      "correct_index": 0,
+      "explanation": "Kubernetes requires a flat network: each Pod has its own IP address and can reach any other Pod's IP directly, without address translation. Restrictions come later, from NetworkPolicies."
+    },
+    {
+      "question": "What job does a CNI plugin such as Calico or Cilium do in a cluster?",
+      "options": [
+        "It stores the cluster's Service definitions and hands them to the API server whenever asked",
+        "It resolves Service names to IP addresses for every Pod in the cluster",
+        "It gives each new Pod a network interface and an IP on the Pod network",
+        "It schedules Pods onto nodes that have enough free network bandwidth"
+      ],
+      "correct_index": 2,
+      "explanation": "When the kubelet starts a Pod, the CNI plugin creates its network interface, assigns an IP and wires it into the Pod network. Name resolution is CoreDNS's job, and placement is the scheduler's."
+    },
+    {
+      "question": "Your cluster's kube-proxy runs in ipvs mode. What should you plan for?",
+      "options": [
+        "Moving off ipvs, which is deprecated; nftables is recommended on Linux",
+        "Nothing; ipvs is the new default mode and the recommended choice",
+        "Switching to the userspace mode, which replaced ipvs in the most recent releases",
+        "Removing kube-proxy, because Services no longer need it in recent versions"
+      ],
+      "correct_index": 0,
+      "explanation": "ipvs mode is deprecated since v1.35, and nftables mode is generally available and recommended on Linux. iptables is still the default on most clusters."
+    },
+    {
+      "question": "Pods of a StatefulSet need to find each other by individual Pod name, such as `db-0`. Which Service type fits?",
+      "options": [
+        "A headless Service (`clusterIP: None`)",
+        "A LoadBalancer Service per StatefulSet",
+        "A NodePort Service on a fixed port",
+        "A ClusterIP Service with a fixed virtual address"
+      ],
+      "correct_index": 0,
+      "explanation": "A headless Service has no virtual IP; DNS returns the Pod IPs and gives each StatefulSet Pod its own name. The other types put one virtual address in front of all the Pods."
+    },
+    {
+      "question": "A Service exists and its Pods are running, but requests to it fail. What should you check first?",
+      "options": [
+        "Whether the Service's ClusterIP falls inside the Pod network range",
+        "Whether its EndpointSlices list Pods; if not, compare selector, labels and readiness",
+        "Whether the node's firewall allows the NodePort range on every node",
+        "Whether CoreDNS runs the newest version and has enough replicas for the whole cluster"
+      ],
+      "correct_index": 1,
+      "explanation": "A Service with no endpoints sends traffic nowhere, and empty EndpointSlices usually mean the selector doesn't match the Pod labels. If Pods are listed but not ready, check readiness; if they are ready but connections fail, check `targetPort`."
+    },
+    {
+      "question": "A Pod in namespace `web` must call the Service `api` in namespace `shop`. Which name works from anywhere in the cluster?",
+      "options": [
+        "`api`, the short name of the Service",
+        "`shop.api.svc.cluster.local`",
+        "`api.web.svc.cluster.local` from the caller",
+        "`api.shop.svc.cluster.local`"
+      ],
+      "correct_index": 3,
+      "explanation": "The full name is `<service>.<namespace>.svc.cluster.local`; `api.shop` also works. The short name `api` only resolves inside the Pod's own namespace, here `web`."
+    },
+    {
+      "question": "You create an Ingress resource in a new cluster, but nothing answers on its host name. What is most likely missing?",
+      "options": [
+        "A ConfigMap that switches the Ingress API on",
+        "A Service of type LoadBalancer in every namespace",
+        "An Ingress controller running in the cluster",
+        "A newer `apiVersion` for the Ingress resource"
+      ],
+      "correct_index": 2,
+      "explanation": "An Ingress is only a set of rules; an Ingress controller must run to read them and route traffic. Note that the widely used Ingress NGINX controller was retired in March 2026, so new setups choose another controller or Gateway API."
+    },
+    {
+      "question": "In Gateway API, who typically owns which resource?",
+      "options": [
+        "One team owns all three, because a Gateway can never be shared between different namespaces",
+        "The provider defines the GatewayClass, a platform team runs the Gateway, apps write routes",
+        "Developers own the GatewayClass; the platform team owns every HTTPRoute",
+        "The cloud provider writes all HTTPRoutes, and app teams write GatewayClasses for their Services"
+      ],
+      "correct_index": 1,
+      "explanation": "Gateway API splits the roles: a GatewayClass names the controller, a Gateway is a load balancer with listeners, and HTTPRoutes attach to it from app namespaces when the listener's `allowedRoutes` permits."
+    },
+    {
+      "question": "An HTTPRoute in namespace `team-a` sends 10% of traffic to a canary Service in namespace `team-b`, but that backend is rejected. What is needed?",
+      "options": [
+        "A NodePort Service, because routes can't send traffic to ClusterIP Services",
+        "A change of the route's weights so that together they add up to exactly 100",
+        "A second Gateway, created in `team-b` just for the canary Service and its traffic",
+        "A ReferenceGrant in `team-b` allowing routes from `team-a` to use its Services"
+      ],
+      "correct_index": 3,
+      "explanation": "A route may reference a Service in another namespace only when that namespace has a ReferenceGrant allowing it, so the owner of the target opts in. Weights are relative and don't have to add up to 100."
+    },
+    {
+      "question": "A namespace has a NetworkPolicy that selects all Pods and allows no ingress. You add a second policy that allows traffic from `web` Pods to `api` Pods on port 8080. What is the result?",
+      "options": [
+        "All traffic is allowed again, because two policies cancel each other out",
+        "Only `web` to `api` on 8080 is allowed; all other ingress stays denied",
+        "The second policy is ignored, because the deny-all policy was created first",
+        "Traffic from `web` is allowed to every Pod in the namespace on any port"
+      ],
+      "correct_index": 1,
+      "explanation": "NetworkPolicies only add allow rules: a Pod selected by any policy accepts the union of what those policies allow. The default-deny policy blocks everything that no other policy allows."
+    }
+  ]
+}

@@ -1,0 +1,467 @@
+{
+  "course_slug": "kubernetes-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/kubernetes-for-beginners",
+  "lesson_title": "Multi-container Pods: init containers and sidecar containers",
+  "course_title": "Kubernetes: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Multi-container Pods: init containers and sidecar containers | Kubernetes: Zero to Pro",
+    "description": "Init containers run to completion, in order, before your app starts, which suits waiting for a dependency or running a migration. You will learn how native sidecar containers, declared in initContainers with restartPolicy Always, start before the app, run beside it, stop after it and don't block Jobs, and how containers in a Pod share the network and an emptyDir volume.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/kubernetes-for-beginners\n\nBrand: WebMagic Informatica\n\n#Kubernetes #DevOps #WebMagicInformatica",
+    "tags": [
+      "Kubernetes init containers",
+      "Kubernetes sidecar containers",
+      "native sidecar",
+      "restartPolicy Always",
+      "multi-container Pods",
+      "ambassador pattern",
+      "adapter pattern",
+      "emptyDir",
+      "Kubernetes for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-core-init-and-sidecar-containers",
+    "title": "Multi-container Pods: init containers and sidecar containers",
+    "subtitle": "Setup before the app, and helpers that run beside it",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your app needs a migration to finish before it starts. And while it runs, something has to ship its log file to your log store."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You could build all that into the app's image. Kubernetes offers two cleaner options: init containers, and sidecar containers."
+      },
+      {
+        "id": "i1",
+        "scene": "init",
+        "emo": "calm",
+        "text": "Init containers are listed under init containers in the Pod spec. They run to completion, one after another, in the order you list them.",
+        "cap": "Init containers are listed under initContainers in the Pod spec. They run to completion, one after another, in the order you list them."
+      },
+      {
+        "id": "i2",
+        "scene": "init",
+        "emo": "calm",
+        "text": "Every one of them must succeed before the app containers start."
+      },
+      {
+        "id": "i3",
+        "scene": "init",
+        "emo": "calm",
+        "text": "They're good for setup: waiting for a dependency, running a database migration, fetching configuration, or setting file permissions on a volume."
+      },
+      {
+        "id": "i4",
+        "scene": "init",
+        "emo": "calm",
+        "text": "If one fails, the kubelet restarts it, following the Pod's restart policy. The Pod stays in an init status, such as init zero of two, and the app doesn't start.",
+        "cap": "If one fails, the kubelet restarts it, following the Pod's restart policy. The Pod stays in an Init status, such as Init:0/2, and the app doesn't start.",
+        "say": "If one fails, the cube-let restarts it, following the Pod's restart policy. The Pod stays in an init status, such as init zero of two, and the app doesn't start."
+      },
+      {
+        "id": "i5",
+        "scene": "init",
+        "emo": "calm",
+        "text": "If it keeps failing, you'll see init error, or init crash loop back off, in the status column.",
+        "cap": "If it keeps failing, you'll see Init:Error, or Init:CrashLoopBackOff, in the STATUS column."
+      },
+      {
+        "id": "s1",
+        "scene": "sidecar",
+        "emo": "calm",
+        "text": "A sidecar is different. It runs beside the app for the Pod's whole life. Native sidecars have been stable since version one point thirty-three.",
+        "cap": "A sidecar is different. It runs beside the app for the Pod's whole life. Native sidecars have been stable since v1.33."
+      },
+      {
+        "id": "s2",
+        "scene": "sidecar",
+        "emo": "calm",
+        "text": "You declare one in a surprising place: as an init container, with restart policy set to always.",
+        "cap": "You declare one in a surprising place: in initContainers, with restartPolicy: Always."
+      },
+      {
+        "id": "s3",
+        "scene": "sidecar",
+        "emo": "calm",
+        "text": "That setting changes everything. The sidecar starts before the app containers, but it doesn't have to finish. It keeps running, and is restarted if it stops."
+      },
+      {
+        "id": "s4",
+        "scene": "sidecar",
+        "emo": "calm",
+        "text": "When the Pod shuts down, it stops after the app, so a log shipper can send the last lines."
+      },
+      {
+        "id": "s5",
+        "scene": "sidecar",
+        "emo": "calm",
+        "text": "And in a Job, a sidecar doesn't block completion. The Job finishes when the main container does."
+      },
+      {
+        "id": "s7",
+        "scene": "sidecar",
+        "emo": "calm",
+        "text": "Leave out restart policy always, and it's an ordinary init container instead. The app would wait forever for it to finish.",
+        "cap": "Leave out restartPolicy: Always, and it's an ordinary init container instead. The app would wait forever for it to finish."
+      },
+      {
+        "id": "s6",
+        "scene": "sidecar",
+        "emo": "calm",
+        "text": "Think of a show. Init containers are the stage crew, who set up before the curtain rises. A sidecar is the sound engineer, who stays for the whole performance."
+      },
+      {
+        "id": "x1",
+        "scene": "timeline",
+        "emo": "calm",
+        "text": "Here's the order in one Pod. Init one runs and exits, then init two runs and exits."
+      },
+      {
+        "id": "x2",
+        "scene": "timeline",
+        "emo": "calm",
+        "text": "Then the sidecar starts. Then the app starts, and both run side by side."
+      },
+      {
+        "id": "x3",
+        "scene": "timeline",
+        "emo": "calm",
+        "text": "At shutdown, the app stops first, and the sidecar stops last."
+      },
+      {
+        "id": "x4",
+        "scene": "timeline",
+        "emo": "calm",
+        "text": "That's exactly what a log shipper needs. It's ready before the first line is written, and still there for the last one."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's a small example. An init container called prepare creates a log file on a shared volume, and exits."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Next, a log shipper. It sits in init containers, but with restart policy always, so it's a sidecar. It tails the file for as long as the Pod runs.",
+        "cap": "Next, a log shipper. It sits in initContainers, but with restartPolicy: Always, so it's a sidecar. It tails the file for as long as the Pod runs."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Last, the app writes a line every five seconds to that same file, on an empty dir volume they both mount.",
+        "cap": "Last, the app writes a line every five seconds to that same file, on an emptyDir volume they both mount."
+      },
+      {
+        "id": "e4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Run kubectl logs on the log shipper container, and you'll see the app's lines arrive."
+      },
+      {
+        "id": "e5",
+        "scene": "example",
+        "emo": "calm",
+        "text": "And kubectl describe lists the init containers and the app containers separately, in the order they run."
+      },
+      {
+        "id": "p1",
+        "scene": "patterns",
+        "emo": "calm",
+        "text": "Common sidecars include log shippers, proxies for a service mesh, config reloaders, and adapters that expose metrics."
+      },
+      {
+        "id": "p2",
+        "scene": "patterns",
+        "emo": "calm",
+        "text": "You'll also hear three pattern names. A sidecar extends the app. An ambassador proxies its outbound connections. An adapter reshapes its output."
+      },
+      {
+        "id": "p3",
+        "scene": "patterns",
+        "emo": "calm",
+        "text": "Whatever the pattern, the containers share the network, so they talk over localhost, and they can share an empty dir volume.",
+        "cap": "Whatever the pattern, the containers share the network, so they talk over localhost, and they can share an emptyDir volume."
+      },
+      {
+        "id": "p4",
+        "scene": "patterns",
+        "emo": "calm",
+        "text": "But keep one main concern per container, and never put two unrelated apps in one Pod. They'd scale and restart together."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. You put a log shipper under containers in a Job's Pod. The main task finishes. What happens to the Job?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "It doesn't complete, because the shipper keeps running. Declare it as a native sidecar, in init containers with restart policy always, and the Job finishes.",
+        "cap": "It doesn't complete, because the shipper keeps running. Declare it as a native sidecar, in initContainers with restartPolicy: Always, and the Job finishes."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, init containers run to completion, in order, before the app starts."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Sidecars are init containers with restart policy always. They start first, run alongside, and stop last.",
+        "cap": "Sidecars are init containers with restartPolicy: Always. They start first, run alongside, and stop last."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Containers in a Pod share the network and can share an empty dir volume.",
+        "cap": "Containers in a Pod share the network and can share an emptyDir volume."
+      },
+      {
+        "id": "r4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And each container should have one main concern."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Remember: setup goes in an init container, and a helper that stays goes in a native sidecar."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Multi-container Pods: init containers and sidecar containers",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "init",
+        "template": "bullets",
+        "title": "Init containers",
+        "items": [
+          "Run to **completion**, in order",
+          "All must **succeed** before the app starts",
+          "Wait, **migrate**, fetch config, set permissions",
+          "On failure the Pod stays in **Init**"
+        ],
+        "cues": [
+          {
+            "line": "i1",
+            "keyword": "completion",
+            "action": "show"
+          },
+          {
+            "line": "i2",
+            "keyword": "succeed",
+            "action": "show"
+          },
+          {
+            "line": "i3",
+            "keyword": "setup",
+            "action": "show"
+          },
+          {
+            "line": "i4",
+            "keyword": "fails",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "sidecar",
+        "template": "bullets",
+        "title": "Native sidecar containers",
+        "items": [
+          "In `initContainers` with `restartPolicy: Always`",
+          "Start **before** the app, keep **running**",
+          "Stop **after** the app",
+          "Don't block **Job** completion"
+        ],
+        "cues": [
+          {
+            "line": "s2",
+            "keyword": "declare",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "starts",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "stops",
+            "action": "show"
+          },
+          {
+            "line": "s5",
+            "keyword": "Job",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "timeline",
+        "template": "diagram",
+        "title": "The order in one Pod",
+        "items": [
+          "Init 1 -> Init 2 -> Sidecar starts",
+          "Sidecar starts -> App starts: both run",
+          "App stops -> Sidecar stops"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "Init",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "sidecar",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "shutdown",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "Setup, app and log shipper",
+        "items": [
+          "`prepare`: runs and **exits**",
+          "`log-shipper`: a **sidecar**"
+        ],
+        "code": "initContainers:\n- name: prepare\n  image: busybox:1.37\n  command: [\"sh\", \"-c\", \"echo started > /var/log/app/app.log\"]\n\n- name: log-shipper\n  image: busybox:1.37\n  restartPolicy: Always\n  command: [\"sh\", \"-c\", \"tail -F /var/log/app/app.log\"]\n\ncontainers:\n- name: app\n  image: busybox:1.37\n  command: [\"sh\", \"-c\", \"while true; do date >> /var/log/app/app.log; sleep 5; done\"]",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "prepare",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "shipper",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "app",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "patterns",
+        "template": "compare",
+        "title": "Patterns, and what's shared",
+        "items": [
+          "Pattern | What the helper does",
+          "Sidecar | Extends the app",
+          "Ambassador | Proxies outbound connections",
+          "Adapter | Reshapes the app's output"
+        ],
+        "cues": [
+          {
+            "line": "p2",
+            "keyword": "sidecar",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "ambassador",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "adapter",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A Job's Pod has a log shipper under containers. The main task finishes. What happens?",
+        "items": [
+          "The Job completes normally",
+          "The Job doesn't complete",
+          "The shipper becomes a sidecar",
+          "The Job restarts the task"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "complete",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**Init** containers run first, in order",
+          "**Sidecars**: `restartPolicy: Always` in `initContainers`",
+          "Shared **network** and **emptyDir**",
+          "One **concern** per container"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "init",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Sidecars",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "share",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "concern",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
