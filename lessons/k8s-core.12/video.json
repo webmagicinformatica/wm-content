@@ -1,0 +1,456 @@
+{
+  "course_slug": "kubernetes-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/kubernetes-for-beginners",
+  "lesson_title": "ReplicaSets and Deployments: keeping the right number of Pods running",
+  "course_title": "Kubernetes: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "ReplicaSets and Deployments: keeping the right number of Pods running | Kubernetes: Zero to Pro",
+    "description": "A Deployment keeps the number of Pods you ask for running by managing ReplicaSets, one for each version of the Pod template. You will see how the manifest's replicas, selector and template work, how owner references and garbage collection tie Pods to their Deployment, and how scaling and self-healing keep the count right.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/kubernetes-for-beginners\n\nBrand: WebMagic Informatica\n\n#Kubernetes #DevOps #WebMagicInformatica",
+    "tags": [
+      "Kubernetes Deployment",
+      "Kubernetes ReplicaSet",
+      "kubectl scale",
+      "Kubernetes self-healing",
+      "owner references",
+      "Kubernetes garbage collection",
+      "Kubernetes workloads",
+      "Kubernetes for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-core-replicasets-deployments",
+    "title": "ReplicaSets and Deployments: keeping the right number of Pods running",
+    "subtitle": "How a Deployment and its ReplicaSets keep your Pods running",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You start a Pod by hand, and it runs well. Then its node restarts, and the Pod is simply gone. Nothing brings it back, because nothing was told to."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "The fix is to say how many copies you want, and let a controller keep that number true. For most apps, that controller is a Deployment."
+      },
+      {
+        "id": "r1",
+        "scene": "rs",
+        "emo": "calm",
+        "text": "Start with the object underneath. A ReplicaSet holds a number, the replicas you want."
+      },
+      {
+        "id": "r2",
+        "scene": "rs",
+        "emo": "calm",
+        "text": "It also holds a label selector that says which Pods belong to it, and a Pod template that says how to make a new one."
+      },
+      {
+        "id": "r3",
+        "scene": "rs",
+        "emo": "calm",
+        "text": "Its controller counts the matching Pods. Too few, and it creates more from the template. Too many, and it deletes some."
+      },
+      {
+        "id": "r3b",
+        "scene": "rs",
+        "emo": "calm",
+        "text": "It doesn't matter why a Pod went missing. The controller only compares what it sees with what you asked for."
+      },
+      {
+        "id": "r4",
+        "scene": "rs",
+        "emo": "calm",
+        "text": "Think of a shift manager who always keeps five cashiers on the tills. When one goes home, a replacement is called in, and nobody has to ask."
+      },
+      {
+        "id": "r5",
+        "scene": "rs",
+        "emo": "calm",
+        "text": "But a ReplicaSet has no idea of versions. So you rarely create one yourself. You create a Deployment, and it creates ReplicaSets for you."
+      },
+      {
+        "id": "d1",
+        "scene": "own",
+        "emo": "calm",
+        "text": "Here's the chain. The Deployment owns a ReplicaSet, one for each version of the Pod template."
+      },
+      {
+        "id": "d2",
+        "scene": "own",
+        "emo": "calm",
+        "text": "That ReplicaSet owns the Pods. Each Pod records its owner in a field called an owner reference."
+      },
+      {
+        "id": "d2b",
+        "scene": "own",
+        "emo": "calm",
+        "text": "You can see the chain in the names. The ReplicaSet is the Deployment's name plus a hash of the template, and each Pod adds a random suffix on top."
+      },
+      {
+        "id": "d3",
+        "scene": "own",
+        "emo": "calm",
+        "text": "When you change the template, for example a new image, the Deployment creates a second ReplicaSet and moves Pods across to it. That's a rollout."
+      },
+      {
+        "id": "d4",
+        "scene": "own",
+        "emo": "calm",
+        "text": "The old ReplicaSet stays, scaled to zero, so the Deployment can roll back by scaling it up again."
+      },
+      {
+        "id": "d5",
+        "scene": "own",
+        "emo": "calm",
+        "text": "The garbage collector follows the owner links. Delete the Deployment, and its ReplicaSets and Pods are deleted with it. You don't clean up the pieces yourself."
+      },
+      {
+        "id": "y1",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "A Deployment manifest has three parts that matter. First, replicas: here, three Pods."
+      },
+      {
+        "id": "y2",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "Second, the selector. It must match the labels in the template, or the API server rejects the manifest. And it can't be changed after the Deployment exists."
+      },
+      {
+        "id": "y3",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "Third, the template: a normal Pod spec, with labels. Every Pod this Deployment runs is made from it."
+      },
+      {
+        "id": "y4",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "If you leave replicas out, you get one Pod. And when a manifest is rejected, the selector and the template labels are the first place to look for a typo."
+      },
+      {
+        "id": "s1",
+        "scene": "scale",
+        "emo": "calm",
+        "text": "To change the count, run kubectl scale with the number of replicas you want, or edit replicas in the manifest and apply it again.",
+        "say": "To change the count, run cube control scale with the number of replicas you want, or edit replicas in the manifest and apply it again."
+      },
+      {
+        "id": "s1b",
+        "scene": "scale",
+        "emo": "calm",
+        "text": "Scaling only changes the count. It doesn't create a new ReplicaSet, because the template hasn't changed."
+      },
+      {
+        "id": "s2",
+        "scene": "scale",
+        "emo": "calm",
+        "text": "If your manifests live in Git, prefer the manifest, so the file stays the truth. An autoscaler can also change the count for you, based on load."
+      },
+      {
+        "id": "s3",
+        "scene": "scale",
+        "emo": "calm",
+        "text": "Now delete one Pod on purpose. The ReplicaSet sees one too few, and within seconds a new Pod, with a new name, takes its place."
+      },
+      {
+        "id": "s4",
+        "scene": "scale",
+        "emo": "calm",
+        "text": "The same loop covers a failed node. Its Pods are evicted after a timeout, and replacements start on healthy nodes."
+      },
+      {
+        "id": "s5",
+        "scene": "scale",
+        "emo": "calm",
+        "text": "So you never repair Pods one by one. You state the count, and the controller keeps it true, around the clock."
+      },
+      {
+        "id": "f1",
+        "scene": "fit",
+        "emo": "calm",
+        "text": "Deployments are for stateless apps: front ends, APIs and workers where any Pod can serve any request, and keeps no data of its own."
+      },
+      {
+        "id": "f2",
+        "scene": "fit",
+        "emo": "calm",
+        "text": "Replacement Pods get new names and new addresses. When Pods need a stable identity, their own disk, or a start order, a StatefulSet is the better tool."
+      },
+      {
+        "id": "f3",
+        "scene": "fit",
+        "emo": "calm",
+        "text": "In short, if you could replace any copy without anyone noticing, a Deployment is the right controller."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A Deployment has three replicas, and you delete one of its Pods. What happens?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The ReplicaSet sees two Pods where it wants three, and creates a replacement, with a new name. The desired count doesn't change."
+      },
+      {
+        "id": "z1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, a ReplicaSet keeps a set number of matching Pods running."
+      },
+      {
+        "id": "z2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "A Deployment manages ReplicaSets, one for each version of the template, which is how it rolls out and rolls back."
+      },
+      {
+        "id": "z3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Owner references link Pods to their ReplicaSet and Deployment, so deleting the Deployment cleans everything up."
+      },
+      {
+        "id": "z4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And you scale by changing replicas, while the controller replaces any Pod that's lost."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it yourself: delete a Pod, and watch the replacement appear before you've finished typing the next command."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "ReplicaSets and Deployments: keeping the right number of Pods running",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "rs",
+        "template": "bullets",
+        "title": "ReplicaSets: a count and a selector",
+        "items": [
+          "A **count**: how many Pods",
+          "A **selector**: which Pods count",
+          "A **template**: how to make one",
+          "Too few? **Create**. Too many? **Delete**."
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "number",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "selector",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "template",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "few",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "own",
+        "template": "diagram",
+        "title": "Deployment, ReplicaSet, Pods",
+        "items": [
+          "Deployment -> ReplicaSet v1: owns",
+          "ReplicaSet v1 -> Pod A",
+          "ReplicaSet v1 -> Pod B",
+          "ReplicaSet v1 -> Pod C",
+          "Deployment -> ReplicaSet v2: new template"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "Deployment",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "Pods",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "each",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "reference",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "change",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "yaml",
+        "template": "code",
+        "title": "The Deployment manifest",
+        "items": [
+          "**selector** must match the template labels",
+          "The selector **can't change** later"
+        ],
+        "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\nspec:\n  replicas: 3\n\n  selector:\n    matchLabels:\n      app: web\n\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      containers:\n      - name: web\n        image: nginx:1.29",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "y1",
+            "keyword": "replicas",
+            "action": "show"
+          },
+          {
+            "line": "y2",
+            "keyword": "selector",
+            "action": "show"
+          },
+          {
+            "line": "y3",
+            "keyword": "template",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "scale",
+        "template": "code",
+        "title": "Scaling and self-healing",
+        "items": [
+          "Scaling changes the **count**, not the version",
+          "A deleted Pod is **replaced**"
+        ],
+        "code": "kubectl scale deployment web --replicas=5\n\nkubectl delete pod web-6d4b8c7f9d-x2k8p\nkubectl get pods -l app=web",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "scale",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "delete",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "fit",
+        "template": "compare",
+        "title": "Is a Deployment the right fit?",
+        "items": [
+          "Deployment fits | Look elsewhere",
+          "Stateless web and APIs | Databases with their own disk",
+          "Any Pod serves any request | Pods need a stable name",
+          "Replace in any order | Order matters"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "stateless",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "identity",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "order",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "You delete one Pod of a Deployment with three replicas. What happens?",
+        "items": [
+          "The Deployment shrinks to two replicas",
+          "The ReplicaSet creates a replacement Pod",
+          "The deleted Pod restarts with the same name",
+          "Nothing until you apply the manifest again"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "ReplicaSet",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "A **ReplicaSet** keeps the count",
+          "A **Deployment** keeps one ReplicaSet per version",
+          "**Owner references** link Pods to owners",
+          "Scale with `replicas`; lost Pods are **replaced**"
+        ],
+        "cues": [
+          {
+            "line": "z1",
+            "keyword": "ReplicaSet",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "Deployment",
+            "action": "show"
+          },
+          {
+            "line": "z3",
+            "keyword": "owner",
+            "action": "show"
+          },
+          {
+            "line": "z4",
+            "keyword": "scale",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

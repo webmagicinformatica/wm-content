@@ -1,0 +1,464 @@
+{
+  "course_slug": "kubernetes-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/kubernetes-for-beginners",
+  "lesson_title": "DaemonSets: one Pod on every node",
+  "course_title": "Kubernetes: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "DaemonSets: one Pod on every node | Kubernetes: Zero to Pro",
+    "description": "A DaemonSet runs one copy of a Pod on every eligible node and adds one automatically when a node joins. You will see what DaemonSets are used for, how node selectors and tolerations choose the nodes, how RollingUpdate and OnDelete updates work, and how to keep an agent's host access to the minimum.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/kubernetes-for-beginners\n\nBrand: WebMagic Informatica\n\n#Kubernetes #DevOps #WebMagicInformatica",
+    "tags": [
+      "Kubernetes DaemonSet",
+      "node-level agent",
+      "DaemonSet tolerations",
+      "DaemonSet rolling update",
+      "kubectl get ds",
+      "Kubernetes log collector",
+      "Kubernetes workloads",
+      "Kubernetes for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-core-daemonsets",
+    "title": "DaemonSets: one Pod on every node",
+    "subtitle": "Run a node-level agent on every node, and update it safely",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Every node in your cluster writes its container logs to its own disk. So a log collector has to run on each node, and on every new node that joins."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A Deployment can't promise that. A DaemonSet can: one copy of a Pod on every eligible node, kept that way automatically."
+      },
+      {
+        "id": "w1",
+        "scene": "what",
+        "emo": "calm",
+        "text": "A DaemonSet has a selector and a Pod template, like a Deployment. But it has no replica count. The number of Pods follows the number of eligible nodes."
+      },
+      {
+        "id": "w2",
+        "scene": "what",
+        "emo": "calm",
+        "text": "When a node joins the cluster, the DaemonSet controller creates a Pod for it. Think of a smoke detector: a new room gets one automatically."
+      },
+      {
+        "id": "w3",
+        "scene": "what",
+        "emo": "calm",
+        "text": "When a node is removed, its Pod is removed with it."
+      },
+      {
+        "id": "w4",
+        "scene": "what",
+        "emo": "calm",
+        "text": "And if you delete one of the Pods, a replacement is created on the same node."
+      },
+      {
+        "id": "w5",
+        "scene": "what",
+        "emo": "calm",
+        "text": "Each Pod is pinned to its node, and it gets some tolerations automatically, so an agent keeps running even when its node reports problems."
+      },
+      {
+        "id": "w6",
+        "scene": "what",
+        "emo": "calm",
+        "text": "That's the difference from a Deployment, where the scheduler could put two copies on one node, and none on another."
+      },
+      {
+        "id": "u1",
+        "scene": "uses",
+        "emo": "calm",
+        "text": "DaemonSets run node-level agents: software that has to be on each machine. Log collectors are the classic example."
+      },
+      {
+        "id": "u2",
+        "scene": "uses",
+        "emo": "calm",
+        "text": "Monitoring agents are another, reporting each node's CPU, memory and disk.",
+        "say": "Monitoring agents are another, reporting each node's C P U, memory and disk."
+      },
+      {
+        "id": "u3",
+        "scene": "uses",
+        "emo": "calm",
+        "text": "Network and storage plugins usually run as DaemonSets too, because every node needs its own copy to wire up Pods and volumes."
+      },
+      {
+        "id": "u4",
+        "scene": "uses",
+        "emo": "calm",
+        "text": "In many clusters, even kube-proxy runs this way. Run kubectl get ds with the all namespaces flag, and you'll usually find a few in kube-system already.",
+        "cap": "In many clusters, even kube-proxy runs this way. Run kubectl get ds -A, and you'll usually find a few in kube-system already.",
+        "say": "In many clusters, even cube proxy runs this way. Run cube control get ds with the all namespaces flag, and you'll usually find a few in cube system already."
+      },
+      {
+        "id": "u5",
+        "scene": "uses",
+        "emo": "calm",
+        "text": "What these have in common is that they serve the node, not a user request, so exactly one copy per node is what you want."
+      },
+      {
+        "id": "n1",
+        "scene": "nodes",
+        "emo": "calm",
+        "text": "By default, a DaemonSet runs on every node its Pods can be scheduled on. Here, both workers get an agent, the first and the second."
+      },
+      {
+        "id": "n2",
+        "scene": "nodes",
+        "emo": "calm",
+        "text": "A node selector or node affinity narrows that, for example to Linux nodes, or to nodes with a given label."
+      },
+      {
+        "id": "n3",
+        "scene": "nodes",
+        "emo": "calm",
+        "text": "Control plane nodes usually carry a taint that keeps ordinary Pods away. If your agent must run there too, give it a toleration for that taint."
+      },
+      {
+        "id": "n3b",
+        "scene": "nodes",
+        "emo": "calm",
+        "text": "A toleration doesn't force the Pod anywhere. It's simply permission to run on a node with a matching taint."
+      },
+      {
+        "id": "n4",
+        "scene": "nodes",
+        "emo": "calm",
+        "text": "And when a third worker joins, it gets an agent of its own, without anyone touching the DaemonSet."
+      },
+      {
+        "id": "y1",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "Here's the important part of a small agent. The tolerations list lets it onto the control plane node as well as the workers."
+      },
+      {
+        "id": "y2",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "It reads the node's log directory through a host path volume, mounted read-only.",
+        "cap": "It reads the node's log directory through a hostPath volume, mounted read-only."
+      },
+      {
+        "id": "y3",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "Host access like this weakens the wall between Pod and node. Give an agent only what it needs, and expect strict Pod Security settings to reject it."
+      },
+      {
+        "id": "y4",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "Read-only mounts, no privileged mode unless the agent can't work without it, and a namespace of its own are good habits."
+      },
+      {
+        "id": "y5",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "Requests matter too. The agent runs on every node at once, so even a small request is reserved on each one."
+      },
+      {
+        "id": "p1",
+        "scene": "upd",
+        "emo": "calm",
+        "text": "When you change the template, rolling update is the default. Pods are replaced node by node, and max unavailable, which defaults to one, limits how many nodes lose their agent at once.",
+        "cap": "When you change the template, RollingUpdate is the default. Pods are replaced node by node, and maxUnavailable, which defaults to one, limits how many nodes lose their agent at once."
+      },
+      {
+        "id": "p2",
+        "scene": "upd",
+        "emo": "calm",
+        "text": "On delete does nothing until you delete a Pod yourself. Its replacement then uses the new template, so you choose when each node changes.",
+        "cap": "OnDelete does nothing until you delete a Pod yourself. Its replacement then uses the new template, so you choose when each node changes."
+      },
+      {
+        "id": "p3",
+        "scene": "upd",
+        "emo": "calm",
+        "text": "To check progress, kubectl get ds shows desired, current, ready and up-to-date counts. Desired lower than your node count means a taint or selector is excluding nodes.",
+        "say": "To check progress, cube control get ds shows desired, current, ready and up-to-date counts. Desired lower than your node count means a taint or selector is excluding nodes."
+      },
+      {
+        "id": "p4",
+        "scene": "upd",
+        "emo": "calm",
+        "text": "For a critical agent, set a readiness probe, and try a new version on a few nodes before it reaches all of them."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A new worker node joins a cluster that runs a log collector as a DaemonSet. What happens?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "A collector Pod is created on the new node automatically. A DaemonSet has no replica count to raise. It follows the nodes."
+      },
+      {
+        "id": "z1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, a DaemonSet runs one Pod on every eligible node, and follows nodes as they join and leave."
+      },
+      {
+        "id": "z2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "It's the tool for node-level agents: log collectors, monitoring, network and storage plugins."
+      },
+      {
+        "id": "z3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Node selectors and affinity narrow the set of nodes, and tolerations widen it to tainted ones."
+      },
+      {
+        "id": "z4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And updates are rolling, node by node, or on delete, when you choose.",
+        "cap": "And updates are RollingUpdate, node by node, or OnDelete, when you choose."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Run kubectl get ds across all namespaces on a cluster you use, and see which agents are already running on every node.",
+        "cap": "Run kubectl get ds -A on a cluster you use, and see which agents are already running on every node.",
+        "say": "Run cube control get ds across all namespaces on a cluster you use, and see which agents are already running on every node."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "DaemonSets: one Pod on every node",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "what",
+        "template": "bullets",
+        "title": "How a DaemonSet works",
+        "items": [
+          "**No replica count**: one Pod per node",
+          "Node **joins**: a Pod is added",
+          "Node **leaves**: its Pod goes",
+          "Pod deleted: **replaced** on that node"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "count",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "joins",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "removed",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "delete",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "uses",
+        "template": "bullets",
+        "title": "Typical uses",
+        "items": [
+          "**Log collectors** reading node logs",
+          "**Monitoring agents** for node metrics",
+          "**CNI** and **CSI** node plugins",
+          "**kube-proxy** itself"
+        ],
+        "cues": [
+          {
+            "line": "u1",
+            "keyword": "log",
+            "action": "show"
+          },
+          {
+            "line": "u2",
+            "keyword": "monitoring",
+            "action": "show"
+          },
+          {
+            "line": "u3",
+            "keyword": "network",
+            "action": "show"
+          },
+          {
+            "line": "u4",
+            "keyword": "even",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "nodes",
+        "template": "diagram",
+        "title": "Choosing the nodes",
+        "items": [
+          "DaemonSet -> Worker 1: agent",
+          "DaemonSet -> Worker 2: agent",
+          "DaemonSet -> Control plane: needs toleration",
+          "Worker 3 joins -> Worker 3 gets agent"
+        ],
+        "cues": [
+          {
+            "line": "n1",
+            "keyword": "workers",
+            "action": "show"
+          },
+          {
+            "line": "n1",
+            "keyword": "second",
+            "action": "show"
+          },
+          {
+            "line": "n3",
+            "keyword": "taint",
+            "action": "show"
+          },
+          {
+            "line": "n4",
+            "keyword": "joins",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "yaml",
+        "template": "code",
+        "title": "A node agent",
+        "items": [
+          "A **toleration** for the control plane",
+          "**hostPath** mounted read-only"
+        ],
+        "code": "spec:\n  template:\n    spec:\n      tolerations:\n      - key: node-role.kubernetes.io/control-plane\n        operator: Exists\n        effect: NoSchedule\n\n      containers:\n      - name: agent\n        image: busybox:1.37\n        volumeMounts:\n        - name: varlog\n          mountPath: /host/var/log\n          readOnly: true",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "y1",
+            "keyword": "tolerations",
+            "action": "show"
+          },
+          {
+            "line": "y2",
+            "keyword": "volume",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "upd",
+        "template": "compare",
+        "title": "Updating a DaemonSet",
+        "items": [
+          "RollingUpdate | OnDelete",
+          "The default | Opt in",
+          "Node by node | Waits for you",
+          "maxUnavailable, maxSurge | Delete a Pod to update it"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "default",
+            "action": "show"
+          },
+          {
+            "line": "p1",
+            "keyword": "node",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "delete",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A new worker node joins a cluster that runs a log collector DaemonSet. What happens?",
+        "items": [
+          "You must raise the DaemonSet's replicas",
+          "A collector Pod is created on the new node",
+          "The scheduler moves an existing collector",
+          "Nothing until the DaemonSet is updated"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "collector",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "One Pod on **every eligible node**",
+          "For **node-level agents**",
+          "**Selectors** narrow, **tolerations** widen",
+          "**RollingUpdate** or **OnDelete**"
+        ],
+        "cues": [
+          {
+            "line": "z1",
+            "keyword": "every",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "agents",
+            "action": "show"
+          },
+          {
+            "line": "z3",
+            "keyword": "selectors",
+            "action": "show"
+          },
+          {
+            "line": "z4",
+            "keyword": "rolling",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

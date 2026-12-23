@@ -1,0 +1,493 @@
+{
+  "course_slug": "kubernetes-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/kubernetes-for-beginners",
+  "lesson_title": "Disruptions and graceful shutdown: PodDisruptionBudgets, drains and termination",
+  "course_title": "Kubernetes: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Disruptions and graceful shutdown: PodDisruptionBudgets, drains and termination",
+    "description": "Drains evict Pods through the Eviction API, and a PodDisruptionBudget limits how many matching Pods can go at once. You will learn the difference between voluntary and involuntary disruptions, why a budget must leave room, and how graceful shutdown works: removal from endpoints, the preStop hook, SIGTERM, the grace period and SIGKILL.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/kubernetes-for-beginners\n\nBrand: WebMagic Informatica\n\n#Kubernetes #DevOps #WebMagicInformatica",
+    "tags": [
+      "PodDisruptionBudget",
+      "kubectl drain",
+      "Kubernetes graceful shutdown",
+      "preStop hook",
+      "SIGTERM Kubernetes",
+      "terminationGracePeriodSeconds",
+      "node maintenance",
+      "Kubernetes for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-core-disruptions-shutdown",
+    "title": "Disruptions and graceful shutdown: PodDisruptionBudgets, drains and termination",
+    "subtitle": "Keep apps available during node maintenance, and stop Pods cleanly",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "It's upgrade night. You drain a node, and users see errors, because two of your three Pods were on it, and they went at the same time."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Two tools make maintenance invisible: budgets that limit how many Pods go at once, and a shutdown that lets each Pod finish its work."
+      },
+      {
+        "id": "k1",
+        "scene": "kinds",
+        "emo": "calm",
+        "text": "Disruptions come in two kinds. Voluntary ones are chosen by someone, such as draining a node for an upgrade."
+      },
+      {
+        "id": "k2",
+        "scene": "kinds",
+        "emo": "calm",
+        "text": "A node autoscaler removing an underused node is voluntary too."
+      },
+      {
+        "id": "k3",
+        "scene": "kinds",
+        "emo": "calm",
+        "text": "So is deleting Pods. Involuntary ones just happen: a hardware failure, a kernel panic, a node running out of memory."
+      },
+      {
+        "id": "k4",
+        "scene": "kinds",
+        "emo": "calm",
+        "text": "You survive involuntary disruptions with replicas spread across nodes. Voluntary ones you can control, as long as they go through the Eviction API."
+      },
+      {
+        "id": "k5",
+        "scene": "kinds",
+        "emo": "calm",
+        "text": "A disruption budget can't stop a power failure. It only shapes the disruptions you choose."
+      },
+      {
+        "id": "d1",
+        "scene": "drain",
+        "emo": "calm",
+        "text": "Before maintenance, kubectl cordon marks a node unschedulable. No new Pods arrive, and the running ones stay.",
+        "say": "Before maintenance, cube control cordon marks a node unschedulable. No new Pods arrive, and the running ones stay."
+      },
+      {
+        "id": "d2",
+        "scene": "drain",
+        "emo": "calm",
+        "text": "kubectl drain cordons the node and then evicts its Pods, one request at a time, through the Eviction API. Their controllers start replacements on other nodes.",
+        "say": "cube control drain cordons the node and then evicts its Pods, one request at a time, through the Eviction API. Their controllers start replacements on other nodes."
+      },
+      {
+        "id": "d3",
+        "scene": "drain",
+        "emo": "calm",
+        "text": "DaemonSet Pods would only come back on the same node, so drain leaves them in place when you pass the ignore daemonsets flag.",
+        "cap": "DaemonSet Pods would only come back on the same node, so drain leaves them in place when you pass --ignore-daemonsets."
+      },
+      {
+        "id": "d3b",
+        "scene": "drain",
+        "emo": "calm",
+        "text": "The delete empty dir data flag confirms that you accept losing any empty dir contents on that node.",
+        "cap": "The --delete-emptydir-data flag confirms that you accept losing any emptyDir contents on that node."
+      },
+      {
+        "id": "d4",
+        "scene": "drain",
+        "emo": "calm",
+        "text": "After maintenance, kubectl uncordon makes the node schedulable again.",
+        "say": "After maintenance, cube control uncordon makes the node schedulable again."
+      },
+      {
+        "id": "d5",
+        "scene": "drain",
+        "emo": "calm",
+        "text": "On a managed cluster, node upgrades usually run these same drains for you, so your budgets apply there too."
+      },
+      {
+        "id": "p1",
+        "scene": "pdb",
+        "emo": "calm",
+        "text": "A PodDisruptionBudget protects the Pods its selector matches. It sets a min available, or a max unavailable, as a number or a percentage.",
+        "cap": "A PodDisruptionBudget protects the Pods its selector matches. It sets minAvailable, or maxUnavailable, as a number or a percentage."
+      },
+      {
+        "id": "p2",
+        "scene": "pdb",
+        "emo": "calm",
+        "text": "Say three replicas, and a min available of two. The drain asks to evict the first Pod, and that's allowed.",
+        "cap": "Say three replicas, and minAvailable 2. The drain asks to evict the first Pod, and that's allowed."
+      },
+      {
+        "id": "p3",
+        "scene": "pdb",
+        "emo": "calm",
+        "text": "Its controller starts a replacement elsewhere. Until that replacement is Ready, only two Pods are available."
+      },
+      {
+        "id": "p4",
+        "scene": "pdb",
+        "emo": "calm",
+        "text": "So a request to evict a second Pod is refused, and the drain waits and retries. Think of a rota rule: at least two nurses always stay on the ward."
+      },
+      {
+        "id": "p5",
+        "scene": "pdb",
+        "emo": "calm",
+        "text": "Once the replacement is Ready, the next eviction is allowed, and the drain moves on."
+      },
+      {
+        "id": "p6",
+        "scene": "pdb",
+        "emo": "calm",
+        "text": "kubectl get pdb shows allowed disruptions: how many Pods may go right now.",
+        "say": "cube control get pdb shows allowed disruptions: how many Pods may go right now."
+      },
+      {
+        "id": "r1",
+        "scene": "room",
+        "emo": "calm",
+        "text": "A budget that can never be met blocks maintenance forever. Min available equal to the replica count means no eviction is ever allowed.",
+        "cap": "A budget that can never be met blocks maintenance forever. minAvailable equal to the replica count means no eviction is ever allowed."
+      },
+      {
+        "id": "r2",
+        "scene": "room",
+        "emo": "calm",
+        "text": "A max unavailable of zero does the same. Drains hang, and node upgrades stall.",
+        "cap": "A maxUnavailable of 0 does the same. Drains hang, and node upgrades stall."
+      },
+      {
+        "id": "r3",
+        "scene": "room",
+        "emo": "calm",
+        "text": "So leave room for at least one Pod to go, and give important apps at least two replicas."
+      },
+      {
+        "id": "r4",
+        "scene": "room",
+        "emo": "calm",
+        "text": "And set the unhealthy Pod eviction policy to always allow, so a Pod that's already broken can't block a drain.",
+        "cap": "And set unhealthyPodEvictionPolicy to AlwaysAllow, so a Pod that's already broken can't block a drain."
+      },
+      {
+        "id": "s1",
+        "scene": "term",
+        "emo": "calm",
+        "text": "Now graceful shutdown. When a Pod is deleted or evicted, it's marked terminating, and removed from the endpoints, so new traffic stops."
+      },
+      {
+        "id": "s2",
+        "scene": "term",
+        "emo": "calm",
+        "text": "Then its pre stop hook runs, if it has one.",
+        "cap": "Then its preStop hook runs, if it has one."
+      },
+      {
+        "id": "s3",
+        "scene": "term",
+        "emo": "calm",
+        "text": "Then the container gets SIGTERM, the signal to shut down. Your app should stop accepting work, finish in-flight requests, and exit.",
+        "say": "Then the container gets sig term, the signal to shut down. Your app should stop accepting work, finish in-flight requests, and exit."
+      },
+      {
+        "id": "s3b",
+        "scene": "term",
+        "emo": "calm",
+        "text": "An app that ignores SIGTERM is simply killed when the grace period ends, in the middle of whatever it was doing.",
+        "say": "An app that ignores sig term is simply killed when the grace period ends, in the middle of whatever it was doing."
+      },
+      {
+        "id": "s4",
+        "scene": "term",
+        "emo": "calm",
+        "text": "When the termination grace period ends, thirty seconds by default, counted from the start of deletion, anything still running gets SIGKILL.",
+        "cap": "When terminationGracePeriodSeconds ends, 30 by default, counted from the start of deletion, anything still running gets SIGKILL.",
+        "say": "When the termination grace period ends, thirty seconds by default, counted from the start of deletion, anything still running gets sig kill."
+      },
+      {
+        "id": "s5",
+        "scene": "term",
+        "emo": "calm",
+        "text": "Removal from endpoints takes a moment to reach every load balancer. A short pre stop sleep, such as five seconds, keeps the app serving until they've noticed.",
+        "cap": "Removal from endpoints takes a moment to reach every load balancer. A short preStop sleep, such as five seconds, keeps the app serving until they've noticed."
+      },
+      {
+        "id": "s6",
+        "scene": "term",
+        "emo": "calm",
+        "text": "The built-in sleep action needs no shell in the image. Keep the sleep and the shutdown time inside the grace period."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Three replicas, and a budget with a min available of three. What happens when you drain a node running one of them?",
+        "cap": "Quick question. Three replicas, and a budget with minAvailable 3. What happens when you drain a node running one of them?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The eviction is refused, and the drain waits, forever. A budget that can never be met blocks maintenance, so leave room."
+      },
+      {
+        "id": "z1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, drain cordons a node and evicts its Pods through the Eviction API."
+      },
+      {
+        "id": "z2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "A PodDisruptionBudget limits how many matching Pods can be evicted at once."
+      },
+      {
+        "id": "z3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Leave room in every budget, or upgrades stall."
+      },
+      {
+        "id": "z4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And on SIGTERM, your app should finish its work and exit, with a short pre stop sleep covering the gap. Together with replicas and spreading, that's how nodes are upgraded without downtime.",
+        "cap": "And on SIGTERM, your app should finish its work and exit, with a short preStop sleep covering the gap. Together with replicas and spreading, that's how nodes are upgraded without downtime.",
+        "say": "And on sig term, your app should finish its work and exit, with a short pre stop sleep covering the gap. Together with replicas and spreading, that's how nodes are upgraded without downtime."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try sending your own app a SIGTERM, and watch what it does with the requests it's still handling.",
+        "say": "Try sending your own app a sig term, and watch what it does with the requests it's still handling."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Disruptions and graceful shutdown: PodDisruptionBudgets, drains and termination",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "kinds",
+        "template": "compare",
+        "title": "Two kinds of disruption",
+        "items": [
+          "Voluntary | Involuntary",
+          "Draining a node | Hardware failure",
+          "Autoscaler removes a node | Kernel panic",
+          "Deleting Pods | Node out of memory"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "draining",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "autoscaler",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "deleting",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "drain",
+        "template": "code",
+        "title": "Cordon and drain",
+        "items": [
+          "**cordon**: no new Pods",
+          "**drain**: evict through the Eviction API"
+        ],
+        "code": "kubectl cordon node-2\n\nkubectl drain node-2 \\\n  --ignore-daemonsets --delete-emptydir-data\n\nkubectl uncordon node-2",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "cordon",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "drain",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "pdb",
+        "template": "diagram",
+        "title": "A budget stops the drain at the minimum",
+        "items": [
+          "Drain -> Evict Pod A: allowed",
+          "Evict Pod A -> Replacement Ready",
+          "Drain -> Evict Pod B: refused, wait",
+          "Replacement Ready -> Evict Pod B: allowed"
+        ],
+        "cues": [
+          {
+            "line": "p2",
+            "keyword": "allowed",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "replacement",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "refused",
+            "action": "show"
+          },
+          {
+            "line": "p5",
+            "keyword": "next",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "room",
+        "template": "bullets",
+        "title": "Leave room",
+        "items": [
+          "minAvailable = replicas: **blocks every drain**",
+          "maxUnavailable 0: **the same**",
+          "Allow at least **one** to go",
+          "**AlwaysAllow**: broken Pods don't block"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "equal",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "zero",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "least",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "always",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "term",
+        "template": "diagram",
+        "title": "How a Pod stops",
+        "items": [
+          "Terminating -> Removed from endpoints",
+          "Removed from endpoints -> preStop hook",
+          "preStop hook -> SIGTERM",
+          "SIGTERM -> SIGKILL: grace period ends"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "endpoints",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "pre",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "SIGTERM",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "grace",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A Deployment has 3 replicas and a PDB with minAvailable 3. What happens when you drain a node running one of them?",
+        "items": [
+          "The Pod is evicted after 30 seconds",
+          "The eviction is refused and the drain waits",
+          "The PDB is ignored for drains",
+          "A fourth replica is created first"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "refused",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**Drain** evicts through the Eviction API",
+          "A **PDB** limits evictions at once",
+          "**Leave room** in every budget",
+          "**SIGTERM**: finish work, then exit"
+        ],
+        "cues": [
+          {
+            "line": "z1",
+            "keyword": "drain",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "PodDisruptionBudget",
+            "action": "show"
+          },
+          {
+            "line": "z3",
+            "keyword": "room",
+            "action": "show"
+          },
+          {
+            "line": "z4",
+            "keyword": "SIGTERM",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

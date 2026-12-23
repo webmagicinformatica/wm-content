@@ -1,0 +1,456 @@
+{
+  "course_slug": "kubernetes-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/kubernetes-for-beginners",
+  "lesson_title": "How the scheduler places Pods: nodeSelector, node affinity and Pod affinity",
+  "course_title": "Kubernetes: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "How the scheduler places Pods: nodeSelector, node affinity and Pod affinity",
+    "description": "The scheduler places each Pod by filtering out nodes that can't run it and scoring the rest. You will learn how to read a FailedScheduling event, how nodeSelector and required or preferred node affinity steer Pods by node labels, and how Pod affinity and anti-affinity keep replicas together or apart.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/kubernetes-for-beginners\n\nBrand: WebMagic Informatica\n\n#Kubernetes #DevOps #WebMagicInformatica",
+    "tags": [
+      "Kubernetes scheduler",
+      "node affinity",
+      "Pod anti-affinity",
+      "nodeSelector",
+      "FailedScheduling",
+      "topologyKey",
+      "scheduling gates",
+      "Kubernetes scheduling",
+      "Kubernetes for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-core-scheduler-affinity",
+    "title": "How the scheduler places Pods: nodeSelector, node affinity and Pod affinity",
+    "subtitle": "Filtering, scoring and the rules that steer Pods to nodes",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You run three replicas, and all three land on the same node. That node restarts, and your app is down, even though you had three."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Elsewhere, a Pod sits in Pending, saying zero of three nodes are available. Both come from the scheduler, and both are fixed by telling it what you need.",
+        "cap": "Elsewhere, a Pod sits in Pending, saying 0/3 nodes are available. Both come from the scheduler, and both are fixed by telling it what you need."
+      },
+      {
+        "id": "f1",
+        "scene": "funnel",
+        "emo": "calm",
+        "text": "The scheduler watches for Pods that have no node yet. Think of it as a wedding planner, seating guests."
+      },
+      {
+        "id": "f2",
+        "scene": "funnel",
+        "emo": "calm",
+        "text": "First comes filtering. Rule out every table that breaks the rules: nodes without enough unreserved CPU and memory, taints the Pod doesn't tolerate, labels it doesn't match, or volumes in the wrong zone.",
+        "say": "First comes filtering. Rule out every table that breaks the rules: nodes without enough unreserved C P U and memory, taints the Pod doesn't tolerate, labels it doesn't match, or volumes in the wrong zone."
+      },
+      {
+        "id": "f3",
+        "scene": "funnel",
+        "emo": "calm",
+        "text": "Those checks use the Pod's resource requests, not what the node is really using right now."
+      },
+      {
+        "id": "f4",
+        "scene": "funnel",
+        "emo": "calm",
+        "text": "Then comes scoring. The nodes that are left are ranked, preferring, for example, a spread of the same app's Pods, balanced resource use, or a node that already has the image."
+      },
+      {
+        "id": "f5",
+        "scene": "funnel",
+        "emo": "calm",
+        "text": "Finally, it binds the Pod to the best node, and the kubelet there starts it.",
+        "say": "Finally, it binds the Pod to the best node, and the cube-let there starts it."
+      },
+      {
+        "id": "f6",
+        "scene": "funnel",
+        "emo": "calm",
+        "text": "The scheduler decides only once. After a Pod is bound, it stays on that node until it's deleted."
+      },
+      {
+        "id": "p1",
+        "scene": "pending",
+        "emo": "calm",
+        "text": "If no node passes filtering, the Pod stays Pending, with a failed scheduling event.",
+        "cap": "If no node passes filtering, the Pod stays Pending, with a FailedScheduling event."
+      },
+      {
+        "id": "p2",
+        "scene": "pending",
+        "emo": "calm",
+        "text": "Read it as a count per reason. Here, one node is excluded by a taint, and two don't have enough unreserved memory. Describe the Pod to see it."
+      },
+      {
+        "id": "p3",
+        "scene": "pending",
+        "emo": "calm",
+        "text": "That message tells you exactly which filter to look at, so read it before you change anything."
+      },
+      {
+        "id": "n1",
+        "scene": "node",
+        "emo": "calm",
+        "text": "The simplest steering is a node selector: a list of node labels that must all match."
+      },
+      {
+        "id": "n2",
+        "scene": "node",
+        "emo": "calm",
+        "text": "Nodes come with well-known labels, such as the operating system, the host name, the zone and the instance type, and you can add your own, such as disk type equals S S D.",
+        "cap": "Nodes come with well-known labels, such as the operating system, the host name, the zone and the instance type, and you can add your own, such as disktype=ssd."
+      },
+      {
+        "id": "n3",
+        "scene": "node",
+        "emo": "calm",
+        "text": "Node affinity says the same thing with richer rules. A required rule is hard: nodes that don't match are filtered out."
+      },
+      {
+        "id": "n4",
+        "scene": "node",
+        "emo": "calm",
+        "text": "A preferred rule is soft, with a weight from one to a hundred. Matching nodes score higher, but other nodes are still allowed."
+      },
+      {
+        "id": "n5",
+        "scene": "node",
+        "emo": "calm",
+        "text": "Rules use operators such as In, Not In, Exists, greater than and less than.",
+        "cap": "Rules use operators such as In, NotIn, Exists, Gt and Lt."
+      },
+      {
+        "id": "n6",
+        "scene": "node",
+        "emo": "calm",
+        "text": "The long names end in ignored during execution. That means a running Pod isn't moved if a node's labels change later.",
+        "cap": "The long names end in IgnoredDuringExecution. That means a running Pod isn't moved if a node's labels change later."
+      },
+      {
+        "id": "n7",
+        "scene": "node",
+        "emo": "calm",
+        "text": "Use a node selector for simple cases, and node affinity when you need a choice of values, or a preference."
+      },
+      {
+        "id": "a1",
+        "scene": "pods",
+        "emo": "calm",
+        "text": "Pod affinity looks at other Pods instead of node labels. Affinity says, place me near Pods with this label. Anti-affinity says, keep me away from them."
+      },
+      {
+        "id": "a2",
+        "scene": "pods",
+        "emo": "calm",
+        "text": "Affinity keeps things together, such as a cache next to the app that uses it. Anti-affinity spreads replicas apart."
+      },
+      {
+        "id": "a2b",
+        "scene": "pods",
+        "emo": "calm",
+        "text": "For even spreading across many nodes or zones, topology spread constraints are often the better tool."
+      },
+      {
+        "id": "a3",
+        "scene": "pods",
+        "emo": "calm",
+        "text": "The topology key defines what near means. Host name means the same node, and zone means the same zone. Here, web Pods prefer not to share a node.",
+        "cap": "The topologyKey defines what near means. hostname means the same node, and zone means the same zone. Here, web Pods prefer not to share a node."
+      },
+      {
+        "id": "a4",
+        "scene": "pods",
+        "emo": "calm",
+        "text": "Use the preferred form. A required anti-affinity rule with more replicas than nodes leaves the extra Pods Pending."
+      },
+      {
+        "id": "a5",
+        "scene": "pods",
+        "emo": "calm",
+        "text": "Spreading replicas across nodes is what saves you in the opening example: one node restarts, and the other replicas keep serving."
+      },
+      {
+        "id": "x1",
+        "scene": "avoid",
+        "emo": "calm",
+        "text": "Two special cases. Setting node name directly bypasses the scheduler: no filtering, and no scoring. Avoid it.",
+        "cap": "Two special cases. Setting nodeName directly bypasses the scheduler: no filtering, and no scoring. Avoid it."
+      },
+      {
+        "id": "x1b",
+        "scene": "avoid",
+        "emo": "calm",
+        "text": "The kubelet on that node may simply reject the Pod if it doesn't fit.",
+        "say": "The cube-let on that node may simply reject the Pod if it doesn't fit."
+      },
+      {
+        "id": "x2",
+        "scene": "avoid",
+        "emo": "calm",
+        "text": "Scheduling gates do the opposite. A Pod created with gates waits, unscheduled, until every gate is removed."
+      },
+      {
+        "id": "x3",
+        "scene": "avoid",
+        "emo": "calm",
+        "text": "Usually a controller removes them once something external is ready, such as quota. Until then, the Pod shows as scheduling gated.",
+        "cap": "Usually a controller removes them once something external is ready, such as quota. Until then, the Pod shows as SchedulingGated."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Five replicas have a required anti-affinity rule on host name, and the cluster has three nodes. What happens?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Three run, and two stay Pending. A required rule is never broken, which is why the preferred form is usually safer."
+      },
+      {
+        "id": "z1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, the scheduler filters out nodes that can't run a Pod, scores the rest, and binds it to the best."
+      },
+      {
+        "id": "z2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "When nothing fits, the event lists the reasons, node by node."
+      },
+      {
+        "id": "z3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Node selectors and node affinity steer Pods by node labels, as hard rules or weighted wishes."
+      },
+      {
+        "id": "z4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And Pod affinity and anti-affinity place Pods near or apart from each other."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next time a Pod is Pending, read its scheduling event slowly. Each number points to one rule."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "How the scheduler places Pods: nodeSelector, node affinity and Pod affinity",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "funnel",
+        "template": "diagram",
+        "title": "Filter, score, bind",
+        "items": [
+          "All nodes -> Nodes that fit: filtering",
+          "Nodes that fit -> Ranked nodes: scoring",
+          "Ranked nodes -> Chosen node: bind"
+        ],
+        "cues": [
+          {
+            "line": "f2",
+            "keyword": "filtering",
+            "action": "show"
+          },
+          {
+            "line": "f4",
+            "keyword": "scoring",
+            "action": "show"
+          },
+          {
+            "line": "f5",
+            "keyword": "binds",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "pending",
+        "template": "code",
+        "title": "When no node fits",
+        "items": [
+          "A **count per reason**",
+          "Read it in `kubectl describe pod`"
+        ],
+        "code": "Warning  FailedScheduling\n0/3 nodes are available:\n\n1 node(s) had untolerated taint\n  {node-role.kubernetes.io/control-plane: },\n2 Insufficient memory.",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "Pending",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "taint",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "node",
+        "template": "bullets",
+        "title": "Steering Pods to nodes",
+        "items": [
+          "**nodeSelector**: labels that must match",
+          "**Required** affinity: a hard rule",
+          "**Preferred** affinity: a weighted wish",
+          "Operators: In, NotIn, Exists, Gt, Lt"
+        ],
+        "cues": [
+          {
+            "line": "n1",
+            "keyword": "selector",
+            "action": "show"
+          },
+          {
+            "line": "n3",
+            "keyword": "required",
+            "action": "show"
+          },
+          {
+            "line": "n4",
+            "keyword": "preferred",
+            "action": "show"
+          },
+          {
+            "line": "n5",
+            "keyword": "operators",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "pods",
+        "template": "code",
+        "title": "Pod anti-affinity: spread replicas",
+        "items": [
+          "**topologyKey**: node or zone",
+          "**Preferred** is the safer choice"
+        ],
+        "code": "affinity:\n  podAntiAffinity:\n    preferredDuringSchedulingIgnoredDuringExecution:\n    - weight: 100\n      podAffinityTerm:\n\n        topologyKey: kubernetes.io/hostname\n        labelSelector:\n          matchLabels:\n            app: web",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "other",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "topology",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "avoid",
+        "template": "compare",
+        "title": "Two special cases",
+        "items": [
+          "nodeName | Scheduling gates",
+          "Sets the node directly | Pod waits, unscheduled",
+          "Bypasses the scheduler | Until every gate is removed",
+          "Avoid it | Used by controllers"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "bypasses",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "gates",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "controller",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Five replicas use required Pod anti-affinity on kubernetes.io/hostname, and the cluster has three nodes. What happens?",
+        "items": [
+          "All five run, two nodes doubled up",
+          "Three run and two stay Pending",
+          "The scheduler ignores the rule",
+          "The Deployment fails to create"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Three",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**Filter**, then **score**, then bind",
+          "**FailedScheduling** names the reasons",
+          "**nodeSelector** and **node affinity** pick nodes",
+          "**Pod anti-affinity** spreads replicas"
+        ],
+        "cues": [
+          {
+            "line": "z1",
+            "keyword": "filters",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "reasons",
+            "action": "show"
+          },
+          {
+            "line": "z3",
+            "keyword": "selectors",
+            "action": "show"
+          },
+          {
+            "line": "z4",
+            "keyword": "anti",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

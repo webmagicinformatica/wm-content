@@ -1,0 +1,464 @@
+{
+  "course_slug": "kubernetes-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/kubernetes-for-beginners",
+  "lesson_title": "Rolling updates and rollbacks with Deployments",
+  "course_title": "Kubernetes: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Rolling updates and rollbacks with Deployments | Kubernetes: Zero to Pro",
+    "description": "A Deployment rolls out a new version by replacing Pods a few at a time, paced by maxSurge and maxUnavailable and gated by readiness probes. You will learn what starts a rollout, how RollingUpdate and Recreate differ, why a stuck rollout leaves the old Pods serving, and how to inspect history and roll back with kubectl rollout.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/kubernetes-for-beginners\n\nBrand: WebMagic Informatica\n\n#Kubernetes #DevOps #WebMagicInformatica",
+    "tags": [
+      "Kubernetes rolling update",
+      "kubectl rollout undo",
+      "maxSurge and maxUnavailable",
+      "Kubernetes rollback",
+      "Deployment strategy",
+      "readiness probe rollout",
+      "Kubernetes Deployments",
+      "Kubernetes for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-core-rolling-updates-rollbacks",
+    "title": "Rolling updates and rollbacks with Deployments",
+    "subtitle": "Change versions without downtime, and go back when you need to",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You have a new version of your app, and users are online right now. Stopping everything to swap versions would take the site down."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A Deployment can swap Pods a few at a time instead, and take you back with one command if the new version is bad."
+      },
+      {
+        "id": "a1",
+        "scene": "start",
+        "emo": "calm",
+        "text": "A rollout starts when the Pod template changes. A new image, a new environment variable, or a changed resource request all count."
+      },
+      {
+        "id": "a2",
+        "scene": "start",
+        "emo": "calm",
+        "text": "The Deployment then creates a new ReplicaSet for the new template, and moves Pods across from the old one."
+      },
+      {
+        "id": "a3",
+        "scene": "start",
+        "emo": "calm",
+        "text": "Scaling is different. Changing replicas only changes the count of the current ReplicaSet, so no new version is rolled out."
+      },
+      {
+        "id": "a4",
+        "scene": "start",
+        "emo": "calm",
+        "text": "How the Pods move depends on the strategy. Rolling update is the default: new Pods start while the old ones still serve."
+      },
+      {
+        "id": "a5",
+        "scene": "start",
+        "emo": "calm",
+        "text": "Recreate stops every old Pod first, then starts the new ones. That means downtime, but you never run two versions at once."
+      },
+      {
+        "id": "a6",
+        "scene": "start",
+        "emo": "calm",
+        "text": "Use Recreate only when the app can't run two versions side by side, for example when both versions would write to the same files."
+      },
+      {
+        "id": "p1",
+        "scene": "pace",
+        "emo": "calm",
+        "text": "Two settings control the pace. Max surge is how many extra Pods may exist above the desired count. Max unavailable is how many may be missing below it.",
+        "cap": "Two settings control the pace. maxSurge is how many extra Pods may exist above the desired count. maxUnavailable is how many may be missing below it."
+      },
+      {
+        "id": "p2",
+        "scene": "pace",
+        "emo": "calm",
+        "text": "Both take a number or a percentage, and both default to twenty-five percent. Picture a train having its wheels replaced, one carriage at a time.",
+        "cap": "Both take a number or a percentage, and both default to 25%. Picture a train having its wheels replaced, one carriage at a time."
+      },
+      {
+        "id": "p3",
+        "scene": "pace",
+        "emo": "calm",
+        "text": "Say you run four replicas, with max surge one and max unavailable zero. The Deployment first adds one new Pod, a surge above four.",
+        "cap": "Say you run four replicas, with maxSurge 1 and maxUnavailable 0. The Deployment first adds one new Pod, a surge above four."
+      },
+      {
+        "id": "p4",
+        "scene": "pace",
+        "emo": "calm",
+        "text": "It waits for that Pod's readiness probe to pass. Only a Ready Pod counts as available."
+      },
+      {
+        "id": "p5",
+        "scene": "pace",
+        "emo": "calm",
+        "text": "Then it removes one old Pod, and repeats the cycle until all four run the new version. You never drop below four serving Pods."
+      },
+      {
+        "id": "p6",
+        "scene": "pace",
+        "emo": "calm",
+        "text": "A larger max surge makes the rollout faster, but it needs more spare room on your nodes while both versions run.",
+        "cap": "A larger maxSurge makes the rollout faster, but it needs more spare room on your nodes while both versions run."
+      },
+      {
+        "id": "g1",
+        "scene": "ready",
+        "emo": "calm",
+        "text": "Here's that strategy in the manifest. Min ready seconds says how long a new Pod must stay Ready before it counts.",
+        "cap": "Here's that strategy in the manifest. minReadySeconds says how long a new Pod must stay Ready before it counts."
+      },
+      {
+        "id": "g2",
+        "scene": "ready",
+        "emo": "calm",
+        "text": "And the readiness probe on the container is what proves a new Pod can really serve. Without one, a Pod counts as ready the moment it starts."
+      },
+      {
+        "id": "g3",
+        "scene": "ready",
+        "emo": "calm",
+        "text": "Progress deadline seconds says how long the rollout may go without progress before the Deployment reports it as failed.",
+        "cap": "progressDeadlineSeconds says how long the rollout may go without progress before the Deployment reports it as failed."
+      },
+      {
+        "id": "g4",
+        "scene": "ready",
+        "emo": "calm",
+        "text": "With these settings, a bad version is caught at the very first new Pod, before any old Pod has been removed."
+      },
+      {
+        "id": "c1",
+        "scene": "cmds",
+        "emo": "calm",
+        "text": "kubectl rollout status waits and reports progress. Rollout history lists the revisions, with the change cause annotation saying why each one exists.",
+        "say": "cube control rollout status waits and reports progress. Rollout history lists the revisions, with the change cause annotation saying why each one exists."
+      },
+      {
+        "id": "c2",
+        "scene": "cmds",
+        "emo": "calm",
+        "text": "Rollout undo goes back to the previous revision, or to a revision you name. An undo is just another rollout, with the same surge limits."
+      },
+      {
+        "id": "c3",
+        "scene": "cmds",
+        "emo": "calm",
+        "text": "Pause and resume let you batch several changes into one rollout. Restart replaces every Pod gradually, with the same spec."
+      },
+      {
+        "id": "c4",
+        "scene": "cmds",
+        "emo": "calm",
+        "text": "Record why each version exists. Set the change cause annotation with every change, and history shows it next to the revision number."
+      },
+      {
+        "id": "k1",
+        "scene": "stuck",
+        "emo": "calm",
+        "text": "Now suppose the new image tag doesn't exist, or the new version fails its readiness probe. The new Pods never become Ready."
+      },
+      {
+        "id": "k2",
+        "scene": "stuck",
+        "emo": "calm",
+        "text": "So the Deployment never removes more old Pods than max unavailable allows. Your old Pods keep serving users, and the deadline passes.",
+        "cap": "So the Deployment never removes more old Pods than maxUnavailable allows. Your old Pods keep serving users, and the deadline passes."
+      },
+      {
+        "id": "k3",
+        "scene": "stuck",
+        "emo": "calm",
+        "text": "It doesn't roll back by itself. You fix the template, or run rollout undo. This is the real reason readiness probes matter."
+      },
+      {
+        "id": "k4",
+        "scene": "stuck",
+        "emo": "calm",
+        "text": "You can see it in kubectl rollout status, which reports that the progress deadline was exceeded, and in the Deployment's conditions.",
+        "say": "You can see it in cube control rollout status, which reports that the progress deadline was exceeded, and in the Deployment's conditions."
+      },
+      {
+        "id": "k5",
+        "scene": "stuck",
+        "emo": "calm",
+        "text": "An undo is quick here, because the old ReplicaSet still exists, and its Pods never stopped running."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. During a rolling update, the new image fails its readiness probe. What do users see?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The old Pods keep serving them. The new Pods never become Ready, so the rollout stalls, but it doesn't roll back by itself."
+      },
+      {
+        "id": "z1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, a change to the Pod template starts a rollout, and scaling doesn't."
+      },
+      {
+        "id": "z2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Max surge and max unavailable set the pace, and both default to twenty-five percent.",
+        "cap": "maxSurge and maxUnavailable set the pace, and both default to 25%."
+      },
+      {
+        "id": "z3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Readiness probes gate every step, so a broken version stalls while the old Pods keep serving."
+      },
+      {
+        "id": "z4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And rollout undo takes you back to an earlier revision."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it on a test cluster: roll out an image that doesn't exist, and watch your old Pods carry on serving while you undo it."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Rolling updates and rollbacks with Deployments",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "start",
+        "template": "bullets",
+        "title": "What starts a rollout",
+        "items": [
+          "Change the **template**: image, env, labels",
+          "A **new ReplicaSet** is created",
+          "**Scaling** alone doesn't roll out",
+          "Strategy: **RollingUpdate** or **Recreate**"
+        ],
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "template",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "ReplicaSet",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "scaling",
+            "action": "show"
+          },
+          {
+            "line": "a4",
+            "keyword": "default",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "pace",
+        "template": "diagram",
+        "title": "A rolling update, step by step",
+        "items": [
+          "4 v1 Pods Ready -> Add 1 v2 Pod: surge",
+          "Add 1 v2 Pod -> v2 Pod Ready: probe passes",
+          "v2 Pod Ready -> Remove 1 v1 Pod",
+          "Remove 1 v1 Pod -> Repeat until 4 v2"
+        ],
+        "cues": [
+          {
+            "line": "p3",
+            "keyword": "surge",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "readiness",
+            "action": "show"
+          },
+          {
+            "line": "p5",
+            "keyword": "removes",
+            "action": "show"
+          },
+          {
+            "line": "p5",
+            "keyword": "repeats",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "ready",
+        "template": "code",
+        "title": "Readiness gates the rollout",
+        "items": [
+          "**minReadySeconds**: stay Ready this long",
+          "**progressDeadlineSeconds**: then report failure"
+        ],
+        "code": "strategy:\n  type: RollingUpdate\n  rollingUpdate:\n    maxSurge: 1\n    maxUnavailable: 0\nminReadySeconds: 5\nprogressDeadlineSeconds: 300\n\nreadinessProbe:\n  httpGet:\n    path: /\n    port: 80",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "strategy",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "readiness",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "cmds",
+        "template": "code",
+        "title": "Rollout commands",
+        "items": [
+          "Record **why** with `kubernetes.io/change-cause`",
+          "**undo** is itself a rollout"
+        ],
+        "code": "kubectl rollout status deployment/web\nkubectl rollout history deployment/web\n\nkubectl rollout undo deployment/web\nkubectl rollout undo deployment/web --to-revision=1\n\nkubectl rollout pause deployment/web\nkubectl rollout resume deployment/web\nkubectl rollout restart deployment/web",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "status",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "undo",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "pause",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "stuck",
+        "template": "bullets",
+        "title": "When a rollout gets stuck",
+        "items": [
+          "Bad image or **failing probe**",
+          "New Pods never get **Ready**",
+          "**Old Pods** keep serving",
+          "Fix it or **undo**"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "probe",
+            "action": "show"
+          },
+          {
+            "line": "k1",
+            "keyword": "Ready",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "old",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "undo",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A new image fails its readiness probe during a rolling update. What do users see?",
+        "items": [
+          "An outage until the image is fixed",
+          "The old Pods keep serving them",
+          "An automatic rollback to the old version",
+          "Errors from half of the requests"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "old",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "A **template** change starts a rollout",
+          "**maxSurge** and **maxUnavailable** set the pace",
+          "**Readiness** gates every step",
+          "**undo** goes back a revision"
+        ],
+        "cues": [
+          {
+            "line": "z1",
+            "keyword": "template",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "surge",
+            "action": "show"
+          },
+          {
+            "line": "z3",
+            "keyword": "readiness",
+            "action": "show"
+          },
+          {
+            "line": "z4",
+            "keyword": "undo",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

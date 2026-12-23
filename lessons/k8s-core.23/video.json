@@ -1,0 +1,490 @@
+{
+  "course_slug": "kubernetes-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/kubernetes-for-beginners",
+  "lesson_title": "Volumes: emptyDir, hostPath, configMap, Secret and image volumes",
+  "course_title": "Kubernetes: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Volumes: emptyDir, hostPath, configMap, Secret and image volumes | Kubernetes: Zero to Pro",
+    "description": "Volumes give a Pod's containers directories that survive container restarts and can be shared. You will see when to use emptyDir, configMap, secret, downwardAPI and projected volumes, why hostPath is for node agents only, and how image volumes, stable since v1.36, ship models and data separately from the app image.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/kubernetes-for-beginners\n\nBrand: WebMagic Informatica\n\n#Kubernetes #DevOps #WebMagicInformatica",
+    "tags": [
+      "Kubernetes volumes",
+      "emptyDir",
+      "hostPath",
+      "Kubernetes image volume",
+      "configMap volume",
+      "subPath",
+      "Kubernetes storage",
+      "Kubernetes for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-core-volumes",
+    "title": "Volumes: emptyDir, hostPath, configMap, Secret and image volumes",
+    "subtitle": "Scratch space, shared files, configuration and read-only data for Pods",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your app keeps a cache in a temp folder. The container crashes, restarts, and the cache is empty again."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Another app needs a helper to read the files it writes, and a third needs a large model you don't want in every image. All three are solved with volumes."
+      },
+      {
+        "id": "w1",
+        "scene": "why",
+        "emo": "calm",
+        "text": "A container's own filesystem is thrown away when the container restarts."
+      },
+      {
+        "id": "w2",
+        "scene": "why",
+        "emo": "calm",
+        "text": "A volume is defined by the Pod instead, so it survives container restarts. You list volumes once in the Pod spec, and each container mounts the ones it needs."
+      },
+      {
+        "id": "w3",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Two containers in the same Pod can mount the same volume, and share files through it."
+      },
+      {
+        "id": "w4",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Most volume types still end with the Pod. Only persistent volumes outlive it, and they have a model of their own, with claims."
+      },
+      {
+        "id": "w5",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Picture an empty dir as a whiteboard in a meeting room, wiped when the meeting ends. A persistent volume is a filing cabinet that stays.",
+        "cap": "Picture an emptyDir as a whiteboard in a meeting room, wiped when the meeting ends. A persistent volume is a filing cabinet that stays."
+      },
+      {
+        "id": "p1",
+        "scene": "types",
+        "emo": "calm",
+        "text": "Here's a Pod with two containers. The writer adds lines to a file in an empty dir volume, and the reader sees the same file.",
+        "cap": "Here's a Pod with two containers. The writer adds lines to a file in an emptyDir volume, and the reader sees the same file."
+      },
+      {
+        "id": "p2",
+        "scene": "types",
+        "emo": "calm",
+        "text": "An empty dir is created with the Pod and deleted with it. Set medium to memory for a fast RAM disk, and a size limit to cap it.",
+        "cap": "An emptyDir is created with the Pod and deleted with it. Set medium to Memory for a fast RAM disk, and a sizeLimit to cap it."
+      },
+      {
+        "id": "p2b",
+        "scene": "types",
+        "emo": "calm",
+        "text": "Memory used by a RAM-backed empty dir counts against the container's memory limit.",
+        "cap": "Memory used by a RAM-backed emptyDir counts against the container's memory limit."
+      },
+      {
+        "id": "p3",
+        "scene": "types",
+        "emo": "calm",
+        "text": "The reader also mounts a ConfigMap. Each key becomes a file, and Secret, downward API and projected volumes work the same way."
+      },
+      {
+        "id": "p3b",
+        "scene": "types",
+        "emo": "calm",
+        "text": "Secret volumes are held in memory on the node, not written to its disk."
+      },
+      {
+        "id": "p4",
+        "scene": "types",
+        "emo": "calm",
+        "text": "A downward API volume writes facts about the Pod, such as its labels, and a projected volume combines several sources in one directory."
+      },
+      {
+        "id": "p5",
+        "scene": "types",
+        "emo": "calm",
+        "text": "Then there's an image volume, stable since version one point thirty-six. It mounts the contents of an OCI image or artifact, read-only, such as a model or a dataset.",
+        "cap": "Then there's an image volume, stable since v1.36. It mounts the contents of an OCI image or artifact, read-only, such as a model or a dataset.",
+        "say": "Then there's an image volume, stable since version one point thirty-six. It mounts the contents of an O C I image or artifact, read-only, such as a model or a dataset."
+      },
+      {
+        "id": "p6",
+        "scene": "types",
+        "emo": "calm",
+        "text": "And host path mounts a directory from the node itself. That's for node agents only, and we'll come back to why.",
+        "cap": "And hostPath mounts a directory from the node itself. That's for node agents only, and we'll come back to why."
+      },
+      {
+        "id": "y1",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "In YAML, the volumes list sits in the Pod spec: an empty dir with a size limit, and a ConfigMap.",
+        "cap": "In YAML, the volumes list sits in the Pod spec: an emptyDir with a sizeLimit, and a ConfigMap."
+      },
+      {
+        "id": "y2",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "Each container then has volume mounts, with a mount path, and read only set to true whenever it only needs to read.",
+        "cap": "Each container then has volumeMounts, with a mountPath, and readOnly set to true whenever it only needs to read."
+      },
+      {
+        "id": "y3",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "The image volume names an image reference and a pull policy, like a container does. The app image stays small, and you can update the model without rebuilding the app."
+      },
+      {
+        "id": "y4",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "Your container runtime must support image volumes, so check your cluster before you rely on them."
+      },
+      {
+        "id": "y4b",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "If it doesn't, the Pod waits in container creating, and its events tell you why.",
+        "cap": "If it doesn't, the Pod waits in ContainerCreating, and its events tell you why."
+      },
+      {
+        "id": "h1",
+        "scene": "host",
+        "emo": "calm",
+        "text": "Why the warning on host path? A writable host path can let a container change the node it runs on.",
+        "cap": "Why the warning on hostPath? A writable hostPath can let a container change the node it runs on."
+      },
+      {
+        "id": "h2",
+        "scene": "host",
+        "emo": "calm",
+        "text": "It also ties the Pod to whatever files happen to be on that one node, which breaks when the Pod moves."
+      },
+      {
+        "id": "h3",
+        "scene": "host",
+        "emo": "calm",
+        "text": "So keep it for node agents, such as log collectors, and mount it read-only."
+      },
+      {
+        "id": "h4",
+        "scene": "host",
+        "emo": "calm",
+        "text": "Namespaces with the baseline or restricted Pod Security levels reject it, which is usually what you want."
+      },
+      {
+        "id": "h5",
+        "scene": "host",
+        "emo": "calm",
+        "text": "If an agent needs it, give that agent its own namespace, with rules made for it."
+      },
+      {
+        "id": "s1",
+        "scene": "sub",
+        "emo": "calm",
+        "text": "One last option. Normally you mount the whole volume, and every key appears as a file."
+      },
+      {
+        "id": "s1b",
+        "scene": "sub",
+        "emo": "calm",
+        "text": "That way, an edit to the ConfigMap reaches the files in the Pod after a short delay."
+      },
+      {
+        "id": "s2",
+        "scene": "sub",
+        "emo": "calm",
+        "text": "A sub path mounts just one file or folder from it. But a ConfigMap or Secret mounted that way never updates when the source changes.",
+        "cap": "A subPath mounts just one file or folder from it. But a ConfigMap or Secret mounted that way never updates when the source changes."
+      },
+      {
+        "id": "s3",
+        "scene": "sub",
+        "emo": "calm",
+        "text": "So the whole volume is the usual choice. Use sub path only when you must place a single file into an existing folder.",
+        "cap": "So the whole volume is the usual choice. Use subPath only when you must place a single file into an existing folder."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A Pod is deleted and recreated on another node. What happens to the files in its empty dir?",
+        "cap": "Quick question. A Pod is deleted and recreated on another node. What happens to the files in its emptyDir?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "They're gone. An empty dir lives exactly as long as its Pod. It survives container restarts, but not the Pod being removed.",
+        "cap": "They're gone. An emptyDir lives exactly as long as its Pod. It survives container restarts, but not the Pod being removed."
+      },
+      {
+        "id": "z1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, volumes outlive containers, and only persistent volumes outlive Pods."
+      },
+      {
+        "id": "z2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "An empty dir gives scratch space and a way to share files inside a Pod.",
+        "cap": "An emptyDir gives scratch space and a way to share files inside a Pod."
+      },
+      {
+        "id": "z3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "ConfigMap and Secret volumes turn keys into files, which update unless mounted with a sub path.",
+        "cap": "ConfigMap and Secret volumes turn keys into files, which update unless mounted with a subPath."
+      },
+      {
+        "id": "z4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Image volumes ship read-only data separately from the app, and host path is for node agents only.",
+        "cap": "Image volumes ship read-only data separately from the app, and hostPath is for node agents only."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next time you add a volume, ask two questions: who needs to write to it, and how long must it last?"
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Volumes: emptyDir, hostPath, configMap, Secret and image volumes",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "why",
+        "template": "bullets",
+        "title": "Why volumes exist",
+        "items": [
+          "Container files are **lost on restart**",
+          "A volume belongs to the **Pod**",
+          "Containers in a Pod can **share** it",
+          "**Persistent** volumes outlive the Pod"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "thrown",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "Pod",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "share",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "persistent",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "types",
+        "template": "diagram",
+        "title": "One Pod, three kinds of volume",
+        "items": [
+          "writer -> emptyDir: writes",
+          "emptyDir -> reader: reads",
+          "ConfigMap -> reader: files",
+          "Image volume -> reader: model, read-only",
+          "Node directory -> hostPath: node agents only"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "writer",
+            "action": "show"
+          },
+          {
+            "line": "p1",
+            "keyword": "reader",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "ConfigMap",
+            "action": "show"
+          },
+          {
+            "line": "p5",
+            "keyword": "image",
+            "action": "show"
+          },
+          {
+            "line": "p6",
+            "keyword": "host",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "yaml",
+        "template": "code",
+        "title": "Defining and mounting volumes",
+        "items": [
+          "**readOnly** wherever you can",
+          "**sizeLimit** caps an emptyDir"
+        ],
+        "code": "volumes:\n- name: scratch\n  emptyDir: {sizeLimit: 100Mi}\n- name: config\n  configMap: {name: web-config}\n\n- name: tools\n  image:\n    reference: busybox:1.37\n    pullPolicy: IfNotPresent\n\n# in a container\nvolumeMounts:\n- {name: scratch, mountPath: /scratch, readOnly: true}",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "y1",
+            "keyword": "volumes",
+            "action": "show"
+          },
+          {
+            "line": "y3",
+            "keyword": "image",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "host",
+        "template": "bullets",
+        "title": "hostPath: handle with care",
+        "items": [
+          "Can let a container **change the node**",
+          "Ties the Pod to **one node's** files",
+          "For **node agents** only, read-only",
+          "Often blocked by **Pod Security**"
+        ],
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "change",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "ties",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "agents",
+            "action": "show"
+          },
+          {
+            "line": "h4",
+            "keyword": "Pod",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "sub",
+        "template": "compare",
+        "title": "Mount options",
+        "items": [
+          "Whole volume | subPath",
+          "All keys as files | One file or folder",
+          "Updates when source changes | Never updates",
+          "The usual choice | Only when you must"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "whole",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "updates",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "choice",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A Pod is deleted and recreated on another node. What happens to the files in its emptyDir?",
+        "items": [
+          "They move with the Pod",
+          "They are gone",
+          "They stay on the old node for the new Pod",
+          "They are copied to a PersistentVolume"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "gone",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Volumes outlive **containers**, not Pods",
+          "**emptyDir** for scratch and sharing",
+          "**configMap**, **secret**: keys as files",
+          "**Image volumes** ship data; **hostPath** for agents"
+        ],
+        "cues": [
+          {
+            "line": "z1",
+            "keyword": "containers",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "scratch",
+            "action": "show"
+          },
+          {
+            "line": "z3",
+            "keyword": "files",
+            "action": "show"
+          },
+          {
+            "line": "z4",
+            "keyword": "image",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,484 @@
+{
+  "course_slug": "kubernetes-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/kubernetes-for-beginners",
+  "lesson_title": "Ingress and Ingress controllers, and the retirement of Ingress NGINX",
+  "course_title": "Kubernetes: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Ingress and Ingress controllers, and the retirement of Ingress NGINX | Kubernetes: Zero to Pro",
+    "description": "An Ingress routes HTTP and HTTPS traffic by host name and path to Services, but only an Ingress controller makes it work. You will see how ingress classes and path types work, where Ingress falls short, and what the March 2026 retirement of Ingress NGINX means: how to check for it and how to move to Gateway API or another maintained controller.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/kubernetes-for-beginners\n\nBrand: WebMagic Informatica\n\n#Kubernetes #Networking #WebMagicInformatica",
+    "tags": [
+      "Kubernetes Ingress",
+      "Ingress controller",
+      "Ingress NGINX retirement",
+      "IngressClass",
+      "Ingress pathType",
+      "Ingress2Gateway",
+      "Gateway API migration",
+      "Kubernetes networking",
+      "Kubernetes for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-core-ingress",
+    "title": "Ingress and Ingress controllers, and the retirement of Ingress NGINX",
+    "subtitle": "Route HTTP by host and path, and plan the move off a retired controller",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You run a web front end, an API and an admin tool. Giving each its own load balancer means three addresses, three certificates, and three bills."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You'd rather have one entry point that routes by host name and path. For years, the standard way to do that has been Ingress."
+      },
+      {
+        "id": "w1",
+        "scene": "what",
+        "emo": "calm",
+        "text": "An Ingress is a stable API object that describes HTTP and HTTPS routing. It matches requests by host name and by path."
+      },
+      {
+        "id": "w2",
+        "scene": "what",
+        "emo": "calm",
+        "text": "Each match sends traffic to a Service inside the cluster."
+      },
+      {
+        "id": "w3",
+        "scene": "what",
+        "emo": "calm",
+        "text": "For HTTPS, it names a TLS Secret that holds the certificate and its key."
+      },
+      {
+        "id": "w4",
+        "scene": "what",
+        "emo": "calm",
+        "text": "And each path has a path type. Prefix matches the path and anything under it, Exact matches only that path, and implementation specific leaves it to the controller.",
+        "cap": "And each path has a pathType. Prefix matches the path and anything under it, Exact matches only that path, and ImplementationSpecific leaves it to the controller."
+      },
+      {
+        "id": "w5",
+        "scene": "what",
+        "emo": "calm",
+        "text": "Think of the Ingress as the signpost at the building entrance. The controller is the doorman who actually walks visitors to the right office."
+      },
+      {
+        "id": "r1",
+        "scene": "route",
+        "emo": "calm",
+        "text": "Here's the flow. Traffic arrives at an Ingress controller: a proxy running in the cluster, usually behind a LoadBalancer Service."
+      },
+      {
+        "id": "r2",
+        "scene": "route",
+        "emo": "calm",
+        "text": "Requests for shop dot example dot com slash api go to the api Service. Everything else on that host goes to web.",
+        "cap": "Requests for shop.example.com/api go to the api Service. Everything else on that host goes to web."
+      },
+      {
+        "id": "r3",
+        "scene": "route",
+        "emo": "calm",
+        "text": "And admin dot example dot com goes to the admin Service. One address and one entry point serve all three.",
+        "cap": "And admin.example.com goes to the admin Service. One address and one entry point serve all three."
+      },
+      {
+        "id": "r4",
+        "scene": "route",
+        "emo": "calm",
+        "text": "When two paths both match, the longest one wins. That's why slash api beats the plain slash here.",
+        "cap": "When two paths both match, the longest one wins. That's why /api beats the plain / here."
+      },
+      {
+        "id": "r5",
+        "scene": "route",
+        "emo": "calm",
+        "text": "On a cloud, that's one load balancer instead of three."
+      },
+      {
+        "id": "y1",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "In the manifest, ingress class name says which controller should handle it. A cluster can run several, and kubectl get ingressclass lists them.",
+        "cap": "In the manifest, ingressClassName says which controller should handle it. A cluster can run several, and kubectl get ingressclass lists them.",
+        "say": "In the manifest, ingress class name says which controller should handle it. A cluster can run several, and cube control get ingressclass lists them."
+      },
+      {
+        "id": "y2",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "Then the rules: a host, a path, a path type, and a backend Service and port.",
+        "cap": "Then the rules: a host, a path, a pathType, and a backend Service and port."
+      },
+      {
+        "id": "y2b",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "A Prefix path matches whole segments. Slash api matches slash api slash tasks, but not slash apis.",
+        "cap": "A Prefix path matches whole segments. /api matches /api/tasks, but not /apis."
+      },
+      {
+        "id": "y3",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "Remember the signpost and the doorman. The Ingress is only the signpost. Without a controller, the API server accepts it, and nothing happens. It never gets an address."
+      },
+      {
+        "id": "y4",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "And a new cluster has no controller at all, until you install one."
+      },
+      {
+        "id": "l1",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "Ingress was kept small, and the gaps show. Platform settings and every team's routes live in one resource, which makes sharing an entry point awkward."
+      },
+      {
+        "id": "l2",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "Rewrites, redirects, timeouts and traffic splits aren't in the API, so every controller invented its own annotations."
+      },
+      {
+        "id": "l3",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "That means a manifest written for one controller often doesn't work on another."
+      },
+      {
+        "id": "l4",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "And it's HTTP only, with no standard way to route TCP, UDP or gRPC.",
+        "cap": "And it's HTTP only, with no standard way to route TCP, UDP or gRPC.",
+        "say": "And it's H T T P only, with no standard way to route T C P, U D P or G R P C."
+      },
+      {
+        "id": "l5",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "Those gaps are exactly what Gateway API was designed to close."
+      },
+      {
+        "id": "n1",
+        "scene": "retire",
+        "emo": "calm",
+        "text": "Now the important news. Ingress NGINX, the controller maintained by the Kubernetes project, was very widely used, and it was retired in March twenty twenty-six.",
+        "cap": "Now the important news. Ingress NGINX, the controller maintained by the Kubernetes project, was very widely used, and it was retired in March 2026.",
+        "say": "Now the important news. Ingress engine X, the controller maintained by the Kubernetes project, was very widely used, and it was retired in March twenty twenty-six."
+      },
+      {
+        "id": "n2",
+        "scene": "retire",
+        "emo": "calm",
+        "text": "There are no more releases, and no more security fixes. A cluster still running it has an internet-facing proxy that won't be patched."
+      },
+      {
+        "id": "n2b",
+        "scene": "retire",
+        "emo": "calm",
+        "text": "Retired doesn't mean it stops working tomorrow. It means every new vulnerability stays open."
+      },
+      {
+        "id": "n3",
+        "scene": "retire",
+        "emo": "calm",
+        "text": "To check your cluster, list Pods in all namespaces with the label for ingress-nginx. If anything comes back, plan a move.",
+        "cap": "To check your cluster, list Pods in all namespaces with the label app.kubernetes.io/name=ingress-nginx. If anything comes back, plan a move.",
+        "say": "To check your cluster, list Pods in all namespaces with the label for ingress engine X. If anything comes back, plan a move."
+      },
+      {
+        "id": "n4",
+        "scene": "retire",
+        "emo": "calm",
+        "text": "You have two paths. Move to Gateway API, the successor to Ingress, where a tool called Ingress2Gateway converts many cases. Or move to another maintained Ingress controller.",
+        "say": "You have two paths. Move to Gateway API, the successor to Ingress, where a tool called Ingress to Gateway converts many cases. Or move to another maintained Ingress controller."
+      },
+      {
+        "id": "n5",
+        "scene": "retire",
+        "emo": "calm",
+        "text": "Either way, test first. Controllers differ in defaults and behaviour, and annotations don't carry over. Run the new one beside the old one, compare, then switch."
+      },
+      {
+        "id": "n5b",
+        "scene": "retire",
+        "emo": "calm",
+        "text": "Pay attention to small things, such as trailing slashes, timeouts and request size limits."
+      },
+      {
+        "id": "n6",
+        "scene": "retire",
+        "emo": "calm",
+        "text": "And note what was retired: the controller, not the API. The Ingress API is stable and stays. It's frozen, and new features go into Gateway API."
+      },
+      {
+        "id": "n7",
+        "scene": "retire",
+        "emo": "calm",
+        "text": "And if you're starting fresh today, Gateway API is the place to begin."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. You apply an Ingress, but it never gets an address. What's the most likely cause?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "No controller handles its class. The Ingress API is still there and stable; it's the controller that does the routing."
+      },
+      {
+        "id": "z1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, an Ingress routes HTTP and HTTPS by host and path to Services, with TLS from Secrets."
+      },
+      {
+        "id": "z2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "It does nothing without a controller, chosen by its ingress class."
+      },
+      {
+        "id": "z3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Ingress NGINX is retired, with no security fixes, so move to Gateway API or another maintained controller, and test first.",
+        "say": "Ingress engine X is retired, with no security fixes, so move to Gateway API or another maintained controller, and test first."
+      },
+      {
+        "id": "z4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And the Ingress API itself stays, but it's frozen."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Check today which Ingress controller your clusters run, and whether it still gets security fixes."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Ingress and Ingress controllers, and the retirement of Ingress NGINX",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "what",
+        "template": "bullets",
+        "title": "What an Ingress describes",
+        "items": [
+          "Routes by **host** and **path**",
+          "To **Services** inside the cluster",
+          "**TLS** certificates from Secrets",
+          "`pathType`: **Prefix**, **Exact**, ImplementationSpecific"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "host",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "Service",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "TLS",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "type",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "route",
+        "template": "diagram",
+        "title": "One entry point, three Services",
+        "items": [
+          "Client -> Ingress controller",
+          "Ingress controller -> api Service: shop.example.com/api",
+          "Ingress controller -> web Service: shop.example.com/",
+          "Ingress controller -> admin Service: admin.example.com"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "controller",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "api",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "everything",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "admin",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "yaml",
+        "template": "code",
+        "title": "An Ingress manifest",
+        "items": [
+          "**ingressClassName** picks the controller",
+          "**Prefix**: /api and everything under it"
+        ],
+        "code": "spec:\n  ingressClassName: example-class\n  tls:\n  - hosts: [shop.example.com]\n    secretName: shop-tls\n\n  rules:\n  - host: shop.example.com\n    http:\n      paths:\n      - path: /api\n        pathType: Prefix\n        backend:\n          service:\n            name: api\n            port: {number: 80}",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "y1",
+            "keyword": "class",
+            "action": "show"
+          },
+          {
+            "line": "y2",
+            "keyword": "rules",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "limits",
+        "template": "bullets",
+        "title": "The limits of Ingress",
+        "items": [
+          "One resource for **every concern**",
+          "Features hidden in **annotations**",
+          "**HTTP only**"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "resource",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "annotations",
+            "action": "show"
+          },
+          {
+            "line": "l4",
+            "keyword": "HTTP",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "retire",
+        "template": "code",
+        "title": "Ingress NGINX is retired",
+        "items": [
+          "Retired **March 2026**",
+          "No releases, **no security fixes**"
+        ],
+        "code": "kubectl get pods -A \\\n  -l app.kubernetes.io/name=ingress-nginx\n\n# Pods listed? Plan the move:\n#  1. Gateway API (Ingress2Gateway helps)\n#  2. another maintained Ingress controller",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "n1",
+            "keyword": "retired",
+            "action": "show"
+          },
+          {
+            "line": "n3",
+            "keyword": "check",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "You apply an Ingress, but kubectl get ingress never shows an address. What is the most likely cause?",
+        "items": [
+          "The Ingress API was removed",
+          "No controller handles its class",
+          "The Services use ClusterIP",
+          "pathType is set to Prefix"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "controller",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Ingress routes HTTP by **host** and **path**",
+          "A **controller** does the actual work",
+          "Ingress NGINX is **retired**: plan a move",
+          "The **Ingress API** stays, frozen"
+        ],
+        "cues": [
+          {
+            "line": "z1",
+            "keyword": "host",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "controller",
+            "action": "show"
+          },
+          {
+            "line": "z3",
+            "keyword": "retired",
+            "action": "show"
+          },
+          {
+            "line": "z4",
+            "keyword": "API",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

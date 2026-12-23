@@ -1,0 +1,462 @@
+{
+  "course_slug": "kubernetes-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/kubernetes-for-beginners",
+  "lesson_title": "Jobs and CronJobs: run-to-completion and scheduled work",
+  "course_title": "Kubernetes: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Jobs and CronJobs: run-to-completion and scheduled work | Kubernetes: Zero to Pro",
+    "description": "A Job runs Pods until a set number complete successfully, and a CronJob creates Jobs on a cron schedule. You will learn how completions, parallelism and indexed Jobs share out work, how backoffLimit, deadlines and a Pod failure policy handle failures, how CronJob concurrency and time zones work, and why batch work should be idempotent.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/kubernetes-for-beginners\n\nBrand: WebMagic Informatica\n\n#Kubernetes #DevOps #WebMagicInformatica",
+    "tags": [
+      "Kubernetes Job",
+      "Kubernetes CronJob",
+      "indexed Job",
+      "podFailurePolicy",
+      "concurrencyPolicy Forbid",
+      "ttlSecondsAfterFinished",
+      "Kubernetes batch jobs",
+      "Kubernetes for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-core-jobs-cronjobs",
+    "title": "Jobs and CronJobs: run-to-completion and scheduled work",
+    "subtitle": "Batch work that finishes, and work that runs on a schedule",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A database migration must run once before a release. A report must be built every night. Thousands of images need resizing, by several workers at once."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "None of this should run forever. For work that finishes, Kubernetes has Jobs, and CronJobs to run them on a schedule."
+      },
+      {
+        "id": "j1",
+        "scene": "job",
+        "emo": "calm",
+        "text": "A Job creates Pods and tracks them until enough have succeeded, which means their containers exited with code zero. Then the Job is complete."
+      },
+      {
+        "id": "j2",
+        "scene": "job",
+        "emo": "calm",
+        "text": "So its Pods must not restart forever. The restart policy must be on failure, which restarts the container in the same Pod, or never, which starts a new Pod instead.",
+        "cap": "So its Pods must not restart forever. The restartPolicy must be OnFailure, which restarts the container in the same Pod, or Never, which starts a new Pod instead."
+      },
+      {
+        "id": "j3",
+        "scene": "job",
+        "emo": "calm",
+        "text": "Think of a Job as a to-do item that's done when it's ticked off."
+      },
+      {
+        "id": "j4",
+        "scene": "job",
+        "emo": "calm",
+        "text": "Two numbers shape it. Completions is how many Pods must succeed, and parallelism is how many may run at the same time. Both default to one."
+      },
+      {
+        "id": "j5",
+        "scene": "job",
+        "emo": "calm",
+        "text": "With both left at one, a Job is the right tool for a one-off task, such as a database migration before a release."
+      },
+      {
+        "id": "p1",
+        "scene": "par",
+        "emo": "calm",
+        "text": "With six completions and a parallelism of three, three Pods run at once."
+      },
+      {
+        "id": "p2",
+        "scene": "par",
+        "emo": "calm",
+        "text": "Each time one succeeds, another starts, so three stay busy until the work runs out."
+      },
+      {
+        "id": "p3",
+        "scene": "par",
+        "emo": "calm",
+        "text": "After the sixth success, the Job is complete, and it creates no more Pods."
+      },
+      {
+        "id": "p4",
+        "scene": "par",
+        "emo": "calm",
+        "text": "In an indexed Job, each Pod also gets a number, from zero to five here, in an environment variable. A worker uses it to pick its own slice of the work, such as shard three of six."
+      },
+      {
+        "id": "f1",
+        "scene": "fail",
+        "emo": "calm",
+        "text": "Things fail, so a Job retries. Backoff limit sets how many retries are allowed before the Job is marked failed, and each retry waits a little longer.",
+        "cap": "Things fail, so a Job retries. backoffLimit sets how many retries are allowed before the Job is marked failed, and each retry waits a little longer."
+      },
+      {
+        "id": "f2",
+        "scene": "fail",
+        "emo": "calm",
+        "text": "Active deadline seconds is a time limit for the whole Job. When it passes, running Pods are stopped.",
+        "cap": "activeDeadlineSeconds is a time limit for the whole Job. When it passes, running Pods are stopped."
+      },
+      {
+        "id": "f3",
+        "scene": "fail",
+        "emo": "calm",
+        "text": "A Pod failure policy handles specific cases. Here, exit code forty-two means bad input, so retrying is pointless, and the Job fails at once.",
+        "cap": "A Pod failure policy handles specific cases. Here, exit code 42 means bad input, so retrying is pointless, and the Job fails at once."
+      },
+      {
+        "id": "f4",
+        "scene": "fail",
+        "emo": "calm",
+        "text": "And a Pod evicted by a node drain is ignored, so it doesn't use up a retry. For indexed Jobs, a backoff limit per index keeps one bad shard from using up everyone's retries.",
+        "cap": "And a Pod evicted by a node drain is ignored, so it doesn't use up a retry. For Indexed Jobs, backoffLimitPerIndex keeps one bad shard from using up everyone's retries."
+      },
+      {
+        "id": "f5",
+        "scene": "fail",
+        "emo": "calm",
+        "text": "Finally, finished Jobs and their Pods stay until someone deletes them. A time to live after finished deletes them for you.",
+        "cap": "Finally, finished Jobs and their Pods stay until someone deletes them. ttlSecondsAfterFinished deletes them for you."
+      },
+      {
+        "id": "c1",
+        "scene": "cron",
+        "emo": "calm",
+        "text": "A CronJob is the recurring reminder that creates the to-do item. It creates a Job from its template on a cron schedule, here at two thirty every morning.",
+        "cap": "A CronJob is the recurring reminder that creates the to-do item. It creates a Job from its template on a cron schedule, here at 02:30 every morning."
+      },
+      {
+        "id": "c1b",
+        "scene": "cron",
+        "emo": "calm",
+        "text": "The schedule has five fields: minute, hour, day of month, month and day of week. Star slash five in the first field means every five minutes.",
+        "cap": "The schedule has five fields: minute, hour, day of month, month and day of week. */5 in the first field means every five minutes."
+      },
+      {
+        "id": "c2",
+        "scene": "cron",
+        "emo": "calm",
+        "text": "Time zone names the zone the schedule follows. Without it, the schedule follows the controller's clock, which is usually U T C.",
+        "cap": "timeZone names the zone the schedule follows. Without it, the schedule follows the controller's clock, which is usually UTC."
+      },
+      {
+        "id": "c3",
+        "scene": "cron",
+        "emo": "calm",
+        "text": "Concurrency policy decides what happens if the last run is still going. Allow lets them overlap. Forbid skips the new run. Replace stops the old one.",
+        "cap": "concurrencyPolicy decides what happens if the last run is still going. Allow lets them overlap. Forbid skips the new run. Replace stops the old one."
+      },
+      {
+        "id": "c4",
+        "scene": "cron",
+        "emo": "calm",
+        "text": "Starting deadline seconds skips a run that couldn't start in time, and history limits say how many finished Jobs to keep.",
+        "cap": "startingDeadlineSeconds skips a run that couldn't start in time, and history limits say how many finished Jobs to keep."
+      },
+      {
+        "id": "c5",
+        "scene": "cron",
+        "emo": "calm",
+        "text": "To test a CronJob without waiting for the night, run kubectl create job with the from flag, naming the CronJob. It starts a Job from the template right away.",
+        "cap": "To test a CronJob without waiting for the night, run kubectl create job --from=cronjob/nightly-report. It starts a Job from the template right away.",
+        "say": "To test a CronJob without waiting for the night, run cube control create job with the from flag, naming the CronJob. It starts a Job from the template right away."
+      },
+      {
+        "id": "i1",
+        "scene": "idem",
+        "emo": "calm",
+        "text": "One last rule. A Job may run a Pod more than once, after a crash, a node failure or a retry."
+      },
+      {
+        "id": "i2",
+        "scene": "idem",
+        "emo": "calm",
+        "text": "And a CronJob run can occasionally be late, skipped or doubled."
+      },
+      {
+        "id": "i3",
+        "scene": "idem",
+        "emo": "calm",
+        "text": "So make the work idempotent: running it twice must give the same result as running it once. Insert a row only if it's missing, and never send the same report email twice."
+      },
+      {
+        "id": "i4",
+        "scene": "idem",
+        "emo": "calm",
+        "text": "Write output under a name based on the date, so a second run replaces the same file instead of adding another one."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A CronJob uses the Forbid concurrency policy, and the last run is still going when the next one is due. What happens?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The new run is skipped. Stopping the old run and starting a new one is what Replace does."
+      },
+      {
+        "id": "z1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, a Job runs Pods until enough of them succeed, with a restart policy of on failure or never.",
+        "cap": "So, a Job runs Pods until enough of them succeed, with a restartPolicy of OnFailure or Never."
+      },
+      {
+        "id": "z2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Completions and parallelism shape the work, and indexes split it into shards."
+      },
+      {
+        "id": "z3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Retries, deadlines and a failure policy handle problems, and a time to live cleans up."
+      },
+      {
+        "id": "z4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "A CronJob creates those Jobs on a schedule, and the work itself should be safe to run twice."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Before you schedule a job, ask one question: what happens if it runs twice?"
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Jobs and CronJobs: run-to-completion and scheduled work",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "job",
+        "template": "bullets",
+        "title": "What a Job does",
+        "items": [
+          "Runs Pods until enough **succeed**",
+          "`restartPolicy`: **OnFailure** or **Never**",
+          "**completions**: how many must succeed",
+          "**parallelism**: how many at once"
+        ],
+        "cues": [
+          {
+            "line": "j1",
+            "keyword": "succeed",
+            "action": "show"
+          },
+          {
+            "line": "j2",
+            "keyword": "restart",
+            "action": "show"
+          },
+          {
+            "line": "j4",
+            "keyword": "completions",
+            "action": "show"
+          },
+          {
+            "line": "j4",
+            "keyword": "parallelism",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "par",
+        "template": "diagram",
+        "title": "Six completions, three at a time",
+        "items": [
+          "Job -> Pod 0",
+          "Job -> Pod 1",
+          "Job -> Pod 2",
+          "Pod 0 -> Pod 3: next starts",
+          "Job -> 6 of 6: Complete"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "three",
+            "action": "show"
+          },
+          {
+            "line": "p1",
+            "keyword": "Pods",
+            "action": "show"
+          },
+          {
+            "line": "p1",
+            "keyword": "run",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "succeeds",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "complete",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "fail",
+        "template": "code",
+        "title": "Retries, limits and clean-up",
+        "items": [
+          "Exit code **42**: fail at once",
+          "**Drains** don't use up retries"
+        ],
+        "code": "backoffLimit: 4\nactiveDeadlineSeconds: 600\n\npodFailurePolicy:\n  rules:\n  - action: FailJob\n    onExitCodes:\n      containerName: worker\n      operator: In\n      values: [42]\n  - action: Ignore\n    onPodConditions:\n    - type: DisruptionTarget\n\nttlSecondsAfterFinished: 3600",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "backoff",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "failure",
+            "action": "show"
+          },
+          {
+            "line": "f5",
+            "keyword": "finished",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "cron",
+        "template": "code",
+        "title": "CronJobs: Jobs on a schedule",
+        "items": [
+          "`30 2 * * *`: 02:30 every day",
+          "**Forbid** skips a run while one is going"
+        ],
+        "code": "apiVersion: batch/v1\nkind: CronJob\nmetadata:\n  name: nightly-report\nspec:\n  schedule: \"30 2 * * *\"\n  timeZone: \"Asia/Kolkata\"\n\n  concurrencyPolicy: Forbid\n  startingDeadlineSeconds: 300\n  jobTemplate:\n    spec:\n      template: ...",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "schedule",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "concurrency",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "idem",
+        "template": "bullets",
+        "title": "Make jobs idempotent",
+        "items": [
+          "A Pod may **run twice**",
+          "A run may be **late** or **skipped**",
+          "Twice must equal **once**"
+        ],
+        "cues": [
+          {
+            "line": "i1",
+            "keyword": "more",
+            "action": "show"
+          },
+          {
+            "line": "i2",
+            "keyword": "late",
+            "action": "show"
+          },
+          {
+            "line": "i3",
+            "keyword": "same",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A nightly CronJob uses concurrencyPolicy Forbid, and last night's run is still going. What happens at the next scheduled time?",
+        "items": [
+          "The old run is stopped and a new one starts",
+          "The new run is skipped",
+          "Both runs go ahead side by side",
+          "The CronJob is suspended"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "skipped",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "A **Job** runs until enough Pods succeed",
+          "**completions**, **parallelism**, indexes",
+          "**backoffLimit**, deadlines, failure policy, **TTL**",
+          "A **CronJob** creates Jobs on a schedule"
+        ],
+        "cues": [
+          {
+            "line": "z1",
+            "keyword": "Job",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "parallelism",
+            "action": "show"
+          },
+          {
+            "line": "z3",
+            "keyword": "retries",
+            "action": "show"
+          },
+          {
+            "line": "z4",
+            "keyword": "CronJob",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
