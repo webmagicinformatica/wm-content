@@ -61,7 +61,7 @@ The kubelet is a systemd service on every node. Its settings come from three pla
 
 | Where | What |
 |---|---|
-| `/var/lib/kubelet/config.yaml` | the `KubeletConfiguration`: `staticPodPath`, `cgroupDriver`, `clusterDNS`, eviction thresholds, log rotation |
+| `/var/lib/kubelet/config.yaml` | the `KubeletConfiguration`: `staticPodPath`, `clusterDNS`, eviction thresholds, log rotation |
 | `/var/lib/kubelet/kubeadm-flags.env` | extra flags kubeadm detected for this node |
 | the systemd drop-in `10-kubeadm.conf` | how the service is started; see it with `systemctl cat kubelet` |
 
