@@ -1,0 +1,488 @@
+{
+  "course_slug": "ckad-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/ckad-exam-prep",
+  "lesson_title": "Ingress rules in depth: hosts, paths, pathType, ingressClassName and default backends",
+  "course_title": "CKAD: Certified Kubernetes Application Developer Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Ingress rules in depth: hosts, paths, pathType, ingressClassName and default backends",
+    "description": "An Ingress routes HTTP and HTTPS traffic to Services by host and path. This lesson explains Ingress controllers and ingressClassName, host and wildcard rules, Exact and Prefix pathType and which rule wins, default backends, TLS, generating rules with kubectl create ingress, and how to troubleshoot an empty address, a 404 or a 503.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/ckad-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #CKAD #WebMagicInformatica",
+    "tags": [
+      "Kubernetes Ingress rules",
+      "Ingress pathType Prefix Exact",
+      "ingressClassName",
+      "kubectl create ingress rule",
+      "Ingress default backend",
+      "Ingress TLS secret",
+      "Ingress NGINX retirement",
+      "Kubernetes Ingress tutorial",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-dev-18",
+    "title": "Ingress rules in depth: hosts, paths, pathType, ingressClassName and default backends",
+    "subtitle": "Route hosts and paths to the right Services, and find out why a route doesn't work",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A shop runs three Services: the website, an API and the docs. All three must sit behind one public address, split by host name and path.",
+        "say": "A shop runs three Services: the website, an A P I and the docs. All three must sit behind one public address, split by host name and path."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "An Ingress describes that routing in a few lines. A handful of details decide whether each request lands where you expect."
+      },
+      {
+        "id": "c1",
+        "scene": "controller",
+        "emo": "calm",
+        "text": "First, an Ingress is only a set of rules. An Ingress controller running in the cluster reads them and does the routing."
+      },
+      {
+        "id": "c2",
+        "scene": "controller",
+        "emo": "calm",
+        "text": "Without a controller, the Ingress is accepted, but its address stays empty and nothing is routed."
+      },
+      {
+        "id": "c3",
+        "scene": "controller",
+        "emo": "calm",
+        "text": "Each controller has an IngressClass, and an Ingress picks one with ingress class name. Without it, the default class is used, if one is marked.",
+        "cap": "Each controller has an IngressClass, and an Ingress picks one with ingressClassName. Without it, the default class is used, if one is marked."
+      },
+      {
+        "id": "c4",
+        "scene": "controller",
+        "emo": "calm",
+        "text": "Note the current state. The community Ingress NGINX controller was retired in March twenty twenty six, with no more fixes.",
+        "cap": "Note the current state. The community Ingress NGINX controller was retired in March 2026, with no more fixes."
+      },
+      {
+        "id": "c5",
+        "scene": "controller",
+        "emo": "calm",
+        "text": "The Ingress API stays, and other controllers implement it. The Gateway API is the successor for new designs.",
+        "say": "The Ingress A P I stays, and other controllers implement it. The Gateway A P I is the successor for new designs."
+      },
+      {
+        "id": "r01",
+        "scene": "rules",
+        "emo": "calm",
+        "text": "Now the rules. A host matches the request's host header. A rule with no host applies to every host."
+      },
+      {
+        "id": "r02",
+        "scene": "rules",
+        "emo": "calm",
+        "text": "A wildcard host like star dot example dot com matches exactly one level, such as docs dot example dot com.",
+        "cap": "A wildcard host like *.example.com matches exactly one level, such as docs.example.com."
+      },
+      {
+        "id": "r03",
+        "scene": "rules",
+        "emo": "calm",
+        "text": "Under each host, every path names a backend: a Service and its port, by number or by name."
+      },
+      {
+        "id": "r04",
+        "scene": "rules",
+        "emo": "calm",
+        "text": "And the default backend catches every request that matches no rule at all."
+      },
+      {
+        "id": "p1",
+        "scene": "pathtype",
+        "emo": "calm",
+        "text": "Path type decides how a path matches, and it's required. Exact matches only that exact path.",
+        "cap": "pathType decides how a path matches, and it's required. Exact matches only that exact path."
+      },
+      {
+        "id": "p2",
+        "scene": "pathtype",
+        "emo": "calm",
+        "text": "Prefix matches whole path elements. Slash API matches slash API slash users, but not slash apiary.",
+        "cap": "Prefix matches whole path elements. /api matches /api/users, but not /apiary.",
+        "say": "Prefix matches whole path elements. Slash A P I matches slash A P I slash users, but not slash apiary."
+      },
+      {
+        "id": "p3",
+        "scene": "pathtype",
+        "emo": "calm",
+        "text": "Implementation specific leaves it to the controller, so avoid it unless the controller's documentation asks for it."
+      },
+      {
+        "id": "p4",
+        "scene": "pathtype",
+        "emo": "calm",
+        "text": "When several paths match, the longest one wins, and Exact beats Prefix for the same path. So slash API takes the API traffic, and slash takes the rest.",
+        "cap": "When several paths match, the longest one wins, and Exact beats Prefix for the same path. So /api takes the API traffic, and / takes the rest.",
+        "say": "When several paths match, the longest one wins, and Exact beats Prefix for the same path. So slash A P I takes the A P I traffic, and slash takes the rest."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "You can generate all of this with kubectl create ingress. Each rule is host, path, equals, service, colon, port.",
+        "cap": "You can generate all of this with kubectl create ingress. Each rule is host/path=service:port.",
+        "say": "You can generate all of this with cube control create ingress. Each rule is host, path, equals, service, colon, port."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "A path ending in a star becomes Prefix. Without the star, it's Exact, which is a common slip.",
+        "cap": "A path ending in * becomes Prefix. Without the star, it's Exact, which is a common slip."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Add the class, a default backend, and dry run to a file, then check the result before you apply it."
+      },
+      {
+        "id": "s1",
+        "scene": "tls",
+        "emo": "calm",
+        "text": "For HTTPS, add a TLS section with the host and the name of a TLS Secret holding the certificate and key.",
+        "say": "For H T T P S, add a T L S section with the host and the name of a T L S Secret holding the certificate and key."
+      },
+      {
+        "id": "s2",
+        "scene": "tls",
+        "emo": "calm",
+        "text": "The controller then serves that host with that certificate. In the generator, add comma tls equals the Secret's name to a rule.",
+        "cap": "The controller then serves that host with that certificate. In the generator, add ,tls=<secret> to a rule.",
+        "say": "The controller then serves that host with that certificate. In the generator, add comma T L S equals the Secret's name to a rule."
+      },
+      {
+        "id": "d1",
+        "scene": "debug",
+        "emo": "calm",
+        "text": "When a route fails, the symptom tells you where to look. An empty address means no controller took the Ingress, so check the class name."
+      },
+      {
+        "id": "d2",
+        "scene": "debug",
+        "emo": "calm",
+        "text": "A four oh four from the controller means no rule matched. Check the host header, the path and the path type.",
+        "cap": "A 404 from the controller means no rule matched. Check the host header, the path and the pathType."
+      },
+      {
+        "id": "d3",
+        "scene": "debug",
+        "emo": "calm",
+        "text": "A five oh three means a rule matched but its Service has no ready endpoints, or the port is wrong. Describe the Ingress to see the backends.",
+        "cap": "A 503 means a rule matched but its Service has no ready endpoints, or the port is wrong. Describe the Ingress to see the backends."
+      },
+      {
+        "id": "d4",
+        "scene": "debug",
+        "emo": "calm",
+        "text": "To test without real DNS, send the host header yourself with curl dash H, or use curl's resolve option.",
+        "cap": "To test without real DNS, send the host header yourself with curl -H, or use curl's --resolve option.",
+        "say": "To test without real D N S, send the host header yourself with curl dash H, or use curl's resolve option."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A Prefix rule for slash API exists. A request comes in for slash apiary. Does the API Service get it?",
+        "cap": "Quick question. A Prefix rule for /api exists. A request comes in for /apiary. Does the API Service get it?",
+        "say": "Quick question. A Prefix rule for slash A P I exists. A request comes in for slash apiary. Does the A P I Service get it?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "No. Prefix matches whole path elements, so slash apiary isn't under slash API. It goes to another matching rule, or the default backend.",
+        "cap": "No. Prefix matches whole path elements, so /apiary isn't under /api. It goes to another matching rule, or the default backend.",
+        "say": "No. Prefix matches whole path elements, so slash apiary isn't under slash A P I. It goes to another matching rule, or the default backend."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, an Ingress needs a controller, chosen with ingress class name.",
+        "cap": "So, an Ingress needs a controller, chosen with ingressClassName."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Hosts and paths pick a backend. Prefix matches whole elements, and the longest path wins."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Empty address, four oh four and five oh three each point to a different fault.",
+        "cap": "Empty address, 404 and 503 each point to a different fault."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Build one Ingress with two hosts and three paths, and test every route with curl."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Ingress rules in depth",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "controller",
+        "template": "bullets",
+        "title": "Rules need a controller",
+        "items": [
+          "Ingress = rules; **controller** routes",
+          "No controller: empty ADDRESS",
+          "`ingressClassName` picks the controller",
+          "Ingress NGINX retired March 2026",
+          "**Gateway API**: the successor"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "controller",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "empty",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "class",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "retired",
+            "action": "show"
+          },
+          {
+            "line": "c5",
+            "keyword": "Gateway",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "rules",
+        "template": "diagram",
+        "title": "Hosts and paths",
+        "items": [
+          "Ingress -> web: shop.example.com/",
+          "Ingress -> api: shop.example.com/api",
+          "Ingress -> docs: docs.example.com",
+          "Ingress -> fallback: no match"
+        ],
+        "cues": [
+          {
+            "line": "r01",
+            "keyword": "host",
+            "action": "show"
+          },
+          {
+            "line": "r03",
+            "keyword": "path",
+            "action": "show"
+          },
+          {
+            "line": "r02",
+            "keyword": "wildcard",
+            "action": "show"
+          },
+          {
+            "line": "r04",
+            "keyword": "default",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "pathtype",
+        "template": "compare",
+        "title": "pathType",
+        "items": [
+          "Exact | Prefix",
+          "/api only | /api, /api/, /api/users",
+          "Not /api/users | Not /apiary",
+          "Wins on a tie | Longest path wins"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "Exact",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "elements",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "longest",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "Generate it",
+        "items": [
+          "`*` = Prefix, none = Exact",
+          "Check before you apply"
+        ],
+        "code": "kubectl create ingress shop --class=traefik \\\n  --rule=\"shop.example.com/api*=api:8080\" \\\n  --rule=\"shop.example.com/*=web:80\" \\\n  --rule=\"docs.example.com/*=docs:80\" \\\n\n  --default-backend=fallback:80 \\\n  --dry-run=client -o yaml > shop.yaml",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "generate",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "star",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "default",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "tls",
+        "template": "bullets",
+        "title": "HTTPS",
+        "items": [
+          "`tls`: hosts + **secretName**",
+          "Secret type `kubernetes.io/tls`",
+          "Generator: `,tls=shop-tls`"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "TLS",
+            "action": "show"
+          },
+          {
+            "line": "s1",
+            "keyword": "certificate",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "generator",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "debug",
+        "template": "bullets",
+        "title": "Read the symptom",
+        "items": [
+          "Empty ADDRESS: check the **class**",
+          "404: no rule matched",
+          "503: no ready **endpoints**",
+          "`curl -H \"Host: ...\"` to test"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "address",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "four",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "endpoints",
+            "action": "show"
+          },
+          {
+            "line": "d4",
+            "keyword": "curl",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A Prefix rule for /api exists. A request arrives for /apiary. Does the api Service get it?",
+        "items": [
+          "Yes, it starts with /api",
+          "No, Prefix matches whole elements",
+          "Only if pathType is Exact",
+          "Only with a wildcard host"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "No",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Ingress needs a controller: **ingressClassName**",
+          "Prefix matches elements; longest wins",
+          "Empty address, 404, 503: three faults"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "controller",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Prefix",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "Empty",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

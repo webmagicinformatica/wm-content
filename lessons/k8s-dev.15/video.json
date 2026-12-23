@@ -1,0 +1,478 @@
+{
+  "course_slug": "ckad-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/ckad-exam-prep",
+  "lesson_title": "ConfigMaps and Secrets in depth: envFrom, keys as files, updates and immutable objects",
+  "course_title": "CKAD: Certified Kubernetes Application Developer Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "ConfigMaps and Secrets in depth: envFrom, keys as files, updates and immutable objects",
+    "description": "ConfigMaps and Secrets can be created and consumed in several ways, and each behaves differently when the data changes. This lesson covers --from-literal, --from-file and --from-env-file, generic, tls and docker-registry Secrets, env, envFrom and volumes with items, what updates and what needs a rollout restart, and immutable and optional objects.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/ckad-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #CKAD #WebMagicInformatica",
+    "tags": [
+      "Kubernetes ConfigMap envFrom",
+      "configMapKeyRef secretKeyRef",
+      "kubectl create secret tls docker-registry",
+      "ConfigMap volume items subPath",
+      "ConfigMap update not reflected env",
+      "immutable ConfigMap",
+      "kubectl rollout restart",
+      "Kubernetes configuration",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-dev-15",
+    "title": "ConfigMaps and Secrets in depth: envFrom, keys as files, updates and immutable objects",
+    "subtitle": "Every way to create them, every way to consume them, and what changes when they change",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You change one value in a ConfigMap. One container picks it up within a minute. Another never does, until you restart it."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "That isn't a bug. It follows from how each way of consuming configuration works, and you can choose on purpose."
+      },
+      {
+        "id": "c1",
+        "scene": "create",
+        "emo": "calm",
+        "text": "Start with creating. Create configmap with from literal adds one key and value at a time.",
+        "cap": "Start with creating. create configmap with --from-literal adds one key and value at a time."
+      },
+      {
+        "id": "c2",
+        "scene": "create",
+        "emo": "calm",
+        "text": "From file adds a key named after the file, with the file's content as the value. Put a name and an equals sign before the path to choose the key yourself.",
+        "cap": "--from-file adds a key named after the file, with the file's content as the value. Put a name and an equals sign before the path to choose the key yourself."
+      },
+      {
+        "id": "c3",
+        "scene": "create",
+        "emo": "calm",
+        "text": "From env file reads key equals value lines, one key per line. It can't be mixed with the other two in one command.",
+        "cap": "--from-env-file reads KEY=value lines, one key per line. It can't be mixed with the other two in one command."
+      },
+      {
+        "id": "c4",
+        "scene": "create",
+        "emo": "calm",
+        "text": "Secrets come in three common types. Generic takes the same options as a ConfigMap."
+      },
+      {
+        "id": "c5",
+        "scene": "create",
+        "emo": "calm",
+        "text": "TLS stores a certificate and its key, under the names tls dot crt and tls dot key.",
+        "cap": "tls stores a certificate and its key, under the names tls.crt and tls.key.",
+        "say": "T L S stores a certificate and its key, under the names T L S dot C R T and T L S dot key."
+      },
+      {
+        "id": "c6",
+        "scene": "create",
+        "emo": "calm",
+        "text": "And docker registry stores login details that a Pod uses as an image pull secret, for a private registry.",
+        "cap": "And docker-registry stores login details that a Pod uses as an imagePullSecret, for a private registry."
+      },
+      {
+        "id": "e1",
+        "scene": "env",
+        "emo": "calm",
+        "text": "Now consuming. For a single variable, use value from, with a config map key ref or a secret key ref. You name the object and the key.",
+        "cap": "Now consuming. For a single variable, use valueFrom, with a configMapKeyRef or a secretKeyRef. You name the object and the key."
+      },
+      {
+        "id": "e2",
+        "scene": "env",
+        "emo": "calm",
+        "text": "For every key at once, use env from. You can add a prefix, so a key called COLOR arrives as CFG underscore COLOR.",
+        "cap": "For every key at once, use envFrom. You can add a prefix, so a key called COLOR arrives as CFG_COLOR."
+      },
+      {
+        "id": "e3",
+        "scene": "env",
+        "emo": "calm",
+        "text": "Keys that aren't valid variable names, like app dot conf, are skipped, and an event tells you so.",
+        "cap": "Keys that aren't valid variable names, like app.conf, are skipped, and an event tells you so."
+      },
+      {
+        "id": "f1",
+        "scene": "files",
+        "emo": "calm",
+        "text": "The other path is files. A configMap or secret volume turns each key into a file, named after the key, in the folder you mount."
+      },
+      {
+        "id": "f2",
+        "scene": "files",
+        "emo": "calm",
+        "text": "Items picks only some keys, and the file path for each one."
+      },
+      {
+        "id": "f3",
+        "scene": "files",
+        "emo": "calm",
+        "text": "Default mode sets the file permissions, such as zero four hundred for a secret only its owner can read.",
+        "cap": "defaultMode sets the file permissions, such as 0400 for a secret only its owner can read."
+      },
+      {
+        "id": "f4",
+        "scene": "files",
+        "emo": "calm",
+        "text": "Remember that mounting at a folder hides what the image had there. To drop a single file into an existing folder, use sub path.",
+        "cap": "Remember that mounting at a folder hides what the image had there. To drop a single file into an existing folder, use subPath."
+      },
+      {
+        "id": "u1",
+        "scene": "updates",
+        "emo": "calm",
+        "text": "Now the question from the start. Environment variables are fixed when the container starts. They never change while it runs."
+      },
+      {
+        "id": "u2",
+        "scene": "updates",
+        "emo": "calm",
+        "text": "Mounted files do change. The kubelet refreshes them after a short delay.",
+        "say": "Mounted files do change. The cubelet refreshes them after a short delay."
+      },
+      {
+        "id": "u3",
+        "scene": "updates",
+        "emo": "calm",
+        "text": "Except files mounted with sub path. They stay as they were.",
+        "cap": "Except files mounted with subPath. They stay as they were."
+      },
+      {
+        "id": "u4",
+        "scene": "updates",
+        "emo": "calm",
+        "text": "So to push new values into variables, restart the Pods. kubectl rollout restart creates new ones that read the current values.",
+        "say": "So to push new values into variables, restart the Pods. Cube control rollout restart creates new ones that read the current values."
+      },
+      {
+        "id": "x1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's one container using both paths. MODE comes from a config map key ref, and the password from a secret key ref, so it never appears in the Pod spec itself. Then every key of app env arrives with the CFG prefix.",
+        "cap": "Here's one container using both paths. MODE comes from a configMapKeyRef, and the password from a secretKeyRef, so it never appears in the Pod spec itself. Then every key of app-env arrives with the CFG_ prefix."
+      },
+      {
+        "id": "x2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Both lists sit side by side in the container: env for chosen keys, env from for whole objects.",
+        "cap": "Both lists sit side by side in the container: env for chosen keys, envFrom for whole objects."
+      },
+      {
+        "id": "x3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "And the app's config file is mounted from a volume, with only the key it needs."
+      },
+      {
+        "id": "i1",
+        "scene": "flags",
+        "emo": "calm",
+        "text": "Two last fields. Immutable, set to true, blocks any change to the data. It prevents accidents, and the kubelet stops watching it, which helps large clusters.",
+        "say": "Two last fields. Immutable, set to true, blocks any change to the data. It prevents accidents, and the cubelet stops watching it, which helps large clusters."
+      },
+      {
+        "id": "i2",
+        "scene": "flags",
+        "emo": "calm",
+        "text": "To change an immutable one, create a new object with a new name and point the Pods at it."
+      },
+      {
+        "id": "i3",
+        "scene": "flags",
+        "emo": "calm",
+        "text": "Optional, set to true, lets a Pod start even when the object or key is missing. Without it, the container waits in CreateContainerConfigError.",
+        "say": "Optional, set to true, lets a Pod start even when the object or key is missing. Without it, the container waits in create container config error."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. You edit a ConfigMap that a running Pod uses through env from. When does the app see the new value?",
+        "cap": "Quick question. You edit a ConfigMap that a running Pod uses through envFrom. When does the app see the new value?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Only after the Pod restarts. Variables are fixed at start. A mounted volume would update, but env from never does.",
+        "cap": "Only after the Pod restarts. Variables are fixed at start. A mounted volume would update, but envFrom never does."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, create from literals, files or an env file, and choose generic, TLS or docker registry secrets.",
+        "say": "So, create from literals, files or an env file, and choose generic, T L S or docker registry secrets."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Consume one key with a key ref, every key with env from, or keys as files with a volume.",
+        "cap": "Consume one key with a key ref, every key with envFrom, or keys as files with a volume."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Files update after a delay, variables need a restart, and immutable objects can't change at all."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try both paths on one Pod, change the ConfigMap, and watch which one notices."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "ConfigMaps and Secrets in depth",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "create",
+        "template": "bullets",
+        "title": "Ways to create them",
+        "items": [
+          "`--from-literal`: one key",
+          "`--from-file`: key = file name",
+          "`--from-env-file`: KEY=value lines",
+          "Secret **generic**, **tls**, **docker-registry**"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "literal",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "file",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "env",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "Secrets",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "env",
+        "template": "bullets",
+        "title": "As environment variables",
+        "items": [
+          "`valueFrom.configMapKeyRef` / `secretKeyRef`",
+          "`envFrom` with an optional **prefix**",
+          "Invalid names are **skipped**"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "value",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "prefix",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "skipped",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "files",
+        "template": "bullets",
+        "title": "As files",
+        "items": [
+          "Each key becomes a **file**",
+          "`items`: chosen keys and paths",
+          "`defaultMode: 0400`",
+          "Folder mount hides; `subPath` for one file"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "file",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "Items",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "Default",
+            "action": "show"
+          },
+          {
+            "line": "f4",
+            "keyword": "sub",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "updates",
+        "template": "compare",
+        "title": "When the data changes",
+        "items": [
+          "Consumed as | Sees the change?",
+          "env / envFrom | No, until restart",
+          "Mounted volume | Yes, after a delay",
+          "subPath | No"
+        ],
+        "cues": [
+          {
+            "line": "u1",
+            "keyword": "fixed",
+            "action": "show"
+          },
+          {
+            "line": "u2",
+            "keyword": "refreshes",
+            "action": "show"
+          },
+          {
+            "line": "u3",
+            "keyword": "Except",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "Both paths in one container",
+        "items": [
+          "Password never in the spec",
+          "Only the key it needs"
+        ],
+        "code": "env:\n- name: MODE\n  valueFrom:\n    configMapKeyRef: {name: app, key: MODE}\n- name: DB_PASSWORD\n  valueFrom:\n    secretKeyRef: {name: db, key: password}\n\nenvFrom:\n- configMapRef: {name: app-env}\n  prefix: CFG_\n\nvolumeMounts:\n- {name: config, mountPath: /etc/app}",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "MODE",
+            "action": "show"
+          },
+          {
+            "line": "x1",
+            "keyword": "every",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "mounted",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "flags",
+        "template": "bullets",
+        "title": "immutable and optional",
+        "items": [
+          "`immutable: true`: data can't change",
+          "New name to change it",
+          "`optional: true`: start without it"
+        ],
+        "cues": [
+          {
+            "line": "i1",
+            "keyword": "Immutable",
+            "action": "show"
+          },
+          {
+            "line": "i2",
+            "keyword": "new",
+            "action": "show"
+          },
+          {
+            "line": "i3",
+            "keyword": "Optional",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "You edit a ConfigMap a running Pod reads through envFrom. When does the app see it?",
+        "items": [
+          "Within about a minute",
+          "Only after the Pod restarts",
+          "Immediately",
+          "Never, even after restart"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Only",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Literals, files, env files; three Secret types",
+          "Key ref, **envFrom** or a volume",
+          "Files update; variables need a **restart**"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "create",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Consume",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "Files",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
