@@ -38,7 +38,7 @@ With **short polling**, `ReceiveMessage` returns immediately, often empty, and y
 
 - **Delay queues** hide every new message for up to 15 minutes; **message timers** do it per message (standard queues).
 - **Retention** is from 1 minute to 14 days (default 4 days).
-- A message is up to **256 KB**. For bigger payloads, store the payload in Amazon S3 and send a pointer: the **Amazon SQS Extended Client Library** (Java and Python) does this for you.
+- A message is up to **1 MiB** (it was 256 KiB until August 2025). For bigger payloads, store the payload in Amazon S3 and send a pointer: the **Amazon SQS Extended Client Library** (Java and Python) does this for you.
 - **Message attributes** carry metadata (type, tenant) without parsing the body.
 
 ## Dead-letter queues
@@ -77,7 +77,7 @@ for msg in resp.get("Messages", []):
 - Duplicate processing usually means the **visibility timeout** is shorter than the processing time.
 - **Long polling** (`WaitTimeSeconds` up to 20) reduces empty receives and cost.
 - Strict ordering and deduplication need a **FIFO queue** with message group IDs.
-- Payloads over 256 KB: **S3 plus the Extended Client Library**.
+- Payloads over 1 MiB: **S3 plus the Extended Client Library**.
 - Messages that keep failing go to a **DLQ** via a redrive policy and `maxReceiveCount`.
 
 ## Key terms

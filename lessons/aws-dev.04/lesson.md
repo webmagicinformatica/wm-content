@@ -35,7 +35,7 @@ The context object tells the code about the current call. In Python the useful p
 
 ## The execution environment lifecycle
 
-Lambda runs your code in an **execution environment**: an isolated, secure micro virtual machine with the runtime, your code and a little disk. Each environment handles **one request at a time**, and it goes through three phases:
+Lambda runs your code in an **execution environment**: an isolated, secure micro virtual machine with the runtime, your code and a little disk. Each environment handles **one request at a time** (Lambda Managed Instances are the exception; check their documentation), and it goes through three phases:
 
 1. **Init**: Lambda downloads your code, starts the runtime and runs everything **outside the handler** once (imports, SDK clients, reading configuration). Extensions start here too.
 2. **Invoke**: Lambda calls the handler with the event. When it returns, the environment stays alive and **frozen**, ready for the next event.

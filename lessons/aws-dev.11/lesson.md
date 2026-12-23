@@ -95,7 +95,7 @@ When you can't tell which layer answered, turn on CloudWatch **execution logs** 
 ## Try it
 
 1. On a REST API with a Lambda proxy `POST /orders`, create a model from the schema above and set **Request validator** to **Validate body** on the method.
-2. Deploy to a stage and run `curl -i -X POST <invoke-url>/orders -d '{"customerId": "c-1"}'`: you get 400.
+2. Deploy to a stage and run `curl -i -X POST <invoke-url>/orders -H 'Content-Type: application/json' -d '{"customerId": "c-1"}'`: you get 400.
 3. Send a valid body and get your function's response.
 4. Clean up: delete the API, the function and its log group.
 

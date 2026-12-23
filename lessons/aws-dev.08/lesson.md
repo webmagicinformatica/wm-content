@@ -67,7 +67,7 @@ The two subnet IDs are private subnets in different Availability Zones; the secu
 2. Create a Python function `dev-vpc` whose handler calls `boto3.client("s3").list_buckets()`, with a 10-second timeout, and attach the **AWSLambdaVPCAccessExecutionRole** policy to its role.
 3. Under **Configuration > VPC**, choose the default VPC, two subnets and `dev-fn-sg`. Test it and watch it time out (default subnets are public, but the function gets no public IP).
 4. In the VPC console, create a **gateway endpoint** for Amazon S3 on the default VPC's route table, and test again: it succeeds.
-5. Clean up: delete the function, its log group, the endpoint and the security group.
+5. Clean up: delete the function, its log group, the endpoint and the security group. If the security group won't delete because it is in use, wait 20 minutes for Lambda to remove its network interface and try again.
 
 ## Exam tips
 

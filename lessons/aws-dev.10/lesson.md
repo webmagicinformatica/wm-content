@@ -75,7 +75,7 @@ API Gateway passes the method, path, headers and body string in the event, and t
 
 1. Create a Python function `dev-api` with the handler above.
 2. In the API Gateway console, choose **Create API > HTTP API**, add a Lambda integration to `dev-api`, set the route to `POST /orders`, and keep the `$default` stage with automatic deployment.
-3. Copy the **Invoke URL** and run `curl -X POST <invoke-url>/orders -d '{"total": 42}'` in AWS CloudShell.
+3. Copy the **Invoke URL** and run `curl -X POST <invoke-url>/orders -H 'Content-Type: application/json' -d '{"total": 42}'` in AWS CloudShell.
 4. Clean up: delete the API, the function and its log group.
 
 ## Exam tips

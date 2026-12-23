@@ -74,7 +74,7 @@ The video app uploads with the transfer manager, so a dropped connection only re
 
 1. In CloudShell, create a bucket with a unique name: `aws s3 mb s3://dev-s3-demo-<your-initials>-<random-number>`.
 2. Turn on versioning: `aws s3api put-bucket-versioning --bucket <name> --versioning-configuration Status=Enabled`.
-3. Upload the same file twice (`aws s3 cp notes.txt s3://<name>/`), then run `aws s3api list-object-versions --bucket <name>` and see two versions.
+3. Run `echo hello > notes.txt`, then upload the same file twice (`aws s3 cp notes.txt s3://<name>/`), then run `aws s3api list-object-versions --bucket <name>` and see two versions.
 4. In the console, open the bucket's **Management** tab and add a lifecycle rule that deletes expired delete markers and incomplete multipart uploads.
 5. Clean up: in the console, select the bucket, choose **Empty** (it removes all versions), then **Delete**.
 

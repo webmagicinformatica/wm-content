@@ -4,7 +4,7 @@ A marketing email goes out and traffic jumps. Your AWS Lambda function scales ou
 
 ## What concurrency means
 
-**Concurrency** is the number of requests your function is handling at the same moment. Each execution environment handles one request at a time, so concurrency equals the number of busy environments. A quick estimate:
+**Concurrency** is the number of requests your function is handling at the same moment. Each execution environment handles one request at a time (Lambda Managed Instances are the exception), so concurrency equals the number of busy environments. A quick estimate:
 
 > concurrency = requests per second × average duration in seconds
 
@@ -80,9 +80,9 @@ lam.put_provisioned_concurrency_config(FunctionName="checkout-api",
 
 ## Try it
 
-1. Create a Python function `dev-conc` that sleeps for 2 seconds.
-2. Under **Configuration > Concurrency**, set reserved concurrency to **1**.
-3. In two AWS CloudShell tabs, run `aws lambda invoke --function-name dev-conc out.json` at the same moment; one fails with `TooManyRequestsException`.
+1. Create a Python function `dev-conc` that sleeps for 10 seconds, with a 15-second timeout.
+2. Under **Configuration > Concurrency**, set reserved concurrency to **1**. If the console refuses, your account's concurrency quota is too low to reserve any; skip steps 2 and 3.
+3. In two AWS CloudShell tabs, run `AWS_MAX_ATTEMPTS=1 aws lambda invoke --function-name dev-conc out.json` within a few seconds of each other (without the variable, the CLI retries the throttle for you); one fails with `TooManyRequestsException`.
 4. Clean up: delete the function and its log group. (Don't try provisioned concurrency in a practice account: it is billed while configured.)
 
 ## Exam tips

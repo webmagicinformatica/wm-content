@@ -22,7 +22,7 @@ Many lab steps fit in the **AWS Free Tier**, which has changed over time and dif
 Most AWS resources are **Regional**: a function in one Region is invisible from another. Forgetting which Region you used is the most common reason for "my resource disappeared" and for forgotten charges. Every lab uses **US East (N. Virginia), us-east-1**, which also has the widest choice of services and AI models.
 
 - Check the **Region picker** at the top right of the console before every lab.
-- In CloudShell, `aws configure get region` shows the default, which follows the console's Region.
+- In CloudShell, `echo $AWS_REGION` (or `aws configure list`) shows the Region, which follows the console's Region.
 
 ## AWS CloudShell
 
@@ -32,7 +32,7 @@ Most AWS resources are **Regional**: a function in one Region is invisible from 
 - **1 GB of persistent storage** in your home directory per Region; files outside it are lost when the session ends;
 - an upload and download option in the Actions menu.
 
-The labs assume **no Docker**: anything that needs containers (`sam local`, image builds) is optional or done with AWS CodeBuild instead.
+The labs don't rely on **Docker**: anything that needs containers (`sam local`, image builds) is optional or done with AWS CodeBuild instead.
 
 Your first command:
 
@@ -50,7 +50,7 @@ It returns your account ID, your user or role ARN, and confirms the CLI works.
 
 ## Worked example
 
-A learner finishes a lab late at night and closes the tab. The next morning the budget alert at 50% arrives: a test API Gateway cache was left on. They open Tag Editor, search for `project=dva`, find the stage, turn caching off and delete the stack. Total cost: a few cents, because the alert came early.
+A learner finishes a lab late at night and closes the tab. With a US$1 practice budget, the 50% alert arrives two days later: a test API Gateway cache was left on. They open Tag Editor, search for `project=dva`, find the stage, turn caching off and delete the stack. Total cost: under a dollar, because the alert came early.
 
 ## Try it
 

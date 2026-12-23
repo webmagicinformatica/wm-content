@@ -69,7 +69,7 @@ The **TestState** API runs a single state with an input you give, without deploy
 
 ## Try it
 
-1. In Workflow Studio, create a Standard state machine with a Pass state, a Choice on `$.total`, and two Succeed states.
+1. In Workflow Studio, create a Standard state machine with a Pass state, a Choice on `$.total` (choose JSONPath as the query language, or use the JSONata condition `{% $states.input.total > 100 %}`), and two Succeed states.
 2. Start executions with totals 50 and 150 and compare the paths in the graph.
 3. Clean up: delete the state machine (and its IAM role if the console created one).
 

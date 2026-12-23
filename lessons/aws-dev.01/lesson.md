@@ -59,7 +59,7 @@ The SDK finds these through the chain with no code changes, and they rotate auto
 
 ## Regions, endpoints and clients
 
-A client talks to one Region's endpoint. The Region comes from code (`region_name=`), then `AWS_REGION` or `AWS_DEFAULT_REGION`, then the profile's `region`. Lambda sets `AWS_REGION` for you. A wrong Region often looks like a missing resource: the table exists, just not where you are asking.
+A client talks to one Region's endpoint. The Region comes from code (`region_name=`), then the environment (`AWS_REGION` for AWS CLI v2 and most SDKs; boto3 reads only `AWS_DEFAULT_REGION`), then the profile's `region`. Lambda sets `AWS_REGION` for you. A wrong Region often looks like a missing resource: the table exists, just not where you are asking.
 
 In boto3, a **client** maps one-to-one to API operations (`dynamodb.get_item`); a **resource** is a higher-level, object-style layer for some services. In Lambda, create clients **outside the handler**, so warm invocations reuse them and their connections.
 
@@ -87,8 +87,8 @@ If this prints `arn:aws:sts::111122223333:assumed-role/...` you are using tempor
 ## Try it
 
 1. Open AWS CloudShell and run `aws sts get-caller-identity`.
-2. Run `export AWS_REGION=eu-west-1` and `aws configure get region`; then run `python3 -c "import boto3; print(boto3.session.Session().region_name)"` and see which Region wins.
-3. Run `unset AWS_REGION` to clean up.
+2. Run `aws configure list` to see the Region and where it came from. Then run `export AWS_DEFAULT_REGION=eu-west-1` and `python3 -c "import boto3; print(boto3.session.Session().region_name)"`: boto3 now prints eu-west-1.
+3. Clean up: `export AWS_DEFAULT_REGION=us-east-1`.
 
 ## Exam tips
 

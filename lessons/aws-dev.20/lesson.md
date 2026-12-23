@@ -29,7 +29,7 @@ If someone else saved first, the version is now 8, the condition fails, and your
 
 ## Atomic counters
 
-`UpdateItem` with `ADD views :one` (or `SET views = views + :one`) increments a number on the server, so concurrent callers never lose an increment. Retries can count twice, so use counters where a small overcount is acceptable, such as page views.
+`UpdateItem` with `ADD #v :one` and `ExpressionAttributeNames={"#v": "views"}` (`views` is a reserved word) increments a number on the server, so concurrent callers never lose an increment. Retries can count twice, so use counters where a small overcount is acceptable, such as page views.
 
 ## Batch operations
 
