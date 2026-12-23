@@ -25,7 +25,7 @@
     "exam": 1,
     "objective": "4.1.2 Reading metrics",
     "type": "single",
-    "prompt": "During a promotion, clients of an API backed by Lambda receive many HTTP 429 and 502 responses. The function's `Throttles` metric is high, and `ConcurrentExecutions` is flat at 100. What is the most likely cause?",
+    "prompt": "During a promotion, clients of an API backed by Lambda receive many errors. The function's `Throttles` metric is high, and `ConcurrentExecutions` is flat at 100. What is the most likely cause?",
     "options": [
       "The function's reserved concurrency is set to 100",
       "The function's memory is too low for the work",
@@ -61,7 +61,7 @@
     "correct": [
       0
     ],
-    "explanation": "The query filters error lines, **counts them by `errorType`**, sorts by the count and keeps the top five. The second returns the latest five messages. The third counts everything by hour and filters on the wrong field. The fourth looks for one order.",
+    "explanation": "The query filters error lines, **counts them by `errorType`**, sorts by the count and keeps the top five. Sorting by `@timestamp` only lists the latest five messages. Counting by `bin(1h)` groups by time, not error type, and filters on the wrong field. Filtering on one `orderId` looks at a single order.",
     "references": [
       {
         "title": "CloudWatch Logs Insights query syntax",
@@ -99,21 +99,25 @@
     "exam": 1,
     "objective": "4.1.5 AI-assisted troubleshooting",
     "type": "single",
-    "prompt": "An AI assistant reviews a stack trace from a Lambda function and suggests that the error is caused by a missing IAM permission, and proposes a policy change. What should the developer do next?",
+    "prompt": "An AI assistant reviews timeout errors from a Lambda function and suggests raising the function's memory from 512 MB to 3,008 MB and its timeout to 15 minutes. What should the developer do next?",
     "options": [
-      "Apply the proposed policy at once in production",
-      "Check the suggestion against the logs and error, then test the fix",
-      "Grant administrator access so that the error cannot recur",
-      "Ignore the suggestion because AI tools are never accurate"
+      "Apply both changes at once in production",
+      "Check the suggestion against duration and memory metrics, then test it",
+      "Set the maximum memory and timeout on every function",
+      "Ignore the suggestion, because AI tools are never accurate about AWS"
     ],
     "correct": [
       1
     ],
-    "explanation": "AI suggestions speed up diagnosis, but the developer should **verify** them against evidence such as the error message, CloudTrail and logs, then apply a least-privilege fix and test it, ideally outside production first. Applying it blindly, granting admin access or dismissing the tool outright are all poor practice.",
+    "explanation": "AI suggestions speed up diagnosis, but the developer should **verify** them against evidence: duration, memory used and traces show whether the function is CPU-bound or waiting on a slow call, which more memory wouldn't fix. Then test the change outside production. Applying it blindly or to every function raises cost and can hide the real cause, and dismissing the tool outright wastes a useful hint.",
     "references": [
       {
-        "title": "Security best practices in IAM",
-        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+        "title": "Types of metrics for Lambda functions",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html"
+      },
+      {
+        "title": "Configuring Lambda function memory",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html"
       }
     ]
   },
@@ -208,8 +212,8 @@
     "explanation": "**Annotations** are indexed key-value pairs that can be used in filter expressions, so traces can be searched by tier. Metadata is stored with the trace but isn't indexed. Log group names and function tags are fixed per function, not per request.",
     "references": [
       {
-        "title": "Add annotations and metadata to segments with the X-Ray SDK",
-        "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-sdk-python-segment.html"
+        "title": "AWS X-Ray concepts",
+        "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html"
       },
       {
         "title": "What is AWS X-Ray?",
@@ -223,7 +227,7 @@
     "type": "single",
     "prompt": "An Application Load Balancer sends traffic to ECS tasks as soon as they start, but the app needs 40 seconds to load its cache, so the first requests fail. What should the developer do?",
     "options": [
-      "A readiness health check path plus a grace period",
+      "Add a readiness health check path and a grace period",
       "Turn off health checks on the target group entirely",
       "Raise the load balancer's idle timeout to 120 s",
       "Add more tasks so that each one gets less traffic"
@@ -231,7 +235,7 @@
     "correct": [
       0
     ],
-    "explanation": "A **readiness** endpoint that returns success only once the cache is loaded, plus a **health check grace period** on the service, keeps traffic away until the task is ready. Turning off health checks sends traffic to broken tasks. The idle timeout controls idle connections. More tasks don't stop new ones from receiving traffic early.",
+    "explanation": "A **readiness** endpoint that returns success only once the cache is loaded keeps the target out of rotation until it passes health checks, and a **health check grace period** stops ECS from replacing the task for failing checks during those 40 seconds. Turning off health checks sends traffic to broken tasks. The idle timeout controls idle connections. More tasks don't stop new ones from receiving traffic early.",
     "references": [
       {
         "title": "Health checks for Application Load Balancer target groups",

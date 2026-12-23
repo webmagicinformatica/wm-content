@@ -68,7 +68,7 @@
           "domain": "Testing and Deployment",
           "prompt": "A developer must change a property of an Amazon RDS instance in a CloudFormation stack and wants to know, before anything happens, whether the database will be replaced. What should they do?",
           "options": [
-            "Update the stack and watch the stack events",
+            "Update the stack and watch the stack events as they arrive",
             "Run drift detection on the stack first",
             "Read the stack's Outputs section first",
             "Create a change set and check its Replacement column"
@@ -142,7 +142,7 @@
             "Base64-encode the bytes in `body` and set `isBase64Encoded` to true",
             "Return the raw bytes in `body` with no other settings",
             "Return the bytes as a JSON array of integers in `body`",
-            "Write the image to /tmp and return its path in `body`"
+            "Write the image to /tmp and return its file path in the `body` field"
           ],
           "correct": [
             0
@@ -165,9 +165,9 @@
           "prompt": "An application stores user session records in DynamoDB. Sessions should be removed 24 hours after they were last used, without consuming write capacity and without a scheduled clean-up job. What should the developer do?",
           "options": [
             "Run a Lambda function every hour that scans the table and deletes old sessions",
-            "Use a DynamoDB stream to delete each item 24 hours after it is written",
+            "Use a DynamoDB stream to delete each item a day after it is written",
             "Set a lifecycle rule on the table to expire items after one day",
-            "Enable TTL on an attribute that holds the expiry time as epoch seconds, updated on each use"
+            "Enable TTL on an expiry-time attribute refreshed on each use"
           ],
           "correct": [
             3
@@ -381,7 +381,7 @@
           "options": [
             "Merge it, because the assistant followed the written specification",
             "Ask the assistant to confirm that the generated policy is secure enough",
-            "Deploy it to production, then remove any permissions that go unused later",
+            "Deploy it to production first, then remove any permissions that go unused in the logs",
             "Narrow the policy to the actions and table the function uses, then review and test the code"
           ],
           "correct": [
@@ -729,7 +729,7 @@
           "domain": "Development with AWS Services",
           "prompt": "A chat interface calls Amazon Bedrock and waits up to 15 seconds for each full answer, so users think the app has frozen. The team wants text to appear as soon as the model produces it. What should the developer use?",
           "options": [
-            "An SQS queue between the app and the model",
+            "An SQS queue between the app and the model to absorb slow answers",
             "Provisioned Throughput for the model",
             "A larger `maxTokens` value in the inference configuration",
             "`ConverseStream` and send the text chunks to the client as they arrive"
@@ -801,7 +801,7 @@
         {
           "type": "single",
           "domain": "Troubleshooting and Optimization",
-          "prompt": "During a promotion, clients of an API backed by Lambda receive many HTTP 429 and 502 responses. The function's `Throttles` metric is high, and `ConcurrentExecutions` is flat at 100. What is the most likely cause?",
+          "prompt": "During a promotion, clients of an API backed by Lambda receive many errors. The function's `Throttles` metric is high, and `ConcurrentExecutions` is flat at 100. What is the most likely cause?",
           "options": [
             "The API Gateway cache is turned off",
             "The function's timeout is longer than 29 seconds",
@@ -830,7 +830,7 @@
           "options": [
             "An AWS AppConfig feature flag with a deployment strategy and alarm",
             "A Parameter Store parameter read once at cold start",
-            "A new Lambda function version for each percentage step",
+            "A new Lambda function version published for each percentage step",
             "An environment variable updated by a nightly script"
           ],
           "correct": [
@@ -978,7 +978,7 @@
           "correct": [
             0
           ],
-          "explanation": "The query filters error lines, **counts them by `errorType`**, sorts by the count and keeps the top five. The second returns the latest five messages. The third counts everything by hour and filters on the wrong field. The fourth looks for one order.",
+          "explanation": "The query filters error lines, **counts them by `errorType`**, sorts by the count and keeps the top five. Sorting by `@timestamp` only lists the latest five messages. Counting by `bin(1h)` groups by time, not error type, and filters on the wrong field. Filtering on one `orderId` looks at a single order.",
           "references": [
             {
               "title": "CloudWatch Logs Insights query syntax",
@@ -1073,7 +1073,7 @@
           "domain": "Troubleshooting and Optimization",
           "prompt": "An Application Load Balancer sends traffic to ECS tasks as soon as they start, but the app needs 40 seconds to load its cache, so the first requests fail. What should the developer do?",
           "options": [
-            "A readiness health check path plus a grace period",
+            "Add a readiness health check path and a grace period",
             "Raise the load balancer's idle timeout to 120 s",
             "Turn off health checks on the target group entirely",
             "Add more tasks so that each one gets less traffic"
@@ -1081,7 +1081,7 @@
           "correct": [
             0
           ],
-          "explanation": "A **readiness** endpoint that returns success only once the cache is loaded, plus a **health check grace period** on the service, keeps traffic away until the task is ready. Turning off health checks sends traffic to broken tasks. The idle timeout controls idle connections. More tasks don't stop new ones from receiving traffic early.",
+          "explanation": "A **readiness** endpoint that returns success only once the cache is loaded keeps the target out of rotation until it passes health checks, and a **health check grace period** stops ECS from replacing the task for failing checks during those 40 seconds. Turning off health checks sends traffic to broken tasks. The idle timeout controls idle connections. More tasks don't stop new ones from receiving traffic early.",
           "references": [
             {
               "title": "Health checks for Application Load Balancer target groups",
@@ -1147,10 +1147,10 @@
           "domain": "Development with AWS Services",
           "prompt": "When a customer's order status changes to `SHIPPED`, three teams want to react: email, analytics and loyalty points. Each team owns its own consumer, and only the loyalty team wants orders where `detail.total` is over 100. The order service already emits events. Which solution has the least custom code?",
           "options": [
-            "Write a Lambda function that calls each team's API in turn and filters by total",
-            "Write each event to an S3 bucket and let each team list new objects every minute",
-            "Publish events to an Amazon EventBridge bus with one rule per team, each with its own event pattern",
-            "Send events to one SQS queue that all three teams read from"
+            "A Lambda function that calls each team's API in turn and filters by total",
+            "An S3 bucket of events that each team lists for new objects every minute",
+            "An EventBridge bus with one rule and event pattern per team",
+            "One SQS queue that all three teams read events from"
           ],
           "correct": [
             2
@@ -1245,7 +1245,7 @@
         {
           "type": "multiple",
           "domain": "Development with AWS Services",
-          "prompt": "A Lambda function is invoked asynchronously by Amazon S3. When processing fails after all retries, the team needs the failed event and the error message sent to an SQS queue for review. They also want successful results sent to an EventBridge bus. Which configurations meet these requirements? (Choose two.)",
+          "prompt": "A Lambda function is invoked asynchronously by Amazon S3. When processing fails after all retries, the team needs a single JSON record sent to an SQS queue for review that contains the original event together with the request context and the function's error response. They also want successful results sent to an EventBridge bus. Which configurations meet these requirements? (Choose two.)",
           "options": [
             "An on-failure destination that targets the SQS queue",
             "A dead-letter queue on the function that targets the SQS queue",
@@ -1257,7 +1257,7 @@
             0,
             2
           ],
-          "explanation": "**Destinations** for asynchronous invocation send an invocation record, which includes the event and the result or error, on success or failure. A dead-letter queue receives only the original event without the error details, and has no success path. Reserved concurrency limits scaling and doesn't route results. The visibility timeout matters when Lambda reads from a queue, not when a queue is a destination.",
+          "explanation": "**Destinations** for asynchronous invocation send an invocation record, a JSON document with the request context, the original event and the response or error payload, on success or failure. A dead-letter queue receives only the original event, with the error code and a truncated error message as message attributes, and has no success path. Reserved concurrency limits scaling and doesn't route results. The visibility timeout matters when Lambda reads from a queue, not when a queue is a destination.",
           "references": [
             {
               "title": "Invoking a Lambda function asynchronously",
@@ -1282,8 +1282,8 @@
           "explanation": "**Annotations** are indexed key-value pairs that can be used in filter expressions, so traces can be searched by tier. Metadata is stored with the trace but isn't indexed. Log group names and function tags are fixed per function, not per request.",
           "references": [
             {
-              "title": "Add annotations and metadata to segments with the X-Ray SDK",
-              "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-sdk-python-segment.html"
+              "title": "AWS X-Ray concepts",
+              "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html"
             },
             {
               "title": "What is AWS X-Ray?",
@@ -1394,21 +1394,25 @@
         {
           "type": "single",
           "domain": "Troubleshooting and Optimization",
-          "prompt": "An AI assistant reviews a stack trace from a Lambda function and suggests that the error is caused by a missing IAM permission, and proposes a policy change. What should the developer do next?",
+          "prompt": "An AI assistant reviews timeout errors from a Lambda function and suggests raising the function's memory from 512 MB to 3,008 MB and its timeout to 15 minutes. What should the developer do next?",
           "options": [
-            "Grant administrator access so that the error cannot recur",
-            "Apply the proposed policy at once in production",
-            "Ignore the suggestion because AI tools are never accurate",
-            "Check the suggestion against the logs and error, then test the fix"
+            "Set the maximum memory and timeout on every function",
+            "Apply both changes at once in production",
+            "Ignore the suggestion, because AI tools are never accurate about AWS",
+            "Check the suggestion against duration and memory metrics, then test it"
           ],
           "correct": [
             3
           ],
-          "explanation": "AI suggestions speed up diagnosis, but the developer should **verify** them against evidence such as the error message, CloudTrail and logs, then apply a least-privilege fix and test it, ideally outside production first. Applying it blindly, granting admin access or dismissing the tool outright are all poor practice.",
+          "explanation": "AI suggestions speed up diagnosis, but the developer should **verify** them against evidence: duration, memory used and traces show whether the function is CPU-bound or waiting on a slow call, which more memory wouldn't fix. Then test the change outside production. Applying it blindly or to every function raises cost and can hide the real cause, and dismissing the tool outright wastes a useful hint.",
           "references": [
             {
-              "title": "Security best practices in IAM",
-              "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+              "title": "Types of metrics for Lambda functions",
+              "url": "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html"
+            },
+            {
+              "title": "Configuring Lambda function memory",
+              "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html"
             }
           ]
         },
@@ -1690,7 +1694,7 @@
           "prompt": "A new Lambda function behind a REST API with a Lambda proxy integration returns the string `\"OK\"`. Clients receive `502 Bad Gateway`, and the function logs show success. What should the developer fix?",
           "options": [
             "Return an object with `statusCode`, `headers` and a string `body`",
-            "Add the client's IP address to the API resource policy",
+            "Add the client's IP address range to the API's resource policy",
             "Turn on caching for the stage with a 300-second TTL",
             "Raise the function timeout from 3 to 30 seconds"
           ],
@@ -1711,7 +1715,7 @@
           "prompt": "A REST API must accept bearer tokens issued by a partner's own token service, which isn't an OIDC provider. The token must be checked against the partner's validation endpoint, and the result should be cached for five minutes. What should the developer use?",
           "options": [
             "A Cognito user pool authorizer",
-            "A usage plan with an API key per partner",
+            "A usage plan with a separate API key per partner",
             "IAM authorization with SigV4 signing",
             "A Lambda authorizer with authorization caching"
           ],
@@ -1860,7 +1864,7 @@
           "correct": [
             0
           ],
-          "explanation": "**ElastiCache** stores query results in memory, and a **TTL** of 60 seconds matches the staleness the team accepts. DAX works only with DynamoDB. A Multi-AZ standby is for availability and doesn't serve reads. CloudFront doesn't cache database connections.",
+          "explanation": "**ElastiCache** stores query results in memory, and a **TTL** of 60 seconds matches the staleness the team accepts. DAX works only with DynamoDB. A Multi-AZ DB instance's standby is for failover and doesn't serve reads. CloudFront doesn't cache database connections.",
           "references": [
             {
               "title": "Caching strategies for Amazon ElastiCache",
@@ -1904,7 +1908,7 @@
             "Fine-tune the model nightly on the latest order data",
             "Define a tool, run it when the model asks, then send the result back",
             "Put the full order database in the system prompt",
-            "Raise the temperature so the model explores more answers"
+            "Raise the temperature so the model explores more possible answers"
           ],
           "correct": [
             1
@@ -2020,7 +2024,7 @@
             "A shorter retention period on the stream",
             "Bisect on error, a maximum retry count and an on-failure destination",
             "A larger batch size so the bad record is diluted",
-            "A dead-letter queue on the SQS queue the function reads"
+            "A dead-letter queue on the SQS queue that the function reads from"
           ],
           "correct": [
             1
@@ -2050,7 +2054,7 @@
           "correct": [
             3
           ],
-          "explanation": "On EC2, the hooks run in the order **ApplicationStop, BeforeInstall, (Install), AfterInstall, ApplicationStart, ValidateService**. Stopping belongs in `ApplicationStop`, and migrations after copying belong in `AfterInstall`. The other pairs run at the wrong points in the lifecycle.",
+          "explanation": "On EC2, the hooks run in the order **ApplicationStop, DownloadBundle, BeforeInstall, Install, AfterInstall, ApplicationStart, ValidateService** (load-balancer traffic hooks are added when a load balancer is used). `ApplicationStop` runs the script from the previously deployed revision. Stopping belongs in `ApplicationStop`, and migrations after copying belong in `AfterInstall`. The other pairs run at the wrong points in the lifecycle.",
           "references": [
             {
               "title": "AppSpec hooks section",
@@ -2106,7 +2110,7 @@
           "prompt": "A team runs 200 Lambda functions and wants to know which ones have the highest p99 duration and memory use, across all of them, without adding code. What should they use?",
           "options": [
             "S3 server access logs for the deployment bucket",
-            "AWS Config rules that check function memory settings",
+            "AWS Config rules that check each function's memory settings",
             "CloudWatch metrics and Lambda Insights, sorted by p99 duration",
             "Manual reviews of each function's code by the team"
           ],
@@ -2204,7 +2208,7 @@
             "An SQS delay queue with the delay set to 48 hours",
             "One EventBridge rule per customer, deleted manually after it runs",
             "A one-time EventBridge Scheduler schedule per sign-up that targets a Lambda function",
-            "A cron job on an EC2 instance that queries new sign-ups every minute"
+            "A cron job on an EC2 instance that queries the database for new sign-ups every minute"
           ],
           "correct": [
             2
@@ -2253,7 +2257,7 @@
           "options": [
             "A `Parallel` state that calls the API twice and keeps the faster answer",
             "A `Wait` state of five minutes placed in front of every call to the API",
-            "A `Retry` for the throttling error with backoff, and a `Catch` that goes to the notification step",
+            "`Retry` with backoff for throttling, then a `Catch` to the notification step",
             "A `Catch` for every error that loops straight back to the same task"
           ],
           "correct": [
@@ -2275,7 +2279,7 @@
             "One shared memory store for all users of the agent",
             "A bigger instance type so that more sessions fit on each worker",
             "A longer session timeout so that sessions are reused less often",
-            "A runtime with an isolated environment per session, such as AgentCore"
+            "A runtime that gives each session its own isolated microVM"
           ],
           "correct": [
             3
@@ -2525,15 +2529,15 @@
           "domain": "Testing and Deployment",
           "prompt": "A team uses Kiro and wants the unit tests for a module to be updated and run every time a developer saves a file in that module, without remembering to ask the agent. Which Kiro feature fits?",
           "options": [
+            "A Git pre-push script that each developer installs",
             "Steering files",
-            "Autocomplete",
             "Agent hooks",
-            "Specs"
+            "A scheduled CodeBuild project that runs nightly"
           ],
           "correct": [
             2
           ],
-          "explanation": "Kiro **agent hooks** run an agent action automatically when an event happens, such as saving a file, so tests can be updated and run each time. Steering files give standing guidance. Specs plan features before code is written. Autocomplete suggests code while typing.",
+          "explanation": "Kiro **agent hooks** run an agent action automatically when an event happens, such as saving a file, so tests can be updated and run each time. A pre-push script runs only on push and depends on each developer installing it. A nightly build is too late for feedback while editing. Steering files give standing guidance but don't trigger actions.",
           "references": [
             {
               "title": "Kiro agent hooks",
@@ -2567,7 +2571,7 @@
           "domain": "Troubleshooting and Optimization",
           "prompt": "A REST API backed by Lambda returns HTTP 504 for one route after about 29 seconds. The function's duration metric for that route also reaches about 29 seconds, and no errors appear in its logs. What is the most likely cause?",
           "options": [
-            "The function returns a malformed proxy response object",
+            "The function returns a malformed proxy response object to the API",
             "The function takes longer than API Gateway's integration timeout",
             "The function's reserved concurrency is set to zero",
             "The caller's API key has used up its daily quota"
@@ -2719,10 +2723,10 @@
           "domain": "Development with AWS Services",
           "prompt": "A Lambda function processes payment events from an SQS standard queue. Occasionally the same message is delivered twice and a customer is charged twice. What should the developer do?",
           "options": [
-            "Record each payment ID with a conditional write and skip IDs already seen",
-            "Set the function's reserved concurrency to 1",
-            "Lower the queue's message retention period",
-            "Switch the function to use a larger memory size"
+            "Make the handler idempotent with a conditional write on the payment ID",
+            "Set the function's reserved concurrency to 1 instance",
+            "Lower the queue's message retention period to one hour",
+            "Switch the function to a larger memory size to finish faster"
           ],
           "correct": [
             0
@@ -2774,7 +2778,7 @@
         {
           "type": "single",
           "domain": "Development with AWS Services",
-          "prompt": "A Lambda function writes to a relational database that can handle at most 50 connections. During traffic spikes, the function scales out and the database runs out of connections. What should the developer configure on the function?",
+          "prompt": "A Lambda function enriches orders for a partner. The function calls a partner API that allows at most 50 concurrent calls and returns errors above that. During traffic spikes, the function scales out and the partner starts rejecting calls. What should the developer configure on the function?",
           "options": [
             "A timeout of 50 seconds",
             "Reserved concurrency of 50",
@@ -2784,7 +2788,7 @@
           "correct": [
             1
           ],
-          "explanation": "**Reserved concurrency** caps how many instances of the function run at once, which protects the database. Extra requests are throttled. Provisioned concurrency keeps instances initialized but doesn't cap scaling above that number. Timeout and ephemeral storage don't limit concurrency. RDS Proxy is also a good fit for pooling connections.",
+          "explanation": "**Reserved concurrency** caps how many instances of the function run at once, so no more than 50 calls reach the partner at the same time. Extra requests are throttled and, for asynchronous or queue sources, retried. Provisioned concurrency keeps instances initialized but doesn't cap scaling above that number. Timeout and ephemeral storage don't limit concurrency.",
           "references": [
             {
               "title": "Lambda function scaling and concurrency",
@@ -2874,7 +2878,7 @@
           "options": [
             "Allow only `dynamodb:Scan` with a filter expression on the user's ID",
             "Allow the actions on the table and filter rows in the app's own code",
-            "Allow the actions with a condition on `dynamodb:LeadingKeys` matching the identity ID",
+            "Allow the actions with a `dynamodb:LeadingKeys` condition on the identity ID",
             "Create a separate table for each user and allow access by name"
           ],
           "correct": [
@@ -2947,7 +2951,7 @@
           "correct": [
             3
           ],
-          "explanation": "**SnapStart** snapshots the initialized execution environment of a published version and resumes from it, cutting cold-start time without paying for idle capacity in the same way. Provisioned concurrency is charged while configured. Reserved concurrency doesn't pre-initialize. A longer timeout doesn't speed start-up.",
+          "explanation": "**SnapStart** snapshots the initialized execution environment of a published version and resumes from it, cutting cold-start time. For Java managed runtimes, SnapStart has no additional charge (Python and .NET pay for snapshot caching and restore). Provisioned concurrency is charged for as long as it's configured, whether used or not. Reserved concurrency doesn't pre-initialize. A longer timeout doesn't speed start-up.",
           "references": [
             {
               "title": "Improving startup performance with Lambda SnapStart",
@@ -2963,7 +2967,7 @@
             "Attach an IAM role to the instance and let the SDK's default credential chain use it",
             "Move the keys into environment variables set in the instance's user data",
             "Encrypt the config file with a password stored in the same repository",
-            "Create a new IAM user per instance and rotate its keys every 90 days"
+            "Create a new IAM user for each instance and rotate its access keys every 90 days"
           ],
           "correct": [
             0
@@ -3032,7 +3036,7 @@
           "prompt": "A Lambda function runs in `dev`, `test` and `prod`. Each needs its own database endpoint and feature settings, and the team wants to read them all for one environment with a single call. What should the developer use?",
           "options": [
             "Parameter Store parameters under `/myapp/<env>/` read with `GetParametersByPath`",
-            "Hard-coded values chosen with an `if` statement on the function name",
+            "Hard-coded values chosen by an `if` statement that checks the function name",
             "One Secrets Manager secret per value with a random name",
             "Separate copies of the code with different constants in each"
           ],

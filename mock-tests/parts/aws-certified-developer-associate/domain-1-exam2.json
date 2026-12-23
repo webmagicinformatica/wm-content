@@ -57,7 +57,7 @@
     "type": "single",
     "prompt": "A Step Functions task calls a partner API that sometimes returns throttling errors for a few seconds. When it fails for other reasons, the workflow must send the error to a notification step instead of failing. How should the developer configure the task?",
     "options": [
-      "A `Retry` for the throttling error with backoff, and a `Catch` that goes to the notification step",
+      "`Retry` with backoff for throttling, then a `Catch` to the notification step",
       "A `Catch` for every error that loops straight back to the same task",
       "A `Wait` state of five minutes placed in front of every call to the API",
       "A `Parallel` state that calls the API twice and keeps the faster answer"
@@ -79,10 +79,10 @@
     "type": "single",
     "prompt": "A Lambda function processes payment events from an SQS standard queue. Occasionally the same message is delivered twice and a customer is charged twice. What should the developer do?",
     "options": [
-      "Switch the function to use a larger memory size",
-      "Record each payment ID with a conditional write and skip IDs already seen",
-      "Lower the queue's message retention period",
-      "Set the function's reserved concurrency to 1"
+      "Switch the function to a larger memory size to finish faster",
+      "Make the handler idempotent with a conditional write on the payment ID",
+      "Lower the queue's message retention period to one hour",
+      "Set the function's reserved concurrency to 1 instance"
     ],
     "correct": [
       1
@@ -156,7 +156,7 @@
       "Move the keys into environment variables set in the instance's user data",
       "Attach an IAM role to the instance and let the SDK's default credential chain use it",
       "Encrypt the config file with a password stored in the same repository",
-      "Create a new IAM user per instance and rotate its keys every 90 days"
+      "Create a new IAM user for each instance and rotate its access keys every 90 days"
     ],
     "correct": [
       1
@@ -229,7 +229,7 @@
     "options": [
       "One EventBridge rule per customer, deleted manually after it runs",
       "A one-time EventBridge Scheduler schedule per sign-up that targets a Lambda function",
-      "A cron job on an EC2 instance that queries new sign-ups every minute",
+      "A cron job on an EC2 instance that queries the database for new sign-ups every minute",
       "An SQS delay queue with the delay set to 48 hours"
     ],
     "correct": [
@@ -309,7 +309,7 @@
     "options": [
       "Put the full order database in the system prompt",
       "Define a tool, run it when the model asks, then send the result back",
-      "Raise the temperature so the model explores more answers",
+      "Raise the temperature so the model explores more possible answers",
       "Fine-tune the model nightly on the latest order data"
     ],
     "correct": [
@@ -349,7 +349,7 @@
     "exam": 2,
     "objective": "1.2.2 Protecting a downstream database",
     "type": "single",
-    "prompt": "A Lambda function writes to a relational database that can handle at most 50 connections. During traffic spikes, the function scales out and the database runs out of connections. What should the developer configure on the function?",
+    "prompt": "A Lambda function enriches orders for a partner. The function calls a partner API that allows at most 50 concurrent calls and returns errors above that. During traffic spikes, the function scales out and the partner starts rejecting calls. What should the developer configure on the function?",
     "options": [
       "Provisioned concurrency of 50",
       "Reserved concurrency of 50",
@@ -359,7 +359,7 @@
     "correct": [
       1
     ],
-    "explanation": "**Reserved concurrency** caps how many instances of the function run at once, which protects the database. Extra requests are throttled. Provisioned concurrency keeps instances initialized but doesn't cap scaling above that number. Timeout and ephemeral storage don't limit concurrency. RDS Proxy is also a good fit for pooling connections.",
+    "explanation": "**Reserved concurrency** caps how many instances of the function run at once, so no more than 50 calls reach the partner at the same time. Extra requests are throttled and, for asynchronous or queue sources, retried. Provisioned concurrency keeps instances initialized but doesn't cap scaling above that number. Timeout and ephemeral storage don't limit concurrency.",
     "references": [
       {
         "title": "Lambda function scaling and concurrency",
@@ -402,7 +402,7 @@
       "A larger batch size so the bad record is diluted",
       "Bisect on error, a maximum retry count and an on-failure destination",
       "A shorter retention period on the stream",
-      "A dead-letter queue on the SQS queue the function reads"
+      "A dead-letter queue on the SQS queue that the function reads from"
     ],
     "correct": [
       1
