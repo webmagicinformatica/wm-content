@@ -31,6 +31,8 @@ Check the current pricing page for rates; they vary by Region.
 | Hourly charges | One per AZ | One |
 | Fit | Production | Development, where downtime is acceptable |
 
+A regional NAT gateway (since November 2025) gives per-AZ resilience from one resource; check its pricing.
+
 ## Data out to users: CloudFront
 
 - **Amazon CloudFront** caches content at edge locations; the origin serves each object once per cache period rather than once per user.

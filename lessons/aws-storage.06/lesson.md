@@ -77,7 +77,7 @@ A company with production accounts in one Region:
 
 ## Exam tips
 
-- Associate-level questions about "centrally manage backups across services and accounts" point to AWS Backup with backup policies in AWS Organizations.
+- Questions about "centrally manage backups across services and accounts" point to AWS Backup with backup policies in AWS Organizations.
 - "Backups must not be deleted by anyone, including administrators" points to Vault Lock in compliance mode.
 - "Protect backups from a Regional outage or a compromised account" points to cross-Region and cross-account copies.
 - Assigning resources by tag is the low-effort way to cover new resources automatically.

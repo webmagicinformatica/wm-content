@@ -19,7 +19,7 @@ Rehost is fastest; refactor is the most effort and gives the most benefit. Many 
 ## Discovery and planning
 
 - **AWS Application Discovery Service** collects server inventory, configuration and utilization. The **agentless collector** gathers VMware VM data; the **Discovery Agent** on each server also captures running processes and **network connections**, which reveal dependencies.
-- Discovery data supports migration planning: grouping servers into **applications** and **waves**, and right-sizing EC2 targets. **AWS Migration Hub** has provided a single place to track migrations; check the current documentation for its availability and for the planning tools AWS currently recommends.
+- Discovery data supports migration planning: grouping servers into **applications** and **waves**, and right-sizing EC2 targets. **AWS Migration Hub** closed to new customers on 7 November 2025, and it and **AWS Application Discovery Service** retire on 31 March 2027. New migration planning (discovery, strategy and EC2 recommendations, wave planning) is done in **AWS Transform**. Exam questions may still name Application Discovery Service for dependency mapping.
 - **Migration Evaluator** builds a business case from current usage.
 
 ## AWS Application Migration Service (rehost)
@@ -47,6 +47,8 @@ Uses the same continuous replication into a staging area, but for **recovery**, 
 
 Runs VMware vSphere, vSAN and NSX on dedicated AWS bare-metal hosts. Workloads **relocate** with the same tools and VMs, with no conversion, and can then use AWS services nearby. Check the current documentation for how it is sold and supported.
 
+Amazon Elastic VMware Service (Amazon EVS) runs VMware Cloud Foundation in your own VPC and is another relocate target; check the current documentation.
+
 ## Worked example
 
 | Workload | Strategy | Service |
@@ -69,7 +71,7 @@ Discovery agents ran for several weeks first, so servers that talk to each other
 
 - SAA-C03 questions about "lift and shift servers with minimal downtime" point to AWS Application Migration Service, not DMS.
 - "Migrate a database with minimal downtime" points to AWS DMS with CDC; "different engine" adds DMS Schema Conversion.
-- "Identify dependencies between on-premises servers" points to Application Discovery Service with agents.
+- "Identify dependencies between on-premises servers" points to Application Discovery Service with agents (it retires on 31 March 2027; new migration planning uses AWS Transform).
 - "Move VMware workloads without changes" points to VMware Cloud on AWS.
 - "Replicate on-premises servers for recovery, not migration" points to AWS Elastic Disaster Recovery.
 

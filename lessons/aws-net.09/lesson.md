@@ -88,13 +88,13 @@ A media site stores files in a private S3 bucket and runs its API behind an ALB:
 ## Try it
 
 1. Create a private S3 bucket and upload `index.html`.
-2. In the CloudFront console choose **Create distribution**, pick the bucket as the origin and choose **Origin access control** (let CloudFront update the bucket policy).
+2. In the CloudFront console choose **Create distribution**, pick the bucket as the origin and choose **Origin access control** (let CloudFront update the bucket policy). Choose pay-as-you-go if asked for a plan, and **Do not enable security protections** (WAF is charged).
 3. Open the distribution's domain name (it looks like `d111111abcdef8.cloudfront.net`) followed by `/index.html`, and see the page. Try the S3 object URL directly and see **Access Denied**.
 4. Clean up: disable, then delete the distribution; empty and delete the bucket.
 
 ## Exam tips
 
-- Associate-level questions about "serve S3 content only through CloudFront" point to **origin access control** with a bucket policy.
+- Questions about "serve S3 content only through CloudFront" point to **origin access control** with a bucket policy.
 - "Certificate for a CloudFront custom domain" means **ACM in us-east-1**.
 - "Paid content for logged-in users": **signed URLs** for single files, **signed cookies** for many.
 - "Reduce load on the origin and latency for global static content" points to CloudFront caching, often the most cost-effective answer.

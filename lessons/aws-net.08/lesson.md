@@ -90,7 +90,7 @@ A shop runs in two Regions. Its records for `www.example.com`:
 
 ## Exam tips
 
-- Associate-level questions that need a DNS name for the zone apex pointing at a load balancer or CloudFront point to an **alias record**, not a CNAME.
+- Questions that need a DNS name for the zone apex pointing at a load balancer or CloudFront point to an **alias record**, not a CNAME.
 - "Lowest latency for global users" points to **latency-based routing**; "users in a country must reach a specific site" points to **geolocation**.
 - "Fail over to a static maintenance page" points to **failover routing** with an **S3 static website** as the secondary.
 - Health checks for private resources use a **CloudWatch alarm**.

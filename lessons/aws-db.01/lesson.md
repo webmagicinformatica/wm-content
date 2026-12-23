@@ -25,7 +25,7 @@ A shop's database runs on one server. When it fails at night, the shop is down u
 ## Read replicas: read scale and DR
 
 - Changes are copied **asynchronously**, so replicas can lag slightly behind (replica lag).
-- Up to **15 read replicas** for MySQL, MariaDB and PostgreSQL (fewer for Oracle and SQL Server; check the documentation). Each has its own endpoint.
+- Up to **15 read replicas** for MySQL, MariaDB, PostgreSQL and SQL Server (fewer for Oracle and Db2; check the documentation). Each has its own endpoint.
 - Replicas can be in the **same Region or another Region**. Cross-Region replicas serve distant readers and act as a **disaster recovery** copy.
 - A replica can be **promoted** to a standalone, writable database. Promotion breaks replication.
 - A replica can itself be Multi-AZ.

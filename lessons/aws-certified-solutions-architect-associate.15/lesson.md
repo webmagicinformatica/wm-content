@@ -15,7 +15,7 @@ A web shop runs on one EC2 instance, one database and one NAT gateway in a singl
 - **Load balancing**: an Application Load Balancer or Network Load Balancer with subnets in at least two AZs. The load balancer is itself spread across them.
 - **Compute**: an Auto Scaling group spanning two or more AZs. Health checks (EC2 or the load balancer's) replace failed instances, and the load balancer stops routing to unhealthy targets.
 - **Databases**: RDS Multi-AZ (a standby in another AZ with automatic failover) or Aurora with replicas in other AZs. DynamoDB and S3 store data across multiple AZs in a Region by default.
-- **NAT gateways**: a NAT gateway lives in one AZ. Create one per AZ and route each private subnet to the gateway in its own AZ. One shared gateway is cheaper but is a single point of failure.
+- **NAT gateways**: a **zonal** NAT gateway lives in one AZ: create one per AZ and route each private subnet to the gateway in its own AZ, or use a **regional NAT gateway** (since November 2025), which spans the VPC's AZs automatically. One shared zonal gateway is cheaper but is a single point of failure.
 - **Other zonal resources**: EBS volumes and individual instances live in one AZ; EFS (Regional), S3 and DynamoDB do not.
 
 ## Stop one failure from spreading

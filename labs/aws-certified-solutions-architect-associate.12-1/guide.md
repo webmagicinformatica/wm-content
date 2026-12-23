@@ -48,7 +48,7 @@ aws s3 cp sales.csv s3://$BUCKET/raw/sales/sales.csv
 5. Open **AWS Glue** and choose **Data Catalog > Crawlers > Create crawler**.
 6. **Name:** `saa-lab-sales-crawler`. Choose **Next**.
 7. Under **Data sources**, choose **Add a data source**: **Data source:** S3, **Location of S3 data:** In this account, **S3 path:** `s3://saa-lab-datalake-<your account ID>/raw/sales/` (use **Browse S3** to pick it). Keep **Crawl all sub-folders**. Choose **Add an S3 data source**, then **Next**.
-8. Under **IAM role**, choose **Create new IAM role**, name it `AWSGlueServiceRole-saa-lab`, and choose **Create**. The console gives the role read access to that path. Choose **Next**.
+8. Under **IAM role**, choose **Create new IAM role** and enter the suffix `saa-lab` (the role becomes `AWSGlueServiceRole-saa-lab`), then choose **Create**. The console gives the role read access to that path. Choose **Next**.
 9. Under **Target database**, choose **Add database**. In the new tab, **Name:** `saa_lab`, then **Create database**. Back in the crawler tab, refresh the list and choose `saa_lab`. Keep **Crawler schedule: On demand**. Choose **Next**, then **Create crawler**.
 10. Choose **Run crawler**. After a minute or two, **Last run status** shows **Succeeded** and **Table changes** shows 1 created.
 11. Open **Data Catalog > Databases > saa_lab > Tables > sales**. The schema shows five columns: `order_id` (bigint), `order_date` (string), `region` (string), `product` (string) and `amount` (double). The crawler named the table after the folder and detected the header row.

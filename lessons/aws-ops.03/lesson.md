@@ -88,7 +88,7 @@ A web shop on EC2 behind an ALB, with order processing workers reading from SQS:
 
 ## Exam tips
 
-- Associate-level questions about EC2 **memory** or **disk space** metrics point to the **CloudWatch agent**.
+- Questions about EC2 **memory** or **disk space** metrics point to the **CloudWatch agent**.
 - "Recover an instance automatically on hardware failure" points to an alarm on the system status check with the **recover** action.
 - "Scale workers by backlog" points to a scaling policy on **SQS queue depth**.
 - "Reduce alarm noise" points to **composite alarms**; "metric with a daily pattern" points to **anomaly detection**.

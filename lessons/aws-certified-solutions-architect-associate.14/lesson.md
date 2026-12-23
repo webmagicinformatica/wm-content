@@ -8,7 +8,7 @@ Both **Amazon CloudFront** and **AWS Global Accelerator** bring users onto the A
 - Works with **HTTP and HTTPS** requests.
 - **Caches** content: hits are answered at the edge, misses go to the origin (S3, a load balancer, EC2 or any HTTP server).
 - Also speeds up dynamic, uncached requests by carrying them over the AWS network with reused connections.
-- Users reach it through DNS names; its edge IP addresses change.
+- Users reach it through DNS names; its edge IP addresses change by default (static anycast IP lists exist for special cases).
 
 ## AWS Global Accelerator
 
@@ -27,7 +27,7 @@ Both **Amazon CloudFront** and **AWS Global Accelerator** bring users onto the A
 | Main job | Cache and deliver web content | Route traffic to the best Region |
 | Protocols | HTTP, HTTPS (and WebSocket) | TCP, UDP |
 | Caching | Yes | No |
-| IP addresses | Changing; use DNS names | Two static anycast IPs |
+| IP addresses | Changing by default (static anycast IP lists exist for special cases); use DNS names | Two static anycast IPs |
 | Failover | Origin groups (per request) | Endpoint health checks across Regions, no DNS change |
 | Typical use | Websites, APIs, video, downloads | Gaming, VoIP, IoT, static IP needs, fast Regional failover |
 

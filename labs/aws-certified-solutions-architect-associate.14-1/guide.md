@@ -33,7 +33,7 @@ The last command prints `{"Tags": {"project": "saa-lab"}}`.
 6. Open the **User-defined cost allocation tags** tab and search for `project`. If it isn't listed yet, wait: new tag keys can take up to 24 hours to appear. Carry on with Parts 3 to 5 and come back.
 7. Select the `project` tag key and choose **Activate**, then confirm. Its **Status** changes to **Active**.
 
-From now on, costs of resources tagged `project` can be grouped and filtered by that tag. Activation isn't retroactive: earlier costs stay untagged in reports.
+From now on, costs of resources tagged `project` can be grouped by that tag. To apply it to earlier months, the management account can choose **Backfill tags** (up to 12 months).
 
 ## Part 3: Explore costs in Cost Explorer and save a report
 
@@ -78,6 +78,6 @@ The second command prints `"status": "Active"`.
 
 Nothing here costs money, and the next labs don't need these settings.
 
-1. If you created the `saa-lab-cost-...` bucket or the `saa-lab-cost-fn` function only for this lab, delete them: empty and delete the bucket in **S3**, and choose **Actions > Delete** on the function in **Lambda** (also delete its log group `/aws/lambda/saa-lab-cost-fn` in **CloudWatch > Log groups** if it exists).
+1. If you created the `saa-lab-cost-...` bucket or the `saa-lab-cost-fn` function only for this lab, delete them: empty and delete the bucket in **S3**, and choose **Actions > Delete** on the function in **Lambda** (also delete its log group `/aws/lambda/saa-lab-cost-fn` in **CloudWatch > Log groups** if it exists), and delete the IAM role `saa-lab-cost-fn-role-...` (and its `AWSLambdaBasicExecutionRole-...` policy) in **IAM**.
 2. If you like, remove the `project` tag from resources you kept, and delete the `saa-lab-by-service` report from the report library.
 3. You can leave the tag active and stay opted in to Compute Optimizer; both are free. To opt out, run `aws compute-optimizer update-enrollment-status --status Inactive`.

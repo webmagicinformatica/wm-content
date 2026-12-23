@@ -86,6 +86,7 @@ aws s3 cp index.html s3://$B/index.html --content-type text/html
 18. In CloudFront, open your distribution, choose the **Invalidations** tab, then **Create invalidation**. **Add object paths:** `/index.html` and, on a second line, `/` (the root URL is cached under its own path). Choose **Create invalidation**.
 
 ```bash
+DIST=E2EXAMPLE12345   # your distribution ID
 aws cloudfront create-invalidation --distribution-id $DIST --paths "/index.html" "/"
 ```
 

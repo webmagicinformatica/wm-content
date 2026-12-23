@@ -106,7 +106,7 @@ aws cloudformation delete-stack --stack-name iac-demo
 
 ## Exam tips
 
-- Associate-level questions about "deploy the same resources repeatably and consistently" point to **CloudFormation**.
+- Questions about "deploy the same resources repeatably and consistently" point to **CloudFormation**.
 - "Preview changes before updating production" points to **change sets**; "find manual changes" points to **drift detection**.
 - "Deploy to many accounts and Regions" points to **StackSets**.
 - "Share a VPC's subnet IDs with other stacks" points to **exports** and `Fn::ImportValue`.

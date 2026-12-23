@@ -38,7 +38,7 @@ A growing application on MySQL needs faster failover, more read capacity, capaci
 |---|---|---|
 | Engines | MySQL- and PostgreSQL-compatible | MySQL, PostgreSQL, MariaDB, Oracle, SQL Server, Db2 |
 | Storage | Shared, six copies in three AZs, auto-growing | Per instance (EBS), sized with auto scaling |
-| Read scale | Up to 15 low-lag replicas | Up to 15 asynchronous replicas (MySQL, MariaDB, PostgreSQL) |
+| Read scale | Up to 15 low-lag replicas | Up to 15 asynchronous replicas (MySQL, MariaDB, PostgreSQL, SQL Server) |
 | Failover | Typically about 30 seconds | Typically one to two minutes (Multi-AZ DB instance) |
 | Multi-Region | Global Database, under a second of lag | Cross-Region read replicas |
 | Cost | Higher per instance-hour | Lower for small, simple databases |

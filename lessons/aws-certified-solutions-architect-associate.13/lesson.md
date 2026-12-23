@@ -20,7 +20,7 @@ Notes:
 
 - **ElastiCache vs MemoryDB**: ElastiCache is a cache; the source of truth lives elsewhere. MemoryDB stores data durably in a Multi-AZ transaction log, so it can be the primary database. Both are compatible with Valkey and Redis OSS.
 - **Neptune** supports graph query languages such as Gremlin, openCypher and SPARQL. Following relationships many levels deep is fast, where SQL needs a join at every level.
-- **Amazon Timestream** is offered in more than one form; check the current documentation for which option to choose for new workloads.
+- **Amazon Timestream for InfluxDB** is the option for new workloads; Timestream for LiveAnalytics closed to new customers on 20 June 2025.
 - **Amazon Redshift** is **columnar**: it reads only the columns a query uses and compresses them well, ideal for aggregations over billions of rows. **Redshift Serverless** removes cluster sizing. It is not built for many small, frequent updates.
 
 ## Read-intensive vs write-intensive
@@ -48,7 +48,7 @@ A relational design that is limited by write volume is often a signal to conside
 - Shopping carts move to **DynamoDB** on-demand.
 - Product reviews move to **DocumentDB**, keeping the team's MongoDB drivers.
 - Recommendations use **Neptune** for friends-of-friends queries.
-- Van sensor readings go to **Timestream**.
+- Van sensor readings go to **Amazon Timestream for InfluxDB**.
 - Monthly reports run on **Redshift**, loaded nightly.
 - **ElastiCache** caches product pages in front of Aurora.
 

@@ -7,7 +7,7 @@ An AWS invoice tells you the total, not the story. To know which team, project o
 - **User-defined tags**: key-value pairs you add to resources, such as `team = payments`, `project = checkout`, `environment = production`.
 - **AWS-generated tags**: added by AWS, such as `aws:createdBy`, which records who created a resource.
 - Tags appear in cost tools only after you **activate** them as cost allocation tags in the Billing and Cost Management console (in AWS Organizations, from the management account). It can take up to a day for them to appear.
-- Activation is **not retroactive**: costs are grouped by a tag only from activation onwards.
+- Activation applies from then on by default; the management account can request a **backfill** to apply the tag to up to the previous 12 months of cost data (only for resources that already carried the tag).
 - Keep the set small and consistent; enforce it with **tag policies** in AWS Organizations, AWS Config rules, or infrastructure as code. Untagged resources show as "No tag key".
 
 ## AWS Cost Explorer
@@ -65,7 +65,7 @@ A company with accounts in AWS Organizations:
 
 ## Exam tips
 
-- Associate-level questions about "alert when forecast spend exceeds a threshold" point to AWS Budgets, not Cost Explorer.
+- Questions about "alert when forecast spend exceeds a threshold" point to AWS Budgets, not Cost Explorer.
 - "Most detailed billing data" or "query billing data with SQL" points to the Cost and Usage Report with Athena.
 - "Allocate costs to teams or projects" points to cost allocation tags, which must be activated.
 - "Detect unexpected spend increases automatically" points to Cost Anomaly Detection.
