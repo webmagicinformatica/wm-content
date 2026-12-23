@@ -68,3 +68,62 @@ course-neutral, current names as of Dec 2026. Other Azure courses may list them 
 | `az-arch.04` | Recovery objectives: RTO, RPO, SLAs and composite availability | 6 |
 | `az-arch.05` | Messaging and events compared: Azure Service Bus, Queue Storage, Event Hubs and Event Grid | 7 |
 | `az-arch.06` | Choosing a load-balancing and routing service: Load Balancer, Application Gateway, Front Door and Traffic Manager | 7 |
+
+## `az-admin.*`: planned by CB26 (AZ-104), written by the CB26 session
+
+Administrator depth: how to configure, operate and troubleshoot the service in the portal and the CLI, with the
+settings, limits and gotchas an administrator meets. They build on the `az-core.*` overviews above (CB26 lists
+`az-core.01`-`.05`, `.14`, `.15`, `.19`, `.22`-`.25`, `.28`, `.31` before them). Course-neutral, current names as of Dec 2026.
+Architect (AZ-305) and DevOps (AZ-400) courses can list them wherever they need hands-on depth.
+
+| Key | Title | Minutes |
+|---|---|---|
+| `az-admin.01` | Microsoft Entra users and groups: creating users, group types, dynamic membership and bulk operations | 7 |
+| `az-admin.02` | Microsoft Entra licences and self-service password reset | 7 |
+| `az-admin.03` | Managing external users: B2B invitations, guest settings and cross-tenant access | 6 |
+| `az-admin.04` | Azure built-in roles and role assignments at every scope | 7 |
+| `az-admin.05` | Interpreting access: Check access, effective permissions, deny assignments and Entra roles vs Azure roles | 6 |
+| `az-admin.06` | Managing subscriptions, management groups and resource groups: moves, limits and deletion | 7 |
+| `az-admin.07` | Azure Policy in practice: effects, parameters, exemptions and remediation | 8 |
+| `az-admin.08` | Resource locks and tags in practice: lock behaviour, tag inheritance and tagging at scale | 6 |
+| `az-admin.09` | Configuring storage accounts: encryption, redundancy changes and object replication | 7 |
+| `az-admin.10` | Moving data with Azure Storage Explorer and AzCopy | 6 |
+| `az-admin.11` | Access keys, shared access signatures and stored access policies | 8 |
+| `az-admin.12` | Storage firewalls, virtual network rules and private access to storage | 6 |
+| `az-admin.13` | Identity-based access for Azure Files: AD DS, Microsoft Entra Domain Services and Microsoft Entra Kerberos | 6 |
+| `az-admin.14` | Blob Storage containers, access tiers and lifecycle management | 7 |
+| `az-admin.15` | Blob data protection: soft delete, versioning, snapshots and point-in-time restore | 6 |
+| `az-admin.16` | Azure Files shares: tiers, snapshots and soft delete | 6 |
+| `az-admin.17` | ARM templates: structure, parameters, variables, resources and outputs | 7 |
+| `az-admin.18` | Bicep files: syntax, parameters, modules and modifying a file | 7 |
+| `az-admin.19` | Deploying and exporting templates: scopes, modes, what-if, export and decompile to Bicep | 7 |
+| `az-admin.20` | Creating Azure virtual machines: images, sizes and resizing | 7 |
+| `az-admin.21` | Managed disks and encryption at host: disk types, data disks, snapshots and server-side encryption | 7 |
+| `az-admin.22` | Moving virtual machines between resource groups, subscriptions and regions | 6 |
+| `az-admin.23` | VM availability: availability sets, availability zones and SLAs | 6 |
+| `az-admin.24` | Virtual Machine Scale Sets: orchestration modes, autoscale and upgrades | 7 |
+| `az-admin.25` | Azure Container Registry: SKUs, pushing images, tasks and access | 6 |
+| `az-admin.26` | Azure Container Instances: container groups, sizing and restart policies | 6 |
+| `az-admin.27` | Azure Container Apps: environments, revisions, ingress and scale rules | 7 |
+| `az-admin.28` | App Service plans: pricing tiers, scale up and autoscale | 6 |
+| `az-admin.29` | Creating an App Service web app and using deployment slots | 7 |
+| `az-admin.30` | App Service custom domains, certificates and TLS | 6 |
+| `az-admin.31` | App Service backup and networking: VNet integration, access restrictions and private endpoints | 7 |
+| `az-admin.32` | Virtual networks and subnets: address spaces, planning and private subnets | 7 |
+| `az-admin.33` | Public IP addresses and outbound connectivity: Standard SKU, static addresses and NAT Gateway | 6 |
+| `az-admin.34` | Virtual network peering: regional, global, gateway transit and non-transitive routing | 6 |
+| `az-admin.35` | User-defined routes: route tables, next hop types and forced tunnelling | 7 |
+| `az-admin.36` | Network security groups and application security groups: rules, priorities and effective security rules | 8 |
+| `az-admin.37` | Azure Bastion: SKUs and secure RDP and SSH without public IPs | 6 |
+| `az-admin.38` | Service endpoints and private endpoints for Azure PaaS services | 7 |
+| `az-admin.39` | Azure DNS: public zones, private zones, record sets and delegation | 7 |
+| `az-admin.40` | Azure Load Balancer: public and internal, health probes, rules and outbound rules | 7 |
+| `az-admin.41` | Troubleshooting load balancing and network connectivity | 6 |
+| `az-admin.42` | Azure Monitor metrics, the activity log and diagnostic settings | 7 |
+| `az-admin.43` | Querying logs with KQL in Log Analytics | 7 |
+| `az-admin.44` | Azure Monitor alerts: alert rules, action groups and alert processing rules | 7 |
+| `az-admin.45` | Azure Monitor Insights: VM insights, Storage insights and Network insights | 6 |
+| `az-admin.46` | Azure Network Watcher: connection troubleshoot, IP flow verify, next hop, flow logs and Connection Monitor | 7 |
+| `az-admin.47` | Azure Backup vaults and policies: Recovery Services vault vs Backup vault | 7 |
+| `az-admin.48` | Backing up and restoring with Azure Backup: VMs, files, blobs, reports and alerts | 7 |
+| `az-admin.49` | Azure Site Recovery: replicating Azure VMs and failing over to another region | 7 |
