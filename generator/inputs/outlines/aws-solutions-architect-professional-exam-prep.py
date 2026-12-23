@@ -423,11 +423,11 @@ S.append({
     "labs": [
         LAB("Lab: Ordered, de-duplicated events with EventBridge and an SQS FIFO queue", 2, 25,
             ["Create an SQS FIFO queue sap-orders.fifo with content-based deduplication turned on.",
-             "Create a custom event bus sap-bus and a rule matching source orders.app that targets the FIFO queue, using $.detail.customerId as the message group ID.",
-             "Add a queue policy (the console can add it) that lets EventBridge send to the queue.",
-             "Put four events with aws events put-events: two customers, two orders each, and send one event twice.",
-             "Receive messages and check that each customer's orders arrive in order and the duplicate is not delivered twice."],
-            "The queue holds four messages, in order per customer, and the duplicate event does not appear as a fifth message.",
+             "From CloudShell send four messages with aws sqs send-message: two customers (message group IDs customer-1 and customer-2), two orders each, then send one of them again with the same body.",
+             "Receive the messages and check that each customer's orders arrive in order and the repeated message was not delivered twice.",
+             "Create a custom event bus sap-bus and a rule matching source orders.app that targets the FIFO queue with the static message group ID orders and an input transformer that sends only $.detail (every event has a unique id, so the whole event would never de-duplicate); let the console add the queue policy.",
+             "Put the same order event twice with aws events put-events and confirm that only one message arrives."],
+            "Per customer, the four direct messages arrive in order with no duplicate, and the two identical events produce one message.",
             "Delete the rule, the event bus and the queue (a few hundred requests cost a fraction of a cent)."),
     ],
     "quiz": {"focus": [

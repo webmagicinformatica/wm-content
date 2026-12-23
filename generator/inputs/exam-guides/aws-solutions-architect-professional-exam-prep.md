@@ -43,7 +43,7 @@ compute, IPv6, lakehouse and data-sharing patterns, post-quantum cryptography, d
 policy as code, AI evaluation and SLO design. Removed from the blueprint text: application upgrade path, delegating to
 AWS, migration-tool security (AWS notes these may still be implicit).
 
-## 
+## Content Domain 1: Architecture Design and Implementation Built for the Cloud (25%)
 
 - Task 1.1: Design architectures built for the cloud.
 - Task 1.2: Integrate AI and ML services into architectures.
@@ -90,7 +90,7 @@ AWS, migration-tool security (AWS notes these may still be implicit).
 - Skill 1.5.6: Design data caching strategies to optimize performance (for example, by using ElastiCache, DynamoDB Accelerator [DAX]).
 - Skill 1.5.7: Design data cataloging and cross-account data sharing patterns (for example, AWS Glue Data Catalog, Lake Formation, AWS Clean Rooms).
 
-## 
+## Content Domain 2: Security, Compliance, and Governance (25%)
 
 - Task 2.1: Design identity security architectures.
 - Task 2.2: Design solutions to implement encryption and key management strategies.
@@ -127,7 +127,7 @@ AWS, migration-tool security (AWS notes these may still be implicit).
 - Skill 2.5.2: Implement access controls for generative and agentic AI applications (for example, by using Amazon Bedrock AgentCore Identity).
 - Skill 2.5.3: Design human oversight workflows that include approval mechanisms for AI operations (for example, by using AWS Step Functions).
 
-## 
+## Content Domain 3: Cost-Optimized Architecture Design (15%)
 
 - Task 3.1: Design architectures based on AWS pricing models.
 - Task 3.2: Optimize data transfer and network costs.
@@ -157,7 +157,7 @@ AWS, migration-tool security (AWS notes these may still be implicit).
 - Skill 3.4.4: Implement backup and disaster recovery mechanisms that use cost-optimized retention policies (for example, by using AWS Backup, Amazon Data Lifecycle Manager).
 - Skill 3.4.5: Design cost-effective observability solutions that include features such as log filtering, metric aggregation, and retention optimization.
 
-## 
+## Content Domain 4: Resilience, Migration, and Business Continuity (15%)
 
 - Task 4.1: Design migration strategies by using AWS frameworks.
 - Task 4.2: Design disaster recovery architectures.
@@ -183,7 +183,7 @@ AWS, migration-tool security (AWS notes these may still be implicit).
 - Skill 4.3.4: Protect data against ransomware and accidental deletion (for example, by using Amazon S3 Object Lock, Amazon EBS snapshot lock, AWS Backup Vault Lock).
 - Skill 4.3.5: Implement chaos engineering with controlled failure scenarios (for example, by using AWS Fault Injection Service experiment templates, steady-state hypotheses).
 
-## 
+## Content Domain 5: Operational Excellence and Automation (20%)
 
 - Task 5.1: Design infrastructure as code.
 - Task 5.2: Design CI/CD and DevSecOps pipelines.
