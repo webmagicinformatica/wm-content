@@ -1,0 +1,116 @@
+{
+  "section": "Amazon VPC: subnets, routing, gateways and private connectivity",
+  "title": "Amazon VPC: subnets, routing, gateways and private connectivity: Section Quiz",
+  "questions": [
+    {
+      "question": "A subnet's instances have public IPv4 addresses, but they cannot be reached from the internet. The VPC has an internet gateway. What is the most likely cause?",
+      "options": [
+        "The subnet's route table has no 0.0.0.0/0 route to the internet gateway",
+        "The VPC CIDR block is larger than /24",
+        "The instances have no Elastic IP addresses",
+        "The subnet is in a different Availability Zone from the gateway"
+      ],
+      "correct_index": 0,
+      "explanation": "A subnet is public only if its route table sends 0.0.0.0/0 to the internet gateway. The internet gateway serves the whole VPC across AZs, and an auto-assigned public IP works as well as an Elastic IP."
+    },
+    {
+      "question": "You create a subnet with the CIDR block 10.0.1.0/24. How many IP addresses can you assign to resources in it?",
+      "options": [
+        "251",
+        "256",
+        "250",
+        "254"
+      ],
+      "correct_index": 0,
+      "explanation": "A /24 has 256 addresses, and AWS reserves five in every subnet: the network address, three for the router, DNS and future use, and the last address. That leaves 251."
+    },
+    {
+      "question": "Production private subnets in three AZs share one NAT gateway in AZ a. What is the main risk of this design?",
+      "options": [
+        "The NAT gateway cannot handle traffic from more than one subnet",
+        "The shared NAT gateway needs a NAT instance as its backup",
+        "If AZ a fails, all private subnets lose outbound internet access",
+        "Instances in AZ b and AZ c become reachable from the internet"
+      ],
+      "correct_index": 2,
+      "explanation": "A NAT gateway lives in one AZ, so a shared one is a single point of failure for every private subnet, and traffic from other AZs adds cross-AZ charges. Production uses one NAT gateway per AZ."
+    },
+    {
+      "question": "Private instances must reach Amazon S3 and AWS Secrets Manager without a NAT gateway, at the lowest cost. Which endpoints do you create?",
+      "options": [
+        "One interface endpoint shared by both services",
+        "A gateway endpoint for S3 and an interface endpoint for Secrets Manager",
+        "Gateway endpoints for both S3 and Secrets Manager",
+        "Interface endpoints for both S3 and Secrets Manager"
+      ],
+      "correct_index": 1,
+      "explanation": "Gateway endpoints exist only for S3 and DynamoDB and have no charge, so S3 uses one. Secrets Manager needs an interface endpoint; an S3 interface endpoint would work but costs more."
+    },
+    {
+      "question": "A SaaS provider wants customers in hundreds of other AWS accounts to reach its API privately, without VPC peering, even if their CIDR ranges overlap. What should it build?",
+      "options": [
+        "A Transit Gateway shared with every customer account",
+        "A VPC peering connection to each customer VPC",
+        "A gateway endpoint in each customer's route tables",
+        "A PrivateLink endpoint service behind a Network Load Balancer"
+      ],
+      "correct_index": 3,
+      "explanation": "An endpoint service exposes one service through AWS PrivateLink; customers create interface endpoints, and overlapping CIDRs do not matter. Peering and Transit Gateway both need non-overlapping ranges and expose more of the network."
+    },
+    {
+      "question": "VPC A is peered with VPC B, and VPC B is peered with VPC C. An instance in VPC A cannot reach VPC C. Why?",
+      "options": [
+        "VPC C's security groups always block peered traffic",
+        "Peering connections only work within one Availability Zone",
+        "VPC B must have an internet gateway for traffic to pass",
+        "VPC peering is not transitive, so A and C need their own peering"
+      ],
+      "correct_index": 3,
+      "explanation": "Traffic can cross only one peering connection, so A cannot reach C through B. Peering also does not allow edge-to-edge routing through B's gateways."
+    },
+    {
+      "question": "An organization has 150 VPCs in one Region and an on-premises network on a VPN. Every network must reach shared services, but production and development must stay apart. What should it use?",
+      "options": [
+        "A full mesh of VPC peering connections",
+        "AWS Transit Gateway with separate route tables",
+        "Interface endpoints in every VPC for each service",
+        "A hub VPC peered with every other VPC"
+      ],
+      "correct_index": 1,
+      "explanation": "Transit Gateway is a regional hub with transitive routing for VPCs and VPNs, and its route tables segment production from development. A peering mesh does not scale, and a hub VPC does not work because peering is not transitive."
+    },
+    {
+      "question": "A company sends regulated data over AWS Direct Connect and must encrypt it in transit. What should it do?",
+      "options": [
+        "Enable private DNS on the Direct Connect gateway",
+        "Use MACsec on supported connections or run a VPN over Direct Connect",
+        "Nothing, because Direct Connect is encrypted by default",
+        "Move the traffic to a VPC peering connection instead"
+      ],
+      "correct_index": 1,
+      "explanation": "Direct Connect is private but not encrypted by default. MACsec encrypts at the link layer on supported dedicated connections, and an IPsec VPN over Direct Connect works on any connection."
+    },
+    {
+      "question": "A company relies on one AWS Direct Connect connection and needs a backup path at the lowest cost. What should it add?",
+      "options": [
+        "A second Direct Connect connection at the same location",
+        "A VPC peering connection to another Region",
+        "A Site-to-Site VPN over the internet",
+        "An AWS Client VPN endpoint for each office"
+      ],
+      "correct_index": 2,
+      "explanation": "A Site-to-Site VPN is quick to set up and inexpensive, and routing moves traffic to it if the Direct Connect path fails. A second connection at another location is more resilient but costs much more."
+    },
+    {
+      "question": "In a three-tier VPC, the database must accept connections only from the application servers, which are replaced often by Auto Scaling. How should the database security group be written?",
+      "options": [
+        "Allow the database port from the application tier's security group",
+        "Allow the database port from 0.0.0.0/0 and rely on the NACL",
+        "Allow all traffic from the load balancer's security group",
+        "Allow the database port from the application subnet's CIDR range"
+      ],
+      "correct_index": 0,
+      "explanation": "Referencing the application's security group (chaining) allows any current application instance whatever its IP address, and nothing else. A subnet CIDR also admits any other resource placed in that subnet."
+    }
+  ]
+}
