@@ -80,7 +80,7 @@ Operations-depth lessons that build on the CB21 overviews above. Written course-
 | `aws-net.16` | VPC Flow Logs and VPC Reachability Analyzer | 7 |
 
 Free numbers for other sessions: `aws-core.03+`, `aws-net.17+`, `aws-compute.06+`, `aws-storage.07+`, `aws-db.05+`,
-`aws-int.05+`, `aws-ops.18+`, `aws-security.07+`,
+`aws-int.05+`, `aws-ops.18+`, `aws-security.07+`, `aws-arch.26+`,
 `aws-cost.02+`, and a new module such as `aws-dev` for developer topics (DVA-C03: SDKs, CodePipeline, X-Ray, SAM).
 
 ## Module `aws-dev` (owned by CB23, AWS Certified Developer – Associate)
@@ -179,3 +179,39 @@ CB25 reuses as written. Other sessions: list these keys instead of writing the s
 | `aws-devops.31` | Root cause analysis on AWS: Systems Manager OpsCenter, CloudWatch investigations and AWS Health |
 | `aws-devops.32` | Security controls across accounts and Regions: Security Hub central configuration, Control Tower controls and automated response |
 | `aws-devops.33` | Detecting security events: exposed access keys, public buckets, drift and anomalous API activity |
+
+## Module `aws-arch` (owned by CB24, AWS Certified Solutions Architect – Professional SAP-C03)
+
+Professional-depth architecture lessons, written course-neutral (no course or exam name, no "in this course") for SAP-C03
+and reusable by any AWS course. They build on the `aws-net`, `aws-int`, `aws-db`, `aws-ops` and `aws-ai` lessons above,
+which SAP-C03 reuses as written. SAP-C03 also lists CB25's `aws-devops.03`, `.06`, `.09`, `.12`, `.13`, `.21` and `.23`
+(pipelines, scanning, container deployments, CloudFormation extensions, Guard and CDK Aspects, scaling containers and
+serverless, automated recovery) instead of writing those topics again. Free numbers after this: `aws-arch.26+`.
+
+| Key | Title | Minutes |
+|---|---|---|
+| `aws-arch.01` | Data perimeters on AWS: trusted identities, trusted resources and expected networks | 8 |
+| `aws-arch.02` | Compliance by design: data residency, sovereignty, audit trails and evidence | 8 |
+| `aws-arch.03` | Post-quantum cryptography on AWS: ML-KEM in TLS and ML-DSA keys in AWS KMS | 6 |
+| `aws-arch.04` | Resilient hybrid connectivity: Direct Connect resiliency models, VPN backup and AWS Cloud WAN | 8 |
+| `aws-arch.05` | IP planning at scale: Amazon VPC IPAM, subnet strategy and IPv6 dual stack | 7 |
+| `aws-arch.06` | Ingress and image hygiene for containers: ALB, NLB, API Gateway, the AWS Load Balancer Controller and Amazon ECR | 7 |
+| `aws-arch.07` | Service-to-service networking: Amazon VPC Lattice and Amazon ECS Service Connect | 7 |
+| `aws-arch.08` | Multi-tenant SaaS architectures: silo, pool and bridge isolation | 8 |
+| `aws-arch.09` | Messaging guarantees: delivery, ordering and idempotency with SQS, SNS, EventBridge and Kinesis | 8 |
+| `aws-arch.10` | Durable workflows: AWS Step Functions and Lambda durable functions | 7 |
+| `aws-arch.11` | Cross-account and cross-Region event routing with Amazon EventBridge | 7 |
+| `aws-arch.12` | Edge and real-time patterns: CloudFront Functions, Lambda@Edge and WebSocket APIs | 7 |
+| `aws-arch.13` | Lakehouses and data sharing: Apache Iceberg, AWS Lake Formation, Redshift Spectrum and AWS Clean Rooms | 8 |
+| `aws-arch.14` | Architecting generative AI on AWS: multi-account Amazon Bedrock, RAG and agents | 8 |
+| `aws-arch.15` | ML inference on Amazon SageMaker AI: real-time, serverless, asynchronous and batch | 7 |
+| `aws-arch.16` | Governing AI applications: AgentCore Identity, human approval and AI audit trails | 7 |
+| `aws-arch.17` | Cost allocation at scale: tag policies, cost categories, split cost allocation and chargeback | 7 |
+| `aws-arch.18` | Cutting database, storage and observability costs: Aurora I/O-Optimized, Database Savings Plans, gp3 and log retention | 8 |
+| `aws-arch.19` | Planning a large migration: discovery, portfolio assessment, the 7 Rs and migration waves | 8 |
+| `aws-arch.20` | Rehosting and modernizing with AWS Transform: Transform MGN, VMware, mainframe and .NET | 8 |
+| `aws-arch.21` | Modernizing legacy integration: Amazon MQ, API façades and the strangler fig pattern | 7 |
+| `aws-arch.22` | Disaster recovery at scale: AWS Elastic Disaster Recovery, Application Recovery Controller and AWS Resilience Hub | 8 |
+| `aws-arch.23` | Chaos engineering and ransomware protection: AWS Fault Injection Service, Object Lock and snapshot lock | 7 |
+| `aws-arch.24` | Service-level objectives and user experience: CloudWatch Application Signals, Synthetics and RUM | 7 |
+| `aws-arch.25` | Safe operational automation: circuit breakers, bulkheads, backoff, load shedding and quotas | 7 |
