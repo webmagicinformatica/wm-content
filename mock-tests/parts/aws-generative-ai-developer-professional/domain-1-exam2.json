@@ -1,0 +1,584 @@
+[
+  {
+    "exam": 2,
+    "objective": "1.1 Proof of concept before full build",
+    "type": "single",
+    "prompt": "An insurer's leadership will fund a claims-summary assistant only if the team shows, within four weeks, that summaries are good enough for adjusters and that the cost per claim file fits the budget. The team has not chosen a model yet and expects traffic to be uneven during the trial. What should the team do first?",
+    "options": [
+      "Purchase Provisioned Throughput for one large model so that latency and cost are stable while adjusters try the assistant.",
+      "Fine-tune a model on past claim summaries first, because a customized model is needed before quality can be judged fairly.",
+      "Build an on-demand Amazon Bedrock prototype, run 200 sample claims through a few models, and measure quality, latency and tokens.",
+      "Build the complete production pipeline with CI/CD, monitoring and access controls first, so that the trial reflects the final system."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "A proof of concept should answer the funding questions cheaply: on-demand Amazon Bedrock needs no commitment, lets the team swap models freely, and the token counts in each response give a cost-per-file projection alongside adjuster quality scores and latency.\n- **Provisioned Throughput** is a capacity commitment for steady production load; it adds cost before the team even knows which model it needs.\n- **Fine-tuning first** spends time and money on data preparation before anyone knows whether a base model with a good prompt is already good enough.\n- **The full production pipeline** delays the feasibility answer and is wasted effort if the trial fails.",
+    "references": [
+      {
+        "title": "Generate responses in the console using playgrounds",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/playgrounds.html"
+      },
+      {
+        "title": "Evaluate the performance of Amazon Bedrock resources",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1 Cutting cost and latency for a narrow task",
+    "type": "single",
+    "prompt": "A marketplace classifies 3 million listings a day into a detailed category taxonomy with a large Amazon Bedrock model. Accuracy is excellent, but cost and latency are too high. The task is narrow and stable, model invocation logging has stored months of prompts and responses, and the team has no human-labeled training set. Which approach best keeps accuracy while lowering cost and latency?",
+    "options": [
+      "Buy Provisioned Throughput for the large model so that each request is processed with reserved capacity at a committed price.",
+      "Use Amazon Bedrock Model Distillation with the large model as teacher, a smaller student and the logged invocations.",
+      "Run continued pre-training on a smaller model with the raw listing text, then deploy that model for the classification requests.",
+      "Switch every request to the smallest available model and add the full taxonomy and many examples to each prompt instead."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Model Distillation transfers a large teacher model's behavior on a specific task to a smaller, faster and cheaper student model. It can use existing teacher responses from invocation logs as training data, so no human labeling is needed.\n- **Provisioned Throughput** reserves capacity for the same large model; it keeps that model's latency and still pays for a large model on every request.\n- **Continued pre-training** on unlabeled listing text teaches domain language, not the classification behavior the teacher already shows.\n- **The smallest model with a long prompt** adds input tokens to every request and gives no evidence that it can match the large model's accuracy.",
+    "references": [
+      {
+        "title": "Customize a model with distillation in Amazon Bedrock",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-distillation.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1 Reusable components across teams",
+    "type": "single",
+    "prompt": "A company has eight teams building RAG and chat features on Amazon Bedrock. Reviews keep finding the same gaps: one team forgot the approved guardrail, another sent invocation logs to an unencrypted bucket, and a third used untagged resources. The platform team wants every new deployment to start from the same approved building blocks, and to roll out improvements to all teams. What should the platform team do?",
+    "options": [
+      "Run a Well-Architected review with the Generative AI Lens for each workload, and ask the teams to fix the findings before launch.",
+      "Write a wiki page with approved code snippets for the guardrail, logging and tags, and ask each team to copy them into its code.",
+      "Move all teams into one shared AWS account and let the platform team create every Bedrock resource by hand in the console.",
+      "Publish a versioned AWS CDK construct library with the approved guardrail, encrypted logging and tags for teams to use."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "A shared, versioned AWS CDK construct library turns the approved design into code that every team deploys the same way, and a new library version delivers improvements to all teams through their normal infrastructure-as-code pipelines.\n- **A Well-Architected review** finds gaps after the design exists; it does not give teams components that are correct from the start.\n- **Copied wiki snippets** drift between teams and cannot be updated centrally.\n- **Manual console work in one account** does not scale, is not repeatable and removes the isolation that separate accounts give.",
+    "references": [
+      {
+        "title": "What is the AWS CDK?",
+        "url": "https://docs.aws.amazon.com/cdk/v2/guide/home.html"
+      },
+      {
+        "title": "Generative AI Lens - AWS Well-Architected Framework",
+        "url": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.2 Circuit breaker for a degraded model endpoint",
+    "type": "single",
+    "prompt": "A claims application calls a fine-tuned model on an Amazon SageMaker AI endpoint in one Region from an AWS Step Functions workflow. When the endpoint is degraded, every execution waits through timeouts and retries, executions pile up and the whole application slows down. The team wants to stop calling the endpoint for a few minutes after repeated failures, answer with a general Amazon Bedrock model in the meantime, and test the endpoint again automatically. What should the developer implement?",
+    "options": [
+      "A circuit breaker whose state is kept in DynamoDB: route to the Bedrock model while it is open, and allow a trial call after it expires.",
+      "Raise the `MaxAttempts` and `BackoffRate` values in the task's `Retry` field so that each execution keeps trying the SageMaker AI endpoint for longer.",
+      "Call the SageMaker AI endpoint through an Amazon Bedrock cross-Region inference profile so that requests move to a healthy Region.",
+      "Increase the task timeout and the endpoint's instance count so that slow requests have enough time and capacity to complete."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A circuit breaker records failures in a shared store such as DynamoDB. After a threshold it opens, so executions skip the failing endpoint and use the fallback model straight away. After a set time it lets a trial request through and closes again if the call succeeds. This is graceful degradation without waiting on timeouts.\n- **More retries with longer backoff** makes each execution wait even longer, which is the problem being solved.\n- **Cross-Region inference profiles** route Amazon Bedrock foundation model requests; they do not apply to a SageMaker AI endpoint.\n- **Longer timeouts and more instances** do not fix a degraded endpoint and still keep executions waiting.",
+    "references": [
+      {
+        "title": "Handling errors in Step Functions workflows",
+        "url": "https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html"
+      },
+      {
+        "title": "What is Amazon DynamoDB?",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.2 Global versus geographic inference profiles",
+    "type": "single",
+    "prompt": "A startup runs a writing assistant on Amazon Bedrock from the us-east-2 Region. It has no data residency requirements, it wants the largest possible pool of capacity during traffic peaks, and it wants to lower its per-token cost without committing to capacity. Which option should it use?",
+    "options": [
+      "The US geographic cross-Region inference profile, which routes requests among US Regions at the standard price.",
+      "Provisioned Throughput for the model in us-east-2, with enough model units to absorb the expected traffic peaks.",
+      "The global cross-Region inference profile, with IAM and SCPs allowing the profile and its destination model resource.",
+      "On-demand model IDs in three Regions, with application code that sends each request to the least busy Region it can find."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "A global cross-Region inference profile lets Amazon Bedrock route each request to a supported commercial Region worldwide, which gives the largest capacity pool, and AWS documents it as about 10% cheaper than geographic profiles. Policies must allow the profile and the Region-agnostic global model resource.\n- **The US geographic profile** is the right choice when data must stay in a geography, but it has a smaller pool and standard pricing.\n- **Provisioned Throughput** is a capacity commitment, which the startup wants to avoid, and it does not lower the per-token price for spiky use.\n- **Custom multi-Region routing** adds code to build and run and still pays standard on-demand prices.",
+    "references": [
+      {
+        "title": "Route model inference requests across AWS Regions with cross-Region inference",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html"
+      },
+      {
+        "title": "Global cross-Region inference",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/global-cross-region-inference.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.2 Serving an externally fine-tuned model",
+    "type": "single",
+    "prompt": "A team fine-tuned an open-weight model with a Llama architecture outside Amazon Bedrock and stored the weights in Amazon S3. Traffic is low and sporadic, so the team wants to pay only for what it uses and not manage instances. The application already calls other Bedrock models with the Converse API and should call this model the same way. What should the team do?",
+    "options": [
+      "Deploy the weights to a SageMaker AI real-time endpoint with auto scaling, and call it from the application with `InvokeEndpoint`.",
+      "Import the model with Amazon Bedrock Custom Model Import and call the imported model's ARN with the Converse API.",
+      "Start an Amazon Bedrock fine-tuning job that uses the S3 weights as the base model, then buy Provisioned Throughput for it.",
+      "Copy the weights into an Amazon Bedrock knowledge base so that the base model uses them as extra context at inference time."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Custom Model Import brings supported open-weight architectures, such as Llama, from Amazon S3 into Amazon Bedrock as a serverless model that is billed on demand and can be called with the same runtime APIs as other Bedrock models.\n- **A SageMaker AI endpoint** works but keeps instances running (and billed) even when idle, and needs a different API from the rest of the application.\n- **A Bedrock fine-tuning job** starts from a Bedrock base model; it cannot take arbitrary external weights as its base, and Provisioned Throughput adds a commitment.\n- **A knowledge base** stores documents for retrieval; model weights are not context.",
+    "references": [
+      {
+        "title": "Use Custom model import to import a customized open-source model into Amazon Bedrock",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-customization-import-model.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.2 Replacing a model that is being retired",
+    "type": "multiple",
+    "prompt": "A production assistant uses an Amazon Bedrock model that has just moved to the Legacy state, and the model card shows its end-of-life (EOL) date. The team wants to avoid an outage and must not let answer quality drop after the change. Which two actions should the team take? (Choose two.)",
+    "options": [
+      "Evaluate candidate Active models on the assistant's own evaluation dataset and compare them with the current model's results.",
+      "Purchase Provisioned Throughput for the Legacy model, so that the team can keep using it after its end-of-life date passes.",
+      "Do nothing for now, because Amazon Bedrock moves requests to a successor model automatically when a model reaches end of life.",
+      "Complete the switch to the chosen model before the EOL date, because requests to a model fail once it reaches end of life.",
+      "Pause all traffic to the Legacy model until the replacement is ready, because existing customers keep their access indefinitely."
+    ],
+    "correct": [
+      0,
+      3
+    ],
+    "explanation": "Legacy is the notice period before retirement. Evaluating candidates on the application's own dataset protects quality, and finishing the migration before EOL avoids an outage, because the model is removed and requests to it fail after the EOL date.\n- **New Provisioned Throughput** cannot be created for a model in the Legacy state, and it would not extend the model past EOL anyway.\n- **Automatic routing to a successor** does not happen; the application must change the model ID itself.\n- **Pausing traffic** is risky: during the Legacy period, existing customers may lose access after a period of inactivity, and nothing keeps access indefinitely.",
+    "references": [
+      {
+        "title": "Model lifecycle (Amazon Bedrock)",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html"
+      },
+      {
+        "title": "Evaluate the performance of Amazon Bedrock resources",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.3 Validating requests in real time",
+    "type": "multiple",
+    "prompt": "A mobile app sends structured repair requests (device model, symptoms, photos list) as JSON to an API that calls an Amazon Bedrock model. Some requests arrive with missing fields, symptom text of several megabytes or an unsupported language, and these produce poor answers and waste tokens. The team wants to stop bad requests before each model call and to alarm when the rejection rate climbs. Which two actions meet these requirements? (Choose two.)",
+    "options": [
+      "Add a Lambda function before the model call that checks each request's JSON schema, length limits and language.",
+      "Run an AWS Glue Data Quality ruleset on every incoming request before it is passed to the model, and stop requests that fail the ruleset.",
+      "Configure a guardrail word filter that blocks any request containing missing fields, oversized text or unsupported languages.",
+      "Publish a custom CloudWatch metric for each rejected request, for example with the embedded metric format, and alarm on its rate.",
+      "Prepare each request in SageMaker Data Wrangler before the model call so that missing values are filled in automatically every time."
+    ],
+    "correct": [
+      0,
+      3
+    ],
+    "explanation": "Synchronous API traffic needs a per-request check: a Lambda function can validate the schema, size and language in milliseconds and reject bad input before any tokens are spent. Publishing a custom metric for rejections (for example with the CloudWatch embedded metric format) gives a rate to alarm on.\n- **AWS Glue Data Quality** evaluates rules over datasets in batch jobs; it is not a per-request check on a live API.\n- **A guardrail word filter** matches words and phrases for content safety; it cannot check a JSON schema, payload size or required fields.\n- **SageMaker Data Wrangler** is an interactive data preparation tool, not an inline validator for every API request.",
+    "references": [
+      {
+        "title": "Publish custom metrics (PutMetricData / EMF)",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html"
+      },
+      {
+        "title": "Embedding metrics within logs",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.3 Processing product images",
+    "type": "single",
+    "prompt": "An online marketplace wants to generate a short description and a list of attributes, such as color, material and style, for each seller's product photo. Sellers upload JPEG images to Amazon S3, and the output must be JSON that the catalog system can load. The team wants a managed model and no model training. What should the developer do?",
+    "options": [
+      "Call Amazon Rekognition label detection on each photo and use the returned labels as the product description and attribute list.",
+      "Call Amazon Textract on each photo to extract the text it contains, and use the text as the description and attributes.",
+      "Transcribe a spoken description of each photo with Amazon Transcribe, and summarize the transcript with a Bedrock model.",
+      "Send each photo as an image content block, with instructions, to a multimodal Bedrock model through the Converse API."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "A multimodal foundation model can look at the photo and write a description and attributes in one call. The Converse API accepts an `image` content block (JPEG, PNG and other formats) next to the text instructions, and the prompt or structured outputs can enforce the JSON shape.\n- **Rekognition labels** name objects and scenes, but they do not write product descriptions or reliably infer attributes such as material and style.\n- **Amazon Textract** extracts printed or handwritten text; most product photos contain little or no text.\n- **Amazon Transcribe** converts speech to text; there is no audio here, and recording descriptions by voice defeats the purpose.",
+    "references": [
+      {
+        "title": "Inference using Converse API",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html"
+      },
+      {
+        "title": "ImageBlock (Amazon Bedrock)",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ImageBlock.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.3 Formatting requests for a SageMaker AI endpoint",
+    "type": "single",
+    "prompt": "A team hosts an open-weight LLM on an Amazon SageMaker AI real-time endpoint with a Large Model Inference (LMI) container. A new Lambda function calls `InvokeEndpoint` with the user's question as a plain string body and `ContentType` set to `text/plain`, and the endpoint returns a client error saying the input cannot be parsed. Another service calls the same endpoint successfully. What should the developer change?",
+    "options": [
+      "Send JSON in the container's schema, such as `inputs` and `parameters` fields, with `ContentType` set to `application/json`.",
+      "Base64-encode the question string and set `ContentType` to `application/octet-stream` so that the container receives the raw bytes.",
+      "Call `InvokeEndpointAsync` instead, because LLM containers accept only asynchronous requests that read their input from Amazon S3.",
+      "Move the endpoint to a larger GPU instance type, because a parsing error from an LMI container usually means that the model ran out of GPU memory."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A SageMaker AI endpoint passes the request body to the serving container, and the container defines the format it accepts. LMI containers accept JSON such as `{\"inputs\": \"...\", \"parameters\": {\"max_new_tokens\": 256}}`, so the body must be JSON in that schema with a JSON content type.\n- **Base64 bytes with an octet-stream type** is still not the JSON schema the container parses.\n- **Asynchronous inference** is a different endpoint type; it does not change the payload format, and real-time LMI endpoints accept synchronous requests.\n- **A larger instance** fixes memory problems, not a request the container cannot parse.",
+    "references": [
+      {
+        "title": "InvokeEndpoint (Amazon SageMaker)",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_runtime_InvokeEndpoint.html"
+      },
+      {
+        "title": "Model parallelism and large model inference",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/large-model-inference.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.3 Request bodies across model providers",
+    "type": "single",
+    "prompt": "A service calls `InvokeModel` with a request body in the Anthropic Claude messages format, including `anthropic_version` and `max_tokens`. When the team changes only the `modelId` to a Meta Llama model, the call fails with a `ValidationException`. The team expects to try models from several providers and wants future switches to need only a new model ID. What should the developer do?",
+    "options": [
+      "Switch to the Converse API, which uses one request format and one response shape for all supported models.",
+      "Keep `InvokeModel` and add the `anthropic_version` field for every provider, because Amazon Bedrock translates that format for each model.",
+      "Change the request `contentType` to `text/plain`, so that each model can read the prompt without a provider-specific JSON body.",
+      "Switch to `InvokeModelWithResponseStream`, because streaming requests accept the same body for models from every provider."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`InvokeModel` passes a provider-native body, so each model family has its own request and response fields. The Converse API gives one request format (messages, system, `inferenceConfig`) and one response shape for supported models, so a switch needs only a new model ID, with any model-only settings in `additionalModelRequestFields`.\n- **Adding `anthropic_version` everywhere** does not work; other providers do not understand the Anthropic body, and Bedrock does not translate `InvokeModel` bodies.\n- **A plain-text content type** is not accepted as a substitute for the model's JSON body.\n- **`InvokeModelWithResponseStream`** streams the response but uses the same provider-native body as `InvokeModel`.",
+    "references": [
+      {
+        "title": "Inference using Converse API",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html"
+      },
+      {
+        "title": "Inference request parameters and response fields for foundation models",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.3 Cleaning terse field notes before inference",
+    "type": "single",
+    "prompt": "Field technicians write maintenance notes full of shorthand, mixed pressure units such as psi and bar, and dates in several formats. An Amazon Bedrock model that drafts maintenance reports from the notes often misreads values and units. The team wants more consistent input for the report model without training any model, and auditors need the original notes kept. What should the developer do?",
+    "options": [
+      "Raise the report model's `temperature` so that it interprets the shorthand more flexibly and produces more complete reports.",
+      "Fine-tune the report model on a year of raw notes so that it learns the shorthand, units and date formats that technicians use.",
+      "Normalize units and dates in Lambda, have a low-cost Bedrock model rewrite each note into a template, and keep the original.",
+      "Run Amazon Comprehend sentiment analysis on each note and send only notes with neutral sentiment to the report model for drafting."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Deterministic rules in Lambda handle what is predictable (unit and date conversion), and a small, cheap model can expand shorthand and rewrite each note into a consistent template. The report model then receives clean, uniform input, and storing the original keeps the audit trail.\n- **A higher temperature** adds randomness; it makes misreadings more likely, not less.\n- **Fine-tuning** is training, which the team wants to avoid, and it needs prepared prompt-completion pairs rather than raw notes.\n- **Sentiment analysis** says nothing about units or dates, and dropping notes loses information.",
+    "references": [
+      {
+        "title": "Prompt engineering concepts",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-engineering-guidelines.html"
+      },
+      {
+        "title": "Inference using Converse API",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.4 Semantic search inside OpenSearch Service",
+    "type": "multiple",
+    "prompt": "A retailer's product search runs on an Amazon OpenSearch Service domain with keyword queries. The team wants semantic search in which OpenSearch itself calls an Amazon Bedrock embedding model to embed products at indexing time and queries at search time, so that no application code generates embeddings. Which two steps should the developer take? (Choose two.)",
+    "options": [
+      "Create an ML connector from the domain to the Bedrock embedding model with an IAM role, and register and deploy it as a remote model.",
+      "Write a Lambda function, triggered by DynamoDB Streams on the product table, that embeds each product and writes the vector into the index.",
+      "Create an ingest pipeline with a text embedding processor that uses the remote model, and search the index with neural queries.",
+      "Add a synonyms file to the existing keyword analyzer so that queries match related product terms without changing the index mapping.",
+      "Move the product catalog into a new Amazon Kendra index and point the search page at the Kendra Query API instead of the domain."
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "OpenSearch Service ML connectors let the domain call Amazon Bedrock: you create the connector with an IAM role and register it as a remote model. An ingest pipeline with a text embedding processor then embeds documents as they are indexed, and neural queries embed the search text with the same model.\n- **A Lambda function that embeds products** works, but it is exactly the application-side embedding code the team wants to avoid.\n- **A synonyms file** improves keyword matching but is not semantic vector search.\n- **Amazon Kendra** is a different service (now closed to new customers), and moving the catalog does not add semantic search to the existing domain.",
+    "references": [
+      {
+        "title": "Amazon OpenSearch Service ML connectors for AWS services",
+        "url": "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/ml-amazon-connector.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.4 Fixing an under-sharded vector index",
+    "type": "single",
+    "prompt": "A team's vector index on an Amazon OpenSearch Service domain was created with one primary shard and has grown to 180 GiB. The domain has six data nodes, but one node runs at high CPU during searches while the others are almost idle, and latency is high even when only a few queries run at once. What should the developer do?",
+    "options": [
+      "Add two more data nodes so that the domain rebalances the existing primary shard and spreads each search across the new nodes.",
+      "Add replica shards so that each search query is split across the replicas and processed by several copies of the shard in parallel.",
+      "Raise the index refresh interval so that the node holding the shard spends less CPU on indexing and more on answering searches.",
+      "Create a new index with enough primary shards to spread evenly across the data nodes, reindex into it, and switch an alias to it."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "A single 180 GiB primary shard means every query is processed by one shard on one node. You can't easily change the primary shard count of an existing index, so the fix is a new index whose primary shards are spread evenly across the nodes and sized within the guidance for latency-sensitive workloads, then a reindex and an alias switch.\n- **More data nodes** cannot split one shard; the extra nodes would have nothing to search.\n- **Replica shards** raise throughput and resilience, but each query still uses one copy of each shard, so single-query latency stays the same.\n- **A longer refresh interval** reduces indexing overhead; it does not add search parallelism.",
+    "references": [
+      {
+        "title": "Choosing the number of shards",
+        "url": "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/bp-sharding.html"
+      },
+      {
+        "title": "k-Nearest Neighbor (k-NN) search in Amazon OpenSearch Service",
+        "url": "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/knn.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.4 Filters from natural-language questions",
+    "type": "single",
+    "prompt": "A company's Amazon Bedrock knowledge base holds policy documents with `year` and `region` metadata attributes. Users type questions such as \"What changed in the 2025 travel policy for EMEA?\" into a single chat box, and answers often mix in other years and regions. The team does not want to add form fields or write its own query parser. What should the developer configure?",
+    "options": [
+      "Hybrid search in the retrieval configuration, so that the year and the region in the question are matched as keywords.",
+      "Implicit metadata filtering with a schema describing `year` and `region`, so that a model builds the filter from each query.",
+      "A reranker model in the retrieval configuration, so that passages from the right year and region rise to the top of the results.",
+      "A larger `numberOfResults` value, so that the passages for the right year and region are more likely to appear in the context."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "With implicit filtering, Amazon Bedrock Knowledge Bases uses a model (Anthropic Claude models are supported) and the metadata schema you describe to generate a metadata filter from the user's query, so retrieval is restricted to matching documents without UI changes or custom parsing.\n- **Hybrid search** adds keyword relevance, but a passage that mentions 2025 can still come from another year's document; it is not a filter.\n- **A reranker** reorders candidates by relevance; it does not exclude documents with the wrong metadata.\n- **More results** adds more wrong-year passages along with the right ones.",
+    "references": [
+      {
+        "title": "Configure and customize queries and response generation",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html"
+      },
+      {
+        "title": "Include metadata in a data source to improve knowledge base query",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-metadata.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.4 Connecting a document management system",
+    "type": "single",
+    "prompt": "A company's document management system sends a webhook each time a procedure is published or withdrawn, a few times an hour. The procedures feed an Amazon Bedrock knowledge base with a custom data source, and a withdrawn procedure must stop appearing in answers within a minute. The team wants a small serverless integration. What should the developer build?",
+    "options": [
+      "A nightly AWS Glue job that exports every procedure from the system to Amazon S3, followed by a full ingestion job on the knowledge base.",
+      "An Amazon EventBridge schedule that starts an ingestion job every minute, so that the knowledge base re-reads every procedure each time.",
+      "A Lambda function that adds each published procedure to the system prompt of the assistant, removing it again when it is withdrawn.",
+      "A webhook handler in API Gateway and Lambda that calls `IngestKnowledgeBaseDocuments` or `DeleteKnowledgeBaseDocuments` per event."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "Direct ingestion through the knowledge base document operations adds, updates or deletes individual documents in the vector store without a sync. A webhook handler built with API Gateway and Lambda can apply each change within seconds of the event.\n- **A nightly export and full ingestion** leaves withdrawn procedures in answers for up to a day.\n- **An ingestion job every minute** is the sync model for connectors that read a source; a custom data source has no source to re-read, because its documents are added and removed with the document operations.\n- **Editing the system prompt** does not scale and bypasses retrieval altogether.",
+    "references": [
+      {
+        "title": "Ingest changes directly into a knowledge base",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-direct-ingestion.html"
+      },
+      {
+        "title": "Ingest documents directly into a knowledge base",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-direct-ingestion-add.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.5 Keeping question-and-answer pairs together",
+    "type": "multiple",
+    "prompt": "A support team indexes FAQ documents in an Amazon Bedrock knowledge base. Each document contains dozens of question-and-answer pairs separated by `Q:` and `A:` markers. With default chunking, many chunks hold the end of one answer and the start of the next question, and retrieval returns half answers. Each chunk should be exactly one pair. Which two approaches meet this requirement? (Choose two.)",
+    "options": [
+      "Split each FAQ document into one file per pair before upload, and set the knowledge base chunking strategy to no chunking.",
+      "Switch to semantic chunking with a lower breakpoint threshold, so that the knowledge base splits the text more often.",
+      "Choose no chunking and add a custom transformation Lambda function that splits each document on the `Q:` markers.",
+      "Switch to hierarchical chunking, so that the knowledge base searches small child chunks and returns the larger parent chunks.",
+      "Keep fixed-size chunking and raise the overlap percentage, so that every chunk also includes the start of the next pair."
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "Both correct approaches cut exactly on the pair boundaries. Pre-splitting files and choosing no chunking makes each file one chunk. A custom transformation Lambda function with no chunking applies your own splitting logic during ingestion.\n- **Semantic chunking** splits where embedding similarity changes; it does not follow the `Q:` markers, so pairs can still be split or merged.\n- **Hierarchical chunking** still uses token sizes, not the markers, and returns larger parents that hold several pairs.\n- **More overlap** deliberately mixes neighboring pairs into each chunk, which is the opposite of the requirement.",
+    "references": [
+      {
+        "title": "How content chunking works for knowledge bases",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-chunking.html"
+      },
+      {
+        "title": "Use a custom transformation Lambda function to define how your data is ingested",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-custom-transformation.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.5 Choosing an embedding model for images and text",
+    "type": "single",
+    "prompt": "A furniture retailer wants shoppers to search its catalog either by typing a description or by uploading a photo of a room or item. The catalog has product photos and text descriptions. The team wants one vector index that supports text-to-image, image-to-image and text-to-text matches, without generating captions for the photos. Which embedding approach should the developer choose?",
+    "options": [
+      "Amazon Titan Text Embeddings V2 for the descriptions and the photos, with the photos passed to the model as Base64 strings.",
+      "Amazon Rekognition labels for each photo stored as keywords, plus Titan Text Embeddings V2 vectors for the text descriptions.",
+      "Amazon Nova Multimodal Embeddings for the photos, descriptions and queries, so that all vectors share one space.",
+      "Two separate text and image embedding models, with their vectors stored side by side in the same index and compared directly."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Amazon Nova Multimodal Embeddings maps text, images and other content into a single embedding space, so a text query can match a photo and a photo can match a photo, using one index and the same model for documents and queries.\n- **Titan Text Embeddings V2** embeds text only; a Base64 string of an image is not meaningful text.\n- **Rekognition labels** are keywords, not semantic image vectors, so photo-to-photo similarity and nuanced descriptions are lost.\n- **Two different models** produce vectors in different spaces, so distances between them are meaningless.",
+    "references": [
+      {
+        "title": "Using Amazon Nova embeddings",
+        "url": "https://docs.aws.amazon.com/nova/latest/nova2-userguide/embeddings.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.5 Vector search next to relational data",
+    "type": "single",
+    "prompt": "A B2B application keeps its customer contracts, contract metadata and per-user permissions in Amazon Aurora PostgreSQL. The team wants semantic search over contract clauses that returns only clauses the user may see, using the existing permission tables in the same SQL query. The team wants to add as few new services as possible. What should the developer do?",
+    "options": [
+      "Enable `pgvector` in the Aurora cluster, store clause embeddings in an indexed vector column, and join to the permission tables in SQL.",
+      "Store the clause embeddings in an Amazon S3 Vectors index, and filter the results against the Aurora permission tables in application code.",
+      "Create an Amazon OpenSearch Serverless vector collection, and copy the permission tables into each document as metadata.",
+      "Store the embeddings as items in DynamoDB, and compute cosine similarity over a full table scan in a Lambda function."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The `pgvector` extension adds a vector data type and approximate nearest-neighbor indexes (such as HNSW) to Aurora PostgreSQL, so similarity search and permission joins run in one SQL query on the database the team already operates.\n- **S3 Vectors** is a separate store; permissions would have to be applied after retrieval in application code, which also means fetching extra results.\n- **OpenSearch Serverless** adds a new service and requires keeping copied permissions in sync with the database.\n- **A DynamoDB scan with cosine similarity** in Lambda is slow and expensive at any real scale and has no vector index.",
+    "references": [
+      {
+        "title": "Using Aurora PostgreSQL as a Knowledge Base for Amazon Bedrock",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraPostgreSQL.VectorDB.html"
+      },
+      {
+        "title": "Working with Amazon Aurora PostgreSQL",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.AuroraPostgreSQL.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.5 Expanding short, ambiguous queries",
+    "type": "single",
+    "prompt": "Engineers search an internal knowledge base with short queries full of team acronyms, such as \"PDR rollback SOP\". The documents usually spell terms out (\"post-deployment review\", \"standard operating procedure\"), so semantic retrieval often misses them. The questions are not multi-part. What should the developer add with a small amount of code?",
+    "options": [
+      "A Lambda function in which a low-cost Bedrock model with an acronym glossary rewrites each query into expanded forms.",
+      "Query decomposition in the RetrieveAndGenerate configuration, so that each acronym is split into a separate sub-query.",
+      "A higher `temperature` for the generation model, so that it can guess what the acronyms mean when it writes the final answer.",
+      "A reranker model on the retrieval results, so that the passages that spell out the acronyms move above the others in the list."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Query expansion rewrites a short or ambiguous query into fuller forms (spelled-out acronyms, synonyms) before retrieval, so the embeddings of the query and the documents line up. A small model with a glossary in the prompt does this cheaply in a Lambda function.\n- **Query decomposition** breaks multi-part questions into sub-questions; these queries are single-topic, and splitting acronyms does not spell them out.\n- **A higher temperature** affects generation after retrieval, which has already missed the right passages.\n- **A reranker** can only reorder passages that were retrieved; it cannot bring back passages the search missed.",
+    "references": [
+      {
+        "title": "Configure and customize queries and response generation",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html"
+      },
+      {
+        "title": "Retrieve (Amazon Bedrock)",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_Retrieve.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.5 Letting the model decide when to search",
+    "type": "single",
+    "prompt": "A chat assistant built on the Converse API calls the knowledge base `RetrieveAndGenerate` API for every user message, including greetings and follow-ups such as \"thanks\", which adds latency and cost. For real questions, the team also wants the model to write its own focused search query from the whole conversation. What should the developer do?",
+    "options": [
+      "Put the knowledge base ID in the system prompt and instruct the model to query the knowledge base itself whenever it needs facts.",
+      "Define a search tool in `toolConfig`, call `Retrieve` when the model returns `toolUse`, and return the passages in `toolResult`.",
+      "Turn on prompt caching for the conversation, so that repeated knowledge base calls for greetings are served from the cache instead.",
+      "Call the knowledge base only when the user message is longer than 20 words, and pass the raw message as the search query."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Function calling lets the model choose when to retrieve and what to search for. The model returns a `toolUse` block with the query it wrote, the application calls `Retrieve` and returns the passages in a `toolResult`, and for small talk the model simply answers without calling the tool.\n- **A knowledge base ID in the system prompt** does nothing; models cannot call AWS APIs on their own.\n- **Prompt caching** reuses prompt prefixes; it does not skip retrieval calls or make them cheaper.\n- **A word-count rule** is a crude heuristic that misses short real questions and still uses the raw message instead of a focused query.",
+    "references": [
+      {
+        "title": "Use a tool to complete an Amazon Bedrock model response",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use.html"
+      },
+      {
+        "title": "Retrieve (Amazon Bedrock)",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_Retrieve.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.6 Step-by-step reasoning with a clean output",
+    "type": "single",
+    "prompt": "A benefits assistant decides whether an employee is eligible for a program by applying five rules with dates and thresholds. When the prompt asks for only a JSON verdict, the model makes mistakes on multi-rule cases; when it is asked to reason step by step, accuracy improves, but the downstream parser breaks on the extra text. What should the developer do?",
+    "options": [
+      "Ask for the verdict as JSON only, and raise `temperature` so that the model explores more ways of applying the rules.",
+      "Remove the rules from the prompt and rely on the model's general knowledge of benefits programs to keep the output short.",
+      "Have the model reason inside `<thinking>` tags and put the final JSON in `<answer>` tags, then parse only the answer.",
+      "Ask the model to reason step by step and send the full text to the parser, which should skip any line that is not valid JSON."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Chain-of-thought prompting improves multi-step accuracy, and separating the reasoning from the result with tags keeps the output machine-readable: the application extracts only the `<answer>` content (and can log the reasoning for review).\n- **JSON only with a higher temperature** removes the reasoning that helped and adds randomness.\n- **Removing the rules** throws away the information the model needs to decide correctly.\n- **Skipping non-JSON lines** is fragile: reasoning text can contain JSON-like lines, and multi-line JSON breaks the rule.",
+    "references": [
+      {
+        "title": "Prompt engineering concepts",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-engineering-guidelines.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.6 Structured dialog with a generative fallback",
+    "type": "single",
+    "prompt": "A bank's chat assistant must collect an account, an amount and a date for transfers, check each value, and read the transfer back for confirmation before it runs. Other questions, such as how fees work, should get a generative answer from an Amazon Bedrock model. The team wants the transfer dialog configured, not hand-coded. Which design should the developer use?",
+    "options": [
+      "One Bedrock model prompt that collects the transfer fields in free conversation and decides on its own when the transfer is confirmed.",
+      "Amazon Comprehend sentiment analysis on each message to decide whether the customer wants a transfer or has a general question.",
+      "An Amazon Transcribe stream that converts each message to text, followed by a Lambda function with hand-written dialog rules.",
+      "An Amazon Lex V2 bot with a transfer intent, validated slots, a confirmation prompt and a fallback to the Bedrock model."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "Amazon Lex V2 is built for this: intents and slots define what to collect, validation code hooks check values, a confirmation prompt reads the transfer back, and the fallback path hands open questions to a Bedrock model through Lambda.\n- **A single free-form prompt** cannot guarantee that every field is collected, validated and confirmed before money moves.\n- **Sentiment analysis** measures tone, not the user's intent.\n- **Transcribe with hand-written rules** converts speech, which is not needed for chat, and hand-coding the dialog is what the team wants to avoid.",
+    "references": [
+      {
+        "title": "What is Amazon Lex V2?",
+        "url": "https://docs.aws.amazon.com/lexv2/latest/dg/what-is.html"
+      }
+    ]
+  }
+]

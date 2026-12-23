@@ -37,7 +37,7 @@ After a sync, every chunk of that document carries these attributes. A query can
 
 Documents rarely start in S3. The options:
 
-- **Knowledge Base connectors**: Amazon S3, a web crawler, Confluence, SharePoint and Salesforce. The knowledge base pulls content during each sync.
+- **Knowledge Base connectors**: Amazon S3, a web crawler, Confluence, SharePoint and Salesforce. The knowledge base pulls content during each sync. Since 30 September 2026, new Confluence, SharePoint, Salesforce and web crawler data sources can no longer be created on a customer-managed knowledge base (existing ones keep syncing); AWS recommends an Amazon Bedrock managed knowledge base for these sources.
 - **Amazon AppFlow**: copies data from SaaS applications into Amazon S3 on a schedule or on events, where a knowledge base or your own pipeline picks it up.
 - **Custom ingestion**: your code reads a document management system or database and uses a custom data source with **direct ingestion**, adding or deleting single documents through the API without a full sync.
 

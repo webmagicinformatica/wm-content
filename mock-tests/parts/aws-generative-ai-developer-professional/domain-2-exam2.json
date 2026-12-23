@@ -1,0 +1,504 @@
+[
+  {
+    "exam": 2,
+    "objective": "2.1 Hosting an agent with session isolation",
+    "type": "single",
+    "prompt": "A company built a research agent with LangGraph. Each user session can run for up to two hours while the agent browses internal sources and writes a report, and the security team requires that one user's session state can never be visible to another user's session. The team does not want to manage servers or clusters. Where should the agent run?",
+    "options": [
+      "In an AWS Lambda function invoked once for each session, with the session state passed between invocations in the event payload.",
+      "In Amazon Bedrock AgentCore Runtime, which runs each session in its own isolated microVM and supports long-running sessions.",
+      "In Amazon Bedrock Agents Classic, rebuilt with action groups so that the service orchestrates each long research session for you.",
+      "In one shared Amazon ECS service on AWS Fargate, with a session ID column in a DynamoDB table to keep users' states apart."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "AgentCore Runtime is a serverless host for agents built with any framework, including LangGraph. Each session runs in a dedicated microVM with its own CPU, memory and file system, which is cleaned up when the session ends, and sessions can run for hours.\n- **AWS Lambda** has a 15-minute maximum run time, so a two-hour session would have to be split up and its state managed by hand.\n- **Agents Classic** is closed to new customers, and moving the agent to it means rebuilding it instead of hosting the existing LangGraph code.\n- **A shared ECS service** puts all sessions in the same containers, so isolation depends on application code, and the team has to run the service.",
+    "references": [
+      {
+        "title": "Host agent or tools with Amazon Bedrock AgentCore Runtime",
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.1 Adding a custom tool to a Strands agent",
+    "type": "single",
+    "prompt": "A team's support agent is built with the Strands Agents SDK in Python. It needs a new tool that looks up warranty status from an internal Python function that takes a serial number and a purchase date. The model must understand what each parameter means, and invalid serial numbers must come back to the model as a clear error, not crash the agent. What should the developer do?",
+    "options": [
+      "Describe the warranty function in the agent's system prompt, and parse the model's text reply with regular expressions to find each call.",
+      "Make the function a Strands tool with the `@tool` decorator, type hints and a docstring, and return an error for invalid input.",
+      "Rebuild the function as an Amazon Bedrock Agents Classic action group with an OpenAPI schema and a Lambda function behind it.",
+      "Raise the model's `temperature` so that it tries different argument formats until the warranty function accepts one of them."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Strands Agents lets you define custom tools in code. The `@tool` decorator builds the tool specification from the function's type hints and docstring, so the model learns each parameter's meaning, and validating input inside the tool lets it return an error the model can act on.\n- **System prompt descriptions with regex parsing** re-implement tool use badly and break when the model's wording changes.\n- **An Agents Classic action group** belongs to a different, closed-to-new-customers service and does not plug into the existing Strands agent.\n- **A higher temperature** adds randomness instead of giving the model a clear parameter definition.",
+    "references": [
+      {
+        "title": "Strands Agents (AWS Prescriptive Guidance)",
+        "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/agentic-ai-frameworks/strands-agents.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.1 Making tool inputs match the schema",
+    "type": "single",
+    "prompt": "An order-management assistant uses the Converse API with a `create_return` tool. About 1% of the `toolUse` blocks the model returns have a missing required field or a quantity sent as a string, and the Lambda function behind the tool rejects them, which adds an extra round trip. The model supports structured outputs. What should the developer do so that tool inputs always follow the tool's JSON schema?",
+    "options": [
+      "Set `\"strict\": true` in the tool's `toolSpec`, so that tool inputs are constrained to the input schema.",
+      "Repeat the full JSON schema of the tool in the system prompt and ask the model to check its tool inputs against it.",
+      "Set `toolChoice` to `any`, so that the model must call one of the tools in every response instead of answering in text.",
+      "Retry the whole Converse request with a higher `temperature` whenever the Lambda function rejects the tool input."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Strict tool use constrains the model's generation to the tool's input schema, so required fields are present and types match. Every object in the schema must set `additionalProperties` to false.\n- **Repeating the schema in the system prompt** may reduce errors but does not guarantee valid inputs.\n- **`toolChoice` set to `any`** forces a tool call; it does not make the inputs valid.\n- **Retrying with a higher temperature** adds cost and randomness, and the retry can fail in the same way.",
+    "references": [
+      {
+        "title": "Get validated JSON results from models",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html"
+      },
+      {
+        "title": "Use a tool to complete an Amazon Bedrock model response",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.1 Choosing where to run MCP servers",
+    "type": "multiple",
+    "prompt": "A platform team must expose two capabilities to its agents as MCP servers. The first converts currencies with a quick, stateless lookup that takes under a second. The second analyzes a code repository: it clones the repository, keeps a large index in memory across many calls in a session, needs several GB of libraries and can run for 30 minutes. Which two hosting choices fit these tools? (Choose two.)",
+    "options": [
+      "Run the currency MCP server as a Lambda function, because each request is short, stateless and needs no server to stay running.",
+      "Run the repository MCP server as a Lambda function, and store its in-memory index in the function's `/tmp` folder between sessions.",
+      "Run the repository MCP server as an Amazon ECS service on AWS Fargate, so it can keep state and run long tasks.",
+      "Run the currency MCP server on a fleet of Amazon EC2 instances in an Auto Scaling group, so that it is always warm and ready.",
+      "Run both MCP servers inside the agent's prompt as tool descriptions, so that the model can carry out the logic of each tool itself."
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "Lightweight, stateless tools fit Lambda: they scale with demand and cost nothing when idle. Complex tools that keep state across calls, run for a long time and need large images fit a container service such as Amazon ECS on Fargate.\n- **The repository tool on Lambda** hits the 15-minute limit, and `/tmp` is not shared between execution environments, so the index would be lost.\n- **EC2 instances for the currency tool** add servers to manage for work that Lambda does more cheaply.\n- **Tool descriptions in the prompt** do not run any code; the model cannot clone repositories or look up exchange rates by itself.",
+    "references": [
+      {
+        "title": "What is AWS Lambda?",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html"
+      },
+      {
+        "title": "What is Amazon Elastic Container Service?",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.1 Timeouts for slow tools in an agent loop",
+    "type": "single",
+    "prompt": "An agent loop runs in AWS Step Functions. One tool is a Lambda function that calls a partner's API, which sometimes hangs for many minutes. When that happens the whole execution waits, and users get no answer. The team wants the tool step to give up after 20 seconds and let the model continue with a message that the tool is unavailable. What should the developer do?",
+    "options": [
+      "Set the Lambda function's reserved concurrency to zero whenever the partner API is slow, so that the agent stops calling the tool.",
+      "Add a `Retry` field to the tool task with a high `MaxAttempts` value, so that the partner API call is repeated until it succeeds.",
+      "Increase the timeout of the state machine to 24 hours, so that executions can wait for the partner API to respond however long it takes.",
+      "Set `TimeoutSeconds` on the tool's Task state, and `Catch` `States.Timeout` to pass a tool-unavailable result back to the model."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "`TimeoutSeconds` on a Task state fails the state with `States.Timeout` when it runs too long. A `Catch` for that error can route to a step that returns a tool-unavailable observation, so the model can answer without the tool instead of the execution hanging. Setting a matching timeout on the HTTP client inside the Lambda function also helps.\n- **Reserved concurrency of zero** throttles every call, needs manual action and gives the model no result.\n- **Retries with a high `MaxAttempts`** make each execution wait even longer on a hanging API.\n- **A longer state machine timeout** is the opposite of the requirement.",
+    "references": [
+      {
+        "title": "Task workflow state",
+        "url": "https://docs.aws.amazon.com/step-functions/latest/dg/state-task.html"
+      },
+      {
+        "title": "Handling errors in Step Functions workflows",
+        "url": "https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.2 Endpoints that fail while loading a model",
+    "type": "single",
+    "prompt": "A team deploys a 40 GB open-weight model to a SageMaker AI real-time endpoint. Each new instance needs several minutes to download the weights from Amazon S3 and load them onto the GPUs. The deployment, and later scale-out events, fail because instances are marked unhealthy before the model has finished loading. GPU memory is sufficient. What should the developer change?",
+    "options": [
+      "Raise `ModelDataDownloadTimeoutInSeconds` and `ContainerStartupHealthCheckTimeoutInSeconds` for the variant.",
+      "Switch the endpoint to SageMaker Serverless Inference, so that SageMaker AI loads the model only when requests arrive.",
+      "Lower the target value of the auto scaling policy so that new instances are added earlier, before traffic peaks begin.",
+      "Compress the model artifacts more aggressively, because the health check fails when the archive is larger than 10 GB."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "For large models, download and load time can exceed the default timeouts. The production variant's `ModelDataDownloadTimeoutInSeconds` and `ContainerStartupHealthCheckTimeoutInSeconds` settings give each instance enough time to fetch the weights and pass the first health check.\n- **Serverless Inference** has no GPUs and memory limits far below what a 40 GB LLM needs.\n- **Scaling earlier** does not change how long each instance needs to load the model, so instances still fail their health checks.\n- **More compression** adds decompression time; there is no 10 GB health-check rule.",
+    "references": [
+      {
+        "title": "ProductionVariant (Amazon SageMaker)",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_ProductionVariant.html"
+      },
+      {
+        "title": "Model parallelism and large model inference",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/large-model-inference.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.2 Packing several models onto shared GPUs",
+    "type": "single",
+    "prompt": "A company serves four different small open-weight models, each fine-tuned for one task, from four separate SageMaker AI real-time endpoints. Each endpoint's GPU instance runs at about 15% utilization, and traffic for each model peaks at different times of day. The company wants to cut hosting cost while still scaling each model with its own demand. What should the developer do?",
+    "options": [
+      "Merge the four models into one larger model by averaging their weights, and host the merged model on one endpoint.",
+      "Move all four models to SageMaker Serverless Inference, so that each one is billed only for the requests it serves.",
+      "Host the four models on one endpoint as inference components, each with its own compute allocation and scaling.",
+      "Keep the four endpoints and switch each one to a smaller CPU-only instance type, so that each endpoint costs less per hour."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Inference components let several models share one endpoint's instances. Each component has its own CPU, accelerator and memory allocation and its own scaling, so models with different peak times can use the same GPUs and utilization rises.\n- **Averaging weights** of different fine-tuned models destroys what each learned; it is not a hosting technique.\n- **Serverless Inference** does not provide GPUs, which these LLMs need for acceptable latency.\n- **CPU-only instances** cut the hourly price but make LLM inference far slower, and the endpoints would still be mostly idle.",
+    "references": [
+      {
+        "title": "Deploy models for real-time inference",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/realtime-endpoints-deploy-models.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.2 Hosting a slow custom model for occasional large jobs",
+    "type": "single",
+    "prompt": "A legal firm runs a custom document model on SageMaker AI. Each request sends a file of several hundred MB, processing takes 10 to 20 minutes, and requests arrive a few times a day in unpredictable bursts. Callers can wait for a notification. The firm does not want to pay for idle GPU instances. Which hosting option should the developer choose?",
+    "options": [
+      "A real-time endpoint with a minimum of one instance and target tracking auto scaling, called synchronously from the client.",
+      "A serverless inference endpoint, which scales to zero between requests and accepts large payloads with long processing times.",
+      "An Amazon Bedrock on-demand model ID for the custom model, called synchronously with the file attached as a document block.",
+      "An asynchronous inference endpoint that reads inputs from Amazon S3, notifies through SNS and scales to zero."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "SageMaker Asynchronous Inference queues requests, reads large payloads from Amazon S3, allows long processing times, sends completion notifications through Amazon SNS and can scale the instance count to zero when the queue is empty.\n- **A real-time endpoint** keeps at least one instance running and limits payload size and response time for synchronous calls.\n- **Serverless inference** suits short requests with small payloads and does not offer GPUs, so it cannot handle these jobs.\n- **A Bedrock on-demand model ID** does not exist for a custom SageMaker AI model, and a synchronous call would not wait 20 minutes.",
+    "references": [
+      {
+        "title": "Asynchronous inference (Amazon SageMaker AI)",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/async-inference.html"
+      },
+      {
+        "title": "Hosting options (Amazon SageMaker AI)",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/realtime-endpoints-options.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.2 Right-sizing a high-volume classification task",
+    "type": "single",
+    "prompt": "A retailer wants the sentiment (positive, negative, neutral or mixed) of 40 million product reviews a month in English, Spanish and German. Today a large reasoning model on Amazon Bedrock does this with a long prompt, which is expensive. The team needs only the sentiment label and confidence scores, not explanations. Which approach is the most cost-effective?",
+    "options": [
+      "Use Amazon Comprehend sentiment analysis, which returns the label and confidence scores without prompts or model hosting.",
+      "Keep the large reasoning model and add prompt caching, so that the long instructions are billed at a lower rate on each request.",
+      "Fine-tune a large model on labeled reviews and serve it with Provisioned Throughput sized for the monthly review volume.",
+      "Deploy a large open-weight model on a SageMaker AI endpoint and run the same long prompt there on GPU instances."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Amazon Comprehend detects sentiment (positive, negative, neutral, mixed) with confidence scores in several languages as a pre-trained API, so a narrow task is handled by a purpose-built model with no prompt tokens or infrastructure.\n- **Prompt caching** lowers part of the input cost but still pays for a large reasoning model on 40 million requests.\n- **Fine-tuning plus Provisioned Throughput** adds training and a capacity commitment for a task a pre-trained service already does.\n- **A self-hosted large model** keeps the long prompt and adds GPU instances to run and pay for.",
+    "references": [
+      {
+        "title": "Sentiment (Amazon Comprehend)",
+        "url": "https://docs.aws.amazon.com/comprehend/latest/dg/how-sentiment.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.3 Event-driven GenAI with retries and replay",
+    "type": "multiple",
+    "prompt": "An ERP system publishes an `OrderDelayed` event to a custom Amazon EventBridge event bus. A Lambda function drafts a personalized delay email with Amazon Bedrock, and other teams also consume the event. The team must not lose events when the Lambda function fails, and after fixing a bad prompt it wants to reprocess the last week of events. Which two actions meet these requirements? (Choose two.)",
+    "options": [
+      "Change the ERP system to call the Lambda function directly and synchronously, and have it retry the call when it gets an error.",
+      "Give the rule's Lambda target a retry policy and an Amazon SQS dead-letter queue for events that still cannot be delivered.",
+      "Have the Lambda function poll the ERP database every minute for delayed orders, instead of reacting to events from the bus.",
+      "Create an archive on the event bus that keeps the events, and replay last week's events to the rule after the prompt is fixed.",
+      "Create an Amazon SNS standard topic for the events and subscribe each consumer, because standard topics keep messages for replay."
+    ],
+    "correct": [
+      1,
+      3
+    ],
+    "explanation": "EventBridge keeps producers and consumers loosely coupled. A target retry policy with a dead-letter queue keeps events that could not be delivered, and an archive stores events so they can be replayed to the bus after a fix.\n- **Direct synchronous calls** couple the ERP to the function and to every other consumer, which breaks the loose coupling.\n- **Polling the ERP database** adds load and latency and gives up the event-driven design.\n- **An SNS standard topic** does not keep messages for later replay (only FIFO topics offer message archiving), and moving off the event bus would not add the replay the team needs.",
+    "references": [
+      {
+        "title": "Archiving and replaying events in Amazon EventBridge",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-archive.html"
+      },
+      {
+        "title": "Using dead-letter queues to process undelivered events in EventBridge",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-dlq.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.3 Role-based access to retrieved documents",
+    "type": "single",
+    "prompt": "A company keeps one Amazon Bedrock knowledge base for HR, finance and engineering documents, each tagged with a `department` metadata attribute. Employees sign in through Amazon Cognito, and their Cognito groups match the departments. Employees must only receive answers built from their own department's documents, and the company wants to keep one knowledge base and one sync pipeline. What should the developer do?",
+    "options": [
+      "Ask the user to choose a department in the chat interface, and pass the chosen value to the knowledge base as a metadata filter.",
+      "Tell the model in the system prompt to ignore any retrieved passage that belongs to a department other than the user's own.",
+      "In the backend, read the groups from the verified Cognito token and apply them as a `department` metadata filter.",
+      "Add a guardrail denied topic for each department, and choose which guardrail to apply from the department that the user selects."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Access decisions must come from a trusted identity, not from user input or the model. The backend reads the group claim from the verified token and enforces it as a metadata filter, so passages from other departments are never retrieved.\n- **A department chosen in the UI** is user-controlled, so anyone can pick another department.\n- **A system prompt instruction** still sends other departments' passages to the model, which can leak them.\n- **Denied topics per department** are content-safety controls, are chosen from user input here, and cannot filter documents by metadata.",
+    "references": [
+      {
+        "title": "Include metadata in a data source to improve knowledge base query",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-metadata.html"
+      },
+      {
+        "title": "What is Amazon Cognito?",
+        "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.3 Acting on third-party services for each user",
+    "type": "single",
+    "prompt": "A scheduling agent running on Amazon Bedrock AgentCore Runtime must read and create events in each user's calendar in a third-party SaaS service that uses OAuth 2.0. Each user must grant consent once, the agent must act only with that user's own token, and the team does not want to build its own token storage and refresh logic. What should the developer use?",
+    "options": [
+      "A single service account for the SaaS calendar, with its API key in AWS Secrets Manager, used by the agent for every user.",
+      "Each user's calendar password, saved in a DynamoDB table encrypted with AWS KMS and read by the agent when it needs to sign in.",
+      "AgentCore Identity with an OAuth 2.0 credential provider for the SaaS service, keeping each user's tokens in its vault.",
+      "An IAM role per user in the account, assumed by the agent for each session so that the calendar API accepts its AWS credentials."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "AgentCore Identity manages outbound credentials for agents. An OAuth 2.0 credential provider handles each user's consent flow, stores and refreshes the tokens, and lets the agent call the third-party API on that user's behalf without custom token code.\n- **A shared service account** acts for everyone with the same rights, so the agent would not act only with each user's own access.\n- **Storing users' passwords** is insecure and does not work with an OAuth-based API.\n- **IAM roles** grant access to AWS resources; a third-party calendar service does not accept AWS credentials.",
+    "references": [
+      {
+        "title": "Provide identity and credential management for agent applications with Amazon Bedrock AgentCore Identity",
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.3 Ultra-low-latency inference for mobile devices",
+    "type": "single",
+    "prompt": "A sports broadcaster's augmented reality app runs on phones connected to a 5G carrier network. A small vision model must label players in each frame with single-digit to low tens of milliseconds of network latency, which a round trip to the nearest AWS Region cannot meet. The model can run on a single GPU instance. Where should the developer deploy the model?",
+    "options": [
+      "On Amazon EC2 GPU instances in an AWS Wavelength Zone in the carrier's 5G network, close to the users' devices.",
+      "In Lambda@Edge functions attached to an Amazon CloudFront distribution, so that each frame is labeled at an edge location.",
+      "On AWS Outposts racks in the broadcaster's own data center, connected to the nearest AWS Region over its own network link.",
+      "On Amazon Bedrock in the nearest Region, with a global cross-Region inference profile to choose the closest Region automatically."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "AWS Wavelength Zones put AWS compute, including GPU instance types, inside carrier 5G networks, so traffic from mobile devices reaches the application without leaving the carrier network, which gives the lowest latency for mobile users.\n- **Lambda@Edge** has no GPUs and is designed for request and response processing, not per-frame vision inference.\n- **AWS Outposts** brings AWS to a customer's own data center, not to the carrier network that the phones use.\n- **A global inference profile** routes to any commercial Region for capacity and cost, not to the closest Region for latency.",
+    "references": [
+      {
+        "title": "What is AWS Wavelength?",
+        "url": "https://docs.aws.amazon.com/wavelength/latest/developerguide/what-is-wavelength.html"
+      },
+      {
+        "title": "Quotas and considerations for Wavelength Zones",
+        "url": "https://docs.aws.amazon.com/wavelength/latest/developerguide/wavelength-quotas.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.3 CI/CD with security tests and rollback",
+    "type": "multiple",
+    "prompt": "A team ships changes to a GenAI service (Lambda code, prompt templates and guardrail settings in AWS CloudFormation) through AWS CodePipeline. Security wants every change scanned and tested against prompt-injection attempts before production, and operations wants a bad release in production to roll back automatically. Which two pipeline changes meet these requirements? (Choose two.)",
+    "options": [
+      "Add an AWS CodeBuild stage that scans the code and templates and runs adversarial prompt tests against a staging stack.",
+      "Let developers edit prompts and guardrail settings in the production console so that urgent fixes do not wait for the pipeline.",
+      "Remove the staging stage so that releases reach production faster and the security tests can run on real production traffic.",
+      "Deploy the Lambda changes with AWS CodeDeploy using a canary configuration and CloudWatch alarms that trigger a rollback.",
+      "Run the prompt-injection test suite once a quarter by hand, and record the results in a spreadsheet for the security team."
+    ],
+    "correct": [
+      0,
+      3
+    ],
+    "explanation": "A CodeBuild stage can run static and dependency scans plus an automated adversarial test suite against a staging deployment, failing the pipeline on findings. CodeDeploy canary deployments for Lambda shift a small share of traffic first and roll back automatically when the linked CloudWatch alarms fire.\n- **Console edits in production** bypass scanning, testing and the audit trail of the pipeline.\n- **Removing staging** means untested changes reach users, and security tests on live traffic expose customers to failures.\n- **Quarterly manual tests** do not check each change before it ships.",
+    "references": [
+      {
+        "title": "What is AWS CodeBuild?",
+        "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html"
+      },
+      {
+        "title": "Working with deployment configurations in CodeDeploy",
+        "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.4 Calling Amazon Bedrock from on-premises servers",
+    "type": "single",
+    "prompt": "A manufacturer's on-premises batch servers must call the Amazon Bedrock Converse API. Today they use an IAM user's long-term access keys stored in a configuration file, which the security team wants removed. The servers already have X.509 certificates issued by the company's own certificate authority. What should the developer do?",
+    "options": [
+      "Rotate the IAM user's access keys every 30 days with a scheduled script, and keep them encrypted in the configuration file.",
+      "Create a long-term Amazon Bedrock API key for the IAM user, and set it as the bearer token on each of the servers.",
+      "Store the IAM user's access keys in AWS Secrets Manager, and have each server read them from Secrets Manager when it starts.",
+      "Use IAM Roles Anywhere with the company's CA as a trust anchor to get temporary credentials for a least-privilege role."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "IAM Roles Anywhere lets workloads outside AWS exchange an X.509 certificate from a trusted CA for temporary credentials of an IAM role, so no long-term keys remain on the servers and the role can allow only `bedrock:InvokeModel` on the needed models.\n- **Rotating access keys** shortens their life but keeps long-term credentials on the servers.\n- **A long-term Bedrock API key** is still a long-lived secret tied to an IAM user, and AWS recommends such keys only for exploration.\n- **Secrets Manager** still hands out the same long-term keys; the servers would also need credentials to read the secret.",
+    "references": [
+      {
+        "title": "What is AWS Identity and Access Management Roles Anywhere?",
+        "url": "https://docs.aws.amazon.com/rolesanywhere/latest/userguide/introduction.html"
+      },
+      {
+        "title": "Security best practices in IAM",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.4 One-way streaming of generated text",
+    "type": "single",
+    "prompt": "A documentation site lets readers ask a question and shows the answer as it is generated. There are no follow-up messages on the same connection, so a one-way stream is enough. The backend is a Lambda function that calls Amazon Bedrock, and today users wait for the whole answer. The team wants the least infrastructure. What should the developer do?",
+    "options": [
+      "Store each completed answer in Amazon S3 and have the browser poll the object every second until the full answer is available.",
+      "Use Lambda response streaming, writing the `ConverseStream` text chunks to the client as server-sent events as they arrive.",
+      "Create an API Gateway WebSocket API with connect, disconnect and message routes, and keep a connection table in DynamoDB.",
+      "Call `InvokeModel` with a higher `maxTokens` value so that the full answer is returned in a single response more quickly."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Lambda response streaming (through a function URL or an API Gateway integration that supports it) sends partial responses as they are produced. Writing each `ConverseStream` chunk as a server-sent event gives a one-way live stream with little extra infrastructure.\n- **Polling Amazon S3** still waits for the complete answer and adds requests.\n- **A WebSocket API** works, but its routes and connection table are more infrastructure than a one-way stream needs.\n- **A higher `maxTokens`** allows longer answers; it does not make any part of the answer arrive sooner.",
+    "references": [
+      {
+        "title": "Response streaming for Lambda Event Functions",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html"
+      },
+      {
+        "title": "Inference using Converse API",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.5 Client timeouts for long model responses",
+    "type": "single",
+    "prompt": "A Lambda function with a 5-minute timeout uses the AWS SDK for Python (Boto3) with default settings to call the Converse API for long reports, which take about 90 seconds to generate. These calls fail with a read timeout after about 60 seconds, the SDK retries them, and the team pays for several generations that never reach the user. What should the developer do?",
+    "options": [
+      "Raise the Lambda function's timeout to 15 minutes so that the SDK has more time to wait for each Converse response to arrive.",
+      "Set the SDK retry mode to adaptive with more attempts, so that one of the repeated requests finishes inside the timeout.",
+      "Raise the Bedrock client's read timeout above the longest expected generation, or switch to `ConverseStream`.",
+      "Lower `maxTokens` to 256 for every request so that each report is short enough to finish inside the default timeout."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "The SDK's default read timeout is shorter than these generations, so the client gives up and retries while the model keeps working. A client read timeout longer than the longest expected response fixes this; with `ConverseStream`, data arrives continuously so the read timeout is not reached while text is still being generated.\n- **A longer Lambda timeout** does not change the SDK's read timeout, which is what expires.\n- **More retries** repeat the same too-long request and multiply the cost.\n- **A 256-token limit** cuts the reports short, which breaks the feature.",
+    "references": [
+      {
+        "title": "Inference using Converse API",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html"
+      },
+      {
+        "title": "Retry behavior (AWS SDKs and Tools)",
+        "url": "https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.5 API-first access for many client teams",
+    "type": "single",
+    "prompt": "A platform team is building a summarization API on Amazon Bedrock that web, mobile and partner teams will call. The teams want to agree on the contract before the backend is finished, to have request bodies validated against it, and to get client SDKs for their languages without writing them. What should the platform team do?",
+    "options": [
+      "Let each client team read the backend Lambda code to learn the request format, and write and maintain its own HTTP client.",
+      "Write an OpenAPI definition first, import it into API Gateway with request validation, and generate client SDKs.",
+      "Expose the Lambda function through a function URL, and email each client team an example request body for the API.",
+      "Give each client team IAM credentials to call the Converse API directly, so that no separate API contract is needed."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "An OpenAPI definition is a shared contract that can be agreed before implementation. API Gateway can import it to create the REST API, use its models to validate request bodies, and generate client SDKs for several languages.\n- **Reading the Lambda code** couples clients to implementation details and gives no formal contract or generated SDKs.\n- **A function URL with example bodies** has no request validation or SDK generation.\n- **Direct Converse access** bypasses the summarization API's contract and spreads model access and credentials to every client.",
+    "references": [
+      {
+        "title": "Develop REST APIs using OpenAPI in API Gateway",
+        "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-import-api.html"
+      },
+      {
+        "title": "Generate SDKs for REST APIs in API Gateway",
+        "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-generate-sdk.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.5 Summarizing documents longer than the context window",
+    "type": "single",
+    "prompt": "A research team needs executive summaries of technical reports that are several times longer than the model's context window. Each report is already split into sections in Amazon S3. Summaries must be produced within minutes, and the team wants a managed orchestration with built-in retries. What should the developer build?",
+    "options": [
+      "One Converse call that sends the whole report with a very high `maxTokens` value, so that the model can read every section at once.",
+      "A Lambda function that summarizes the sections one after another in a loop, keeping all the partial summaries in its memory.",
+      "A Bedrock knowledge base over the reports that answers the single question \"summarize this report\" with RetrieveAndGenerate.",
+      "A Step Functions workflow whose Map state summarizes the sections in parallel, then a step that combines the summaries."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "This is a map-reduce prompt chain: a Map state summarizes each section in parallel with its own retries, and a final model call combines the section summaries into the executive summary. The work fits the context window at every step and finishes quickly.\n- **One call with the whole report** exceeds the context window; `maxTokens` limits the output, not the input.\n- **A sequential Lambda loop** is slow, risks the 15-minute limit and has no per-section retries.\n- **RetrieveAndGenerate** returns only the top few chunks, so the summary would miss most of the report.",
+    "references": [
+      {
+        "title": "Map workflow state",
+        "url": "https://docs.aws.amazon.com/step-functions/latest/dg/state-map.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.5 Analyzing prompts and responses at scale",
+    "type": "single",
+    "prompt": "A team has turned on Amazon Bedrock model invocation logging to CloudWatch Logs. Users report that some answers are cut off, and the team suspects that one prompt template produces very long outputs. It wants to find, across a week of logs, which requests had the most output tokens and what their prompts looked like, without building a data pipeline. What should the developer use?",
+    "options": [
+      "AWS X-Ray traces of the Lambda functions, sorted by duration, to find the requests with the most output tokens and their prompts.",
+      "The `OutputTokenCount` metric in the CloudWatch console, which lists the prompt text for each request that has many tokens.",
+      "CloudWatch Logs Insights queries on the invocation log group that sort and filter the log records by their output token counts.",
+      "AWS CloudTrail event history, which records the prompt and the response body of each Converse call that the team makes."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Invocation logs hold the request, the response and token counts for each call. CloudWatch Logs Insights can query a week of these records directly, sort by output tokens and show the matching prompts, with no extra pipeline.\n- **X-Ray traces** show timing across services, not prompt text or token counts from the model.\n- **The `OutputTokenCount` metric** gives aggregated numbers per model; it does not contain individual prompts.\n- **CloudTrail** records API activity metadata such as who called which operation; it does not store prompt and response bodies.",
+    "references": [
+      {
+        "title": "Analyzing log data with CloudWatch Logs Insights",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AnalyzingLogData.html"
+      },
+      {
+        "title": "Monitor model invocation using CloudWatch Logs and Amazon S3",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html"
+      }
+    ]
+  }
+]

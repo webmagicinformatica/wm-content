@@ -1,0 +1,220 @@
+[
+  {
+    "exam": 1,
+    "objective": "4.1 Prompt caching",
+    "type": "single",
+    "prompt": "An agent sends the same 6,000-token system prompt and the same 20 tool definitions with every Converse request, followed by a short user question that is different each time. Requests arrive every few seconds during business hours. Input token costs are high, and time to first token is slow. Which change will reduce both cost and latency with the least effort?",
+    "options": [
+      "Add a semantic cache in front of the model that returns a stored answer when a new question is similar to an earlier one.",
+      "Add a `cachePoint` after the static system prompt and tool definitions so that the model reuses the cached prefix.",
+      "Move all requests to batch inference jobs, which charge about half the on-demand price for the same input tokens.",
+      "Remove the tool definitions from every request and describe the tools in a shorter paragraph inside the user message."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Prompt caching stores the processed prefix up to a `cachePoint`. Later requests that start with the same prefix read it from the cache at a much lower token price and with lower latency, and the cache TTL resets on each hit, so frequent traffic keeps it warm.\n- **A semantic cache** helps only when questions repeat; here every question is different.\n- **Batch inference** is asynchronous, so it cannot serve an interactive agent.\n- **Describing tools in prose** breaks structured tool use and saves fewer tokens than caching the prefix.",
+    "references": [
+      {
+        "title": "Prompt caching for faster model inference",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1 Tiered model use by query complexity",
+    "type": "single",
+    "prompt": "A customer assistant uses a large model in one model family for every request. Analysis shows that most requests are simple and a smaller model in the same family answers them equally well, but the mix changes from day to day. The team wants to lower cost without writing or maintaining its own classifier. What should the developer do?",
+    "options": [
+      "Switch all traffic permanently to the smaller model, and ask users to rephrase their question when an answer is poor.",
+      "Build a custom classifier on SageMaker AI that predicts each request's difficulty, and route on its output in Lambda.",
+      "Use Amazon Bedrock Intelligent Prompt Routing over the large and small models, and call the prompt router's ARN.",
+      "Keep the large model for every request and lower `maxTokens`, so that each answer uses fewer output tokens per request."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Intelligent Prompt Routing predicts, for each request, which model in the same family will give a good enough response at lower cost, and sends simple requests to the smaller model, with no classifier for the team to build.\n- **Switching everything to the small model** lowers quality on the harder requests and shifts work to users.\n- **A custom classifier** can work but is exactly the build and maintenance effort the team wants to avoid.\n- **Lowering `maxTokens`** keeps large-model prices on every request and can cut answers short.",
+    "references": [
+      {
+        "title": "Understanding intelligent prompt routing in Amazon Bedrock",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-routing.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1 Token efficiency",
+    "type": "multiple",
+    "prompt": "A chat application's token bill has doubled. Analysis shows that answers average 900 output tokens although users want short answers, and every request resends the entire conversation history, which in long sessions reaches tens of thousands of input tokens. Quality is otherwise acceptable. Which two changes will reduce token usage while keeping answers useful? (Choose two.)",
+    "options": [
+      "Set a `maxTokens` limit that fits the expected answer length, and instruct the model to answer concisely in a set format.",
+      "Raise the temperature so that the model explores more varied wording and therefore uses fewer tokens in each answer.",
+      "Replace older turns with a short running summary and send only recent turns in full, pruning context the model no longer needs.",
+      "Switch to a larger model with a bigger context window, so that the long conversation history fits without any input length errors.",
+      "Turn off response streaming, so that the model sends the full answer in one response and counts fewer output tokens."
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "Response limits (a sensible `maxTokens` plus a concise output instruction) cut output tokens, and context pruning (a running summary plus recent turns) stops the input from growing with every turn.\n- **A higher temperature** changes randomness, not length.\n- **A larger model** usually costs more per token and does nothing to reduce the tokens sent.\n- **Turning off streaming** changes how the response is delivered, not how many tokens are generated.",
+    "references": [
+      {
+        "title": "Influence response generation with inference parameters",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-parameters.html"
+      },
+      {
+        "title": "Generative AI Lens - AWS Well-Architected Framework",
+        "url": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Throughput for large offline jobs",
+    "type": "single",
+    "prompt": "Every night a retailer must generate new descriptions for 2 million products with an Amazon Bedrock model. Results are needed by 8 AM the next day, and the job currently runs as millions of on-demand calls that are throttled and expensive. The model supports batch inference. Which approach is most cost-effective?",
+    "options": [
+      "Purchase Provisioned Throughput for the model so that the nightly job has dedicated capacity for its millions of calls.",
+      "Raise the concurrency of the on-demand calls and add retries, so that throttled calls are resubmitted until they succeed.",
+      "Use latency-optimized inference for the nightly job so that each on-demand call finishes sooner and the job ends earlier.",
+      "Write the requests as JSONL to Amazon S3, run batch inference jobs, and read the results from the output S3 location."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "Batch inference processes large sets of requests asynchronously from S3 at a lower price than on-demand for supported models (about 50% less), without the application managing throttling, which suits an overnight job with a morning deadline.\n- **Provisioned Throughput** is billed for the committed capacity, which is wasteful for a job that runs only a few hours a night.\n- **More concurrency with retries** adds throttling and cost without lowering the price per token.\n- **Latency-optimized inference** makes each call faster for interactive use; it does not lower the cost of a large offline job.",
+    "references": [
+      {
+        "title": "Process multiple prompts with batch inference",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Responsive applications",
+    "type": "single",
+    "prompt": "A voice assistant for drivers must start speaking within about one second of a question. It uses a model on Amazon Bedrock that offers latency-optimized inference in the team's Region. Today the application waits for the full answer before converting it to speech. Which change best reduces perceived latency?",
+    "options": [
+      "Use latency-optimized inference with ConverseStream, and start text-to-speech on the first sentence as it arrives.",
+      "Use the Flex service tier for these requests, so that the requests are processed at a lower price per token than standard.",
+      "Send all questions as one nightly batch inference job, and play the stored answers back to drivers when they ask again.",
+      "Raise `maxTokens` so that the model can finish each answer in a single response instead of stopping partway through."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Latency-optimized inference (`performanceConfig` latency set to `optimized`) lowers model latency on supported models, and streaming lets speech synthesis start on the first sentence instead of waiting for the full answer.\n- **The Flex tier** is discounted for workloads that tolerate more latency, the opposite of this need.\n- **Nightly batch inference** cannot answer new questions in real time.\n- **A higher `maxTokens`** allows longer answers; it does not make the first words arrive sooner.",
+    "references": [
+      {
+        "title": "Optimize model inference for latency",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/latency-optimized-inference.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Choosing inference parameters",
+    "type": "single",
+    "prompt": "A data extraction step sends the same contract to a model several times during testing and gets slightly different field values and wording each time. The team needs outputs that are as consistent as possible for the same input. The current settings are `temperature` 0.9 and `topP` 0.95. What should the developer change first?",
+    "options": [
+      "Raise `topP` to 1.0 so that the model can consider every possible token and therefore choose the right value more often.",
+      "Raise `maxTokens` so that the model has more room and stops changing its wording between repeated runs of a request.",
+      "Lower `temperature` to 0 or close to 0, and lower `topP`, so that the model picks the most likely tokens each time.",
+      "Add a stop sequence after the first field, so that the model returns fewer values that could change from run to run."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Temperature and top-p control randomness in token selection; setting temperature near 0 and narrowing top-p makes the model choose the most probable tokens, which gives the most consistent extractions.\n- **A higher `topP`** widens the token pool and increases variation.\n- **A higher `maxTokens`** sets the length limit; it does not affect randomness.\n- **An early stop sequence** truncates the output and loses the other fields.",
+    "references": [
+      {
+        "title": "Influence response generation with inference parameters",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-parameters.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Auto scaling for LLM endpoints",
+    "type": "single",
+    "prompt": "An LLM is hosted on a SageMaker AI real-time endpoint that scales on CPU utilization. During traffic spikes, the GPUs are saturated and latency climbs, but CPU utilization stays low, so no instances are added. Requests are long and vary in length. What should the developer change?",
+    "options": [
+      "Lower the CPU utilization target to 10%, so that the policy adds instances earlier when traffic starts to rise.",
+      "Use target tracking on a concurrency metric such as `ConcurrentRequestsPerModel`, which reflects LLM load.",
+      "Replace target tracking with a scheduled action that doubles the instance count every weekday at 9 AM local time.",
+      "Move the model to a SageMaker AI serverless endpoint, which scales automatically with no scaling policy to manage."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "For LLMs, CPU use does not reflect load; a target tracking policy on the high-resolution concurrency metric (`ConcurrentRequestsPerModel`, or `ConcurrentRequestsPerCopy` for inference components) scales on the number of requests in flight, which tracks GPU work for long generations.\n- **A lower CPU target** still follows a metric that barely moves when the GPUs are saturated.\n- **A fixed schedule** cannot respond to unplanned spikes.\n- **Serverless endpoints** do not support GPUs, so they cannot host this model.",
+    "references": [
+      {
+        "title": "Automatic scaling of Amazon SageMaker AI models",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/endpoint-auto-scaling.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.3 Monitoring token usage and requests",
+    "type": "multiple",
+    "prompt": "The operations team for a GenAI application needs two things: an alarm when token consumption for any model suddenly bursts above its normal pattern, and the ability to inspect the full prompt and response of specific requests when users report bad answers. Which two actions meet these requirements? (Choose two.)",
+    "options": [
+      "Turn on CloudTrail data events for Amazon Bedrock, which store the full prompt and response text of each request.",
+      "Turn on Amazon Bedrock model invocation logging to CloudWatch Logs or Amazon S3 to capture each request and response.",
+      "Use AWS X-Ray to store the full prompt and response text as trace annotations, and search the annotations by user.",
+      "Create CloudWatch anomaly detection alarms on the `InputTokenCount` and `OutputTokenCount` metrics for each model ID.",
+      "Use AWS Cost Explorer to alert in real time on each request whose token usage is higher than the daily average for it."
+    ],
+    "correct": [
+      1,
+      3
+    ],
+    "explanation": "Model invocation logging (off by default) records request and response data for each call to CloudWatch Logs and/or S3, so specific requests can be inspected. The `AWS/Bedrock` token metrics per `ModelId`, with CloudWatch anomaly detection alarms, catch bursts against a learned baseline.\n- **CloudTrail** records who called which API and when, not the full prompt and response text.\n- **X-Ray annotations** are short indexed values for traces, not a store for full prompts and responses.\n- **Cost Explorer** reports aggregated costs with a delay, not per-request real-time alerts.",
+    "references": [
+      {
+        "title": "Monitor model invocation using CloudWatch Logs and Amazon S3",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html"
+      },
+      {
+        "title": "Monitor bedrock-runtime inference using CloudWatch metrics",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring-cw.html"
+      },
+      {
+        "title": "Using CloudWatch anomaly detection",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Anomaly_Detection.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.3 Observability for agents and tools",
+    "type": "single",
+    "prompt": "A team runs a Strands Agents application on Amazon Bedrock AgentCore Runtime. Some sessions are slow or fail, and the team cannot tell which tool calls, model calls or agent steps are responsible. It wants end-to-end traces with tool call latency and errors, viewable in dashboards, with minimal custom code. What should the developer do?",
+    "options": [
+      "Turn on Amazon Bedrock model invocation logging, which records every tool call that the agent makes with its latency.",
+      "Add print statements to every tool function, and search the agent's log output for the slow steps when users report problems.",
+      "Turn on AWS CloudTrail for the account, and filter the AgentCore management events to find the slowest tool calls.",
+      "Use AgentCore Observability, which emits OpenTelemetry traces and metrics to CloudWatch for each session, step and tool."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "AgentCore Observability, built on OpenTelemetry, sends traces, spans and metrics for agent sessions, model calls and tool invocations to CloudWatch, where generative AI observability dashboards show latency and errors per step.\n- **Model invocation logging** records model requests and responses, not tool execution time.\n- **Print statements** need custom code everywhere and give no linked, end-to-end trace.\n- **CloudTrail management events** cover control-plane API activity, not the timing of steps inside a session.",
+    "references": [
+      {
+        "title": "Observability, audit logging, and tracing for your agents",
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability.html"
+      },
+      {
+        "title": "Generative AI observability",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/GenAI-observability.html"
+      }
+    ]
+  }
+]

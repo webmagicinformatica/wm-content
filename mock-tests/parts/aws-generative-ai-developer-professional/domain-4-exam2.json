@@ -1,0 +1,208 @@
+[
+  {
+    "exam": 2,
+    "objective": "4.1 Avoiding model calls for repeated questions",
+    "type": "single",
+    "prompt": "An airline's help assistant gets thousands of questions a day, and analysis shows that about 40% are the same few hundred questions asked in different words, such as \"How much can I carry on?\" and \"What's the cabin bag limit?\". Answers to these questions change only when policies change. The team wants to skip the model call for these questions to cut cost and latency. What should the developer build?",
+    "options": [
+      "A CloudFront cache in front of the API that stores responses keyed on the exact request body, with a long TTL for each answer.",
+      "Prompt caching on the system prompt and policy documents, so that each repeated question is answered without a model call.",
+      "A semantic cache that embeds each question and returns a stored answer when a cached question is similar enough, with a TTL.",
+      "A hash of each normalized question stored in DynamoDB, returning the saved answer only when the hash matches exactly."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "A semantic cache, for example with vector search in Amazon ElastiCache for Valkey, matches a new question to earlier ones by embedding similarity, so differently worded versions of the same question reuse a stored answer without a model call. A similarity threshold controls accuracy, and a TTL or invalidation on policy changes keeps answers current.\n- **A CloudFront cache keyed on the exact body** hits only when the text is identical, which rarely happens with free-form questions.\n- **Prompt caching** makes a repeated prefix cheaper but still runs the model for every request.\n- **An exact hash** also misses rephrased questions, which are the majority here.",
+    "references": [
+      {
+        "title": "Using Amazon ElastiCache for Valkey for semantic caching",
+        "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/semantic-caching.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.1 Matching service tiers to workloads",
+    "type": "multiple",
+    "prompt": "A company runs two workloads on the same Amazon Bedrock model with on-demand inference. Premium customers use a chat assistant that must stay responsive during regional demand peaks, but traffic is too uneven to justify reserving capacity. Internal agentic workflows that tag and summarize documents run in the background, use multi-step tool calls and can tolerate slower responses. The company wants to optimize cost and performance per workload. Which two actions should it take? (Choose two.)",
+    "options": [
+      "Send the premium chat requests with the Priority service tier, which processes them ahead of Standard and Flex tier requests.",
+      "Send the background agentic requests with the Flex service tier, which gives a price discount for longer processing times.",
+      "Move the background agentic workflows to batch inference jobs, because every step of a tool-calling loop can run asynchronously.",
+      "Buy Provisioned Throughput for the premium chat, because uneven traffic makes model units cheaper than on-demand requests.",
+      "Send all requests from both workloads with the Flex tier, and retry chat requests with the Standard tier when they are slow."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Service tiers are chosen per request. The Priority tier gives customer-facing traffic preferential processing without a capacity reservation, and the Flex tier trades longer processing time for a discount, which AWS recommends for workloads such as agentic workflows and summarization.\n- **Batch inference** processes independent prompts asynchronously; a tool-calling loop needs each model response before it can take the next step.\n- **Provisioned Throughput** is a commitment that pays off with steady, high use, not with uneven traffic.\n- **Flex for everything** puts premium chat on the slowest tier and adds retry latency, which is the opposite of the chat requirement.",
+    "references": [
+      {
+        "title": "Service tiers for optimizing performance and cost",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/service-tiers-inference.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.1 Estimating tokens before sending a request",
+    "type": "single",
+    "prompt": "A contract-review service sends long documents to an Amazon Bedrock model that supports token counting. Before each request, the service must decide whether the document fits in the context window with room for the answer, or must be split first, and it must show the user an estimated cost before they confirm. Character-count estimates have been wrong by up to 30%. What should the developer use?",
+    "options": [
+      "A preliminary Converse call with `maxTokens` set to 1, reading `inputTokens` from the response usage and discarding the output.",
+      "The `CountTokens` API with the same model and request body, which returns the input token count that inference would use.",
+      "A fixed rule of four characters per token for every model, adjusted each month using the average error seen in the bills.",
+      "The `InputTokenCount` CloudWatch metric for the model, read before each request to predict how many tokens it will use."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The `CountTokens` API returns the token count that the same input would use with the chosen model, because tokenization is model-specific, and it does not incur charges. (Check the model card: some Claude models offered only through cross-Region inference count tokens through Anthropic's `count_tokens` API on the `bedrock-mantle` endpoint instead.) The service can use the count to decide on splitting and to estimate cost before the user confirms.\n- **A one-token Converse call** still bills all the input tokens and adds a full round trip for every document.\n- **A fixed characters-per-token rule** is exactly the kind of estimate that has been inaccurate, and it differs between models.\n- **The `InputTokenCount` metric** reports aggregate usage after requests have run; it cannot predict a new document's count.",
+    "references": [
+      {
+        "title": "Monitor your token usage by counting tokens before running inference",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/count-tokens.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.1 Stopping generation at the right place",
+    "type": "single",
+    "prompt": "A support bot's prompt uses a transcript format with `User:` and `Assistant:` lines. After answering, the model often continues by inventing the next `User:` line and another answer, which wastes output tokens and sometimes shows made-up text to users. Answers themselves have the right length and quality. What is the most effective change?",
+    "options": [
+      "Lower `maxTokens` to 50 so that the model runs out of tokens before it can start writing an invented next turn.",
+      "Raise `temperature`, so that the model is less likely to repeat the transcript pattern after it finishes answering.",
+      "Remove the role labels from the prompt so that the model cannot recognize where one turn ends and the next begins.",
+      "Add `User:` (with its leading newline) to `stopSequences`, so generation stops when a new turn begins."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "A stop sequence ends generation as soon as the model produces it, so the model stops at the point where it would begin inventing the next user turn. Output tokens and made-up text are cut without shortening real answers; the response's `stopReason` is `stop_sequence`.\n- **A 50-token limit** cuts off many legitimate answers, which are already the right length.\n- **A higher temperature** adds randomness and does not reliably stop the pattern.\n- **Removing role labels** makes the conversation structure harder for the model to follow; with the Converse API, roles belong in the message structure anyway.",
+    "references": [
+      {
+        "title": "Influence response generation with inference parameters",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-parameters.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Fast answers for predictable requests",
+    "type": "single",
+    "prompt": "A sales portal shows each of 2,000 account managers a generated narrative summary of their accounts' performance when they log in, mostly between 8 and 9 AM. The underlying data is refreshed once a night. Generating a summary takes 12 seconds, and managers complain about the wait. What should the developer do?",
+    "options": [
+      "Generate every manager's summary after the nightly data refresh, store it, and serve the stored summary at login.",
+      "Switch to the largest available model so that the morning summaries are more detailed and worth the 12-second wait.",
+      "Raise the account's on-demand quota so that the 8 AM burst of summary requests is not throttled by Amazon Bedrock.",
+      "Stream each summary to the browser so that managers see the first sentences while the rest of the text is generated."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The requests are predictable (known users, data that changes once a day), so the summaries can be pre-computed after the nightly refresh, for example with batch inference, and served instantly at login. The morning peak no longer depends on model latency or quotas.\n- **A larger model** is slower and more expensive, and makes the wait worse.\n- **A higher quota** prevents throttling but still leaves each manager waiting 12 seconds.\n- **Streaming** improves perceived latency, but the full summary still takes 12 seconds and is generated during the peak, even though it could be ready in advance.",
+    "references": [
+      {
+        "title": "Process multiple prompts with batch inference",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Reducing latency of a multi-step analysis",
+    "type": "single",
+    "prompt": "An underwriting workflow in AWS Step Functions makes five Amazon Bedrock calls in sequence: it extracts financials, assesses legal risk, checks sanctions text, scores ESG disclosures and then writes a final memo from the four results. The first four calls do not depend on each other, each takes about 8 seconds, and the total is too slow. What should the developer change?",
+    "options": [
+      "Combine all five tasks into one very long prompt, so that the model returns the four analyses and the memo in a single response.",
+      "Run the four independent analyses in a Parallel state, then pass the combined results to the step that writes the memo.",
+      "Add a Wait state between the calls, so that Amazon Bedrock has time to warm up the model for the next request.",
+      "Switch every call to the Flex service tier, so that each request is processed at a discount while the steps stay in sequence."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Independent calls do not need to wait for each other. A Parallel state runs the four analyses at the same time, so that part takes about as long as the slowest call instead of the sum of all four, and the memo step then uses all results.\n- **One long prompt** produces a much longer single output, which takes about as long to generate and is harder to validate and retry per part.\n- **A Wait state** only adds delay; there is no model warm-up to wait for.\n- **The Flex tier** lowers cost but allows longer processing times, which makes the workflow slower.",
+    "references": [
+      {
+        "title": "Parallel workflow state",
+        "url": "https://docs.aws.amazon.com/step-functions/latest/dg/state-parallel.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Removing per-request overhead in Lambda",
+    "type": "single",
+    "prompt": "A Lambda function that answers chat messages creates a new Amazon Bedrock runtime client, reads its system prompt from Amazon S3 and fetches a secret from AWS Secrets Manager inside the handler on every invocation. Traces show that about 400 ms of each warm request is spent before the model call starts. What should the developer do?",
+    "options": [
+      "Move the client creation and the prompt and secret loading outside the handler so that warm invocations reuse them.",
+      "Increase the function's memory to the maximum, because client creation and loading take less time with more memory.",
+      "Use provisioned concurrency so that the handler's client creation and data loading are skipped on every warm request.",
+      "Call Amazon Bedrock through a cross-Region inference profile so that the requests reach a less busy Region faster."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Code outside the handler runs once per execution environment and is reused by later invocations, so SDK clients (with their open connections), the prompt and the secret are loaded once instead of on every request. The secret and prompt can be refreshed on a timer if they change.\n- **More memory** can speed up CPU-bound work a little, but the function still repeats the same calls on every request.\n- **Provisioned concurrency** removes cold starts; it does not stop code inside the handler from running on each invocation.\n- **A cross-Region profile** affects capacity for the model call, not the 400 ms spent before the call starts.",
+    "references": [
+      {
+        "title": "Best practices for working with AWS Lambda Event Functions",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.3 Attributing and watching model spend",
+    "type": "multiple",
+    "prompt": "Five product teams share one AWS account and call the same Amazon Bedrock models. Finance wants each team's model spend shown separately in AWS Cost Explorer, and the platform team wants an alert when any spending pattern jumps unexpectedly, for example because of a runaway loop. Which two actions meet these requirements? (Choose two.)",
+    "options": [
+      "Turn on model invocation logging, which adds each team's name to the line items that appear in AWS Cost Explorer.",
+      "Have each team call its own application inference profile tagged with the team name, activated for cost allocation.",
+      "Create an AWS CloudTrail trail for the account, which reports each team's Bedrock charges by caller identity in Cost Explorer.",
+      "Ask each team to add its name to the system prompt so that Cost Explorer can group the charges by the text of the prompt.",
+      "Create an AWS Cost Anomaly Detection monitor that covers Amazon Bedrock and alerts the platform team about unusual spend."
+    ],
+    "correct": [
+      1,
+      4
+    ],
+    "explanation": "Application inference profiles are resources you create for a model and can tag, so usage through each team's profile carries its cost allocation tag in Cost Explorer. Cost Anomaly Detection uses machine learning on spend to find unusual patterns and sends alerts.\n- **Invocation logging** records requests and responses; it does not change billing line items.\n- **CloudTrail** records API activity, not charges, and does not feed Cost Explorer groupings.\n- **Text in the system prompt** is not billing metadata; Cost Explorer cannot group by prompt content.",
+    "references": [
+      {
+        "title": "Create an application inference profile",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-create.html"
+      },
+      {
+        "title": "Detecting unusual spend with AWS Cost Anomaly Detection",
+        "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.3 Finding documents that fail to ingest",
+    "type": "single",
+    "prompt": "A knowledge base sync reports success, but users say that answers ignore some recently added manuals. The ingestion job statistics show that a few hundred documents failed, and the team needs to know which files failed and why, and to be alerted when failures recur in future syncs. What should the developer do?",
+    "options": [
+      "Re-run the ingestion job with a larger embedding model, because document failures are usually caused by the embedding size.",
+      "Turn on CloudTrail data events for the knowledge base, which record the parsing result of each document that is ingested.",
+      "Enable knowledge base logging to CloudWatch Logs, check each file's status, and alarm on a metric filter for failures.",
+      "Delete and recreate the knowledge base, because a sync that reports success with failed documents means the index is corrupted."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Knowledge base logging sends application logs that track the status of each file during an ingestion job, including failures and their reasons, to CloudWatch Logs. The team can query the logs to fix the files, and a metric filter with an alarm reports recurring failures.\n- **A larger embedding model** changes the vectors but does not address per-file problems such as unsupported formats or size limits, and needs a full re-embed.\n- **CloudTrail data events** record API calls, not the processing status of each document.\n- **Recreating the knowledge base** does not tell the team why files fail, so the same files would fail again.",
+    "references": [
+      {
+        "title": "Monitor knowledge bases using CloudWatch Logs",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-bases-logging.html"
+      }
+    ]
+  }
+]

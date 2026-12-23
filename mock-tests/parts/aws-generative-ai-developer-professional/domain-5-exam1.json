@@ -1,0 +1,200 @@
+[
+  {
+    "exam": 1,
+    "objective": "5.1 Retrieval quality testing",
+    "type": "single",
+    "prompt": "A team has two Amazon Bedrock knowledge bases over the same documents: one with fixed-size chunking and one with hierarchical chunking. Before choosing one, it wants to measure which retrieves more relevant and more complete context for 500 representative questions with reference answers, without judging the generated answers yet. What should the team do?",
+    "options": [
+      "Run an automatic model evaluation job for toxicity and robustness on the generation model used by each knowledge base.",
+      "Ask five employees to read the final answers from each knowledge base and pick the one they like better for each question.",
+      "Compare the average Retrieve API latency of the two knowledge bases in CloudWatch, and choose the faster knowledge base.",
+      "Run retrieve-only RAG evaluations on both knowledge bases with one dataset, and compare context relevance and coverage."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "Amazon Bedrock RAG evaluation has a retrieve-only mode that scores the retrieved context (context relevance, and context coverage when reference answers are provided). Running it on both knowledge bases with the same prompt dataset gives a direct comparison of the chunking strategies.\n- **A toxicity and robustness model evaluation** measures the generation model, not retrieval quality.\n- **Employees judging final answers** mixes retrieval with generation and does not scale to 500 questions.\n- **Retrieve latency** measures speed, not whether the right context was found.",
+    "references": [
+      {
+        "title": "Evaluate the performance of RAG sources using Amazon Bedrock evaluations",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation-kb.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.1 Comparing models with LLM-as-a-judge",
+    "type": "single",
+    "prompt": "A company must choose between two models for summarizing support tickets. It has 5,000 sample tickets but no reference summaries and no budget for human reviewers. Summaries must be judged on correctness, completeness and faithfulness, and also on whether they follow the company's style guide. What should the team do?",
+    "options": [
+      "Run LLM-as-a-judge model evaluation jobs for both models with built-in metrics plus a custom style-guide metric.",
+      "Compute ROUGE and BLEU scores for both models, because these metrics measure faithfulness and style without references.",
+      "Create a human evaluation job with an AWS-managed work team to rate all 5,000 summaries from each of the two models.",
+      "Deploy both models to production, and keep whichever model gets fewer complaints from support agents after a month."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "LLM-as-a-judge evaluation uses an evaluator model to score responses on built-in metrics such as correctness, completeness and faithfulness, and supports custom metrics with your own judge prompt, so the style guide can be scored too, at scale and without reference answers.\n- **ROUGE and BLEU** compare outputs with reference texts, which the company does not have, and do not measure style or faithfulness well.\n- **A human evaluation job** for 10,000 summaries breaks the no-reviewer budget.\n- **Testing in production** exposes users to the weaker model and gives slow, noisy signals.",
+    "references": [
+      {
+        "title": "Evaluate model performance using another LLM as a judge",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation-judge.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.1 Automated quality gates",
+    "type": "single",
+    "prompt": "A team changes prompt templates and retrieval settings several times a week, and its pipeline in AWS CodePipeline deploys them straight to production. Last month a prompt change silently lowered answer accuracy for two weeks. The team wants to stop releases that make quality worse. What should the developer add?",
+    "options": [
+      "An AWS CodeBuild stage that runs a golden dataset through the new version and fails the pipeline below a set score.",
+      "A manual approval action in the pipeline in which a developer reads three sample answers before each release goes out.",
+      "A CloudWatch alarm on Lambda error rates in production that alerts the team after a change has already been released.",
+      "A weekly job that deletes old prompt versions so that only the newest prompt template can ever be deployed by mistake."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A regression stage runs the candidate against a fixed golden dataset (questions with expected answers or criteria), scores it, for example with an LLM judge or rule checks, and fails the pipeline when the score drops below the threshold, so worse versions never reach production.\n- **Reading three samples by hand** is too small and too subjective to catch a gradual accuracy drop.\n- **Lambda error alarms** catch failures, not lower-quality answers, and only after release.\n- **Deleting old prompt versions** removes rollback targets and does nothing to measure quality.",
+    "references": [
+      {
+        "title": "What is AWS CodeBuild?",
+        "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html"
+      },
+      {
+        "title": "What is AWS CodePipeline?",
+        "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.1 Evaluating agents",
+    "type": "single",
+    "prompt": "A travel booking agent runs on Amazon Bedrock AgentCore Runtime. Users report that it sometimes picks the wrong tool or finishes without booking. The team wants continuous scoring of live sessions for goal completion and correct tool selection, with alerts when scores drop, and prefers managed evaluators over custom code. What should the team use?",
+    "options": [
+      "An Amazon Bedrock model evaluation job that scores the final text of each response for fluency and coherence once a month.",
+      "AgentCore Evaluations with online evaluation of agent traces, using built-in evaluators for goals and tool selection.",
+      "A CloudWatch metric that counts how many tool calls the agent makes per session, with an alarm on the total each day.",
+      "A thumbs-up and thumbs-down button in the user interface, with the daily ratio of thumbs-down votes sent to the team."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "AgentCore Evaluations scores live agent traces continuously with built-in evaluators (such as goal success and tool selection accuracy) and custom evaluators, and publishes the results to CloudWatch for alerting.\n- **A monthly model evaluation of final text** misses tool choice and multi-step behavior and is not continuous.\n- **Counting tool calls** shows volume, not whether the right tool was chosen or the goal was met.\n- **User ratings** are useful but sparse and do not say whether a failure came from tool selection.",
+    "references": [
+      {
+        "title": "Evaluate agent performance with Amazon Bedrock AgentCore Evaluations",
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/evaluations.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.2 Troubleshooting truncated responses",
+    "type": "single",
+    "prompt": "A report generator calls the Converse API. For long reports, the JSON output often ends in the middle of a field and cannot be parsed. There are no errors, the input is well within the model's context window, and the response `stopReason` is `max_tokens`. What is the most likely cause and fix?",
+    "options": [
+      "The input overflowed the context window; split the source document into smaller chunks and send them in separate requests.",
+      "A guardrail intervened partway through the reply; remove the guardrail so that the model can complete its JSON output.",
+      "The output reached the `maxTokens` limit; raise `maxTokens` or ask for shorter output, and check `stopReason` in code.",
+      "A stop sequence matched part of the JSON; remove every stop sequence so that the model only stops at the end of its turn."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "A `stopReason` of `max_tokens` means generation stopped because it reached the output limit, so the JSON is cut off. Raise `maxTokens` (within the model's limit), request more compact output or split the report, and check `stopReason` in code before parsing.\n- **Context window overflow** returns a validation error on input, and the input here is within limits.\n- **A guardrail intervention** shows `guardrail_intervened` as the stop reason, not `max_tokens`.\n- **A stop sequence match** shows `stop_sequence` as the stop reason.",
+    "references": [
+      {
+        "title": "Inference using Converse API",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html"
+      },
+      {
+        "title": "Converse (Amazon Bedrock)",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.2 Troubleshooting access errors",
+    "type": "single",
+    "prompt": "A Lambda function calls the Converse API with the `us.` cross-Region inference profile ID for a model. Its role allows `bedrock:InvokeModel` on the foundation model ARN in us-east-1 only. Calls fail with `AccessDeniedException`. Which change fixes the error while keeping least privilege?",
+    "options": [
+      "Add the `bedrock:Converse` action to the role, because Converse calls need their own action in addition to InvokeModel.",
+      "Request access to the model on the model access page in every US Region, and wait for each request to be approved.",
+      "Add `bedrock:InvokeModelWithResponseStream` to the role, because the Converse API always streams its response internally.",
+      "Allow `bedrock:InvokeModel` on the inference profile ARN and on the model ARN in every Region the profile can use."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "When you call through an inference profile, IAM must allow the inference profile ARN and the foundation model in each Region the profile can route to, otherwise the request is denied.\n- **`bedrock:Converse`** is not an IAM action; Converse is authorized by `bedrock:InvokeModel`.\n- **Per-Region model access requests** are no longer how serverless model access works; access is controlled by IAM and SCPs, and the error here is about the policy.\n- **`bedrock:InvokeModelWithResponseStream`** authorizes ConverseStream and streaming calls; Converse does not need it.",
+    "references": [
+      {
+        "title": "Prerequisites for inference profiles",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-prereq.html"
+      },
+      {
+        "title": "Identity and access management for Amazon Bedrock",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/security-iam.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.2 Troubleshooting retrieval after an embedding change",
+    "type": "single",
+    "prompt": "A team changed the embedding model in its query service to a newer model with the same number of dimensions, to improve search. The vector store still holds document vectors from the old model. No errors appear, but retrieval relevance dropped sharply right after the release. What is the most likely cause, and what should the team do?",
+    "options": [
+      "The vector index needs more shards; add shards so that the new query vectors are spread across more data nodes.",
+      "The chunk size is too small for the new model; increase the chunk size and keep the existing document vectors.",
+      "The query and document vectors come from different models; re-embed all documents with the new model.",
+      "The new model needs a higher temperature; raise it so that the query embeddings are more varied and match more."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Vectors from different embedding models live in different vector spaces, even with the same dimensions, so similarity scores between them are meaningless. Documents and queries must use the same model, which means re-embedding the corpus (for a knowledge base, a new index and a full sync).\n- **More shards** affects capacity and latency, not whether vectors are comparable.\n- **A larger chunk size** with the old vectors keeps the mismatch.\n- **Embedding models have no temperature**, and randomness would not fix incompatible vector spaces.",
+    "references": [
+      {
+        "title": "Amazon Titan Text Embeddings models",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/titan-embedding-models.html"
+      },
+      {
+        "title": "How Amazon Bedrock knowledge bases work",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-it-works.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "5.2 Troubleshooting prompt changes",
+    "type": "multiple",
+    "prompt": "After version 7 of a prompt in Amazon Bedrock Prompt Management went live, about 5% of responses began to break the JSON format that a downstream service expects. Version 6 rarely did. The team wants to find what in the new version causes the problem and catch such format drift automatically in future. Which two actions should the developer take? (Choose two.)",
+    "options": [
+      "Raise the temperature for version 7 so that the model tries other output structures until one of them parses correctly.",
+      "Run versions 6 and 7 on the same test set, and compare the outputs and the template differences to isolate the cause.",
+      "Turn off model invocation logging during the investigation so that the logs do not fill with the malformed responses.",
+      "Validate each response against the JSON Schema in a Lambda function, and publish a CloudWatch metric for failures.",
+      "Switch to a larger model for every request, since larger models always follow output formats from any prompt version."
+    ],
+    "correct": [
+      1,
+      3
+    ],
+    "explanation": "Comparing prompt versions on the same test set isolates the template change that causes the drift, and schema validation in a Lambda function with a CloudWatch failure metric detects format problems automatically and can drive an alarm.\n- **A higher temperature** adds randomness, which makes format errors more likely.\n- **Turning off invocation logging** removes the evidence needed to diagnose the problem.\n- **A larger model** costs more and is not guaranteed to fix a prompt that is causing the problem.",
+    "references": [
+      {
+        "title": "Create a version of a prompt in Prompt management",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management-version-create.html"
+      },
+      {
+        "title": "Analyzing log data with CloudWatch Logs Insights",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AnalyzingLogData.html"
+      }
+    ]
+  }
+]

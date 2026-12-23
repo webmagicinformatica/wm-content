@@ -23,6 +23,8 @@ Then two APIs query it: **Retrieve** and **RetrieveAndGenerate**.
 | **Confluence**, **SharePoint**, **Salesforce** | Connectors that use credentials stored in AWS Secrets Manager |
 | **Custom** | Your code sends documents with **direct ingestion**, adding or deleting single documents through the API without a full sync |
 
+> **2026 status:** since 30 September 2026 you can no longer create new Confluence, SharePoint, Salesforce or web crawler data sources on a customer-managed knowledge base (one that uses a vector store you choose). Existing data sources of these types keep working, including syncs and retrieval. For a new build that needs these sources, AWS recommends an Amazon Bedrock managed knowledge base. Check the current AWS documentation.
+
 ## Parsing: getting the content out
 
 - **Default parser**: extracts the text. Fast and cheap, but tables, charts and images lose their meaning.
