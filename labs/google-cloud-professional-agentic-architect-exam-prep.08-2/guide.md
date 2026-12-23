@@ -64,11 +64,12 @@ adk deploy cloud_run \
   --project "$PROJECT_ID" \
   --region "$REGION" \
   --service_name "$SERVICE" \
+  --env GOOGLE_CLOUD_LOCATION=global \
   --trace_to_cloud \
   ./support_desk
 ```
 
-ADK flag names change between versions. Run `adk deploy cloud_run --help` and check the current ADK documentation if `--trace_to_cloud` is not listed. If your previous deploy passed extra settings, pass them again in the same way. If the tool asks whether to allow unauthenticated invocations, answer `N`.
+ADK flag names change between versions. Run `adk deploy cloud_run --help` and check the current ADK documentation if `--trace_to_cloud` is not listed. Keep `--env GOOGLE_CLOUD_LOCATION=global` on every redeploy: without it, the deploy resets the agent's model location to `$REGION`, where current Gemini Flash models are not offered, and requests fail with a model `NOT_FOUND` error. If your ADK version has no `--env` flag and you used the `gcloud run services update` fallback in the previous lab, run that same update again after every redeploy in this lab. If your previous deploy passed extra settings, pass them again in the same way. If the tool asks whether to allow unauthenticated invocations, answer `N`.
 
 The deploy ends with a service URL.
 
@@ -139,7 +140,7 @@ Source deploys also upload your code to a Cloud Storage bucket, usually named `r
 
 ```bash
 gcloud storage buckets list --format="value(name)" | grep run-sources
-gcloud storage rm -r "gs://run-sources-${GOOGLE_CLOUD_PROJECT}-${REGION}"
+gcloud storage rm -r "gs://run-sources-${PROJECT_ID}-${REGION}"
 ```
 
 Keep the agent folder and the agent's service account for the remaining labs.

@@ -21,7 +21,7 @@
    from google.adk.agents import Agent
    from google.adk.tools import ToolContext
 
-   MODEL = "gemini-2.5-flash"  # replace with the model id from the previous lab
+   MODEL = "gemini-3.8-flash"  # use the same model id as AGENT_MODEL in support_desk/.env
 
    TICKETS = {
        "T-1001": "open: waiting for an engineer",
@@ -119,16 +119,36 @@
 
 ### Optional: use Memory Bank instead (may cost money)
 
-To use managed memory, create an Agent Runtime instance and point `adk web` at it. The API below may change, so check the current Memory Bank documentation before you run it. Use your own project id and your own region.
+To use managed memory, create a standalone Memory Bank instance and point `adk web` at it. This uses the Agent Platform SDK, which is new and still changing, so check the current Memory Bank documentation if a call fails. You create the instance at the `global` location, the same location your `.env` file uses for model calls.
 
-```python
-import vertexai
-client = vertexai.Client(project="agent-lab-xy", location="us-central1")
-engine = client.agent_engines.create()
-print(engine.api_resource.name)  # projects/.../reasoningEngines/ENGINE_ID
-```
+1. Stop `adk web` with **Ctrl+C**. Install the SDK and create the instance:
 
-Then run `adk web --memory_service_uri="agentengine://ENGINE_ID"` and repeat steps 12 to 14. Memory Bank extracts memories in the background, so allow a little time before you ask in the new session.
+   ```bash
+   pip install "google-cloud-agentplatform>=2.0.1"
+   export GOOGLE_CLOUD_PROJECT=$(gcloud config get-value project)
+   python3 - <<'EOF'
+   import os
+   import agentplatform
+
+   client = agentplatform.Client(project=os.environ["GOOGLE_CLOUD_PROJECT"], location="global")
+   memory_bank = client.memory_banks.create(config={"display_name": "support-desk-memory"})
+   print(memory_bank.name)
+   EOF
+   ```
+
+   Creating the instance can take a minute. The last line printed is the instance's full resource name, which starts with `projects/` and contains `locations/global`. Copy it somewhere: you need it to delete the instance. The instance ID is the number at the end of the name.
+
+2. Start `adk web` with the instance as the memory service. Replace `REPLACE_WITH_ID` with the number from step 1:
+
+   ```bash
+   export GOOGLE_CLOUD_LOCATION=global
+   export MEMORY_BANK_ID=REPLACE_WITH_ID
+   adk web --memory_service_uri="agentengine://${MEMORY_BANK_ID}"
+   ```
+
+   ADK reads the project and location for the instance from these environment variables. A new instance can return a `403` error for the first few seconds after it is created; if your first message fails that way, wait 30 seconds and send it again.
+
+3. Reopen the preview on port 8000 and repeat steps 12 to 14. Memory Bank extracts memories in the background, so allow a minute before you ask in the new session.
 
 ## Check your work
 
@@ -140,12 +160,17 @@ Then run `adk web --memory_service_uri="agentengine://ENGINE_ID"` and repeat ste
 
 - Stop `adk web` with **Ctrl+C**. The in-memory sessions and memories are discarded.
 - Keep the agent folder and the new code. The next labs build on it.
-- If you created a Memory Bank instance, delete it:
+- If you created a Memory Bank instance, delete it. Replace `MEMORY_BANK_NAME` with the full name printed when you created it:
 
-  ```python
-  import vertexai
-  client = vertexai.Client(project="agent-lab-xy", location="us-central1")  # your project id
-  client.agent_engines.delete(name="projects/.../reasoningEngines/ENGINE_ID", force=True)
+  ```bash
+  export GOOGLE_CLOUD_PROJECT=$(gcloud config get-value project)
+  python3 - <<'EOF'
+  import os
+  import agentplatform
+
+  client = agentplatform.Client(project=os.environ["GOOGLE_CLOUD_PROJECT"], location="global")
+  client.memory_banks.delete(name="MEMORY_BANK_NAME", force=True)
+  EOF
   ```
 
-  Then confirm it no longer appears in the console under Agent Platform. The menu location may change, so check the current documentation.
+  Then open the **Memory Bank** page in the console (search for `Memory Bank` in the top search bar) and confirm `support-desk-memory` is no longer listed. You can also delete it from that page: open the **more actions** menu for the instance and choose **Delete**.

@@ -98,18 +98,19 @@ cat > judge.json <<'EOF'
 EOF
 ```
 
-3. Send it. Replace the model value with a current Gemini model from Model Garden, and use a region where that model is available:
+3. Send it. Replace the model value with a current Gemini model from Model Garden, for example `gemini-3.8-flash`. The request uses the `global` location, where current Gemini Flash models are offered:
 
 ```bash
 PROJECT_ID=$(gcloud config get-value project)
-LOCATION=us-central1
 MODEL_ID=replace-with-a-current-gemini-model
 curl -s -X POST \
   -H "Authorization: Bearer $(gcloud auth print-access-token)" \
   -H "Content-Type: application/json" \
-  "https://${LOCATION}-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/${LOCATION}/publishers/google/models/${MODEL_ID}:generateContent" \
+  "https://aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/global/publishers/google/models/${MODEL_ID}:generateContent" \
   -d @judge.json
 ```
+
+If you see `NOT_FOUND`, check the model ID and that the model is offered at the `global` location.
 
 4. Read the `text` field in the JSON output. Expect a low score, with an explanation that the reply breaks the 30-day policy.
 5. Score the reply yourself with the same rubric and compare. Then edit the reply in `judge.json` to a polite refusal, run the command again, and expect a high score.

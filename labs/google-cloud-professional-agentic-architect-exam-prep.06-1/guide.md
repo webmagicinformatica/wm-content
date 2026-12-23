@@ -24,23 +24,23 @@
    cp support_desk/.env triage/.env
    ```
 
-   No output means it worked. The `.env` file tells ADK to use Gemini on Agent Platform with your project and region.
+   No output means it worked. The `.env` file tells ADK to use Gemini on Agent Platform with your project, at the `global` location.
 
-4. Open `support_desk/agent.py` and find the `model=` value your agent uses. Add that same model id to the triage settings. Put the id in place of `<model-id>`:
+4. Open `support_desk/agent.py` and find the model id your agent uses (the `MODEL` value, for example `gemini-3.8-flash`). Add that same model id to the triage settings. Put the id in place of `<model-id>`:
 
    ```bash
    echo 'TRIAGE_MODEL=<model-id>' >> triage/.env
    ```
 
-   For example, if your agent uses `model="some-model"`, the line in `.env` should read `TRIAGE_MODEL=some-model`. Using the model from your earlier lab means you reuse one that you already know works in your project.
+   For example, if your agent file has `MODEL = "gemini-3.8-flash"`, the line in `.env` should read `TRIAGE_MODEL=gemini-3.8-flash`. Using the model from your earlier lab means you reuse one that you already know works in your project.
 
-If you did not use a `.env` file earlier, create one in `triage/` with these lines. Use your own project id, the region from your first lab and the model id:
+If you did not use a `.env` file earlier, create one in `triage/` with these lines. Use your own project id and the model id. Keep `global` as the location, because current Gemini Flash models are offered there:
 
 ```bash
 cat > triage/.env <<'EOF'
 GOOGLE_GENAI_USE_VERTEXAI=TRUE
 GOOGLE_CLOUD_PROJECT=agent-lab-xx
-GOOGLE_CLOUD_LOCATION=us-central1
+GOOGLE_CLOUD_LOCATION=global
 TRIAGE_MODEL=<model-id>
 EOF
 ```

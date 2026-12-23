@@ -1,6 +1,6 @@
-# Lab: Write and compare prompt templates in Agent Platform Studio
+# Lab: Write and compare prompt templates in Agent Studio
 
-**Goal:** Build a reusable prompt template for a support-desk assistant in Agent Platform (Vertex AI) Studio. The template has a system instruction, two few-shot examples and a `{{ticket}}` variable. You then save it, change one rule, and compare the two versions on the same tickets.
+**Goal:** Build a reusable prompt template for a support-desk assistant in Agent Studio (formerly Vertex AI Studio). The template has a system instruction, two few-shot examples and a `{{ticket}}` variable. You then save it, change one rule, and compare the two versions on the same tickets.
 
 ## Where and cost
 
@@ -12,20 +12,20 @@
 
 Continue in the `agent-lab-<your initials>` project from the lab project setup, with the Vertex AI API (`aiplatform.googleapis.com`) already enabled.
 
-Console names in this area change often. If a menu or button below has a slightly different label, look for the closest match. If you cannot find it, check the current Agent Platform Studio documentation.
+Console names in this area change often. If a menu or button below has a slightly different label, look for the closest match. If you cannot find it, check the current Agent Studio documentation.
 
 ## Open Studio and create a prompt
 
 1. Open the Google Cloud console and check that the project picker at the top shows your lab project.
-2. In the search bar at the top, type `Studio` and open **Agent Platform Studio**. In some consoles it is still listed as **Vertex AI Studio**, under **Navigation menu > Vertex AI**.
+2. In the search bar at the top, type `Studio` and open **Agent Studio**. You can also go straight to `console.cloud.google.com/agent-platform/studio`. In some consoles it is still listed as **Vertex AI Studio**.
 3. Choose **Create prompt**. If you are offered a choice of prompt type, pick the free-form (single-turn) option.
-4. In the settings panel on the right:
+4. In the **Configure** panel on the right:
    - **Model:** choose a fast, low-cost Gemini model, such as a Flash tier if one is listed.
    - **Temperature:** set it to `0.2`. A low temperature gives more consistent answers, which makes the comparison later fair.
 
 ## Write the system instruction
 
-5. Open the **System instructions** field and paste this text:
+5. Open the system instructions field (labelled **System prompt** in the **Configure** panel in current consoles) and paste this text:
 
 ```text
 You are the support-desk assistant for octo-app, a photo-sharing app.
@@ -93,13 +93,12 @@ Priority is High for any ticket about payments or being charged.
     - The double-charge ticket should now show `Priority: High`.
     - The other two answers should keep their format and refusal.
 
-**Fallback (optional, Cloud Shell):** Studio's **Get code** button shows the request it sends. You can send the same template yourself.
+**Fallback (optional, Cloud Shell):** Studio's **View code** button (**Get code** in some consoles) shows the request it sends. You can send the same template yourself.
 
-First, copy the model ID shown in Studio into `MODEL`. Change `REGION` if your project setup used a different region.
+First, copy the model ID shown in Studio into `MODEL`, for example `gemini-3.8-flash`. The request goes to the `global` location, where current Gemini Flash models are offered.
 
 ```bash
 PROJECT_ID=$(gcloud config get-value project)
-REGION="us-central1"
 MODEL="PASTE_MODEL_ID_FROM_STUDIO"
 
 cat > request.json <<'EOF'
@@ -117,11 +116,11 @@ EOF
 curl -s -X POST \
   -H "Authorization: Bearer $(gcloud auth print-access-token)" \
   -H "Content-Type: application/json" \
-  "https://${REGION}-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/${REGION}/publishers/google/models/${MODEL}:generateContent" \
+  "https://aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/global/publishers/google/models/${MODEL}:generateContent" \
   -d @request.json
 ```
 
-You should see a JSON response. Its `candidates[0].content.parts[0].text` field holds the refusal sentence.
+You should see a JSON response. Its `candidates[0].content.parts[0].text` field holds the refusal sentence. If you see `NOT_FOUND` instead, check the model ID and that the model is offered at the `global` location.
 
 ## Check your work
 
