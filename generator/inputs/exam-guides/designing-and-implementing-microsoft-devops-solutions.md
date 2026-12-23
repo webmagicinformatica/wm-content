@@ -1,4 +1,7 @@
-# Microsoft DevOps Engineer Expert: AZ-400, and its successor AZ-401: exam guides
+# Agentic DevOps Engineer Expert (AZ-401), and AZ-400 which it replaces: exam guides
+
+**Owner decision (23 Dec 2026): the course targets AZ-401** (same slug, retitled "Agentic DevOps Engineer Expert
+(AZ-401) Exam Prep"). AZ-400 is kept below for the one lesson on the change and for comparison.
 
 Sources, read on 23 Dec 2026:
 - Microsoft Learn, "Study guide for Exam AZ-400: Designing and Implementing Microsoft DevOps Solutions"
@@ -17,8 +20,11 @@ Exam facts change, so lessons must tell learners to check them on the exam page.
 renewal assessments, on 1 February 2027.** The successor is **AZ-401 "Designing and Implementing Microsoft Agentic
 DevOps Solutions"**, which leads to **Microsoft Certified: Agentic DevOps Engineer Expert**. AZ-401 was in beta in
 autumn 2026 (beta discount for the first 300 candidates up to 9 Nov 2026; general availability planned for December
-2026; on 23 Dec the exam page still said "beta", English only, no Practice Assessment yet). AZ-401's prerequisite is
-AZ-104 (Azure Administrator) **or** GH-300 (GitHub Copilot); AZ-400's is AZ-104 or AZ-204. AZ-401 keeps AZ-400's five
+2026; on 23 Dec 2026 the certification and exam pages still said "(beta)", English only, no Practice Assessment yet,
+"Retirement date: none"). Prerequisites differ between sources: the Skills Hub blog post (Oct 2026) said AZ-401 plus
+AZ-104 (Azure Administrator) **or** GH-300 (GitHub Copilot), but the certification page on 23 Dec lists only "Required
+exams: AZ-401" and no prerequisite certification, so lessons tell learners to check the certification page. AZ-400's
+prerequisite is AZ-104 or AZ-204. AZ-401 keeps AZ-400's five
 areas and most of their skills, and adds AI-assisted DevOps: GitHub Copilot, MCP servers (Azure DevOps MCP server,
 GitHub MCP server), skills and agent loops, GitHub Agentic Workflows, Azure SRE Agent, the Azure Copilot Observability
 Agent, Copilot agent logs and natural-language log queries, Git hooks and Git worktrees, and Azure DevOps → GitHub
@@ -28,7 +34,7 @@ classic-to-YAML migration, and the named Azure Monitor insights (VM, Container, 
 
 **Exam facts (23 Dec 2026), both exams:** expert level; passing score 700 (scaled, 1 to 1,000). Most questions cover
 generally available features; Preview features may appear if commonly used. Price depends on the country where it is
-taken (US$165 in the United States at the time of writing; check the exam page). Online proctored or at a Pearson VUE
+taken (check the exam page; Microsoft expert exams have been US$165 in the United States). Online proctored or at a Pearson VUE
 test centre. Expert certifications expire after one year and are renewed with a free online assessment on Microsoft
 Learn (AZ-400's renewal assessment also retires on 1 Feb 2027). AZ-400 languages: English, Japanese, Chinese
 (Simplified), Korean, German, French, Spanish, Portuguese (Brazil), Chinese (Traditional), Italian; AZ-401: English
