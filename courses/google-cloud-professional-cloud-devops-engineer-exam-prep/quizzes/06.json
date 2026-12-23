@@ -1,0 +1,116 @@
+{
+  "section": "Continuous delivery with Cloud Deploy and safe rollouts",
+  "title": "Continuous delivery with Cloud Deploy and safe rollouts: Section Quiz",
+  "questions": [
+    {
+      "question": "A team uses Cloud Deploy with a pipeline of staging and prod. They create rel-7 from one image digest, and it is now running on staging only. Which statement describes this state?",
+      "options": [
+        "rel-7 is a release with one rollout, to staging",
+        "rel-7 is a rollout, and staging is the release it belongs to",
+        "rel-7 is a target that holds two pipelines",
+        "rel-7 is a pipeline stage waiting to render"
+      ],
+      "correct_index": 0,
+      "explanation": "A release is one immutable version with manifests rendered for every target, and a rollout is that release deployed to one target. So far rel-7 has one rollout. Calling rel-7 a rollout mixes up the version with its deployment to a single target."
+    },
+    {
+      "question": "A release passed its checks on staging. The team promotes it to prod a day later, after a developer has pushed new commits to the main branch. What does prod receive?",
+      "options": [
+        "The newest image tag found in Artifact Registry",
+        "The manifests rendered when the release was created",
+        "A copy of the configuration running on staging now",
+        "Manifests rendered again from the newest commit on main"
+      ],
+      "correct_index": 1,
+      "explanation": "Cloud Deploy renders every target's manifests once, when the release is created, and promotion reuses them. New commits only appear in a new release, so re-rendering from the newest commit is not what happens."
+    },
+    {
+      "question": "Production needs four replicas and a higher memory limit, while staging needs one replica. Both must run the same image from one release on GKE. What is the recommended setup?",
+      "options": [
+        "A separate image for each environment, built by Cloud Build with different settings",
+        "Two complete copies of every manifest kept in separate folders per environment",
+        "Kustomize overlays chosen by a Skaffold profile on each stage",
+        "Edit the rendered prod manifest by hand before you approve the rollout"
+      ],
+      "correct_index": 2,
+      "explanation": "One base plus small overlays, selected by a Skaffold profile on each pipeline stage, gives per-environment settings while the release keeps the same digest. Separate images per environment would mean production runs bytes that were never tested on staging."
+    },
+    {
+      "question": "A payments API must switch all users to a new version at once and be able to switch back instantly. The team can afford double capacity for an hour. Which strategy fits best?",
+      "options": [
+        "Blue/green with two full environments",
+        "A canary at five percent for a week",
+        "A rolling update with surge pods",
+        "A feature flag turned on for some users"
+      ],
+      "correct_index": 0,
+      "explanation": "Blue/green keeps the old and new versions fully running, so one switch moves everyone and one switch moves them back, at the cost of double capacity. A rolling update replaces instances gradually, so it can't switch everyone at once or back instantly."
+    },
+    {
+      "question": "You want to test a new Cloud Run revision through its own URL before any user reaches it, then give it 10% of traffic. Which sequence works?",
+      "options": [
+        "Create a second Cloud Run service and split traffic between them with DNS records",
+        "Deploy normally, then lower the new revision to 10% with update-traffic later",
+        "Deploy with --no-traffic --tag canary, test it, then update-traffic to 10%",
+        "Deploy with --tag canary only, which automatically keeps the new revision at 10%"
+      ],
+      "correct_index": 2,
+      "explanation": "--no-traffic keeps users on the current revision, the tag gives the new revision its own URL, and update-traffic sends it 10%. Deploying normally first would send all users to the untested revision before you could lower its share."
+    },
+    {
+      "question": "A canary has served 10% of traffic for 30 minutes. Which comparison is the best basis for deciding whether to continue?",
+      "options": [
+        "The number of commits and changed files included in the new version",
+        "Canary error rate and latency versus stable over the same window",
+        "Whether the canary's container image is smaller than the previous image",
+        "The CPU usage and duration of the build that produced the canary image"
+      ],
+      "correct_index": 1,
+      "explanation": "Success metrics compare the canary with the stable version on user-facing signals such as error rate and latency, over the same window. Build-side facts such as image size or build CPU say nothing about how users experience the new version."
+    },
+    {
+      "question": "Policy says only release managers may let a rollout into production, and developers who create releases must not approve their own changes. What should you configure?",
+      "options": [
+        "A post-deploy hook on prod that asks a release manager to confirm the change",
+        "An automation rule that promotes releases to prod after a one-hour wait on staging",
+        "requireApproval on the staging target, and the owner role for every release manager",
+        "requireApproval on prod, approver role for managers, releaser role for developers"
+      ],
+      "correct_index": 3,
+      "explanation": "requireApproval on the prod target makes every rollout there wait, roles/clouddeploy.approver lets only release managers approve, and roles/clouddeploy.releaser lets developers create and promote but not approve. An automation rule can't replace this, because it never skips a required approval."
+    },
+    {
+      "question": "Some production workloads run on a Kubernetes cluster at another cloud provider. You want the same Cloud Deploy pipeline, approvals and history for them. What do you do?",
+      "options": [
+        "Mirror the images to the other provider's registry and deploy them by hand",
+        "Give Cloud Deploy a kubeconfig file holding a long-lived service account token",
+        "Rebuild every workload on GKE in Google Cloud before deploying it with the pipeline",
+        "Register it as a GKE attached cluster and target its fleet membership"
+      ],
+      "correct_index": 3,
+      "explanation": "A GKE attached cluster is a fleet member, and a Cloud Deploy target can point to that membership, reaching the cluster through the Connect gateway. Storing a kubeconfig with a long-lived token is not how Cloud Deploy reaches clusters, and it adds a credential to protect."
+    },
+    {
+      "question": "An auditor asks who approved the production rollout last Tuesday and which exact image it contained. Where do you find both answers?",
+      "options": [
+        "Cloud Audit Logs for the approval; the release's image digest for the image",
+        "The Cloud Build trigger settings for the approval, and the Dockerfile for the image",
+        "Cloud Monitoring dashboards for the approval, and the image's latest tag for the image",
+        "The Cloud Run service's current revision and its environment variables for both"
+      ],
+      "correct_index": 0,
+      "explanation": "Admin Activity audit logs record the ApproveRollout call with the approver's identity, and the release records the image digest it delivered. A tag can move after the fact, so it can't prove which image ran last Tuesday."
+    },
+    {
+      "question": "A release reached production ten minutes ago, and errors are rising fast. The cause is not known yet. What is the best first move?",
+      "options": [
+        "Read all render and deploy logs before taking any action",
+        "Roll the prod target back to the last good release",
+        "Create a new release from the main branch with extra logging",
+        "Raise the service's maximum instances to absorb the errors"
+      ],
+      "correct_index": 1,
+      "explanation": "Mitigation comes first: gcloud deploy targets rollback creates a rollout of the last good release from its stored manifests, so users recover quickly. Reading every log first leaves users affected while you investigate, which you can do after the rollback."
+    }
+  ]
+}

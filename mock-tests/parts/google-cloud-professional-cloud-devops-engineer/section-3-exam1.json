@@ -1,0 +1,240 @@
+[
+  {
+    "exam": 1,
+    "objective": "3.1 SLIs, SLOs and SLAs",
+    "type": "single",
+    "prompt": "An online retailer runs its checkout API on a managed instance group behind a global external Application Load Balancer. The operations team currently reports reliability as the percentage of time that the VMs are in the `RUNNING` state, yet customers still report failed checkouts during periods that show 100% uptime. You need an availability SLI that reflects what customers experience. What should you do?",
+    "options": [
+      "Measure the percentage of time that every VM in the instance group passes its load balancer health check.",
+      "Measure the proportion of valid checkout requests at the load balancer that are served without a 5xx error.",
+      "Measure the number of 5xx responses per minute that the load balancer returns for the checkout API.",
+      "Measure the average CPU utilization of the instance group and treat values under 80% as available."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A good availability SLI is a ratio of good events to valid events, measured as close to the user as practical. The load balancer sees every checkout request, so the proportion of requests served without a server error reflects what customers experience.\n\n- Health-check status is a proxy for VM health; a VM can pass its health check while the checkout path fails.\n- A raw count of 5xx errors per minute is not normalized for traffic, so the same count means very different reliability at peak and at night, and it cannot be compared with a percentage target.\n- CPU utilization is a resource metric, not a measure of whether users were served.",
+    "references": [
+      {
+        "title": "SRE book: Service Level Objectives",
+        "url": "https://sre.google/sre-book/service-level-objectives/"
+      },
+      {
+        "title": "SRE workbook: Implementing SLOs",
+        "url": "https://sre.google/workbook/implementing-slos/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 SLIs, SLOs and SLAs",
+    "type": "single",
+    "prompt": "A SaaS company is about to sign contracts that promise 99.95% monthly availability, with service credits if the promise is missed. The SRE team currently runs the service against an internal SLO of 99.95%, and the error budget is often nearly spent by the end of the month. Leadership asks how to set the contractual SLA and the internal SLO. Which approach should you recommend?",
+    "options": [
+      "Set the SLA and the internal SLO both to 99.95% so that engineering and customers track the same number.",
+      "Set the SLA to 99.95% and relax the internal SLO to 99.9% so that the team has more error budget for releases.",
+      "Set the SLA to 99.9% and keep the internal SLO at 99.95%, so that the team reacts before the contract is breached.",
+      "Set the SLA to 99.99% to win contracts, and keep the internal SLO at 99.95% to protect release velocity."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "An SLA carries financial consequences, so it should be looser than the internal SLO. The gap means that the team sees the SLO at risk, and slows down or fixes problems, before customers are owed credits.\n\n- Setting both to the same value leaves no warning margin: every SLO miss is also a contract breach, and this team already nearly spends its budget each month.\n- Relaxing the internal SLO below the SLA means the team can be within its SLO while the company pays service credits.\n- Promising 99.99% when the service barely meets 99.95% guarantees breaches and credits.",
+    "references": [
+      {
+        "title": "SRE book: Service Level Objectives",
+        "url": "https://sre.google/sre-book/service-level-objectives/"
+      },
+      {
+        "title": "SRE book: Embracing risk",
+        "url": "https://sre.google/sre-book/embracing-risk/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Error budgets",
+    "type": "multiple",
+    "prompt": "A payments team has an availability SLO of 99.9% over a rolling 28-day window and a signed error budget policy. After three faulty releases in one week, the error budget for the current window is fully spent, and the product manager wants to ship a new loyalty feature next Monday. What should the team do under a typical error budget policy? (Choose two.)",
+    "options": [
+      "Pause feature releases, except urgent security and bug fixes, until the service is back within its SLO.",
+      "Lower the SLO to 99.5% for the rest of the window so that the loyalty feature can ship on schedule.",
+      "Ship the loyalty feature as planned, and add extra alerting on the payment API to catch any new failures.",
+      "Reset the error budget at the start of next week, because the faulty releases have already been rolled back.",
+      "Move engineers onto the reliability actions from the postmortems of the three faulty releases."
+    ],
+    "correct": [
+      0,
+      4
+    ],
+    "explanation": "An error budget policy says what happens when the budget is spent: feature releases stop (except urgent fixes) and the team prioritizes reliability work, such as postmortem action items, until the service is back within its SLO.\n\n- Lowering the SLO to make room for a release defeats the purpose of the SLO; targets change only through a deliberate review, not to unblock a launch.\n- Shipping anyway with more alerting keeps the change rate that caused the problem and only detects the next failure faster.\n- On a rolling window the budget recovers only as the bad days age out of the window; a rollback does not reset it.",
+    "references": [
+      {
+        "title": "SRE workbook: Example error budget policy",
+        "url": "https://sre.google/workbook/error-budget-policy/"
+      },
+      {
+        "title": "SRE book: Service Level Objectives",
+        "url": "https://sre.google/sre-book/service-level-objectives/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Cost of reliability",
+    "type": "single",
+    "prompt": "An internal reporting web app is used by analysts during office hours. It currently meets a 99.9% availability SLO, and users reach it over a corporate network and VPN that are themselves less available than the app. A director asks the team to raise the target to 99.99% by adding a second region. What should you recommend?",
+    "options": [
+      "Raise the SLO to 99.99%, because each extra nine improves user satisfaction in proportion to its cost.",
+      "Keep the 99.9% SLO, because users would not notice the extra nine while it would cost much more to run.",
+      "Raise the SLO to 99.99% but measure it only during office hours, so that the second region is not needed.",
+      "Set the SLO to 100%, because an internal app has no paying customers to justify any planned downtime."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Each additional nine costs far more in infrastructure and engineering effort, and it reduces the error budget available for change. When users already reach the app through dependencies that are less reliable than the app, they cannot perceive the improvement, so the extra cost buys nothing.\n\n- User satisfaction does not rise in proportion to cost; beyond what users can perceive, extra reliability has almost no value.\n- Redefining the measurement window to reach a number avoids the real question of whether the target serves users.\n- A 100% target is never the right goal: it leaves no budget for releases or maintenance and cannot be met.",
+    "references": [
+      {
+        "title": "SRE book: Embracing risk",
+        "url": "https://sre.google/sre-book/embracing-risk/"
+      },
+      {
+        "title": "SRE book: Service Level Objectives",
+        "url": "https://sre.google/sre-book/service-level-objectives/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Capacity planning",
+    "type": "single",
+    "prompt": "A ticketing company expects a large on-sale event in three weeks and needs 200 additional `n2-standard-8` VMs in a single zone for two days. The project's regional CPU quota is already high enough for these VMs. The company must be sure that the VMs can be created when the event starts. What should you do?",
+    "options": [
+      "Request a further CPU quota increase for the region well before the date of the on-sale event.",
+      "Raise the maximum size of the managed instance group's autoscaler by 200 VMs before the event.",
+      "Create Compute Engine reservations for the VMs in that zone so that the capacity is held for the event.",
+      "Run the extra VMs as Spot VMs so that they draw on spare capacity at a lower price during the event."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Quota is only a limit on what a project may use; it does not guarantee that the zone has the capacity. A reservation (including a future reservation made in advance) holds the capacity for the specified machine type and zone, so the VMs can be created when the event starts.\n\n- More quota still does not secure physical capacity in the zone, and the quota is already sufficient.\n- A larger autoscaler maximum only allows the group to try to add VMs; creation can still fail if the zone lacks capacity.\n- Spot VMs depend on spare capacity and can be preempted at any time, which is the opposite of a guarantee.",
+    "references": [
+      {
+        "title": "Reservations of Compute Engine zonal resources",
+        "url": "https://cloud.google.com/compute/docs/instances/reservations-overview"
+      },
+      {
+        "title": "Future reservations",
+        "url": "https://cloud.google.com/compute/docs/instances/future-reservations-overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Autoscaling",
+    "type": "single",
+    "prompt": "A news site runs its web tier on a managed instance group that autoscales on CPU utilization. New VMs need about five minutes to start and load their caches. Every weekday at 07:00, traffic triples within ten minutes, and users see slow pages until the new VMs are ready. You want to fix this with the least ongoing operational work. What should you do?",
+    "options": [
+      "Turn on predictive autoscaling for the instance group and set its initialization period to match the startup time.",
+      "Configure scale-in controls on the autoscaler so that the group removes fewer VMs after the morning peak.",
+      "Create a scheduled Cloud Scheduler job that resizes the instance group by a fixed number of VMs each morning.",
+      "Lower the autoscaler's target CPU utilization so that the group always runs with a large amount of spare VMs."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Predictive autoscaling forecasts load from the group's CPU history and adds VMs ahead of recurring peaks. With the initialization period set to the real startup time, the VMs are ready when the 07:00 traffic arrives, and it adapts as the pattern changes.\n\n- Scale-in controls limit how fast the group shrinks; they do not add VMs earlier before a peak.\n- A fixed scheduled resize needs custom tooling and manual updates whenever traffic changes, which is more ongoing work.\n- A very low CPU target keeps idle capacity all day, which wastes money and still reacts to the surge only after it starts.",
+    "references": [
+      {
+        "title": "Scaling based on predictions",
+        "url": "https://cloud.google.com/compute/docs/autoscaler/predictive-autoscaling"
+      },
+      {
+        "title": "Autoscaling groups of instances",
+        "url": "https://cloud.google.com/compute/docs/autoscaler"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Service management",
+    "type": "single",
+    "prompt": "A platform team is retiring version 1 of an internal REST API that runs on Cloud Run. Version 2 has been available for six months, but the team does not know which internal applications still call version 1. The team wants to shut version 1 down without causing an unexpected outage. What should you do first?",
+    "options": [
+      "Delete the version 1 service now, and restore it from the container image if any team reports a failure.",
+      "Set the version 1 service's maximum instances to one so that remaining callers notice slow responses.",
+      "Change version 1 to return HTTP 404 for every request so that callers are forced to migrate to version 2.",
+      "Use the service's request logs to identify the remaining callers, then agree a deprecation date with them."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "Retiring a service safely starts with finding out who still depends on it. Request logs and metrics show which clients still call version 1, so the team can contact them, agree a deprecation timeline and shut the service down when traffic has moved.\n\n- Deleting the service first turns an unknown dependency into a production outage for another team.\n- Throttling with a low instance limit degrades callers silently and still does not tell the team who they are.\n- Returning 404 to every request is an outage by design and gives callers no time to migrate.",
+    "references": [
+      {
+        "title": "SRE book: Introduction (service management)",
+        "url": "https://sre.google/sre-book/introduction/"
+      },
+      {
+        "title": "Cloud Run request logs",
+        "url": "https://cloud.google.com/run/docs/logging"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Draining and rollback",
+    "type": "multiple",
+    "prompt": "A company serves its web app from managed instance groups in `us-east1` and `europe-west1` behind a global external Application Load Balancer. A configuration change pushed only to the `us-east1` VMs one hour ago makes them return errors for every request, but they still pass their health checks. The `europe-west1` backend has enough spare capacity for all traffic. Which two actions reduce user impact the fastest? (Choose two.)",
+    "options": [
+      "Set the capacity scaler of the `us-east1` backend to zero so that the load balancer sends traffic to `europe-west1`.",
+      "Increase the number of VMs in the `us-east1` instance group so that each VM handles fewer failing requests.",
+      "Roll back the configuration change on the `us-east1` VMs to the last version that was known to work.",
+      "Investigate the root cause of the configuration error before making any change to the production system.",
+      "Recreate the `us-east1` instance group from its current instance template to replace the failing VMs."
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "In an incident, mitigate first. Setting the backend's capacity scaler to zero drains the bad region, so the load balancer sends new requests to the healthy region at once. Rolling back the faulty configuration removes the cause, after which traffic can be restored to `us-east1`.\n\n- Adding VMs with the same bad configuration only adds more failing VMs.\n- Root-cause analysis comes after users are protected; waiting extends the outage.\n- Recreating the group from the current template brings back the same faulty configuration.",
+    "references": [
+      {
+        "title": "Backend services overview",
+        "url": "https://cloud.google.com/load-balancing/docs/backend-service"
+      },
+      {
+        "title": "SRE book: Managing incidents",
+        "url": "https://sre.google/sre-book/managing-incidents/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Adding capacity",
+    "type": "single",
+    "prompt": "A ticket-booking API runs on Cloud Run with a maximum of 20 instances. During a flash sale, Cloud Monitoring shows the instance count flat at 20, request latency rising and many requests failing with HTTP 429 errors. CPU and memory per instance are normal, and the downstream database is lightly loaded. You need to reduce user impact now. What should you do?",
+    "options": [
+      "Lower the service's maximum concurrent requests per instance so that each instance handles fewer requests.",
+      "Raise the service's maximum number of instances so that Cloud Run can scale out to absorb the extra load.",
+      "Set a minimum number of instances of 20 so that instances are already running before the next sale begins.",
+      "Roll back to the previous revision of the service, because the current revision is rejecting the requests."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The instance count is pinned at the configured maximum and Cloud Run returns 429 when it cannot place requests on an instance. Resources per instance and the database have headroom, so the bottleneck is the instance limit; raising the maximum instances adds capacity immediately.\n\n- Lowering concurrency makes each instance accept fewer requests, so with the cap unchanged even more requests are rejected.\n- Minimum instances reduce cold starts but do not lift the ceiling of 20 that is causing the errors.\n- Nothing points to a faulty release: the errors come from the capacity limit, so a rollback would keep the same limit.",
+    "references": [
+      {
+        "title": "Set maximum instances for services",
+        "url": "https://cloud.google.com/run/docs/configuring/max-instances"
+      },
+      {
+        "title": "About instance autoscaling in Cloud Run",
+        "url": "https://cloud.google.com/run/docs/about-instance-autoscaling"
+      }
+    ]
+  }
+]
