@@ -1,0 +1,116 @@
+{
+  "section": "Kubernetes architecture, the API and kubectl",
+  "title": "Kubernetes architecture, the API and kubectl: Section Quiz",
+  "questions": [
+    {
+      "question": "You apply a new Deployment and its Pods stay unassigned to any node, while the Deployment and its ReplicaSet look fine. Which control plane component is most likely not doing its job?",
+      "options": [
+        "kube-controller-manager",
+        "kube-scheduler",
+        "cloud-controller-manager",
+        "etcd"
+      ],
+      "correct_index": 1,
+      "explanation": "The kube-scheduler chooses a node for each new Pod that has none. The controller manager already did its part here, because the Deployment and ReplicaSet created the Pods."
+    },
+    {
+      "question": "A node is running but its Pods never start, and the API server shows no status updates from that node. Which node component is responsible for starting Pods there and reporting back?",
+      "options": [
+        "The kubelet, which works through the CRI",
+        "The container runtime, which talks to the API server",
+        "kube-proxy, which programs the node's Service rules",
+        "CoreDNS, which registers the node's Pods"
+      ],
+      "correct_index": 0,
+      "explanation": "The kubelet finds the Pods assigned to its node, starts them through the Container Runtime Interface and reports status to the API server. kube-proxy only handles Service routing, and the runtime never talks to the API server itself."
+    },
+    {
+      "question": "A self-managed kubeadm cluster loses its only control plane disk. Why would a recent etcd backup matter most?",
+      "options": [
+        "etcd holds all cluster state, every object and its status",
+        "etcd holds the data written to PersistentVolumes",
+        "etcd holds the container images that the nodes have pulled",
+        "etcd holds the application logs from every running Pod"
+      ],
+      "correct_index": 0,
+      "explanation": "etcd is the key-value store for all cluster state, and only the API server reads and writes it, so losing it loses every object. Images live in registries and on nodes, and volume data lives in the storage system, not in etcd."
+    },
+    {
+      "question": "During a demo you run kubectl delete pod on one of the web Deployment's three Pods. Seconds later kubectl get pods shows three again. Which mechanism did this?",
+      "options": [
+        "A controller sees two Pods, not three, and creates one",
+        "Nothing happens until you run kubectl apply on the file again",
+        "The kubelet restarts the same Pod on the same node",
+        "The Deployment is marked failed until you scale it"
+      ],
+      "correct_index": 0,
+      "explanation": "Controllers run a loop: observe, compare desired with current state, and act to close the gap. The kubelet only restarts containers inside an existing Pod; it does not recreate a Pod that was deleted."
+    },
+    {
+      "question": "A manifest is rejected because the API server cannot tell which type of object it describes or which API group it belongs to. Which two fields are most likely missing?",
+      "options": [
+        "spec and status",
+        "kind and status",
+        "metadata and spec",
+        "apiVersion and kind"
+      ],
+      "correct_index": 3,
+      "explanation": "apiVersion gives the API group and version, and kind gives the type of object; with metadata and spec they are the fields you write. status is written by controllers, so you never supply it."
+    },
+    {
+      "question": "A pipeline runs kubectl create -f app.yaml on every commit, and the second run fails. Which change makes repeated runs safe?",
+      "options": [
+        "Use kubectl replace -f, which creates the objects only when they are missing",
+        "Use kubectl create -f --force, which overwrites objects that already exist",
+        "Use kubectl apply -f, which creates or updates and changes nothing if it matches",
+        "Use kubectl run with the same file, which skips objects already present"
+      ],
+      "correct_index": 2,
+      "explanation": "kubectl apply is declarative: it compares the files with the live objects and creates, updates or leaves them alone, so a second run changes nothing. kubectl create is imperative and fails when the object already exists."
+    },
+    {
+      "question": "Two teams use the namespaces shop and blog. Which of these objects would they share across the whole cluster, outside any namespace?",
+      "options": [
+        "A Service",
+        "A StorageClass",
+        "A ConfigMap",
+        "A Deployment"
+      ],
+      "correct_index": 1,
+      "explanation": "StorageClasses are cluster-scoped, like Nodes, PersistentVolumes, ClusterRoles and Namespaces themselves. ConfigMaps, Deployments and Services are namespaced, so each team has its own."
+    },
+    {
+      "question": "You add a link to the build that produced an image, and you also want a Service to send traffic to these Pods. Where should each piece of information go?",
+      "options": [
+        "Both in annotations, which Services can select on",
+        "The link in an annotation, the matching key in a label",
+        "The link in a label, the matching key in an annotation",
+        "Both in labels, so the Service can match either one"
+      ],
+      "correct_index": 1,
+      "explanation": "Labels identify objects, and selectors, such as a Service's, match on labels. Annotations hold non-identifying notes such as links and change causes, and you cannot select on them."
+    },
+    {
+      "question": "A team installs a CustomResourceDefinition for kind Database and applies a Database object, but no Pods or volumes appear. What is missing?",
+      "options": [
+        "A Service, because custom resources only exist once exposed",
+        "A newer API version, because custom kinds need v1beta1",
+        "A restart of the API server so it can load the new kind",
+        "A controller, such as an operator, that watches and acts on it"
+      ],
+      "correct_index": 3,
+      "explanation": "A CRD only adds a new kind to the API, so a custom resource on its own is just stored data. An operator is a controller plus CRDs that holds the operational knowledge to create and manage the real resources."
+    },
+    {
+      "question": "Your cluster runs Kubernetes v1.36 and you need to reach v1.38. Which plan follows the release cycle and deprecation rules?",
+      "options": [
+        "Jump the control plane to v1.38, since beta APIs are never removed",
+        "Upgrade nodes first, then jump the control plane straight to v1.38",
+        "Move the control plane to v1.37, then v1.38, then the nodes and add-ons",
+        "Upgrade only kubectl, since it works with any API server version"
+      ],
+      "correct_index": 2,
+      "explanation": "Upgrade the control plane one minor version at a time, then the nodes, because a kubelet may be older than the API server but never newer, then the add-ons. Deprecated beta APIs are removed after their notice period, so check the release notes for each version you cross."
+    }
+  ]
+}

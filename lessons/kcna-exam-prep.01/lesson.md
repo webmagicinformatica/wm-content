@@ -63,7 +63,7 @@ The curriculum names no Kubernetes version. Kubernetes v1.38 is current in Decem
 
 ## Why KCNA can lead further
 
-KCNA is one of the five certifications that together earn the **Kubestronaut** title from the CNCF. The other four are the Kubernetes and Cloud Security Associate (KCSA), CKA, CKAD and CKS. You don't need to plan that far today, but it shows where KCNA sits: the foundation the other four build on.
+KCNA is one of the five certifications that together earn the **Kubestronaut** title from the CNCF. The other four are the Kubernetes and Cloud Native Security Associate (KCSA), CKA, CKAD and CKS. You don't need to plan that far today, but it shows where KCNA sits: the foundation the other four build on.
 
 ## How the study path maps to the domains
 
