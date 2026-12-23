@@ -1,0 +1,149 @@
+# Lab: Write the executive readout and business case
+
+**Goal:** turn the Saffron Freight pilot results into a one-page business case with a conservative and an expected value, then write an eight-slide executive readout that ends with a clear recommendation: go, extend or stop.
+
+**Where and cost:** your private `fde-playbook` folder of Markdown documents on your computer (or a private GitHub repository). About 35 minutes. Nothing to install and nothing to pay.
+
+**Before you start:** continue in your `fde-playbook` folder from the earlier labs, and keep your scope document (`03-pilot-scope.md`) open for its success metrics and kill criteria. Saffron Freight, Aster AI and every person here are fictional, and all figures are made up for the exercise. Use a calculator or a spreadsheet for the sums, and check each one twice.
+
+## The case material
+
+**The pilot.** An assistant drafts replies to "where is my shipment?" (WISMO) tickets in HelpDesk Cloud, using shipment status from TrackOne. Agents approve or edit every draft; nothing is sent automatically. 40 agents in Pune, 6 weeks.
+
+**Saffron's volumes and costs (from Saffron).**
+
+| Figure | Value | Source |
+|---|---|---|
+| Support tickets per month | about 60,000 | Saffron's HelpDesk Cloud data |
+| Share that are WISMO | about 45% | Saffron's data, confirmed in your profiling lab |
+| Loaded cost of an agent hour | ₹450 | Saffron's finance team |
+| Support agents | about 300, in Pune and Coimbatore | Meera Iyer |
+
+**Agreed success metrics, guardrails and kill criterion (from the scope document).**
+
+- Median WISMO handling time from 9 minutes to 6 minutes by week 6.
+- Draft accuracy at least 90% on the golden set.
+- At least 60% of drafts accepted with no or light edits.
+- Guardrails: CSAT not below 78%; no reply with a wrong shipment status sent to a customer.
+- Kill criterion: draft accuracy under 80% on the golden set at the end of week 3 means stop or change approach.
+
+**Measured results.**
+
+| Measure | Baseline | Week 3 | Week 6 |
+|---|---|---|---|
+| Median WISMO handling time | 9 minutes | 7.4 minutes | 6.5 minutes |
+| Draft accuracy (golden set) | not applicable | 88% | 92% |
+| Drafts accepted with no or light edits | not applicable | 55% | 68% |
+| CSAT | 78% | 78% | 79% |
+| Wrong status sent to a customer | not applicable | none | none (two caught by agents before sending) |
+
+The handling times are measured from HelpDesk Cloud timestamps, ticket opened to reply sent, so they include the agent's time to read and edit the draft.
+
+**Costs at full WISMO volume (illustrative, from Vikram Rao, Aster AI's account executive, and Anil Desai, Saffron IT).**
+
+| Cost | Per month | One-time |
+|---|---|---|
+| Aster AI platform usage for about 27,000 drafts | ₹1,20,000 | |
+| Integration upkeep by Saffron IT (40 hours at ₹900) | ₹36,000 | |
+| Quality spot checks and monthly golden-set re-run by team leads (30 hours at ₹600) | ₹18,000 | |
+| Aster AI support plan | ₹25,000 | |
+| Integration hardening and rollout (Aster AI services) | | ₹2,00,000 |
+| Training 300 agents for one hour at ₹450 | | ₹1,35,000 |
+
+**Field notes from the pilot.**
+
+- Week 4: after a weekend change by Saffron IT, TrackOne returned status codes in a new format (`IN_TRANSIT` became `in-transit`). About half of Monday morning's drafts said "status unknown" until the mapping was fixed the same day. Agents caught it; no wrong status was sent.
+- Agents say drafts save them two or three system look-ups per ticket. Sneha, who answers about a third of her tickets in Hindi, edits Hindi drafts more heavily.
+- Kunal Shah, a sceptical team lead, now supports the pilot but wants refund-status tickets next. That was deferred to phase two.
+- Coimbatore and Hindi-first queues were out of scope and have not been tested.
+
+## Step 1: Do the sums
+
+1. Create `09-business-case.md` in your `fde-playbook` folder with the heading `# Saffron Freight: WISMO drafting business case`.
+2. Add `## Inputs` and copy the inputs into a table with a **Source** column. Mark each figure as **Saffron's**, **measured in the pilot** or **Aster AI's**.
+3. Work out the WISMO tickets per month, the minutes saved per ticket (baseline minus week 6), and the hours saved per month.
+4. Work out the expected monthly value at ₹450 an hour.
+
+## Step 2: Build the two columns
+
+1. Add `## Monthly value` with a table: rows for tickets counted, minutes saved, hours saved, value, monthly costs and net value; columns **Conservative** and **Expected**.
+2. For the conservative column, count savings only on drafts that agents accepted (68% of WISMO tickets). Keep costs the same in both columns, because every WISMO ticket gets a draft.
+3. Add `## One-time costs and payback`: total the one-time costs and divide by the net monthly value for each column to get the payback period in months.
+4. Add `## Assumptions` as a numbered list. Include at least: whose numbers are used; why the conservative column is lower; that the saving uses medians; that Coimbatore and Hindi results are untested; that saved time is capacity, not cash, until Saffron changes hiring, overtime or workload.
+5. Add `## Value that isn't money` with two or three plain sentences backed by the field notes. Do not put a rupee value on them.
+
+## Step 3: Write the readout outline
+
+1. Create `09-exec-readout.md` with the heading `# Saffron Freight pilot: executive readout`.
+2. Add eight `##` headings, one per slide: `1. Problem and goal`, `2. What we built`, `3. Results against success metrics`, `4. Guardrails and kill criterion`, `5. What we learned`, `6. Business case`, `7. Recommendation`, `8. Plan and asks`.
+3. Under each heading write three to six bullets, the words that would go on the slide.
+4. On slide 3, use a table with **Metric**, **Target**, **Week 6** and **Status**. Write the status in plain words (met, narrowly missed, held).
+5. On slide 7, write the recommendation in one line (go, extend or stop), then the reasons and the conditions.
+6. On slide 8, list the phases, the owner of each action at Saffron and Aster AI, the dates or weeks, and the decisions you need in the meeting.
+7. At the end, add `## Pre-wiring` with the people you will brief before the meeting and what each needs to hear first.
+
+## Step 4: Check the recommendation
+
+1. Re-read the kill criterion in your scope document. Was it triggered at week 3? Write one sentence on slide 4 that says so.
+2. Make sure the missed handling-time target appears on slide 3 in plain words, not rounded and not buried.
+3. Check that the recommendation follows from the evidence: if you say "go", the conditions must cover the missed target and the week-4 incident; if you say "extend", say what the extension must prove and by when.
+4. Go through the checklist below and fix any gap.
+
+## Check your work
+
+- [ ] The business case shows a conservative and an expected value with full costs subtracted.
+- [ ] Every input is labelled with its source, and Saffron's own numbers are marked as theirs.
+- [ ] Review time is handled: you explain that the measured handling time already includes it, and team leads' quality reviews appear as a cost.
+- [ ] Assumptions are numbered and include capacity versus cash and the untested Coimbatore and Hindi queues.
+- [ ] The readout has eight slides, and the results slide shows the 6.5-minute result against the 6-minute target honestly.
+- [ ] The recommendation is go, extend or stop, with reasons and conditions, and it is consistent with the kill criterion.
+- [ ] The plan names owners and dates, and the pre-wiring list names Meera Iyer first.
+
+## Clean up
+
+Nothing to clean up. Keep `09-business-case.md` and `09-exec-readout.md`: the handover lab and the capstone build on them.
+
+## Model answer (key parts)
+
+**The sums.**
+
+| | Conservative | Expected |
+|---|---|---|
+| WISMO tickets counted per month | 18,360 (68% of 27,000) | 27,000 (45% of 60,000) |
+| Minutes saved per ticket | 2.5 | 2.5 |
+| Hours saved per month | 765 | 1,125 |
+| Value at ₹450 an hour | ₹3,44,250 | ₹5,06,250 |
+| Monthly running costs | ₹1,99,000 | ₹1,99,000 |
+| **Net value per month** | **₹1,45,250** | **₹3,07,250** |
+| One-time costs | ₹3,35,000 | ₹3,35,000 |
+| Payback | about 2.3 months | about 1.1 months |
+
+Checks: 27,000 x 2.5 = 67,500 minutes = 1,125 hours; 1,125 x 450 = 5,06,250. Monthly costs: 1,20,000 + 36,000 + 18,000 + 25,000 = 1,99,000. One-time: 2,00,000 + 1,35,000 = 3,35,000. Over a year, net value is about ₹17.4 lakh (conservative) to ₹36.9 lakh (expected) before the one-time costs.
+
+**Key assumption to state plainly.** 1,125 hours a month is capacity. It becomes cash only if Saffron hires fewer agents for the next festive peak, cuts overtime, or moves agents to work it currently cannot do.
+
+**Slide 3, results.**
+
+| Metric | Target | Week 6 | Status |
+|---|---|---|---|
+| Median WISMO handling time | 6 minutes (from 9) | 6.5 minutes | Narrowly missed (2.5 minutes saved) |
+| Draft accuracy | at least 90% | 92% | Met |
+| Accepted with no or light edits | at least 60% | 68% | Met |
+| CSAT | not below 78% | 79% | Held |
+| Wrong status sent | none | none; two caught by agents | Held |
+
+**Slide 4.** Kill criterion (accuracy under 80% at week 3) not triggered: accuracy was 88% at week 3.
+
+**Slide 7, recommendation.** Go, in phases, with conditions.
+
+- Reasons: accuracy and adoption targets met, both guardrails held, handling time improved by 2.5 minutes and was still falling between week 3 and week 6, and the business case is positive even in the conservative column.
+- Condition 1: phase one covers all WISMO agents in Pune, with agent approval of every draft kept.
+- Condition 2: re-measure median handling time four weeks into phase one; the target stays 6 minutes. If it does not improve, review the drafts that agents edit most heavily.
+- Condition 3: alerts on unknown TrackOne status values and a runbook entry, from the week-4 incident.
+- Condition 4: Coimbatore and Hindi replies only after their own golden-set check.
+
+An "extend" recommendation is also acceptable if it says what the extension must prove (for example, a stable median at or below 6 minutes over four more weeks with the same 40 agents) and by when.
+
+**Slide 8, asks.** Rajesh Nair: approve phase one and the budget. Anil Desai: production access and the monitoring alert. Vikram Rao: the production contract. Meera Iyer: rollout schedule and training dates for the Pune team leads.
+
+**Pre-wiring.** Meera Iyer first (the recommendation and the missed target), then Anil Desai (the IT plan and upkeep hours), then Fatima Sheikh (production security conditions), then Kunal Shah (refund-status tickets in phase two).
