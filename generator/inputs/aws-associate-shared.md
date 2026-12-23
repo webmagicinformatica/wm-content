@@ -137,3 +137,45 @@ and `aws-security` lessons; courses that need the architect's overview should us
 | `aws-dev.45` | Troubleshooting AWS applications: errors, throttling, timeouts, permissions and failed deployments |
 | `aws-dev.46` | Optimizing applications: concurrency, compute sizing, connection pooling and messaging |
 | `aws-dev.47` | Caching for performance: Amazon CloudFront, API Gateway caching, ElastiCache and DAX |
+
+## Module `aws-devops` (owned by CB25, AWS Certified DevOps Engineer – Professional DOP-C02)
+
+Professional-depth DevOps lessons (wave 6, 23 Dec 2026), written course-neutral for any AWS course. They build on the
+`aws-dev.*` CI/CD lessons (CodeBuild, CodePipeline, CodeDeploy, SAM, CDK) and the `aws-ops.*` operations lessons, which
+CB25 reuses as written. Other sessions: list these keys instead of writing the same topic again.
+
+| Key | Title |
+|---|---|
+| `aws-devops.01` | Pipeline sources and triggers: AWS CodeConnections, GitHub, GitLab, AWS CodeCommit and Amazon S3 |
+| `aws-devops.02` | AWS CodePipeline V2 in depth: triggers, variables, execution modes and stage conditions |
+| `aws-devops.03` | Multi-account pipelines: cross-account roles, KMS-encrypted artifacts and deployment accounts |
+| `aws-devops.04` | Automated tests in AWS pipelines: CodeBuild test reports, code coverage and pull request builds |
+| `aws-devops.05` | Testing at scale: load tests, performance benchmarks, CloudWatch Synthetics canaries and exit codes |
+| `aws-devops.06` | Security scans in the pipeline: Amazon Inspector, SBOMs, secret scanning and quality gates |
+| `aws-devops.07` | Artifact repositories at scale: AWS CodeArtifact, Amazon S3 and Amazon ECR replication and pull through cache |
+| `aws-devops.08` | EC2 Image Builder: recipes, components, pipelines and distributing AMIs and container images |
+| `aws-devops.09` | Deploying containers safely: Amazon ECS rolling, blue/green, linear and canary deployments, and Amazon EKS |
+| `aws-devops.10` | Immutable vs mutable deployments on EC2: instance refresh, Elastic Beanstalk policies and storage patterns |
+| `aws-devops.11` | CloudFormation on instances: cfn-init, cfn-signal, creation policies, update policies and wait conditions |
+| `aws-devops.12` | Extending CloudFormation: custom resources, macros, modules, nested stacks and Hooks |
+| `aws-devops.13` | Governed, reusable infrastructure: AWS Service Catalog, CloudFormation Guard and AWS CDK Aspects |
+| `aws-devops.14` | Choosing configuration management: Systems Manager, AWS Config, AWS AppConfig and the end of AWS OpsWorks |
+| `aws-devops.15` | Automating account vending: Account Factory, AFT, Customizations for Control Tower and Organizations APIs |
+| `aws-devops.16` | Fleet inventory, desired state and compliance with Systems Manager |
+| `aws-devops.17` | Operational automation with code: AWS Lambda, the AWS SDKs and AWS Step Functions |
+| `aws-devops.18` | Resilience from business requirements: SLAs, single points of failure and Multi-AZ by design |
+| `aws-devops.19` | Multi-Region designs: Route 53 failover, DynamoDB global tables, Aurora Global Database, S3 replication and CloudFront origin failover |
+| `aws-devops.20` | EC2 Auto Scaling in depth: target tracking, step, scheduled and predictive scaling, warm pools and lifecycle hooks |
+| `aws-devops.21` | Scaling containers and serverless: ECS capacity providers, Karpenter, Lambda concurrency and DynamoDB auto scaling |
+| `aws-devops.22` | Disaster recovery strategies: backup and restore, pilot light, warm standby and multi-site |
+| `aws-devops.23` | Automated recovery: health checks, EC2 automatic recovery, Route 53 ARC and AWS Elastic Disaster Recovery |
+| `aws-devops.24` | CloudWatch at scale: metric streams, anomaly detection and Contributor Insights |
+| `aws-devops.25` | Real-time log processing: subscription filters, Kinesis, Firehose, Lambda, OpenSearch and central logging |
+| `aws-devops.26` | Storing and analysing logs: KMS encryption, retention, S3 lifecycle, Athena and Amazon Quick Sight |
+| `aws-devops.27` | Operational events: AWS Health, CloudTrail and EventBridge with fan-out, queue and workflow patterns |
+| `aws-devops.28` | AWS Config remediation at scale: custom rules, automatic remediation and organization conformance packs |
+| `aws-devops.29` | Troubleshooting failed deployments: CodePipeline, CodeBuild, CodeDeploy and CloudFormation |
+| `aws-devops.30` | Troubleshooting scaling and containers: Auto Scaling activities, ECS task failures and EKS pods |
+| `aws-devops.31` | Root cause analysis on AWS: Systems Manager OpsCenter, CloudWatch investigations and AWS Health |
+| `aws-devops.32` | Security controls across accounts and Regions: Security Hub central configuration, Control Tower controls and automated response |
+| `aws-devops.33` | Detecting security events: exposed access keys, public buckets, drift and anomalous API activity |
