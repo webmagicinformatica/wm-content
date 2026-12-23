@@ -48,7 +48,7 @@ You can tidy a value as you insert it:
 | `{{ $json.name.split(' ')[0] }}` | `Asha` from `Asha Rao`: the first word |
 | `{{ $json.phone ?? 'unknown' }}` | the phone number, or `unknown` when the field is missing |
 
-The `??` part gives a **default value**. If the field on the left is missing (not set at all), the value on the right is used instead. A field that holds empty text is not replaced. This stops messages that say "Phone: undefined".
+The `??` part gives a **default value**. If the field on the left is missing or null (it has no value at all), the value on the right is used instead. A field that holds empty text is not replaced. This stops messages that say "Phone: undefined".
 
 ## The live preview and errors
 

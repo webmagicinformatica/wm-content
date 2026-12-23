@@ -45,7 +45,7 @@ The **history** icon in the header opens the **version history**. From there you
 - **restore** an earlier version to work on it, without changing what runs in production;
 - **publish** another version, for example to go back to the last one that worked;
 - **unpublish** the workflow;
-- **name** a version, such as `v1 routing`, so it is easy to find later. Named versions are kept when older history is cleared. Naming versions depends on your plan; check the current documentation.
+- **name** a version, such as `v1 routing`, so it is easy to find later. Named versions are kept when older history is cleared. Naming versions and how far back the history goes depend on your plan (on the free self-hosted edition, about the last 24 hours); check the current documentation.
 
 ## Keeping workflows findable
 

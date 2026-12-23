@@ -61,10 +61,10 @@ Message: {{ $json.message.slice(0, 200) }}
 
 ## Step 3: Send yourself a test
 
-1. Select **Execute workflow** and open the `Form` node's **Test URL** in another tab. The workflow has two triggers now (`Form` and the Manual Trigger of the `Get new requests` branch), so if n8n asks which trigger to run, choose `Form`.
+1. Select **Execute workflow** and open the `Form` node's **Test URL** in another tab. If n8n asks which trigger to run, choose `Form`.
 2. Submit: Name `Ravi Kumar`, Email `ravi@example.com`, Topic `Technical`, Message `The checkout page shows an error after I enter my card.`
 3. Check your inbox or Telegram. You should get one message with the name, the email address and the message text.
-4. Look for empty spots, such as `From:  ()`. An empty value means a field name is wrong: open `Notify technical`, check the preview under each field and fix it.
+4. An empty spot, such as `From:  ()`, means a field name is wrong: check the preview under each field of `Notify technical`.
 5. Submit one **Billing** request too. It's saved to the data table, but no message is sent.
 
 ## Step 4: Check the credential is kept apart
@@ -80,4 +80,4 @@ Message: {{ $json.message.slice(0, 200) }}
 
 ## Clean up
 
-Keep the credential and the `Notify technical` node: the daily digest uses the same channel later. If you publish `Request desk` again now, real Technical submissions will message you, so publish only when you want that. If you created a Telegram bot only for this lab and stop using it later, you can delete it by sending `/deletebot` to @BotFather, then delete the Telegram credential in n8n.
+Keep the credential and `Notify technical`: the daily digest uses the same channel. If you publish `Request desk` again now, real Technical submissions will message you, so publish only when you want that. If you created a Telegram bot only for this lab and stop using it later, you can delete it by sending `/deletebot` to @BotFather, then delete the Telegram credential in n8n.

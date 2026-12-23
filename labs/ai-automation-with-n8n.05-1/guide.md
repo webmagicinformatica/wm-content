@@ -8,7 +8,6 @@
 
 - Continue in `Request desk` from the extraction lab: the Information Extractor feeds `Save request` (the Data table insert), and the `requests` data table has a `category` column.
 - You need the chat model credential you created earlier.
-- If `Request desk` is published, your edits are saved as a draft. The production form keeps running the published version until you publish again.
 
 ## Step 1: Add the Text Classifier
 
@@ -58,7 +57,7 @@ The classifier now shows four outputs: Billing, Technical, Sales and Other.
 3. After each run, see which classifier output the item took on the canvas.
 4. Open the `requests` data table from your project's **Data tables** tab and read the `category` column.
 
-If a request lands in the wrong category, improve that category's description (what belongs, what doesn't, an example) and submit it again. The description is almost always the cause.
+If a request lands in the wrong category, improve that category's description (what belongs, what doesn't, an example) and submit it again.
 
 ## Check your work
 
