@@ -28,6 +28,8 @@ The DevOps Research and Assessment (DORA) programme describes four delivery metr
 
 The first two measure speed; the last two measure stability. Older material calls the last one "time to restore service". Track all four together: speed without stability just moves outages faster.
 
+DORA's current guide adds a fifth metric, **deployment rework rate**: the share of deployments that are unplanned and happen because of a production incident. It also groups the metrics as throughput and instability, so check the DORA site for the current wording.
+
 ## Flow metrics in Azure Boards
 
 Azure Boards Analytics provides dashboard widgets for the flow of work:

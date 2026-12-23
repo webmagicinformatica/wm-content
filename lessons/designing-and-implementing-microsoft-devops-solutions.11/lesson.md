@@ -75,7 +75,7 @@ The hook gives fast feedback; the server gives the guarantee.
 
 ## Hooks and coding agents
 
-Agents that commit with Git run your hooks too, as long as the hooks are installed where they work. An agent session in your editor uses your clone, so it meets your hooks. For Copilot cloud agent, you can install them in its setup workflow, `.github/workflows/copilot-setup-steps.yml`. A failing hook then gives the agent the same quick feedback it gives you, and it can fix the problem before it pushes.
+Agents that commit with Git run your hooks too, as long as the hooks are installed where they work. An agent session in your editor uses your clone, so it meets your hooks. For Copilot cloud agent, you can install them in its setup workflow, `.github/workflows/copilot-setup-steps.yml`, so they are present in the agent's environment. Where the agent's commits run them, a failing hook gives it the same quick feedback it gives you. Either way, the server-side checks below are what actually guard the branch.
 
 Keep hooks **fast**: a few seconds for `pre-commit`, and only on staged files. Put slow test suites in `pre-push` or in the pipeline. Slow hooks tempt people, and agents, to use `--no-verify`.
 

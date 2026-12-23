@@ -101,7 +101,7 @@ GitHub Agentic Workflows themselves are free. You pay for Actions minutes plus i
 ## Try it
 
 1. In a test repository, run `gh extension install github/gh-aw`.
-2. Save the example above as `.github/workflows/issue-triage.md` and run `gh aw compile`.
+2. Save the example above as `.github/workflows/issue-triage.md` and run `gh aw compile`. If the Copilot engine needs a token, run `gh aw secrets bootstrap` or follow the setup documentation.
 3. Commit both files to the default branch, then open a test issue.
 4. Watch the run in the Actions tab and check the label and comment.
 5. Clean up: close the test issue, and delete both workflow files if you don't want to keep them.

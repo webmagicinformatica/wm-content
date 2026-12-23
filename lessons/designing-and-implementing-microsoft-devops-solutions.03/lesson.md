@@ -4,7 +4,7 @@ A customer reports that the checkout page sometimes times out. Who hears about i
 
 ## Four phases and their hand-offs
 
-Every change moves through the same four phases. What matters most is the hand-off between them, because that is where work waits and information gets lost.
+Every change moves through four phases. The hand-offs between them are where work waits and information gets lost.
 
 | Phase | What happens | Typical tools |
 |---|---|---|
@@ -13,16 +13,16 @@ Every change moves through the same four phases. What matters most is the hand-o
 | Deploy | A release pipeline moves the build through environments with checks | Azure Pipelines environments, GitHub Actions environments |
 | Operate | Monitoring, alerts and incidents in production | Azure Monitor, Application Insights |
 
-Operate is not the end. What you learn in production, such as an alert, a slow page or a customer request, goes back to plan as a new work item. That is why the flow is drawn as a loop, not a line.
+Operate is not the end: what you learn in production goes back to plan as a new work item. That is why the flow is drawn as a loop, not a line.
 
 ## Kanban or sprints
 
-Two ways of pacing work are common:
+Two ways of pacing work:
 
 - **Kanban** is pull-based. Work moves across board columns when someone has capacity, and **work in progress (WIP) limits** cap how many items a column can hold. When a column is full, the team finishes work before starting more. Azure Boards shows WIP limits on its Kanban board columns.
 - **Scrum** works in fixed **sprints**, for example two weeks. The team commits to a set of items, delivers them and reviews the result.
 
-Kanban suits a steady stream of support and operations work. Sprints suit planned feature work with regular reviews. Either way, keep batches small: a small change is easier to review, test and roll back.
+Kanban suits a steady stream of support work; sprints suit planned feature work. Either way, keep batches small: a small change is easier to review, test and roll back.
 
 For code, **GitHub flow** fits both: create a short-lived branch from `main`, open a pull request, get a review and green checks, merge, and deploy.
 
@@ -36,11 +36,11 @@ A feedback cycle is the time between doing something and learning whether it wor
 - **Production alerts** from Azure Monitor tell you when users are affected.
 - **Customer feedback** arrives as issues or bugs and goes onto the backlog.
 
-The shorter the loop, the cheaper the fix. A failing unit test costs a few minutes. The same bug found by a customer costs an incident, a hotfix and some trust.
+The shorter the loop, the cheaper the fix: a failing unit test costs minutes, while the same bug found by a customer costs an incident and a hotfix.
 
 ## Notifications that help
 
-Feedback only helps if it reaches someone who can act. Too many notifications are as bad as none, because people stop reading them.
+Feedback only helps if it reaches someone who can act; too many notifications are as bad as none.
 
 - In **Azure DevOps**, use **notification subscriptions** at personal, team, project or organization level. Route a failed build to the team that owns the pipeline, not to everyone.
 - In **GitHub**, people choose what to **watch**: participating and @mentions only, all activity, or custom events such as releases. Teams can be notified through CODEOWNERS review requests.
@@ -50,12 +50,12 @@ Feedback only helps if it reaches someone who can act. Too many notifications ar
 
 Traceability means you can follow a change in both directions. Decide the links up front:
 
-- Every **commit and pull request** links to a work item or issue. In GitHub, `AB#123` links to Azure Boards work item 123, and `Fixes #45` closes GitHub issue 45 when the pull request merges.
+- Every **commit and pull request** links to a work item or issue. In GitHub, `AB#123` links to Azure Boards work item 123, and `Fixes #45` in a pull request closes GitHub issue 45 when the pull request merges into the default branch.
 - Every **build** records the commit it built and the work items it includes.
 - Every **release** lists the builds, and so the changes, that it deployed.
 - Every **bug** records the build or release it was found in, using the **Found In** field on Azure Boards bugs.
 
-With these links, you can answer "what changed?" during an incident quickly.
+With these links, you can answer "what changed?" quickly during an incident.
 
 ## Where AI fits
 
@@ -65,7 +65,7 @@ AI agents now take part in the flow, so the design must say who approves what:
 - **Copilot code review** can join pull requests as an extra reviewer. It adds comments; it doesn't replace a human approval.
 - Operations agents such as **Azure SRE Agent** can investigate alerts and raise issues, which bring incidents back into planning.
 
-Write these rules down and enforce them with branch protection and environment approvals.
+Enforce these rules with branch protection and environment approvals.
 
 ## Worked example
 

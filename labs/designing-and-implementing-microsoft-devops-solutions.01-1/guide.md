@@ -30,8 +30,8 @@ Create the three places you'll practise in: an Azure DevOps project, a GitHub re
 
 ## Check what is free
 
-1. Select **Organization settings** (bottom left) > **Billing**.
-2. Note the number of free **Basic** users and the parallel jobs listed for **Microsoft-hosted** and **Self-hosted** CI/CD.
+1. Select **Organization settings** (bottom left) > **Billing** and note the number of free **Basic** users.
+2. Select **Organization settings** > **Parallel jobs** and note the parallel jobs listed for **Microsoft-hosted** and **Self-hosted**.
 3. If Microsoft-hosted parallel jobs show **0**, request the free grant: open the form linked from the Azure Pipelines documentation page "Configure and pay for parallel jobs" and submit your organization name. Approval can take a few business days.
 4. Until it's approved, you can still run pipelines on a self-hosted agent (one self-hosted parallel job is free). Later labs say when you need hosted agents.
 

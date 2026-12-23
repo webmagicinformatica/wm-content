@@ -30,11 +30,11 @@ Continue with `az401-lab` and `az401-app` from the earlier labs. You need Projec
 
 ## Send a change through Azure Repos
 
-1. Go to **Repos > Files**, open `README.md`, select **Edit**, add a line, then **Commit**. In the dialog, choose **Create a new branch**, name it `readme-policy` and select **Commit**. A pull request form opens (or select **Create a pull request**).
+1. Go to **Repos > Files**, open `README.md`, select **Edit**, add a line, then **Commit**. In the commit dialog, change the branch name to `readme-policy` (a new branch, because `main` now refuses direct pushes), keep **Create a pull request** selected and select **Commit**. A pull request form opens.
 2. Select **Create**. On the pull request, select **Complete**. The button is unavailable, and the **Policies** panel lists what's missing: a reviewer and a linked work item.
 3. Under **Work items**, select **+** and link one of your user stories.
 4. Add a comment on a line of the change with **+ Add comment**, then mark it **Resolved**.
-5. If you have a second account, ask it to **Approve**. Otherwise, add yourself as a reviewer to see that your own approval doesn't satisfy the policy.
+5. If you have a second account, ask it to **Approve**. Otherwise, approve it yourself and see that the policy still isn't met, because requestors can't approve their own changes. To finish the lab alone, temporarily select **Allow requestors to approve their own changes** in the reviewer policy, then clear it again after you complete the pull request.
 6. When all required policies pass, select **Complete**; the only merge type offered is **Squash commit**.
 
 ## Create a ruleset in GitHub

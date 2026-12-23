@@ -49,7 +49,7 @@ The certification page lists **AZ-401** as the required exam. An earlier announc
 
 ## Worked example
 
-Ravi has six weeks and about eight hours a week. He gives roughly 18 hours to pipelines, 8 each to processes, security and instrumentation, and 6 to source control, and keeps the rest for the practice exams. Each week ends with the section's lab, so the YAML, KQL and Bicep he reads about he also runs.
+Ravi has six weeks and about eight hours a week. He keeps the last week for the practice exams, which leaves about 40 hours. He gives roughly 15 of them to pipelines, 7 each to processes, security and instrumentation, and 4 to source control. Each week ends with the section's lab, so the YAML, KQL and Bicep he reads about he also runs.
 
 ## Try it
 

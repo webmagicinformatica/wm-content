@@ -46,7 +46,7 @@ The weight shift matters for study time: monitoring and security are no longer t
 ## What it means for you
 
 - **You booked AZ-400 already:** an exam you pass before the retirement date counts toward DevOps Engineer Expert under the rules in place on that day. After 1 February 2027 you can't take AZ-400, so plan for AZ-401.
-- **You hold DevOps Engineer Expert:** you keep the badge you earned and it stays on your transcript. Renewal ends with the renewal assessment, and Microsoft hadn't published a transition path for holders when this was written, so watch the certification page.
+- **You hold DevOps Engineer Expert:** it stays active until its expiry date, but you can't renew it after the renewal assessment retires, and Microsoft hadn't published a transition path for holders when this was written, so watch the certification page.
 - **You are starting now:** go straight to AZ-401. Check its prerequisites on the certification page, because sources disagreed during the beta.
 
 In every case, look at your Microsoft Learn profile and the official pages, not forum posts, for the current rules.

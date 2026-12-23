@@ -35,6 +35,8 @@ A YAML pipeline in Azure Pipelines picks up an environment's checks when a deplo
 ```yaml
 name: ci-cd
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
 permissions:
@@ -49,6 +51,7 @@ jobs:
 
   deploy:
     needs: test
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     environment: production
     steps:
@@ -56,7 +59,7 @@ jobs:
       - run: ./deploy.sh
 ```
 
-The `test` job is the quality gate: if a test fails, or Jest's coverage threshold in `package.json` is not met, the job fails. On pull requests, a ruleset makes that same check required before merge. The `deploy` job runs only after `test` succeeds, and because it targets the `production` environment it waits for that environment's required reviewers and any other protection rules.
+The `test` job is the quality gate: if a test fails, or Jest's coverage threshold in `package.json` is not met, the job fails. On pull requests, a ruleset makes that same check required before merge. The `deploy` job runs only for pushes to `main`, and only after `test` succeeds, and because it targets the `production` environment it waits for that environment's required reviewers and any other protection rules.
 
 ## AI assistance around the gates
 

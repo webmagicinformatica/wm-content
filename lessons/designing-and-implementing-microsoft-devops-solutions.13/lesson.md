@@ -42,7 +42,7 @@ The price is responsibility: **you patch, secure and scale them**. A self-hosted
 
 - **Azure Pipelines** has a free tier of Microsoft-hosted and self-hosted parallel jobs, and you buy more parallel jobs as you grow. New organizations may need to request the free grant.
 - **GitHub Actions** includes a number of minutes each month depending on your plan, then bills per minute; larger runners always cost more per minute.
-- **Self-hosted runners on GitHub** don't use your included minutes. Self-hosted agents in Azure Pipelines still need **self-hosted parallel jobs**.
+- **Self-hosted runners on GitHub** have not been billed against your included minutes. GitHub announced a per-minute platform charge for self-hosted runners in December 2025 and then postponed it, so check the current pricing page. Self-hosted agents in Azure Pipelines still need **self-hosted parallel jobs**.
 
 Prices and included amounts change, so check the current pricing pages before you plan a budget.
 

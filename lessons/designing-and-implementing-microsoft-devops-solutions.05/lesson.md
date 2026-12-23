@@ -74,12 +74,13 @@ changelog:
 
 Pull requests labelled `enhancement` go under "New features", `bug` under "Bug fixes", and everything else under "Other changes". Anything labelled `ignore-for-release` is left out.
 
-In **Azure Pipelines**, a script step can read `git log` between two tags and write release notes, or you can use a release notes task from the Visual Studio Marketplace. New pipelines fetch only the latest commit by default, so set `fetchDepth: 0` on the checkout step when a script needs the full history:
+In **Azure Pipelines**, a script step can read `git log` between two tags and write release notes, or you can use a release notes task from the Visual Studio Marketplace. New pipelines fetch only the latest commit and no tags by default, so set `fetchDepth: 0` and `fetchTags: true` on the checkout step when a script needs the full history and the tags:
 
 ```yaml
 steps:
   - checkout: self
     fetchDepth: 0
+    fetchTags: true
   - script: git log --pretty=format:"- %s (%h)" v1.3.0..HEAD > release-notes.md
     displayName: Write release notes
 ```

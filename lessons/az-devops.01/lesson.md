@@ -54,7 +54,7 @@ Asha's team builds a web shop. Product owners plan in **Azure Boards**, develope
 1. Go to `dev.azure.com` and create a free organization.
 2. Create a private project with Git as version control and the Agile process.
 3. Open **Project settings > Overview** and look at the list of Azure DevOps services; turn **Test Plans** off and back on.
-4. Open **Organization settings > Billing** and note the free user and parallel job counts.
+4. Open **Organization settings > Billing** to see the free users, then **Organization settings > Parallel jobs** to see your free parallel jobs.
 5. Clean up: keep the organization if you plan to practise; otherwise delete the project under **Project settings > Overview > Delete**.
 
 ## Exam tips

@@ -94,14 +94,22 @@ Replace the **Test** stage in `azure-pipelines.yml` with this one (keep Build an
               testResultsFiles: 'test-results/junit.xml'
           - task: PublishCodeCoverageResults@2
             inputs:
-              summaryFileLocation: 'coverage/cobertura-coverage.xml'
+              summaryFileLocation: '$(System.DefaultWorkingDirectory)/coverage/cobertura-coverage.xml'
           - script: |
               npm version 0.1.$(Build.BuildId) --no-git-tag-version
               npm publish
             displayName: 'Publish @az401/app to az401-feed'
 ```
 
-Commit the changes to `main` (by pull request if your ruleset needs it).
+The Build stage also runs `npm install`, through the step template, and now needs to sign in to the feed too. In `templates/build-steps.yml`, add this step just before the `npm install` step:
+
+```yaml
+  - task: npmAuthenticate@0
+    inputs:
+      workingFile: .npmrc
+```
+
+Commit the changes to `main` (by pull request if your ruleset needs it). Every run of the Test stage publishes a new `0.1.<build id>` version, which is fine for this lab.
 
 ## Run and check
 

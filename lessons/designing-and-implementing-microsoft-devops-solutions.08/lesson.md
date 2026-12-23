@@ -39,7 +39,7 @@ git worktree remove ../app-hotfix
 git worktree prune
 ```
 
-- `git worktree add ../app-hotfix release/1.4` creates the folder `../app-hotfix` with `release/1.4` checked out. Your feature work in the main folder is untouched.
+- `git worktree add ../app-hotfix release/1.4` creates the folder `../app-hotfix` with `release/1.4` checked out, ready for you to cherry-pick a fix that is already on `main`. Your feature work in the main folder is untouched.
 - `git worktree add -b fix/login ../app-login main` creates a new branch from `main` in a new folder.
 - `git worktree list` shows every worktree, its path and its branch.
 - `git worktree remove` deletes a worktree folder; it refuses if there are uncommitted changes unless you add `--force`.

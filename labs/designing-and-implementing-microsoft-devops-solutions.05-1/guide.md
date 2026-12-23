@@ -91,7 +91,7 @@ git pull
 
 ## Remove a file from a branch's history
 
-1. Install git-filter-repo: `python3 -m pip install --user git-filter-repo`.
+1. Install git-filter-repo: `python3 -m pip install --user git-filter-repo`. If pip refuses because the Python environment is externally managed, use `pipx install git-filter-repo` or your system's package manager instead. Run `git filter-repo --version` to check it works.
 2. Commit a fake secret on a scratch branch and push it:
 
    ```bash
