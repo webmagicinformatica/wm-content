@@ -94,6 +94,10 @@ spec:
 
 The `writer` container appends a line to `/scratch/log.txt` every five seconds, and the `reader` sees the same file through the shared emptyDir. The reader also gets `index.html` from the ConfigMap under `/etc/web`, and the whole filesystem of the `busybox:1.37` image, read-only, under `/opt/tools`. In real use, the image volume would point to an image or artifact holding your model or data.
 
+## Also worth knowing
+
+If an AI agent or other automation needs Secrets, give it its own namespace with rules made for it.
+
 ## Try it
 
 You need a cluster and kubectl.

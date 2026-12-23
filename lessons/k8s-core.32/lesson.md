@@ -28,7 +28,8 @@ A Pending Pod has not been scheduled, or is waiting for something before it can 
 | A nodeSelector or affinity no node matches | Fix the labels or the rule |
 | Taints with no matching toleration | Add the toleration, or use other nodes |
 | A PersistentVolumeClaim that isn't bound | Check the StorageClass and `kubectl describe pvc` |
-| A ResourceQuota that is used up | The error appears on the ReplicaSet's events, not a Pod |
+
+A used-up ResourceQuota is different: the Pod is never created, so look for the error in the ReplicaSet's events, not on a Pod.
 
 ## Waiting: the container can't start
 

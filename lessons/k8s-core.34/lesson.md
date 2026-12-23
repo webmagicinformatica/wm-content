@@ -13,7 +13,7 @@ It's like the operating system updates on your phone: skip too many and your app
 
 ## Upgrade order
 
-1. **Read the release notes** for every minor version you cross, especially the deprecations and removals.
+1. **Read the release notes** for every minor version you cross, especially the deprecations and removals, and the official **Deprecated API Migration Guide**, which lists every removed API and its replacement.
 2. **Control plane first**, **one minor version at a time**: v1.36 to v1.37, then v1.37 to v1.38. Never skip a minor.
 3. **Nodes next**. The kubelet may be up to **three minor versions older** than the API server, but **never newer**, so nodes can catch up after the control plane. Upgrade node pools by draining and replacing or upgrading nodes a few at a time.
 4. **Add-ons last**: the CNI plugin, CoreDNS, the Gateway or Ingress controller, operators and their CRDs. Check each one supports the new version.
@@ -77,6 +77,10 @@ spec:
 ## Make workloads ready for upgrades
 
 Node upgrades drain nodes, so your apps need what keeps them running during any drain: **several replicas**, spread with **anti-affinity or topology spread constraints**, a **PodDisruptionBudget** that leaves room, readiness probes and graceful shutdown. And **test the upgrade in a staging cluster** first, with the same add-ons and the same charts.
+
+## Also worth knowing
+
+kube-dns was deprecated in v1.37; CoreDNS is the default cluster DNS.
 
 ## Try it
 

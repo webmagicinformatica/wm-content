@@ -6,7 +6,7 @@
 
 ## Before you start
 
-Continue from the previous lab: the TaskList app (web, API with its HPA and PDB, Redis, Postgres and the `clear-done` CronJob) runs in `tasklist`. If you stopped the Codespace, start the cluster with `docker start lab-control-plane lab-worker lab-worker2`.
+Continue from the previous lab: the Tasklist app (web, API with its HPA and PDB, Redis, Postgres and the `clear-done` CronJob) runs in `tasklist`. If you stopped the Codespace, start the cluster with `docker start lab-control-plane lab-worker lab-worker2`.
 
 ## 1. A service account for a deploy pipeline
 
@@ -264,11 +264,12 @@ Continue from the previous lab: the TaskList app (web, API with its HPA and PDB,
 10. Switch on enforce mode, then try to create a privileged Pod:
 
     ```bash
+    kubectl delete pods --field-selector=status.phase==Succeeded --interactive=false
     kubectl label ns tasklist pod-security.kubernetes.io/enforce=restricted pod-security.kubernetes.io/enforce-version=latest
     kubectl run priv --image=busybox:1.37 --privileged -- sleep 3600
     ```
 
-    The label is accepted without warnings, because every running Pod now complies. The Pod is refused: `pods "priv" is forbidden: violates PodSecurity "restricted:latest"`, listing `privileged` and the other missing settings. Nothing was created.
+    The first command removes finished Pods left by the CronJob's runs from before the hardening, which would otherwise trigger warnings. The label is then accepted without warnings, because every Pod now complies. The Pod is refused: `pods "priv" is forbidden: violates PodSecurity "restricted:latest"`, listing `privileged` and the other missing settings. Nothing was created.
 
 11. Commit:
 

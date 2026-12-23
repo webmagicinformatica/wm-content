@@ -88,7 +88,7 @@ description: "Customer-facing services; may preempt batch work."
 Pods refer to it with `priorityClassName: business-critical`. Two things follow:
 
 - Pending Pods with **higher priority are scheduled first**.
-- When no node has room, the scheduler can **preempt**: it evicts lower-priority Pods from a node so the higher-priority Pod fits. The evicted Pods are shut down gracefully and go back to Pending.
+- When no node has room, the scheduler can **preempt**: it evicts lower-priority Pods from a node so the higher-priority Pod fits. The evicted Pods are shut down gracefully and deleted; their controllers create replacements, which wait as Pending.
 
 Two classes are built in, **system-cluster-critical** and **system-node-critical**, with very high values. They are for cluster components such as DNS and node agents; don't use them for apps. A class can set `preemptionPolicy: Never` to be scheduled first without evicting anyone.
 
@@ -99,6 +99,10 @@ A typical production setup:
 - **Dedicated node pools**: tainted GPU or high-memory nodes, used only by workloads with the toleration and affinity.
 - **Zone spreading**: topology spread constraints on every multi-replica service.
 - **Priority**: customer-facing services above batch work, so a full cluster sheds the right Pods first.
+
+## Also worth knowing
+
+Without constraints of your own, spreading is only a gentle default preference, and a busy zone can end up with most of your replicas.
 
 ## Try it
 

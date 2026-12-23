@@ -105,6 +105,10 @@ Each time the Pod starts, it adds a line to `/data/visits.txt` and prints the fi
 2. **No matching PV**: with static volumes, none has enough space or the right access mode.
 3. **Waiting for the first consumer**: with WaitForFirstConsumer, the claim stays Pending until a Pod uses it. That's normal, not an error.
 
+## Also worth knowing
+
+On a kind cluster, the `standard` class keeps data in a folder on the node: fine for practice, not for production. Many cloud classes already use `WaitForFirstConsumer`; check yours with `kubectl get storageclass`.
+
 ## Try it
 
 You need a cluster with a default StorageClass (kind has one, `standard`) and kubectl.

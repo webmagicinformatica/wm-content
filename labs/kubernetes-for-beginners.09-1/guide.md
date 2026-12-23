@@ -1,6 +1,6 @@
 # Lab: Package the app with Helm and Kustomize
 
-**Goal:** install, upgrade and roll back a third-party chart from an OCI registry, turn the TaskList API and web front end into your own Helm chart and run the app from it, then build Kustomize `dev` and `prod` overlays for the API from one base.
+**Goal:** install, upgrade and roll back a third-party chart from an OCI registry, turn the Tasklist API and web front end into your own Helm chart and run the app from it, then build Kustomize `dev` and `prod` overlays for the API from one base.
 
 **Where and cost:** your `k8s-lab` Codespace and kind cluster. No cost beyond Codespace time. About 35 minutes.
 
@@ -56,7 +56,7 @@ Continue from the previous lab: the app runs in `tasklist`, which enforces the `
 
    The history shows revision 1 (`Install complete`), 2 (`Upgrade complete`) and, after the rollback, 3 (`Rollback to 1`). A rollback is a new revision with the old values, not a deletion of history. `helm get values podinfo -n demo` shows the values the current revision uses. Stop the port-forward with `kill %1`.
 
-## 2. Your own chart for TaskList
+## 2. Your own chart for Tasklist
 
 4. Create a chart skeleton and remove the example templates:
 
@@ -70,7 +70,7 @@ Continue from the previous lab: the app runs in `tasklist`, which enforces the `
    ```yaml
    apiVersion: v2
    name: tasklist
-   description: The TaskList web front end and API
+   description: The Tasklist web front end and API
    type: application
    version: 0.1.0
    appVersion: "v2"
@@ -129,7 +129,7 @@ Continue from the previous lab: the app runs in `tasklist`, which enforces the `
    Add `charts/tasklist/templates/NOTES.txt`, which Helm prints after each install or upgrade:
 
    ```text
-   TaskList API {{ .Values.api.image.tag }} and web {{ .Values.web.image.tag }} are installed in {{ .Release.Namespace }}.
+   Tasklist API {{ .Values.api.image.tag }} and web {{ .Values.web.image.tag }} are installed in {{ .Release.Namespace }}.
    Open http://localhost:{{ .Values.web.nodePort }} in the Codespace.
    ```
 
@@ -272,7 +272,7 @@ Continue from the previous lab: the app runs in `tasklist`, which enforces the `
     configMapGenerator:
     - name: api-env
       literals:
-      - TASKLIST_BANNER=TaskList
+      - TASKLIST_BANNER=Tasklist
     ```
 
     `kustomize/overlays/dev/kustomization.yaml`:
@@ -290,7 +290,7 @@ Continue from the previous lab: the app runs in `tasklist`, which enforces the `
     - name: api-env
       behavior: merge
       literals:
-      - TASKLIST_BANNER=TaskList (dev)
+      - TASKLIST_BANNER=Tasklist (dev)
     ```
 
     `kustomize/overlays/prod/kustomization.yaml` and its patch, `kustomize/overlays/prod/resources.yaml`:
@@ -367,7 +367,7 @@ Uninstall the podinfo release and delete the `demo` and dev namespaces. Keep the
 
 ```bash
 helm uninstall podinfo -n demo
-kubectl delete namespace demo tasklist-dev
+kubectl delete namespace demo tasklist-dev --interactive=false
 ```
 
 From now on, change the API and the web front end through the chart (`helm upgrade tasklist charts/tasklist -n tasklist`). Stop the Codespace when you take a break; the cluster comes back with `docker start lab-control-plane lab-worker lab-worker2`, or you can recreate it from `kind/cluster.yaml`.

@@ -27,6 +27,8 @@ Continue from the previous lab: `web`, `api` (reading `api-env`, `api-files` and
    kubectl create secret generic postgres-auth --from-literal=POSTGRES_PASSWORD='pg-change-me-29x'
    ```
 
+   Use only letters and digits in your own value: the password also goes into a connection URL, where characters such as `/`, `@` or `:` would break it.
+
 3. Create `k8s/postgres/postgres.yaml`: a headless Service and a one-replica StatefulSet with a volume claim template. The official `postgres` image from version 18 keeps its data under `/var/lib/postgresql`, so the volume is mounted there:
 
    ```yaml
@@ -183,7 +185,7 @@ Continue from the previous lab: `web`, `api` (reading `api-env`, `api-files` and
 
    ```bash
    kubectl delete pod postgres-0 --interactive=false
-   kubectl rollout status statefulset/postgres
+   kubectl wait --for=condition=Ready pod/postgres-0 --timeout=120s
    sleep 5
    curl -s localhost:30080/api/tasks; echo
    ```
@@ -196,7 +198,8 @@ Continue from the previous lab: `web`, `api` (reading `api-env`, `api-files` and
    kubectl delete statefulset postgres --interactive=false
    kubectl get pvc data-postgres-0
    kubectl apply -f k8s/postgres/postgres.yaml
-   kubectl rollout status statefulset/postgres
+   sleep 3
+   kubectl wait --for=condition=Ready pod/postgres-0 --timeout=120s
    sleep 5
    curl -s localhost:30080/api/tasks; echo
    ```

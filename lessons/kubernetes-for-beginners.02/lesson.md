@@ -117,18 +117,19 @@ In production, replace the tag with a digest. With a read-only root filesystem, 
 The capstone lab asks you to take the Tasklist app through this checklist, starting from your Helm chart:
 
 1. Review the app against every item and write down the gaps.
-2. Close them: pinned image digests, requests and limits, probes, three API replicas with spread and a PDB, an HPA, config and Secrets, the restricted Pod Security level, NetworkPolicies and a Gateway route.
+2. Close them: pinned images (a digest for Postgres), requests and limits, probes, three API replicas with spread and a PDB, an HPA, config and Secrets, the restricted Pod Security level, NetworkPolicies and a Gateway route.
 3. Install the release into a fresh `tasklist-prod` namespace and run the smoke test.
 4. Roll out a new version under load with no failed requests, then roll it back.
 5. Write a short README: how to deploy, roll back and debug the app.
 
 ## Where to go next
 
-The CNCF and the Linux Foundation offer four Kubernetes certifications. Each is a good way to structure further study:
+The CNCF and the Linux Foundation offer five Kubernetes certifications; holding all five earns the Kubestronaut title. Each is a good way to structure further study:
 
 | Certification | For | Format |
 |---|---|---|
 | **KCNA**, Kubernetes and Cloud Native Associate | Cloud native fundamentals | Multiple choice |
+| **KCSA**, Kubernetes and Cloud Native Security Associate | Security fundamentals | Multiple choice |
 | **CKAD**, Certified Kubernetes Application Developer | Building and running apps on Kubernetes | Hands-on, in a terminal |
 | **CKA**, Certified Kubernetes Administrator | Installing, running and fixing clusters | Hands-on, in a terminal |
 | **CKS**, Certified Kubernetes Security Specialist | Securing clusters and workloads | Hands-on; requires an active CKA |
@@ -159,4 +160,4 @@ Keep learning in between:
 
 - **Production readiness**: an app that runs reliably, securely and can be operated by others.
 - **Runbook**: written steps for deploying, rolling back and debugging.
-- **KCNA, CKAD, CKA, CKS**: the four Kubernetes certifications from the CNCF and the Linux Foundation.
+- **KCNA, KCSA, CKAD, CKA, CKS**: the five Kubernetes certifications from the CNCF and the Linux Foundation.

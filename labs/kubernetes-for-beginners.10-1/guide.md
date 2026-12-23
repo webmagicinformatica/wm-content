@@ -1,6 +1,6 @@
 # Lab: Troubleshooting drill
 
-**Goal:** a script deploys a copy of the TaskList app with five planted faults into a new `drill` namespace. Find each one with a fixed method (get, describe, events, logs, then dependencies), inspect a Pod that has no shell with `kubectl debug`, fix every fault in the manifest file and re-apply.
+**Goal:** a script deploys a copy of the Tasklist app with five planted faults into a new `drill` namespace. Find each one with a fixed method (get, describe, events, logs, then dependencies), inspect a Pod that has no shell with `kubectl debug`, fix every fault in the manifest file and re-apply.
 
 **Where and cost:** your `k8s-lab` Codespace and kind cluster. No cost beyond Codespace time. About 35 minutes.
 
@@ -281,7 +281,7 @@ Continue in your `k8s-lab` Codespace; the `tasklist` release and metrics-server 
 Delete the drill namespace. Keep the files in the repository:
 
 ```bash
-kubectl delete namespace drill
+kubectl delete namespace drill --interactive=false
 ```
 
 Stop the Codespace when you take a break; the cluster comes back with `docker start lab-control-plane lab-worker lab-worker2`, or you can recreate it from `kind/cluster.yaml`.

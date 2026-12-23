@@ -159,7 +159,7 @@ Continue from the previous lab: `web`, `api` (v2), the `redis` StatefulSet, the 
    ```bash
    kubectl apply -f k8s/api/config.yaml
    kubectl exec $POD -c api -- printenv TASKLIST_BANNER
-   sleep 60
+   sleep 90
    kubectl exec $POD -c api -- cat /etc/tasklist/settings.ini
    kubectl exec $POD -c api -- printenv TASKLIST_BANNER
    ```
@@ -201,7 +201,7 @@ Continue from the previous lab: `web`, `api` (v2), the `redis` StatefulSet, the 
     kubectl patch configmap release-info -p '{"data":{"RELEASE":"2027-01"}}'
     ```
 
-    The patch fails with `field is immutable when 'immutable' is set`. To change an immutable ConfigMap you create a new one with a new name (for example `release-info-2027-01`) and point the Deployment at it, which also triggers a rollout. Immutable ConfigMaps and Secrets also save the API server work, because kubelets don't need to watch them.
+    The patch fails with ``field is immutable when `immutable` is set``. To change an immutable ConfigMap you create a new one with a new name (for example `release-info-2027-01`) and point the Deployment at it, which also triggers a rollout. Immutable ConfigMaps and Secrets also save the API server work, because kubelets don't need to watch them.
 
 12. Commit (the Secret is not in a file, on purpose):
 

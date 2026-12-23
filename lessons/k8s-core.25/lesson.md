@@ -107,6 +107,10 @@ The Pods run only on Linux nodes in `zone-a` or `zone-b` (hard rules), prefer no
 - **nodeName** sets the node directly and **bypasses the scheduler**: no filtering and no scoring, so the kubelet on that node may simply reject a Pod that doesn't fit. Avoid it; use a node selector or affinity instead.
 - **Scheduling gates**: a Pod created with `spec.schedulingGates` waits, unscheduled, until every gate is removed, usually by a controller that is waiting for something external, such as quota or a resource being ready. `kubectl get pod` shows `SchedulingGated`.
 
+## Also worth knowing
+
+The scheduler decides only once: after a Pod is bound to a node, it stays there until it is deleted.
+
 ## Try it
 
 You need a cluster with at least two worker nodes, for example a three-node kind cluster, and kubectl.

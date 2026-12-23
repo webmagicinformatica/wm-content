@@ -87,6 +87,10 @@ The built-in `sleep` action needs no shell or sleep binary in the image. Keep th
 
 Upgrading nodes without downtime takes several pieces at once: **enough replicas**, spread with **anti-affinity or topology spread constraints** so one node or zone never holds them all, **readiness probes** so replacements only get traffic when ready, a **PDB** that leaves room, and **graceful shutdown** in the app.
 
+## Also worth knowing
+
+On a managed cluster, node upgrades usually run these same drains for you, so your budgets apply there too.
+
 ## Try it
 
 You need a cluster with at least two worker nodes, for example a three-node kind cluster, and kubectl.

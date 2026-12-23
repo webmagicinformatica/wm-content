@@ -120,7 +120,7 @@ A rollback doesn't delete history: rolling back from revision 3 to 2 creates **r
 - **Pin chart versions** with `--version`. Without it you get the latest, and a new chart version can change defaults under you.
 - **Keep your values files in Git**, one per environment, and review changes in pull requests.
 - **Render and lint before you install**: `helm template` and `helm lint` catch mistakes without a cluster.
-- Helm only manages objects it created. It won't take over an existing object unless that object carries Helm's ownership labels and annotations.
+- Helm only manages objects it created. It won't take over an existing object unless that object carries Helm's ownership labels and annotations, or you pass `--take-ownership` on install or upgrade.
 
 ## Try it
 

@@ -129,6 +129,10 @@ Set `immutable: true` and the data can no longer be changed, only the object del
 
 Never commit plaintext Secrets, or their base64 form, to Git. In a GitOps workflow, commit **sealed secrets** (encrypted so that only a controller in the cluster can decrypt them) or **ExternalSecret** objects that point to a secret store, never the values.
 
+## Also worth knowing
+
+Use files for anything long, or anything an app might re-read while it runs. If a Pod refers to a ConfigMap or key that doesn't exist, its container won't start until the object exists (unless the reference is marked `optional: true`).
+
 ## Try it
 
 You need a cluster and kubectl.

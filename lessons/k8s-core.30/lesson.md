@@ -134,6 +134,10 @@ Rendering the prod overlay gives a Deployment in namespace `prod` with 3 replica
 
 Many teams use both: Helm charts for third-party software, Kustomize for their own apps. GitOps tools such as Argo CD and Flux understand both.
 
+## Also worth knowing
+
+Kustomize keeps no release history of its own, so your Git history is the record of what changed and when.
+
 ## Try it
 
 You need a practice cluster and kubectl.

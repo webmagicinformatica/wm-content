@@ -1,6 +1,6 @@
 # Capstone: Make the Tasklist app production-ready
 
-**Goal:** review your TaskList Helm chart against a production readiness checklist, close every gap, install the release into a fresh, locked-down `tasklist-prod` namespace, pass a smoke test, roll a new version out and back under load with no failed requests, and document how to run it.
+**Goal:** review your Tasklist Helm chart against a production readiness checklist, close every gap, install the release into a fresh, locked-down `tasklist-prod` namespace, pass a smoke test, roll a new version out and back under load with no failed requests, and document how to run it.
 
 **Where and cost:** your `k8s-lab` Codespace and kind cluster, with Envoy Gateway and metrics-server from earlier labs. No cost beyond Codespace time. About 45 minutes.
 
@@ -25,7 +25,7 @@ Continue from the earlier labs: the `tasklist` Helm release, the chart in `chart
    | Data | Database on a PersistentVolume | `templates/postgres.yaml` |
    | Operations | A smoke test, a rollback procedure, a README | `scripts/smoke.sh`, `README.md` |
 
-   Backups, alerting and TLS also belong on a real checklist; they are beyond this lab, and the README should say so.
+   Backups, alerting, TLS, a dedicated service account per app and image scanning also belong on a real checklist; they are beyond this lab, and the README should say so.
 
 ## 2. Close the gaps in the chart
 
@@ -65,7 +65,7 @@ New parts are switched on by values, so the existing `tasklist` release, whose C
    Replace `templates/NOTES.txt` so it fits both cases:
 
    ```text
-   TaskList API {{ .Values.api.image.tag }} and web {{ .Values.web.image.tag }} are installed in {{ .Release.Namespace }}.
+   Tasklist API {{ .Values.api.image.tag }} and web {{ .Values.web.image.tag }} are installed in {{ .Release.Namespace }}.
    {{- if .Values.web.nodePort }}
    Open http://localhost:{{ .Values.web.nodePort }} in the Codespace.
    {{- else if .Values.gateway.enabled }}
@@ -471,7 +471,7 @@ New parts are switched on by values, so the existing `tasklist` release, whose C
    kubectl create namespace tasklist-prod
    kubectl label ns tasklist-prod pod-security.kubernetes.io/enforce=restricted pod-security.kubernetes.io/enforce-version=latest
    kubectl -n tasklist-prod create secret generic postgres-auth \
-     --from-literal=POSTGRES_PASSWORD="$(openssl rand -base64 18)"
+     --from-literal=POSTGRES_PASSWORD="$(openssl rand -hex 16)"
    ```
 
 9. Install the release and wait for it:
@@ -482,7 +482,14 @@ New parts are switched on by values, so the existing `tasklist` release, whose C
    kubectl -n tasklist-prod get gateway,httproute,hpa,pdb
    ```
 
-   `--wait` returns when the Pods are ready. Three API Pods (the HPA's minimum) run across both zones, plus three web Pods and `postgres-0`. As in the Gateway API lab, the Gateway's `PROGRAMMED` column may stay `False` because kind has no load balancer; you reach it with a port-forward. The API starts before Postgres is ready, so its first readiness checks may fail; that is the readiness probe doing its job.
+   `--wait` returns when the Pods are ready. The chart sets no API `replicas`, so the HPA raises the API to its minimum of three within a minute. Wait for that before you go on:
+
+   ```bash
+   kubectl -n tasklist-prod wait --for=jsonpath='{.status.readyReplicas}'=3 deployment/api --timeout=180s
+   kubectl -n tasklist-prod get pods -o wide
+   ```
+
+   Three API Pods run across both zones, plus three web Pods and `postgres-0`. As in the Gateway API lab, the Gateway's `PROGRAMMED` column may stay `False` because kind has no load balancer; you reach it with a port-forward. The API starts before Postgres is ready, so its first readiness checks may fail; that is the readiness probe doing its job.
 
 10. Create `scripts/smoke.sh`, which checks the app end to end through the Gateway:
 
@@ -597,7 +604,7 @@ New parts are switched on by values, so the existing `tasklist` release, whose C
 14. Add a section to the repository's `README.md` with what a colleague needs on a bad day. For example:
 
     ```markdown
-    ## Running TaskList in production
+    ## Running Tasklist in production
 
     **Deploy:** create the `tasklist-prod` namespace with the `restricted` Pod Security labels and the
     `postgres-auth` Secret (see the capstone steps), then:
@@ -612,14 +619,14 @@ New parts are switched on by values, so the existing `tasklist` release, whose C
     dependencies (Services and EndpointSlices, NetworkPolicies, the Gateway). `kubectl debug` for
     images without a shell, with `--profile=restricted` in this namespace.
 
-    **Not covered yet:** database backups, alerting, TLS on the Gateway.
+    **Not covered yet:** database backups, alerting, TLS on the Gateway, a dedicated service account per app, image scanning.
     ```
 
 15. Commit everything:
 
     ```bash
     kill %1
-    kubectl -n tasklist-prod delete pod request-loop
+    kubectl -n tasklist-prod delete pod request-loop --interactive=false
     git add charts scripts prod README.md && git commit -m "Production-ready release" && git push
     ```
 

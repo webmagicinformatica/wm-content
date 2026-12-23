@@ -109,11 +109,15 @@ Managed Kubernetes services offer one or both. Node autoscalers only see **reque
 
 Load rises → the HPA adds Pods → some Pods are Pending because the nodes are full → the node autoscaler adds a node → the Pending Pods are scheduled. Each step takes time, from seconds for Pods to minutes for a new node, so leave some headroom.
 
+## Also worth knowing
+
+When load falls, the same chain runs in reverse: the HPA removes Pods, nodes empty out, and the node autoscaler removes them.
+
 ## Try it
 
 You need a cluster and kubectl. On kind, install metrics-server first:
 
-1. `kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml`, then add the flag: `kubectl patch deployment metrics-server -n kube-system --type=json -p '[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'`. After a minute, `kubectl top nodes` shows numbers.
+1. `kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.9.2/components.yaml`, then add the flag: `kubectl patch deployment metrics-server -n kube-system --type=json -p '[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'`. After a minute, `kubectl top nodes` shows numbers.
 2. Create an app with a CPU request: `kubectl create deployment web --image=nginx:1.29`, `kubectl set resources deployment web --requests=cpu=50m` and `kubectl expose deployment web --port=80`.
 3. Create an HPA: `kubectl autoscale deployment web --min=1 --max=5 --cpu=50%`.
 4. Generate load: `kubectl run load --image=busybox:1.37 --restart=Never -- /bin/sh -c "while true; do wget -q -O- http://web > /dev/null; done"`.

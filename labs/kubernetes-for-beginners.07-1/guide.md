@@ -6,7 +6,7 @@
 
 ## Before you start
 
-Continue from the previous lab: the TaskList app runs in `tasklist` with the API on Postgres. If you stopped the Codespace, start the cluster with `docker start lab-control-plane lab-worker lab-worker2`. All files go in a new folder, `k8s/scheduling/`.
+Continue from the previous lab: the Tasklist app runs in `tasklist` with the API on Postgres. If you stopped the Codespace, start the cluster with `docker start lab-control-plane lab-worker lab-worker2`. All files go in a new folder, `k8s/scheduling/`.
 
 ## 1. Label the nodes and use nodeSelector
 
@@ -127,10 +127,12 @@ Continue from the previous lab: the TaskList app runs in `tasklist` with the API
            labelSelector:
              matchLabels:
                app.kubernetes.io/name: api
+           matchLabelKeys:
+           - pod-template-hash
          containers:
    ```
 
-   `maxSkew: 1` means the zone counts may differ by at most one. `nodeTaintsPolicy: Honor` leaves out nodes whose taints the Pod doesn't tolerate, including a cordoned node; you rely on that when you drain a node in the next lab.
+   `maxSkew: 1` means the zone counts may differ by at most one. `nodeTaintsPolicy: Honor` leaves out nodes whose taints the Pod doesn't tolerate, including a cordoned node; you rely on that when you drain a node in the next lab. `matchLabelKeys: [pod-template-hash]` makes each rollout count only its own Pods, so Pods of the old version that are about to go don't skew the placement of the new ones.
 
    ```bash
    kubectl apply -f k8s/api/deployment.yaml
@@ -181,7 +183,7 @@ Continue from the previous lab: the TaskList app runs in `tasklist` with the API
    ```bash
    kubectl apply -f k8s/scheduling/anti-affinity-test.yaml
    kubectl get pods -l app.kubernetes.io/name=one-per-node -o wide
-   kubectl describe pod $(kubectl get pods -l app.kubernetes.io/name=one-per-node --field-selector=status.phase=Pending -o name) | tail -3
+   kubectl describe $(kubectl get pods -l app.kubernetes.io/name=one-per-node --field-selector=status.phase=Pending -o name) | tail -3
    ```
 
    Two Pods run, one per worker; the third stays `Pending`, and its event says two nodes "didn't match pod anti-affinity rules". There are only two worker nodes, so the rule can't be met. Delete the test:

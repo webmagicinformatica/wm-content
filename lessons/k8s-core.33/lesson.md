@@ -128,6 +128,10 @@ If no mature operator exists, a managed service may be the better choice.
 | MutatingAdmissionPolicy | Changes to objects written in CEL; stable since v1.36 |
 | API aggregation | A separate API server behind the main one, as metrics-server serves the Metrics API |
 
+## Also worth knowing
+
+An operator for a database typically creates the StatefulSet, Services for reads and writes, and the Secrets that hold passwords.
+
 ## Try it
 
 You need a practice cluster and kubectl.
