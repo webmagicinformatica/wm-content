@@ -1,0 +1,260 @@
+[
+  {
+    "exam": 1,
+    "objective": "3.1 Understand Argo Rollouts Fundamentals",
+    "type": "single",
+    "prompt": "A platform team installs the Argo Rollouts controller in a cluster that runs about forty applications as standard `apps/v1` Deployments. They push a new image tag for one of the Deployments and expect a canary to start, but the update proceeds as an ordinary rolling update and no Rollouts activity appears. What is the most likely cause?",
+    "options": [
+      "The controller watches only `Rollout` resources and leaves standard Deployments untouched.",
+      "The Deployment is missing the `argoproj.io/rollout` annotation that enables canary handling for it.",
+      "The controller needs the Argo Rollouts kubectl plugin installed before it acts on any workload.",
+      "The Deployment's `strategy.type` must be changed to `Canary` before the controller takes it over."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The Argo Rollouts controller reconciles only resources of kind `Rollout` and deliberately does not tamper with or respond to standard Deployments, so both can coexist in one cluster. To get progressive delivery, the workload has to be migrated to a `Rollout` (or referenced from one with `workloadRef`).\n\n- There is no annotation that makes the controller adopt a Deployment.\n- The kubectl plugin is an optional client tool for viewing and promoting rollouts; the controller does not depend on it.\n- A Deployment's `strategy.type` accepts only `RollingUpdate` or `Recreate`; canary and blue-green are fields of the `Rollout` spec.",
+    "references": [
+      {
+        "title": "Argo Rollouts architecture",
+        "url": "https://argoproj.github.io/argo-rollouts/architecture/"
+      },
+      {
+        "title": "Migrating to Rollouts",
+        "url": "https://argoproj.github.io/argo-rollouts/migrating/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Understand Argo Rollouts Fundamentals",
+    "type": "single",
+    "prompt": "A team wants to move a busy Deployment to Argo Rollouts without editing its pod template, which another pipeline still owns. They plan to create a `Rollout` that points at the existing Deployment. The Deployment's pods must keep serving until the Rollout's own pods are healthy, and only then should the Deployment drop to zero replicas. How should they configure the Rollout?",
+    "options": [
+      "Set `workloadRef` to the Deployment with `scaleDown: onsuccess`.",
+      "Set `workloadRef` to the Deployment with `scaleDown: never`.",
+      "Set `workloadRef` to the Deployment with `scaleDown: progressively`.",
+      "Copy the pod template into the Rollout and delete the Deployment."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`workloadRef` lets a Rollout use the pod template of an existing Deployment, and its `scaleDown` attribute decides what happens to that Deployment. `onsuccess` scales the Deployment down only after the Rollout becomes healthy, which matches the requirement.\n\n- `never` leaves the Deployment running at full size, so both workloads keep running indefinitely.\n- `progressively` scales the Deployment down step by step while the Rollout scales up, not after the Rollout is healthy.\n- Copying the template breaks the rule that the other pipeline owns it, and deleting a Deployment that serves live traffic before the Rollout is ready risks downtime.",
+    "references": [
+      {
+        "title": "Migrating to Rollouts",
+        "url": "https://argoproj.github.io/argo-rollouts/migrating/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Understand Argo Rollouts Fundamentals",
+    "type": "multiple",
+    "prompt": "An e-commerce team uses a standard Deployment with a `RollingUpdate` strategy. After a bad release reached every pod before error dashboards showed a problem, they are evaluating Argo Rollouts. Which two capabilities does a `Rollout` give them that a Deployment does not provide? (Choose two.)",
+    "options": [
+      "Automated promotion or rollback driven by the results of metric analysis",
+      "Weighted traffic splitting through an ingress controller or service mesh",
+      "Limits on surge and unavailable pods with `maxSurge` and `maxUnavailable`",
+      "Waiting for readiness probes to pass before counting new pods as available",
+      "Keeping old ReplicaSets for rollback through `revisionHistoryLimit`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "A `Rollout` adds what a Deployment lacks: blue-green and canary strategies, integration with ingress controllers and service meshes for fine-grained traffic routing, and integration with metric providers so an update can be promoted or rolled back automatically from analysis results.\n\n- `maxSurge` and `maxUnavailable` already exist on a Deployment's rolling update.\n- Readiness probes are a pod feature that Deployments already honour.\n- `revisionHistoryLimit` is a standard Deployment field too.",
+    "references": [
+      {
+        "title": "Argo Rollouts concepts",
+        "url": "https://argoproj.github.io/argo-rollouts/concepts/"
+      },
+      {
+        "title": "Deployments",
+        "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Use Common Progressive Rollout Strategies",
+    "type": "single",
+    "prompt": "A Rollout runs 10 replicas with the canary strategy and no `trafficRouting` configured. Its first steps are `setWeight: 10` followed by `pause: {}`. A developer updates the image. What state does the Rollout reach after the first two steps?",
+    "options": [
+      "One canary pod and nine stable pods, paused until someone promotes it",
+      "One canary pod and nine stable pods, paused for the default 30 seconds",
+      "Ten stable pods plus one canary pod, paused until someone promotes it",
+      "Ten canary pods with 10% of requests routed to them, paused indefinitely"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Without a traffic router, the Rollout approximates the weight with replica counts, so 10% of 10 replicas gives one canary pod and nine stable pods. A `pause` step with no `duration` pauses the Rollout indefinitely until it is promoted, for example with `kubectl argo rollouts promote`.\n\n- An empty pause has no default timeout; only a pause with `duration` resumes on its own.\n- Keeping all ten stable pods while adding a canary is the behaviour with traffic routing, where the stable ReplicaSet stays fully scaled.\n- Basic canary cannot send a precise share of requests independently of pod counts; that needs `trafficRouting`.",
+    "references": [
+      {
+        "title": "Canary deployment strategy",
+        "url": "https://argoproj.github.io/argo-rollouts/features/canary/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Use Common Progressive Rollout Strategies",
+    "type": "single",
+    "prompt": "A payments team uses the blue-green strategy. QA engineers must test each new version through a separate endpoint, and a release manager must approve before any production traffic reaches it. Which configuration meets these requirements?",
+    "options": [
+      "Set `previewService`, set `autoPromotionEnabled: false`, and promote with the kubectl plugin after approval.",
+      "Set `previewService`, keep `autoPromotionEnabled` at its default, and promote with the plugin after approval.",
+      "Set `activeService` only, add a `pause: {}` step, and promote with the kubectl plugin after approval.",
+      "Set `previewService`, set `scaleDownDelaySeconds: 0`, and promote with the kubectl plugin after approval."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The `previewService` sends traffic to the new ReplicaSet before promotion, giving QA an endpoint that carries no production traffic. With `autoPromotionEnabled: false` the Rollout pauses just before switching the `activeService`, and `kubectl argo rollouts promote` resumes it after approval.\n\n- `autoPromotionEnabled` defaults to `true`, so the switch would happen as soon as the new pods are ready, before anyone approves.\n- `steps` and `pause` steps belong to the canary strategy, not blue-green, and with no preview Service QA has no endpoint.\n- `scaleDownDelaySeconds` only controls how long the old ReplicaSet stays up after the switch; it does not hold promotion.",
+    "references": [
+      {
+        "title": "BlueGreen deployment strategy",
+        "url": "https://argoproj.github.io/argo-rollouts/features/bluegreen/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Use Common Progressive Rollout Strategies",
+    "type": "single",
+    "prompt": "A blue-green Rollout switches its `activeService` to the new version successfully. The team wants the previous version's pods to stay running for ten minutes after the switch so that a rollback in that window is instant. What should they configure?",
+    "options": [
+      "`scaleDownDelaySeconds: 600`",
+      "`autoPromotionSeconds: 600`",
+      "`previewReplicaCount: 600`",
+      "`progressDeadlineSeconds: 600`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`scaleDownDelaySeconds` delays scaling down the old ReplicaSet after the active Service moves to the new one; it defaults to 30 seconds, which also gives nodes time to update their network rules. Setting it to 600 keeps the old pods up for ten minutes, and going back to a ReplicaSet that is still scaled up is fast.\n\n- `autoPromotionSeconds` is how long a paused blue-green rollout waits before promoting itself, so it acts before the switch, not after.\n- `previewReplicaCount` is a replica count for the preview stack, not a time.\n- `progressDeadlineSeconds` sets how long an update may take to make progress before it is marked as failed.",
+    "references": [
+      {
+        "title": "BlueGreen deployment strategy",
+        "url": "https://argoproj.github.io/argo-rollouts/features/bluegreen/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Use Common Progressive Rollout Strategies",
+    "type": "single",
+    "prompt": "A team runs a canary Rollout with 5 replicas inside an Istio service mesh. They want the first step to send exactly 2% of requests to the new version, which replica counts alone cannot achieve. What should they do?",
+    "options": [
+      "Configure `trafficRouting.istio.virtualService` and set `canaryService` and `stableService` in the canary strategy.",
+      "Add a `setCanaryScale` step with `replicas: 1` before a `setWeight: 2` step, keeping the basic replica-based canary routing.",
+      "Set `maxSurge: 2%` and `maxUnavailable: 0` so the controller adds only a fraction of a pod.",
+      "Set `dynamicStableScale: true` so that the stable ReplicaSet shrinks to match a 2% canary weight."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "With `trafficRouting` the controller adjusts the weights in the Istio VirtualService, so the traffic split no longer depends on how many pods each version has. Host-level splitting needs the Rollout's `canaryService` and `stableService` plus the VirtualService name, whose route destinations point at those two Services.\n\n- `setCanaryScale` controls how many canary pods run, and it is only available together with a traffic router; on its own it does not split traffic.\n- `maxSurge` and `maxUnavailable` limit pod counts during basic canary; pods cannot be fractional.\n- `dynamicStableScale` reduces stable pods during a traffic-routed update to save resources; it also needs a traffic router and does not set the weight.",
+    "references": [
+      {
+        "title": "Traffic management",
+        "url": "https://argoproj.github.io/argo-rollouts/features/traffic-management/"
+      },
+      {
+        "title": "Istio traffic routing",
+        "url": "https://argoproj.github.io/argo-rollouts/features/traffic-management/istio/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Describe Analysis Template and AnalysisRun",
+    "type": "single",
+    "prompt": "A company runs canary Rollouts in thirty team namespaces. The SRE team maintains one standard error-rate check and does not want a copy of it in every namespace. How should the Rollouts use the shared check?",
+    "options": [
+      "Store it as a `ClusterAnalysisTemplate` and reference it with `clusterScope: true`.",
+      "Store it as an `AnalysisTemplate` in `argo-rollouts` and reference it by namespace.",
+      "Store it as an `AnalysisRun` and have each Rollout reference it by name in its steps.",
+      "Store it as a `ClusterAnalysisTemplate` and list it in each namespace's `AppProject`."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A `ClusterAnalysisTemplate` is a cluster-scoped `AnalysisTemplate` that any Rollout in any namespace can use; the Rollout's template reference sets `clusterScope: true`. The resulting `AnalysisRun` is still created in the Rollout's own namespace.\n\n- A namespaced `AnalysisTemplate` can only be used by Rollouts in its own namespace, and template references do not take a namespace.\n- An `AnalysisRun` is the instance created from a template for one Rollout; it is not a reusable definition.\n- `AppProject` is an Argo CD resource and has no role in resolving analysis templates.",
+    "references": [
+      {
+        "title": "Analysis and progressive delivery",
+        "url": "https://argoproj.github.io/argo-rollouts/features/analysis/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Describe Analysis Template and AnalysisRun",
+    "type": "single",
+    "prompt": "A canary Rollout runs a background analysis from the start of the update. Its metric queries Prometheus every 5 minutes with `successCondition: result[0] >= 0.95` and `failureLimit: 3`. During the 40% step the success rate stays below 95% for four measurements in a row. What happens next?",
+    "options": [
+      "The analysis fails, the Rollout aborts, stable takes all traffic and the status is `Degraded`.",
+      "The analysis fails, the Rollout pauses at 40% and waits until an operator promotes or aborts it.",
+      "The analysis is marked inconclusive, and the Rollout keeps running through its remaining steps.",
+      "The analysis fails, and the Rollout reverts `spec.template` to the previous image version itself."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "With `failureLimit: 3`, the fourth failed measurement exceeds the limit, so the `AnalysisRun` becomes `Failed`. A failed background analysis aborts the Rollout: the canary weight goes back to zero, the stable ReplicaSet takes the traffic and the Rollout is reported as `Degraded`.\n\n- Pausing for a human decision is what happens with an `Inconclusive` result, not a `Failed` one.\n- Measurements that clearly miss the success condition count as failures, not inconclusive results.\n- An abort does not change `spec.template`; it still describes the new version until someone reverts it, for example in Git.",
+    "references": [
+      {
+        "title": "Analysis and progressive delivery",
+        "url": "https://argoproj.github.io/argo-rollouts/features/analysis/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Describe Analysis Template and AnalysisRun",
+    "type": "single",
+    "prompt": "An `AnalysisTemplate` metric defines `successCondition: result[0] >= 0.90` and `failureCondition: result[0] < 0.50`. During an inline analysis step, the query returns 0.72 and the `AnalysisRun` completes. What is the effect on the Rollout?",
+    "options": [
+      "The run is `Inconclusive`, and the Rollout pauses for someone to promote or abort it.",
+      "The run is `Failed`, and the Rollout aborts and sends all traffic back to stable.",
+      "The run is `Successful`, because the value did not meet the failure condition.",
+      "The run is `Error`, and the controller repeats the measurement until it reaches a result."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "When a measurement meets neither the success condition nor the failure condition, it is `Inconclusive`. An inconclusive `AnalysisRun` pauses the Rollout at its current step, so a person decides whether to promote or abort; this pattern lets automation collect the data while humans judge borderline values.\n\n- It is not `Failed`, because 0.72 does not satisfy `result[0] < 0.50`.\n- It is not `Successful`, because 0.72 does not satisfy `result[0] >= 0.90`; avoiding the failure condition is not enough.\n- `Error` is for measurements that could not be taken at all, for example when the provider cannot be reached.",
+    "references": [
+      {
+        "title": "Analysis and progressive delivery",
+        "url": "https://argoproj.github.io/argo-rollouts/features/analysis/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Describe Analysis Template and AnalysisRun",
+    "type": "multiple",
+    "prompt": "An `AnalysisTemplate` declares two arguments: `service-name` with no value, and `api-url` with the default `http://example/measure`. A canary Rollout references the template in its `analysis` section and sets `api-url` to `http://other-api`. Which two statements are true? (Choose two.)",
+    "options": [
+      "The Rollout must supply `service-name`, because the template gives it no default value.",
+      "The AnalysisRun uses `http://other-api`, because Rollout values override template defaults.",
+      "Argument placeholders are evaluated again before every measurement the AnalysisRun takes.",
+      "Arguments can only hold literal strings and cannot be read from a Kubernetes Secret.",
+      "The template default wins, because a Rollout cannot override a value set in the template."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Arguments declared without a value are required and must come from the Rollout; arguments with a value are defaults. When the `AnalysisRun` is created, the Rollout's arguments are merged with the template's, and a value from the Rollout overrides the default.\n\n- Placeholders such as `{{args.api-url}}` are resolved once, when the `AnalysisRun` is created.\n- Arguments can use `valueFrom.secretKeyRef` to read credentials from a Secret, and the Rollout can also pass values such as `podTemplateHashValue`.\n- Template values are only defaults, so the Rollout's value takes precedence.",
+    "references": [
+      {
+        "title": "Analysis and progressive delivery",
+        "url": "https://argoproj.github.io/argo-rollouts/features/analysis/"
+      }
+    ]
+  }
+]

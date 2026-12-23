@@ -1,0 +1,276 @@
+[
+  {
+    "exam": 2,
+    "objective": "3.1 Understand Argo Rollouts Fundamentals",
+    "type": "single",
+    "prompt": "During a canary update an engineer notices that the canary ReplicaSet has two pods and runs `kubectl scale` on that ReplicaSet to set it to six. A few seconds later it is back to two pods. What explains this behaviour?",
+    "options": [
+      "The Rollouts controller owns the ReplicaSet and reconciles it to what the `Rollout` and current step require.",
+      "The Kubernetes Deployment controller detects the drift and restores the ReplicaSet to its original replica count.",
+      "The Horizontal Pod Autoscaler attached by Argo Rollouts overrides manual scaling of any canary ReplicaSet.",
+      "The kubectl plugin blocks direct scaling and reverts changes not made with `kubectl argo rollouts` commands."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The ReplicaSets that take part in a Rollout are managed entirely by the Argo Rollouts controller, which continuously reconciles the cluster towards the state the `Rollout` describes, including the replica counts for the current step. Manual changes to those ReplicaSets are overwritten; changes belong in the `Rollout` itself.\n\n- The Deployment controller manages only ReplicaSets owned by Deployments, and there is no Deployment here.\n- Argo Rollouts does not attach an autoscaler on its own; an HPA would target the `Rollout`, and none is described.\n- The kubectl plugin is a client tool that only acts when it is run; it cannot revert other clients' changes.",
+    "references": [
+      {
+        "title": "Argo Rollouts architecture",
+        "url": "https://argoproj.github.io/argo-rollouts/architecture/"
+      },
+      {
+        "title": "Custom resources",
+        "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.1 Understand Argo Rollouts Fundamentals",
+    "type": "single",
+    "prompt": "A team manages Rollouts with Argo CD from Git. A canary at 20% shows errors, so the on-call engineer runs `kubectl argo rollouts abort checkout`. Traffic returns to the stable version and the Rollout is marked `Degraded`. What must still happen so that the Rollout is fully back on the previous version?",
+    "options": [
+      "Revert the image change in `spec.template`, for example by reverting the Git commit.",
+      "Run `kubectl argo rollouts retry rollout checkout` to restore the previous version.",
+      "Delete the canary ReplicaSet so the controller has no newer version to move towards.",
+      "Nothing more, because an abort also rewrites `spec.template` to the stable version."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "An abort stops the update and makes the previous ReplicaSet active, but `spec.template` still describes the new version; if the Rollout leaves the aborted state it tries to go to that version again. Changing `spec.template` back, which in a GitOps setup means reverting the commit, fully reverts the Rollout.\n\n- `retry` restarts the aborted update and moves towards the new version again, the opposite of what is needed.\n- Deleting a controller-owned ReplicaSet does not change the desired state, so the controller recreates it.\n- An abort never rewrites `spec.template`, which is why the Git revert is needed.",
+    "references": [
+      {
+        "title": "kubectl argo rollouts abort",
+        "url": "https://argoproj.github.io/argo-rollouts/generated/kubectl-argo-rollouts/kubectl-argo-rollouts_abort/"
+      },
+      {
+        "title": "Argo Rollouts kubectl plugin",
+        "url": "https://argoproj.github.io/argo-rollouts/features/kubectl-plugin/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.1 Understand Argo Rollouts Fundamentals",
+    "type": "single",
+    "prompt": "A security fix must reach production immediately. The canary Rollout for `my-api` is paused at its first step, with several more steps and an inline analysis still to come. The team has decided to skip all of them for this release. Which command should they run?",
+    "options": [
+      "`kubectl argo rollouts promote my-api --full`",
+      "`kubectl argo rollouts promote my-api`",
+      "`kubectl argo rollouts retry rollout my-api`",
+      "`kubectl argo rollouts restart my-api`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`promote --full` performs a full promotion, skipping the remaining analysis, pauses and steps, so the new version becomes stable at once.\n\n- `promote` without `--full` only moves past the current pause, so the Rollout would continue through the remaining steps and the analysis.\n- `retry rollout` restarts an aborted Rollout; this one is paused, not aborted.\n- `restart` restarts the pods of the Rollout; it does not advance the update.",
+    "references": [
+      {
+        "title": "kubectl argo rollouts promote",
+        "url": "https://argoproj.github.io/argo-rollouts/generated/kubectl-argo-rollouts/kubectl-argo-rollouts_promote/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.2 Use Common Progressive Rollout Strategies",
+    "type": "single",
+    "prompt": "A logistics company wants progressive delivery for a background worker that pulls jobs from a message queue and has no HTTP traffic. The worker also holds exclusive locks on shared resources, so two versions should not process jobs side by side for long. They have no service mesh. Which approach fits best?",
+    "options": [
+      "A blue-green Rollout, which switches the whole release at once and needs no traffic provider.",
+      "A canary Rollout with `setWeight` steps, which moves queue traffic to the new version gradually.",
+      "A canary Rollout with `trafficRouting`, which splits the queue messages by percentage per version.",
+      "A canary Rollout with header-based routing, which sends tagged jobs to the new worker version."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Argo Rollouts cannot shape traffic it does not understand, such as messages fetched from a queue. Blue-green works with queue workers and with shared or locked resources, because the switch is all or nothing, and it gets its full value without a traffic manager.\n\n- With basic canary, canary and stable pods would both pull jobs, so the weight only controls pod counts and two versions work side by side.\n- `trafficRouting` and header routes act on network requests through an ingress controller or mesh; they cannot split queue messages, and there is no mesh here.",
+    "references": [
+      {
+        "title": "Argo Rollouts concepts",
+        "url": "https://argoproj.github.io/argo-rollouts/concepts/"
+      },
+      {
+        "title": "BlueGreen deployment strategy",
+        "url": "https://argoproj.github.io/argo-rollouts/features/bluegreen/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.2 Use Common Progressive Rollout Strategies",
+    "type": "single",
+    "prompt": "A blue-green Rollout runs 20 replicas. Testing a new version through the preview Service needs only two pods, and the team wants to save cluster capacity while the new version waits for approval. What should they configure, and what happens at promotion?",
+    "options": [
+      "Set `previewReplicaCount: 2`; at promotion the new pods scale to `spec.replicas` before the switch.",
+      "Set `previewReplicaCount: 2`; at promotion the active Service switches at once and scaling continues afterwards.",
+      "Set `scaleDownDelayRevisionLimit: 2`; at promotion only two new pods take traffic until the old ones scale down.",
+      "Set `maxUnavailable: 18`; at promotion the controller removes most old pods first and then scales the new set."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`previewReplicaCount` sets how many replicas the new version runs before promotion, which saves resources during testing. At promotion the controller first scales the new ReplicaSet to `spec.replicas`, and only switches the active Service when it matches that count.\n\n- The active Service never switches to an under-sized preview stack; the scale-up comes first.\n- `scaleDownDelayRevisionLimit` limits how many old ReplicaSets stay scaled up during the scale-down delay; it does not size the preview.\n- `maxUnavailable` limits unavailable pods during the update; it does not define a smaller preview stack.",
+    "references": [
+      {
+        "title": "BlueGreen deployment strategy",
+        "url": "https://argoproj.github.io/argo-rollouts/features/bluegreen/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.2 Use Common Progressive Rollout Strategies",
+    "type": "single",
+    "prompt": "A canary Rollout uses Istio traffic routing. Before any public traffic reaches the new version (weight 0), internal testers who send the header `X-Canary: always` must be routed to the canary pods. Which configuration achieves this?",
+    "options": [
+      "Add a `trafficRouting.managedRoutes` entry and a `setHeaderRoute` step that matches the header.",
+      "Add a `setCanaryScale` step with `weight: 0` and a `pause` step whose condition checks for the header.",
+      "Add a `previewService` to the canary strategy and give testers its hostname with the matching header.",
+      "Add an inline `analysis` step whose `web` metric forwards any request that carries the header value."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Header-based routing is configured with the `setHeaderRoute` step, which lists header matchers. Routes that Argo Rollouts adds this way must be declared, in order of precedence, in `trafficRouting.managedRoutes`, and it works with traffic routers that support it, such as Istio. The canary pods can be scaled up with `setCanaryScale` while the weight stays 0.\n\n- `setCanaryScale` controls how many canary pods run, and `pause` steps have no header conditions.\n- `previewService` belongs to the blue-green strategy.\n- An analysis `web` metric calls an endpoint to take a measurement; it does not route user requests.",
+    "references": [
+      {
+        "title": "Traffic management",
+        "url": "https://argoproj.github.io/argo-rollouts/features/traffic-management/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.2 Use Common Progressive Rollout Strategies",
+    "type": "multiple",
+    "prompt": "A canary Rollout with 10 replicas uses NGINX Ingress traffic routing with `canaryService` and `stableService` set. It reaches a `setWeight: 30` step, and `dynamicStableScale` is not set. Which two statements describe the pods at this point? (Choose two.)",
+    "options": [
+      "The stable ReplicaSet stays at 10 pods so it can take all traffic again at once.",
+      "The canary ReplicaSet runs 3 pods, matching the weight times `spec.replicas`.",
+      "The stable ReplicaSet drops to 7 pods so the pod ratio matches the 30% weight.",
+      "The canary ReplicaSet size is set by `maxSurge`, which defaults to 25% here.",
+      "The canary ReplicaSet runs 10 pods, because routing makes pod counts irrelevant."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "With traffic routing, the traffic router splits requests by weight, so the controller leaves the stable ReplicaSet fully scaled up (here 10 pods) to absorb all traffic immediately after an abort. The canary ReplicaSet is scaled to the current weight multiplied by `spec.replicas`, here 3 pods, so it can handle its share.\n\n- Shrinking the stable side with the weight only happens when `dynamicStableScale: true` is set.\n- `maxSurge` and `maxUnavailable` drive replica counts only for basic canary without `trafficRouting`.\n- Scaling the canary independently of the weight needs an explicit `setCanaryScale` step.",
+    "references": [
+      {
+        "title": "Traffic management",
+        "url": "https://argoproj.github.io/argo-rollouts/features/traffic-management/"
+      },
+      {
+        "title": "Canary deployment strategy",
+        "url": "https://argoproj.github.io/argo-rollouts/features/canary/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.3 Describe Analysis Template and AnalysisRun",
+    "type": "single",
+    "prompt": "A data team wants an objective comparison before promoting a canary. During the update they want to run one pod of the current stable version and one pod of the new version side by side for an hour, using pod hashes that differ from the Rollout's own ReplicaSets so their metrics can be queried separately. Which Rollout feature should they use?",
+    "options": [
+      "An `experiment` step with `baseline` and `canary` templates that use `specRef`",
+      "A background `analysis` with `startingStep` and arguments from `podTemplateHashValue`",
+      "A `setCanaryScale` step with `replicas: 1` followed by a one-hour `pause` and analysis",
+      "A blue-green `prePromotionAnalysis` that queries the preview and active ReplicaSets"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "An `experiment` step creates an `Experiment` that runs short-lived ReplicaSets for analysis. Templates with `specRef: stable` and `specRef: canary` reuse the two pod specs, `duration: 1h` limits the run, and the referenced analysis compares the two using `{{templates.baseline.podTemplateHash}}` and `{{templates.canary.podTemplateHash}}`. The Experiment's pod hashes deliberately differ from the Rollout's, so the metrics can be told apart.\n\n- Background analysis measures the Rollout's own canary and stable pods; it does not create a separate baseline.\n- `setCanaryScale` only resizes the Rollout's canary ReplicaSet.\n- `prePromotionAnalysis` belongs to blue-green and does not run an extra baseline.",
+    "references": [
+      {
+        "title": "Experiment CRD",
+        "url": "https://argoproj.github.io/argo-rollouts/features/experiment/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.3 Describe Analysis Template and AnalysisRun",
+    "type": "single",
+    "prompt": "A blue-green Rollout must not move production traffic to a new version until an automated smoke test against the preview Service passes. If the test fails, the active Service must stay on the current version. What should the team add?",
+    "options": [
+      "`prePromotionAnalysis` referencing an AnalysisTemplate that runs the smoke test",
+      "`postPromotionAnalysis` referencing an AnalysisTemplate that runs the smoke test",
+      "A canary `analysis` section with `startingStep: 0` that runs the smoke test first",
+      "`autoPromotionSeconds` set long enough for the smoke test to finish before switching"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`prePromotionAnalysis` starts an `AnalysisRun` once the new ReplicaSet is fully available and blocks the switch of the active Service until it succeeds; if it fails, the Rollout aborts and production traffic never moves.\n\n- `postPromotionAnalysis` runs after the active Service has already switched, so users would reach the untested version first.\n- The `analysis` section with `startingStep` belongs to the canary strategy.\n- `autoPromotionSeconds` is a timer; it does not check the test result.",
+    "references": [
+      {
+        "title": "Analysis and progressive delivery",
+        "url": "https://argoproj.github.io/argo-rollouts/features/analysis/"
+      },
+      {
+        "title": "BlueGreen deployment strategy",
+        "url": "https://argoproj.github.io/argo-rollouts/features/bluegreen/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.3 Describe Analysis Template and AnalysisRun",
+    "type": "single",
+    "prompt": "A team already has a container image that runs their end-to-end test suite and exits with code 0 on success or 1 on failure. They want a canary Rollout to use this result in an analysis step without adding a metrics system. Which metric provider should the AnalysisTemplate use?",
+    "options": [
+      "The `job` provider, which runs a Kubernetes Job and passes if it exits with code 0",
+      "The `web` provider, which calls the test container's URL and reads the result from a JSON path",
+      "The `prometheus` provider, which reads the container's exit code from the kubelet's own metrics",
+      "The `kayenta` provider, which compares the test container's output with a baseline test result"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The `job` provider runs a Kubernetes Job as the measurement: it is successful if the Job completes with exit code 0 and failed otherwise, which fits an existing test image with no metrics system.\n\n- The `web` provider calls an HTTP endpoint and evaluates its response, but a test container that only exits does not serve one.\n- The `prometheus` provider needs a Prometheus server, which the team does not want to add.\n- `kayenta` performs statistical canary judgements through a Kayenta service; it does not run a test container.",
+    "references": [
+      {
+        "title": "Job metrics",
+        "url": "https://argoproj.github.io/argo-rollouts/analysis/job/"
+      },
+      {
+        "title": "Jobs",
+        "url": "https://kubernetes.io/docs/concepts/workloads/controllers/job/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.3 Describe Analysis Template and AnalysisRun",
+    "type": "multiple",
+    "prompt": "A team writes a canary Rollout and wants an `AnalysisRun` created from their `success-rate` template. Which two places in the Rollout spec can reference the template for this canary strategy? (Choose two.)",
+    "options": [
+      "`spec.strategy.canary.analysis`, which runs it in the background during the steps",
+      "An `analysis` entry in `spec.strategy.canary.steps`, which blocks until it completes",
+      "`spec.strategy.canary.prePromotionAnalysis`, which runs it before each `setWeight`",
+      "`spec.strategy.canary.trafficRouting.analysis`, which runs it for each traffic shift",
+      "`spec.analysisTemplateRef`, which runs it once after the whole update has finished"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "A canary Rollout can start analysis in two ways. Background analysis is set in `spec.strategy.canary.analysis` and runs while the steps progress, optionally from a `startingStep`. Inline analysis is an `analysis` step in `steps`; it blocks the Rollout until the run completes and decides whether to continue or abort.\n\n- `prePromotionAnalysis` and `postPromotionAnalysis` are blue-green fields.\n- `trafficRouting` configures the traffic provider and has no analysis field.\n- There is no top-level `analysisTemplateRef` field in the Rollout spec.",
+    "references": [
+      {
+        "title": "Analysis and progressive delivery",
+        "url": "https://argoproj.github.io/argo-rollouts/features/analysis/"
+      },
+      {
+        "title": "Canary deployment strategy",
+        "url": "https://argoproj.github.io/argo-rollouts/features/canary/"
+      }
+    ]
+  }
+]

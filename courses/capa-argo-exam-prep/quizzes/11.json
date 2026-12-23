@@ -1,0 +1,116 @@
+{
+  "section": "Final review and exam strategy",
+  "title": "Final review and exam strategy: Section Quiz",
+  "questions": [
+    {
+      "question": "A data team needs a multi-step batch job, with each step in its own container, to run every night at 02:00. Which Argo resource fits best?",
+      "options": [
+        "An Argo Workflows CronWorkflow",
+        "An Argo Events Sensor with no dependencies",
+        "An Argo CD Application with automated sync",
+        "An Argo Rollouts Rollout with a pause step"
+      ],
+      "correct_index": 0,
+      "explanation": "A CronWorkflow wraps a workflow spec with a cron schedule, which is exactly a scheduled batch job. A calendar EventSource could also start a workflow, but a Sensor always needs dependencies, and a CronWorkflow is the direct answer."
+    },
+    {
+      "question": "A platform team wants the cluster to keep matching the manifests in a Git repository, and to see when someone changes it by hand. Which Argo project answers this need?",
+      "options": [
+        "Argo Workflows",
+        "Argo CD",
+        "Argo Rollouts",
+        "Argo Events"
+      ],
+      "correct_index": 1,
+      "explanation": "Argo CD is the GitOps tool: it compares the live state with Git, reports OutOfSync drift and syncs. Argo Workflows can run kubectl in a step, but it doesn't continuously reconcile a cluster with Git."
+    },
+    {
+      "question": "You want a new version to receive 10% of traffic, then 50%, checking metrics before each increase. Which Argo project handles this?",
+      "options": [
+        "Argo Events with a time filter",
+        "Argo Rollouts with a canary strategy",
+        "Argo Workflows with a DAG",
+        "Argo CD with sync waves"
+      ],
+      "correct_index": 1,
+      "explanation": "Argo Rollouts shifts traffic gradually with canary steps such as setWeight and analysis. Sync waves in Argo CD only order when resources are applied; they don't split traffic."
+    },
+    {
+      "question": "Each time a file lands in an S3 bucket, a processing job should start automatically. Which Argo project receives the bucket notification?",
+      "options": [
+        "Argo Events, through an S3 or MinIO event source",
+        "Argo CD, through a Git webhook",
+        "Argo Workflows, through a CronWorkflow",
+        "Argo Rollouts, through an AnalysisTemplate"
+      ],
+      "correct_index": 0,
+      "explanation": "Argo Events reacts to things that happen, and bucket notifications are one of its event source types; a Sensor then triggers the job. A CronWorkflow only runs on a schedule, so it would not react to each file."
+    },
+    {
+      "question": "In an event-driven GitOps pipeline, which order of steps is correct after a developer pushes code?",
+      "options": [
+        "Argo CD builds the image, Argo Events syncs it to the cluster, Argo Rollouts commits to Git",
+        "Argo Workflows receives the push, Argo CD builds the image, Argo Events promotes the release",
+        "Argo Rollouts receives the push, Argo Workflows syncs Git, then Argo CD runs the canary",
+        "Argo Events starts a Workflow, which commits a new tag; Argo CD syncs; Argo Rollouts runs a canary"
+      ],
+      "correct_index": 3,
+      "explanation": "Events reacts to the push, Workflows runs CI and writes the new tag to the config repository, Argo CD syncs from Git, and Rollouts releases the change step by step. Argo CD never builds images."
+    },
+    {
+      "question": "You create a WorkflowTemplate named build-and-test in the argo namespace and wait. What happens?",
+      "options": [
+        "It runs once immediately, like a Workflow",
+        "It runs every time its YAML file changes in Git",
+        "It runs on the default schedule of the CronWorkflow controller",
+        "Nothing runs until you submit from it or reference it from a Workflow"
+      ],
+      "correct_index": 3,
+      "explanation": "A WorkflowTemplate is a stored library of templates and never runs by itself. You start it with argo submit --from workflowtemplate/build-and-test or a Workflow that uses workflowTemplateRef."
+    },
+    {
+      "question": "An Application has automated sync enabled with no other options. You delete a ConfigMap's manifest from Git. What does Argo CD do with the live ConfigMap?",
+      "options": [
+        "It deletes the ConfigMap at the next sync",
+        "It leaves the ConfigMap running and shows the app OutOfSync",
+        "It deletes the whole Application and its resources",
+        "It recreates the manifest in Git from the live object"
+      ],
+      "correct_index": 1,
+      "explanation": "Prune is off by default, even with automated sync, so the ConfigMap stays and Argo CD reports it as out of sync. It is only deleted if you enable prune or sync with prune yourself."
+    },
+    {
+      "question": "A canary managed by Argo CD fails analysis and aborts. Traffic is back on the stable version, and Argo CD shows the app Synced but Degraded. What brings things back in line?",
+      "options": [
+        "Deleting the failed AnalysisRun from the namespace",
+        "Restarting the Argo Rollouts controller deployment",
+        "Reverting the image change in Git or committing a fix",
+        "Running a hard refresh of the Application in Argo CD"
+      ],
+      "correct_index": 2,
+      "explanation": "An abort keeps the new spec, and Argo Rollouts never writes to Git, so Git still asks for the bad version until you change it. A hard refresh only clears the manifest cache and changes nothing in Git."
+    },
+    {
+      "question": "You create a webhook EventSource and a Sensor in a new namespace, but the Sensor never fires. Its logs show no events arriving. What is the most likely cause?",
+      "options": [
+        "The namespace has no EventBus",
+        "The webhook port is lower than 1024",
+        "The EventSource has no Argo CD project",
+        "The Sensor has too many filters"
+      ],
+      "correct_index": 0,
+      "explanation": "The EventBus carries events from EventSources to Sensors, so without one in the namespace nothing reaches the Sensor. A filter problem would still show events arriving and then being dropped."
+    },
+    {
+      "question": "A database schema migration must run before every deployment of an app that Argo CD manages, and the deployment must stop if it fails. What fits best?",
+      "options": [
+        "A postPromotionAnalysis step in a blue-green Rollout",
+        "A CronWorkflow that runs the migration every hour",
+        "A Job with the argocd.argoproj.io/hook: PreSync annotation",
+        "A calendar EventSource that triggers a migration Workflow"
+      ],
+      "correct_index": 2,
+      "explanation": "A PreSync hook runs as part of each sync, before the other resources, and a failed hook stops the sync. A separate Workflow on a schedule is not tied to each deployment and can't block it."
+    }
+  ]
+}

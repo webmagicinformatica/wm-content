@@ -1,0 +1,116 @@
+{
+  "section": "Steps, DAGs and workflow templates",
+  "title": "Steps, DAGs and workflow templates: Section Quiz",
+  "questions": [
+    {
+      "question": "In a steps template, step fetch starts with a double dash (- -). Below it, check-a also starts with a double dash, and check-b follows check-a with a single dash at the same indent as check-a's name. How do the three steps run?",
+      "options": [
+        "fetch, then check-a, then check-b in order",
+        "fetch first, then check-a and check-b together",
+        "check-a and check-b first, then fetch",
+        "All three steps start at the same time"
+      ],
+      "correct_index": 1,
+      "explanation": "Each double dash starts a new step group, and a single dash adds a step to the current group. So check-b joins check-a's group and they run in parallel after fetch, rather than one after the other."
+    },
+    {
+      "question": "A DAG has tasks A, B, C and D. B and C both depend on A, and D depends on B and C. A has just succeeded. What does Argo do next?",
+      "options": [
+        "Starts B and C at the same time",
+        "Waits for you to resume the DAG",
+        "Starts B, then C after B finishes",
+        "Starts B, C and D at the same time"
+      ],
+      "correct_index": 0,
+      "explanation": "A DAG task runs as soon as its dependencies are satisfied, so B and C start together once A succeeds. D is not ready yet, because it still waits for both B and C."
+    },
+    {
+      "question": "Task D must run after B succeeds and after C has finished, whether C succeeded or failed. Which field does this?",
+      "options": [
+        "depends: \"B && (C.Succeeded || C.Failed)\"",
+        "dependencies: [B, C]",
+        "depends: \"B && C\"",
+        "dependencies: [B, C.Failed]"
+      ],
+      "correct_index": 0,
+      "explanation": "The depends expression can test each task's result, so C.Succeeded || C.Failed covers both outcomes. A dependencies list, or a bare C in depends, requires C to succeed (or be skipped), so D would be omitted when C fails."
+    },
+    {
+      "question": "A steps template has a step flip that prints heads or tails, and a later step deploy with when: \"{{steps.flip.outputs.result}} == heads\". The coin lands on tails. What happens to deploy?",
+      "options": [
+        "It is Skipped and no pod is created",
+        "It waits until flip prints heads",
+        "It runs, because when only adds a warning",
+        "It fails, and the workflow ends Failed"
+      ],
+      "correct_index": 0,
+      "explanation": "When the when condition is false, the step gets the phase Skipped and creates no pod. A skipped step is not a failure, so it does not fail the workflow."
+    },
+    {
+      "question": "An earlier step prints a JSON array of customer IDs, and the number of IDs changes every day. You want one copy of the next step per ID. What do you use?",
+      "options": [
+        "withItems with the earlier step's outputs.result",
+        "parallelism set to the number of customer IDs",
+        "withParam with the earlier step's outputs.result",
+        "withSequence with count set to the earlier result"
+      ],
+      "correct_index": 2,
+      "explanation": "withParam takes a JSON array as a string, often from an earlier step's output, so the fan-out is decided at run time. withItems is a list written in the YAML, known before the workflow starts."
+    },
+    {
+      "question": "A step has withSequence with start: \"1\" and end: \"3\". Which values does {{item}} take?",
+      "options": [
+        "0, 1, 2 and 3",
+        "1 and 2",
+        "1, 2 and 3",
+        "1, then 3"
+      ],
+      "correct_index": 2,
+      "explanation": "withSequence counts from start to end, and the end value is included, so the items are 1, 2 and 3. With count instead of end, the sequence would give count numbers starting from start."
+    },
+    {
+      "question": "A container writes a build number to /tmp/build.txt. How do you make it an output parameter called build?",
+      "options": [
+        "outputs.result with path: /tmp/build.txt",
+        "outputs.parameters with name build and valueFrom.path: /tmp/build.txt",
+        "inputs.parameters with name build and value: /tmp/build.txt",
+        "outputs.artifacts with name build and globalName: /tmp/build.txt"
+      ],
+      "correct_index": 1,
+      "explanation": "An output parameter is declared under outputs.parameters, and valueFrom.path tells Argo which file to read when the container finishes. outputs.result is filled automatically from standard output and has no path."
+    },
+    {
+      "question": "In a DAG, task report needs the standard output of task build, which runs a template called compile. Which reference does report use?",
+      "options": [
+        "{{tasks.compile.outputs.result}}",
+        "{{workflow.outputs.build.result}}",
+        "{{steps.build.outputs.result}}",
+        "{{tasks.build.outputs.result}}"
+      ],
+      "correct_index": 3,
+      "explanation": "In a DAG the prefix is tasks, followed by the task name, not the name of the template it runs. The steps prefix is only for steps templates."
+    },
+    {
+      "question": "Workflows in ten namespaces must call one shared template that the platform team keeps in a single place. What should the team create?",
+      "options": [
+        "A CronWorkflow that runs the shared template every minute",
+        "A WorkflowTemplate in the argo namespace, called with templateRef",
+        "A template copied into the templates list of each Workflow",
+        "A ClusterWorkflowTemplate, called with templateRef and clusterScope: true"
+      ],
+      "correct_index": 3,
+      "explanation": "A ClusterWorkflowTemplate is cluster-scoped, so workflows in every namespace can use it with clusterScope: true. A WorkflowTemplate is namespaced and only serves workflows in its own namespace."
+    },
+    {
+      "question": "A CronWorkflow runs every hour. A run is still going when the next one is due, and you want the old run stopped and the new one started. Which setting do you use?",
+      "options": [
+        "concurrencyPolicy: Forbid",
+        "concurrencyPolicy: Replace",
+        "suspend: true",
+        "concurrencyPolicy: Allow"
+      ],
+      "correct_index": 1,
+      "explanation": "Replace stops and removes the running workflow before starting the new one. Forbid would skip the new run instead, and Allow, the default, would let both run at the same time."
+    }
+  ]
+}

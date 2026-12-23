@@ -1,0 +1,542 @@
+[
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Understand Argo Workflow Fundamentals",
+    "type": "single",
+    "prompt": "A platform team installs Argo Workflows in the `argo` namespace and a data team applies a `Workflow` with three sequential steps to the `etl` namespace using `kubectl`. Shortly afterwards three pods appear in `etl`, one after another. Which component created those pods?",
+    "options": [
+      "The workflow controller, which reconciles `Workflow` resources and creates a pod for each step",
+      "The Argo Server, which receives every new `Workflow` and starts its pods through the API",
+      "The emissary executor, which runs in the first pod and then starts the pods of the later steps",
+      "The Kubernetes Job controller, which turns each workflow step into a `Job` with one pod"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The **workflow controller** watches `Workflow` custom resources and reconciles them: for each step or DAG task that is ready it creates a pod, then updates the workflow status as the pods finish.\n\n- The Argo Server serves the API and UI; the controller works on its own, so a `Workflow` created with `kubectl` runs without the server being involved.\n- The executor runs inside each workflow pod to manage the main container and its inputs and outputs; it does not create other steps' pods.\n- Argo Workflows does not create `Job` objects for steps; the controller creates the pods directly.",
+    "references": [
+      {
+        "title": "Architecture",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/architecture/"
+      },
+      {
+        "title": "Core concepts",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/workflow-concepts/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Understand Argo Workflow Fundamentals",
+    "type": "single",
+    "prompt": "Workflows in the `reports` namespace run without setting `serviceAccountName`. Every step's main container exits 0, but the steps end in an error saying the executor is forbidden to create `workflowtaskresults`. The team wants to follow least privilege. What should they do?",
+    "options": [
+      "Bind the `cluster-admin` ClusterRole to the workflow controller's ServiceAccount",
+      "Create a ServiceAccount with `create` and `patch` on `workflowtaskresults` and set `spec.serviceAccountName`",
+      "Set `podGC.strategy: OnPodSuccess` so the pods are removed before the executor reports",
+      "Enable SSO on the Argo Server so submitted workflows use the submitting user's permissions"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Workflow pods run as the ServiceAccount named in `serviceAccountName`, or the namespace's `default` ServiceAccount when none is set. The executor in each pod uses that account to report outputs, so it needs at least `create` and `patch` on `workflowtaskresults`; a dedicated ServiceAccount with that Role, referenced in the spec, fixes the error with least privilege.\n\n- The controller's own permissions are not used by the executor inside workflow pods, and `cluster-admin` breaks least privilege.\n- Pod garbage collection removes pods after they finish; it does not give the executor permission to report results.\n- Argo Server SSO controls who may use the API and UI; it does not change the identity workflow pods run as.",
+    "references": [
+      {
+        "title": "Service accounts",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/service-accounts/"
+      },
+      {
+        "title": "Workflow RBAC",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/workflow-rbac/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Understand Argo Workflow Fundamentals",
+    "type": "single",
+    "prompt": "A release workflow has a step that uses a `suspend` template with no `duration`, so a person can check a staging environment before production is updated. The reviewer has approved the change and the workflow `release-x7k2p` is waiting at that step. Which command lets it continue?",
+    "options": [
+      "`argo retry release-x7k2p`",
+      "`argo resubmit release-x7k2p`",
+      "`argo resume release-x7k2p`",
+      "`argo submit --watch release-x7k2p`"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "A `suspend` template without a `duration` pauses the workflow until it is resumed, and `argo resume WORKFLOW` (or the Resume button in the UI) continues it from the suspended step.\n\n- `argo retry` reruns the failed steps of a failed workflow; this workflow has not failed.\n- `argo resubmit` creates a new workflow from the same spec and starts again from the beginning.\n- `argo submit` creates workflows from a manifest file; it does not act on a running workflow.",
+    "references": [
+      {
+        "title": "Suspending",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/suspending/"
+      },
+      {
+        "title": "Suspend template",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/suspend-template/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Understand Argo Workflow Fundamentals",
+    "type": "multiple",
+    "prompt": "A new engineer is debugging a step in a workflow pod that uses the default pod layout and the emissary executor. She wants to know what each container in the pod does. Which two statements are correct? (Choose two.)",
+    "options": [
+      "An `init` container fetches input artifacts and parameters before the `main` container starts.",
+      "The `wait` container saves output parameters and artifacts after the `main` container finishes.",
+      "The Argo Server pod connects to each finished pod and copies its output artifacts to storage.",
+      "The workflow controller copies input files into the `main` container with `kubectl cp`.",
+      "The executor needs privileged access to the node's container runtime to watch the `main` container."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "In the default layout each step's pod has a `main` container running the user's image, an `init` container that fetches input artifacts and parameters and makes them available, and a `wait` container that does the clean-up work, including saving output parameters and artifacts.\n\n- The Argo Server serves the API and UI; it does not collect artifacts from pods.\n- The controller does not copy files into pods; the executor in the pod handles inputs and outputs.\n- The emissary executor does not need privileged access, which is one of its security advantages.",
+    "references": [
+      {
+        "title": "Architecture",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/architecture/"
+      },
+      {
+        "title": "Workflow executors",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/workflow-executors/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Understand the Argo Workflow Spec",
+    "type": "single",
+    "prompt": "A `Workflow` manifest declares `spec.arguments.parameters` with `- name: message` and `value: hello`, and its entrypoint prints `{{workflow.parameters.message}}`. An operator wants a single run to print `goodbye` without editing the file. Which command should they use?",
+    "options": [
+      "`argo submit wf.yaml -p message=goodbye`",
+      "`argo submit wf.yaml -l message=goodbye`",
+      "`argo submit wf.yaml --entrypoint goodbye`",
+      "`argo submit wf.yaml --generate-name goodbye`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`-p` (`--parameter`) overrides a workflow argument at submission time, so `-p message=goodbye` replaces the `hello` value for that run only. A file of values can be passed with `--parameter-file`.\n\n- `-l` sets labels on the created workflow; it does not change parameters.\n- `--entrypoint` chooses which template the workflow starts with; there is no template called `goodbye`.\n- `--generate-name` sets the prefix of the workflow's generated name.",
+    "references": [
+      {
+        "title": "Parameters",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/parameters/"
+      },
+      {
+        "title": "argo submit",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/cli/argo_submit/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Understand the Argo Workflow Spec",
+    "type": "single",
+    "prompt": "A step calls a payment-gateway sandbox that sometimes returns errors, so the step's main container exits non-zero. The team also wants retries when the step fails because of Argo-side problems, such as its `wait` container failing. They set `retryStrategy.limit: 3`. Which `retryPolicy` should they add?",
+    "options": [
+      "`OnFailure`",
+      "`OnError`",
+      "`Always`",
+      "`OnTransientError`"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "`retryPolicy: Always` retries every failed step, whether the main container failed or the step hit an error such as a failing `init` or `wait` container or a controller error.\n\n- `OnFailure`, the default when no expression is set, retries only when the main container is marked as failed.\n- `OnError` retries only errors (controller errors or failing `init`/`wait` containers), not a main container that exits non-zero.\n- `OnTransientError` retries only errors classed as transient, so the gateway's non-zero exits would not be retried.",
+    "references": [
+      {
+        "title": "Retries",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/retries/"
+      },
+      {
+        "title": "Retrying failed or errored steps",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/retrying-failed-or-errored-steps/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Understand the Argo Workflow Spec",
+    "type": "single",
+    "prompt": "A team wants every run of a nightly workflow to post a chat message with the run's final status, including runs where an early step fails and later steps never start. The message must say whether the run `Succeeded`, `Failed` or ended in `Error`. What should they configure?",
+    "options": [
+      "A final step in the entrypoint's `steps` that posts `{{workflow.status}}`",
+      "A template named in `spec.onExit` that posts `{{workflow.status}}`",
+      "A `retryStrategy` on the first step that posts the status after each attempt",
+      "A `when` condition on a last DAG task that checks `{{workflow.status}} == Failed`"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "An exit handler, the template named in `spec.onExit`, always runs at the end of the workflow whatever its result, and the global variable `{{workflow.status}}` is available to it (`Succeeded`, `Failed` or `Error`).\n\n- A last step in the entrypoint never runs when an earlier step fails, which is exactly the case the team cares about.\n- A retry strategy controls re-running a failing step; it does not notify on the workflow's final status.\n- A last DAG task with a `when` condition still depends on its upstream tasks and does not run when the DAG fails fast; `workflow.status` is meant for exit handlers.",
+    "references": [
+      {
+        "title": "Exit handlers",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/exit-handlers/"
+      },
+      {
+        "title": "Variables",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/variables/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Understand the Argo Workflow Spec",
+    "type": "multiple",
+    "prompt": "A cluster that runs thousands of short workflows a day is filling up with completed `Workflow` objects and finished pods. The team wants each workflow deleted one day after it completes, and each step's pod deleted as soon as that pod succeeds while failed pods are kept for debugging. Which two settings should they add to the workflow spec? (Choose two.)",
+    "options": [
+      "`ttlStrategy.secondsAfterCompletion: 86400`",
+      "`podGC.strategy: OnPodSuccess`",
+      "`activeDeadlineSeconds: 86400`",
+      "`artifactGC.strategy: OnWorkflowCompletion`",
+      "`parallelism: 1`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "`ttlStrategy` deletes a finished workflow after a time to live, here 86400 seconds (one day) after completion. `podGC` with `strategy: OnPodSuccess` deletes each pod as soon as it succeeds and leaves failed pods in place.\n\n- `activeDeadlineSeconds` terminates a workflow that is still running after that time; it does not delete finished workflows.\n- `artifactGC` deletes stored artifacts, not pods or workflow objects.\n- `parallelism` limits how many pods run at the same time; it does not clean anything up.",
+    "references": [
+      {
+        "title": "Cost optimisation",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/cost-optimisation/"
+      },
+      {
+        "title": "Field reference",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/fields/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Understand Argo Workflow Templates",
+    "type": "single",
+    "prompt": "Several teams in the `ci` namespace want to reuse a `build-image` template kept in a `WorkflowTemplate` named `ci-templates` in the same namespace. A team's own workflow has a DAG with a task that should run that one template. How should the task refer to it?",
+    "options": [
+      "`template: ci-templates.build-image`",
+      "`templateRef: {name: ci-templates, template: build-image}`",
+      "`workflowTemplateRef: {name: ci-templates}` set on the task",
+      "`templateRef: {name: build-image, clusterScope: true}`"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "`templateRef` in a step or DAG task refers to one template inside another `WorkflowTemplate`: `name` is the `WorkflowTemplate` and `template` is the template inside it.\n\n- `template` only names templates defined in the same workflow; a dotted name does not reach into a `WorkflowTemplate`.\n- `workflowTemplateRef` is a workflow-level field (`spec.workflowTemplateRef`) that runs a whole `WorkflowTemplate`, not a field for one task.\n- `clusterScope: true` points at a `ClusterWorkflowTemplate`, and `name` must be the template resource, not the inner template.",
+    "references": [
+      {
+        "title": "Workflow templates",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/workflow-templates/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Understand Argo Workflow Templates",
+    "type": "single",
+    "prompt": "A platform team maintains a standard `scan-image` template that workflows in every team namespace must call. They want to define it once for the whole cluster instead of copying a `WorkflowTemplate` into each namespace. What should they do?",
+    "options": [
+      "Create a `WorkflowTemplate` in the `argo` namespace and add `namespace: argo` to each `templateRef`",
+      "Create a `ClusterWorkflowTemplate` and call it with `templateRef` and `clusterScope: true`",
+      "Create a `CronWorkflow` in each namespace that runs the template on a schedule",
+      "Put the template in the workflow controller ConfigMap under `workflowDefaults`"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A `ClusterWorkflowTemplate` is a cluster-scoped `WorkflowTemplate`, so workflows in any namespace can use it. A step or task refers to one of its templates with `templateRef` and `clusterScope: true`.\n\n- `templateRef` has no `namespace` field: a `WorkflowTemplate` is namespaced and is referenced from the same namespace.\n- A `CronWorkflow` runs a workflow on a schedule; it does not share a template with other workflows.\n- `workflowDefaults` sets default spec values for all workflows; it is not how shared, callable templates are published.",
+    "references": [
+      {
+        "title": "Cluster workflow templates",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/cluster-workflow-templates/"
+      },
+      {
+        "title": "Workflow templates",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/workflow-templates/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Understand Argo Workflow Templates",
+    "type": "single",
+    "prompt": "A `CronWorkflow` builds a sales report every 30 minutes. On busy days a run can take longer than 30 minutes, and two runs at the same time corrupt the report. The team wants a scheduled run to be skipped while the previous one is still running, without stopping the previous one. Which setting should they use?",
+    "options": [
+      "`concurrencyPolicy: Allow`",
+      "`concurrencyPolicy: Replace`",
+      "`concurrencyPolicy: Forbid`",
+      "`startingDeadlineSeconds: 0`"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "`concurrencyPolicy: Forbid` does not start a new workflow while an earlier one from the same `CronWorkflow` is still running, so the running report finishes and the overlapping schedule is skipped.\n\n- `Allow` is the default and lets runs overlap, which is the problem.\n- `Replace` removes the running workflow before starting the new one, so the previous run is stopped.\n- `startingDeadlineSeconds` controls whether a schedule missed (for example while the controller was down) still runs; it does not prevent overlapping runs.",
+    "references": [
+      {
+        "title": "Cron workflows",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/cron-workflows/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Generating and Consuming Artifacts",
+    "type": "single",
+    "prompt": "In a DAG, task `render` writes a PDF to `/tmp/out/report.pdf`, and task `publish` must read that file at `/data/report.pdf`. The two tasks may run on different nodes and the cluster has a default artifact repository. How should the team pass the file?",
+    "options": [
+      "Declare an output parameter on `render` with `valueFrom.path` and pass it to `publish` as an input parameter",
+      "Declare an output artifact at that `path` on `render`, and an input artifact on `publish` that takes it with `from`",
+      "Add a `hostPath` volume mounted at `/tmp/out` in `render` and at `/data` in `publish`, so `publish` reads the file from the node",
+      "Set `outputs.result` on `render` and read it in `publish` with `{{tasks.render.outputs.result}}`"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Files move between steps as **artifacts**: the producer declares `outputs.artifacts` with the file's `path`, the executor uploads it to the artifact repository, and the consumer declares `inputs.artifacts` with its own `path` and `from` pointing at the producer's output, so it is downloaded before the main container starts.\n\n- Output parameters hold small string values, not binary files such as a PDF.\n- A `hostPath` volume only works if both pods land on the same node, which the scenario rules out.\n- `outputs.result` is the standard output of a script or container, not a file the step wrote.",
+    "references": [
+      {
+        "title": "Artifacts",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/artifacts/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Generating and Consuming Artifacts",
+    "type": "single",
+    "prompt": "A developer copies an example workflow whose output artifact contains only `s3: {key: reports/daily.csv}` and no bucket, endpoint or credentials. The workflow succeeds and the file appears in the team's MinIO bucket. Where did the bucket and credentials come from?",
+    "options": [
+      "The artifact repository configured for the namespace or controller, which key-only artifacts use",
+      "The workflow pod's ServiceAccount, which Argo maps to a bucket of the same name",
+      "The Argo Server, which uploads each artifact with its own MinIO credentials",
+      "The `wait` container image, which contains a built-in default bucket and credentials for S3 uploads"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "This is a **key-only artifact**: only the key is given, and the bucket, endpoint and secrets come from the configured artifact repository (the default one, or one chosen with `artifactRepositoryRef`). It keeps storage settings out of workflow specs.\n\n- Argo does not derive a bucket from the ServiceAccount's name.\n- The Argo Server does not take part in uploading artifacts; the executor in the pod does.\n- The executor image has no built-in bucket; the location comes from configuration.",
+    "references": [
+      {
+        "title": "Key-only artifacts",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/key-only-artifacts/"
+      },
+      {
+        "title": "Artifact repository ref",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/artifact-repository-ref/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Generating and Consuming Artifacts",
+    "type": "single",
+    "prompt": "A documentation build step produces a directory of HTML files as an output artifact. A web server reads the files straight from the bucket, so they must be stored as plain files, not as a compressed archive. What should the team set on the artifact?",
+    "options": [
+      "`archive: {tar: {compressionLevel: 0}}`",
+      "`archive: {none: {}}`",
+      "`mode: 0644`",
+      "`optional: true`"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Output artifacts are packaged as a tarball and gzipped by default. `archive: none: {}` turns archiving off, so the file or directory is uploaded as it is, matching the layout the web server expects.\n\n- `tar` with `compressionLevel: 0` removes compression but still uploads a tar file.\n- `mode` sets file permissions when an artifact is loaded; it does not change how it is stored.\n- `optional: true` only stops a missing artifact from failing the step.",
+    "references": [
+      {
+        "title": "Artifacts",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/artifacts/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Generating and Consuming Artifacts",
+    "type": "multiple",
+    "prompt": "A training workflow writes several large intermediate datasets and one final model file to S3. The intermediate artifacts should be deleted as soon as the workflow completes, but the model must be kept even after the `Workflow` object is deleted. Which two settings achieve this? (Choose two.)",
+    "options": [
+      "`artifactGC.strategy: OnWorkflowCompletion` at the workflow level",
+      "`artifactGC.strategy: Never` on the model's output artifact",
+      "`podGC.strategy: OnWorkflowCompletion` at the workflow level",
+      "`archive: {none: {}}` on each intermediate artifact",
+      "`optional: true` on the model's output artifact"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Artifact garbage collection can be set for the whole workflow and overridden per artifact. A workflow-level `artifactGC.strategy: OnWorkflowCompletion` deletes artifacts when the workflow completes, and `strategy: Never` on the model artifact keeps that one.\n\n- `podGC` deletes pods, not stored artifacts.\n- `archive: none` changes how artifacts are packaged, not when they are deleted.\n- `optional: true` lets a missing artifact pass; it does not protect it from deletion.",
+    "references": [
+      {
+        "title": "Artifacts",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/artifacts/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Work with DAG (Directed-Acyclic Graphs)",
+    "type": "single",
+    "prompt": "A DAG has four tasks: `B` and `C` each have `depends: \"A\"`, and `D` has `depends: \"B && C\"`. The workflow sets no `parallelism` limit and the cluster has spare capacity. How do the tasks run?",
+    "options": [
+      "`A` runs first, then `B` and `C` run at the same time, and `D` starts when both have succeeded",
+      "All four tasks start together, and `D` waits inside its pod until `B` and `C` finish",
+      "`A`, `B`, `C` and `D` run one at a time in the order they are listed in `tasks`",
+      "`B` and `C` run at the same time only if the DAG sets `failFast: false`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A DAG task starts as soon as its dependencies are met, so tasks with no dependency between them run in parallel. This is the classic diamond: `A`, then `B` and `C` together, then `D` once both have succeeded.\n\n- The controller does not create a task's pod until its dependencies are met, so nothing waits inside a pod.\n- The order of the `tasks` list does not set the run order; dependencies do.\n- `failFast` controls what happens after a failure; it does not decide whether independent tasks run in parallel.",
+    "references": [
+      {
+        "title": "DAG",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/dag/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Work with DAG (Directed-Acyclic Graphs)",
+    "type": "single",
+    "prompt": "In a DAG, a `cleanup-gpu` task must run only when the `train` task fails (exits non-zero), and must not run when `train` succeeds. Which dependency should `cleanup-gpu` declare?",
+    "options": [
+      "`dependencies: [train]`",
+      "`depends: \"train\"`",
+      "`depends: \"train.Failed\"`",
+      "`depends: \"train.Succeeded\"`"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Enhanced `depends` logic names the result of the task to depend on. `train.Failed` is true when `train` exited with a non-zero code, so `cleanup-gpu` runs only in that case.\n\n- `dependencies: [train]` and a bare `depends: \"train\"` both mean `train` Succeeded, was Skipped or is Daemoned, so the clean-up would run after a success and not after a failure.\n- `train.Succeeded` is the opposite of the requirement.",
+    "references": [
+      {
+        "title": "Enhanced depends logic",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/enhanced-depends-logic/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Work with DAG (Directed-Acyclic Graphs)",
+    "type": "single",
+    "prompt": "A DAG runs five independent validation branches. When one branch fails, the other branches that have not started yet are never scheduled, so the team cannot see all problems in one run. They want every branch to run to completion while the DAG still ends `Failed` if any branch failed. What should they change?",
+    "options": [
+      "Set `failFast: false` on the DAG template",
+      "Set `failFast: true` on the DAG template",
+      "Set `parallelism: 5` on the DAG template",
+      "Add `retryStrategy: {limit: 0}` to each task"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "By default DAGs fail fast: after one task fails no new tasks are scheduled, and the DAG is marked failed once the running tasks finish. With `failFast: false` all branches run to completion whatever happens in other branches, and the DAG still fails if a task failed.\n\n- `failFast: true` is the default behaviour that causes the problem.\n- `parallelism` limits how many pods run at once; it does not stop fail-fast from blocking new tasks.\n- A retry limit of zero means no retries and does not change scheduling after a failure.",
+    "references": [
+      {
+        "title": "DAG",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/dag/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Work with DAG (Directed-Acyclic Graphs)",
+    "type": "single",
+    "prompt": "Task `lint` in a DAG has `when: \"{{workflow.parameters.lint}} == true\"`, and the workflow is submitted with `lint=false`. Task `package` has `depends: \"lint\"`. What happens to `package`?",
+    "options": [
+      "`package` runs, because a bare task name in `depends` also accepts a `Skipped` result",
+      "`package` is `Omitted`, because `lint` never ran and so never succeeded",
+      "`package` is also skipped, because a `when` condition applies to all downstream tasks",
+      "The workflow fails validation, because `depends` cannot refer to a task with a `when`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "When a task's `when` condition is false it is `Skipped`. A bare task name in `depends` is equivalent to `(lint.Succeeded || lint.Skipped || lint.Daemoned)`, so `package` runs.\n\n- `package` would only be `Omitted` if its `depends` expression were false, for example `depends: \"lint.Succeeded\"`.\n- A `when` condition applies only to the task it is on, not to tasks after it.\n- Depending on a task that has a `when` condition is valid and common.",
+    "references": [
+      {
+        "title": "Enhanced depends logic",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/enhanced-depends-logic/"
+      },
+      {
+        "title": "Conditionals",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/conditionals/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Run Data Processing Jobs with Argo Workflows",
+    "type": "single",
+    "prompt": "A media company's workflow has a `list-files` task that prints a JSON array of object keys, such as `[\"a.mp4\", \"b.mp4\"]`; the number of files changes every day. A `transcode` task must run once per key, in parallel. How should `transcode` be defined?",
+    "options": [
+      "With `withItems` listing the keys in the workflow manifest",
+      "With `withParam: \"{{tasks.list-files.outputs.result}}\"` and `{{item}}` as its argument",
+      "With `withSequence: {count: \"{{tasks.list-files.outputs.result}}\"}` and `{{item}}` as its argument",
+      "With `when: \"{{tasks.list-files.outputs.result}} != []\"` on a single task"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "`withParam` takes a JSON array, which can be produced at run time by an earlier step, and creates one task per element, with `{{item}}` set to each element. This fan-out adapts to however many files there are each day.\n\n- `withItems` is a static list written in the manifest, so it cannot follow a daily list.\n- `withSequence` expects a number for `count`, not a JSON array of keys.\n- `when` only decides whether a single task runs; it does not create one task per file.",
+    "references": [
+      {
+        "title": "Loops",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/loops/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Run Data Processing Jobs with Argo Workflows",
+    "type": "single",
+    "prompt": "A map-reduce workflow fans out a `score` step over 200 records with `withParam`; each iteration's script prints a JSON object such as `{\"id\": 7, \"score\": 0.92}`. A following `summarise` step must receive all 200 results together once the loop has finished. Which value should be passed to `summarise`?",
+    "options": [
+      "`{{steps.score.outputs.result}}`, which holds a JSON array of every iteration's output",
+      "`{{steps.score.outputs.parameters.all}}`, which the controller adds to looped steps",
+      "`{{item.score}}`, which collects the `score` field from each loop iteration",
+      "`{{workflow.outputs.result}}`, which concatenates the output of every step"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "After a loop finishes, the outputs of all iterations can be read as a JSON array: `{{steps.score.outputs.result}}` here gives the aggregated results (each iteration's output must be valid JSON). This is the fan-in half of map-reduce.\n\n- The controller does not add an `all` output parameter to looped steps.\n- `{{item}}` is only defined inside the looped step for its own element.\n- There is no `workflow.outputs.result` variable that joins every step's output.",
+    "references": [
+      {
+        "title": "Loops",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/loops/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Argo Workflows: Run Data Processing Jobs with Argo Workflows",
+    "type": "multiple",
+    "prompt": "A nightly job fans out over 2,000 images with `withParam`. Starting all the pods at once overloads the cluster and a shared database, so the team wants at most 20 image pods running at any time. Which two approaches meet this requirement? (Choose two.)",
+    "options": [
+      "Set `parallelism: 20` on the workflow or on the template that does the fan-out",
+      "Use a semaphore in `synchronization` on the image template, backed by a ConfigMap key set to `\"20\"`",
+      "Replace `withParam` with `withSequence: {count: \"20\"}`",
+      "Set `activeDeadlineSeconds: 20` on the image template",
+      "Set `retryStrategy: {limit: 20}` on the image template"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "`parallelism` limits the total number of pods that run at the same time in a workflow, or within one template invocation, so the remaining items wait. A semaphore in `synchronization`, sized by a ConfigMap key, also limits how many instances of the template run at once.\n\n- `withSequence: count: 20` would process only 20 images instead of all 2,000.\n- `activeDeadlineSeconds` terminates a pod after 20 seconds; it does not limit concurrency.\n- `retryStrategy.limit` sets the number of retries for a failing step.",
+    "references": [
+      {
+        "title": "Limiting parallelism",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/parallelism/"
+      },
+      {
+        "title": "Synchronization",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/synchronization/"
+      }
+    ]
+  }
+]

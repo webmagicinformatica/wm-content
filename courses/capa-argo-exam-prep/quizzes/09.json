@@ -1,0 +1,116 @@
+{
+  "section": "Argo Rollouts: progressive delivery",
+  "title": "Argo Rollouts: progressive delivery: Section Quiz",
+  "questions": [
+    {
+      "question": "A service is updated with a Deployment rolling update. After half the pods run the new version, its error rate rises sharply, but the new pods pass their readiness probes. What does the rolling update do?",
+      "options": [
+        "It shifts requests away from the new pods with a traffic split",
+        "It keeps replacing pods, because it only checks pod readiness",
+        "It rolls back to the old ReplicaSet when progress slows down",
+        "It pauses by itself once errors pass the maxUnavailable value"
+      ],
+      "correct_index": 1,
+      "explanation": "A rolling update only waits for new pods to be ready; it has no metric checks, no traffic split and no automatic rollback. maxUnavailable limits how many pods may be down, not the error rate."
+    },
+    {
+      "question": "A team wants to test the complete new version through a separate endpoint first, then move every user to it at the same moment, with a fast way back. Which strategy fits?",
+      "options": [
+        "Canary with dynamicStableScale set to true",
+        "A rolling update with maxSurge set to 100%",
+        "Canary with setWeight steps of 10, 50 and 100",
+        "Blue-green with an active and a preview Service"
+      ],
+      "correct_index": 3,
+      "explanation": "Blue-green runs a full second copy behind a preview Service and then switches all traffic at once, keeping the old copy for a quick switch back. A canary moves traffic step by step, so users never move all at once."
+    },
+    {
+      "question": "You convert an existing Deployment manifest into an Argo Rollouts Rollout. Which change is required?",
+      "options": [
+        "Change apiVersion and kind, and replace the strategy with canary or blueGreen",
+        "Move the pod template into a new spec.deployment field inside the Rollout",
+        "Keep kind Deployment and add an annotation that names the Rollouts controller",
+        "Remove the selector, because the Rollout controller generates one by itself"
+      ],
+      "correct_index": 0,
+      "explanation": "A Rollout keeps the Deployment's replicas, selector and pod template; you change apiVersion to argoproj.io/v1alpha1, kind to Rollout, and the strategy to canary or blueGreen. The controller ignores ordinary Deployments, so an annotation does nothing."
+    },
+    {
+      "question": "A canary Rollout has 10 replicas and no trafficRouting. It reaches the step setWeight: 30. What happens?",
+      "options": [
+        "All ten pods update, and only 30% of requests reach them",
+        "The controller sets a 30% weight on the cluster's default ingress",
+        "Three pods run the new version and seven run the stable one",
+        "The step is skipped, because weights need a canary Service"
+      ],
+      "correct_index": 2,
+      "explanation": "Without a traffic router, one Service selects both versions, so the controller approximates the weight with the ratio of pods. A traffic router is only used when trafficRouting is set."
+    },
+    {
+      "question": "A canary Rollout reaches the step pause: {} with no duration. What makes it continue to the next step?",
+      "options": [
+        "Waiting for the default pause duration of 30 seconds",
+        "Applying the same Rollout manifest again with kubectl apply",
+        "Running kubectl argo rollouts retry rollout on the Rollout",
+        "Running kubectl argo rollouts promote on the Rollout"
+      ],
+      "correct_index": 3,
+      "explanation": "A pause with no duration waits indefinitely until the Rollout is promoted. retry is for an aborted Rollout, not a paused one."
+    },
+    {
+      "question": "A blue-green Rollout is in the middle of an update and has not been promoted yet. Where do its two Services point?",
+      "options": [
+        "The active Service to the new version, the preview Service to the old",
+        "The active Service to the old version, the preview Service to the new",
+        "The preview Service to both versions, the active Service to neither",
+        "Both Services to the new ReplicaSet, with traffic split by weight"
+      ],
+      "correct_index": 1,
+      "explanation": "The active Service keeps production traffic on the current version until promotion, while the preview Service points at the new version for testing. Promotion is the moment the active Service switches."
+    },
+    {
+      "question": "A blueGreen strategy sets autoPromotionEnabled: false and autoPromotionSeconds: 60. The new ReplicaSet becomes fully available. What happens next?",
+      "options": [
+        "It pauses before the switch until someone promotes it; the 60 seconds are ignored",
+        "It switches the active Service at once, because the new pods are ready",
+        "It aborts after 60 seconds, because nobody promoted the new version in time",
+        "It waits 60 seconds in the paused state, then switches the active Service"
+      ],
+      "correct_index": 0,
+      "explanation": "With autoPromotionEnabled set to false the Rollout pauses before the switch and waits for a manual promote, and autoPromotionSeconds is ignored. The timed promotion only applies when auto-promotion is on."
+    },
+    {
+      "question": "During a canary update you run kubectl get analysisrun and see a new object that you did not create. Where did it come from?",
+      "options": [
+        "Argo CD generated it from a ClusterAnalysisTemplate stored in Git",
+        "The metric provider created it when its first query returned data",
+        "The controller created it from the AnalysisTemplate the Rollout references",
+        "The kubectl plugin created it when you ran the set image command"
+      ],
+      "correct_index": 2,
+      "explanation": "An AnalysisTemplate is the definition, and the Rollouts controller creates an AnalysisRun from it during a rollout as one instance with real results. Argo CD only syncs the templates and the Rollout from Git."
+    },
+    {
+      "question": "A canary Rollout runs a background analysis. At the 40% step, the success-rate metric fails more times than its failureLimit allows. What happens?",
+      "options": [
+        "The Rollout aborts, traffic returns to stable, and it shows Degraded",
+        "The Rollout pauses at 40% and waits for someone to promote it",
+        "The Rollout keeps 40% and starts a new AnalysisRun to retry",
+        "The Rollout continues and only records the failure in the run"
+      ],
+      "correct_index": 0,
+      "explanation": "A Failed AnalysisRun aborts the Rollout, which goes back to the stable version and shows Degraded until the desired version is fixed. Pausing is what happens for an Inconclusive result, not a Failed one."
+    },
+    {
+      "question": "Your release check is a JSON field returned by an internal HTTP health endpoint, and no built-in provider reads that system. Which metric provider fits best?",
+      "options": [
+        "Kayenta, comparing the endpoint with a baseline",
+        "Web, with jsonPath selecting the field to test",
+        "Job, which turns the JSON response into an exit code",
+        "Prometheus, with result[0] pointing at the URL"
+      ],
+      "correct_index": 1,
+      "explanation": "The Web provider calls any HTTP endpoint and uses jsonPath to pick the value for the success condition. The Job provider fits a script that passes or fails on its exit code, not a JSON value."
+    }
+  ]
+}

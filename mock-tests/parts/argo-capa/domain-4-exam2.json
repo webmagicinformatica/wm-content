@@ -1,0 +1,166 @@
+[
+  {
+    "exam": 2,
+    "objective": "4.1 Understand Argo Events Fundamentals",
+    "type": "single",
+    "prompt": "A reporting team routes all automation through Argo Events Sensors. They need an event every night at 02:00 in the `Europe/Berlin` time zone to trigger a report Workflow, with no external system sending anything. Which EventSource configuration fits?",
+    "options": [
+      "A `calendar` EventSource with `schedule: \"0 2 * * *\"` and `timezone: Europe/Berlin`",
+      "A `webhook` EventSource with `endpoint: /nightly` and `method: POST` at 02:00 each day",
+      "A `resource` EventSource that watches a CronJob named `nightly` in the same namespace",
+      "A `calendar` EventSource with `interval: 2h` and `timezone: Europe/Berlin` set on it"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The `calendar` EventSource generates events itself, on a cron `schedule` or at a fixed `interval`, and accepts a `timezone` for the schedule. A cron expression of `0 2 * * *` fires once a day at 02:00 in that zone.\n\n- A webhook EventSource only produces events when something calls it, and nothing external will.\n- A `resource` EventSource reacts to changes of Kubernetes objects; it would need a separate CronJob to create them, which adds moving parts.\n- An `interval` of `2h` fires every two hours, not at 02:00 each night.",
+    "references": [
+      {
+        "title": "Calendar event source",
+        "url": "https://argoproj.github.io/argo-events/eventsources/setup/calendar/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Understand Argo Event Components and Architecture",
+    "type": "single",
+    "prompt": "An organisation processes millions of events a day through Argo Events and wants its Sensors to scale horizontally rather than run as a single active pod. They already operate a managed Kafka cluster. Which EventBus should they choose?",
+    "options": [
+      "A Kafka EventBus that points at their existing Kafka brokers",
+      "A JetStream EventBus with `replicas` increased to five or more",
+      "A NATS Streaming EventBus with persistence enabled for its pods",
+      "No EventBus, with each Sensor reading from Kafka by its own client"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The Kafka EventBus is recommended for large event volumes and for horizontally scaling Sensors: a Sensor that uses a Kafka EventBus can scale out without leader election. The Kafka brokers are managed outside Argo Events, which suits a team that already runs Kafka.\n\n- More JetStream replicas make the bus more resilient, but Sensors on it still run active-passive with one active pod.\n- NATS Streaming (STAN) is deprecated and has the same active-passive Sensor behaviour.\n- EventSources and Sensors need an EventBus to exchange events; Sensors do not consume external systems directly.",
+    "references": [
+      {
+        "title": "Kafka EventBus",
+        "url": "https://argoproj.github.io/argo-events/eventbus/kafka/"
+      },
+      {
+        "title": "Sensor high availability",
+        "url": "https://argoproj.github.io/argo-events/sensors/ha/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Understand Argo Event Components and Architecture",
+    "type": "single",
+    "prompt": "A GitHub EventSource must stay available when a node fails. An engineer runs `kubectl scale` on the EventSource's Deployment to set three replicas, but the count keeps returning to one. What should the team do instead?",
+    "options": [
+      "Set `spec.replicas: 3` on the `EventSource`, which runs all GitHub pods active-active.",
+      "Set `spec.replicas: 3` on the `EventSource`, which runs one active pod and two on standby.",
+      "Add a HorizontalPodAutoscaler to the Deployment with `minReplicas: 3` to keep three pods.",
+      "Set `replicas: 3` on the `EventBus`, which also scales every EventSource in the namespace."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The EventSource controller creates and owns a Deployment for each EventSource, so manual scaling is reverted and the documentation warns against it. High availability is set with `spec.replicas` on the EventSource. For webhook-style sources such as GitHub, the strategy is active-active, so every replica serves traffic.\n\n- Active-passive is used for sources such as calendar, Kafka or NATS, where several live clients would duplicate events; GitHub is active-active.\n- An autoscaler on a controller-owned Deployment fights the controller in the same way as manual scaling.\n- EventBus replicas size the messaging StatefulSet, not the EventSource pods.",
+    "references": [
+      {
+        "title": "EventSource high availability",
+        "url": "https://argoproj.github.io/argo-events/eventsources/ha/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Understand Argo Event Components and Architecture",
+    "type": "single",
+    "prompt": "A platform team already maintains a `WorkflowTemplate` named `build-and-test` in the cluster. A Sensor must start a new run of it for each event without copying the steps into the Sensor. How should the Argo Workflows trigger be written?",
+    "options": [
+      "`operation: submit` with a `Workflow` resource whose spec sets `workflowTemplateRef.name: build-and-test`",
+      "`operation: resubmit` with a `Workflow` resource whose spec sets `workflowTemplateRef.name: build-and-test`",
+      "`operation: create` with a `WorkflowTemplate` resource named `build-and-test` copied into the source",
+      "`operation: resume` with the `WorkflowTemplate` named `build-and-test` set as the target to start"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The Argo Workflows trigger takes a source resource and an `operation`. With `operation: submit`, the Sensor submits a new `Workflow`, and a spec that references `workflowTemplateRef` reuses the existing template's steps.\n\n- `resubmit` re-runs an existing Workflow rather than starting a fresh one from a template for each event.\n- Creating a copy of the `WorkflowTemplate` duplicates the template instead of running it, and `create` is not one of the Argo Workflows trigger operations.\n- `resume` continues a suspended Workflow; a template cannot be resumed.",
+    "references": [
+      {
+        "title": "Argo Workflow trigger",
+        "url": "https://argoproj.github.io/argo-events/sensors/triggers/argo-workflow/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Understand Argo Event Components and Architecture",
+    "type": "single",
+    "prompt": "When a nightly backup event arrives, a Sensor must change the `data` of an existing ConfigMap named `backup-status` so that it records the latest run, without replacing the rest of the object. Which trigger configuration should they use?",
+    "options": [
+      "A standard Kubernetes trigger (`k8s`) with `operation: patch` and the ConfigMap as its source",
+      "A standard Kubernetes trigger (`k8s`) with `operation: create` and the ConfigMap as its source",
+      "An HTTP trigger that sends a `PUT` request for the ConfigMap to the Kubernetes API server URL",
+      "An Argo Workflows trigger with `operation: submit` and the ConfigMap as its source resource"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The standard Kubernetes object trigger can create, update, patch or delete any Kubernetes resource, chosen with `operation`. `patch` changes only the fields in the patch, using the configured patch strategy, so the rest of the ConfigMap is preserved.\n\n- `create` creates the object only if it does not exist yet, so it would not change an existing ConfigMap.\n- An HTTP trigger to the API server would need authentication handled by hand, and a `PUT` replaces the whole object.\n- The Argo Workflows trigger is for Workflow resources, not ConfigMaps.",
+    "references": [
+      {
+        "title": "Kubernetes object trigger",
+        "url": "https://argoproj.github.io/argo-events/sensors/triggers/k8s-object-trigger/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Understand Argo Event Components and Architecture",
+    "type": "single",
+    "prompt": "A Sensor's trigger uses `conditions: \"db-backup && files-backup\"`, and both backups are supposed to emit an event every night. One night only `db-backup` emits, so the next night's `files-backup` event fires the trigger together with the previous night's database event. How should the team prevent mismatched pairs?",
+    "options": [
+      "Add `conditionsReset` with a `byTime` cron just before each nightly run.",
+      "Change the conditions to `\"db-backup || files-backup\"` on the trigger.",
+      "Add `filtersLogicalOperator: and` to both of the Sensor's dependencies.",
+      "Add a `retryStrategy` with `steps: 1` to the trigger that runs the job."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`conditionsReset` clears the state of partly satisfied conditions. With `byTime` and a cron expression (and an optional time zone), the stored `db-backup` event is discarded at a set time, so each trigger only pairs events from the same night.\n\n- `||` would fire the trigger on any single event, which removes the requirement for both backups.\n- `filtersLogicalOperator` combines filters inside one dependency and is `and` by default anyway.\n- `retryStrategy` retries a failed trigger execution; it does not clear stored dependency events.",
+    "references": [
+      {
+        "title": "Trigger conditions",
+        "url": "https://argoproj.github.io/argo-events/sensors/trigger-conditions/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.1 Understand Argo Events Fundamentals",
+    "type": "multiple",
+    "prompt": "One EventSource named `ci-hooks` defines two webhook events under `spec.webhook`: `build` on port 12000 and `release` on port 13000. A Sensor must react only to the `release` event. Which two fields in the Sensor dependency identify it? (Choose two.)",
+    "options": [
+      "`eventSourceName: ci-hooks`, the `metadata.name` of the EventSource",
+      "`eventName: release`, the key of the event under `spec.webhook`",
+      "`eventBusName: release`, the bus channel for the release event",
+      "`endpoint: /release`, the HTTP path that receives the request",
+      "`port: \"13000\"`, the port that the release webhook listens on"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "One EventSource can define several events, each under its own key. A Sensor dependency points at one of them with `eventSourceName` (the EventSource's name) and `eventName` (the key of the event inside it).\n\n- `eventBusName` names an EventBus object, which is only needed when it is not `default`; it does not select events.\n- `endpoint` and `port` are settings of the webhook event in the EventSource, not fields of a Sensor dependency.",
+    "references": [
+      {
+        "title": "EventSource with multiple events",
+        "url": "https://argoproj.github.io/argo-events/eventsources/multiple-events/"
+      },
+      {
+        "title": "Sensor",
+        "url": "https://argoproj.github.io/argo-events/concepts/sensor/"
+      }
+    ]
+  }
+]

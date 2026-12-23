@@ -1,0 +1,116 @@
+{
+  "section": "Argo Events: event-driven automation",
+  "title": "Argo Events: event-driven automation: Section Quiz",
+  "questions": [
+    {
+      "question": "A client sends an HTTP POST to a webhook, and a few seconds later an Argo Workflow starts. In which order does the event pass through Argo Events?",
+      "options": [
+        "Sensor, then EventBus, then EventSource, then trigger",
+        "EventSource, then EventBus, then Sensor, then trigger",
+        "EventBus, then EventSource, then trigger, then Sensor",
+        "EventSource, then Sensor, then EventBus, then trigger"
+      ],
+      "correct_index": 1,
+      "explanation": "The EventSource receives the call and publishes it to the EventBus, and the Sensor reads it from the bus and fires the trigger. The Sensor never receives the event straight from the EventSource; the EventBus always sits between them."
+    },
+    {
+      "question": "What is the job of the EventBus in Argo Events?",
+      "options": [
+        "It carries events from event sources to sensors",
+        "It receives webhook calls from outside the cluster",
+        "It stores the workflow definitions that triggers use",
+        "It decides which triggers run for each event"
+      ],
+      "correct_index": 0,
+      "explanation": "The EventBus is the transport layer between EventSources and Sensors. Receiving external calls is the EventSource's job, and deciding what runs is the Sensor's job."
+    },
+    {
+      "question": "You are creating a new EventBus that Argo Events should run for you. Which technology is the recommended choice?",
+      "options": [
+        "NATS JetStream in the namespace",
+        "Kafka, deployed by the controller",
+        "Redis Streams on a shared server",
+        "NATS Streaming with a native bus"
+      ],
+      "correct_index": 0,
+      "explanation": "JetStream is the recommended EventBus for new installs, and the controller runs it as a StatefulSet. NATS Streaming is deprecated, and a Kafka EventBus connects to a Kafka cluster you manage yourself."
+    },
+    {
+      "question": "You apply a new Sensor named webhook in the argo-events namespace. What does the Argo Events controller create for it?",
+      "options": [
+        "A StatefulSet with three sensor replicas",
+        "A ClusterIP Service named webhook-sensor-svc",
+        "A Job that runs once for each event",
+        "A Deployment that runs the sensor's pod"
+      ],
+      "correct_index": 3,
+      "explanation": "The controller manager creates a Deployment for each Sensor, and that pod reads events and runs the triggers. A StatefulSet is what it creates for a JetStream EventBus, not for a Sensor."
+    },
+    {
+      "question": "A team wants a report workflow to start every weekday at 7 a.m. in the Asia/Kolkata time zone. Which EventSource fits best?",
+      "options": [
+        "A resource source watching ConfigMaps for changes",
+        "A calendar source with a schedule and timezone",
+        "A webhook source called by a laptop script",
+        "A Kafka source reading a reports topic"
+      ],
+      "correct_index": 1,
+      "explanation": "The calendar EventSource creates events from a cron schedule or an interval, and its timezone field sets the clock. The other sources need something else to happen first, such as a change, a call or a message."
+    },
+    {
+      "question": "You want a workflow to start whenever a new Workflow object labelled app=etl is created in the argo-events namespace. Which EventSource fits best?",
+      "options": [
+        "A resource source with eventTypes ADD",
+        "A webhook source on port 12000",
+        "A calendar source with a short interval",
+        "A generic source with a custom server"
+      ],
+      "correct_index": 0,
+      "explanation": "The resource EventSource watches a Kubernetes group, version and resource, reports ADD, UPDATE or DELETE, and can filter by labels. A calendar source with a short interval would only poll on time and would not see each new object."
+    },
+    {
+      "question": "A Sensor has two dependencies, dep01 and dep02, and its trigger has no conditions field. Only the dep01 event arrives. What happens?",
+      "options": [
+        "The trigger runs and leaves dep02 values empty",
+        "The trigger waits until dep02 has also arrived",
+        "The trigger runs once for the dep01 event",
+        "The Sensor rejects dep01 and logs a clear error"
+      ],
+      "correct_index": 1,
+      "explanation": "With no conditions, a trigger waits for all of the Sensor's dependencies. To run on either event you would set conditions such as dep01 || dep02."
+    },
+    {
+      "question": "A webhook receives many calls, but the Sensor should start a workflow only when body.message is hello. Where do you put that rule?",
+      "options": [
+        "A parameter on the trigger, with that dataKey and dest",
+        "A rateLimit on the trigger, with one request per unit",
+        "A data filter on the dependency, with that path and value",
+        "A condition on the trigger, written as body.message && hello"
+      ],
+      "correct_index": 2,
+      "explanation": "A data filter on a dependency compares a field in the event data by path, type and value, and drops events that don't match before any trigger runs. Conditions only combine dependency names, so they can't test a field's value."
+    },
+    {
+      "question": "A Sensor submits a workflow, and you want the workflow's message argument to hold the message field sent to the webhook. How do you do it?",
+      "options": [
+        "Put a workflow.parameters annotation on the EventSource object",
+        "Use a context filter that sets source to the message field",
+        "Add a parameter with dataKey body.message and a dest path",
+        "Set eventName to body.message in the dependency"
+      ],
+      "correct_index": 2,
+      "explanation": "Trigger parameters copy a value from the event, named by dependencyName and dataKey, into the field named by dest, such as spec.arguments.parameters.0.value. A context filter only decides whether an event counts; it never copies data."
+    },
+    {
+      "question": "A Sensor's trigger should submit a workflow, but no workflow appears and the Sensor log shows a forbidden error. What is the most likely fix?",
+      "options": [
+        "Add a ClusterIP Service to the webhook EventSource",
+        "Rename the EventBus so that it is called default",
+        "Change the trigger type from argoWorkflow to http",
+        "Allow the Sensor's account to create workflows"
+      ],
+      "correct_index": 3,
+      "explanation": "Triggers act as the service account in the Sensor's template, so it needs rights to create whatever its triggers create, here workflows. The EventBus name and the EventSource Service affect event delivery, not permission to create resources."
+    }
+  ]
+}

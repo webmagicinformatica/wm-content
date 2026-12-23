@@ -1,0 +1,442 @@
+{
+  "course_slug": "capa-argo-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/capa-argo-exam-prep",
+  "lesson_title": "Artifact repositories: configuring S3 and MinIO, key-only artifacts and garbage collection",
+  "course_title": "Certified Argo Project Associate (CAPA) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Artifact repositories: configuring S3 and MinIO, key-only artifacts and garbage collection",
+    "description": "Argo Workflows finds its artifact repository in a workflow's artifactRepositoryRef, a namespace's artifact-repositories ConfigMap or the workflow controller ConfigMap. You will see how to configure S3 and MinIO with credentials from a Secret, use key-only artifacts, and delete artifacts automatically with artifact garbage collection.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/capa-argo-exam-prep\n\nBrand: WebMagic Informatica\n\n#ArgoWorkflows #Kubernetes #CAPA #WebMagicInformatica",
+    "tags": [
+      "Argo Workflows artifact repository",
+      "artifactRepositoryRef",
+      "key-only artifacts",
+      "artifact garbage collection",
+      "MinIO",
+      "S3 artifacts",
+      "workflow-controller-configmap",
+      "CAPA exam",
+      "Argo Workflows",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "capa-argo-exam-prep-16",
+    "title": "Artifact repositories: configuring S3 and MinIO, key-only artifacts and garbage collection",
+    "subtitle": "Storage settings outside your workflows, and a tidy bucket",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your workflows save reports and datasets as artifacts. A month later, someone asks where these files actually go, and how to clean them up."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "If every template carried its own bucket and credentials, any change would mean editing them all. So let's see how Argo keeps storage settings outside your workflows."
+      },
+      {
+        "id": "w1",
+        "scene": "where",
+        "emo": "calm",
+        "text": "An artifact repository is a block of settings: the storage type, the bucket, the endpoint and the credentials. The controller looks for it in three places, in order."
+      },
+      {
+        "id": "w2",
+        "scene": "where",
+        "emo": "calm",
+        "text": "First, an artifact repository ref in the workflow's own spec. That's an explicit choice of a ConfigMap and a key."
+      },
+      {
+        "id": "w3",
+        "scene": "where",
+        "emo": "calm",
+        "text": "Second, a ConfigMap named artifact-repositories in the workflow's namespace, with an annotation that names its default key."
+      },
+      {
+        "id": "w4",
+        "scene": "where",
+        "emo": "calm",
+        "text": "Third, the artifactRepository key in the workflow controller ConfigMap. That's the default for the whole installation.",
+        "cap": "Third, the artifactRepository key in the workflow-controller-configmap. That's the default for the whole installation."
+      },
+      {
+        "id": "w5",
+        "scene": "where",
+        "emo": "calm",
+        "text": "The quick start uses the second option. Its artifact-repositories ConfigMap in the argo namespace points at a MinIO bucket called my-bucket.",
+        "say": "The quick start uses the second option. Its artifact-repositories ConfigMap in the argo namespace points at a min I O bucket called my-bucket."
+      },
+      {
+        "id": "w6",
+        "scene": "where",
+        "emo": "calm",
+        "text": "The first match wins. A ConfigMap per namespace lets each team use its own bucket and its own credentials."
+      },
+      {
+        "id": "s1",
+        "scene": "s3",
+        "emo": "calm",
+        "text": "MinIO speaks the S3 API, so you configure it as s3. You give the bucket and the endpoint. Insecure true turns off TLS, which suits a lab and never production.",
+        "say": "Min I O speaks the S three A P I, so you configure it as S three. You give the bucket and the endpoint. Insecure true turns off T L S, which suits a lab and never production."
+      },
+      {
+        "id": "s2",
+        "scene": "s3",
+        "emo": "calm",
+        "text": "The keys come from a Kubernetes Secret, named in access key secret and secret key secret. That Secret must exist in every namespace where workflows save artifacts."
+      },
+      {
+        "id": "s3",
+        "scene": "s3",
+        "emo": "calm",
+        "text": "On a cloud provider, you can leave the keys out and use workload identity, such as IAM roles for service accounts.",
+        "say": "On a cloud provider, you can leave the keys out and use workload identity, such as I A M roles for service accounts."
+      },
+      {
+        "id": "s4",
+        "scene": "s3",
+        "emo": "calm",
+        "text": "A setting called keyFormat decides how object keys are laid out. By default they're grouped by workflow name, then by pod name."
+      },
+      {
+        "id": "s5",
+        "scene": "s3",
+        "emo": "calm",
+        "text": "And archive logs true also saves each main container's log as an artifact, so you can still read the logs after the pods are gone."
+      },
+      {
+        "id": "k1",
+        "scene": "keyonly",
+        "emo": "calm",
+        "text": "Once a repository is configured, an artifact can give just its key. That's called a key-only artifact."
+      },
+      {
+        "id": "k2",
+        "scene": "keyonly",
+        "emo": "calm",
+        "text": "It inherits the bucket, the endpoint and the credentials from the repository. Another step, or another workflow, can read it back by naming the same key."
+      },
+      {
+        "id": "k3",
+        "scene": "keyonly",
+        "emo": "calm",
+        "text": "Your workflows stay small and free of storage details, so you can move to a new bucket without touching a single template."
+      },
+      {
+        "id": "k4",
+        "scene": "keyonly",
+        "emo": "calm",
+        "text": "That's why the documentation recommends key-only artifacts as your default, together with an artifact repository ref."
+      },
+      {
+        "id": "g1",
+        "scene": "gc",
+        "emo": "calm",
+        "text": "Now the clean-up. By default, artifacts stay in the bucket for ever, even after you delete the workflow."
+      },
+      {
+        "id": "g2",
+        "scene": "gc",
+        "emo": "calm",
+        "text": "Artifact garbage collection fixes that. Set artifact GC with the strategy OnWorkflowCompletion, and artifacts go as soon as the workflow finishes.",
+        "cap": "Artifact garbage collection fixes that. Set artifactGC with the strategy OnWorkflowCompletion, and artifacts go as soon as the workflow finishes.",
+        "say": "Artifact garbage collection fixes that. Set artifact G C with the strategy On Workflow Completion, and artifacts go as soon as the workflow finishes."
+      },
+      {
+        "id": "g3",
+        "scene": "gc",
+        "emo": "calm",
+        "text": "With OnWorkflowDeletion, they go when you delete the Workflow resource. And you can override the strategy on one artifact, for example to keep a final report.",
+        "say": "With On Workflow Deletion, they go when you delete the Workflow resource. And you can override the strategy on one artifact, for example to keep a final report."
+      },
+      {
+        "id": "g4",
+        "scene": "gc",
+        "emo": "calm",
+        "text": "Behind the scenes, the controller runs short clean-up pods and holds the Workflow with a finalizer until they finish."
+      },
+      {
+        "id": "g5",
+        "scene": "gc",
+        "emo": "calm",
+        "text": "If the deletion fails, the Workflow gets an Artifact GC Failure condition, and the clean-up pod's logs tell you why.",
+        "say": "If the deletion fails, the Workflow gets an Artifact G C Failure condition, and the clean-up pod's logs tell you why."
+      },
+      {
+        "id": "v1",
+        "scene": "versus",
+        "emo": "calm",
+        "text": "One more choice comes up all the time. Parameters hold short strings and small JSON, and they live inside the Workflow's status."
+      },
+      {
+        "id": "v2",
+        "scene": "versus",
+        "emo": "calm",
+        "text": "Artifacts hold files of any size, and they live in the repository. Since the Workflow resource is limited in size, anything bigger than a short value belongs in an artifact."
+      },
+      {
+        "id": "v3",
+        "scene": "versus",
+        "emo": "calm",
+        "text": "To see an artifact, open the node in the UI. The inputs and outputs tab lists it with a download link."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A workflow has an output artifact that sets only s3 key, with no bucket and no credentials. Where do those come from?",
+        "say": "Quick question. A workflow has an output artifact that sets only S three key, with no bucket and no credentials. Where do those come from?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "From the configured artifact repository. That's a key-only artifact, and it inherits everything except the key."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, the repository comes from a ref in the workflow, the namespace's artifact-repositories ConfigMap, or the controller ConfigMap."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "S3 and MinIO need a bucket, an endpoint and a Secret, and a key-only artifact inherits all of them.",
+        "say": "S three and min I O need a bucket, an endpoint and a Secret, and a key-only artifact inherits all of them."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Artifact garbage collection deletes on completion or on deletion, and without it, artifacts are never deleted."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at volumes in workflows: emptyDir, persistent volume claims and volume claim templates."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Artifact repositories: S3, MinIO, key-only artifacts and GC",
+        "items": [
+          "Storage settings outside your workflows, and a tidy bucket"
+        ],
+        "cues": []
+      },
+      {
+        "id": "where",
+        "template": "bullets",
+        "title": "Where Argo finds the repository",
+        "items": [
+          "1. `artifactRepositoryRef` in the workflow",
+          "2. `artifact-repositories` ConfigMap in the namespace",
+          "3. `workflow-controller-configmap`: installation default",
+          "Quick start: **MinIO** bucket `my-bucket`"
+        ],
+        "cues": [
+          {
+            "line": "w2",
+            "keyword": "First",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "Second",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "Third",
+            "action": "show"
+          },
+          {
+            "line": "w5",
+            "keyword": "quick",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "template": "code",
+        "title": "S3 and MinIO settings",
+        "items": [
+          "Keys from a **Secret** in each namespace",
+          "`keyFormat` lays out object keys"
+        ],
+        "code": "s3:\n  bucket: my-bucket\n  endpoint: minio:9000\n  insecure: true\n\n  accessKeySecret:\n    name: my-minio-cred\n    key: accesskey\n  secretKeySecret:\n    name: my-minio-cred\n    key: secretkey",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "bucket",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "Secret",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "keyonly",
+        "template": "code",
+        "title": "Key-only artifacts",
+        "items": [
+          "Only the **key**",
+          "Bucket and credentials inherited"
+        ],
+        "code": "outputs:\n  artifacts:\n  - name: report\n    path: /tmp/report.txt\n\n    s3:\n      key: reports/{{workflow.name}}/report.txt",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "artifact",
+            "action": "show"
+          },
+          {
+            "line": "k1",
+            "keyword": "key-only",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "gc",
+        "template": "bullets",
+        "title": "Artifact garbage collection",
+        "items": [
+          "Default: artifacts are **never** deleted",
+          "`OnWorkflowCompletion`: when it finishes",
+          "`OnWorkflowDeletion`: when it is deleted",
+          "Clean-up **pods** and a finalizer"
+        ],
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "ever",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "OnWorkflowCompletion",
+            "action": "show"
+          },
+          {
+            "line": "g3",
+            "keyword": "OnWorkflowDeletion",
+            "action": "show"
+          },
+          {
+            "line": "g4",
+            "keyword": "pods",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "versus",
+        "template": "compare",
+        "title": "Parameters or artifacts",
+        "items": [
+          "Parameters | Artifacts",
+          "Short strings, small JSON | Files of any size",
+          "In the Workflow status | In the repository",
+          "Shown as values | Download in the UI"
+        ],
+        "cues": [
+          {
+            "line": "v1",
+            "keyword": "short",
+            "action": "show"
+          },
+          {
+            "line": "v2",
+            "keyword": "repository",
+            "action": "show"
+          },
+          {
+            "line": "v3",
+            "keyword": "download",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "An output artifact sets only `s3.key`. Where do the bucket and credentials come from?",
+        "items": [
+          "From the configured artifact repository",
+          "From the workflow's service account",
+          "From the Argo Server",
+          "From a default bucket inside MinIO"
+        ],
+        "answer": "A",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "configured",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Ref, namespace ConfigMap, then controller ConfigMap",
+          "S3 and MinIO: **bucket**, **endpoint**, **Secret**",
+          "Key-only artifacts inherit the rest",
+          "**artifactGC**: on completion or on deletion"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "ref",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "bucket",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "key-only",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "garbage",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: volumes in workflows"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}
