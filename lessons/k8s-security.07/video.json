@@ -1,0 +1,426 @@
+{
+  "course_slug": "cks-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cks-exam-prep",
+  "lesson_title": "Egress NetworkPolicies: DNS, CIDR blocks and blocking the metadata endpoint",
+  "course_title": "CKS: Certified Kubernetes Security Specialist Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Egress NetworkPolicies: DNS, CIDR blocks and blocking the metadata endpoint",
+    "description": "Egress policies decide what your pods are allowed to connect to. You will understand why a default deny on egress breaks DNS and how to allow it, how ipBlock with except lets pods reach the internet but not the cloud metadata service, and how to test egress rules from inside a pod.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cks-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #NetworkPolicy #CloudSecurity #WebMagicInformatica",
+    "tags": [
+      "Kubernetes egress network policy",
+      "allow DNS network policy",
+      "Kubernetes ipBlock except",
+      "block metadata endpoint Kubernetes",
+      "169.254.169.254",
+      "Kubernetes network security",
+      "Kubernetes security",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-security-07",
+    "title": "Egress NetworkPolicies: DNS, CIDR blocks and blocking the metadata endpoint",
+    "subtitle": "Control what pods can reach, keep name resolution working, and close the door to node credentials",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You apply a default deny to a namespace, and within a minute every app in it fails with could not resolve host."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "DNS isn't broken. The pods just aren't allowed to ask it anything. Let's write egress rules that keep names working and keep credentials out of reach."
+      },
+      {
+        "id": "w1",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Egress rules control the connections a pod starts, to other pods, to the API server and to the internet."
+      },
+      {
+        "id": "w2",
+        "scene": "why",
+        "emo": "calm",
+        "text": "A compromised pod usually wants three things. First, to download tools."
+      },
+      {
+        "id": "w3",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Second, to send your data somewhere else."
+      },
+      {
+        "id": "w4",
+        "scene": "why",
+        "emo": "calm",
+        "text": "And third, to steal credentials. The most valuable ones nearby often belong to the node itself, served by the cloud's instance metadata service at 169.254.169.254.",
+        "say": "And third, to steal credentials. The most valuable ones nearby often belong to the node itself, served by the cloud's instance metadata service at one six nine dot two five four dot one six nine dot two five four."
+      },
+      {
+        "id": "w5",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Anything running on that machine can ask it for those credentials, and a pod is running on that machine. That's why blocking it matters so much."
+      },
+      {
+        "id": "d1",
+        "scene": "dns",
+        "emo": "calm",
+        "text": "Once a policy selects pods for egress, only listed destinations are allowed, and that includes the cluster's DNS server."
+      },
+      {
+        "id": "d2",
+        "scene": "dns",
+        "emo": "calm",
+        "text": "So add a rule to the DNS pods. The namespace selector picks kube-system by its name label, and the pod selector picks the pods labelled k8s-app kube-dns, in the same entry, so both must match.",
+        "say": "So add a rule to the D N S pods. The namespace selector picks cube system by its name label, and the pod selector picks the pods labelled K eight S app, cube D N S, in the same entry, so both must match."
+      },
+      {
+        "id": "d3",
+        "scene": "dns",
+        "emo": "calm",
+        "text": "Then allow port fifty-three on both U D P and T C P. Large answers fall back to T C P, so allowing only U D P causes strange, occasional failures.",
+        "cap": "Then allow port 53 on both UDP and TCP. Large answers fall back to TCP, so allowing only UDP causes strange, occasional failures."
+      },
+      {
+        "id": "d4",
+        "scene": "dns",
+        "emo": "calm",
+        "text": "Apply this to every pod in the namespace with an empty pod selector, and name resolution works again."
+      },
+      {
+        "id": "d5",
+        "scene": "dns",
+        "emo": "calm",
+        "text": "This is the most common reason a rollout breaks right after a default deny, so make it the first policy you add."
+      },
+      {
+        "id": "i1",
+        "scene": "ipblock",
+        "emo": "calm",
+        "text": "For the outside world, use an I P block. This one allows every address, written as zero dot zero dot zero dot zero slash zero, but the except list cuts out the metadata address.",
+        "cap": "For the outside world, use an ipBlock. This one allows every address, 0.0.0.0/0, but the except list cuts out the metadata address."
+      },
+      {
+        "id": "i2",
+        "scene": "ipblock",
+        "emo": "calm",
+        "text": "The ports limit it to T C P four forty-three, so the pod can call H T T P S services and nothing else.",
+        "cap": "The ports limit it to TCP 443, so the pod can call HTTPS services and nothing else."
+      },
+      {
+        "id": "i3",
+        "scene": "ipblock",
+        "emo": "calm",
+        "text": "I P blocks are meant for addresses outside the cluster. Pod addresses change all the time, so select pods by label instead.",
+        "cap": "ipBlocks are meant for addresses outside the cluster. Pod addresses change all the time, so select pods by label instead."
+      },
+      {
+        "id": "i4",
+        "scene": "ipblock",
+        "emo": "calm",
+        "text": "And with many plugins, a range like zero slash zero also covers pod addresses, which is one more reason to keep the ports narrow.",
+        "cap": "And with many plugins, a range like 0.0.0.0/0 also covers pod addresses, which is one more reason to keep the ports narrow."
+      },
+      {
+        "id": "o1",
+        "scene": "other",
+        "emo": "calm",
+        "text": "Pods that call the Kubernetes API need egress to the API server. Most application pods never call it, so they shouldn't get that path."
+      },
+      {
+        "id": "o2",
+        "scene": "other",
+        "emo": "calm",
+        "text": "For other namespaces, use a namespace selector, ideally combined with a pod selector in the same entry."
+      },
+      {
+        "id": "o3",
+        "scene": "other",
+        "emo": "calm",
+        "text": "And protect the metadata service from the cloud side too. On A W S, requiring session tokens with a hop limit of one stops containers from using the node's metadata.",
+        "cap": "And protect the metadata service from the cloud side too. On AWS, requiring session tokens (IMDSv2) with a hop limit of 1 stops containers from using the node's metadata."
+      },
+      {
+        "id": "o4",
+        "scene": "other",
+        "emo": "calm",
+        "text": "Thinking about each destination separately keeps every rule small, readable and easy to remove later."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Put it together for a frontend under a default deny. It needs DNS, so it gets the DNS policy."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "It calls the backend on port eight thousand eighty, so one egress rule selects backend pods by label.",
+        "cap": "It calls the backend on port 8080, so one egress rule selects backend pods by label."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "It calls a payment A P I on the internet, so the I P block rule allows four forty-three to everything except the metadata address.",
+        "cap": "It calls a payment API on the internet, so the ipBlock rule allows 443 to everything except the metadata address."
+      },
+      {
+        "id": "e4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Test each path from inside the pod with a short timeout. The metadata request should hang and time out, because blocked traffic is dropped rather than refused."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. After a default deny egress policy, pods can't resolve any names. What's the fix?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Allow egress on U D P and T C P fifty-three to the kube D N S pods. The pods start the lookup, so it's egress, and DNS needs both protocols.",
+        "cap": "Allow egress on UDP and TCP 53 to the kube-dns pods. The pods start the lookup, so it's egress, and DNS needs both protocols.",
+        "say": "Allow egress on U D P and T C P fifty-three to the cube D N S pods. The pods start the lookup, so it's egress, and DNS needs both protocols."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "A default deny on egress blocks DNS too, so allow U D P and T C P fifty-three to the kube D N S pods.",
+        "cap": "A default deny on egress blocks DNS too, so allow UDP and TCP 53 to the kube-dns pods.",
+        "say": "A default deny on egress blocks DNS too, so allow U D P and T C P fifty-three to the cube D N S pods."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Use I P blocks with except for the outside world, keep pods away from the metadata service, and test every path with a short timeout.",
+        "cap": "Use ipBlocks with except for the outside world, keep pods away from the metadata service, and test every path with a short timeout."
+      },
+      {
+        "id": "z1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Remember the order. Deny everything, allow DNS, then open each destination your pods truly need."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "why",
+        "template": "bullets",
+        "title": "Why limit egress at all",
+        "items": [
+          "Stop **downloads** of attacker tools",
+          "Stop data being **sent out**",
+          "Keep pods away from **node credentials**"
+        ],
+        "cues": [
+          {
+            "line": "w2",
+            "keyword": "download",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "data",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "credentials",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "dns",
+        "template": "code",
+        "title": "Allow DNS under a default deny",
+        "items": [
+          "One entry, two selectors means AND",
+          "UDP and TCP on port 53"
+        ],
+        "code": "egress:\n- to:\n  - namespaceSelector:\n      matchLabels:\n        kubernetes.io/metadata.name: kube-system\n    podSelector:\n      matchLabels:\n        k8s-app: kube-dns\n\n  ports:\n  - protocol: UDP\n    port: 53\n  - protocol: TCP\n    port: 53",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "d2",
+            "keyword": "namespace",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "Then",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "ipblock",
+        "template": "code",
+        "title": "The internet, minus the metadata service",
+        "items": [
+          "`except` cuts a hole in the range",
+          "Keep the port list tight"
+        ],
+        "code": "egress:\n- to:\n  - ipBlock:\n      cidr: 0.0.0.0/0\n      except:\n      - 169.254.169.254/32\n\n  ports:\n  - protocol: TCP\n    port: 443",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "i1",
+            "keyword": "block",
+            "action": "show"
+          },
+          {
+            "line": "i2",
+            "keyword": "ports",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "other",
+        "template": "bullets",
+        "title": "Other destinations to think about",
+        "items": [
+          "**API server**: only pods that call it",
+          "**Other namespaces**: namespace plus pod selector",
+          "**Cloud side**: IMDSv2 and a hop limit"
+        ],
+        "cues": [
+          {
+            "line": "o1",
+            "keyword": "API",
+            "action": "show"
+          },
+          {
+            "line": "o2",
+            "keyword": "namespaces",
+            "action": "show"
+          },
+          {
+            "line": "o3",
+            "keyword": "cloud",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "diagram",
+        "title": "A frontend with exactly three paths",
+        "items": [
+          "Frontend -> DNS: UDP and TCP 53",
+          "Frontend -> Backend: TCP 8080",
+          "Frontend -> Payment API: TCP 443",
+          "Frontend -> Metadata service: blocked"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "DNS",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "backend",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "payment",
+            "action": "show"
+          },
+          {
+            "line": "e4",
+            "keyword": "metadata",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "After a default deny egress policy, pods can't resolve any names. What is the fix?",
+        "items": [
+          "Allow UDP and TCP 53 to the kube-dns pods",
+          "Allow ingress to the pods on port 53",
+          "Delete the CoreDNS pods so they restart",
+          "Allow egress to 169.254.169.254"
+        ],
+        "answer": "A",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Allow",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Default deny egress also blocks DNS",
+          "Allow UDP and TCP 53 to kube-dns",
+          "Use ipBlock with except for the outside world",
+          "Never let pods reach 169.254.169.254",
+          "Test with a short timeout"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "DNS",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "fifty",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "blocks",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "metadata",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "timeout",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
