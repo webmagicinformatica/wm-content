@@ -62,8 +62,8 @@ When the network is too slow for the size and deadline, ship the data. **Azure D
 ## Try it
 
 1. In Cloud Shell: `az group create -n rg-az305-move -l <region>` and `az storage account create -n <unique> -g rg-az305-move --sku Standard_LRS`.
-2. Create a container: `az storage container create -n demo --account-name <unique> --auth-mode login`.
-3. Upload a folder: `az storage blob upload-batch -d demo -s . --account-name <unique> --auth-mode login`. For larger copies AzCopy (`azcopy copy`) is preinstalled in Cloud Shell; check the AzCopy documentation for signing in.
+2. Give yourself data access, because Owner doesn't include it: `az role assignment create --role "Storage Blob Data Contributor" --assignee $(az ad signed-in-user show --query id -o tsv) --scope $(az storage account show -n <unique> --query id -o tsv)`, wait a minute, then create a container: `az storage container create -n demo --account-name <unique> --auth-mode login`.
+3. Make a small folder and upload it: `mkdir demo && echo hi > demo/a.txt`, then `az storage blob upload-batch -d demo -s demo --account-name <unique> --auth-mode login`. For larger copies AzCopy (`azcopy copy`) is preinstalled in Cloud Shell; check the AzCopy documentation for signing in.
 4. Clean up: `az group delete -n rg-az305-move --yes`.
 
 ## Exam tips

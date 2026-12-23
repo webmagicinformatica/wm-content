@@ -37,7 +37,7 @@ Choose the vault's redundancy before the first backup:
 
 ## Managing at scale
 
-- **Azure Business Continuity Center** shows protection across all vaults and resources, and lists **unprotected resources**.
+- **Resiliency** (formerly Azure Business Continuity Center) shows protection across all vaults and resources, and lists **unprotected resources**.
 - **Azure Policy** built-in definitions configure backup automatically for VMs with a given tag or in a given scope.
 - **Backup reports** and alerts through Azure Monitor.
 
@@ -64,7 +64,7 @@ A healthcare company runs 200 VMs, SQL Server in VMs and Azure Files shares, plu
 - VMs, SQL in VMs, Azure Files, MARS: **Recovery Services vault**. Blobs, disks, PostgreSQL, AKS: **Backup vault**.
 - Restore in the paired region on demand: **GRS** plus **cross-region restore**.
 - Insider and ransomware protection: **soft delete**, **immutable vault**, **MUA with Resource Guard**.
-- Find unprotected resources: **Azure Business Continuity Center**.
+- Find unprotected resources: **Resiliency**.
 
 ## Key terms
 

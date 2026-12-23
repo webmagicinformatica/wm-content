@@ -15,7 +15,7 @@ On a sale day, an online shop takes five times its normal number of orders in an
 |---|---|
 | **Basic** | Queues only |
 | **Standard** | Topics and subscriptions, transactions, duplicate detection, sessions; shared capacity |
-| **Premium** | Dedicated messaging units, predictable performance, availability zones, VNet integration and private endpoints, larger messages, geo-replication |
+| **Premium** | Dedicated messaging units, predictable performance, VNet integration and private endpoints, larger messages, geo-replication |
 
 Production workloads with steady performance needs, private networking or regional resilience usually need **Premium**. Check the current documentation for message size limits and pricing.
 
@@ -37,7 +37,7 @@ Even with these features, a consumer can see a message more than once, for examp
 
 ## Resilience and security
 
-- **Availability zones** in Premium protect against a datacentre failure.
+- **Availability zones** protect a namespace against a datacentre failure; in Premium they come with dedicated capacity, so performance stays predictable during a zone failure.
 - **Geo-replication** (Premium) replicates messages and metadata to a secondary region; the older **geo-disaster recovery** feature replicates metadata only. Check the current documentation for which fits your RPO.
 - Use **managed identities** with the **Azure Service Bus Data Sender** and **Azure Service Bus Data Receiver** roles instead of connection strings, and **private endpoints** to keep traffic off the internet.
 
@@ -63,7 +63,7 @@ The sale-day shop:
 - "Absorb spikes so the back end isn't overwhelmed" points to queue-based load levelling.
 - "Several systems each need every order" points to a topic with subscriptions; "only some orders" adds filters.
 - "Process in order per customer" points to sessions; "senders may retry" points to duplicate detection.
-- "Private network access, zones, predictable performance" points to Premium.
+- "Private network access, dedicated capacity, predictable performance" points to Premium.
 
 ## Key terms
 

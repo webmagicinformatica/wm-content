@@ -44,7 +44,7 @@ The software company:
 2. The VM subnet is a private subnet; a **NAT Gateway** with a static IP from a **public IP prefix** handles outbound calls.
 3. The partner allow-lists the prefix; future addresses come from the same range.
 4. Administrators use **Azure Bastion**; management ports are closed to the internet.
-5. A network security group on the subnet allows only the load balancer's traffic inbound.
+5. A network security group on the subnet allows inbound traffic only from the `AzureFrontDoor.Backend` service tag (plus `AzureLoadBalancer` for health probes), and the app checks the `X-Azure-FDID` header so only this Front Door profile gets through.
 
 ## Try it
 

@@ -15,7 +15,7 @@ Batch workloads differ from web apps:
 
 **Azure Batch** runs large-scale parallel and HPC jobs on **pools** of VMs that it creates and manages.
 
-- **Pools:** choose the VM size, image and node count; include **Spot** (low-priority) nodes to cut cost.
+- **Pools:** choose the VM size, image and node count; include **Spot** nodes to cut cost (they replaced the retired low-priority VMs).
 - **Jobs and tasks:** a job holds tasks; Batch schedules tasks onto nodes, retries failures and supports **task dependencies**.
 - **Autoscale formulas:** grow the pool when tasks are waiting and shrink it to zero when the queue is empty.
 - **Containers:** tasks can run in container images.

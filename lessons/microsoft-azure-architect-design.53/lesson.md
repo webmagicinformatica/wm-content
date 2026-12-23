@@ -16,7 +16,7 @@ An encrypted tunnel over the internet.
 
 A private connection between your network and Microsoft, through a connectivity provider. Traffic doesn't cross the public internet.
 
-- **Predictable latency** and high bandwidth; **ExpressRoute Direct** connects to Microsoft's edge at up to 100 Gbps.
+- **Predictable latency** and high bandwidth; **ExpressRoute Direct** connects to Microsoft's edge with 10 or 100 Gbps ports, and 400 Gbps in some locations.
 - **Private peering** reaches your VNets; **Microsoft peering** reaches Microsoft 365 and Azure public services.
 - **Global Reach** links your on-premises sites to each other through Microsoft's network.
 - **FastPath** sends data traffic straight to VMs, bypassing the gateway, for the highest throughput.

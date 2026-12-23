@@ -36,7 +36,7 @@ Put a **zone-redundant Standard Load Balancer** (or Application Gateway v2) in f
 Most PaaS compute supports **zone redundancy**, often as a setting at creation:
 
 - **App Service** plans (Premium v3 and v4, Isolated v2), with at least two instances.
-- **Azure Functions** on **Premium** or **Flex Consumption**.
+- **Azure Functions** on **Premium** or **Flex Consumption**, or **Dedicated** on a zone-redundant App Service plan.
 - **Azure Container Apps** environments.
 - **AKS** node pools across zones, plus the uptime SLA of the Standard tier.
 - **API Management** Premium units across zones.

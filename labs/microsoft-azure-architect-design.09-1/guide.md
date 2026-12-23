@@ -23,19 +23,17 @@ done
 az storage file list --account-name $SA --account-key "$KEY" --share-name docs -o table
 ```
 
-The list shows `plan.txt`, `budget.txt` and `minutes.txt`. Note the value of `$SA`; you need it in the portal.
+The list shows `plan.txt`, `budget.txt` and `minutes.txt`. Note the value of `$SA`.
 
 ## 2. Create the Recovery Services vault
 
 ```bash
 az backup vault create -g $RG -n rsv-az305-bkp -l $LOC
 az backup vault backup-properties set -g $RG -n rsv-az305-bkp --backup-storage-redundancy LocallyRedundant
-az backup vault backup-properties show -g $RG -n rsv-az305-bkp --query "[0].properties.softDeleteFeatureState" -o tsv
+az backup vault backup-properties show -g $RG -n rsv-az305-bkp --query "[1].properties.softDeleteFeatureState" -o tsv
 ```
 
 The last command prints `Enabled` (or `AlwaysON`). LRS is fine for a lab; production vaults that must survive a regional outage use GRS with cross-region restore. Redundancy can only be changed before the first item is protected.
-
-In the portal you can see the same settings in the vault under **Properties** > **Backup configuration** and **Security settings**.
 
 ## 3. Configure backup and run it
 
@@ -74,9 +72,9 @@ Now compare a share snapshot restore. The backup created a snapshot of the share
 
 Both work. The vault keeps snapshots on a schedule with retention and audit history; restoring from **Snapshots** is quicker for a one-off, and Windows users can do it themselves through **Previous Versions**.
 
-## 5. Check protection in Business Continuity Center
+## 5. Check protection in Resiliency
 
-1. In the portal search box, open **Business Continuity Center**.
+1. In the portal search box, open **Resiliency** (formerly Azure Business Continuity Center).
 2. Select **Protectable resources** (or **Protected items**, depending on the view) and filter by **Datasource type: Azure Files**. The `docs` share shows as protected by **rsv-az305-bkp**.
 3. Switch the datasource type to **Azure Virtual Machines** or **Azure Blobs** and note any resources in your subscription that have no backup at all.
 
@@ -84,7 +82,7 @@ Both work. The vault keeps snapshots on a schedule with retention and audit hist
 
 - The **Backup now** job finished with status **Completed**.
 - `budget.txt` was deleted and then appeared again after the item-level restore.
-- Business Continuity Center lists the `docs` share as protected.
+- Resiliency lists the `docs` share as protected.
 
 ## Clean up
 
@@ -105,4 +103,4 @@ az backup vault delete -g $RG -n rsv-az305-bkp --yes
 az group delete -n $RG --yes
 ```
 
-If a command reports that items are still soft-deleted, open the vault's **Backup items**, undelete and then delete them, or wait for the retention period to end. The lab costs cents.
+If the vault still holds soft-deleted items, wait for the retention period to end, then delete it. The lab costs cents.

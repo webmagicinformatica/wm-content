@@ -64,7 +64,7 @@ Check the current pricing pages for the discounts, which change.
 ## Try it
 
 1. In Cloud Shell, list sizes available in your region: `az vm list-sizes --location <region> --output table`.
-2. List Spot pricing options in the portal: **Virtual machines > Create > Size > See all sizes** and tick **Azure Spot discount**.
+2. List Spot pricing options in the portal: **Virtual machines > Create**, tick **Run with Azure Spot discount** on the **Basics** tab, then open **See all sizes**.
 3. Nothing is created, so there is nothing to clean up.
 
 ## Exam tips

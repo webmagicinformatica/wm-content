@@ -25,7 +25,7 @@ The AZ-305 exam includes case studies: a long description of a company, its curr
 
 ## Data (domain 2)
 
-- Web shop database: **Azure SQL Database Business Critical**, with zone redundancy, for low latency and the least administration (req. 8).
+- Web shop database: **Azure SQL Database Business Critical**, with zone redundancy, for the lowest latency and the least administration; General Purpose with zone redundancy would be the cheaper choice if latency allowed it.
 - Plant files: **Azure Files** with **Azure File Sync**, keeping a cache on a small server in each plant (req. 5).
 - Telemetry: **Azure Event Hubs** into **Microsoft Fabric Real-Time Intelligence** for dashboards and analysis.
 - Historic data and exports: Blob Storage with lifecycle rules.
@@ -33,7 +33,7 @@ The AZ-305 exam includes case studies: a long description of a company, its curr
 ## Business continuity (domain 3)
 
 - Define **RTO and RPO per tier**: the shop is tier 1; internal apps tier 2 (req. 4).
-- Shop database: an **auto-failover group** to a second EU region (RPO in seconds, well within 5 minutes).
+- Shop database: a **failover group** to a second EU region (RPO in seconds, well within 5 minutes).
 - **Azure Backup** with **immutable vaults** and soft delete for VMs, SQL and Azure Files.
 - Remaining VMs that can't move to PaaS yet: **Azure Site Recovery** to the paired region, meeting the 8-hour RTO.
 

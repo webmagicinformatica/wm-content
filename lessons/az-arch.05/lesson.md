@@ -65,7 +65,7 @@ The services combine well: Event Grid can deliver events into a Service Bus queu
 ## Try it
 
 1. In the portal, open **Create a resource** and search for each of the four services.
-2. On each overview page, note one feature from this lesson (sessions, partitions, system topics, queue size).
+2. On each overview page, note one feature covered above (sessions, partitions, system topics, queue size).
 3. Nothing is created, so there is nothing to clean up.
 
 ## Exam tips

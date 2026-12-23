@@ -33,7 +33,7 @@ Combine vaulted backup with the vault's **immutability**, soft delete and **mult
 
 ## Object replication
 
-**Object replication** copies **block blobs** asynchronously from a source container to a destination container in another storage account, which can be in another region. It needs **blob versioning** on both accounts and the **change feed** on the source. Use it to keep data closer to users or to have a copy in a second region for compute there.
+**Object replication** copies **block blobs** asynchronously from a source container to a destination container in another storage account, which can be in another region. It needs **blob versioning** on both accounts and the **change feed** on the source. Use it to keep data closer to users or to have a copy in a second region for compute there. Accounts in an object replication policy can't use customer-managed failover.
 
 It is **replication, not backup**: a deleted or encrypted blob is replicated too. Pair it with backup.
 
@@ -54,7 +54,7 @@ For **geo-redundant** accounts (GRS, RA-GRS, GZRS, RA-GZRS):
 
 ## Worked example
 
-An architecture firm stores drawings in Blob Storage and team folders on Azure Files. It worries about ransomware, needs drawings for 10 years, and wants staff to recover their own files. The design: **operational backup** for 30 days of fast recovery; **vaulted backup** monthly with 10-year retention in an **immutable** Backup vault with **MUA**; a **CanNotDelete lock** on the account; **Azure Files backup** daily with the vaulted tier and **share snapshots** exposed through Previous Versions; **object replication** to a second region where the rendering farm runs; the account on **GZRS** with a **planned failover** drill each year.
+An architecture firm stores drawings in Blob Storage and team folders on Azure Files. It worries about ransomware, needs drawings for 10 years, and wants staff to recover their own files. The design: **operational backup** for 30 days of fast recovery; **vaulted backup** monthly with 10-year retention in an **immutable** Backup vault with **MUA**; a **CanNotDelete lock** on the account; **Azure Files backup** daily with the vaulted tier and **share snapshots** exposed through Previous Versions; **object replication** to a second region where the rendering farm runs; the account on **GZRS**, with no customer-managed or planned failover, because an account in an object replication policy can't use them (rendering continues from the replicated copy instead).
 
 ## Try it
 

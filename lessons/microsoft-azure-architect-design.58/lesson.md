@@ -42,7 +42,7 @@ AZ-305 asks you to choose, again and again, between services that look similar. 
 | Restore a database to a moment last week | **Point-in-time restore** (up to 35 days) |
 | Keep database backups for years | **Long-term retention** |
 | Restore a database in another region, hours of RPO accepted | **Geo-restore** |
-| Automatic database failover between regions, one endpoint | **Auto-failover groups** |
+| Automatic database failover between regions, one endpoint | **Failover groups** |
 | Survive a datacentre failure | **Availability zones** |
 
 ## Domain 4: infrastructure (30–35%)
@@ -84,7 +84,7 @@ Take the **two AZ-305 practice exams** under exam conditions. Review every answe
 - Look for the **clue word**; it usually eliminates two options.
 - Check **every requirement** in the question against your answer.
 - Prefer **managed** services unless a requirement needs control.
-- Know which services have been **retired or replaced**: Azure Managed Redis, Functions Flex Consumption, Cloud Sync for new deployments.
+- Know the current replacements: **Azure Managed Redis** (for Azure Cache for Redis), **Flex Consumption** (for Linux Consumption) and **Cloud Sync** first for new hybrid deployments.
 
 ## Key terms
 

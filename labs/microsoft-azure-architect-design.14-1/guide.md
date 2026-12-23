@@ -52,7 +52,7 @@ az vm create -g $RG -n vm-spoke --image Ubuntu2404 --size Standard_B1s \
 1. In the portal, open **vm-spoke** and select **Connect** > **Connect via Bastion**.
 2. If asked, choose to deploy **Bastion Developer** (free, no extra subnet). Enter `azureuser` and your password and select **Connect**. A terminal opens in a browser tab.
 
-If Bastion Developer isn't offered in your region, use **Help** > **Serial console** on the VM instead.
+If Bastion Developer isn't offered in your region, turn on boot diagnostics with `az vm boot-diagnostics enable -g $RG -n vm-spoke`, then use **Help** > **Serial console** on the VM instead.
 
 ## 4. Compare DNS answers inside and outside the network
 

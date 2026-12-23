@@ -13,7 +13,7 @@ RG=rg-az305-events
 LOC=westeurope
 SA=staz305evt$RANDOM
 SB=sb-az305-$RANDOM
-az provider register --namespace Microsoft.EventGrid
+az provider register --namespace Microsoft.EventGrid --wait
 az group create -n $RG -l $LOC
 az storage account create -n $SA -g $RG -l $LOC --sku Standard_LRS --kind StorageV2
 az storage container create --account-name $SA -n uploads --auth-mode key

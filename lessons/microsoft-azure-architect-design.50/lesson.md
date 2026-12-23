@@ -52,7 +52,7 @@ For NoSQL data, the **Azure Cosmos DB desktop data migration tool**, Spark conne
 
 ## Try it
 
-1. In Cloud Shell, see the DMS commands: `az dms --help` and `az datamigration --help`.
+1. In Cloud Shell, see the Database Migration Service commands: `az datamigration --help`.
 2. Read the managed instance link overview on Microsoft Learn and note the SQL Server versions it supports.
 3. Nothing is created, so there is nothing to clean up.
 

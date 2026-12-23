@@ -28,7 +28,7 @@ Event Hubs ingests and stores event streams.
 - **Consumer groups** give each consuming application its own view and position in the stream.
 - **Retention** keeps events for a period so consumers can replay; **Capture** writes the stream to Blob Storage or Data Lake Storage automatically.
 - **Kafka compatibility:** existing Kafka producers and consumers connect without code changes.
-- **Tiers:** Standard, Premium and Dedicated, with more isolation and capacity as you go up. Check the current documentation for limits.
+- **Tiers:** Basic, Standard, Premium and Dedicated, with more isolation and capacity as you go up. Check the current documentation for limits.
 
 ## Consumers
 

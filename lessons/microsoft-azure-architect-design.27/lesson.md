@@ -50,7 +50,7 @@ A retailer wants daily sales from 40 on-premises SQL Server databases, clickstre
 
 ## Try it
 
-1. Create a resource group and a data factory: `az datafactory create -g rg-az305-adf -n adf-az305-<unique> -l westeurope` (the `datafactory` CLI extension installs when prompted).
+1. Create a resource group and a data factory: `az group create -n rg-az305-adf -l westeurope`, then `az datafactory create -g rg-az305-adf -n adf-az305-<unique> -l westeurope` (the `datafactory` CLI extension installs when prompted).
 2. Open **Azure Data Factory Studio**, select **Manage**, then **Integration runtimes**, and look at the three types offered under **New**.
 3. Open **Author** and start a pipeline with a **Copy data** activity to see the source and sink options. Don't run it.
 4. Clean up: `az group delete -n rg-az305-adf --yes`.

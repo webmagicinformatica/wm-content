@@ -31,7 +31,7 @@ Choose where backups are stored:
 
 **Azure Database for PostgreSQL flexible server** and **Azure Database for MySQL flexible server**:
 
-- Automated backups with **point-in-time restore**, retention **7 to 35 days**.
+- Automated backups with **point-in-time restore**, retention **7 to 35 days** for PostgreSQL and **1 to 35 days** for MySQL (**7 by default**).
 - **Geo-redundant backup** (chosen at server creation) for geo-restore to the paired region.
 - **Azure Backup** for PostgreSQL flexible server adds **long-term retention** up to 10 years in a Backup vault.
 
