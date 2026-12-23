@@ -1,0 +1,446 @@
+{
+  "course_slug": "aws-solutions-architect-professional-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/aws-solutions-architect-professional-exam-prep",
+  "lesson_title": "Messaging guarantees: delivery, ordering and idempotency with SQS, SNS, EventBridge and Kinesis",
+  "course_title": "AWS Certified Solutions Architect – Professional (SAP-C03) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Messaging guarantees: delivery, ordering and idempotency with SQS, SNS, EventBridge and Kinesis",
+    "description": "Most AWS messaging services deliver at least once, so consumers must expect duplicates. You will see where SQS FIFO, SNS FIFO and Kinesis keep order and in what scope, why FIFO deduplication is not enough, and how an idempotent consumer with a conditional write stays correct.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/aws-solutions-architect-professional-exam-prep\n\nBrand: WebMagic Informatica\n\n#AWS #EventDrivenArchitecture #WebMagicInformatica",
+    "tags": [
+      "SQS FIFO message group ID",
+      "idempotent consumer",
+      "exactly once vs at least once",
+      "Kinesis partition key ordering",
+      "SQS deduplication",
+      "EventBridge delivery",
+      "event-driven architecture AWS",
+      "AWS messaging",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "aws-arch-09",
+    "title": "Messaging guarantees: delivery, ordering and idempotency with SQS, SNS, EventBridge and Kinesis",
+    "subtitle": "Designing consumers that stay correct when messages repeat",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A customer clicks Pay once, and the card is charged twice. Nothing crashed. A message was simply delivered twice."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Let's look at what AWS messaging services really promise about delivery and order, and how to design consumers that stay correct anyway."
+      },
+      {
+        "id": "d1",
+        "scene": "delivery",
+        "emo": "calm",
+        "text": "Start with delivery. Most AWS messaging services promise at-least-once delivery: a message isn't lost, but it can arrive more than once."
+      },
+      {
+        "id": "d2",
+        "scene": "delivery",
+        "emo": "calm",
+        "text": "Amazon SQS standard queues can deliver a message twice, and out of order."
+      },
+      {
+        "id": "d3",
+        "scene": "delivery",
+        "emo": "calm",
+        "text": "Amazon SNS and Amazon EventBridge retry targets that fail or time out, so a target can see the same event again."
+      },
+      {
+        "id": "d5",
+        "scene": "delivery",
+        "emo": "calm",
+        "text": "Exactly once is rare, and it usually only holds inside one service. Once a message crosses into your own code, duplicates are your problem to handle."
+      },
+      {
+        "id": "d4",
+        "scene": "delivery",
+        "emo": "calm",
+        "text": "And AWS Lambda retries failed asynchronous invocations and failed batches. So the safe assumption is that every consumer will see duplicates."
+      },
+      {
+        "id": "o1",
+        "scene": "ordering",
+        "emo": "calm",
+        "text": "Now ordering. The key question is not whether a service keeps order, but within what scope."
+      },
+      {
+        "id": "o2",
+        "scene": "ordering",
+        "emo": "calm",
+        "text": "An SQS FIFO queue keeps strict order within a message group ID. Use the customer ID as the group, and each customer's orders stay in sequence."
+      },
+      {
+        "id": "o3",
+        "scene": "ordering",
+        "emo": "calm",
+        "text": "Different customers sit in different groups, so they're processed in parallel. SNS FIFO topics work the same way and deliver to FIFO queues."
+      },
+      {
+        "id": "o4",
+        "scene": "ordering",
+        "emo": "calm",
+        "text": "Amazon Kinesis Data Streams keeps order within a shard. The partition key picks the shard, so records with the same key stay in order."
+      },
+      {
+        "id": "o5",
+        "scene": "ordering",
+        "emo": "calm",
+        "text": "SQS standard queues and classic EventBridge buses make no ordering promise. EventBridge's newer enhanced custom bus can keep order per event group for FIFO subscribers."
+      },
+      {
+        "id": "u1",
+        "scene": "dedup",
+        "emo": "calm",
+        "text": "FIFO queues can also drop duplicates. Each message has a deduplication ID, set by you or taken from a hash of the body."
+      },
+      {
+        "id": "u2",
+        "scene": "dedup",
+        "emo": "calm",
+        "text": "A repeat with the same ID inside a five minute window is accepted but not delivered."
+      },
+      {
+        "id": "u3",
+        "scene": "dedup",
+        "emo": "calm",
+        "text": "That's useful, but it isn't enough. It won't catch a duplicate after five minutes, or a message that becomes visible again because the consumer failed before deleting it."
+      },
+      {
+        "id": "u4",
+        "scene": "dedup",
+        "emo": "calm",
+        "text": "So the real protection belongs in the consumer. An idempotent consumer gives the same result whether it handles a message once or five times."
+      },
+      {
+        "id": "k1",
+        "scene": "key",
+        "emo": "calm",
+        "text": "Here's the usual pattern. Take a stable key from the message, such as the order ID, not the message ID."
+      },
+      {
+        "id": "k2",
+        "scene": "key",
+        "emo": "calm",
+        "text": "Write that key to an Amazon DynamoDB table with a condition that it doesn't exist yet."
+      },
+      {
+        "id": "k3",
+        "scene": "key",
+        "emo": "calm",
+        "text": "If the write succeeds, do the work. If the condition fails, the work is already done, so you skip it."
+      },
+      {
+        "id": "k5",
+        "scene": "key",
+        "emo": "calm",
+        "text": "Notice why the message ID is the wrong key. If a producer sends the same order again, the new message gets a new ID, but the order ID stays the same."
+      },
+      {
+        "id": "k4",
+        "scene": "key",
+        "emo": "calm",
+        "text": "A time to live on the table cleans up old keys. And Powertools for AWS Lambda has an idempotency utility that does all of this for you."
+      },
+      {
+        "id": "c1",
+        "scene": "choose",
+        "emo": "calm",
+        "text": "With those guarantees in mind, choosing a service gets easier. A command for one worker belongs on Amazon SQS."
+      },
+      {
+        "id": "c2",
+        "scene": "choose",
+        "emo": "calm",
+        "text": "Fan-out to many subscribers suits Amazon SNS. Routing by content, and events from AWS services and SaaS partners, suits Amazon EventBridge."
+      },
+      {
+        "id": "c3",
+        "scene": "choose",
+        "emo": "calm",
+        "text": "And an ordered stream that several consumers replay at their own pace suits Kinesis Data Streams."
+      },
+      {
+        "id": "c4",
+        "scene": "choose",
+        "emo": "calm",
+        "text": "Remember that order costs throughput. Spread work across many message groups or shards, and check the current quotas before you size anything."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A payment service reads from an SQS FIFO queue with deduplication on. Can it still charge a card twice?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Yes. If it fails after charging but before deleting the message, the message comes back. Only an idempotent consumer prevents the second charge."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, assume at-least-once delivery everywhere."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Order is kept only per message group in FIFO, or per shard in Kinesis."
+      },
+      {
+        "id": "r4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Use FIFO deduplication to absorb producer retries, not as your only defence."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And make consumers idempotent with a stable key and a conditional write."
+      },
+      {
+        "id": "x1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Before your next design review, find every consumer that changes money or state, and ask what happens when it sees the same message twice."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Messaging guarantees: delivery, ordering and idempotency with SQS, SNS, EventBridge and Kinesis",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "delivery",
+        "template": "bullets",
+        "title": "Delivery: at least once",
+        "items": [
+          "**At-least-once**: never lost, sometimes twice",
+          "**Amazon SQS** standard: duplicates and any order",
+          "**Amazon SNS** and **Amazon EventBridge** retry targets",
+          "**AWS Lambda** retries failed invocations"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "at-least-once",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "standard",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "retry",
+            "action": "show"
+          },
+          {
+            "line": "d4",
+            "keyword": "Lambda",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "ordering",
+        "template": "diagram",
+        "title": "Ordering has a scope",
+        "items": [
+          "Customer 1 -> Message group customer-1: in order",
+          "Customer 2 -> Message group customer-2: in order",
+          "**Amazon Kinesis Data Streams** -> Partition key -> One shard: in order",
+          "**Amazon EventBridge** classic bus -> No ordering promise"
+        ],
+        "cues": [
+          {
+            "line": "o2",
+            "keyword": "group",
+            "action": "show"
+          },
+          {
+            "line": "o3",
+            "keyword": "parallel",
+            "action": "show"
+          },
+          {
+            "line": "o4",
+            "keyword": "partition",
+            "action": "show"
+          },
+          {
+            "line": "o5",
+            "keyword": "EventBridge",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "dedup",
+        "template": "compare",
+        "title": "Deduplication vs idempotency",
+        "items": [
+          "FIFO deduplication | Idempotent consumer",
+          "Drops repeats with the same ID | Same result however often it runs",
+          "Only inside **5 minutes** | Any time",
+          "In the queue | In your code"
+        ],
+        "cues": [
+          {
+            "line": "u1",
+            "keyword": "deduplication",
+            "action": "show"
+          },
+          {
+            "line": "u2",
+            "keyword": "five",
+            "action": "show"
+          },
+          {
+            "line": "u3",
+            "keyword": "enough",
+            "action": "show"
+          },
+          {
+            "line": "u4",
+            "keyword": "idempotent",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "key",
+        "template": "code",
+        "title": "An idempotency key",
+        "items": [
+          "A **stable** key, such as the order ID",
+          "A **conditional** write to Amazon DynamoDB",
+          "A **TTL** removes old keys"
+        ],
+        "code": "table.put_item(\n    Item={\"pk\": order_id, \"status\": \"IN_PROGRESS\"},\n    ConditionExpression=\"attribute_not_exists(pk)\",\n)\n# ConditionalCheckFailedException: already done, skip it",
+        "language": "python",
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "stable",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "condition",
+            "action": "show"
+          },
+          {
+            "line": "k4",
+            "keyword": "time",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "choose",
+        "template": "bullets",
+        "title": "Matching the service to the need",
+        "items": [
+          "One worker per command: **Amazon SQS**",
+          "Fan-out: **Amazon SNS**",
+          "Routing by content: **Amazon EventBridge**",
+          "Ordered, replayable stream: **Amazon Kinesis Data Streams**"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "worker",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "Fan-out",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "Routing",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "ordered",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A consumer reads from an SQS FIFO queue with deduplication on. Can it still charge a card twice?",
+        "items": [
+          "No, FIFO queues deliver exactly once",
+          "Yes, if it fails before deleting the message",
+          "Only if two message groups are used"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Yes",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Assume **at-least-once** delivery",
+          "Order is kept per **message group** or **shard**",
+          "Make consumers **idempotent**"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "assume",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Order",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "idempotent",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

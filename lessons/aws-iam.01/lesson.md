@@ -8,9 +8,9 @@ Every AWS account starts with one identity: the **root user**. It signs in with 
 
 A few tasks need the root user, for example:
 
-- changing the account name, root email address or root password;
-- closing the account;
-- changing or cancelling the AWS Support plan;
+- changing the root email address or root password of a standalone account;
+- closing a standalone account, or reopening a closed one;
+- restoring IAM permissions when the only administrator has locked themselves out;
 - restoring access when an S3 bucket policy wrongly denies everyone.
 
 Protect it with **multi-factor authentication (MFA)**, don't create access keys for it, and don't use it for daily work. In an organization, member accounts can have their root credentials removed and managed centrally.
