@@ -1,0 +1,354 @@
+[
+  {
+    "objective": "1.1.2 CloudWatch agent",
+    "type": "single",
+    "prompt": "A company runs a fleet of Amazon EC2 Linux instances. The operations team must alarm when free disk space on the root volume falls below 15%. The AWS/EC2 namespace shows no disk space metric. What should the team do?",
+    "options": [
+      "Install the CloudWatch agent with a configuration that collects disk used_percent, then alarm on the CWAgent metric",
+      "Turn on detailed monitoring for the instances, then alarm on the DiskWriteBytes metric in the AWS/EC2 namespace",
+      "Create a metric math expression that divides EBSWriteBytes by the volume size, then alarm on the result",
+      "Turn on EBS volume monitoring in the console, then alarm on the VolumeIdleTime metric for each root volume"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Disk space is measured inside the operating system, so it needs the CloudWatch agent, which publishes metrics such as `disk_used_percent` to the CWAgent namespace. Detailed monitoring only sends the existing hypervisor metrics more often. EBS byte and idle-time metrics describe I/O activity, not how full the file system is.",
+    "references": [
+      {
+        "title": "Collect metrics, logs and traces with the CloudWatch agent",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Install-CloudWatch-Agent.html"
+      },
+      {
+        "title": "Using Amazon CloudWatch alarms",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.1.3 composite alarms",
+    "type": "single",
+    "prompt": "An application has CloudWatch alarms for high latency and for high 5XX errors. On-call engineers are paged too often by short latency spikes that cause no errors. The team wants a single page only when both conditions are true at the same time. What should they configure?",
+    "options": [
+      "A composite alarm with a rule that combines the two alarms with AND, with notifications only on the composite alarm",
+      "A metric math alarm that adds latency and error count together, with the threshold set to the sum of both thresholds",
+      "An anomaly detection alarm on latency only, with the 5XX alarm's actions removed so that it never pages anyone",
+      "Two separate alarms that each notify the same SNS topic, with the topic set to deliver only every second message"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A composite alarm evaluates a rule expression over other alarms, such as `ALARM(latency) AND ALARM(errors)`, and its actions can page only when both are in ALARM; the underlying alarms keep no actions. Adding unrelated metrics together has no meaning. Anomaly detection still pages on latency alone, and SNS has no setting to skip messages.",
+    "references": [
+      {
+        "title": "Create a composite alarm",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Create_Composite_Alarm.html"
+      },
+      {
+        "title": "Using Amazon CloudWatch alarms",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.1.3 alarm actions",
+    "type": "single",
+    "prompt": "An alarm on an EC2 instance's StatusCheckFailed_System metric must recover the instance automatically onto healthy hardware, keeping its instance ID, private IP addresses and Elastic IP address. Which alarm action should be used?",
+    "options": [
+      "The EC2 recover action on the alarm",
+      "The EC2 reboot action on the alarm",
+      "An Auto Scaling scale-out policy",
+      "An SNS notification to the team"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The recover action moves the instance to new hardware while keeping its instance ID, private IP addresses, Elastic IP addresses and metadata, which fixes system status check failures caused by underlying hardware. A reboot stays on the same host. A scaling policy launches a different instance, and a notification fixes nothing by itself.",
+    "references": [
+      {
+        "title": "Using Amazon CloudWatch alarms",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.1.4 cross-account dashboards",
+    "type": "single",
+    "prompt": "A central operations team must see metrics, logs and traces from 40 workload accounts in AWS Organizations in one place, and build dashboards that mix data from several accounts, without signing in to each account. What should they set up?",
+    "options": [
+      "CloudWatch cross-account observability with a monitoring account linked to the workload source accounts",
+      "A CloudWatch Logs subscription in each account that streams everything to one Amazon S3 bucket every hour",
+      "AWS Config aggregators in the management account that collect resource configuration from every account",
+      "A separate dashboard in every account, each shared by public link so that the team can open them all"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Cross-account observability links source accounts to a monitoring account so it can view and query their metrics, logs and traces, and build dashboards and alarms across accounts. A Logs subscription to S3 only moves logs, and not for live dashboards. Config aggregators collect configuration, not telemetry, and public dashboard links per account don't give one combined view.",
+    "references": [
+      {
+        "title": "CloudWatch cross-account observability",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Unified-Cross-Account.html"
+      },
+      {
+        "title": "Using Amazon CloudWatch dashboards",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Dashboards.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.1.1 log analysis",
+    "type": "single",
+    "prompt": "An application writes JSON logs to a CloudWatch Logs log group. During an incident, an engineer needs to find the 10 request paths with the most 500 errors in the last hour, without exporting the logs. What should the engineer use?",
+    "options": [
+      "CloudWatch Logs Insights with a query that filters on status 500 and counts by path",
+      "A new metric filter on the log group, then wait an hour for the metric to fill in",
+      "An export task that copies the log group to Amazon S3 for analysis with Athena",
+      "CloudTrail Lake with a SQL query over the application's API events from today"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Logs Insights queries existing log data interactively, for example `filter status = 500 | stats count(*) by path | sort by count desc | limit 10`. A metric filter only counts events that arrive after it is created. Exporting to S3 is slow for an incident, and CloudTrail Lake holds AWS API activity, not application logs.",
+    "references": [
+      {
+        "title": "Analyzing log data with CloudWatch Logs Insights",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AnalyzingLogData.html"
+      },
+      {
+        "title": "What is Amazon CloudWatch Logs?",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/WhatIsCloudWatchLogs.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.1.5 SNS notifications",
+    "type": "single",
+    "prompt": "A CloudWatch alarm is configured to send notifications to an Amazon SNS topic. The alarm changes to ALARM, but nobody receives an email. The topic's email subscription shows the status Pending confirmation. What is the cause?",
+    "options": [
+      "The recipient never confirmed the email subscription, so SNS doesn't deliver to it",
+      "The alarm needs EventBridge as a target before it can publish to an SNS topic",
+      "The SNS topic must be FIFO for CloudWatch alarms to publish messages to it",
+      "Email subscriptions need a Lambda function to forward each SNS notification"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "SNS sends email only to endpoints that have confirmed the subscription by following the link in the confirmation email. CloudWatch alarms can publish to a standard SNS topic directly, without EventBridge or Lambda, and they don't use FIFO topics.",
+    "references": [
+      {
+        "title": "What is Amazon SNS?",
+        "url": "https://docs.aws.amazon.com/sns/latest/dg/welcome.html"
+      },
+      {
+        "title": "Using Amazon CloudWatch alarms",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.2.2 EventBridge troubleshooting",
+    "type": "single",
+    "prompt": "An EventBridge rule on the default event bus should invoke a Lambda function when an EC2 instance stops. The rule's metrics show Invocations increasing and FailedInvocations equal to Invocations, and the function's logs show no runs. What is the most likely cause?",
+    "options": [
+      "The Lambda function's resource-based policy doesn't allow EventBridge to invoke it",
+      "The event pattern doesn't match the EC2 instance state-change notification event",
+      "EC2 state-change events are only sent to the bus when AWS CloudTrail is turned on",
+      "The rule needs an input transformer before it can deliver events to a Lambda target"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Invocations show the pattern matched; failed invocations with no function runs point to permissions. Lambda targets need a resource-based policy that allows `events.amazonaws.com` to invoke the function (the console adds it automatically, but the CLI or IaC must). A non-matching pattern would show no invocations, EC2 state changes are sent without CloudTrail, and input transformers are optional.",
+    "references": [
+      {
+        "title": "What is Amazon EventBridge?",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html"
+      },
+      {
+        "title": "Using dead-letter queues to process undelivered events in EventBridge",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-dlq.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.2.3 Automation runbooks",
+    "type": "single",
+    "prompt": "An operations team must restart an application service on hundreds of tagged EC2 instances, 10% at a time, stopping if more than 5 instances fail. The instances are managed by Systems Manager. What should the team use?",
+    "options": [
+      "A Systems Manager Automation runbook run with tag targets, a concurrency of 10% and an error threshold of 5",
+      "An AWS Lambda function that loops through every instance and uses SSH to restart the service one at a time",
+      "An EC2 Auto Scaling instance refresh with a minimum healthy percentage of 90% on the tagged instances",
+      "An AWS CloudFormation stack update that changes the user data script and replaces every instance"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Automation (and Run Command) supports rate control: targets by tag, a maximum concurrency as a number or percentage, and an error threshold that stops the run. A Lambda function with SSH needs keys and custom code. Instance refresh and stack updates replace instances rather than restart a service.",
+    "references": [
+      {
+        "title": "AWS Systems Manager Automation",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-automation.html"
+      },
+      {
+        "title": "AWS Systems Manager Run Command",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/run-command.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.2.1 AI-assisted investigation",
+    "type": "single",
+    "prompt": "After each deployment, an operations team spends hours correlating CloudWatch alarms, application logs, traces and recent code changes to find the cause of incidents. They want an AWS service that investigates incidents by correlating this telemetry and recent changes, and suggests mitigations for engineers to approve. Which service fits?",
+    "options": [
+      "AWS DevOps Agent",
+      "AWS Trusted Advisor",
+      "AWS Config",
+      "Amazon Inspector"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "AWS DevOps Agent investigates incidents from alarms or tickets, correlates metrics, logs, traces and recent deployments into a timeline and likely root cause, and suggests mitigations that people approve. Trusted Advisor checks best practices, Config records resource configuration, and Inspector finds software vulnerabilities.",
+    "references": [
+      {
+        "title": "AWS DevOps Agent",
+        "url": "https://aws.amazon.com/devops-agent/"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.3.2 EBS gp2 credits",
+    "type": "single",
+    "prompt": "A 200 GiB gp2 volume on a database server performs well for part of each day, then drops to about 600 IOPS until the evening. The BurstBalance metric reaches zero at the same time. The team needs 3,000 IOPS at all times at the lowest cost. What should they do?",
+    "options": [
+      "Change the volume to gp3 with Elastic Volumes, keeping the baseline 3,000 IOPS",
+      "Grow the gp2 volume to 1,000 GiB so that its baseline rises to 3,000 IOPS",
+      "Change the volume to st1, which is designed for larger and sustained workloads",
+      "Take a snapshot and restore it to a new gp2 volume with fast snapshot restore"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "gp3 provides a baseline of 3,000 IOPS at any size, with no burst credits, and costs less per GiB than gp2; Elastic Volumes changes the type while the volume is in use. Growing gp2 to 1,000 GiB also reaches 3,000 IOPS but pays for unneeded storage. st1 is an HDD type for sequential throughput, and fast snapshot restore only removes first-read latency on new volumes.",
+    "references": [
+      {
+        "title": "Amazon EBS volume types",
+        "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"
+      },
+      {
+        "title": "Modify a volume using Amazon EBS Elastic Volumes",
+        "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modify-volume.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.3.3 S3 transfer",
+    "type": "multiple",
+    "prompt": "A media company uploads 30 GB video files from offices in Europe and Asia to an S3 bucket in us-east-1. Uploads are slow, and a dropped connection forces the whole file to be uploaded again. Which two actions together address both problems? (Choose two.)",
+    "options": [
+      "Turn on S3 Transfer Acceleration for the bucket and upload to its accelerate endpoint",
+      "Upload with multipart upload so that parts go in parallel and failed parts are retried",
+      "Set a lifecycle rule that moves new uploads straight to S3 Glacier Instant Retrieval",
+      "Turn on S3 Intelligent-Tiering so that frequently uploaded objects are stored faster",
+      "Create a Cross-Region Replication rule that copies each object to buckets in Europe"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Transfer Acceleration sends uploads to the nearest edge location and across the AWS network, which helps long-distance transfers. Multipart upload sends parts in parallel and retries only the failed part. Storage classes and Intelligent-Tiering affect storage cost, not upload speed, and replication copies objects after they arrive.",
+    "references": [
+      {
+        "title": "Configuring fast, secure file transfers using Amazon S3 Transfer Acceleration",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/transfer-acceleration.html"
+      },
+      {
+        "title": "Uploading and copying objects using multipart upload",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.3.4 shared storage",
+    "type": "single",
+    "prompt": "A company runs a Windows application on EC2 that needs a shared file system using SMB, joined to its existing Active Directory, with storage in more than one Availability Zone. Which service meets these requirements with the least management?",
+    "options": [
+      "Amazon FSx for Windows File Server with a Multi-AZ deployment",
+      "Amazon EFS with a Regional file system and an access point",
+      "Amazon FSx for Lustre with a persistent deployment type",
+      "Amazon S3 Files mounted on each Windows instance"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "FSx for Windows File Server provides SMB shares integrated with Active Directory and supports Multi-AZ deployments. Amazon EFS and S3 Files provide NFS file access for Linux-based workloads, and FSx for Lustre is a high-performance file system for HPC and machine learning, not SMB.",
+    "references": [
+      {
+        "title": "What is FSx for Windows File Server?",
+        "url": "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/what-is.html"
+      },
+      {
+        "title": "What is Amazon Elastic File System?",
+        "url": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.3.5 RDS connections",
+    "type": "multiple",
+    "prompt": "An application built with AWS Lambda connects to an Amazon Aurora PostgreSQL cluster. During traffic peaks, the database reports too many connections and its CPU rises from connection setup. Which two changes reduce the problem? (Choose two.)",
+    "options": [
+      "Put Amazon RDS Proxy between the Lambda functions and the database cluster",
+      "Open the connection outside the handler so that warm invocations reuse it",
+      "Turn on Enhanced Monitoring for the cluster with a one-second interval",
+      "Change the cluster storage to Aurora I/O-Optimized to process connections faster",
+      "Create a CloudWatch dashboard that shows DatabaseConnections for the cluster"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "RDS Proxy pools and shares database connections, so many short-lived Lambda connections use a small pool on the database. Creating the connection outside the handler lets each warm execution environment reuse it instead of connecting on every invocation. Monitoring and dashboards only show the problem, and the storage configuration doesn't change connection handling.",
+    "references": [
+      {
+        "title": "Amazon RDS Proxy",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.3.6 placement groups",
+    "type": "single",
+    "prompt": "A financial modelling job runs on 20 EC2 instances that exchange large amounts of data with each other and need the lowest possible latency between them. Which configuration should be used?",
+    "options": [
+      "A cluster placement group in a single Availability Zone, with instances that support enhanced networking",
+      "A spread placement group across three Availability Zones, with each instance on separate hardware",
+      "A partition placement group with seven partitions, spread across several Availability Zones",
+      "Instances in three Regions joined by VPC peering, with one Region for each part of the model"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Cluster placement groups pack instances close together inside one Availability Zone for the lowest network latency and highest throughput between them, and enhanced networking raises packet rates. Spread and partition placement groups separate instances to reduce correlated failures, and spreading across Regions adds latency.",
+    "references": [
+      {
+        "title": "Placement groups for your Amazon EC2 instances",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html"
+      }
+    ],
+    "exam": 1
+  }
+]

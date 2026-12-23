@@ -26,10 +26,10 @@ On **gp3**, every volume gets 3,000 IOPS and 125 MiB/s, and you pay to add more 
 You can change a volume's **type, size, IOPS and throughput while it is attached and in use**:
 
 1. Modify the volume in the console or with `aws ec2 modify-volume`.
-2. The state goes **modifying**, then **optimizing**, then **completed**. New performance applies during optimizing.
+2. The state goes **modifying**, then **optimizing**, then **completed**. During optimizing, performance is between the old and new settings; it reaches the new settings at completed. Size increases apply once optimizing starts.
 3. If you grew the size, extend the partition and file system inside the OS (`growpart`, then `xfs_growfs` or `resize2fs`).
 
-After a change you must **wait at least six hours** before modifying the same volume again. You can't shrink a volume; copy the data to a new, smaller one instead.
+A new change can start only after the previous one is **completed**, and you can modify a volume **up to four times in a rolling 24 hours**. You can't shrink a volume; copy the data to a new, smaller one instead.
 
 ## Reading EBS metrics
 
@@ -72,7 +72,7 @@ Striping several volumes with RAID 0 adds their IOPS and throughput together, bu
 ## Exam tips
 
 - gp2 slowing down after a while: `BurstBalance` empty; move to gp3.
-- Change type or size without downtime: Elastic Volumes, then wait six hours for the next change.
+- Change type or size without downtime: Elastic Volumes, wait for completed before the next change (up to four changes in 24 hours).
 - Slow first reads after restore: initialise, or Fast Snapshot Restore.
 - Volume fine but still slow: check the instance's EBS bandwidth.
 

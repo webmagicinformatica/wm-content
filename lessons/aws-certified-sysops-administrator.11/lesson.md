@@ -63,6 +63,8 @@ Key CloudWatch metrics:
 3. Can the load balancer reach the targets? Security groups, network ACLs and routes.
 4. Is the application slow? `TargetResponseTime` close to the idle timeout leads to 504s.
 
+Route 53 health checks fail if the endpoint's security group or NACL blocks the Route 53 health checker IP ranges; their status is a CloudWatch metric in us-east-1.
+
 ## Try it
 
 1. Open **EC2 > Target groups**, choose one, and read the **Health checks** settings and each target's status and reason.

@@ -75,9 +75,9 @@ The **assume role** needs permission for every API the runbook calls, and the pe
 
 - An **EventBridge rule** with Systems Manager Automation as the target
 - **AWS Config** remediation, manual or automatic, for non-compliant resources
-- **CloudWatch alarms** through OpsCenter OpsItems or Incident Manager response plans
+- **CloudWatch alarms** through OpsCenter OpsItems, or EventBridge rules
 - **Maintenance windows** on a schedule
-- **Change Manager** templates for changes that need approval
+- an `aws:approve` step for changes that need approval
 
 ## Designing safe runbooks
 

@@ -140,6 +140,6 @@ If nothing happens, check the rule's **Monitoring** tab: **Invocations** with **
 Do the rule first, or terminating and stopping can trigger it again.
 
 1. **EventBridge:** select `lab-restart-stopped`, choose **Disable**, then **Delete**.
-2. **EC2:** terminate `lab-autostart`.
+2. **EC2:** terminate `lab-autostart`, then delete its security group (`launch-wizard-N`) once the instance is gone.
 3. **SNS:** delete the topic `lab-remediation` (its subscription goes with it).
 4. **IAM:** delete the role `lab-autostart-role` and the policy `lab-autostart-policy`.

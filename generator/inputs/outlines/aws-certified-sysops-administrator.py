@@ -318,7 +318,7 @@ S.append({
         L("Amazon EBS performance: volume types, IOPS, throughput and troubleshooting", 8,
           "Choose and tune EBS volume types, read EBS metrics and fix volume performance problems.",
           ["gp3 (baseline 3,000 IOPS and 125 MB/s, tune separately) vs gp2 (IOPS tied to size, burst credits); io2 Block Express for sustained IOPS; st1 and sc1 for throughput and cold data",
-           "Elastic Volumes: change type, size, IOPS and throughput without detaching; one change every six hours",
+           "Elastic Volumes: change type, size, IOPS and throughput without detaching; up to four changes in 24 hours, one at a time",
            "metrics: VolumeReadOps, VolumeQueueLength, BurstBalance, VolumeThroughputPercentage, and the instance's own EBS bandwidth limit",
            "initialising volumes restored from snapshots, or Fast Snapshot Restore",
            "RAID 0 for more performance, and why it's rare now",

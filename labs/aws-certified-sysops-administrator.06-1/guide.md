@@ -86,5 +86,5 @@ aws dynamodb scan --table-name lab-orders-restored --query 'Items[].orderId.S'
 ## Clean up
 
 1. **DynamoDB:** delete `lab-orders` and `lab-orders-restored`. When asked, don't create a final backup.
-2. **AWS Backup > Backup vaults > Default:** select the `lab-orders` recovery point and delete it.
+2. **AWS Backup > Backup vaults > Default:** select every `lab-orders` recovery point (the daily rule may have added one) and delete them.
 3. **AWS Backup > Backup plans:** open `lab-daily`, delete the resource assignment, then delete the plan.

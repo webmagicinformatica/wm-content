@@ -81,7 +81,7 @@ timeout 600 yes > /dev/null &
 
 ## Clean up
 
-1. **EC2:** terminate `lab-cwagent`.
+1. **EC2:** terminate `lab-cwagent`, then delete its security group (`launch-wizard-N`) once the instance is gone.
 2. **CloudWatch:** delete the alarm `lab-cpu-high`.
 3. **SNS:** delete the topic `lab-alerts` (its subscription goes with it).
 4. **IAM:** delete the role `lab-cwagent-role`.

@@ -9,7 +9,7 @@ A developer opens SSH to the whole internet on a security group "just for a minu
 | CloudWatch alarms | Amazon EventBridge | Systems Manager Automation | Amazon SNS |
 | AWS Config rules | Alarm actions | AWS Lambda | Chat tools via SNS or Amazon Q Developer in chat applications |
 | S3 Event Notifications | Config remediation | Auto Scaling, EC2 actions | OpsCenter OpsItems |
-| AWS Health events | | Step Functions for multi-step flows | Incident Manager |
+| AWS Health events | | Step Functions for multi-step flows | Chat or paging tools via SNS |
 
 ## Pattern 1: metric problem, automatic fix
 

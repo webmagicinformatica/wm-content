@@ -117,4 +117,4 @@ cdk destroy --force
 cd ~ && rm -rf ~/cdk-lab
 ```
 
-The **CDKToolkit** stack can stay if you'll use the CDK again. Otherwise, empty its staging bucket (named `cdk-...-assets-...`) in the S3 console and delete the **CDKToolkit** stack in CloudFormation.
+The **CDKToolkit** stack can stay if you'll use the CDK again. Otherwise, delete the **CDKToolkit** stack in CloudFormation, then empty (all versions) and delete its staging bucket `cdk-hnb659fds-assets-<account>-us-east-1` in the S3 console: the stack keeps that bucket when it is deleted.

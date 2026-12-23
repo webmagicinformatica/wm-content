@@ -40,7 +40,7 @@ Each state can have actions:
 - **Amazon SNS** notifications to email, SMS, chat tools, queues or Lambda functions
 - **EC2 actions** on a per-instance metric: stop, terminate, reboot or **recover** (move the instance to new hardware when a system status check fails, keeping its instance ID, private IP and EBS volumes)
 - **Auto Scaling** policies
-- **Systems Manager** OpsItems in OpsCenter, or incidents in Incident Manager
+- **Systems Manager** OpsItems in OpsCenter
 - Lambda functions as a direct action
 
 Every state change is also an event in **Amazon EventBridge** (`CloudWatch Alarm State Change`). A rule can send it to targets that alarms can't call directly, such as Step Functions or a Systems Manager Automation runbook, or reshape it first.
@@ -94,7 +94,7 @@ aws cloudwatch put-metric-alarm \
 ## Try it
 
 1. Create an SNS topic and confirm an email subscription.
-2. Create an alarm on a test instance's `CPUUtilization` above 50% for 1 out of 1 one-minute periods, notifying the topic.
+2. Create an alarm on a test instance's `CPUUtilization` above 50% for 1 out of 1 five-minute periods (or one-minute periods if detailed monitoring is on), notifying the topic.
 3. Raise CPU on the instance and watch the alarm history.
 4. Clean up: delete the alarm and the topic, and terminate the instance.
 

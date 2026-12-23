@@ -25,12 +25,11 @@ Enhanced Monitoring adds **operating system metrics** from an agent on the datab
 
 Performance Insights measures **database load** as **average active sessions** and breaks it down by **wait event**, **SQL statement**, host and user. A load line above the **vCPU line** means sessions are queuing for CPU; most load in I/O waits points to storage; lock waits point to the application.
 
-AWS is bringing these features together in **CloudWatch Database Insights**:
+The Performance Insights console reached end of life in mid-2026; its features now live in **CloudWatch Database Insights** (the Performance Insights API remains):
 
 - **Standard mode**: database load by dimension with 7 days of history.
 - **Advanced mode**: longer retention (15 months), a **fleet-wide view** of many databases, SQL execution plans, lock analysis, slow query analysis from logs, and links to application traces.
-
-Check the current RDS documentation for the status of the Performance Insights console as it moves into Database Insights.
+- **Proactive recommendations** (RDS console > Recommendations, and DevOps Guru for RDS) flag issues such as rising load, connection pressure or missing indexes before they cause an outage, with suggested fixes.
 
 ## RDS Proxy
 

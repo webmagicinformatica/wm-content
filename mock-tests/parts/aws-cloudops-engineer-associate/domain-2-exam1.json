@@ -1,0 +1,338 @@
+[
+  {
+    "objective": "2.1.1 scaling policy",
+    "type": "single",
+    "prompt": "A web application in an Auto Scaling group has traffic that rises and falls throughout the day with no fixed schedule. The team wants average CPU kept near 60% with the least effort to configure and maintain. Which scaling policy should they use?",
+    "options": [
+      "A target tracking policy on average CPU utilization with a target of 60%",
+      "A step scaling policy with separate alarms for each band of CPU usage",
+      "Scheduled actions that change desired capacity every hour of the day",
+      "A simple scaling policy with a long cooldown after each scaling action"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Target tracking creates and manages the CloudWatch alarms itself and adjusts capacity to keep the metric at the target. Step and simple scaling need you to design alarms and adjustments, and scheduled actions suit predictable patterns, not irregular ones.",
+    "references": [
+      {
+        "title": "Target tracking scaling policies for Amazon EC2 Auto Scaling",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html"
+      },
+      {
+        "title": "What is Amazon EC2 Auto Scaling?",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.1.1 lifecycle hooks",
+    "type": "single",
+    "prompt": "When an Auto Scaling group scales in, each instance must upload its application logs to Amazon S3 before it is terminated. The upload takes up to 5 minutes. What should be configured?",
+    "options": [
+      "A termination lifecycle hook that waits for the upload, then completes the lifecycle action",
+      "A longer health check grace period, so that instances stay running for 5 more minutes",
+      "A warm pool in the stopped state, so that instances are stopped instead of terminated",
+      "Scale-in protection on all instances, removed by hand after the logs have been uploaded"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A termination lifecycle hook puts the instance in `Terminating:Wait` so a script or automation can copy the logs, then calls `complete-lifecycle-action` (or the heartbeat timeout applies). The grace period applies to new instances' health checks, warm pools hold instances for later scale-out, and manual protection doesn't scale.",
+    "references": [
+      {
+        "title": "Amazon EC2 Auto Scaling lifecycle hooks",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.1.2 caching",
+    "type": "single",
+    "prompt": "A product catalogue on Amazon RDS for PostgreSQL receives many identical read queries, and the database CPU is high. Product data changes a few times an hour, and showing data up to 5 minutes old is acceptable. What is the most effective way to reduce database load?",
+    "options": [
+      "Cache query results in Amazon ElastiCache using lazy loading with a 5-minute TTL",
+      "Turn on Multi-AZ for the database so that the standby instance serves some reads",
+      "Change the database storage from gp3 to io2 Block Express with more provisioned IOPS",
+      "Put DynamoDB Accelerator in front of the database to cache the repeated SQL queries"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Caching repeated query results in ElastiCache, with a TTL that matches how stale data may be, removes most identical reads from the database. A Multi-AZ DB instance standby doesn't serve reads, faster storage doesn't reduce CPU used by repeated queries, and DAX only works with DynamoDB.",
+    "references": [
+      {
+        "title": "What is Amazon ElastiCache?",
+        "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html"
+      },
+      {
+        "title": "Caching strategies for Amazon ElastiCache",
+        "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.1.3 DynamoDB",
+    "type": "single",
+    "prompt": "A new mobile game stores player data in DynamoDB. Traffic is unpredictable, with sudden spikes during promotions, and writes are throttled during spikes under provisioned capacity with auto scaling. The partition key is the player ID. What is the simplest fix?",
+    "options": [
+      "Switch the table to on-demand capacity mode",
+      "Add a global secondary index on player ID",
+      "Put DynamoDB Accelerator in front of the table",
+      "Turn on point-in-time recovery for the table"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "On-demand mode serves requests as they come, adapting to new peaks without capacity planning, which suits spiky and unpredictable traffic; auto scaling reacts in minutes. A GSI adds write cost, DAX caches reads not writes, and PITR is for backups. The player ID key already spreads load well.",
+    "references": [
+      {
+        "title": "DynamoDB throughput capacity",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/capacity-mode.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.1.3 read replicas",
+    "type": "single",
+    "prompt": "An Amazon RDS for MySQL database is overloaded by reporting queries that run all day alongside the application's transactions. The reports can use data that is a few seconds old. What should be done?",
+    "options": [
+      "Create a read replica and point the reporting tool at the replica's endpoint",
+      "Convert the instance to a Multi-AZ DB instance and query the standby",
+      "Turn on storage autoscaling with a higher maximum storage threshold",
+      "Increase the backup retention period so that reports read from backups"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A read replica receives asynchronous updates and serves read-only queries on its own endpoint, taking the reporting load off the primary. The standby of a Multi-AZ DB instance can't be read, storage autoscaling only grows storage, and backups can't be queried.",
+    "references": [
+      {
+        "title": "Working with DB instance read replicas",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.2.1 load balancer errors",
+    "type": "single",
+    "prompt": "Users receive HTTP 503 errors from an Application Load Balancer for every request. The target group shows no registered targets after an Auto Scaling group was recreated. What is the cause?",
+    "options": [
+      "The new Auto Scaling group isn't attached to the target group, so it has no targets",
+      "The targets take longer than the load balancer's idle timeout to answer requests",
+      "The targets close connections early, so the load balancer receives no full response",
+      "The load balancer's HTTPS listener certificate in ACM has expired and must be renewed"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "An ALB returns 503 when the target group has no registered targets. Attaching the new group to the target group registers its instances. Slow targets cause 504 errors, malformed or closed responses cause 502, and an expired certificate causes TLS failures in the browser rather than 503s.",
+    "references": [
+      {
+        "title": "Troubleshoot your Application Load Balancers",
+        "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html"
+      },
+      {
+        "title": "What is Amazon EC2 Auto Scaling?",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.2.1 health checks",
+    "type": "multiple",
+    "prompt": "An Auto Scaling group behind an Application Load Balancer keeps instances whose application has crashed, and the load balancer marks them unhealthy. Which two changes make the group replace such instances quickly without replacing ones that are still booting? (Choose two.)",
+    "options": [
+      "Turn on Elastic Load Balancing health checks for the Auto Scaling group",
+      "Set a health check grace period that covers the instances' start-up time",
+      "Turn on cross-zone load balancing for the Application Load Balancer",
+      "Lower the target group's deregistration delay from 300 to 30 seconds",
+      "Turn on sticky sessions for the target group with a short cookie duration"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "With ELB health checks on, the group replaces instances the load balancer marks unhealthy, and the grace period stops it acting on new instances before they finish starting. Cross-zone load balancing, deregistration delay and sticky sessions affect routing and draining, not replacement.",
+    "references": [
+      {
+        "title": "Health checks for instances in an Auto Scaling group",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-health-checks.html"
+      },
+      {
+        "title": "Health checks for Application Load Balancer target groups",
+        "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.2.2 Multi-AZ",
+    "type": "single",
+    "prompt": "A production RDS for PostgreSQL database must fail over automatically within about a minute if an Availability Zone fails, and the team would also like standby instances that can serve read traffic. Which deployment fits?",
+    "options": [
+      "A Multi-AZ DB cluster with a writer and two readable standby instances",
+      "A Single-AZ DB instance with automated backups and point-in-time restore",
+      "A Multi-AZ DB instance with one standby in another Availability Zone",
+      "A Single-AZ DB instance with a cross-Region read replica in another Region"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A Multi-AZ DB cluster has a writer and two readable standbys in three Availability Zones, with automatic failover typically under 35 seconds. A Multi-AZ DB instance fails over automatically but its standby can't serve reads. Backups and cross-Region replicas need manual restore or promotion.",
+    "references": [
+      {
+        "title": "Multi-AZ DB cluster deployments for Amazon RDS",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/multi-az-db-clusters-concepts.html"
+      },
+      {
+        "title": "Configuring and managing a Multi-AZ deployment for Amazon RDS",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.2.2 zonal shift",
+    "type": "single",
+    "prompt": "A deployment broke the application only on instances in one Availability Zone, behind an Application Load Balancer. The team wants to stop sending traffic to that zone right away while they roll back, and restore it later with one action. What should they use?",
+    "options": [
+      "A zonal shift in Amazon Application Recovery Controller",
+      "An AWS Fault Injection Service experiment on the zone",
+      "A Route 53 failover record to a secondary Region",
+      "An RDS reboot with failover on the database"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A zonal shift moves traffic for a supported resource, such as an ALB or an Auto Scaling group, away from one Availability Zone for a set time, and can be cancelled. FIS injects failures for testing, Route 53 failover switches whole endpoints or Regions, and an RDS failover doesn't affect the web tier.",
+    "references": [
+      {
+        "title": "Zonal shift in Amazon Application Recovery Controller",
+        "url": "https://docs.aws.amazon.com/r53recovery/latest/dg/arc-zonal-shift.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.3.1 AWS Backup",
+    "type": "single",
+    "prompt": "A company wants daily backups of all its EBS volumes, RDS databases and DynamoDB tables across 30 accounts, kept for 35 days, with copies in a second Region. New resources must be protected without editing the configuration. What should they use?",
+    "options": [
+      "AWS Backup policies in AWS Organizations, with a plan that assigns resources by tag and copies to a vault in the second Region",
+      "Amazon Data Lifecycle Manager policies in each account, with cross-Region copy for snapshots of every tagged resource",
+      "A scheduled Lambda function in each account that creates snapshots and copies them to the second Region every day",
+      "AWS Config rules that detect resources without backups, with manual snapshots taken when a rule reports them"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "AWS Backup plans cover EBS, RDS, DynamoDB and more; tag-based resource assignment protects new resources automatically, copy rules send recovery points to another Region, and Organizations backup policies apply plans across accounts. Data Lifecycle Manager only covers EBS snapshots and EBS-backed AMIs, and the other options are custom or manual.",
+    "references": [
+      {
+        "title": "What is AWS Backup?",
+        "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html"
+      },
+      {
+        "title": "Creating backup copies across AWS accounts",
+        "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/create-cross-account-backup.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.3.2 point-in-time restore",
+    "type": "single",
+    "prompt": "At 14:20 a developer ran a script that corrupted rows in an Amazon RDS for MySQL database. Automated backups are on with 7-day retention. The team must recover the data as it was at 14:15. What should they do?",
+    "options": [
+      "Restore the DB instance to a point in time of 14:15, which creates a new DB instance, then switch the application to it",
+      "Restore the most recent automated daily snapshot over the existing DB instance to roll its data back in place",
+      "Promote the Multi-AZ standby instance, because it still holds the data as it was before the script started",
+      "Run Aurora backtrack on the instance to rewind it to 14:15 without creating a new DB instance or endpoint"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Point-in-time restore uses automated backups and transaction logs to create a new DB instance at any second in the retention period, up to the latest restorable time; the application is then pointed at it (or the instances are renamed). Snapshots can't be restored in place, a Multi-AZ standby is synchronous so it has the same corruption, and backtrack is only for Aurora MySQL.",
+    "references": [
+      {
+        "title": "Restoring a DB instance to a specified time for Amazon RDS",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.3.3 versioning",
+    "type": "single",
+    "prompt": "An object in a versioned S3 bucket was deleted by mistake with a normal delete request. It doesn't appear in the bucket listing. What is the quickest way to bring it back?",
+    "options": [
+      "Delete the delete marker, so the previous version becomes current again",
+      "Restore the bucket from an AWS Backup recovery point for that bucket",
+      "Suspend versioning on the bucket so that hidden objects appear again",
+      "Copy the object back from the destination bucket of replication rules"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "In a versioned bucket a delete without a version ID adds a delete marker as the current version. Deleting that marker makes the previous version current again. A backup restore or replica copy also works but takes longer, and suspending versioning doesn't restore objects.",
+    "references": [
+      {
+        "title": "Retaining multiple versions of objects with S3 Versioning",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.3.4 DR strategy",
+    "type": "single",
+    "prompt": "An application must recover from a Regional outage within 30 minutes with data loss of no more than a few seconds. Cost must be as low as possible, and a working copy of the full application doesn't need to run in the recovery Region. Which strategy fits?",
+    "options": [
+      "Pilot light: an Aurora Global Database secondary and AMIs, with compute started during recovery",
+      "Backup and restore: daily AWS Backup copies to the recovery Region, restored during recovery",
+      "Warm standby: a scaled-down but working copy of the full stack running in the recovery Region",
+      "Multi-site active/active: full production capacity serving traffic in both Regions at once"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Pilot light keeps data replicated live (seconds of RPO) while compute is off, and scaling it up and switching traffic fits a 30-minute RTO at low cost. Backup and restore loses up to a day of data, while warm standby and active/active meet the target but cost more.",
+    "references": [
+      {
+        "title": "Disaster recovery options in the cloud",
+        "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.3.1 Vault Lock",
+    "type": "multiple",
+    "prompt": "A regulator requires that database backups can't be deleted or have their retention shortened by anyone, including administrators and the root user, for seven years. Which two AWS Backup settings meet this? (Choose two.)",
+    "options": [
+      "A backup vault with AWS Backup Vault Lock in compliance mode",
+      "A minimum retention of seven years in the Vault Lock configuration",
+      "A vault access policy that denies DeleteRecoveryPoint to IAM users",
+      "Vault Lock in governance mode with a seven-year maximum retention",
+      "An SCP in AWS Organizations that denies backup deletion to members"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "In compliance mode, after the grace time, nobody can remove the lock or delete recovery points before their retention ends, and the minimum retention setting stops retention being shortened. Governance mode can be removed by users with permission, and access policies and SCPs can be changed by administrators.",
+    "references": [
+      {
+        "title": "AWS Backup Vault Lock",
+        "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html"
+      }
+    ],
+    "exam": 1
+  }
+]

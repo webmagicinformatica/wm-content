@@ -48,9 +48,9 @@ aws ec2 describe-volumes-modifications --volume-ids vol-0123456789abcdef0 \
   --query 'VolumesModifications[0].[ModificationState,Progress,TargetVolumeType,TargetIops]' --output text
 ```
 
-Replace the ID with yours. The state goes **modifying**, then **optimizing**, then **completed**. The new performance applies from the optimizing state, and the instance keeps running the whole time.
+Replace the ID with yours. The state goes **modifying**, then **optimizing**, then **completed**. During optimizing, performance is between the old and new settings; it reaches the new settings at completed. Size increases apply once optimizing starts, and the instance keeps running the whole time.
 
-4. You can't change this volume again for six hours. That's expected.
+4. You can't change this volume again until this modification is completed, and at most four times in 24 hours. That's expected.
 
 ## 6. See what Compute Optimizer says
 
@@ -66,6 +66,6 @@ Replace the ID with yours. The state goes **modifying**, then **optimizing**, th
 
 ## Clean up
 
-1. **EC2:** terminate `lab-ebs`.
+1. **EC2:** terminate `lab-ebs`, then delete its security group (`launch-wizard-N`) once the instance is gone.
 2. **EC2 > Volumes:** check that no 10 GiB volume is left in the **available** state; delete it if it is.
 3. **IAM:** delete `lab-ssm-role` if you created it for this lab and don't need it for others.
