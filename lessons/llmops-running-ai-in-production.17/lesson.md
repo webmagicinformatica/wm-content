@@ -61,8 +61,8 @@ jobs:
         image: ollama/ollama
         ports: ["11434:11434"]
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
@@ -73,7 +73,7 @@ jobs:
       - run: npx promptfoo@latest eval -c evals/promptfooconfig.yaml -o results.json
 ```
 
-promptfoo exits with a non-zero code when assertions fail, which fails the job. The lab adds a small gate step that reads `results.json` and fails when the overall pass rate is below 80% or any must-refuse case fails. Check the current promptfoo and action versions in their documentation when you build it.
+promptfoo exits with a non-zero code when assertions fail, which fails the job. The lab sets `PROMPTFOO_FAILED_TEST_EXIT_CODE` to `0`, so promptfoo itself doesn't fail the job, and adds a small gate step that reads `results.json` and fails when the overall pass rate is below 80% or any must-refuse case fails. Check the current promptfoo and action versions in their documentation when you build it.
 
 ## A gate for the helpdesk
 

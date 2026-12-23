@@ -45,8 +45,8 @@ Keep them together in one versioned file. The lab's `config/models.yaml` pins se
 answer_v2:
   model: qwen2.5:1.5b
   fallback_model: qwen2.5:0.5b
-  temperature: 0.2
-  max_tokens: 400
+  temperature: 0.1
+  max_tokens: 200
 ```
 
 Any change to this file is a new version and goes through evals and review.
@@ -62,7 +62,7 @@ Any change to this file is a new version and goes through evals and review.
 | Feature | Model and version | Owner | Deprecation date |
 |---|---|---|---|
 | Helpdesk answers | `qwen2.5:1.5b` | Support platform team | none announced |
-| Ticket triage | `qwen2.5:0.5b` | Support platform team | none announced |
+| Ticket triage | `qwen2.5:1.5b` | Support platform team | none announced |
 
 When a retirement notice arrives, the inventory shows in minutes which features are affected and who acts. It also helps with governance and audits.
 

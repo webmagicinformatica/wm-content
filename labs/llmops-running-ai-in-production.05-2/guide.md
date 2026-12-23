@@ -76,14 +76,14 @@ jobs:
       LLM_FALLBACK_MODEL: qwen2.5:0.5b
       PROMPTFOO_FAILED_TEST_EXIT_CODE: "0"   # the gate step below decides pass or fail
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
 
@@ -115,7 +115,7 @@ jobs:
 
       - name: Upload eval results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: eval-results
           path: evals/results.json

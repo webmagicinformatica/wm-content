@@ -72,7 +72,7 @@ The lab adds `/triage`. The prompt asks for JSON with `category` and `urgent`, a
 
 - "I was charged twice this month" returns `{"category": "billing", "urgent": true}`: valid.
 - "My notes won't sync on my phone" returns `{"category": "sync", "urgent": false}`: valid.
-- A reply with `"category": "payments"` fails validation; the retry with the error message returns `billing`. A counter records one validation failure for `answer_v2`.
+- A reply with `"category": "payments"` fails validation; the retry with the error message returns `billing`, and the response shows `"attempts": 2`. The app logs a warning with the invalid reply; in production you would also count it as a metric for `triage_v1`.
 
 ## Try it
 

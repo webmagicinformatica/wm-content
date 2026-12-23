@@ -65,7 +65,7 @@ Keep the set balanced as it grows: don't let thousands of near-identical common 
 
 ## Try it
 
-1. Create `evals/cases.yaml` in your lab repository with eight cases: four common, one edge, two refuse and one attack.
+1. Create `docs/eval-ideas.yaml` in your lab repository with eight cases: four common, one edge, two refuse and one attack.
 2. Label each with must-contain facts, a must-not fact where relevant, and an expected source.
 3. Ask a colleague (or yourself the next day) to read the labels and challenge any that are vague.
 4. Mark two cases as held-out and promise not to tune against them.

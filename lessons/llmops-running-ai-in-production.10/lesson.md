@@ -12,7 +12,7 @@ On Friday afternoon someone adds one sentence to the production prompt to fix a 
 
 Keep each prompt in a file (or a prompt registry) with a name and a version, separate from the code that uses it. A template has fixed rules plus variables that code fills at request time.
 
-`helpdesk/prompts/answer_v2.txt`:
+A simplified `answer_v2.txt` (the lab's version also splits the system and user parts with a `---` line):
 
 ```text
 You are the Nimbus Notes helpdesk assistant.

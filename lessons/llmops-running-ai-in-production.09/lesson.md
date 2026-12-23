@@ -58,7 +58,7 @@ To limit the risk:
 
 ## Worked example
 
-The helpdesk adds an in-memory cache keyed on model, prompt version and the normalised question, with a TTL of one hour. "How do I export my notes?" and "how do i export my notes? " now share an entry. The second request returns in milliseconds with `cached: true`. When the team ships `answer_v2`, the key changes, so no old answers are served. Answers to account-specific questions ("Why was I charged twice?") are not cached at all.
+The helpdesk adds an in-memory cache keyed on model, prompt version and the normalised question, with a TTL of five minutes (`CACHE_TTL_S=300`). "How do I export my notes?" and "how do i export my notes? " now share an entry. The second request returns in milliseconds with `cached: true`. When the team ships `answer_v2`, the key changes, so no old answers are served. The lab's cache only sees general product questions; once the helpdesk answers account-specific questions ("Why was I charged twice?"), those must not be cached at all, or only with the user in the key.
 
 ## Try it
 
