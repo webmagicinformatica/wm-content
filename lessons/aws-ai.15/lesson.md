@@ -56,7 +56,7 @@ Agents need more than answer quality: did the agent finish the task, pick the ri
 
 ## Try it
 
-1. Create an S3 bucket and upload a JSONL file with five prompts and reference answers.
+1. Create an S3 bucket, add the CORS rule that the Amazon Bedrock documentation requires for evaluation jobs created in the console, and upload a JSONL file with five prompts and reference answers.
 2. In **Amazon Bedrock > Evaluations**, create an LLM-as-a-judge job with a low-cost supported generator, a supported judge, and the correctness and completeness metrics.
 3. When it completes, open the report and read one explanation.
 4. Clean up: empty and delete the bucket and delete the service role the console created.

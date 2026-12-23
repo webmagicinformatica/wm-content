@@ -83,7 +83,7 @@ A `MISS` is a retrieval problem: check chunking, embeddings, filters and the las
 
 ## Try it
 
-1. Upload two short policy files of your own to the S3 data source of a test knowledge base and choose **Sync**.
+1. Upload two short policy files of your own to the S3 data source of a test knowledge base (if you create one, choose a low-cost store such as Amazon S3 Vectors) and choose **Sync**.
 2. Save the script above as `retrieval_test.py` in AWS CloudShell, set your knowledge base ID and your file names, and run `python3 retrieval_test.py`.
 3. Edit one file so the answer changes, run the script and the test panel again without syncing, then sync and compare.
 4. Clean up: delete the script. If you created the knowledge base only for this, delete it, its vector store and the bucket.

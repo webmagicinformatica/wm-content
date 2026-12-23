@@ -61,11 +61,11 @@ API keys give bearer-token access, for example for OpenAI-compatible clients.
 
 - **Short-term keys** (recommended) last up to 12 hours and inherit the permissions of the IAM principal that created them.
 - **Long-term keys** are tied to an IAM user; use them only for exploration.
-- Control them with IAM like any other credential, and deny their use where your policy forbids bearer tokens; check the current documentation for the exact actions.
+- Control them with IAM like any other credential. To forbid bearer tokens, deny the `bedrock:CallWithBearerToken` action (and `bedrock-mantle:CallWithBearerToken` for the bedrock-mantle endpoint); the `bedrock:bearerTokenType` condition key can target short-term or long-term keys only.
 
 ## Auditing with AWS CloudTrail
 
-**CloudTrail** records who called which Bedrock API, from where and when. Control plane calls are **management events**. Some runtime operations, such as knowledge base retrieval and agent invocations, are recorded as **data events**, which you turn on in a trail or event data store; check the current documentation for which operations fall into each group. CloudTrail does not record prompt text: for content, use **model invocation logging**, which is off by default.
+**CloudTrail** records who called which Bedrock API, from where and when. Control plane calls and the model calls themselves (`InvokeModel`, `Converse` and their streaming forms) are **management events**, recorded by default. Knowledge base retrieval (`Retrieve`, `RetrieveAndGenerate`), agent and flow invocations and `ApplyGuardrail` evaluations are **data events**, which you turn on in a trail with advanced event selectors and which cost extra. CloudTrail does not record prompt text: for content, use **model invocation logging**, which is off by default.
 
 ## Try it
 

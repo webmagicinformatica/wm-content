@@ -26,7 +26,7 @@ if response["stopReason"] == "guardrail_intervened":
 
 An application prompt mixes your own instructions with what the user typed. You want filters, and especially the prompt attack filter, to judge the **user content**, not your system instructions.
 
-- In Converse, put the user's text in a **`guardContent`** block. When a message has guardContent blocks, the guardrail evaluates only those blocks in it.
+- In Converse, put the user's text in a **`guardContent`** block. Once any guardContent block appears in the request, the guardrail evaluates only the guardContent blocks and skips the other content blocks. The system prompt is evaluated only if you also wrap it in guardContent.
 - With InvokeModel, wrap the user's text in input tags, `<amazon-bedrock-guardrails-guardContent_xyz>` ... `</amazon-bedrock-guardrails-guardContent_xyz>`, where `xyz` is a random tag suffix you choose per request so a user can't close the tag themselves.
 
 ## Streaming with guardrails

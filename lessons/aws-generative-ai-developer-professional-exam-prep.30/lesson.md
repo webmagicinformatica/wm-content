@@ -68,7 +68,7 @@ Give each team a CloudWatch dashboard: invocations, latency, errors, throttles, 
 ## Try it
 
 1. In the Amazon Bedrock console in us-east-1, find how to create an application inference profile in the current documentation (it is done through the API, for example `aws bedrock create-inference-profile`).
-2. Create one for a low-cost model with the tag `team=demo`, using the model's ARN as the source.
+2. Create one for a low-cost model with the tag `team=demo`, using the model's ARN as the source (for a model reached only through a cross-Region profile, copy from that system-defined profile's ARN instead).
 3. Call it with Converse, using the profile's ARN as the model ID.
 4. Clean up: delete the profile with `aws bedrock delete-inference-profile`.
 

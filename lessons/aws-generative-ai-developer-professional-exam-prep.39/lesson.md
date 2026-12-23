@@ -63,7 +63,7 @@ Compliance is checked continuously, not once a year:
 
 - **Amazon EventBridge** rules on CloudTrail events, for example a guardrail being deleted or invocation logging being turned off, trigger an alert or an AWS Lambda remediation.
 - **CloudWatch** alarms watch guardrail intervention rates, unusual usage and quality scores to spot misuse and **drift**.
-- **AWS Config** records configuration history of supported resources, and **AWS Audit Manager** can collect evidence against a framework; check which generative AI frameworks and resources are currently supported.
+- **AWS Config** records the configuration history of supported resources and checks it against rules, so evidence is collected continuously. You may also see **AWS Audit Manager**, which collects evidence against compliance frameworks: it is closed to new customers, and existing customers can keep using it.
 
 ## Regulatory readiness
 

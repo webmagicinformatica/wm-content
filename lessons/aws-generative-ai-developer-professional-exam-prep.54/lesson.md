@@ -24,7 +24,7 @@ A useful rule: **4xx errors other than throttling are your request or your permi
 4. **SCPs.** An organisation policy that denies Regions with `aws:RequestedRegion`, or denies specific models, overrides any IAM allow. Check with your organisation's administrators.
 5. **Provider requirements.** Anthropic models need the one-time first-time-use form for the account.
 
-CloudTrail helps here: a denied call appears with an error code, the calling identity and the request details. Check the current documentation for which Bedrock runtime calls are recorded as management events and which as data events.
+CloudTrail helps here: a denied call appears with an error code, the calling identity and the request details. `InvokeModel` and `Converse` calls are management events, so they appear in CloudTrail **Event history** by default; knowledge base retrieval and agent calls are data events that must be turned on in a trail.
 
 ## Validation errors: read the message
 

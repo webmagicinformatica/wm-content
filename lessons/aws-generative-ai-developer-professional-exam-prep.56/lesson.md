@@ -71,10 +71,10 @@ Trap: if the steps are known in advance, you do not need an agent; a flow or a s
 
 ## Services in maintenance that may still appear
 
-| Service | 2026 status | Current path |
+| Service | 2026 status | For new builds |
 |---|---|---|
 | Amazon Q Business, Amazon Kendra | closed to new customers since July 2026 | Amazon Quick |
-| SageMaker Clarify, SageMaker Model Monitor | maintenance since July 2026 | Bedrock evaluations, CloudWatch monitoring |
+| SageMaker Clarify, SageMaker Model Monitor | maintenance since July 2026 | consider Bedrock evaluations and CloudWatch monitoring (no single official successor) |
 | Amazon Bedrock Agents Classic | closed to new customers since July 2026 | Amazon Bedrock AgentCore |
 
 Learn what they do, because questions written earlier may use them, but do not pick them for a new build when a current service fits equally well.

@@ -76,7 +76,7 @@ Metrics and logs show single model calls. Modern applications chain many calls: 
 
 ## CloudTrail versus invocation logs
 
-**AWS CloudTrail** records API activity: who called which Bedrock API, when, from where, and whether it was allowed. It does not hold the prompt and the answer. Use CloudTrail for audit and security questions ("who changed the guardrail?", "who called this model?") and invocation logs for content questions ("what was asked?"). Check the current AWS documentation for which Bedrock APIs CloudTrail records as management events and which as data events.
+**AWS CloudTrail** records API activity: who called which Bedrock API, when, from where, and whether it was allowed. It does not hold the prompt and the answer. Use CloudTrail for audit and security questions ("who changed the guardrail?", "who called this model?") and invocation logs for content questions ("what was asked?"). Model calls (`InvokeModel`, `Converse` and their streaming forms) are management events, recorded by default; knowledge base retrieval, agent and flow invocations and guardrail evaluations are data events that you turn on in a trail.
 
 ## Try it
 
