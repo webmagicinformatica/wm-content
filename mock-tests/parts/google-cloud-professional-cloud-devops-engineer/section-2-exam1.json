@@ -1,0 +1,362 @@
+[
+  {
+    "exam": 1,
+    "objective": "2.1 CI/CD pipeline triggers",
+    "type": "single",
+    "prompt": "A team keeps its service in a GitHub repository connected to Cloud Build. It wants unit tests to run on every pull request that targets `main`, with the result shown on the pull request before anyone can merge, and a separate build that deploys only after changes are merged into `main`. What should you configure?",
+    "options": [
+      "One push trigger on all branches whose build script checks the branch name and decides whether to test or deploy.",
+      "A pull request trigger for the `main` base branch that runs tests, and a push trigger on `main` that deploys.",
+      "A manual trigger that reviewers run before approving the pull request, and a scheduled trigger that deploys nightly.",
+      "A webhook trigger that GitHub calls on every event, and a build step that queries the GitHub API for the event type."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Cloud Build's GitHub integration supports **pull request triggers** filtered by base branch, which report their status back to the pull request so it can be required before merging, and **push triggers** filtered by branch for the deployment after merge.\n\n- One push trigger on all branches does not run on the pull request itself and mixes test and deploy logic in a script.\n- A manual trigger depends on reviewers remembering to run it, and a nightly deploy is not tied to merges.\n- A generic webhook trigger re-implements event filtering that the GitHub trigger types already provide.",
+    "references": [
+      {
+        "title": "Build repositories from GitHub",
+        "url": "https://cloud.google.com/build/docs/automating-builds/github/build-repos-from-github"
+      },
+      {
+        "title": "Create and manage build triggers",
+        "url": "https://cloud.google.com/build/docs/automating-builds/create-manage-triggers"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Artifact management with Artifact Registry",
+    "type": "single",
+    "prompt": "Last month a production GKE Deployment started running different code after a node was replaced, although nobody had changed the manifest. The manifest references `us-docker.pkg.dev/my-project/apps/web:stable`, and the CI pipeline moves the `stable` tag to each new build. The team wants every deployment to run exactly the image it was tested with. What should you do?",
+    "options": [
+      "Set the container's `imagePullPolicy` to `Always` so that every node pulls the image again when a Pod starts.",
+      "Reference the image by its digest in the manifests that the pipeline generates for each release.",
+      "Add a second tag with the build date to each image and keep the `stable` tag in the production manifest.",
+      "Move the images to a separate repository for production and keep using the `stable` tag in that repository."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **digest** (`@sha256:...`) identifies one exact image and cannot be moved to other content, so every node runs the tested image. Tags are mutable, which is what caused the new node to pull a different image.\n\n- `imagePullPolicy: Always` makes the problem more likely, because each Pod start resolves the moving tag again.\n- An extra date tag helps humans but the manifest still uses the moving `stable` tag.\n- A separate repository with the same mutable tag has the same problem.",
+    "references": [
+      {
+        "title": "Container image names and digests",
+        "url": "https://cloud.google.com/artifact-registry/docs/docker/names"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Approval flows",
+    "type": "single",
+    "prompt": "A company uses Cloud Deploy with the targets `dev`, `staging` and `prod`. Developers may promote releases up to `staging` themselves, but every rollout to `prod` must be approved by a member of the release-managers group before it starts. What should you do?",
+    "options": [
+      "Set `requireApproval: true` on the `prod` target and grant the release managers the Cloud Deploy Approver role.",
+      "Remove the developers' access to the `prod` target and ask release managers to create every `prod` release themselves.",
+      "Add a Cloud Build step that sends an email to the release managers and waits for a reply before the rollout starts.",
+      "Configure a canary strategy on the `prod` target with a first phase of 0 percent so that someone must advance it."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Setting **`requireApproval: true`** on a target makes every rollout to it wait in a pending-approval state. Users with the **Cloud Deploy Approver** role (`roles/clouddeploy.approver`) can approve or reject it, and the decision is recorded.\n\n- Making release managers create every release removes self-service and does not record an approval step.\n- An email-and-wait build step is custom, fragile and leaves no Cloud Deploy approval record.\n- Canary phases control traffic percentages, not who is allowed to start a production rollout.",
+    "references": [
+      {
+        "title": "Promote a release and manage approvals",
+        "url": "https://cloud.google.com/deploy/docs/promote-release"
+      },
+      {
+        "title": "Cloud Deploy IAM roles and permissions",
+        "url": "https://cloud.google.com/deploy/docs/iam-roles-permissions"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Deployment to hybrid and multicloud environments",
+    "type": "single",
+    "prompt": "A logistics company runs its application on GKE clusters in Google Cloud and on an Amazon EKS cluster that it must keep for a customer contract. It wants one Cloud Deploy delivery pipeline to deploy the same release to all of them, with central visibility in Google Cloud. What should you do?",
+    "options": [
+      "Create a custom target type that runs the AWS CLI to apply the manifests to the EKS cluster from a build step.",
+      "Register the EKS cluster as a GKE attached cluster in the fleet and define a Cloud Deploy target for its membership.",
+      "Run a second delivery tool inside AWS for the EKS cluster and send its deployment results to Cloud Logging.",
+      "Expose the EKS API server on a public endpoint and store its kubeconfig in the Cloud Deploy target as a parameter."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**GKE attached clusters** register clusters that run on other clouds, such as EKS, to a fleet. Cloud Deploy targets can reference a fleet membership (`anthosCluster.membership`), so the same pipeline deploys to GKE and attached clusters with central visibility.\n\n- A custom target with the AWS CLI works but rebuilds what Cloud Deploy supports natively and keeps AWS credentials in the pipeline.\n- A second delivery tool splits the pipeline in two and loses a single view of releases.\n- A public API server with a stored kubeconfig adds exposure and credentials, and targets do not take a kubeconfig.",
+    "references": [
+      {
+        "title": "Cloud Deploy configuration files",
+        "url": "https://cloud.google.com/deploy/docs/config-files"
+      },
+      {
+        "title": "Fleet management overview",
+        "url": "https://cloud.google.com/kubernetes-engine/fleet-management/docs"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Auditing and tracking deployments",
+    "type": "single",
+    "prompt": "An auditor asks a bank's platform team to show who approved each production rollout in Cloud Deploy during the last six months. The team has not changed any audit log settings, and it does not export logs to other systems. Where should the team look?",
+    "options": [
+      "In the Cloud Build history for the builds that created each release in the delivery pipeline.",
+      "In the Admin Activity audit logs for Cloud Deploy, filtered on the method that approves rollouts.",
+      "In the Data Access audit logs for Cloud Deploy, which record each approval when they are enabled.",
+      "In Artifact Registry, where the image metadata records the user who approved each production rollout."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Approving a rollout is an administrative write operation (`ApproveRollout`), so it is written to the **Admin Activity audit logs**, which are always enabled and retained by default for 400 days. The entries show the principal who approved each rollout.\n\n- Cloud Build history shows who started builds, not who approved Cloud Deploy rollouts.\n- Data Access audit logs are off by default and cover data reads and writes, not administrative actions such as approvals.\n- Artifact Registry stores images and their metadata; it does not know about Cloud Deploy approvals.",
+    "references": [
+      {
+        "title": "Cloud Deploy audit logging",
+        "url": "https://cloud.google.com/deploy/docs/audit-logs"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Deployment strategies",
+    "type": "single",
+    "prompt": "A streaming company deploys a GKE service with Cloud Deploy. For production it wants each new release to receive 10 percent of traffic first, then 50 percent, then all traffic, with an operator deciding when to move to each next step. The service already uses the Gateway API. What should you do?",
+    "options": [
+      "Use the standard strategy and change the replica counts of two Deployments by hand at each step of the rollout.",
+      "Configure a canary strategy on the production stage with percentages 10 and 50 and the Gateway API runtime config.",
+      "Create three production targets in a multi-target and deploy to one of them for each traffic percentage step.",
+      "Use a rolling update with `maxSurge` set to 10 percent and pause the Deployment manually after each batch."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **canary** strategy in Cloud Deploy splits traffic in the configured phases (for example 10 and 50 percent) and then completes to 100 percent. With the Gateway API runtime configuration, Cloud Deploy updates the HTTPRoute weights, and each phase waits for someone to advance the rollout unless automation is configured.\n\n- Scaling replicas by hand gives only approximate percentages and is error-prone.\n- A multi-target deploys to several targets in parallel; it does not split traffic for one service.\n- A rolling update replaces Pods in batches, so traffic shares are not controlled and pausing is manual.",
+    "references": [
+      {
+        "title": "Use a canary deployment strategy",
+        "url": "https://cloud.google.com/deploy/docs/deployment-strategies/canary"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Success metrics from telemetry",
+    "type": "single",
+    "prompt": "After each deployment to staging with Cloud Deploy, a team checks Cloud Monitoring by hand to make sure the 5xx error rate stays below 1 percent. It wants the pipeline itself to fail the rollout when the error rate is too high, so that bad releases cannot be promoted. What should you do?",
+    "options": [
+      "Create an alerting policy on the error rate that sends a notification to the team's chat channel after each deployment.",
+      "Enable deployment verification and add a verify container that queries the error rate and exits with an error if it is too high.",
+      "Add a final step to the CI build that waits ten minutes and then checks the error rate of the production service instead.",
+      "Configure an uptime check on the staging URL and require the team to approve promotion only when the check is green."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Deployment verification** in Cloud Deploy runs a container that you define after the deployment. If the container exits with a failure, for example because a Cloud Monitoring query shows the error rate is above the threshold, the rollout fails and the release is not promoted.\n\n- An alert only notifies people; the rollout still succeeds and can be promoted.\n- The CI build runs before the staging deployment and would check the wrong environment.\n- An uptime check measures availability of one URL, not the error-rate success metric, and still relies on a manual decision.",
+    "references": [
+      {
+        "title": "Verify your deployment",
+        "url": "https://cloud.google.com/deploy/docs/verify-deployment"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Traffic splitting",
+    "type": "multiple",
+    "prompt": "A team runs a public API on Cloud Run. For the next release, QA must test the new revision at its own URL before any users reach it, and then the team wants to move users to it gradually so that it can return all traffic to the old revision immediately if needed. Which two actions should you take? (Choose two.)",
+    "options": [
+      "Deploy the new revision with `--no-traffic` and a revision tag so that QA can test it at the tag's URL.",
+      "Use `gcloud run services update-traffic` to send a growing percentage of traffic to the new revision.",
+      "Deploy the new revision as a separate Cloud Run service and change the DNS record after QA approves it.",
+      "Set the maximum number of instances of the new revision to zero until QA has finished testing it.",
+      "Delete the old revision after deployment so that traffic cannot be sent to the old code by mistake."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Deploying with **`--no-traffic`** and a **tag** creates a revision that serves only its tag URL, so QA can test it without users. **`update-traffic`** then shifts percentages between revisions, and sending 100 percent back to the old revision is an immediate rollback.\n\n- A separate service with a DNS change is slow to roll back because of DNS caching and cannot split traffic.\n- A revision with no instances allowed cannot serve QA's requests either.\n- Deleting the old revision removes the instant rollback path.",
+    "references": [
+      {
+        "title": "Rollbacks, gradual rollouts, and traffic migration",
+        "url": "https://cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 Workload Identity Federation",
+    "type": "multiple",
+    "prompt": "A company deploys to Google Cloud from GitHub Actions. It currently stores a service account key as a GitHub secret, and the security team wants to remove all long-lived keys. Only workflows from the repository `example-org/payments` may deploy. Which two actions should you take? (Choose two.)",
+    "options": [
+      "Create a workload identity pool with a GitHub OIDC provider whose attribute condition allows only that repository.",
+      "Grant the federated principals from that repository permission to impersonate the deployment service account.",
+      "Rotate the service account key every 24 hours with a scheduled job that updates the GitHub secret automatically.",
+      "Store the service account key in Secret Manager and have the workflow download it at the start of each run.",
+      "Create an OAuth client ID for GitHub and grant it the Owner role on the deployment project for the workflows."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "**Workload Identity Federation** lets GitHub Actions exchange its OIDC token for short-lived Google Cloud credentials. An **attribute condition** on the provider restricts which repositories can use the pool, and granting those federated principals permission to impersonate the deployment service account completes the setup without any key.\n\n- Daily rotation still creates and distributes long-lived keys.\n- Keeping the key in Secret Manager only moves it, and the workflow would need another credential to read it.\n- An OAuth client is for user consent flows, and Owner is far beyond what a deployment needs.",
+    "references": [
+      {
+        "title": "Workload Identity Federation with deployment pipelines",
+        "url": "https://cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 Build versus runtime secret injection",
+    "type": "single",
+    "prompt": "A Cloud Run service needs a database password. A developer's Dockerfile currently copies the password into the image at build time. The security team wants the password out of the image, and the operations team wants a rotated password to be used by running instances without redeploying the service. What should you do?",
+    "options": [
+      "Pass the password as a Cloud Build substitution so that it is set as an environment variable in the image at build time.",
+      "Store the password in Secret Manager and mount it in the service as a volume that references the `latest` version.",
+      "Store the password in Secret Manager and expose it as an environment variable pinned to a specific secret version.",
+      "Encrypt the password with Cloud KMS, copy the ciphertext into the image, and decrypt it when the container starts."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Injecting the secret at **runtime** from **Secret Manager** keeps it out of the image. When a secret is mounted as a **volume**, Cloud Run fetches the value when the file is read, so referencing `latest` picks up a rotated password without a redeployment.\n\n- A build substitution still bakes the password into the image.\n- Environment variables are resolved when an instance starts, and a pinned version never changes without a new revision.\n- Encrypted ciphertext in the image is still a secret baked into the build, and rotation requires rebuilding the image.",
+    "references": [
+      {
+        "title": "Configure secrets for Cloud Run services",
+        "url": "https://cloud.google.com/run/docs/configuring/services/secrets"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 Key management",
+    "type": "single",
+    "prompt": "A pharmaceutical company's compliance policy requires that container images in Artifact Registry are encrypted with keys the company controls, that the keys rotate automatically every 90 days, and that disabling a key makes the images unreadable. The team is about to create a new repository for production images. What should you do?",
+    "options": [
+      "Create the repository with Google default encryption, then enable a customer-managed key on it after the first push.",
+      "Create a Cloud KMS key with a 90-day rotation period and create the repository with that key as its CMEK.",
+      "Encrypt each image layer with a key stored in Secret Manager before the pipeline pushes it to the repository.",
+      "Create a Cloud KMS key and grant the developers the Encrypter/Decrypter role so that they can pull the images."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Artifact Registry supports **customer-managed encryption keys (CMEK)** from **Cloud KMS**. The key is chosen when the repository is created, Cloud KMS can rotate it automatically on a schedule, and disabling the key prevents access to the encrypted content. The Artifact Registry service agent needs permission to use the key.\n\n- The encryption key of a repository is set at creation and cannot be switched to CMEK afterwards.\n- Encrypting layers yourself breaks normal image pulls and keeps keys in a store that is not meant for encryption keys.\n- The service agent, not the developers, uses the key; granting developers key roles does not encrypt the repository.",
+    "references": [
+      {
+        "title": "Enable customer-managed encryption keys",
+        "url": "https://cloud.google.com/artifact-registry/docs/cmek"
+      },
+      {
+        "title": "Key rotation",
+        "url": "https://cloud.google.com/kms/docs/key-rotation"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 Secrets in CI builds",
+    "type": "single",
+    "prompt": "A Cloud Build pipeline must download private packages from a third-party registry that requires an API token. The token is stored in Secret Manager. It must be available only to the one build step that runs the package install, and it must not appear in the build configuration or the build logs. What should you do?",
+    "options": [
+      "Add the token value as a user-defined substitution on the trigger and reference it in the install step's arguments.",
+      "Use `availableSecrets` to map the secret to a variable, and list it in `secretEnv` of only the install step.",
+      "Read the token with `gcloud secrets versions access` in a first step and write it to `/workspace` for later steps.",
+      "Grant the build service account Secret Manager Admin and print the token in the install step to confirm it works."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Declaring the secret in **`availableSecrets`** and listing it in the **`secretEnv`** field of only the install step exposes it as an environment variable to that step alone, without writing the value into the build configuration.\n\n- A substitution value is stored in the trigger configuration and visible to anyone who can view it.\n- Writing the token to `/workspace` makes it available to every later step and leaves it in the shared workspace.\n- Secret Manager Admin is broader than the Secret Accessor role needed, and printing the token exposes it in the logs.",
+    "references": [
+      {
+        "title": "Use secrets from Secret Manager",
+        "url": "https://cloud.google.com/build/docs/securing-builds/use-secrets"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.4 Software supply chain security",
+    "type": "single",
+    "prompt": "A payments company runs production on GKE. A recent incident showed that an engineer deployed an image built on a laptop directly to the production cluster. The company now requires that only images built by its Cloud Build pipeline, and that passed its checks, can run in production. What should you do?",
+    "options": [
+      "Restrict who can push to Artifact Registry so that only the Cloud Build service account can write to the repository.",
+      "Enforce a Binary Authorization policy on the cluster that requires an attestation created by the pipeline.",
+      "Enable Artifact Analysis vulnerability scanning on the repository and review the findings before each release.",
+      "Remove the Kubernetes Engine Developer role from engineers and review the cluster's audit logs once a week."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Binary Authorization** enforces at deploy time that images have the required **attestations**. When the pipeline creates an attestation only after the image passes its checks, images built elsewhere are rejected by the cluster.\n\n- Restricting pushes protects the repository, but the cluster can still run images from any other registry.\n- Vulnerability scanning reports findings; it does not block deployments of images built outside the pipeline.\n- Removing roles and reviewing logs later is a detective control that does not enforce where images came from.",
+    "references": [
+      {
+        "title": "Binary Authorization overview",
+        "url": "https://cloud.google.com/binary-authorization/docs/overview"
+      },
+      {
+        "title": "Create attestations in a Cloud Build pipeline",
+        "url": "https://cloud.google.com/binary-authorization/docs/cloud-build"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.4 Vulnerability scanning",
+    "type": "single",
+    "prompt": "A team builds container images in Cloud Build and pushes them to Artifact Registry. It wants the build to fail, and the image never to reach the repository, when the image contains a vulnerability of critical severity. What should you do?",
+    "options": [
+      "Enable automatic scanning on the Artifact Registry repository and delete images that have critical findings.",
+      "Scan the built image with On-Demand Scanning in a build step and fail the build if critical findings exist.",
+      "Add a Binary Authorization policy to the repository that rejects pushes of images with critical vulnerabilities.",
+      "Configure a Pub/Sub notification for new vulnerability occurrences and roll back the deployment when one arrives."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**On-Demand Scanning** scans an image that is still local to the build. A build step can check the severity of the results and exit with an error, so the image is never pushed when it has critical vulnerabilities.\n\n- Automatic scanning runs after the image is pushed, so the image has already reached the repository.\n- Binary Authorization controls deployments to runtimes such as GKE and Cloud Run; it does not block pushes to a repository.\n- Pub/Sub notifications react after the fact, and rolling back a deployment does not stop the push.",
+    "references": [
+      {
+        "title": "Use On-Demand Scanning in your Cloud Build pipeline",
+        "url": "https://cloud.google.com/artifact-analysis/docs/ods-cloudbuild"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.4 IAM policies based on environment",
+    "type": "multiple",
+    "prompt": "A company uses one Cloud Deploy delivery pipeline to deploy to a staging GKE cluster in `my-staging` and a production cluster in `my-prod`. Today a single service account with Kubernetes Engine Admin on both projects runs every rollout, and developers can approve production rollouts. Which two changes follow least privilege per environment? (Choose two.)",
+    "options": [
+      "Give each target its own execution service account with deploy permissions only on that target's cluster project.",
+      "Grant the Cloud Deploy Approver role only to the release managers who must approve production rollouts.",
+      "Grant the developers the Cloud Deploy Admin role so that they can fix failed production rollouts without help.",
+      "Use the Compute Engine default service account for both targets so that it is managed in a single place.",
+      "Put both clusters in the same project so that one IAM policy controls access to staging and production together."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Cloud Deploy lets each target use its own **execution service account**, so the account that deploys to staging has no access to production. Limiting the **Approver** role to release managers stops developers from approving production rollouts themselves.\n\n- Cloud Deploy Admin gives developers full control, including over production, which is the opposite of the goal.\n- The default compute service account is shared and usually broadly privileged.\n- One project for both environments removes the IAM boundary between staging and production.",
+    "references": [
+      {
+        "title": "Cloud Deploy execution environment",
+        "url": "https://cloud.google.com/deploy/docs/execution-environment"
+      },
+      {
+        "title": "Cloud Deploy IAM roles and permissions",
+        "url": "https://cloud.google.com/deploy/docs/iam-roles-permissions"
+      }
+    ]
+  }
+]

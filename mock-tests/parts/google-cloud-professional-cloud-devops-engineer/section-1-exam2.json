@@ -1,0 +1,226 @@
+[
+  {
+    "exam": 2,
+    "objective": "1.1 Data residency and organization policies",
+    "type": "single",
+    "prompt": "A healthcare company is adding a folder for its European business unit. Regulators require that new resources for this unit are created only in EU regions, while other folders in the organization must keep using any region. Teams in the folder create their own projects. What should you do?",
+    "options": [
+      "Set the resource locations organization policy on the European folder to allow only the EU locations value group.",
+      "Create a custom IAM role without permissions in non-EU regions and grant it to all users in the European folder.",
+      "Configure a VPC Service Controls perimeter around the European projects that blocks API calls to non-EU regions.",
+      "Ask each team to set a default region in `gcloud` and audit new resources with a weekly Cloud Asset Inventory export."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The **resource locations** organization policy constraint (`gcp.resourceLocations`) restricts where location-based resources can be created. Set on the folder, it is inherited by every project the teams create, and value groups such as the EU group keep the list maintained.\n\n- IAM roles grant permissions on resources but cannot express a region restriction.\n- VPC Service Controls protects against data exfiltration across a perimeter; it does not restrict the regions where resources are created.\n- A default `gcloud` region is only a client convenience, and a weekly audit finds violations after they happen instead of preventing them.",
+    "references": [
+      {
+        "title": "Restricting resource locations",
+        "url": "https://cloud.google.com/resource-manager/docs/organization-policy/defining-locations"
+      },
+      {
+        "title": "Resource hierarchy",
+        "url": "https://cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1 Shared networking",
+    "type": "single",
+    "prompt": "A fintech company must let its applications in several VPC networks call a fraud-scoring API that a partner runs in the partner's own Google Cloud organization behind an internal load balancer. Both companies use overlapping RFC 1918 address ranges, and the partner wants to expose only this one service, not its network. What should you do?",
+    "options": [
+      "Connect the company's VPC networks to the partner's VPC network with VPC Network Peering and add custom routes.",
+      "Have the partner publish the API as a Private Service Connect service, and create endpoints in the company's networks.",
+      "Set up HA VPN between the two organizations and advertise the partner's load balancer range with Cloud Router.",
+      "Ask the partner to give the load balancer an external IP address and allow the company's Cloud NAT addresses."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Private Service Connect** lets a producer publish a service through a service attachment and lets consumers reach it through an endpoint with an IP address in their own network. Traffic is translated, so overlapping ranges are not a problem, and only that service is exposed.\n\n- VPC Network Peering requires non-overlapping subnet ranges and connects whole networks rather than one service.\n- HA VPN also connects networks and needs non-overlapping, routable ranges.\n- An external IP address sends private traffic over a public endpoint, which the partner's design avoids.",
+    "references": [
+      {
+        "title": "Private Service Connect",
+        "url": "https://cloud.google.com/vpc/docs/private-service-connect"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1 Multi-project logging",
+    "type": "single",
+    "prompt": "An insurance company has about 300 projects under its organization, and new projects are created every week. The security team needs every project's Cloud Audit Logs stored in one central place where they can be queried, including logs from projects created later, without asking project owners to configure anything. What should you do?",
+    "options": [
+      "Create a log sink in each existing project that routes audit logs to a central bucket, and add the same sink to the project template.",
+      "Grant the security team the Logs Viewer role on each project and save a shared query in Logs Explorer for each one of them.",
+      "Create an aggregated sink at the organization node that includes child resources and routes audit logs to a central log bucket.",
+      "Enable Data Access audit logs in every project and configure Cloud Monitoring to forward the log entries to a central project."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "An **aggregated sink** created on the organization (or a folder) with child resources included routes matching logs from every project below it, including projects created later, to one destination such as a log bucket in a central project. The sink's writer identity needs permission to write to the destination.\n\n- Per-project sinks must be added to every project and are easy to miss when projects are created outside the template.\n- Viewer access in each project does not centralize the logs or give one place to query them.\n- Data Access logs add volume but do not move any logs, and Cloud Monitoring does not forward log entries.",
+    "references": [
+      {
+        "title": "Aggregated sinks overview",
+        "url": "https://cloud.google.com/logging/docs/export/aggregated_sinks"
+      },
+      {
+        "title": "Aggregate and store your organization's logs",
+        "url": "https://cloud.google.com/logging/docs/central-log-storage"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.2 Infrastructure-as-code tooling",
+    "type": "single",
+    "prompt": "A media company deploys all its applications to GKE with GitOps: Kubernetes manifests in Git are synced to the clusters. Each application also needs Pub/Sub topics and Cloud SQL instances. The team wants to declare those Google Cloud resources in the same manifests and have them continuously reconciled if someone changes them in the console. What should you use?",
+    "options": [
+      "Helm charts that run a post-install hook calling `gcloud` to create the Pub/Sub topics and Cloud SQL instances.",
+      "Config Connector, which manages Google Cloud resources as Kubernetes custom resources in the clusters.",
+      "Terraform run by a Cloud Build trigger whenever the Kubernetes manifests change in the Git repository.",
+      "Infrastructure Manager deployments that the team runs from the console before each release."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Config Connector** is a Kubernetes add-on that represents Google Cloud resources as Kubernetes objects. Its controllers continuously reconcile them, so a change made in the console is reverted to what the manifests declare, and the same GitOps flow manages both the application and its cloud resources.\n\n- A Helm hook runs once at install or upgrade and does not reconcile later changes.\n- Terraform runs only when the trigger fires, so drift between runs is not corrected, and it adds a second toolchain.\n- Infrastructure Manager runs Terraform only when a deployment is started, so it is a second, manual flow that does not continuously reconcile drift.",
+    "references": [
+      {
+        "title": "Config Connector overview",
+        "url": "https://cloud.google.com/config-connector/docs/overview"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.2 Provisioned Throughput",
+    "type": "single",
+    "prompt": "A travel company's customer support agent calls a Gemini model on Agent Platform with the standard pay-as-you-go option. During daily peaks some requests fail with resource-exhausted (429) errors, and the business requires predictable capacity for the agent's interactive traffic. What should you do?",
+    "options": [
+      "Add exponential backoff with jitter to the agent's model calls so that failed requests are retried later.",
+      "Purchase Provisioned Throughput for the model so that the agent has reserved capacity during the peaks.",
+      "Move the agent's model requests to batch prediction so that they are processed when capacity is available.",
+      "Raise the maximum number of instances of the Cloud Run service that hosts the agent during the peak hours."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Provisioned Throughput** reserves model throughput for a subscription term, so the agent's requests are served from dedicated capacity instead of competing for shared pay-as-you-go capacity during peaks.\n\n- Backoff and retries are good practice but only smooth errors; they do not guarantee capacity for interactive users.\n- Batch prediction is asynchronous and unsuitable for a live support conversation.\n- More Cloud Run instances send more requests to the model; the errors come from model capacity, not from the agent's hosting.",
+    "references": [
+      {
+        "title": "Provisioned Throughput overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/provisioned-throughput/overview"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.3 Security of CI/CD tooling",
+    "type": "multiple",
+    "prompt": "A security audit of a company's Cloud Build setup found that all builds run with one service account that has broad project roles, and that any developer who pushes to the `main` branch automatically starts the trigger that deploys to production, with no second person involved. The company wants to reduce the impact of a compromised build and to require a review before production deployments run. Which two actions should you take? (Choose two.)",
+    "options": [
+      "Configure each trigger to run with its own user-specified service account that has only the roles its build needs.",
+      "Require approval on the production trigger, and grant the Cloud Build Approver role only to the release managers.",
+      "Grant the Editor role to the build service account so that builds no longer fail on missing permissions.",
+      "Run the production builds in a private pool so that only reviewed builds can reach the production project.",
+      "Change the production trigger to a manual trigger that any developer in the project can run when needed."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "A **user-specified service account** per trigger limits what a compromised build can do to only what that build needs. **Build approvals** make builds from the production trigger wait until a principal with the **Cloud Build Approver** role approves them, so a second person reviews every production deployment.\n\n- Editor is broader still and increases the impact of a compromise.\n- A private pool controls the network and machines that builds run on; it does not decide which builds are allowed to run.\n- A manual trigger that any developer can run still lets one person deploy to production without review.",
+    "references": [
+      {
+        "title": "Configure user-specified service accounts",
+        "url": "https://cloud.google.com/build/docs/securing-builds/configure-user-specified-service-accounts"
+      },
+      {
+        "title": "Gate builds on approval",
+        "url": "https://cloud.google.com/build/docs/securing-builds/gate-builds-on-approval"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.4 Ephemeral environments",
+    "type": "single",
+    "prompt": "A team runs 12 microservices on GKE and deploys them with Skaffold and Kustomize overlays. For every pull request, reviewers need an isolated preview of the whole application with the change applied, at its own hostname. Previews must not affect each other or the shared staging environment, must be removed when the pull request closes, and must run on the team's one non-production cluster to keep costs low. What should you do?",
+    "options": [
+      "Create a new GKE cluster with Terraform for each pull request, and delete the cluster when the pull request closes.",
+      "Deploy each pull request into its own namespace with a resource quota, and delete the namespace when it closes.",
+      "Deploy each pull request into the staging namespace with its own image tag, and redeploy staging when it closes.",
+      "Have each reviewer run the application with Skaffold on a local Kubernetes cluster built from the pull request branch."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **namespace per pull request** on the shared non-production cluster isolates each preview's objects and names, a **resource quota** stops one preview from starving the others, and deleting the namespace when the pull request closes removes everything in it. The pipeline can render the same Kustomize overlay with a per-pull-request namespace and hostname.\n\n- A cluster per pull request is slow to create and adds the cost of many clusters, which the team wants to avoid.\n- Deploying into the staging namespace overwrites staging and lets previews collide with each other.\n- Local clusters give no shared hostname for reviewers and depend on each reviewer's machine.",
+    "references": [
+      {
+        "title": "Namespaces",
+        "url": "https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/"
+      },
+      {
+        "title": "Resource quotas",
+        "url": "https://kubernetes.io/docs/concepts/policy/resource-quotas/"
+      },
+      {
+        "title": "Enterprise multi-tenancy best practices",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/best-practices/enterprise-multitenancy"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.4 Isolating agent execution",
+    "type": "single",
+    "prompt": "A data analytics company is adding a feature where an AI agent writes Python code and runs it to answer user questions. The code is generated at runtime and is not reviewed. The agent runs on GKE, and the security team requires that the generated code cannot reach the node's kernel or other workloads, while sandboxes still start quickly. What should you do?",
+    "options": [
+      "Run the generated code in the agent's own container as a separate process with a non-root user and a read-only file system.",
+      "Use Agent Sandbox on GKE to run the code in isolated, gVisor-backed sandboxes created from a pool of ready sandboxes.",
+      "Deploy the generated code as a Kubernetes Job in a separate namespace that has a default-deny NetworkPolicy applied.",
+      "Ask the model in its system instructions to avoid file system and network operations in the code that it writes."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Agent Sandbox on GKE** is designed to run untrusted, AI-generated code: each sandbox is isolated with gVisor so the code does not share the host kernel directly, and warm pools of ready sandboxes keep start-up fast.\n\n- A separate process in the agent's container shares the container and node kernel with the agent, so a breakout affects the agent itself.\n- A namespace and NetworkPolicy limit network traffic but not kernel-level isolation, and creating a Job per request is slow.\n- Instructions to the model are not a security control; generated code can still do anything the runtime allows.",
+    "references": [
+      {
+        "title": "Isolate AI code execution with Agent Sandbox on GKE",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/how-to/agent-sandbox"
+      },
+      {
+        "title": "GKE Sandbox",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/concepts/sandbox-pods"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.5 MCP servers",
+    "type": "single",
+    "prompt": "A platform team uses an AI coding assistant that supports the Model Context Protocol (MCP). Engineers want the assistant to look up Google Cloud resources while they work, but the security team requires that its access is governed by each engineer's own identity and IAM permissions, and that the assistant is not overloaded with unrelated tools. What should you do?",
+    "options": [
+      "Write a local MCP server that uses a shared service account key with the Viewer role on all of the projects.",
+      "Configure the Google Cloud remote MCP servers for the needed services, authenticate as the engineer and select a toolset.",
+      "Paste the output of `gcloud` commands into the assistant's chat so that it never calls Google Cloud directly.",
+      "Give the assistant an OAuth token with the `cloud-platform` scope for a project owner account shared by the team."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Google Cloud remote MCP servers** expose Google Cloud services to MCP clients with IAM-based administrative controls and authentication by established identities, so the assistant acts with the engineer's own permissions. Selecting a **toolset** limits the tools placed in the assistant's context.\n\n- A shared service account key is a long-lived credential and gives every engineer the same access, not their own.\n- Pasting command output by hand does not let the assistant look up resources and does not scale.\n- A shared project owner token gives far more access than needed and breaks per-engineer accountability.",
+    "references": [
+      {
+        "title": "Google Cloud MCP servers overview",
+        "url": "https://docs.cloud.google.com/mcp/overview"
+      }
+    ]
+  }
+]

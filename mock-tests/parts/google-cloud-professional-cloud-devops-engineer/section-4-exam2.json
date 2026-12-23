@@ -1,0 +1,284 @@
+[
+  {
+    "exam": 2,
+    "objective": "4.1 Collecting metrics",
+    "type": "single",
+    "prompt": "A gaming company runs GKE clusters in three regions, each with its own self-managed Prometheus server on a persistent disk. Engineers cannot query metrics across clusters, retention is limited by disk size, and upgrading the Prometheus servers takes time every month. The team wants to keep its exporters and PromQL dashboards. What should you do?",
+    "options": [
+      "Replace the exporters with the Ops Agent on every node and rebuild the dashboards in Cloud Monitoring.",
+      "Turn the exporters' output into log-based metrics by writing all metric values to the container logs.",
+      "Adopt Google Cloud Managed Service for Prometheus with managed collection and query it with PromQL.",
+      "Run one larger Prometheus server in a central cluster that scrapes the exporters in all three regions."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Managed Service for Prometheus collects Prometheus metrics from GKE with managed collectors, stores them in Monarch with global querying across clusters and long retention, and supports PromQL in Cloud Monitoring and Grafana. The team keeps its exporters and dashboards and stops operating Prometheus storage.\n\n- The Ops Agent is for Compute Engine VMs, and rebuilding all dashboards discards the team's PromQL work.\n- Writing metrics to logs is costly and loses Prometheus semantics such as labels and counters.\n- A single central server is still self-managed, scraping across regions is fragile, and retention is still bound by its disk.",
+    "references": [
+      {
+        "title": "Managed Service for Prometheus",
+        "url": "https://cloud.google.com/stackdriver/docs/managed-prometheus"
+      },
+      {
+        "title": "PromQL in Cloud Monitoring",
+        "url": "https://cloud.google.com/monitoring/promql"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.1 Synthetic monitors",
+    "type": "single",
+    "prompt": "An online store wants to know within minutes if customers cannot complete the sign-in and checkout flow, including at night when there is little real traffic. The flow needs a browser to sign in, add an item to the cart and reach the payment page. An uptime check on the home page already exists. What should you do?",
+    "options": [
+      "Add a second uptime check that sends an HTTP request to the checkout page URL every minute.",
+      "Create a log-based metric that counts completed orders and alert when the count drops to zero.",
+      "Create a synthetic monitor whose script drives the sign-in and checkout steps on a schedule.",
+      "Alert on the load balancer's 5xx error ratio for the checkout path, measured over five minutes."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "A synthetic monitor runs a scripted test, deployed as a Cloud Run function (for example, one that uses Puppeteer to drive a browser), on a schedule and records success and latency. It exercises the whole multi-step flow even when there are no real users, and you can alert when a run fails.\n\n- An uptime check makes a single request to one URL; it cannot sign in or follow a multi-step flow.\n- A drop in completed orders is normal at night with little traffic, so the alert is either noisy or slow.\n- A 5xx ratio needs real requests and misses failures that return a successful status code, such as a broken page.",
+    "references": [
+      {
+        "title": "Create a synthetic monitor",
+        "url": "https://docs.cloud.google.com/monitoring/synthetic-monitors/create"
+      },
+      {
+        "title": "Uptime checks overview",
+        "url": "https://cloud.google.com/monitoring/uptime-checks/introduction"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.1 Emitting telemetry from agents",
+    "type": "single",
+    "prompt": "A team has built a customer-support agent with Agent Development Kit and runs it on Cloud Run. Some conversations take 40 seconds, and the team cannot tell whether the time goes to model calls, tool calls or the agent's own logic. They want per-request timing for each step, viewable in Google Cloud. What should you do?",
+    "options": [
+      "Enable the agent's OpenTelemetry tracing and export the spans to Cloud Trace for each request.",
+      "Enable Cloud Profiler for the agent so that it shows which functions spend the most CPU time.",
+      "Create an uptime check on the agent's endpoint and chart its latency in a Monitoring dashboard.",
+      "Add a log-based counter metric that counts the agent's requests and chart it by response code."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Distributed tracing records each step of a request as a span with its own timing. ADK emits OpenTelemetry spans for agent runs, model calls and tool calls, and exporting them to Cloud Trace shows a waterfall per conversation that reveals where the 40 seconds go.\n\n- Cloud Profiler shows CPU and memory use by function, but an agent spends most of its time waiting on model and tool calls, which profiling does not break down per request.\n- An uptime check measures one synthetic request end to end, without per-step timing.\n- A request counter shows volume and errors, not where time is spent inside a request.",
+    "references": [
+      {
+        "title": "Cloud Trace overview",
+        "url": "https://cloud.google.com/trace/docs/overview"
+      },
+      {
+        "title": "OpenTelemetry: Traces",
+        "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Analyzing logs",
+    "type": "single",
+    "prompt": "An SRE team wants a weekly report of the number of `ERROR` log entries per service per day over the last 30 days, using logs already stored in a Cloud Logging log bucket. They want to use SQL and do not want to copy the logs to another store or set up a pipeline. What should you do?",
+    "options": [
+      "Use the Logs Explorer histogram with a severity filter and read the daily error counts for each service.",
+      "Upgrade the log bucket to use Observability Analytics and run a SQL query grouped by service and day.",
+      "Create a sink to a new BigQuery dataset and query the dataset with SQL after the logs have been copied.",
+      "Download the matching log entries from Logs Explorer as a file each week and process them in a spreadsheet."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Observability Analytics (the SQL analysis of log buckets that was introduced as Log Analytics) lets you query the logs in an upgraded log bucket with SQL, with no export or pipeline; entries written before the upgrade become queryable once a backfill completes. A `GROUP BY` on service and day gives the report directly.\n\n- The Logs Explorer histogram shows counts over time for one query but cannot group and tabulate by service and day.\n- A new BigQuery sink copies logs and only receives entries written after it is created, so the last 30 days would be missing.\n- Manual downloads are slow, limited in size and error-prone.",
+    "references": [
+      {
+        "title": "Analyze logs using Logs Explorer and Observability Analytics",
+        "url": "https://cloud.google.com/logging/docs/log-analytics"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.2 Restricting access to logs",
+    "type": "single",
+    "prompt": "Several application teams send their GKE logs to one shared log bucket in a central project. The security team requires that each application team can read only the logs from its own Kubernetes namespace, while the platform team can read all of them. What should you do?",
+    "options": [
+      "Grant each team the Logs Viewer role on the central project and ask teams to filter on their namespace.",
+      "Add exclusion filters to the bucket's sinks so that each team's logs are excluded from the other teams.",
+      "Create one Cloud Storage bucket per team and route each namespace's logs there with a separate sink.",
+      "Create a log view per namespace on the bucket and grant each team access to only its own log view."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "A log view defines a subset of a log bucket's entries with a filter, such as one namespace. Granting a team the Logs View Accessor role on its own view (for example, with an IAM condition on the view name) restricts it to those logs, while the platform team keeps access to the whole bucket.\n\n- The Logs Viewer role on the project lets every team read all logs; a filter in the query is not an access control.\n- Exclusion filters stop logs from being stored at all, so the platform team would lose them too.\n- Moving logs to Cloud Storage loses Logging's query tools and multiplies sinks and buckets to manage.",
+    "references": [
+      {
+        "title": "Log views",
+        "url": "https://cloud.google.com/logging/docs/logs-views"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.4 Performance and latency issues",
+    "type": "single",
+    "prompt": "After a release, the p95 latency of an order-history API on GKE rose from 300 ms to 2 seconds. In Cloud Trace, the waterfall of a slow request shows about 80 short `SELECT` spans to the orders database, each taking about 20 ms, running one after another. Database CPU utilization is low. What is the most likely cause?",
+    "options": [
+      "The database is overloaded and needs more CPU to process each of the `SELECT` queries faster.",
+      "The new code issues one query per order in sequence instead of fetching the orders in one query.",
+      "The Pods are experiencing cold starts, which delay the first database call in each request.",
+      "The network between the cluster and the database is dropping packets and forcing retransmissions."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The waterfall shows many small database calls made sequentially, so their latencies add up. This is the N+1 query pattern introduced by the new code; batching the queries, or fetching all orders in one query, removes most of the latency.\n\n- Each query is fast and database CPU is low, so the database is not the bottleneck.\n- A cold start would show as one delay before the first span, not as 80 sequential spans.\n- Packet loss would make some spans slow or irregular, not produce many uniformly short calls.",
+    "references": [
+      {
+        "title": "Cloud Trace overview",
+        "url": "https://cloud.google.com/trace/docs/overview"
+      },
+      {
+        "title": "OpenTelemetry: Traces",
+        "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.3 Metrics Explorer",
+    "type": "single",
+    "prompt": "A web service runs on 60 Compute Engine VMs across three zones, and each VM reports a cumulative counter metric of requests served. In Metrics Explorer, you need one line per zone that shows the total requests per second served in that zone. How should you configure the chart?",
+    "options": [
+      "Use a rate aligner on each time series, then a sum reducer that groups the series by zone.",
+      "Use a mean aligner on each time series, then a max reducer that groups the series by zone.",
+      "Use a delta aligner on each time series, then a mean reducer that groups the series by zone.",
+      "Use a count aligner on each time series, then a sum reducer that groups the series by instance."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Alignment turns each VM's cumulative counter into a per-second rate; reduction then combines the aligned series. Summing the rates and grouping by zone gives the total requests per second in each zone.\n\n- A mean of a cumulative counter is not a rate, and a max reducer shows the busiest VM, not the zone total.\n- Delta gives the count per alignment period, and a mean reducer gives the average per VM rather than the zone total.\n- A count aligner counts data points, not requests, and grouping by instance gives 60 lines instead of three.",
+    "references": [
+      {
+        "title": "Metrics Explorer",
+        "url": "https://cloud.google.com/monitoring/charts/metrics-explorer"
+      },
+      {
+        "title": "Filtering and aggregation",
+        "url": "https://cloud.google.com/monitoring/api/v3/aggregation"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.3 Alerting policies",
+    "type": "multiple",
+    "prompt": "The on-call engineers for a video platform are paged most nights for high CPU on single nodes, disks at 80% and occasional Pod restarts. In most of these cases, users are not affected, and the engineers are tired. Management wants fewer pages without missing problems that do affect users. Which two changes should you make? (Choose two.)",
+    "options": [
+      "Page on user-facing symptoms such as SLO burn rate, error ratio and latency measured at the load balancer.",
+      "Raise the threshold of every existing alerting policy by half so that the policies trigger less often.",
+      "Send the cause-based alerts, such as CPU and disk usage, to a ticket queue or dashboard instead of paging.",
+      "Mute all notification channels between midnight and 06:00 so that night-time alerts wait until morning.",
+      "Add more cause-based alerts for memory and network usage so that problems are caught before CPU rises."
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "Alert on symptoms that users feel, and keep cause-based signals for investigation. Paging on SLO burn rate, errors and latency ensures that real user impact still wakes someone; CPU, disk and restart alerts become tickets or dashboard signals that are handled in working hours.\n\n- Raising every threshold reduces pages arbitrarily and can hide real problems while still paging on causes without impact.\n- Muting at night means real outages also go unanswered.\n- More cause-based alerts add noise, which is the problem being solved.",
+    "references": [
+      {
+        "title": "SRE book: Monitoring distributed systems",
+        "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+      },
+      {
+        "title": "SRE workbook: Alerting on SLOs",
+        "url": "https://sre.google/workbook/alerting-on-slos/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.3 AI-assisted interpretation",
+    "type": "single",
+    "prompt": "During an incident, an engineer asks Gemini Cloud Assist to explain a latency spike on a dashboard. It suggests that a configuration change to the Cloud SQL instance an hour earlier is the likely cause and proposes reverting it. The incident commander must decide on the next step. What should you do?",
+    "options": [
+      "Revert the Cloud SQL change at once, because the AI analysis has already correlated the evidence.",
+      "Ignore the suggestion and carry on with manual analysis, because AI hypotheses are not reliable.",
+      "Record the suggestion as the root cause in the postmortem and close the incident when latency recovers.",
+      "Check the audit logs and metrics to confirm that the change preceded the spike before you act on it."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "AI-assisted analysis speeds up investigation by proposing hypotheses, but each hypothesis must be checked against evidence. Confirming in Cloud Audit Logs that the change happened, and in metrics that the spike started after it, takes minutes and makes the revert a well-founded mitigation.\n\n- Acting without checking risks an unnecessary change during an incident if the correlation is wrong.\n- Discarding the suggestion wastes a useful lead; the right response is to verify it, not to ignore it.\n- A root cause in a postmortem must be supported by evidence, not by an unverified suggestion.",
+    "references": [
+      {
+        "title": "Gemini Cloud Assist overview",
+        "url": "https://cloud.google.com/gemini/docs/cloud-assist/overview"
+      },
+      {
+        "title": "Cloud Audit Logs overview",
+        "url": "https://cloud.google.com/logging/docs/audit"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.4 Observability issues",
+    "type": "multiple",
+    "prompt": "A team created VMs from a hardened template that uses a custom service account and a narrow set of access scopes. The Ops Agent is installed and running on the VMs, but no agent logs or metrics reach Cloud Logging or Cloud Monitoring, and the agent's own logs show `403 Permission denied` errors when it writes. Which two actions should you take? (Choose two.)",
+    "options": [
+      "Enable Data Access audit logs for Cloud Logging and Cloud Monitoring in the project.",
+      "Grant the custom service account the Logs Writer and Monitoring Metric Writer roles.",
+      "Create a firewall rule that allows ingress from Google Cloud's logging service to the VMs.",
+      "Uninstall the Ops Agent and install the legacy Logging and Monitoring agents instead.",
+      "Change the VMs' access scopes to allow writes to Cloud Logging and Cloud Monitoring."
+    ],
+    "correct": [
+      1,
+      4
+    ],
+    "explanation": "The Ops Agent writes with the VM's service account, and both the account's IAM roles and the VM's access scopes must allow writing. The custom account needs the Logs Writer and Monitoring Metric Writer roles, and the narrow scopes must include logging and monitoring writes (or `cloud-platform`).\n\n- Data Access audit logs record reads of data; they do not grant permission to write telemetry.\n- The agent sends data outbound to Google APIs; inbound firewall rules are not involved, and a 403 is an authorization error.\n- The legacy agents use the same identity and would fail in the same way; they are also deprecated.",
+    "references": [
+      {
+        "title": "Authorize the Ops Agent",
+        "url": "https://cloud.google.com/stackdriver/docs/solutions/agents/ops-agent/authorization"
+      },
+      {
+        "title": "Service accounts for Compute Engine",
+        "url": "https://cloud.google.com/compute/docs/access/service-accounts"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "4.4 Application issues",
+    "type": "single",
+    "prompt": "After a new release, Pods of a Java service on GKE restart every few minutes. `kubectl describe pod` shows the last state as `Terminated` with reason `OOMKilled` and exit code 137. The node has plenty of free memory. What is the most likely cause?",
+    "options": [
+      "The container used more memory than its memory limit, so the kernel ended the process.",
+      "The liveness probe timed out repeatedly, so the kubelet restarted the container.",
+      "The node ran short of CPU, so the kubelet evicted the Pod to free up resources.",
+      "The container image could not be pulled, so the Pod failed to start after the release."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`OOMKilled` means the container exceeded its memory limit and the kernel's out-of-memory killer ended it (exit code 137). With memory free on the node, the per-container limit is what was hit, so the new release probably needs more memory or has a leak; compare its usage with the limit and either raise the limit or fix the code.\n\n- A failed liveness probe restarts the container, but the reason would not be `OOMKilled`.\n- CPU pressure throttles containers rather than killing them, and an eviction shows a different status.\n- An image pull failure shows `ErrImagePull` or `ImagePullBackOff`, and the container never runs.",
+    "references": [
+      {
+        "title": "Assign memory resources to containers and Pods",
+        "url": "https://kubernetes.io/docs/tasks/configure-pod-container/assign-memory-resource/"
+      },
+      {
+        "title": "GKE troubleshooting",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/troubleshooting"
+      }
+    ]
+  }
+]
