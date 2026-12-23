@@ -1,0 +1,547 @@
+{
+  "course_slug": "aws-generative-ai-developer-professional-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/aws-generative-ai-developer-professional-exam-prep",
+  "lesson_title": "Resilient FM integrations: retries, quotas, rate limits and AWS X-Ray",
+  "course_title": "AWS Certified Generative AI Developer - Professional (AIP-C01) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Resilient FM integrations: retries, quotas, rate limits and AWS X-Ray",
+    "description": "Foundation model calls hit quotas and timeouts under load. You will learn how Amazon Bedrock quotas work, when to use the standard or adaptive SDK retry modes, how API Gateway usage plans protect shared capacity, how to degrade gracefully, and how AWS X-Ray shows the slow or failing hop.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/aws-generative-ai-developer-professional-exam-prep\n\nBrand: WebMagic Informatica\n\n#AmazonBedrock #Resilience #AWSCertification #WebMagicInformatica",
+    "tags": [
+      "Bedrock ThrottlingException",
+      "adaptive retry mode",
+      "exponential backoff and jitter",
+      "API Gateway usage plans",
+      "AWS X-Ray service map",
+      "Bedrock service quotas",
+      "AIP-C01",
+      "AWS generative AI",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "aws-generative-ai-developer-professional-exam-prep-28",
+    "title": "Resilient FM integrations: retries, quotas, rate limits and AWS X-Ray",
+    "subtitle": "Plan for limits before your users find them",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Launch day. Traffic triples after a marketing email, and your assistant starts returning errors about throttling."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Nothing is broken. There was just no plan for limits. Let's build one with retries, quotas, rate limits and tracing."
+      },
+      {
+        "id": "q1a",
+        "scene": "quotas",
+        "emo": "calm",
+        "text": "Amazon Bedrock has service quotas per account and per Region, such as requests per minute and tokens per minute for each model."
+      },
+      {
+        "id": "q2a",
+        "scene": "quotas",
+        "emo": "calm",
+        "text": "You read them in the Service Quotas console, and request increases there for the quotas marked adjustable."
+      },
+      {
+        "id": "q3a",
+        "scene": "quotas",
+        "emo": "calm",
+        "text": "Numbers change by model and Region, so check the current documentation rather than memorising them."
+      },
+      {
+        "id": "q3b",
+        "scene": "quotas",
+        "emo": "calm",
+        "text": "Cross-Region inference profiles also help under load, because they spread your requests over several Regions in a geography."
+      },
+      {
+        "id": "q4a",
+        "scene": "quotas",
+        "emo": "calm",
+        "text": "Watch the invocation throttles metric in CloudWatch, so you see the limit coming before your users do.",
+        "cap": "Watch the InvocationThrottles metric in CloudWatch, so you see the limit coming before your users do."
+      },
+      {
+        "id": "b0",
+        "scene": "retry",
+        "emo": "calm",
+        "text": "Retryable errors are the temporary ones: throttling, which is HTTP 429, model timeouts, and service unavailable errors.",
+        "cap": "Retryable errors are the temporary ones: throttling (HTTP 429), model timeouts, and service unavailable errors.",
+        "say": "Retryable errors are the temporary ones: throttling, which is H T T P four two nine, model timeouts, and service unavailable errors."
+      },
+      {
+        "id": "b1",
+        "scene": "retry",
+        "emo": "calm",
+        "text": "When you are throttled or a model times out, retry. But each wait should be longer than the last. That's exponential backoff."
+      },
+      {
+        "id": "b2",
+        "scene": "retry",
+        "emo": "calm",
+        "text": "Add jitter, a little randomness, so a thousand clients that failed together don't all retry at the same moment."
+      },
+      {
+        "id": "b3",
+        "scene": "retry",
+        "emo": "calm",
+        "text": "Don't retry validation or access denied errors. They will fail the same way every time."
+      },
+      {
+        "id": "m0",
+        "scene": "modes",
+        "emo": "calm",
+        "text": "You rarely write this loop yourself. You pick a retry mode in the client configuration, and the SDK handles waits, jitter and attempt counts.",
+        "say": "You rarely write this loop yourself. You pick a retry mode in the client configuration, and the S D K handles waits, jitter and attempt counts."
+      },
+      {
+        "id": "m1",
+        "scene": "modes",
+        "emo": "calm",
+        "text": "The AWS SDKs do this for you. Standard mode retries with backoff and jitter, and has a retry quota so you don't flood a failing service.",
+        "say": "The A W S S D Ks do this for you. Standard mode retries with backoff and jitter, and has a retry quota so you don't flood a failing service."
+      },
+      {
+        "id": "m2",
+        "scene": "modes",
+        "emo": "calm",
+        "text": "Adaptive mode adds client-side rate limiting. It slows the client down when it sees throttling, which suits a busy batch worker."
+      },
+      {
+        "id": "k0",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Let's put that into code. This is a small Python function that a Lambda handler might call for each user question."
+      },
+      {
+        "id": "k1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Here the client uses adaptive mode with five attempts."
+      },
+      {
+        "id": "k2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "If the call still fails with a throttling exception, the function answers with a smaller fallback model instead of failing.",
+        "cap": "If the call still fails with a ThrottlingException, the function answers with a smaller fallback model instead of failing."
+      },
+      {
+        "id": "k3",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Any other error is raised, because a fallback can't fix a bad request."
+      },
+      {
+        "id": "g1",
+        "scene": "gateway",
+        "emo": "calm",
+        "text": "Your own callers need limits too, or one team can use up the shared model quota for everyone."
+      },
+      {
+        "id": "g2",
+        "scene": "gateway",
+        "emo": "calm",
+        "text": "Amazon API Gateway throttling sets a steady rate and a burst. Callers over the limit get HTTP 429.",
+        "cap": "Amazon API Gateway throttling sets a steady rate and a burst. Callers over the limit get HTTP 429.",
+        "say": "Amazon A P I Gateway throttling sets a steady rate and a burst. Callers over the limit get H T T P four two nine."
+      },
+      {
+        "id": "g3",
+        "scene": "gateway",
+        "emo": "calm",
+        "text": "Usage plans with API keys give each client its own rate and a daily or monthly quota.",
+        "say": "Usage plans with A P I keys give each client its own rate and a daily or monthly quota."
+      },
+      {
+        "id": "g3b",
+        "scene": "gateway",
+        "emo": "calm",
+        "text": "Keep the total you hand out to all clients below the Bedrock quota you actually have, so a busy partner can't starve everyone else."
+      },
+      {
+        "id": "g4",
+        "scene": "gateway",
+        "emo": "calm",
+        "text": "When limits are hit anyway, degrade gracefully: serve a cached answer, use a smaller model, or queue the request."
+      },
+      {
+        "id": "x1",
+        "scene": "trace",
+        "emo": "calm",
+        "text": "Finally, tracing. AWS X-Ray follows one request through API Gateway, Lambda and Amazon Bedrock.",
+        "say": "Finally, tracing. A W S X-Ray follows one request through A P I Gateway, Lambda and Amazon Bedrock."
+      },
+      {
+        "id": "x2",
+        "scene": "trace",
+        "emo": "calm",
+        "text": "Its service map draws each service as a node. During the spike, the Bedrock node turns orange from throttling, not the Lambda code."
+      },
+      {
+        "id": "x2b",
+        "scene": "trace",
+        "emo": "calm",
+        "text": "That one picture answers the question you would otherwise guess at: is the problem my code, my network, or the model's capacity?"
+      },
+      {
+        "id": "x3",
+        "scene": "trace",
+        "emo": "calm",
+        "text": "For new code, AWS recommends OpenTelemetry instrumentation, which sends traces to X-Ray and CloudWatch.",
+        "say": "For new code, A W S recommends Open Telemetry instrumentation, which sends traces to X-Ray and CloudWatch."
+      },
+      {
+        "id": "z1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Partner apps share one GenAI API, and one partner's spikes use up the model quota for the others. What do you add?"
+      },
+      {
+        "id": "z2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "API Gateway usage plans with API keys, so each partner gets its own rate and quota. Retries alone would only add more load.",
+        "say": "A P I Gateway usage plans with A P I keys, so each partner gets its own rate and quota. Retries alone would only add more load."
+      },
+      {
+        "id": "w1",
+        "scene": "worked",
+        "emo": "calm",
+        "text": "Back to launch day. With adaptive retries, the assistant rides out short throttling bursts without users noticing."
+      },
+      {
+        "id": "w2",
+        "scene": "worked",
+        "emo": "calm",
+        "text": "Usage plans keep each partner app inside its share. And when a burst lasts too long, the fallback model or the queue takes over."
+      },
+      {
+        "id": "w3",
+        "scene": "worked",
+        "emo": "calm",
+        "text": "X-Ray shows the Bedrock hop as the bottleneck, so you file a quota increase instead of rewriting Lambda code that was never the problem.",
+        "say": "X-Ray shows the Bedrock hop as the bottleneck, so you file a quota increase instead of rewriting Lambda code that was never the problem."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So: know your Bedrock quotas, watch throttles, and request increases in Service Quotas."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Retry with backoff and jitter, using standard or adaptive mode."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Rate limit callers with usage plans, and degrade gracefully."
+      },
+      {
+        "id": "r4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And trace every hop with X-Ray to find the slow one."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll connect GenAI to business systems with EventBridge, webhooks and document processing."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Resilient FM integrations: retries, quotas, rate limits and AWS X-Ray",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "quotas",
+        "template": "bullets",
+        "title": "Know your quotas",
+        "items": [
+          "**Requests** and **tokens** per minute",
+          "Increases in **Service Quotas**",
+          "Values vary: check the docs",
+          "Watch **InvocationThrottles**"
+        ],
+        "cues": [
+          {
+            "line": "q1a",
+            "keyword": "requests",
+            "action": "show"
+          },
+          {
+            "line": "q2a",
+            "keyword": "increases",
+            "action": "show"
+          },
+          {
+            "line": "q3a",
+            "keyword": "change",
+            "action": "show"
+          },
+          {
+            "line": "q4a",
+            "keyword": "throttles",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "retry",
+        "template": "diagram",
+        "title": "Backoff with jitter",
+        "items": [
+          "Call -> Throttled -> Wait 1s",
+          "Wait 1s -> Retry -> Wait 2s",
+          "Wait 2s -> Retry -> Wait 4s",
+          "Wait 4s -> Success"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "retry",
+            "action": "show"
+          },
+          {
+            "line": "b1",
+            "keyword": "longer",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "jitter",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "validation",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "modes",
+        "template": "compare",
+        "title": "SDK retry modes",
+        "items": [
+          "Standard | Adaptive",
+          "Backoff and jitter | Backoff and jitter",
+          "Retry quota | Client-side rate limiting",
+          "General default | Busy, often throttled clients"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "Standard",
+            "action": "show"
+          },
+          {
+            "line": "m1",
+            "keyword": "quota",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "Adaptive",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "Adaptive retries and a fallback",
+        "items": [
+          "`adaptive`: slows when throttled",
+          "Fallback model on **ThrottlingException**",
+          "Other errors are raised"
+        ],
+        "code": "from botocore.config import Config\nfrom botocore.exceptions import ClientError\n\nconfig = Config(retries={\"mode\": \"adaptive\", \"max_attempts\": 5})\nclient = boto3.client(\"bedrock-runtime\", config=config)\n\ntry:\n    reply = client.converse(modelId=PRIMARY, messages=msgs)\nexcept ClientError as err:\n    if err.response[\"Error\"][\"Code\"] != \"ThrottlingException\":\n        raise\n    reply = client.converse(modelId=FALLBACK, messages=msgs)",
+        "language": "python",
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "adaptive",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "throttling",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "raised",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "gateway",
+        "template": "bullets",
+        "title": "Rate limits and graceful degradation",
+        "items": [
+          "**Throttling**: rate and burst",
+          "**Usage plans** per API key",
+          "Cache, smaller model or **queue**"
+        ],
+        "cues": [
+          {
+            "line": "g2",
+            "keyword": "throttling",
+            "action": "show"
+          },
+          {
+            "line": "g3",
+            "keyword": "Usage",
+            "action": "show"
+          },
+          {
+            "line": "g4",
+            "keyword": "degrade",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "trace",
+        "template": "diagram",
+        "title": "Tracing with AWS X-Ray",
+        "items": [
+          "Amazon API Gateway -> AWS Lambda",
+          "AWS Lambda -> Amazon Bedrock: throttled",
+          "AWS X-Ray: service map"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "follows",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "orange",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "OpenTelemetry",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "worked",
+        "template": "bullets",
+        "title": "Launch day, fixed",
+        "items": [
+          "**Adaptive retries** absorb short bursts",
+          "**Usage plans** keep partners in their share",
+          "**Fallback** or queue for long bursts",
+          "**Quota increase** for the real bottleneck"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "adaptive",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "Usage",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "fallback",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "quota",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "One partner's spikes use up the shared model quota for the other partner apps. What do you add?",
+        "items": [
+          "More SDK retry attempts",
+          "API Gateway usage plans with API keys",
+          "A longer Lambda timeout",
+          "A larger model on demand"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "z2",
+            "keyword": "usage",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Know quotas, watch **throttles**",
+          "**Backoff and jitter**: standard or adaptive",
+          "**Usage plans** and graceful degradation",
+          "**X-Ray** finds the slow hop"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "quotas",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "backoff",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "usage",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "X-Ray",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: event-driven GenAI"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}

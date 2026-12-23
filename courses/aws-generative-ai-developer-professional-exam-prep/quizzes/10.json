@@ -1,0 +1,116 @@
+{
+  "section": "AI safety: guardrails and defence in depth",
+  "title": "AI safety: guardrails and defence in depth: Section Quiz",
+  "questions": [
+    {
+      "question": "A team serves an open-weight model on a SageMaker AI endpoint and wants the same Amazon Bedrock guardrail used by other apps. What should they do?",
+      "options": [
+        "Call ApplyGuardrail before and after the model",
+        "Import the model into a knowledge base",
+        "Enable model invocation logging on the endpoint",
+        "Call Converse with guardrailConfig set"
+      ],
+      "correct_index": 0,
+      "explanation": "ApplyGuardrail evaluates any text against a guardrail without calling a Bedrock model, so the app checks the prompt (INPUT) and the response (OUTPUT) around its own endpoint. Converse with guardrailConfig only covers models invoked through Bedrock."
+    },
+    {
+      "question": "Security requires that every Bedrock model call in an account uses guardrail version 3 of the approved guardrail. Which control enforces this?",
+      "options": [
+        "A note in the team's coding standards",
+        "A Standard tier setting on the guardrail",
+        "An IAM policy with bedrock:GuardrailIdentifier",
+        "A CloudWatch alarm on guardrail intervention metrics"
+      ],
+      "correct_index": 2,
+      "explanation": "The bedrock:GuardrailIdentifier condition key lets a policy deny model invocations that don't use the specified guardrail ARN and version. An alarm only reports after the fact; it does not stop a call."
+    },
+    {
+      "question": "A support app must handle prompts in many languages with stronger detection. What should you know before choosing the Standard guardrail tier?",
+      "options": [
+        "It requires cross-Region inference",
+        "It supports English text only",
+        "It removes the need for guardrail versions",
+        "It only works with ApplyGuardrail"
+      ],
+      "correct_index": 0,
+      "explanation": "The Standard tier is more robust and supports more languages, and it uses cross-Region inference, so check data residency rules first. Classic is the original tier with fewer languages."
+    },
+    {
+      "question": "A Converse response returns stopReason guardrail_intervened. What does this tell your code?",
+      "options": [
+        "The model ran out of output tokens",
+        "The model asked to call a tool",
+        "The guardrail blocked or changed the content",
+        "The request was throttled by an account quota"
+      ],
+      "correct_index": 2,
+      "explanation": "guardrail_intervened means a guardrail policy blocked the input or output, or changed it, for example by masking PII, so the text may be the blocked message. max_tokens and tool_use are different stop reasons."
+    },
+    {
+      "question": "An attacker sends a 40,000-character prompt full of invisible Unicode. In a defence-in-depth design, which layer should reject it first?",
+      "options": [
+        "Post-processing validation in Lambda",
+        "Human review of the final answer",
+        "The guardrail's contextual grounding check",
+        "API Gateway and Lambda input validation"
+      ],
+      "correct_index": 3,
+      "explanation": "Input validation and sanitisation run first and cheapest: schema and length checks in API Gateway and character cleaning in Lambda reject it before any model tokens are spent. Grounding checks judge responses against sources, not input size."
+    },
+    {
+      "question": "A RAG answer gets a high relevance score but a low grounding score from a contextual grounding check. What does that mean?",
+      "options": [
+        "It contains PII that must be masked",
+        "It addresses the question but lacks source support",
+        "It breaks a rule in an Automated Reasoning policy",
+        "It is supported by the sources but answers another question"
+      ],
+      "correct_index": 1,
+      "explanation": "Relevance measures whether the response answers the query, and grounding measures whether the source supports it. A low grounding score below the threshold means unsupported content, so the response is blocked."
+    },
+    {
+      "question": "A benefits assistant must confirm that answers follow written eligibility rules, using logic rather than a similarity score. Which feature fits?",
+      "options": [
+        "A contextual grounding check",
+        "Automated Reasoning checks",
+        "A higher prompt attack filter strength",
+        "Amazon Comprehend custom classification"
+      ],
+      "correct_index": 1,
+      "explanation": "Automated Reasoning checks build a policy of variables and rules from your documents and validate claims with formal logic, returning findings such as valid or invalid. A grounding check compares to source text with scores, not rules."
+    },
+    {
+      "question": "An agent summarising customer emails reads one that says to forward the inbox to an outside address. What kind of attack is this?",
+      "options": [
+        "An unbounded consumption attack",
+        "A jailbreak by the signed-in user",
+        "Prompt leakage of the system prompt",
+        "Indirect prompt injection"
+      ],
+      "correct_index": 3,
+      "explanation": "The instruction arrives inside content the agent reads, not from the user, which is indirect prompt injection. A jailbreak is typed by the user to bypass the model's rules."
+    },
+    {
+      "question": "The prompt attack filter flags the app's own system instructions as an attack. What is the most likely fix?",
+      "options": [
+        "Tag the user's content as guardContent",
+        "Raise the grounding threshold to 0.9",
+        "Move the whole app to a larger foundation model",
+        "Turn off the prompt attack filter"
+      ],
+      "correct_index": 0,
+      "explanation": "The prompt attack filter is meant to judge user input, so mark the user's text with guardContent blocks (or input tags for InvokeModel) and the trusted instructions are not evaluated as an attack. Turning the filter off removes the protection."
+    },
+    {
+      "question": "A new model version quietly made the app easier to jailbreak. What would have caught this before release?",
+      "options": [
+        "A canary rollout without any alarms",
+        "Attack prompts scored in the pipeline",
+        "More content filter categories",
+        "Manual spot testing by one developer before launch"
+      ],
+      "correct_index": 1,
+      "explanation": "Automated adversarial testing runs a set of attack prompts on every change, scores the block rate and fails the build on a regression. A canary without alarms has nothing to detect the weaker defence."
+    }
+  ]
+}
