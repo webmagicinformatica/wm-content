@@ -1,0 +1,116 @@
+{
+  "section": "Pod networking, Services and CoreDNS",
+  "title": "Pod networking, Services and CoreDNS: Section Quiz",
+  "questions": [
+    {
+      "question": "Pod web-a on node w1 (10.244.1.10) sends a packet to Pod web-b on node w2 (10.244.2.20). What does the Kubernetes network model require of that path?",
+      "options": [
+        "web-b sees the packet as coming from 10.244.1.10, with no NAT on the way",
+        "The packet must pass through a Service, because Pods can't reach Pods on other nodes",
+        "web-b sees the packet as coming from w1's node IP, because traffic between nodes is NATed",
+        "The packet goes through kube-proxy on w1, which rewrites it to w2's node IP"
+      ],
+      "correct_index": 0,
+      "explanation": "Every Pod can reach every other Pod on any node by its own IP without NAT, so the receiver sees the sender's Pod IP. kube-proxy handles Service virtual IPs, not direct Pod-to-Pod traffic."
+    },
+    {
+      "question": "On w1 you run ip route and see 10.244.2.0/26 via 192.168.64.12 dev ens3 proto bird. What does that tell you about the Pod network?",
+      "options": [
+        "It's an overlay: Pod packets are wrapped in VXLAN and sent through ens3",
+        "The route is stale, because Pod ranges should never appear in a node's routing table",
+        "It's routed: w2's Pod block is reached directly via w2's node IP, learned over BGP",
+        "Pod traffic to w2 is NATed to the node's address before it leaves ens3"
+      ],
+      "correct_index": 2,
+      "explanation": "In a routed setup such as Calico with BGP, each node announces its Pod block, and packets travel unwrapped to the owning node. In an overlay the same block would point at a tunnel device such as vxlan.calico."
+    },
+    {
+      "question": "A Service web selects app=web. Three Pods carry that label; two pass their readiness probe and one fails it. What does the EndpointSlice controller write for the Service?",
+      "options": [
+        "All three Pod IPs as ready, because readiness only affects the Deployment's status",
+        "All three Pod IPs, with the two passing Pods marked ready and the failing one not ready",
+        "The Service's ClusterIP and port, which kube-proxy then splits between the Pods",
+        "The two passing Pods only; the failing one is left out until it is replaced"
+      ],
+      "correct_index": 1,
+      "explanation": "The controller lists the IPs and ports of the Pods matching the selector, each with conditions, and only ready endpoints get new traffic. The ClusterIP lives in the Service itself, not in its EndpointSlices."
+    },
+    {
+      "question": "kubectl get endpointslices -l kubernetes.io/service-name=web shows no addresses, though Pods are Running. What should you check first?",
+      "options": [
+        "Whether the Service's selector matches the Pods' labels",
+        "Whether the Service's port matches its nodePort",
+        "Whether kube-proxy is running in ipvs mode on each node",
+        "Whether CoreDNS has a record for the Service yet"
+      ],
+      "correct_index": 0,
+      "explanation": "An empty EndpointSlice almost always means a selector that doesn't match, or Pods that aren't Ready; a one-letter typo in a label is enough. kube-proxy and DNS use the endpoints but don't create them."
+    },
+    {
+      "question": "You're building a new v1.37 cluster with kubeadm and someone suggests setting kube-proxy to ipvs mode for performance. What's the right response?",
+      "options": [
+        "Avoid it; kube-proxy has no modes, and the CNI plugin decides how Services work",
+        "Use ipvs, because it is the default mode on current Linux nodes",
+        "Use ipvs, because iptables mode was removed in v1.35",
+        "Avoid it; ipvs is deprecated since v1.35, so keep iptables or choose nftables"
+      ],
+      "correct_index": 3,
+      "explanation": "iptables is still the default, nftables is stable and scales better, and ipvs has been deprecated since v1.35, so it shouldn't be chosen for new clusters. The mode is set in the kube-proxy ConfigMap in kube-system."
+    },
+    {
+      "question": "A NodePort Service with externalTrafficPolicy: Local has its only Pod on node w2. A client sends a request to node w1 on the NodePort. What happens?",
+      "options": [
+        "w1 forwards it to w2 and keeps the client's source IP",
+        "w1 has no matching local Pod, so the traffic is dropped",
+        "w1 answers with a redirect to w2's address on the same port",
+        "w1 forwards it to w2 and replaces the client's source IP"
+      ],
+      "correct_index": 1,
+      "explanation": "With Local, a node only sends traffic to Pods on itself, which keeps the client's source IP but drops traffic on nodes without a matching Pod. Forwarding across nodes with the source IP replaced is the default, Cluster."
+    },
+    {
+      "question": "A headless Service db (clusterIP: None) in namespace shop selects three ready Pods. What does a lookup of db.shop.svc.cluster.local return?",
+      "options": [
+        "A CNAME to db-0.db.shop.svc.cluster.local only",
+        "One A record per ready Pod, with the Pods' own IPs",
+        "One A record with a virtual IP from the Service range",
+        "No answer, because headless Services have no DNS name"
+      ],
+      "correct_index": 1,
+      "explanation": "A headless Service has no virtual IP, so DNS returns the ready Pods' IPs directly; StatefulSet Pods also get names such as db-0.db.shop.svc.cluster.local. A single virtual IP is the answer for a normal ClusterIP Service."
+    },
+    {
+      "question": "A Pod in namespace default needs the full DNS name of the Service api in namespace shop, with the default cluster domain. Which is it?",
+      "options": [
+        "shop.api.svc.cluster.local",
+        "api.shop.cluster.local.svc",
+        "api.shop.svc.cluster.local",
+        "api.svc.shop.cluster.local"
+      ],
+      "correct_index": 2,
+      "explanation": "Service names follow <service>.<namespace>.svc.cluster.local. The short name api would only work from inside shop, because the first search domain is the Pod's own namespace."
+    },
+    {
+      "question": "You need to add a forward rule for an internal domain to cluster DNS. Where is the CoreDNS configuration you edit?",
+      "options": [
+        "The coredns ConfigMap in kube-system, which holds the Corefile",
+        "/etc/coredns/Corefile on each node, read by the kubelet",
+        "/etc/resolv.conf on the control plane node, read by the API server",
+        "The kube-dns ConfigMap in default, which holds the Corefile"
+      ],
+      "correct_index": 0,
+      "explanation": "CoreDNS runs as the coredns Deployment in kube-system and reads its Corefile from the coredns ConfigMap; the reload plugin picks up changes after a short delay. kube-dns is the name of the Service in front of it, not the ConfigMap."
+    },
+    {
+      "question": "You want to check from inside the cluster that the Service web in default resolves. Which test is the most reliable?",
+      "options": [
+        "kubectl exec into a CoreDNS Pod and read its /etc/resolv.conf",
+        "Ping the Service's ClusterIP from the control plane node",
+        "Run nslookup web on your laptop with the kubeconfig's server as nameserver",
+        "kubectl run a throwaway busybox Pod that runs nslookup web.default.svc.cluster.local"
+      ],
+      "correct_index": 3,
+      "explanation": "A throwaway Pod uses the same resolv.conf and kube-dns nameserver as your apps, and the full name avoids search-list confusion. Pinging a ClusterIP is a poor test, because in most modes it isn't a real interface, only rules for its ports."
+    }
+  ]
+}

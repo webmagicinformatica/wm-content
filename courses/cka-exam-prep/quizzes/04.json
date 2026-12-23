@@ -1,0 +1,116 @@
+{
+  "section": "Cluster lifecycle: upgrades, etcd, certificates and high availability",
+  "title": "Cluster lifecycle: upgrades, etcd, certificates and high availability: Section Quiz",
+  "questions": [
+    {
+      "question": "You're upgrading a kubeadm cluster from v1.36 to v1.37. In what order do the pieces move on the first control plane node?",
+      "options": [
+        "Upgrade the kubelet, restart it, then upgrade kubeadm and run upgrade apply",
+        "Upgrade kubectl first so it can talk to the new API server, then kubeadm",
+        "Run kubeadm upgrade apply with the old kubeadm, then upgrade every package together",
+        "Upgrade kubeadm, run kubeadm upgrade apply, then upgrade the kubelet and kubectl"
+      ],
+      "correct_index": 3,
+      "explanation": "kubeadm moves first because it performs the control plane upgrade; the kubelet follows once the control plane is on the new version. Upgrading the kubelet first would make it newer than the API server, which skew rules don't allow."
+    },
+    {
+      "question": "A cluster runs v1.35 and the task says to bring it to v1.37. What's the correct plan?",
+      "options": [
+        "Rebuild the cluster on v1.37 and restore an etcd snapshot into it",
+        "Upgrade to v1.36 across all nodes, then upgrade again to v1.37",
+        "Upgrade the control plane to v1.37 and leave the kubelets on v1.35",
+        "Upgrade straight to v1.37, since kubeadm handles two minors in one step"
+      ],
+      "correct_index": 1,
+      "explanation": "kubeadm upgrades one minor version at a time, so v1.35 goes to v1.36 first and then to v1.37. Skipping a minor version isn't supported."
+    },
+    {
+      "question": "The first control plane node is upgraded with kubeadm upgrade apply. What do you run on the second control plane node and on each worker?",
+      "options": [
+        "kubeadm upgrade apply with the same version on each of them",
+        "Nothing with kubeadm; only the kubelet package needs upgrading there",
+        "kubeadm upgrade node, then upgrade the kubelet and kubectl packages",
+        "kubeadm init phase upgrade, followed by kubeadm join again"
+      ],
+      "correct_index": 2,
+      "explanation": "upgrade apply runs once, on one control plane node; every other node uses kubeadm upgrade node to update its own manifests or kubelet configuration. The kubelet and kubectl packages still need upgrading on each node."
+    },
+    {
+      "question": "kubectl drain w1 stops with an error about DaemonSet-managed Pods. What do you add to continue?",
+      "options": [
+        "--grace-period=0, which skips the DaemonSet check entirely",
+        "--ignore-daemonsets, which leaves the DaemonSet Pods in place",
+        "--force, which deletes the DaemonSet so its Pods can be evicted",
+        "--delete-emptydir-data, which also removes DaemonSet Pods safely"
+      ],
+      "correct_index": 1,
+      "explanation": "DaemonSet Pods can't move to another node, so drain needs --ignore-daemonsets to leave them; they come back with the node. --delete-emptydir-data is about emptyDir data, not DaemonSets."
+    },
+    {
+      "question": "While you drain a node, kubectl reports \"Cannot evict pod as it would violate the pod's disruption budget\" and keeps retrying. What's happening?",
+      "options": [
+        "The scheduler is down, so evicted Pods can't be replaced",
+        "The node is already cordoned, so the drain can't continue",
+        "The drain has failed and the node must be force-deleted",
+        "A PodDisruptionBudget is holding evictions until enough replicas are ready"
+      ],
+      "correct_index": 3,
+      "explanation": "A PodDisruptionBudget limits voluntary evictions; drain waits and retries until a replacement Pod is ready elsewhere. It's protection working as intended, not a failure."
+    },
+    {
+      "question": "You must run etcdctl snapshot save on a kubeadm control plane node but don't know the certificate paths. Where do you look?",
+      "options": [
+        "The --trusted-ca-file, --cert-file and --key-file flags in /etc/kubernetes/manifests/etcd.yaml",
+        "The etcd section of /var/lib/kubelet/config.yaml on the control plane node",
+        "The certificates embedded in /etc/kubernetes/admin.conf for the admin user",
+        "The etcd entries in kubectl get configmap kubeadm-config -n kube-system"
+      ],
+      "correct_index": 0,
+      "explanation": "etcd's own static Pod manifest lists its endpoint and certificate flags; on kubeadm they point into /etc/kubernetes/pki/etcd. admin.conf holds the API server client certificate, which etcd doesn't accept."
+    },
+    {
+      "question": "You've run etcdutl snapshot restore into /var/lib/etcd-restore. What makes the cluster use the restored data?",
+      "options": [
+        "Copying the snapshot file over /var/lib/etcd/member/snap/db",
+        "Running kubectl apply with the restored directory as input",
+        "Changing the etcd-data hostPath in etcd.yaml to /var/lib/etcd-restore",
+        "Restarting the API server Pod so it reloads etcd's data"
+      ],
+      "correct_index": 2,
+      "explanation": "The restore writes a new data directory; pointing etcd's static Pod volume at it makes the kubelet recreate etcd on the restored data. Copying a snapshot file over the live database would corrupt it."
+    },
+    {
+      "question": "kubectl suddenly fails with \"x509: certificate has expired or is not yet valid\" on a year-old kubeadm cluster that was never upgraded. What fixes it?",
+      "options": [
+        "kubeadm certs renew all, restart the control plane static Pods and refresh your kubeconfig",
+        "Delete /etc/kubernetes/pki/ca.crt so kubeadm creates a new CA on restart",
+        "kubectl certificate approve for every Pending CSR in the cluster",
+        "kubeadm reset, then kubeadm init with the same Pod network CIDR"
+      ],
+      "correct_index": 0,
+      "explanation": "Most kubeadm certificates last one year; renewing them and restarting the static Pods loads the new ones, and admin.conf is renewed too. Replacing the CA would break every certificate it signed."
+    },
+    {
+      "question": "A stacked HA control plane has three nodes, and two fail at once. What's the effect?",
+      "options": [
+        "Only scheduling stops, because the scheduler leader was on a failed node",
+        "etcd loses quorum, so no changes can be written until a member returns",
+        "The remaining node promotes itself and serves reads and writes alone",
+        "Everything keeps working, because one API server is still running"
+      ],
+      "correct_index": 1,
+      "explanation": "etcd needs a majority, two of three, to accept writes; with one member left it refuses them. Running Pods keep going, but the cluster can't change."
+    },
+    {
+      "question": "Why is --control-plane-endpoint set at kubeadm init when you might add control plane nodes later?",
+      "options": [
+        "It gives one stable address, written into certificates and kubeconfigs, that reaches any API server",
+        "It turns on leader election for the scheduler and the controller manager",
+        "It tells etcd which node is the leader so the others can join as followers",
+        "It sets the Pod network range that every control plane node shares"
+      ],
+      "correct_index": 0,
+      "explanation": "The endpoint, usually a load balancer or virtual IP, is baked into certificates and kubeconfig files, so adding it later means regenerating them. Leader election works without it."
+    }
+  ]
+}

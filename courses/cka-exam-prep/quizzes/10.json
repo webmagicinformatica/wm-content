@@ -1,0 +1,116 @@
+{
+  "section": "Ingress, the Gateway API and Network Policies",
+  "title": "Ingress, the Gateway API and Network Policies: Section Quiz",
+  "questions": [
+    {
+      "question": "You apply an Ingress with ingressClassName: example-class. The API server accepts it, but kubectl get ingress shows no address and nothing routes. What is the most likely reason?",
+      "options": [
+        "The Ingress API was removed along with the retired Ingress NGINX controller",
+        "No controller in the cluster handles the IngressClass example-class",
+        "The Ingress must be in kube-system before any controller can read it",
+        "The Ingress needs a LoadBalancer Service of its own before it gets an address"
+      ],
+      "correct_index": 1,
+      "explanation": "An Ingress is only a description; the controller named by its IngressClass does the routing, and Kubernetes doesn't ship one, so with no matching controller the Ingress is accepted and ignored. The Ingress API itself is stable and remains."
+    },
+    {
+      "question": "An Ingress rule has path /api with pathType Prefix. Which request does it match?",
+      "options": [
+        "/v1/api, because the path contains /api",
+        "/api/users, because Prefix matches whole path elements",
+        "Only /api, with nothing after it",
+        "/apiary, because it starts with the characters /api"
+      ],
+      "correct_index": 1,
+      "explanation": "Prefix matches by path element, so /api covers /api, /api/ and /api/users but not /apiary. Matching only /api itself is what Exact does."
+    },
+    {
+      "question": "A cluster still serves traffic through the community Ingress NGINX controller, retired in March 2026. What does that mean for it?",
+      "options": [
+        "The Ingress API is removed in v1.37, so existing Ingress objects stop working",
+        "The controller gets no more releases or security fixes, but the Ingress API stays",
+        "The controller keeps getting security fixes, but no new features, until 2028",
+        "Existing Ingress objects are converted to HTTPRoutes automatically on upgrade"
+      ],
+      "correct_index": 1,
+      "explanation": "What was retired is one controller, so a cluster running it has an internet-facing proxy that won't be patched; the Ingress API is stable and frozen, and other controllers still implement it. The move to Gateway API or another controller is something you plan and test yourself."
+    },
+    {
+      "question": "In a shared cluster, who usually owns each Gateway API resource?",
+      "options": [
+        "The infrastructure provider owns the GatewayClass, the platform team the Gateway, app teams the HTTPRoutes",
+        "The infrastructure provider owns the Gateway, app teams own the GatewayClass",
+        "App teams own the GatewayClass, the platform team owns HTTPRoutes",
+        "The platform team owns all three, and app teams only own Services"
+      ],
+      "correct_index": 0,
+      "explanation": "The split is the point: the GatewayClass names the controller, the cluster operator controls the entry point and its listeners, and each app team controls only its own routes. Keeping everything with the platform team would recreate Ingress's single crowded object."
+    },
+    {
+      "question": "Gateway shared-gw has listeners named http and https. You want an HTTPRoute to attach to the https listener only. What do you add to its parentRefs entry?",
+      "options": [
+        "port: 443, which picks the listener by number and overrides hostnames",
+        "protocol: HTTPS, which filters the Gateway's listeners",
+        "listenerName: https, next to the Gateway's namespace",
+        "sectionName: https"
+      ],
+      "correct_index": 3,
+      "explanation": "sectionName in parentRefs attaches the route to one named listener; without it the route attaches to every listener that allows it. The lessons use exactly this to put a redirect route on the http listener and the app route on https."
+    },
+    {
+      "question": "A Gateway in infra has a listener with allowedRoutes left at its default. A team creates an HTTPRoute in namespace store that points at it. What does the route's status show?",
+      "options": [
+        "Accepted: True but ResolvedRefs: False, because the Service is in another namespace",
+        "No status at all, because routes in other namespaces are ignored silently",
+        "Accepted: False with NotAllowedByListeners, because the default is Same",
+        "Accepted: True, because routes from any namespace may attach by default"
+      ],
+      "correct_index": 2,
+      "explanation": "allowedRoutes defaults to Same, so only routes in the Gateway's own namespace may attach; others need All or a matching Selector. The route's Service is in store, its own namespace, so ResolvedRefs isn't the problem."
+    },
+    {
+      "question": "An HTTPRoute rule lists backendRefs store-v1 with weight 9 and store-v2 with weight 1. What share of matching requests goes to store-v2?",
+      "options": [
+        "None until store-v1 fails, because the lower weight is a backup",
+        "1 percent, because weights are read as percentages",
+        "About one in ten, because weights are relative",
+        "Half, because weights only apply when there are more than two backends"
+      ],
+      "correct_index": 2,
+      "explanation": "Weights are shares in proportion, not percentages, so 9 and 1 behave like 90 and 10. A backend only receives no traffic when its weight is 0."
+    },
+    {
+      "question": "You add an HTTPS listener with tls.mode: Terminate and certificateRefs pointing at the Secret store-tls. What does the Gateway do with traffic on that listener?",
+      "options": [
+        "It decrypts the traffic only if the HTTPRoute also names store-tls in its filters",
+        "It re-encrypts traffic to the backends with store-tls as a client certificate",
+        "It passes the encrypted traffic through, and each backend decrypts it with store-tls",
+        "It decrypts the traffic with the certificate and key in store-tls and forwards plain HTTP"
+      ],
+      "correct_index": 3,
+      "explanation": "Terminate means the Gateway decrypts HTTPS using the kubernetes.io/tls Secret and sends plain HTTP to the backends. Passing traffic through for the backend to decrypt is a different mode."
+    },
+    {
+      "question": "An HTTPRoute in namespace shop sends traffic to the Service payments in namespace billing, and its status shows ResolvedRefs: False with RefNotPermitted. What fixes it?",
+      "options": [
+        "A ReferenceGrant in billing that allows HTTPRoutes from shop to refer to Services",
+        "A RoleBinding in billing that lets the shop namespace read Services",
+        "A ReferenceGrant in shop that lists billing as an allowed target",
+        "Setting allowedRoutes to All on the Gateway's listener"
+      ],
+      "correct_index": 0,
+      "explanation": "A cross-namespace reference needs a ReferenceGrant in the namespace being referred to, so the owner of the target opts in. allowedRoutes controls which routes attach to a listener, not where routes may send traffic."
+    },
+    {
+      "question": "Namespace shop has a default-deny policy selecting every Pod, a policy allowing ingress to app=backend from app=frontend on 8080, and another allowing ingress to app=backend from app=monitor on 9090. What can reach the backend Pods?",
+      "options": [
+        "Frontend on 8080 and monitor on 9090, the union of both allow policies",
+        "Only frontend on 8080, because the first allow policy applied wins",
+        "Nothing, because the default-deny policy overrides every allow policy",
+        "Only monitor on 9090, because the newest policy replaces the older ones"
+      ],
+      "correct_index": 0,
+      "explanation": "NetworkPolicies are allow-lists with no deny rules, and a Pod accepts the union of everything that the policies selecting it allow. The default deny only means that anything not allowed somewhere is blocked."
+    }
+  ]
+}

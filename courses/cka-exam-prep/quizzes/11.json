@@ -1,0 +1,116 @@
+{
+  "section": "Storage",
+  "title": "Storage: Section Quiz",
+  "questions": [
+    {
+      "question": "A Pod keeps a cache in an emptyDir volume. Its container crashes and restarts, and later the Pod is deleted and recreated by its Deployment. What happens to the cache?",
+      "options": [
+        "It survives the restart, and the new Pod gets it back if it lands on the same node",
+        "It survives both, because emptyDir is stored on the node's disk",
+        "It survives the restart, and is deleted with the Pod; the new Pod starts with an empty one",
+        "It is lost on the container restart, and a new one is made with the new Pod"
+      ],
+      "correct_index": 2,
+      "explanation": "An emptyDir belongs to the Pod, so it outlives container restarts but is deleted with the Pod. Data that survives on a node regardless of the Pod is what hostPath gives, which is why it's kept for node agents."
+    },
+    {
+      "question": "A web app must have exactly one Pod writing to its volume, even if a second Pod of the same app lands on the same node. Which access mode enforces that?",
+      "options": [
+        "ReadOnlyMany",
+        "ReadWriteOncePod",
+        "ReadWriteOnce",
+        "ReadWriteMany"
+      ],
+      "correct_index": 1,
+      "explanation": "ReadWriteOncePod allows read-write by a single Pod in the whole cluster. ReadWriteOnce limits mounting to one node, so several Pods on that node can still share it."
+    },
+    {
+      "question": "Three Available PVs of class manual, all ReadWriteOnce, have 2Gi, 6Gi and 10Gi. A claim asks for 5Gi ReadWriteOnce in class manual. What does it bind to?",
+      "options": [
+        "Nothing, because no PV has exactly 5Gi",
+        "The 10Gi PV, because the largest volume is chosen to leave room to grow",
+        "The 6Gi PV, the smallest that fits, and the claim gets all 6Gi",
+        "The 6Gi PV, but the claim is only given 5Gi of it"
+      ],
+      "correct_index": 2,
+      "explanation": "Among PVs with the same class, enough size and the right access mode, Kubernetes picks the smallest that fits, and a bound claim gets the whole PV. Sizes don't have to match exactly."
+    },
+    {
+      "question": "A claim is deleted. Its PV pv-a has reclaim policy Retain and pv-b has Delete. What state are they in afterwards?",
+      "options": [
+        "pv-a stays Released with its data; pv-b and its backing disk are deleted",
+        "Both stay Bound to the deleted claim until an administrator unbinds them",
+        "pv-a is deleted but its disk kept; pv-b stays Released with its data",
+        "Both become Available, with their data wiped, for the next claim"
+      ],
+      "correct_index": 0,
+      "explanation": "Retain keeps the PV and data, marked Released and not offered to new claims; Delete removes the PV and the storage behind it. Neither policy makes a PV Available again by itself."
+    },
+    {
+      "question": "pv-small has reclaim policy Retain and shows Released after its claim was deleted. You've checked the data and want a new claim to bind to it. What do you do?",
+      "options": [
+        "Change its reclaim policy to Delete, which resets it to Available",
+        "Delete and recreate the old claim with the same name, which unbinds it",
+        "Set spec.volumeName on the new claim, which overrides the Released state",
+        "Remove the PV's spec.claimRef, so it becomes Available"
+      ],
+      "correct_index": 3,
+      "explanation": "A Released PV still holds a claimRef to the old claim; removing it with a JSON patch makes the PV Available to bind again. Switching to Delete would remove the volume and its data instead."
+    },
+    {
+      "question": "The cluster's default StorageClass is standard. One claim leaves storageClassName out, and another sets storageClassName: \"\". What does each get?",
+      "options": [
+        "Both get the standard class, because an empty name means use the default",
+        "The first gets the default class standard; the second binds only to a PV with no class",
+        "The first gets no class, and the second gets the default class standard",
+        "Both get no class, and bind only to PVs created by hand"
+      ],
+      "correct_index": 1,
+      "explanation": "Leaving the field out means use the default class, while an empty string asks for no class, so the claim only binds to a hand-made PV with no class. The two look alike but mean different things."
+    },
+    {
+      "question": "A StorageClass for zonal cloud disks uses volumeBindingMode: WaitForFirstConsumer. You create a PVC but no Pod yet. What do you see, and why is the mode useful?",
+      "options": [
+        "The claim stays Pending until a Pod using it is scheduled, so the disk is made in that Pod's zone",
+        "The claim binds at once to a disk in every zone, and the unused ones are deleted later",
+        "The claim fails with an error, because WaitForFirstConsumer needs the Pod to exist first",
+        "The claim binds at once, and the disk moves to the Pod's zone when it is scheduled"
+      ],
+      "correct_index": 0,
+      "explanation": "WaitForFirstConsumer delays provisioning until a Pod using the claim is scheduled, so a zonal disk lands where the Pod runs; Pending here is normal, not an error. Immediate binding is what can leave a disk in a zone the Pod can't use."
+    },
+    {
+      "question": "A 10Gi claim of a class with allowVolumeExpansion: true is running out of space. How do you grow it to 20Gi?",
+      "options": [
+        "Add a second 10Gi claim and mount both at the same path in the Pod",
+        "Raise spec.resources.requests.storage on the claim to 20Gi",
+        "Delete the claim and create a 20Gi one with the same name, keeping the PV",
+        "Edit the PV's capacity to 20Gi, and the claim follows it"
+      ],
+      "correct_index": 1,
+      "explanation": "With allowVolumeExpansion on the class and a driver that supports it, you raise the claim's request and the driver grows the volume; claims can grow but never shrink. You edit the claim, not the PV."
+    },
+    {
+      "question": "A StatefulSet named db has three replicas and a volumeClaimTemplate named data. You delete the StatefulSet. What happens to its claims?",
+      "options": [
+        "Only data-db-0 is kept, as the primary copy, and the others are deleted",
+        "The three claims are deleted with the Pods, and their volumes are released",
+        "The claims are kept but renamed so a new StatefulSet can't reuse them",
+        "The claims data-db-0, data-db-1 and data-db-2 are kept by default"
+      ],
+      "correct_index": 3,
+      "explanation": "volumeClaimTemplates create one claim per Pod, named <template>-<pod>, and by default they are kept when Pods are deleted, on scale-down and when the StatefulSet is deleted. persistentVolumeClaimRetentionPolicy can change that to Delete."
+    },
+    {
+      "question": "A claim names no class and stays Pending. kubectl describe pvc says no persistent volumes available for this claim and no storage class is set. What is the cause?",
+      "options": [
+        "The cluster has no default StorageClass, and the claim names no class",
+        "The CSI driver named in the default class isn't installed",
+        "The class uses WaitForFirstConsumer and no Pod mounts the claim yet",
+        "The claim asks for ReadWriteMany from a block-disk driver"
+      ],
+      "correct_index": 0,
+      "explanation": "That event means no class applies and no static PV matches, so you set a default class or name one in the claim. Waiting for a first consumer shows its own message, waiting for first consumer to be created before binding."
+    }
+  ]
+}

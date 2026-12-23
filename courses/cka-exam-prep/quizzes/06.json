@@ -1,0 +1,116 @@
+{
+  "section": "Helm, Kustomize, CRDs and operators",
+  "title": "Helm, Kustomize, CRDs and operators: Section Quiz",
+  "questions": [
+    {
+      "question": "You install the same database chart twice, as orders-db and users-db, then upgrade orders-db once. How many releases exist, and which revision is orders-db on?",
+      "options": [
+        "One release with two revisions, and orders-db is on revision 3",
+        "Two releases, and orders-db is on revision 2",
+        "Two releases, and orders-db is on revision 3 because revisions are shared",
+        "Two charts with one release each, and orders-db is on revision 1"
+      ],
+      "correct_index": 1,
+      "explanation": "A release is one installed instance of a chart, so two installs make two releases; each has its own history, and an install plus one upgrade is revision 2. Revisions are counted per release, not across the chart."
+    },
+    {
+      "question": "A chart's values.yaml sets replicaCount: 1, your values-prod.yaml sets 3, and you run helm upgrade web ./app -f values-prod.yaml --set replicaCount=5. How many replicas does the release get?",
+      "options": [
+        "3, because a values file always wins over a single --set flag",
+        "The upgrade fails, because the same key is set in two places",
+        "5, because --set wins over -f, which wins over the chart's values.yaml",
+        "1, because the chart's values.yaml is applied last as the default"
+      ],
+      "correct_index": 2,
+      "explanation": "Later sources win: --set beats -f, and -f beats the chart's own values.yaml. You can check what was applied with helm get values."
+    },
+    {
+      "question": "You run helm install web oci://ghcr.io/stefanprodan/charts/podinfo -n web, and the namespace web doesn't exist yet. What happens, and what fixes it?",
+      "options": [
+        "The release installs into default instead; add --namespace-fallback=false",
+        "The install fails; add --create-namespace so Helm creates it first",
+        "Helm creates the namespace on its own, so nothing needs fixing",
+        "The install fails; Helm can only install into the current context's namespace"
+      ],
+      "correct_index": 1,
+      "explanation": "Helm installs into the namespace you name, and --create-namespace makes it if it's missing; the lessons use exactly that form. Helm doesn't quietly switch to default."
+    },
+    {
+      "question": "Release shop is on revision 3, which broke the app. You run helm rollback shop 2. What does helm history shop show afterwards?",
+      "options": [
+        "Only revision 2, because a rollback resets the history to that point",
+        "Revision 2 marked as deployed again, with no new revision added",
+        "Revisions 1 and 2, because the rollback deleted revision 3",
+        "A new revision 4 with the description Rollback to 2"
+      ],
+      "correct_index": 3,
+      "explanation": "A rollback never deletes history: it creates a new revision with revision 2's manifests and values. Revisions 1 to 3 stay listed with their status."
+    },
+    {
+      "question": "A reviewer wants to read the manifests a chart produces with values-prod.yaml, on a laptop with no cluster access. Which command does that?",
+      "options": [
+        "helm show values ./my-app -f values-prod.yaml",
+        "helm install shop ./my-app -f values-prod.yaml --dry-run=server",
+        "helm get manifest shop -f values-prod.yaml",
+        "helm template shop ./my-app -f values-prod.yaml"
+      ],
+      "correct_index": 3,
+      "explanation": "helm template renders the chart on your machine and prints the manifests without contacting a cluster. --dry-run=server checks the result against the cluster's API, so it needs cluster access."
+    },
+    {
+      "question": "A prod overlay's kustomization.yaml lists ../../base under resources and a strategic merge patch under patches. What does the patch do?",
+      "options": [
+        "It merges its fields into the base object with the same kind and name",
+        "It's applied first, and the base's resources then overwrite matching fields",
+        "It creates a second Deployment next to the base one, with the patch's fields",
+        "It replaces the whole base Deployment with the partial manifest in the patch file"
+      ],
+      "correct_index": 0,
+      "explanation": "A strategic merge patch is a partial manifest; Kustomize finds the object by kind and name and merges in only the fields given, matching containers by name. The rest of the base object stays as it is."
+    },
+    {
+      "question": "You want to read what the prod overlay will produce before changing the cluster, and then apply it. Which commands fit?",
+      "options": [
+        "kubectl kustomize overlays/prod, then kubectl apply -k overlays/prod",
+        "kubectl kustomize overlays/prod, then kubectl apply -f overlays/prod/kustomization.yaml",
+        "kubectl apply -k overlays/prod --dry-run, then kubectl create -k overlays/prod",
+        "kubectl apply -f overlays/prod --dry-run=client, then kubectl apply -f overlays/prod"
+      ],
+      "correct_index": 0,
+      "explanation": "kubectl kustomize renders and prints the overlay without changing anything, and kubectl apply -k renders and applies it in one step. kubectl apply -f doesn't run Kustomize at all, even on the kustomization.yaml file."
+    },
+    {
+      "question": "You apply a CRD for kind Database and then a Database object, but no controller for it is installed. What do you get?",
+      "options": [
+        "The object is stored and listed, but no Pods or volumes are created",
+        "The Database object is refused until a controller registers for the kind",
+        "A StatefulSet is created from the object's spec by the built-in controllers",
+        "The object is stored, then deleted after a timeout because nothing reconciles it"
+      ],
+      "correct_index": 0,
+      "explanation": "A CRD adds a new kind that the API server stores, validates and serves, but a custom resource on its own is just data. Something has to watch it and act, and without a controller nothing does."
+    },
+    {
+      "question": "A CloudNativePG Cluster resource says instances: 3, and someone deletes one of the database Pods. What does the operator do?",
+      "options": [
+        "It asks the scheduler to recreate the Pod from the CRD's schema",
+        "Nothing, because operators only act when the custom resource itself changes",
+        "It sees fewer instances than desired and acts to bring the count back to three",
+        "It changes the Cluster resource to instances: 2 to match what is running"
+      ],
+      "correct_index": 2,
+      "explanation": "An operator runs the same reconcile loop as built-in controllers: observe the desired state in the custom resource, compare with what exists, act to close the gap. It never rewrites the user's spec to match the damage."
+    },
+    {
+      "question": "You need to check whether the cluster already offers Gateway API kinds before writing an HTTPRoute. Which command lists them?",
+      "options": [
+        "kubectl explain gateway.networking.k8s.io --list",
+        "kubectl api-resources --api-group=gateway.networking.k8s.io",
+        "kubectl get crd --namespaced=true -l gateway",
+        "kubectl get apiservices gateway.networking.k8s.io"
+      ],
+      "correct_index": 1,
+      "explanation": "kubectl api-resources with --api-group lists every kind the cluster serves in that group, and kubectl get crds lists all installed CRDs. kubectl explain documents one kind's fields; it doesn't list a group's kinds."
+    }
+  ]
+}

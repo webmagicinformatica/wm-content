@@ -1,0 +1,116 @@
+{
+  "section": "Troubleshooting clusters, nodes and networking",
+  "title": "Troubleshooting clusters, nodes and networking: Section Quiz",
+  "questions": [
+    {
+      "question": "kubectl describe node w2 shows Ready: Unknown with the message \"Kubelet stopped posting node status\". What does that point to first?",
+      "options": [
+        "The network plugin on w2 hasn't assigned Pod addresses yet",
+        "The node is short of memory and the kubelet is evicting Pods",
+        "The kubelet on w2 is down or can't reach the API server",
+        "The scheduler has stopped placing Pods on w2 because of a taint"
+      ],
+      "correct_index": 2,
+      "explanation": "Ready: Unknown means the control plane hasn't heard from the kubelet at all, so start with the kubelet's service and logs on the node. Memory problems show up as a MemoryPressure condition instead."
+    },
+    {
+      "question": "On a NotReady worker, which command shows why the kubelet keeps failing to start?",
+      "options": [
+        "journalctl -u kubelet on the worker, after systemctl status kubelet",
+        "crictl logs kubelet on the worker, using the kubelet container's ID",
+        "kubectl logs kubelet -n kube-system on the control plane node",
+        "kubectl describe pod for any Pod that was scheduled on the worker"
+      ],
+      "correct_index": 0,
+      "explanation": "The kubelet is a systemd service, not a Pod or a container, so its logs are in the journal on the node. kubectl logs and crictl logs only read container output."
+    },
+    {
+      "question": "A worker was rebooted and now stays NotReady. systemctl status kubelet shows it inactive (dead). What's the likely cause and fix?",
+      "options": [
+        "kube-proxy lost its iptables rules; restart the kube-proxy DaemonSet",
+        "The kubelet service isn't enabled at boot; start it and run systemctl enable kubelet",
+        "The control plane taint was added at boot; remove it with kubectl taint",
+        "The node's certificates were wiped by the reboot; rejoin it with a new token"
+      ],
+      "correct_index": 1,
+      "explanation": "A kubelet that was started by hand but not enabled doesn't come back after a reboot; enable --now fixes it for good. Certificates live on disk and survive reboots."
+    },
+    {
+      "question": "New Pods stay Pending with no node assigned and no scheduling events, while existing Pods run normally. Which component do you check first?",
+      "options": [
+        "kube-proxy",
+        "The controller manager",
+        "The scheduler",
+        "The API server"
+      ],
+      "correct_index": 2,
+      "explanation": "Assigning Pods to nodes is the scheduler's job, and with no scheduling events at all it's probably not running. A failed controller manager would stop ReplicaSets creating Pods instead."
+    },
+    {
+      "question": "After you edit kube-apiserver.yaml, kubectl answers \"connection refused\" on port 6443. How do you fix the manifest when kubectl can't help?",
+      "options": [
+        "Run kubeadm init again on the control plane to regenerate every manifest",
+        "Restart the containerd service so it reloads the API server's old configuration",
+        "Use kubectl edit pod kube-apiserver-cp1 with --force to correct the flag",
+        "On the control plane node, fix the file in /etc/kubernetes/manifests and let the kubelet restart the Pod"
+      ],
+      "correct_index": 3,
+      "explanation": "The API server is a static Pod, so the file on the node is the only place to change it, and the kubelet recreates the Pod when it changes. kubectl edit needs a working API server."
+    },
+    {
+      "question": "The API server is down and you want to read its error message. Which command works on the control plane node?",
+      "options": [
+        "crictl ps -a to find the API server container, then crictl logs with its ID",
+        "systemctl status kube-apiserver to see its last error line",
+        "kubectl logs -n kube-system kube-apiserver-cp1 --previous",
+        "journalctl -u kube-apiserver to read the API server's service log"
+      ],
+      "correct_index": 0,
+      "explanation": "With the API server down, kubectl can't read logs, and on kubeadm the API server is a container, not a systemd service. crictl talks to containerd directly."
+    },
+    {
+      "question": "Pod IPs answer from anywhere in the cluster, but a Service's ClusterIP doesn't, and the Service has endpoints. What do you check next?",
+      "options": [
+        "The CoreDNS Pods and the Corefile in the coredns ConfigMap",
+        "The CNI plugin's configuration files in /etc/cni/net.d on each node",
+        "The node conditions for MemoryPressure and DiskPressure",
+        "The Service's targetPort and the kube-proxy Pods and their logs"
+      ],
+      "correct_index": 3,
+      "explanation": "When Pod IPs work but a Service IP doesn't, the Service layer is at fault: a wrong targetPort, or kube-proxy not programming the rules. DNS isn't involved when you use the IP."
+    },
+    {
+      "question": "Pods can reach a Service by its ClusterIP but not by its name. What's the first check?",
+      "options": [
+        "Whether the CoreDNS Pods are running and the kube-dns Service has endpoints",
+        "Whether the Pods' container ports match the Service's targetPort",
+        "Whether the Service has a selector that matches its Pods' labels",
+        "Whether kube-proxy is running in iptables mode on every node"
+      ],
+      "correct_index": 0,
+      "explanation": "If the IP works, the Service and kube-proxy are fine and only name resolution fails, which is CoreDNS's job. Selector and port problems would break the IP too."
+    },
+    {
+      "question": "After a default-deny egress NetworkPolicy is added to a namespace, its Pods can't resolve any Service name. What's the fix?",
+      "options": [
+        "Change the Pods' dnsPolicy to Default so they skip CoreDNS",
+        "Add an egress rule allowing UDP and TCP port 53 to CoreDNS",
+        "Delete the kube-dns Service and recreate it in that namespace",
+        "Restart CoreDNS so it picks up the new policy rules"
+      ],
+      "correct_index": 1,
+      "explanation": "Default-deny egress blocks DNS lookups too, so you must allow port 53 to the CoreDNS Pods in kube-system. dnsPolicy: Default would send lookups to the node's resolver, which can't resolve cluster names."
+    },
+    {
+      "question": "You need to read /etc/kubernetes/kubelet.conf on w1 but can't ssh to it. What works?",
+      "options": [
+        "kubectl cp w1:/etc/kubernetes/kubelet.conf to copy it to your machine",
+        "kubectl debug node/w1 -it --image=busybox, then read it under /host",
+        "kubectl exec into any Pod on w1 and read the file from there",
+        "kubectl describe node w1, which prints the kubelet's kubeconfig"
+      ],
+      "correct_index": 1,
+      "explanation": "kubectl debug node starts a Pod on that node with the node's root filesystem mounted at /host. An ordinary Pod can't see the node's files."
+    }
+  ]
+}

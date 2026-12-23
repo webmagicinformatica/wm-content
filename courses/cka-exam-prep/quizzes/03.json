@@ -1,0 +1,116 @@
+{
+  "section": "Installing a cluster with kubeadm",
+  "title": "Installing a cluster with kubeadm: Section Quiz",
+  "questions": [
+    {
+      "question": "You're preparing a node for kubeadm and containerd. Which kernel settings are normally in place so Pod traffic is forwarded and bridged traffic passes iptables?",
+      "options": [
+        "The vxlan module, with net.bridge.bridge-nf-call-iptables=0 so bridged traffic skips iptables",
+        "The ip_vs module only, with net.ipv4.conf.all.rp_filter set to 0 on every interface",
+        "The overlay and br_netfilter modules, with net.ipv4.ip_forward=1 and bridge-nf-call-iptables=1",
+        "The nf_conntrack module, with net.ipv4.ip_forward=0 so the kubelet routes Pod traffic itself"
+      ],
+      "correct_index": 2,
+      "explanation": "kubeadm's preflight requires IP forwarding, and overlay with br_netfilter and bridge-nf-call-iptables=1 is the usual containerd and CNI setup so bridged Pod traffic passes iptables. ip_vs is only for kube-proxy's deprecated IPVS mode."
+    },
+    {
+      "question": "On a Kubernetes v1.37 node with containerd 2, where do you choose the systemd cgroup driver so the kubelet and the runtime agree?",
+      "options": [
+        "In the kubelet's cgroupDriver field, which containerd then reads at start",
+        "In the kubeadm ClusterConfiguration, under the networking section of the file",
+        "In containerd's config.toml, SystemdCgroup = true; the kubelet asks the runtime",
+        "In a sysctl file under /etc/sysctl.d, loaded with sysctl --system"
+      ],
+      "correct_index": 2,
+      "explanation": "Since v1.34 the kubelet asks the runtime for its cgroup driver through the CRI, so containerd's SystemdCgroup setting decides it for both. The kubelet's own cgroupDriver setting was only a fallback for old runtimes."
+    },
+    {
+      "question": "A new node runs a distribution that still boots with cgroup v1. What happens when the v1.37 kubelet starts there?",
+      "options": [
+        "It starts normally but logs a warning that cgroup v1 support is deprecated",
+        "It refuses to start, because failCgroupV1 defaults to true since v1.35",
+        "It switches the node to cgroup v2 automatically and then reboots it",
+        "It starts, but every Pod runs without CPU or memory limits applied"
+      ],
+      "correct_index": 1,
+      "explanation": "Since v1.35 the kubelet's failCgroupV1 setting defaults to true, so it won't run on a cgroup v1 host unless you override it. The fix is to boot the node with cgroup v2."
+    },
+    {
+      "question": "kubeadm init stops in preflight with an error about swap. What's the usual fix on a practice node?",
+      "options": [
+        "Install containerd 1.7, which handles swap differently from containerd 2",
+        "Run swapoff -a and comment out the swap line in /etc/fstab, then retry",
+        "Raise vm.swappiness to 100 so the kernel prefers swap over memory",
+        "Add --ignore-preflight-errors=all so every check is skipped from now on"
+      ],
+      "correct_index": 1,
+      "explanation": "kubeadm checks for swap unless the kubelet is configured for it; turning swap off now and in /etc/fstab clears the check for good. Ignoring all preflight errors would hide real problems too."
+    },
+    {
+      "question": "You need exactly kubeadm, kubelet and kubectl 1.37.1 on Ubuntu, and routine apt upgrades must not move them. What do you do after adding the v1.37 pkgs.k8s.io repository?",
+      "options": [
+        "Add the v1.37.1 repository, which only ever contains that single patch",
+        "Install the latest packages and pin the minor version in /etc/apt/preferences",
+        "Install kubeadm only; it downloads a matching kubelet and kubectl at init",
+        "Install the three packages at 1.37.1 and run apt-mark hold on them"
+      ],
+      "correct_index": 3,
+      "explanation": "The pkgs.k8s.io repositories are per minor version and contain every patch, so you install the exact version and hold the packages. kubeadm never installs the kubelet or kubectl for you."
+    },
+    {
+      "question": "Your API server runs v1.37. Which kubelet version on a worker is outside the supported version skew?",
+      "options": [
+        "v1.38",
+        "v1.34",
+        "v1.35",
+        "v1.36"
+      ],
+      "correct_index": 0,
+      "explanation": "A kubelet may be up to three minor versions older than the API server, but never newer, so v1.38 isn't supported. v1.34 to v1.37 are all allowed."
+    },
+    {
+      "question": "After kubeadm init, where do the control plane's static Pod manifests and the cluster CA live?",
+      "options": [
+        "/var/lib/kubelet/pods and /var/lib/kubelet/pki",
+        "/etc/kubernetes/manifests and /etc/kubernetes/pki",
+        "/opt/kubernetes/static and /opt/kubernetes/ca",
+        "/etc/containerd/manifests and /etc/containerd/certs.d"
+      ],
+      "correct_index": 1,
+      "explanation": "kubeadm writes etcd, API server, controller manager and scheduler manifests to /etc/kubernetes/manifests and the PKI to /etc/kubernetes/pki. /var/lib/kubelet/pki holds only the kubelet's own certificates."
+    },
+    {
+      "question": "Right after kubeadm init, kubectl get nodes shows the control plane node NotReady and the CoreDNS Pods Pending. What's the most likely reason?",
+      "options": [
+        "No CNI network plugin has been installed yet",
+        "The kubelet hasn't been restarted since the init finished",
+        "The control plane taint blocks the kubelet from reporting status",
+        "The admin.conf file still needs to be copied to every worker"
+      ],
+      "correct_index": 0,
+      "explanation": "A node reports NotReady until a network plugin is installed, and CoreDNS waits for Pod networking. Installing Calico, Cilium or another CNI fixes both."
+    },
+    {
+      "question": "A week after building the cluster you want to join a new worker, but the join command you saved fails with an invalid token. What do you run on the control plane?",
+      "options": [
+        "kubeadm token create --print-join-command, then run its output on the worker",
+        "kubectl create token kubelet, then pass it to kubeadm join --token",
+        "kubeadm init phase bootstrap-token, then copy the CA key to the worker",
+        "kubeadm reset on the control plane, then kubeadm init again with --token"
+      ],
+      "correct_index": 0,
+      "explanation": "Bootstrap tokens expire after 24 hours by default; kubeadm token create --print-join-command makes a new one and prints the full join line. kubectl create token makes service account tokens, not bootstrap tokens."
+    },
+    {
+      "question": "You delete a Pod named static-web-w1 with kubectl, and it reappears seconds later. Nothing else manages it. How do you remove it for good?",
+      "options": [
+        "Delete it again with --force --grace-period=0",
+        "Delete the ReplicaSet that kubectl describe shows as its owner",
+        "Cordon w1 so the scheduler stops placing the Pod there",
+        "Remove its manifest from the kubelet's staticPodPath on w1"
+      ],
+      "correct_index": 3,
+      "explanation": "It's a static Pod: the kubelet on w1 runs it from a file and keeps a read-only mirror Pod in the API server. Only removing the file stops it; deleting the mirror just makes the kubelet recreate it."
+    }
+  ]
+}

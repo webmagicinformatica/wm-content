@@ -377,7 +377,7 @@ S.append({
         R("k8s-core.33", "Extending Kubernetes: CustomResourceDefinitions and operators", [CA]),
     ],
     "labs": [
-        LAB("Lab: Install cluster components with Helm and Kustomize, and an operator", 6, 35,
+        LAB("Lab: Install cluster components with Helm and Kustomize, and an operator", 5, 35,
             ["Install Helm on cp1. Add the metrics-server chart repository and install metrics-server into kube-system with a values file that adds --kubelet-insecure-tls (lab clusters only).",
              "Check kubectl top nodes works, then helm upgrade with a changed replica count and helm rollback to revision 1.",
              "Write a Kustomize base for a small nginx Deployment and Service, and a prod overlay that sets 3 replicas, a namePrefix and a label; apply it with kubectl apply -k.",
@@ -447,7 +447,7 @@ S.append({
         R("k8s-core.26", "Taints, tolerations, topology spread constraints and Pod priority", [WS]),
     ],
     "labs": [
-        LAB("Lab: Quotas, an autoscaler and scheduling rules", 6, 35,
+        LAB("Lab: Quotas, an autoscaler and scheduling rules", 5, 35,
             ["Create a namespace team-a with a LimitRange (default request 100m CPU and 128Mi, default limit 250m and 256Mi) and a ResourceQuota of 2 CPU, 2Gi and 10 Pods.",
              "Deploy php-apache (registry.k8s.io/hpa-example) with a CPU request of 200m and an autoscaling/v2 HorizontalPodAutoscaler for 50% CPU between 1 and 5 replicas; generate load with a busybox loop and watch it scale.",
              "Label w1 disktype=ssd and schedule a Deployment only to it with required node affinity.",
