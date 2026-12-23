@@ -21,7 +21,7 @@ Do not invent your own scheme. Ask the customer for their data classification po
 Take only what the pilot needs:
 
 - **List the fields the use case needs.** To draft a "where is my shipment?" reply, the assistant needs the ticket text, the shipment number and the status from TrackOne. It does not need the customer's home address or payment details.
-- **Mask or remove personal details** where you can. Names and phone numbers inside free text can be replaced with placeholders (`[NAME]`, `[PHONE]`) before the text leaves the ticket system.
+- **Mask or remove personal details** where you can. Names and phone numbers inside free text can be replaced with placeholders (`[NAME]`, `[PHONE]`) before the text reaches the model.
 - **Prefer synthetic or redacted samples for development.** Real data waits until the approved pilot environment exists.
 
 Minimisation also makes the security review shorter: fewer fields means fewer questions.
@@ -39,11 +39,13 @@ One question always comes up with AI: **will the AI provider store prompts and o
 ## The pilot's data path
 
 ```
-HelpDesk Cloud --ticket text--> Redaction step --masked text--> Aster AI service
-       ^                                                              |
-       +---------------- draft reply for the agent to review ---------+
-        (all inside the cloud region Saffron approved)
+HelpDesk Cloud --raw ticket text--> Redaction step --masked text--> Aster AI model
+       ^                          (Aster service)                        |
+       +------------------ draft reply for the agent to review ----------+
+        (redaction and model both inside the cloud region Saffron approved)
 ```
+
+The redaction step is part of Aster AI's service and runs in the approved region, so the raw text never leaves that boundary and the model only ever sees the masked version.
 
 The boundary around all three steps is the residency boundary. If any step would cross it (a logging tool in another region, for example), that is a question for the security review.
 
@@ -64,7 +66,7 @@ Data-handling note: Saffron Freight WISMO pilot
 Fields used: ticket text (masked), shipment number, TrackOne status
 Fields excluded: customer address, phone, email, payment details
 Classification: personal data (Saffron policy level: Confidential)
-Masking: names and phone numbers replaced before text leaves HelpDesk Cloud
+Masking: names and phone numbers replaced by the redaction step before the model sees the text
 Storage: Aster AI service in the region Saffron approved
 Retention: until readout + agreed days; prompt logs the same
 Deletion: Aster AI deletes; Saffron IT confirms in writing

@@ -10,7 +10,7 @@ Interview loops differ between companies and change over time, so always read th
 |---|---|
 | Coding | Writing working code: data handling, APIs, often in Python |
 | System or integration design | Connecting a product to systems you don't own: auth, data flows, failure handling |
-| Customer case | Breaking an open business problem into a plan; at some companies this is called a decomposition interview (Palantir, for example, is known for one) |
+| Customer case | Breaking an open business problem into a plan; at some companies this is called a decomposition interview |
 | Behavioural | Real stories about customers, conflict, incidents and learning |
 
 This topic focuses on the customer case and your stories. The coding round is practised like any software interview.
@@ -67,7 +67,7 @@ Bring evidence, not only claims. The capstone documents (scope, data-handling no
 
 ## Practise out loud
 
-Reading about case interviews is not practice. Ask a friend to play the interviewer with one of the prompts above, set a 30-minute timer, and talk through all six steps. Record yourself if you can, then listen for long silences, missing numbers and a first slice that is too big.
+Reading about case interviews is not practice. Ask a friend to play the interviewer with the bank prompt above, set a 30-minute timer, and talk through all six steps. Record yourself if you can, then listen for long silences, missing numbers and a first slice that is too big.
 
 ## Try it
 

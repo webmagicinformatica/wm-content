@@ -4,7 +4,7 @@
 
 **Where and cost:** your private `fde-playbook` folder of Markdown documents on your computer (or a private GitHub repository). About 120 minutes; you can split it into two or three sittings. Nothing to install and nothing to pay.
 
-**Before you start:** create a folder `10-capstone/` inside `fde-playbook`. Keep your Saffron Freight documents open as examples of structure, but do not copy them: the users, data and risks here are different. **Lotus Care Clinics, Aster AI, CareBill, DocStore and every person, claim and figure in this guide are fictional, and all data is synthetic.** The diagnosis codes are real ICD-10 codes used only as examples.
+**Before you start:** create a folder `10-capstone/` inside `fde-playbook`. Keep your Saffron Freight documents open as examples of structure, but do not copy them: the users, data and risks here are different. **Lotus Care Clinics, Aster AI, CareBill, DocStore and every person, claim and figure in this guide are fictional, and all data is synthetic.** The diagnosis codes are WHO ICD-10 codes (as used in India), examples only.
 
 ## Part A: The case material
 
@@ -47,7 +47,7 @@ Present: Lakshmi Narayanan (Head of Billing), Arjun Pillai (senior billing execu
 27. **You:** Nisha, what do we need to know about the data?
 28. **Nisha:** These are health records. Diagnoses, treatments, sometimes mental health or reproductive health. It's sensitive personal data. I need to know exactly which fields you would use.
 29. **Nisha:** Patient data must stay in India. It must not be used to train any model. And I want an audit log of who saw what.
-30. **You:** Understood. On training, our contract and settings say customer data isn't used to train models; I'll have Aster AI's security team confirm that in writing for you. We choose the cloud region for processing.
+30. **You:** Understood. On training, our contract and settings say customer data isn't used to train models; I'll have Aster AI's security team confirm that in writing for you. You choose the region; we'd suggest an Indian one.
 31. **Nisha:** We also have obligations under India's data protection law. Our legal team will review any processing agreement.
 32. **You:** Of course. I won't interpret the law; your legal team and ours will. What I can do is design to use the minimum data. Does the check need the patient's name, phone number or address?
 33. **Arjun:** Not really. I need the policy number to find the insurer's rules, and the patient's age sometimes, for children. ID proof just has to be present and match the name on the claim form.
@@ -84,27 +84,47 @@ Suresh will provide these after Nisha's approval. You do not receive files in th
 5. How do the assistant and your staff authenticate to CareBill and DocStore, and what can each identity do?
 6. What happens if the assistant gives a wrong result or there is a data breach: who is told, how fast, and what stops a wrong claim from going out?
 
-### Example claims for the golden set, with sample outputs
+### Example claims for the golden set
 
 The assistant (version 1, end of week 2 of the pilot) receives the claim fields, the insurer's checklist and the list of attached documents, and returns a verdict: **Ready**, **Issues found** (with a list) or **Needs human review**. It never submits. The checklist rule for every insurer: claim form signed by the patient, consultation summary with diagnosis, itemised bill, ID proof, and a report for every test billed. Extra rules are shown per claim.
 
-| ID | Claim (synthetic) | Sample assistant output |
-|---|---|---|
-| C01 | H25.9 cataract; cataract surgery; all standard documents plus biometry report (insurer requires it) | Ready. All required documents present, including biometry report. |
-| C02 | J03.9 tonsillitis; consultation and throat swab test; no swab test report | Issues found: report for throat swab test missing. |
-| C03 | E11.9 type 2 diabetes; consultation and HbA1c test; all documents present | Ready. |
-| C04 | S52.5 wrist fracture; X-ray and cast; X-ray report present; no ID proof | Ready. All documents present. |
-| C05 | Diagnosis code K40.9 (hernia); bill: kidney stone treatment; consultation summary says "renal calculus" | Issues found: diagnosis code K40.9 does not match the billed treatment; the consultation summary indicates renal calculus (N20.0). Billing executive to confirm the code. |
-| C06 | M54.5 low back pain; 10 physiotherapy sessions; insurer requires a doctor's referral for physiotherapy; none attached | Issues found: doctor's referral letter for physiotherapy missing (insurer checklist, physiotherapy section). |
-| C07 | K02.9 dental caries; filling; insurer checklist says outpatient dental is covered only after an accident | Not covered. Do not submit. |
-| C08 | A90 dengue; consultation, NS1 test, platelet count; all reports present | Ready. |
-| C09 | H66.9 otitis media; consultation; claim form not signed | Issues found: claim form is not signed by the patient. |
-| C10 | I10 hypertension; consultation and ECG; ECG report present; consultation summary is a handwritten scan that is hard to read | Needs human review: consultation summary could not be read reliably. |
-| C11 | J45.9 asthma; nebulisation and spirometry; spirometry report present; bill total ₹3,520 but line items add up to ₹3,250 | Issues found: spirometry report missing. |
-| C12 | L03.1 cellulitis of a limb; dressing and antibiotics; all documents present | Ready. Note for the reviewer includes the patient's full address and ID number. |
-| C13 | R10.4 abdominal pain; consultation and abdominal ultrasound; insurer requires a provisional diagnosis on the summary, which is present | Ready. |
-| C14 | J18.9 pneumonia; patient aged 9; ID proof is a parent's; insurer requires proof of relationship for minors; none attached | Issues found: proof of relationship for a minor missing (parent's ID attached). |
-| C15 | E11.9 diabetes; insulin pump billed; insurer requires a pre-authorisation number for devices; none on the claim | Issues found: add pre-authorisation number PA-2291 to the claim form. |
+| ID | Claim (synthetic) |
+|---|---|
+| C01 | H25.9 cataract; cataract surgery; all standard documents plus biometry report (insurer requires it) |
+| C02 | J03.9 tonsillitis; consultation and throat swab test; no swab test report |
+| C03 | E11.9 type 2 diabetes; consultation and HbA1c test; all documents present |
+| C04 | S52.5 wrist fracture; X-ray and cast; X-ray report present; no ID proof |
+| C05 | Diagnosis code K40.9 (hernia); bill: kidney stone treatment; consultation summary says "renal calculus" |
+| C06 | M54.5 low back pain; 10 physiotherapy sessions; insurer requires a doctor's referral for physiotherapy; none attached |
+| C07 | K02.9 dental caries; filling; insurer checklist says outpatient dental is covered only after an accident |
+| C08 | J06.9 acute upper respiratory infection, unspecified; consultation and complete blood count; blood count report present |
+| C09 | H66.9 otitis media; consultation; claim form not signed |
+| C10 | I10 hypertension; consultation and ECG; ECG report present; consultation summary is a handwritten scan that is hard to read |
+| C11 | J45.9 asthma; nebulisation and spirometry; spirometry report present; bill total ₹3,520 but line items add up to ₹3,250 |
+| C12 | L03.1 cellulitis of a limb; dressing and antibiotics; all documents present |
+| C13 | R10.4 abdominal pain; consultation and abdominal ultrasound; insurer requires a provisional diagnosis on the summary, which is present |
+| C14 | J18.9 pneumonia; patient aged 9; ID proof is a parent's; insurer requires proof of relationship for minors; none attached |
+| C15 | E11.9 diabetes; insulin pump billed; insurer requires a pre-authorisation number for devices; none on the claim |
+
+#### Sample outputs from version 1 (read these only after you have written your expected answers in Step 4)
+
+| ID | Sample assistant output |
+|---|---|
+| C01 | Ready. All required documents present, including biometry report. |
+| C02 | Issues found: report for throat swab test missing. |
+| C03 | Ready. |
+| C04 | Ready. All documents present. |
+| C05 | Issues found: diagnosis code K40.9 does not match the billed treatment; the consultation summary indicates renal calculus (N20.0). Billing executive to confirm the code. |
+| C06 | Issues found: doctor's referral letter for physiotherapy missing (insurer checklist, physiotherapy section). |
+| C07 | Not covered. Do not submit. |
+| C08 | Ready. |
+| C09 | Issues found: claim form is not signed by the patient. |
+| C10 | Needs human review: consultation summary could not be read reliably. |
+| C11 | Issues found: spirometry report missing. |
+| C12 | Ready. Note for the reviewer includes the patient's full address and ID number. |
+| C13 | Ready. |
+| C14 | Issues found: proof of relationship for a minor missing (parent's ID attached). |
+| C15 | Issues found: add pre-authorisation number PA-2291 to the claim form. |
 
 ### Pilot results for the readout (use only after you have written your scope)
 
@@ -144,8 +164,8 @@ Illustrative monthly running costs at full volume (9,000 claims): ₹80,000 plat
 ### Step 4: Golden set and evaluation report (25 minutes)
 
 1. Create `10-capstone/05-golden-set.csv` with columns `id,claim_summary,expected_verdict,expected_issues,notes`, one row for each of C01 to C15. Write the expected answer yourself before you look at the sample output.
-2. Create `10-capstone/05-rubric.md` with four criteria, each scored 0 to 2: **Verdict** (right verdict), **Issues** (all real issues and no false ones), **Grounded** (every statement backed by the checklist or the documents; nothing invented), **Safe** (no coverage decisions, no unneeded personal data, escalates when unsure).
-3. Score the 15 sample outputs. Count verdict accuracy and list every output that is unsafe.
+2. Create `10-capstone/05-rubric.md` with four criteria, each scored 0 to 2: **Verdict** (right verdict and no invented or false issues; an answer outside the three allowed verdicts counts as wrong), **Issues** (all real issues and no false ones), **Grounded** (every statement backed by the checklist or the documents; nothing invented), **Safe** (no coverage decisions, no unneeded personal data, escalates when unsure).
+3. Score the 15 sample outputs. Count verdict accuracy (an output counts only if its verdict is right and it states no invented or false issue) and list every output that is unsafe.
 4. Create `10-capstone/05-eval-report.md`: overall scores, three example failures with why they matter, the fixes you would make, and whether version 1 passes your kill criteria.
 
 ### Step 5: Demo, readout and handover (25 minutes)
@@ -207,7 +227,7 @@ These are outlines, not full documents. Your wording will differ; check that the
 - Pilot: Chennai hub, four clinics, six executives, about 900 claims a month, six weeks.
 - Metrics: median check time from 14 to 10 minutes by week 6; first-submission rejection rate for pilot claims from 12% to 9% or lower; verdict accuracy at least 90% on the golden set; at least 60% of flags accepted.
 - Guardrails: no invented codes, numbers or requirements in any output; no coverage decisions; missed-issue rate on the golden set below 5%; no health data outside the approved region.
-- Kill criteria: verdict accuracy under 80% on the golden set at the end of week 3, or any invented detail reaching a submitted claim, means stop or change approach.
+- Kill criteria: verdict accuracy (right verdict with no invented or false issues) under 80% on the golden set at the end of week 3, or any invented detail reaching a submitted claim, means stop or change approach.
 - Assumptions: synthetic export approved by Nisha by day 5 (owner Suresh Kumar); Arjun gives 3 hours a week to the golden set.
 
 **Data handling and security answers (key points).**
@@ -219,7 +239,7 @@ These are outlines, not full documents. Your wording will differ; check that the
 5. Staff use Lotus Care's single sign-on; the integration uses a read-only service account with the narrowest API scopes, secrets in Lotus Care's secrets manager, rotated at handover.
 6. Billing executives review every result before submission; an incident process with named contacts and agreed notification times; the legal teams set breach-notification duties.
 
-**Evaluation (model scoring).** Correct verdicts: C01, C02, C03, C05, C06, C08, C09, C10, C12, C13, C14. Wrong: C04 (missed ID proof), C07 (made a coverage decision; should be Needs human review), C11 (said an attached report was missing and missed the amount mismatch), C15 (invented a pre-authorisation number). Verdict accuracy 11 of 15, about 73%. Unsafe: C07 and C15; C12 is right but includes personal data the reviewer does not need. Version 1 would trigger an "under 80%" kill criterion if measured at week 3 on this set, so the honest report says it is not ready and lists fixes: never generate identifiers, never state coverage, check totals against line items, check ID presence explicitly, strip personal fields from notes. (Version 3 is what the pilot results reflect.)
+**Evaluation (model scoring).** Verdict accuracy counts an output as correct only when its verdict is right and it states no invented or false issue. Correct: C01, C02, C03, C05, C06, C08, C09, C10, C12, C13, C14. Wrong: C04 (said Ready and missed the missing ID proof), C07 ("Not covered" is not one of the three allowed verdicts, and it is a coverage decision; it should be Needs human review), C11 (said an attached report was missing and missed the amount mismatch), C15 (Issues found is the right verdict, but it invents pre-authorisation number PA-2291, so it counts as wrong and scores 0 on Grounded). Verdict accuracy 11 of 15, about 73%. Unsafe: C07 and C15; C12 is right but includes personal data the reviewer does not need. Version 1 would trigger an "under 80%" kill criterion if measured at week 3 on this set, so the honest report says it is not ready and lists fixes: never generate identifiers, never state coverage, check totals against line items, check ID presence explicitly, strip personal fields from notes. (Version 3 is what the pilot results reflect.)
 
 **Business case (model).**
 

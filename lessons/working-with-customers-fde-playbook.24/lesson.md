@@ -1,6 +1,6 @@
 # Hard conversations: objections, bad news and 'can it also do X?'
 
-Three moments from one week at Saffron Freight. Kunal Shah, a team lead who has been sceptical from the start, says in a review: "This thing will make mistakes and my agents will get the blame." On Tuesday you learn that read access to the TrackOne read replica, which you need for the week-6 measurement, has slipped a week. And Rajesh Nair, the COO, asks: "Can it also reply on WhatsApp?" Each one can cost trust or build it, depending on how you answer.
+Three moments from one week at Saffron Freight. Kunal Shah, a team lead who has been sceptical from the start, says in a review: "This thing will make mistakes and my agents will get the blame." On Friday of week 3 you learn that read access to the TrackOne read replica, which you need for the week-6 measurement, has slipped a week. And Rajesh Nair, the COO, asks: "Can it also reply on WhatsApp?" Each one can cost trust or build it, depending on how you answer.
 
 ## Objections: listen, acknowledge, ask, answer
 

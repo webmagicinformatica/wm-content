@@ -12,20 +12,20 @@ On most engagements, getting access takes longer than building. Each item has it
 - data access that someone has approved in writing;
 - sometimes a customer laptop, a badge or a background check.
 
-So you request all of them on day one, not on the day you need them. Each request gets a named owner and a due date, and those dates go into the scope document's assumptions ("Saffron provides read access to TrackOne by day 3"). Then a late item shows up as a risk you can discuss, not as a silent slip in week four.
+So you request all of them on day one, not on the day you need them. Each request gets a named owner and a target date. The scope document's assumption is the outer limit ("Saffron provides read access to HelpDesk Cloud and TrackOne by day 5"), so a missed target shows up early as a risk you can discuss, not as a silent slip in week four.
 
 ## A week-one checklist
 
 Keep one table and review it every day of the first week.
 
-| What | Owner at customer | Due |
+| What | Owner at customer | Target |
 |---|---|---|
 | SSO accounts for the FDE and one Aster AI colleague | Anil Desai (IT platform) | Day 1 |
 | VPN access, or a confirmation that none is needed | Anil Desai | Day 2 |
 | HelpDesk Cloud sandbox with API access | Anil Desai | Day 2 |
-| TrackOne read-only API client (test environment) | Anil Desai | Day 3 |
+| Security review kick-off and questionnaire | Fatima Sheikh (information security) | Day 3 |
+| TrackOne read-only API client (test environment) | Anil Desai | Day 4 |
 | Redacted export of 200 sample WISMO tickets | Meera Iyer (VP Customer Support) | Day 4 |
-| Security review kick-off and questionnaire | Fatima Sheikh (information security) | Day 5 |
 | Two agents to try early drafts | Priya Menon, Kunal Shah (team leads) | Day 5 |
 
 If an owner says "I'm not the right person", ask who is and update the table on the spot.
@@ -65,7 +65,7 @@ Their process may need a ticket, an approval and a window two days away. A short
 
 ## Worked example
 
-On day three, Saffron's TrackOne client is still not ready. You do not wait silently. You email Anil with the original request date, ask for a new date, and log it in the RAID log as a dependency at risk. Meanwhile you build against the redacted export and a stubbed TrackOne response, so the delay costs a day, not a week.
+On day four, Saffron's TrackOne client misses its target date. You do not wait silently. You email Anil with the original request date, ask for a new date, and log it in the RAID log as a dependency at risk. Meanwhile you build against the redacted export and a stubbed TrackOne response, so the delay costs a day, not a week.
 
 ## Try it
 
@@ -73,7 +73,6 @@ On day three, Saffron's TrackOne client is still not ready. You do not wait sile
 2. Write a week-one checklist with the three columns: what, owner at customer, due.
 3. Add the deployment model and one sentence on what it changes for you.
 4. List the five working agreements and who you would ask about each.
-5. Nothing was created outside your notes, so there is nothing to clean up.
 
 ## Common mistakes
 

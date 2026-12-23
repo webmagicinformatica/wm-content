@@ -15,7 +15,7 @@ Enterprise customers review every new vendor and integration. Expect:
 
 Reviewers start with the diagram. It shows every system, and every arrow is labelled with four facts:
 
-1. **What data** moves (for example, "masked ticket text").
+1. **What data** moves (for example, "raw ticket text; masked before the model sees it").
 2. **How it is encrypted** in transit (TLS) and at rest.
 3. **Where it is stored** when it arrives, and in which region.
 4. **Who can access it** there.
@@ -25,7 +25,8 @@ For the Saffron pilot:
 | From | To | Data | Encryption | Stored | Access |
 |---|---|---|---|---|---|
 | Agent's browser | HelpDesk Cloud | Login, ticket views | TLS; Saffron SSO | HelpDesk Cloud (Saffron's tenant) | Saffron agents |
-| HelpDesk Cloud | Aster AI service | Masked ticket text | TLS | Not stored beyond logs | Aster AI service only |
+| HelpDesk Cloud | Redaction (Aster service, in-region) | Raw ticket text; masked before the model sees it | TLS | Not stored | Aster AI service only |
+| Redaction (Aster service, in-region) | Aster AI model | Masked ticket text | Stays inside the region | Not stored beyond logs | Aster AI service only |
 | Aster AI service | TrackOne API | Shipment number; status returned | TLS; read-only OAuth token | Not stored | Pilot service identity |
 | Aster AI service | Pilot logs | Prompts, outputs, tool calls | Encrypted at rest | Region Saffron approved, agreed retention | Named Aster AI and Saffron engineers |
 | Aster AI service | HelpDesk Cloud | Draft reply | TLS | Ticket record | Agent approves before sending |
@@ -70,7 +71,6 @@ Question: "Is customer data used to train AI models?" A weak answer is "No." A s
 1. Draw the data-flow diagram of a system you know, with every arrow labelled with data, encryption, storage and access.
 2. Write answers to three questions: training on data, where inference runs, and how prompts are logged.
 3. Mark each answer as fact, plan or to confirm.
-4. Nothing was created outside your notes, so there is nothing to clean up.
 
 ## Common mistakes
 

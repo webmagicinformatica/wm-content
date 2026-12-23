@@ -43,7 +43,7 @@ def accept(event: dict) -> int:
     return 200
 ```
 
-In production, `seen` is a database table with a unique constraint on the event id, so two workers cannot both process the same event.
+In production, `seen` is a database table with a unique constraint on the event id, so two workers cannot both process the same event. Store the event and its id in one transaction (an inbox table that the worker reads), or mark an id processed only after the worker finishes; otherwise a crash between "mark as seen" and "put on the queue" loses the event for good.
 
 ## Batch files
 
@@ -73,14 +73,13 @@ Prefer the customer's supported, documented interfaces. Scraping screens or read
 
 ## Worked example
 
-For Saffron, you choose HelpDesk Cloud webhooks for new tickets (near real time, with a nightly poll as a safety net for missed events) and direct TrackOne API calls for status lookups (one call per ticket, well within rate limits). Each choice and its reasons go into the integration contract.
+For Saffron, you choose HelpDesk Cloud webhooks for new tickets (near real time, with a poll every 15 minutes as a safety net for missed events) and direct TrackOne API calls for status lookups (one call per ticket, well within rate limits). Each choice and its reasons go into the integration contract.
 
 ## Try it
 
 1. Pick a SaaS product you use that offers webhooks and open its webhook documentation.
 2. Find how it signs deliveries, how it retries, and which field could serve as an idempotency key.
 3. Write a five-line integration contract for one event type.
-4. Nothing was created, so there is nothing to clean up.
 
 ## Common mistakes
 

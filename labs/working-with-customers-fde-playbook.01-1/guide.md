@@ -48,7 +48,7 @@ All customer names and data in this folder are fictional.
 
 ## 2. Collect three current FDE job ads
 
-1. Search a job board or company career pages for "Forward Deployed Engineer". Several AI companies hire for the role (for example OpenAI, Anthropic, Cohere, Scale and Sierra), and so do data and software companies such as Palantir. Titles vary, so also look for close variants such as "Forward Deployed Software Engineer".
+1. Search a job board or company career pages for "Forward Deployed Engineer". Several AI companies hire for the role (for example OpenAI, Anthropic, Cohere and Scale), and so do data and software companies such as Palantir; others hire FDEs or similar customer-facing engineering roles under other titles. Titles vary, so also look for close variants such as "Forward Deployed Software Engineer".
 2. Pick three ads that are open now, ideally from three different companies.
 3. Create `01-job-ads.md` and paste each ad's **responsibilities** and **requirements** as bullet lists, using this template:
 

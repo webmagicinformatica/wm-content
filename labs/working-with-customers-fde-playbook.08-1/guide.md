@@ -120,4 +120,4 @@ Nothing to clean up. Keep the run-of-show: the executive readout lab reuses its 
 **Hard question 3: cost (Rajesh).**
 *Acknowledge:* "Before scaling, you need to know the cost and whether it pays back."
 *Ask:* "Which matters more for your decision: the monthly cost, or the payback compared with agent time?"
-*Answer:* "I won't guess a price today; Vikram Rao, our account executive, owns pricing and will bring it to the readout. What I can show is the method: minutes saved per WISMO ticket, times monthly WISMO volume, times your ₹450 loaded hourly cost, minus the full cost, including agents' review time, in a conservative and an expected column. That's why we'd like a finance contact to check the inputs before week 6."
+*Answer:* "I won't guess a price today; Vikram Rao, our account executive, owns pricing and will bring it to the readout. What I can show is the method: minutes saved per WISMO ticket, times monthly WISMO volume, times your ₹450 loaded hourly cost, minus the full cost, including team leads' quality reviews, in a conservative and an expected column. That's why we'd like a finance contact to check the inputs before week 6."

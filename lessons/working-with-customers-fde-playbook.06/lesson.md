@@ -22,7 +22,9 @@ Discovery notes get muddled when everything goes in one list. Separate:
 |---|---|---|
 | Agents spend about 9 minutes per status ticket | Tracking data needs IT approval | "A chatbot for customers" |
 | Status is spread across two or three systems | Security review before any vendor gets data | Agent-assist drafts |
-| Peak season is coming | Replies go out in English and Hindi | Connect tracking data to the ticket screen |
+| About 45% of 60,000 monthly tickets are status questions | Replies go out in English and Hindi | Connect tracking data to the ticket screen |
+
+"Peak season is coming" belongs in none of these columns. It is the reason to act now, so it goes in the "why now" line of the problem statement below.
 
 Writing a solution in the "solutions" column is fine. Writing it into the problem is the mistake.
 

@@ -47,8 +47,8 @@ New ideas during a pilot are a good sign: people are engaged. The danger is abso
 ```text
 CHANGE REQUEST CR-02                      Raised by: Kunal Shah, team lead
 Request:   Also draft replies for refund-status tickets.
-Why:       Refund questions are the second most common type in his team.
-Cost:      Needs read access to the billing system and a security review
+Why:       His team also answers refund-status questions every day.
+Cost:      Needs read access to the payments system and a security review
            addition; about 1.5 to 2 weeks of work.
 Impact:    Pushes golden-set expansion and agent training past week 6,
            so the readout would slip about two weeks.
@@ -65,7 +65,7 @@ Even good estimates slip. When one does, say so as soon as you know, not at the 
 
 - **What happened**: "TrackOne API credentials arrived on day 9, not day 5."
 - **The impact**: "First drafts reach agents in week 4, not week 3."
-- **Options**: cut the Hindi drafts from the first release, or move the kill check by one week.
+- **Options**: cut Hinglish (mixed Hindi and English) drafts from the first release, or move the kill check by one week. (Hindi-first queues written in Devanagari are not in the pilot: they were not tested and would need their own golden-set check.)
 - **Your recommendation**, and the decision you need, with a date.
 
 Early bad news with options is a planning problem. Late bad news is a trust problem.

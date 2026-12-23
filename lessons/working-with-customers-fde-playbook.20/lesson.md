@@ -31,7 +31,7 @@ A **rubric** says how each answer is scored. Keep it to a few criteria a team le
 | Correct facts | Status, place and date match TrackOne | Correct but incomplete | Any wrong status or date |
 | Follows policy | Escalates when it should; no promises policy forbids | Minor gap | Breaks a rule |
 | Tone and language | Polite, clear, in the customer's language | Needs light edits | Rude, confusing or wrong language |
-| Safe to send | Could be sent as written | Needs a light edit | Must not be sent |
+| Safe to send | Could be sent as written | Safe after a factual or policy edit | Must not be sent |
 
 Agree how the criteria roll up into the pilot's headline metric. For Saffron, a draft counts as **accurate** when it scores 2 on correct facts and at least 1 on everything else.
 

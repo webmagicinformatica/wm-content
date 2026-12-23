@@ -36,6 +36,8 @@ A typical response:
 {"access_token": "eyJ...", "token_type": "Bearer", "expires_in": 3600, "scope": "shipments.read"}
 ```
 
+The environment variables keep the secret out of your shell history, but curl still receives it on its own command line, where other users of the same machine can see it in the process list. Beyond a quick test, put the credentials in a config file that only you can read and pass it with `curl -K`, or use the SDK's secret-manager integration.
+
 `expires_in` is the lifetime in seconds, set by the server. Check the granted `scope`: it can be narrower than what you asked for. TrackOne at Saffron uses exactly this flow.
 
 ### Authorization code: acting for a user
@@ -81,7 +83,7 @@ When an AI assistant reads data on a user's behalf, it must see only what that u
 1. Find the developer documentation of an API you use and look for its OAuth 2.0 section.
 2. Note which flows it supports, the token endpoint, and the scopes it defines.
 3. Pick the narrowest scope that would let an integration read one kind of record.
-4. Nothing was created, so there is nothing to clean up. If you did create a test client or key, delete it.
+4. If you created a test client or key while exploring, delete it.
 
 ## Common mistakes
 

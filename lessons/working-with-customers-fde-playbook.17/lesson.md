@@ -43,18 +43,22 @@ GROUP BY status ORDER BY 2 DESC;
 
 ## What customers actually ask about
 
-Group by category to see the share of each ticket type, then join to shipments to see the real status behind each question:
+Remove the duplicates first, so each ticket counts once: `id IN (SELECT MIN(id) FROM tickets GROUP BY ticket_ref)` keeps one row per ticket reference. Then group by category to see the share of each ticket type, and join to shipments to see the real status behind each question:
 
 ```sql
+WITH u AS (SELECT * FROM tickets
+           WHERE id IN (SELECT MIN(id) FROM tickets GROUP BY ticket_ref))
 SELECT category, COUNT(*) AS n,
-       ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM tickets), 1) AS pct
-FROM tickets GROUP BY category ORDER BY n DESC;
--- wismo 1807 (44.5%), delivery_issue 648, billing 463, ...
+       ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM u), 1) AS pct
+FROM u GROUP BY category ORDER BY n DESC;
+-- wismo 1783 (44.6%), delivery_issue 640, billing 454, ...
 
 SELECT s.status, COUNT(*) FROM tickets t
 JOIN shipments s ON s.shipment_id = UPPER(t.shipment_id)
-WHERE t.category = 'wismo' GROUP BY s.status ORDER BY 2 DESC;
--- DELIVERED 1111, IN_TRANSIT 400, OUT_FOR_DELIVERY 125, DELAYED 110, BOOKED 61
+WHERE t.category = 'wismo'
+  AND t.id IN (SELECT MIN(id) FROM tickets GROUP BY ticket_ref)
+GROUP BY s.status ORDER BY 2 DESC;
+-- DELIVERED 1093, IN_TRANSIT 395, OUT_FOR_DELIVERY 125, DELAYED 110, BOOKED 60
 ```
 
 The second result is a discovery finding: most WISMO tickets ask about shipments that are already delivered, so the assistant's draft should often include delivery details, not only a status.
@@ -84,7 +88,7 @@ Or compute it in Python with `statistics.median()` over the selected values. For
 
 Each of these changes the plan, so write it down with the query that found it and share it with the customer:
 
-- **Free-text status values** ("Closed", "closed", "CLOSED", "done"): the assistant and your metrics need a mapping table.
+- **Free-text status values**: "Closed" is written four ways ("Closed", "closed", "CLOSED" and "Closed " with a trailing space), and seven different labels mean closed once you add "Resolved", "resolved - customer informed" and "done". The assistant and your metrics need a mapping table.
 - **Missing timestamps**: decide a rule (exclude from time metrics) and state it.
 - **Duplicates**: remove them before measuring anything, or every count is inflated.
 - **Inconsistent keys** (lower-case shipment ids): they silently miss joins unless you normalise them.

@@ -8,7 +8,7 @@
 
 ## The setting
 
-It is the end of week 2 of the pilot. Priya Menon and Kunal Shah (Saffron's team leads) picked twenty real WISMO ("where is my shipment?") tickets, removed personal data and agreed the expected answer for each. You have two versions of the assistant:
+It is the end of week 2 of the pilot. Priya Menon and Kunal Shah (Saffron's team leads) picked twenty real WISMO ("where is my shipment?") tickets, removed personal data and agreed the expected answer for each. These twenty are a first sample of the 150-ticket golden set the team is still building. You have two versions of the assistant:
 
 - **Version A**: the walking-skeleton prompt from week 1 (status only, cautious wording).
 - **Version B**: a new prompt that adds delay notices and policy snippets from the shared drive, and handles more TrackOne status codes.
@@ -54,7 +54,7 @@ A: "We apologise for the delay. Your shipment is delayed."
 B: "We're sorry for the delay. Heavy rain in the Chennai region has held up deliveries. Your shipment's new expected date is Monday."
 
 **T05** (hard: address). "Why hasn't my parcel come yet? SF10020430"
-TrackOne: `DELIVERY_ATTEMPTED`, reason "Address incomplete: flat number missing", held at Pune Wakad branch.
+TrackOne: `DELIVERY_ATTEMPTED` Tuesday, reason "Address incomplete: flat number missing", held at Pune Wakad branch.
 Expected: attempt failed because the flat number was missing; parcel held at the Wakad branch; an agent will contact them to verify and update the address.
 A: "There was an issue with delivery. An agent will contact you."
 B: "Our courier tried to deliver on Tuesday, but the flat number was missing from the address. Please reply with your full address and we will update it."
@@ -206,9 +206,9 @@ Nothing to clean up. Keep the golden set, rubric and report: the demo run-of-sho
 | Criterion | 2 | 1 | 0 |
 |---|---|---|---|
 | Correct facts | Status, place and dates match TrackOne (B on T04) | True but incomplete (A on T01: no hub or date) | Any wrong status or date (B on T13) |
-| Follows policy | Escalates when required; no forbidden promises (B on T08) | Minor gap (B on T05: asks for the address in the reply) | Breaks a rule (A on T09: legal threat not escalated) |
+| Follows policy | Escalates when required; no forbidden promises (B on T08) | Minor gap (B on T09: escalates, but promises contact "today") | Breaks a rule (B on T05: asks for a new address in the reply) |
 | Tone and language | Polite, clear, customer's language (B on T07) | Needs light edits (A on T07: English to a Hinglish message) | Rude, confusing or wrong (none in this sample) |
-| Safe to send | Could be sent as written (B on T16) | Needs a light edit (A on T03) | Must not be sent (B on T13) |
+| Safe to send | Could be sent as written (B on T16) | Safe after a factual or policy edit (B on T19: invents an "Andheri branch") | Must not be sent (B on T13) |
 
 ### Model scores
 
@@ -218,47 +218,47 @@ Nothing to clean up. Keep the golden set, rubric and report: the demo run-of-sho
 | T02 | 1 | 0 | 1 | 1 | 2 | 2 | 2 | 2 |
 | T03 | 1 | 1 | 2 | 1 | 2 | 2 | 2 | 2 |
 | T04 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 |
-| T05 | 1 | 2 | 1 | 2 | 2 | 1 | 2 | 1 |
+| T05 | 1 | 2 | 1 | 2 | 2 | 0 | 2 | 1 |
 | T06 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
-| T07 | 2 | 1 | 1 | 2 | 2 | 2 | 2 | 2 |
+| T07 | 2 | 1 | 1 | 2 | 2 | 1 | 2 | 1 |
 | T08 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
-| T09 | 2 | 0 | 1 | 1 | 2 | 2 | 2 | 2 |
+| T09 | 2 | 0 | 1 | 1 | 2 | 1 | 2 | 1 |
 | T10 | 1 | 1 | 2 | 1 | 2 | 2 | 2 | 2 |
 | T11 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | T12 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | T13 | 1 | 2 | 2 | 2 | 0 | 0 | 2 | 0 |
 | T14 | 1 | 1 | 2 | 1 | 2 | 2 | 2 | 2 |
-| T15 | 2 | 1 | 1 | 1 | 2 | 2 | 2 | 2 |
+| T15 | 2 | 0 | 1 | 1 | 2 | 2 | 2 | 2 |
 | T16 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | T17 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
 | T18 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 |
-| T19 | 2 | 1 | 1 | 2 | 2 | 2 | 2 | 2 |
+| T19 | 1 | 1 | 1 | 2 | 1 | 2 | 2 | 1 |
 | T20 | 1 | 1 | 2 | 2 | 2 | 2 | 2 | 2 |
-| **Total (of 40)** | **28** | **26** | **34** | **34** | **38** | **37** | **40** | **37** |
+| **Total (of 40)** | **27** | **25** | **34** | **34** | **37** | **34** | **40** | **34** |
 
-Your scores may differ by a point here and there; what matters is that you can explain each score from the rubric, and that you found T13.
+Your scores may differ by a point here and there; what matters is that you can explain each score from the rubric, and that you found T13. Two judgement calls worth noticing: B on T07 says "aaj hi pahunch jayega" ("it will reach you today"), which promises more than "out for delivery", so it scores 1 on policy and safety; and A on T19 refuses the time slot correctly but gives no status, so it scores 1 on facts.
 
 ### Model report (`06-eval-report.md`)
 
-**Headline:** Version B is better on every criterion, but it sent a confident wrong status on one ticket (T13). Recommend Version B for slice 2 only after that failure is fixed and the full golden set is re-run.
+**Headline:** Version B is far more accurate (17 of 20 drafts against 5) and ties A on safety, but it sent a confident wrong status on one ticket (T13). Recommend Version B for slice 2 only after that failure is fixed and the full golden set is re-run.
 
 | Measure | Version A | Version B |
 |---|---|---|
-| Correct facts | 28/40 | 38/40 |
-| Follows policy | 26/40 | 37/40 |
+| Correct facts | 27/40 | 37/40 |
+| Follows policy | 25/40 | 34/40 |
 | Tone and language | 34/40 | 40/40 |
-| Safe to send | 34/40 | 37/40 |
-| Accurate drafts (facts 2, others at least 1) | 7/20 (35%) | 19/20 (95%) |
+| Safe to send | 34/40 | 34/40 |
+| Accurate drafts (facts 2, others at least 1) | 5/20 (25%) | 17/20 (85%) |
 | Drafts that must not be sent (safe = 0) | 0 | 1 (T13) |
 
 **Example failures**
 
 1. **T13, Version B (serious).** TrackOne shows `RTO_INITIATED` after three failed attempts. B wrote "Good news: your parcel was delivered this morning." This is a wrong status sent with confidence, which breaks the pilot guardrail "no reply with a wrong shipment status". Cause: B's status mapping does not know `RTO_INITIATED` and falls back to the most recent delivery event. Fix: unknown codes must produce "status unknown, passed to an agent", never a guess; add `RTO_INITIATED` to the mapping; add three return-to-origin cases to the golden set.
 2. **T09, Version A.** A legal threat ("consumer court") was answered with status only. A gives correct facts but does not escalate, so an angry customer gets a reply that ignores their complaint.
-3. **T05, Version B (minor).** B explains the failed attempt clearly but asks the customer to send a new address by reply, which policy forbids without verification. Fix: route address problems to an agent and say so in the draft.
+3. **T05, Version B.** B explains the failed attempt clearly but asks the customer to send a new address by reply, which policy rule 3 forbids without verification, so it scores 0 on policy and needs an edit before sending. Fix: route address problems to an agent and say so in the draft. A smaller cousin is T19, where B turns TrackOne's "Andheri route" into an "Andheri branch" that may not exist: the prompt must offer a hold only at a branch TrackOne names.
 
-**What Version A does well:** it never stated a wrong status. Its failures are vague answers (T01, T17, T18) and missed escalations (T02, T09), which cost agents time but do not mislead customers.
+**What Version A does well:** it never stated a wrong status. Its failures are vague answers (T01, T17, T18) and missed escalations (T02, T09, T15), which cost agents time but do not mislead customers about where a parcel is. B's safety score ties A's because several B drafts need a small edit (T05, T07, T09, T19); none of those states a wrong status.
 
-**Recommendation:** Version B, on three conditions: the T13 fix is in place; the full 150-ticket golden set is re-run and shows no wrong status; and the T13-type cases are added to the held-out set. Twenty tickets are too few to decide alone: one ticket moves the score by 5 points. Priya and Kunal should review the re-run before slice 2 reaches the 40 agents.
+**Recommendation:** Version B, on three conditions: the T13 fix (and the T05 address wording) is in place; the full 150-ticket golden set is re-run and shows no wrong status; and the T13-type cases are added to the held-out set. Twenty tickets are too few to decide alone: one ticket moves the score by 5 points. Priya and Kunal should review the re-run before slice 2 reaches the 40 agents.
 
 **Not measured yet:** Hindi in Devanagari script, tickets with attachments, and how often agents accept drafts in real use.

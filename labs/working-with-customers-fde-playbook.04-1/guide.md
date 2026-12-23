@@ -41,7 +41,7 @@ Saffron Freight, Aster AI, HelpDesk Cloud, TrackOne and every person below are f
 ## Step 2: Draw the data-flow diagram
 
 1. Create `04-data-flow.md` with a heading `# Saffron Freight pilot: data flow`.
-2. Draw every system from the table above. Use Mermaid, or draw it in any tool and save it as `04-data-flow.png` in the same folder.
+2. Draw every system from the table above, plus the redaction step: part of the Aster AI service, in Saffron's region, which masks names and phone numbers in the ticket text before the model sees it. Use Mermaid, or draw it in any tool and save it as `04-data-flow.png` in the same folder.
 3. Label **every** arrow with four things: the data that moves, encryption in transit, where it is stored, and who can access it.
 4. Draw a box or a note for the residency boundary: the cloud region Saffron chooses.
 
@@ -50,7 +50,8 @@ A starting point you can paste and complete:
 ```mermaid
 flowchart LR
   A[Agent browser] -->|"login via Saffron SSO; TLS"| H[HelpDesk Cloud]
-  H -->|"new-ticket webhook: masked ticket text; TLS; signed"| S[Aster AI service]
+  H -->|"new-ticket webhook: raw ticket text, masked before the model sees it; TLS; signed"| X["Redaction (Aster service, in-region)"]
+  X -->|"???"| S[Aster AI service]
   S -->|"???"| T[TrackOne API]
   S -->|"???"| L[(Pilot logs)]
   S -->|"???"| H
@@ -87,7 +88,7 @@ Rules: never write "yes" to a control that does not exist yet; route certificati
 ## Check your work
 
 - `04-week-one.md` has at least six access requests, each with an owner at Saffron and a due date, plus environments and five working agreements.
-- Your data-flow diagram shows HelpDesk Cloud, the Aster AI service, TrackOne, the pilot logs and SSO, and every arrow states data, encryption, storage and access.
+- Your data-flow diagram shows HelpDesk Cloud, the redaction step, the Aster AI service, TrackOne, the pilot logs and SSO, and every arrow states data, encryption, storage and access.
 - `04-security-answers.md` has twelve answers, each marked fact, plan or to confirm, with no "yes" to a control that does not exist.
 - `04-data-handling.md` classifies every field, excludes the ones the pilot does not need, and states storage, retention and deletion.
 - Compare with the model answer below and fix any gap.
@@ -104,21 +105,25 @@ Nothing to clean up. Keep all four documents: the integration lab in the next se
 |---|---|---|
 | SSO accounts for FDE and one Aster AI engineer | Anil Desai | Day 1 |
 | HelpDesk Cloud sandbox with API access | Anil Desai | Day 2 |
-| TrackOne read-only client, test environment | Anil Desai | Day 3 |
+| Security review kick-off | Fatima Sheikh | Day 3 |
+| TrackOne read-only client, test environment | Anil Desai | Day 4 |
 | Redacted export of 200 WISMO tickets | Meera Iyer | Day 4 |
-| Security review kick-off | Fatima Sheikh | Day 5 |
 | Two agents for early feedback | Priya Menon, Kunal Shah | Day 5 |
+
+The due dates are targets. The scope document's assumption stays the outer limit: HelpDesk Cloud and TrackOne read access by day 5.
 
 **Data-flow diagram.**
 
 ```mermaid
 flowchart LR
   subgraph R["Cloud region chosen by Saffron"]
+    X["Redaction (Aster service, in-region)"]
     S[Aster AI service]
     L[(Pilot logs)]
   end
   A[Agent browser] -->|"login via Saffron SSO; TLS; agents only"| H[HelpDesk Cloud]
-  H -->|"webhook: masked ticket text + shipment no.; TLS; HMAC-signed; not stored beyond logs"| S
+  H -->|"webhook: raw ticket text + shipment no., masked before the model sees it; TLS; HMAC-signed; not stored"| X
+  X -->|"masked ticket text + shipment no.; in-region; not stored beyond logs; Aster service only"| S
   S -->|"shipment no. in, status out; TLS; OAuth token, shipments.read; not stored"| T[TrackOne API]
   S -->|"prompts, outputs, tool calls; encrypted at rest; agreed retention; named engineers"| L
   S -->|"draft reply; TLS; saved in ticket; agent approves before sending"| H
@@ -128,7 +133,7 @@ flowchart LR
 
 - *Q3 Model training:* "Under the Aster AI contract, customer data is not used to train models. We will confirm the workspace setting for Saffron in writing." [To confirm with Aster AI security]
 - *Q4 Retention:* "Pilot data and logs are kept until the readout plus an agreed number of days, then deleted by Aster AI; Saffron IT receives written confirmation. The exact period is agreed by week 2." [Plan: week 2]
-- *Q9 Prompt injection:* "The assistant's tools are read-only except one that creates a draft. It cannot send, refund or change records, and an agent approves every draft. Ticket text is treated as untrusted input." [Fact for the design; Plan: tested in week 3]
+- *Q9 Prompt injection:* "The assistant's tools are read-only except one that creates a draft. It cannot send, refund or change records; an agent reviews every draft and sends it from HelpDesk Cloud. Ticket text is treated as untrusted input." [Fact for the design; Plan: tested in week 3]
 - *Q11 Certifications:* "Aster AI holds a SOC 2 Type II report and an ISO/IEC 27001 certificate. Our security team will share the report under NDA." [To confirm with Aster AI security]
 - *Q12 Residency:* "Inference and logs run in the cloud region Saffron selects. HelpDesk Cloud's own hosting is covered by Saffron's existing contract with that vendor." [Fact for Aster AI; to confirm for subprocessors]
 
@@ -136,7 +141,7 @@ flowchart LR
 
 | Field | Classification | Used? | Masking |
 |---|---|---|---|
-| Ticket text | Personal (may contain names, phones) | Yes | Names and phone numbers replaced before sending |
+| Ticket text | Personal (may contain names, phones) | Yes | Names and phone numbers masked by the redaction step (Aster service, in-region) before the model sees it |
 | Shipment number | Personal (linkable to a person) | Yes | None (needed for lookup) |
 | TrackOne status, last scan, promised date | Internal | Yes | None |
 | Customer name, phone, email, address | Personal | No | Not sent |

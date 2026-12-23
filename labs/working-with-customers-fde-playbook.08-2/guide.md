@@ -33,7 +33,7 @@ It is Friday of pilot week 3. The weekly meeting with Meera Iyer, Priya Menon, K
 
 **Requests and decisions**
 
-- Kunal asked again for refund-status tickets. This was already decided in the week-3 Tuesday call: deferred to phase two (needs a payments-system connection). Not written down yet.
+- Kunal asked again for refund-status tickets. Meera Iyer already decided this by email on Tuesday of week 3: deferred to phase two (needs a payments-system connection). Not written down yet.
 - Rajesh, at the end of the meeting: "Can it also reply on WhatsApp? Half our sellers' customers write to us there." WhatsApp is out of scope in the signed pilot scope. Saffron has no WhatsApp channel connected to HelpDesk Cloud. Meera raised the same idea in week 2 and it was logged as a change request. Adding it now would need a new channel connection, a security review with Fatima's team and, at your estimate, about three extra weeks. Whether Aster AI's product supports WhatsApp as a channel is a question for Lena Fischer (product manager); don't promise anything. Rajesh agreed with Meera at the meeting: not in this pilot; bring the options to the week-6 readout.
 
 **Other**
@@ -62,7 +62,7 @@ It is Friday of pilot week 3. The weekly meeting with Meera Iyer, Priya Menon, K
 
 1. Create `08-decisions.md`.
 2. Write a decision record for Rajesh's WhatsApp request: number, title, date, decided by, context, decision, options rejected, consequences, follow-up with owner and date.
-3. Write the refund-status decision as a record too; it was made on Tuesday but never written down.
+3. Write the refund-status decision as a record too; Meera agreed it by email on Tuesday but it was never written up.
 
 ## Check your work
 
@@ -140,7 +140,7 @@ Follow-up: Aster FDE asks Lena Fischer what Aster AI's product supports, by
 
 ```text
 D-03: Refund-status tickets deferred to phase two
-Date: Tuesday, week 3 (call); recorded Friday, week 3
+Date: Tuesday, week 3 (Meera Iyer, by email); recorded Friday, week 3
 Decided by: Meera Iyer
 Context: Kunal Shah asked for refund-status tickets; they need a connection
   to the payments system, which is not in the pilot scope.

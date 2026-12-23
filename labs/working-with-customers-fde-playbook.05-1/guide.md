@@ -371,7 +371,7 @@ Delete `saffron.db` when you finish if you like; the setup script can recreate i
 
 **Data-quality findings.**
 
-1. **Free-text status values.** "Closed" is written at least five ways, including one with a trailing space, plus "Resolved", "resolved - customer informed" and "done". Impact: metrics and the assistant need a mapping table from raw status to a small set of states; ask Saffron which values mean "resolved".
+1. **Free-text status values.** "Closed" is written four ways (`Closed`, `closed`, `CLOSED` and `Closed ` with a trailing space), and with `Resolved`, `resolved - customer informed` and `done`, seven different labels mean closed. Impact: metrics and the assistant need a mapping table from raw status to a small set of states; ask Saffron which values mean "resolved".
 2. **Duplicate tickets.** 60 tickets were imported twice. Impact: deduplicate on `ticket_ref` before every metric; ask Anil how the export was produced so the pilot's data feed does not repeat it.
 3. **Shipment ids in lower case.** 90 WISMO rows use ids like `sf10069486`, which miss the join. Impact: normalise ids with `UPPER()` before every lookup, and the assistant's `get_shipment_status` tool must do the same.
 4. **Missing timestamps.** 32 tickets have no `created_at`. Impact: exclude them from time-based metrics and say so in the report.

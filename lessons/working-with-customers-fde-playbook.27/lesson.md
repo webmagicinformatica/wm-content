@@ -45,7 +45,7 @@ For Saffron, the illustrative monthly running costs are ₹1,20,000 for usage, �
 
 ## Show a range, not one number
 
-One number invites one argument. A range with the assumptions written next to it invites a discussion. Show at least two columns:
+One number invites one argument. A range with the assumptions written next to it invites a discussion. Show at least two columns, and say which rollout they describe. This table is Saffron's **full rollout**, Pune and Coimbatore, which goes ahead only if Coimbatore passes its own check:
 
 | | Conservative | Expected |
 |---|---|---|
@@ -60,12 +60,14 @@ Write the assumptions under the table:
 
 1. Volumes and the hourly cost are Saffron's; the 2.5-minute saving is from 40 agents in Pune over six weeks.
 2. The conservative column counts savings only on accepted drafts, because the saving on heavily edited drafts is less certain.
-3. The saving uses medians. A few very long tickets pull the average up, so the median is the safer figure per ticket.
+3. We use the median saving as a cautious per-ticket estimate. Strictly, monthly totals depend on the average saving, which we also checked; a few very long tickets pull the average up, so it is the less cautious figure.
 4. Costs are the same in both columns because every WISMO ticket gets a draft, accepted or not.
+
+The recommendation, though, is phase one in Pune only, so give that line too. If Pune handles about 60% of the tickets (a figure to confirm with Meera Iyer), phase one covers 16,200 WISMO tickets a month: 675 hours, or ₹3,03,750 expected and ₹2,06,550 conservative. Usage charges fall to about ₹72,000 while the other costs stay the same, so costs are ₹1,51,000 and the net value is ₹1,52,750 expected and ₹55,550 conservative. Smaller, but still positive in both columns.
 
 ## Value that isn't money
 
-Some benefits are real but hard to price: customers get answers sooner, fewer replies quote the wrong status, and agents spend less time switching between systems. Describe them in plain words and back them with what you saw ("agents said the drafts remove two or three system look-ups per ticket"). Do not turn them into rupees with invented multipliers.
+Some benefits are real but hard to price: customers get answers sooner, agents spend less time switching between systems, and new agents get a worked example for every reply. Describe them in plain words and back them with what you saw ("agents said the drafts remove two or three system look-ups per ticket"). Do not turn them into rupees with invented multipliers.
 
 ## Saved time is not always cash
 

@@ -151,6 +151,10 @@ Nothing to clean up. Keep all three documents: the weekly update and the handove
 
 > **[SEV2] Update 2.** Cause identified: TrackOne now returns status codes in a new format after the weekend upgrade, and our mapping only accepted the old one. We have ruled out credentials, network and our model. A fix to accept both formats is being tested against our evaluation set and live responses. Impact unchanged; no wrong status sent. **Next update:** 11:35, or when the fix is live.
 
+**Update, 11:35.**
+
+> **[SEV2] Update 3.** The fix (accept both status formats) was released at 11:20 after passing our evaluation set and 50 live TrackOne responses. New drafts are showing correct statuses; we are watching them before switching hidden drafts back on. No wrong status sent. **Next update:** 12:10 with a full summary, or sooner if anything changes.
+
 **Resolved, 12:10.**
 
 > **[SEV2] Resolved.** **What happened:** the weekend TrackOne 5.0 upgrade changed status codes from `IN_TRANSIT` to `in-transit`. Our status mapping accepted only the old format. **Impact:** from 07:58 to 11:40, 112 of 214 WISMO drafts (52%) showed "status unknown" and were hidden from 08:52; agents handled those tickets manually. No wrong status was sent to any customer. **Fix:** the mapping now accepts both formats; tested on the golden set and 50 live responses, released at 11:20 and confirmed at 11:40. **What changes:** an alert when unknown statuses rise, a daily check against TrackOne's test environment, and Aster AI added to TrackOne change notifications. We're sorry agents lost time this morning. **Postmortem:** Thursday, at the weekly meeting.
@@ -158,7 +162,7 @@ Nothing to clean up. Keep all three documents: the weekly update and the handove
 ### Postmortem (key parts)
 
 - **Summary:** a planned TrackOne upgrade changed status code formats; the assistant's strict mapping produced "status unknown" for about half of WISMO drafts for under four hours. No customer received wrong information.
-- **Root cause:** the status mapping matched exact codes only. **Contributing factors:** the integration contract did not list Aster AI as a consumer to notify of TrackOne changes; the nightly evaluation uses recorded responses, so it could not see the live change; no alert on unknown-status rate, so agents detected it 33 minutes before we did.
+- **Root cause:** the status mapping matched exact codes only. **Contributing factors:** the integration contract did not list Aster AI as a consumer to notify of TrackOne changes; the nightly evaluation uses recorded responses, so it could not see the live change; no alert on unknown-status rate, so the first report came from agents (08:31), 33 minutes after onset; we had no alert.
 - **What went well:** the "status unknown" fallback meant no wrong status reached customers; the feature flag hid useless drafts in minutes; correlation ids let Anil find our calls in five minutes; updates went out on time.
 - **Action items:**
 

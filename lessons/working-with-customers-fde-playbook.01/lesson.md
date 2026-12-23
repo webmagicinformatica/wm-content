@@ -12,7 +12,7 @@ A useful picture: a product engineer builds the car; an FDE is the engineer who 
 
 ## Where the role came from
 
-The title grew from Palantir, which called the engineers it placed with customers "forward deployed". The idea spread to AI companies. OpenAI, Anthropic, Cohere, Scale, Sierra and others hire FDEs today. The reason is simple: an enterprise AI product creates value only once it is fitted to a customer's workflow. A model that can draft an answer is not the same as a support team that resolves tickets faster. Someone has to close that gap, and that work needs both engineering skill and time with the customer.
+The title grew from Palantir, which called the engineers it placed with customers "forward deployed". The idea spread to AI companies. OpenAI, Anthropic, Cohere and Scale hire for the role today, and others hire FDEs or similar customer-facing engineering roles. The reason is simple: an enterprise AI product creates value only once it is fitted to a customer's workflow. A model that can draft an answer is not the same as a support team that resolves tickets faster. Someone has to close that gap, and that work needs both engineering skill and time with the customer.
 
 ## The neighbours, and how the FDE differs
 

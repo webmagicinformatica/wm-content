@@ -15,10 +15,11 @@
 - TrackOne is read with an OAuth 2.0 client (scope `shipments.read`). Status codes are normalised (case and separators) and a status-mapping table turns them into reply wording.
 - Logs keep ticket ids, tool calls and outcomes, with customer details masked, for 30 days.
 - The golden set has 150 redacted WISMO tickets with expected status and reply points; it was re-run after every change, including the fix for incident CHG-4471.
+- Who releases what after handover (agreed with Anil Desai and Vikram Rao): Aster AI runs the assistant service and releases new versions of it through Aster AI's release process, re-running the golden set first, as it did for the week-5 fix. Saffron IT owns the connector configuration (webhook, API clients, alert thresholds) and the status-mapping table, and changes them through its Thursday change board, or as an emergency change when drafts are affected.
 
 **Who is who after you leave.**
 
-- Anil Desai, IT platform manager: agreed in week 1 that his team owns the integration in production. Two of his engineers, Rohit and Deepa, joined the week-5 incident call.
+- Anil Desai, IT platform manager: agreed in week 1 that his team owns the integration in production: the connector configuration and the status-mapping table. Two of his engineers, Rohit and Deepa, joined the week-5 incident call.
 - Meera Iyer, VP Customer Support: owns how the assistant is used in support.
 - Priya Menon and Kunal Shah, team leads: weekly quality spot checks.
 - Aster AI support desk: business hours, Monday to Saturday, with an urgent route for production outages. Vikram Rao (account executive) for contract questions. Lena Fischer is Aster AI's product manager for the assistant.
@@ -34,7 +35,7 @@
 
 **Your field notes.**
 
-1. Week 2: TrackOne's status codes did not match what agents say to customers (`OFD` means "out for delivery", `RTO_INIT` means "being returned"). You hand-built a mapping table of 23 codes with Priya. It took about two days, including testing.
+1. Week 2: TrackOne's status codes did not match what agents say to customers (`OUT_FOR_DELIVERY` means "out for delivery", `RTO_INITIATED` means "being returned"). You hand-built a mapping table of 23 codes with Priya. It took about two days, including testing.
 2. Week 5, Monday: change CHG-4471 (TrackOne 5.0) turned multi-word codes such as `IN_TRANSIT` into `in-transit`. From 07:58 to 11:40, 112 of 214 drafts (52%) said "status unknown" (a SEV2 incident). You added a normalisation step (case and separators) before the mapping, and a custom alert on unknown values.
 3. In the Aster AI FDE channel, two other FDEs said they built similar status mappings for two other logistics customers this year. One also had an outage when the customer's codes changed.
 4. Hindi drafts: agents such as Sneha edit Hindi and Hinglish drafts more heavily than English ones. You have only a handful of Hindi examples in the golden set, so you cannot yet say how often this happens.
@@ -45,7 +46,7 @@
 1. Create `09-handover.md` with the heading `# Saffron Freight WISMO assistant: handover pack`.
 2. Add `## Owner`: the named owner, the team, the business owner and the date ownership starts.
 3. Add `## Architecture`: five to eight lines or a small text diagram of the data flow, from webhook to draft, with what data moves where.
-4. Add `## Deploy and roll back`: numbered steps to release a new version, re-run the golden set before release, and return to the previous version. Say who approves a release (Saffron's change board meets on Thursdays).
+4. Add `## Deploy and roll back`: numbered steps to release a new version, re-run the golden set before release, and return to the previous version. Say who releases what: Aster AI releases the assistant service through its own release process; Saffron IT changes the connector configuration and the status-mapping table through its change board, which meets on Thursdays.
 5. Add `## Runbook` with three entries. Use this template for each:
 
 ```text
@@ -69,7 +70,7 @@ Owner, and who to escalate to:
 ## Step 2: Add the exit checklist
 
 1. Add `## Exit checklist` to `09-handover.md` with three groups: **People**, **Access**, **Data**.
-2. Under **People**: training sessions for Anil's engineers and for team leads, and a session where Rohit or Deepa deploys and rolls back while you only watch.
+2. Under **People**: training sessions for Anil's engineers and for team leads, and a session where Rohit or Deepa changes the status-mapping table through the change process and rolls it back while you only watch.
 3. Under **Access**: each of your accounts and clients to revoke, and each credential to move and rotate.
 4. Under **Data**: the test exports, local copies and pilot logs to delete as the data-handling note agreed, and who confirms it.
 5. Add `## Support after the pilot`: who Saffron contacts at Aster AI, when, and how to raise an urgent issue.
@@ -100,7 +101,7 @@ Nothing to clean up. Keep both files for your portfolio; everything in them is f
 
 ## Model answer (key parts)
 
-**Owner.** Anil Desai's IT platform team (engineers Rohit and Deepa) owns the integration from the start of phase one; Meera Iyer owns use in support.
+**Owner.** Anil Desai's IT platform team (engineers Rohit and Deepa) owns the integration from the start of phase one: the connector configuration and the status-mapping table, changed through Saffron's Thursday change board. Aster AI runs the assistant service and releases it through its own release process. Meera Iyer owns use in support.
 
 **Runbook entry 1.**
 
@@ -111,7 +112,7 @@ Likely cause: TrackOne returned codes the mapping table does not know
 First steps:
   1. Filter the assistant logs on unknown_status and list the new codes
   2. Add them to the mapping table with Priya Menon's wording
-  3. Re-run the golden set; release through the change process
+  3. Re-run the golden set; release through Saffron's change process (an emergency change while drafts are affected)
 If not fixed in 30 minutes: team leads tell agents to answer without drafts
 Owner: Saffron IT platform team; escalate to the Aster AI support desk
 ```
@@ -120,7 +121,7 @@ Entry 2, webhooks stop: signal is no new drafts for 15 minutes during business h
 
 **Credentials.** The HelpDesk Cloud API client is re-issued under a Saffron service account and the old one revoked; the webhook signing secret is rotated; the test TrackOne client is rotated because it once sat in a `.env` file; all rotations are recorded with dates.
 
-**Exit checklist highlights.** Two training sessions (engineers; team leads), one supervised deploy and rollback by Rohit, your HelpDesk Cloud and TrackOne test access revoked, the redacted ticket export and local copies deleted, pilot logs left to expire after 30 days, close-out email confirmed by Anil.
+**Exit checklist highlights.** Two training sessions (engineers; team leads), one supervised mapping-table change and rollback by Rohit, your HelpDesk Cloud and TrackOne test access revoked, the redacted ticket export and local copies deleted, pilot logs left to expire after 30 days, close-out email confirmed by Anil.
 
 **Pattern or one-off.** Status mapping (notes 1 to 3): pattern, three customers. Hindi draft quality (note 4): possible pattern, not enough evidence yet; collect more examples before writing it up. Sign-off line (note 5): one-off, solved in the engagement.
 

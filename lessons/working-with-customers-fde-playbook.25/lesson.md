@@ -6,7 +6,7 @@ Rajesh Nair, Saffron Freight's COO, reads your pilot update on his phone between
 
 **Bottom line up front** (often shortened to BLUF) means the first two or three lines carry the whole message: the status, what it means, and what you need. Everything below is support for someone who wants detail.
 
-> **Status: Amber.** On track to pass the week-3 kill criterion, but draft accuracy and acceptance are below the path to the week-6 targets, and database access slipped a week. **Decision needed from Meera by Friday:** approve one hour a week of each team lead's time to sample drafts by hand until access arrives.
+> **Status: Amber.** Passed the week-3 kill check (86% against the 80% line), but draft accuracy and acceptance are below the path to the week-6 targets, and database access slipped a week. **Decision needed from Meera by Tuesday (week 4):** approve one hour a week of each team lead's time to sample drafts by hand until access arrives.
 
 If Rajesh reads only that, he knows where things stand and what is being asked.
 

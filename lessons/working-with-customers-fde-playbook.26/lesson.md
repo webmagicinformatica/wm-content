@@ -39,7 +39,8 @@ A **decision record** is a short note written when a decision is made. It answer
 
 ```text
 Decision 3: Refund-status tickets deferred to phase two
-Date: week 3, Friday weekly meeting
+Date: decided Tuesday, week 3, by email;
+  recorded at the Friday weekly meeting
 Decided by: Meera Iyer (VP Customer Support)
 Context: Kunal Shah asked for refund-status tickets. They need a
   connection to the payments system, which is not in the pilot scope.

@@ -32,7 +32,7 @@ A three-slice plan for Saffron Freight:
 |---|---|---|---|
 | 1. Skeleton | 1-2 | In-transit WISMO tickets, status only, in the test environment | Priya Menon and Kunal Shah |
 | 2. All WISMO | 3 | Every status (delivered, delayed, out for delivery, attempted), delay notices and policy snippets from the shared drive | The 40 pilot agents in Pune |
-| 3. Hard cases | 4-5 | Split shipments, Hindi and Hinglish replies, "should escalate" routing, feedback buttons | The 40 pilot agents |
+| 3. Hard cases | 4-5 | Split shipments, Hinglish and mixed Hindi-English replies, "should escalate" routing, feedback buttons (Hindi-first queues in Devanagari script wait for their own golden-set check) | The 40 pilot agents |
 
 ## Show work in progress every week
 

@@ -81,8 +81,10 @@ Compare every question with these patterns. If a question matches one, rewrite i
 | A statement plus "right?" | "Agents spend too long on lookups, right?" |
 | Naming your solution | "How would a chatbot help your agents?" |
 | A yes/no question that suggests the answer | "Is the tracking system hard to use?" |
-| Two questions in one | "How long do tickets take and is that too slow?" |
+| Two questions in one, where the second part suggests an answer or a judgement | "How long do tickets take, and is that too slow?" |
 | Assuming a problem they haven't stated | "How much does the backlog frustrate customers?" |
+
+A neutral follow-up in the same question is fine: "How long does a status ticket take, and where is that measured?" asks for two facts and suggests neither answer.
 
 Write the original and the rewrite for at least two questions under a **Rewrites** heading, so you can see the change.
 
