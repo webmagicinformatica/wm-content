@@ -1,0 +1,342 @@
+[
+  {
+    "exam": 1,
+    "objective": "3.1.1 Packaging dependencies",
+    "type": "single",
+    "prompt": "A Python Lambda function installs its libraries with `pip install` inside the handler on every cold start, which adds seconds and sometimes fails when the package index is slow. What should the developer do?",
+    "options": [
+      "Install the libraries in /tmp from an S3 copy at each cold start",
+      "Bundle the libraries in the deployment package or a layer",
+      "Raise the function timeout so the installs can finish",
+      "Set an environment variable that lists the needed libraries"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Dependencies should be **packaged at build time**, in the .zip, a layer or a container image, so the function starts without downloading anything. Copying from S3 at start-up still adds cold-start time. A longer timeout hides the problem. An environment variable can't install anything.",
+    "references": [
+      {
+        "title": "Working with .zip file archives for Python Lambda functions",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/python-package.html"
+      },
+      {
+        "title": "Managing Lambda dependencies with layers",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1.2 Image tags",
+    "type": "single",
+    "prompt": "A team deploys containers by pushing images tagged `latest` to Amazon ECR. After an incident they can't tell which image was running in production last week. What should they change?",
+    "options": [
+      "Tag each image with the commit SHA and turn on tag immutability",
+      "Push every image with the `latest` tag to a second repository",
+      "Turn on enhanced scanning so images are tracked by scan date",
+      "Add a lifecycle policy that keeps only the newest image"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Tagging with a **unique, immutable tag** such as the commit SHA, plus ECR **tag immutability**, means each tag always refers to the same image, so deployments are traceable. A second `latest` repository has the same problem. Scanning doesn't track deployments. Keeping only the newest image removes the history.",
+    "references": [
+      {
+        "title": "Preventing image tags from being overwritten in Amazon ECR",
+        "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1.3 Source repositories",
+    "type": "single",
+    "prompt": "A team keeps its code in GitHub and wants AWS CodePipeline to start automatically when changes are pushed to the `main` branch. What should the developer set up?",
+    "options": [
+      "A CodeBuild project that polls GitHub every five minutes",
+      "A pipeline source action that uses a connection to GitHub",
+      "An S3 bucket that developers upload source .zip files to",
+      "A Lambda function that clones the repository every hour"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "CodePipeline's GitHub source action uses a **connection** (AWS CodeConnections) and starts the pipeline on pushes, with optional filters on branches and file paths. Polling and hourly clones add delay and code. Manual uploads to S3 aren't automatic.",
+    "references": [
+      {
+        "title": "Add triggers with code push or pull request event types",
+        "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/pipelines-filter.html"
+      },
+      {
+        "title": "What is AWS CodePipeline?",
+        "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1.4 Feature flags",
+    "type": "single",
+    "prompt": "A team wants to turn on a new checkout feature for 10% of traffic, then everyone over an hour, and turn it off automatically if the error rate alarm goes off, without redeploying code. What should the developer use?",
+    "options": [
+      "An environment variable updated by a nightly script",
+      "An AWS AppConfig feature flag with a deployment strategy and alarm",
+      "A Parameter Store parameter read once at cold start",
+      "A new Lambda function version published for each percentage step"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**AWS AppConfig** feature flags deploy with a **deployment strategy** that rolls out gradually, and AppConfig rolls back automatically when a monitored **CloudWatch alarm** fires. Changing an environment variable creates a new configuration for the function, with no gradual rollout. A parameter read once doesn't change while the environment is warm. Versions per step means redeploying.",
+    "references": [
+      {
+        "title": "What is AWS AppConfig?",
+        "url": "https://docs.aws.amazon.com/appconfig/latest/userguide/what-is-appconfig.html"
+      },
+      {
+        "title": "Working with deployment strategies in AWS AppConfig",
+        "url": "https://docs.aws.amazon.com/appconfig/latest/userguide/appconfig-creating-deployment-strategy.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1.5 Stage-specific backends",
+    "type": "single",
+    "prompt": "A REST API has `dev` and `prod` stages, and the same Lambda function has `dev` and `prod` aliases. Each stage must call the matching alias without keeping two copies of the API's configuration. What should the developer use?",
+    "options": [
+      "Two separate APIs, one for each environment",
+      "A stage variable used in the integration's function ARN",
+      "A usage plan for each stage with its own API key",
+      "A custom domain with a base path for each alias"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **stage variable** such as `${stageVariables.alias}` in the Lambda ARN lets each stage call a different alias from one API definition. API Gateway also needs permission to invoke each alias. Separate APIs duplicate configuration. Usage plans control throttling and quotas. Base path mappings route to stages, not aliases.",
+    "references": [
+      {
+        "title": "Use stage variables for a REST API",
+        "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/stage-variables.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2.1 Testing infrastructure code",
+    "type": "single",
+    "prompt": "A team writes infrastructure in the AWS CDK. They want a unit test that fails if anyone removes point-in-time recovery from a DynamoDB table, without deploying anything. What should the developer write?",
+    "options": [
+      "An integration test that deploys the stack and reads the table",
+      "A test using the CDK assertions module and `hasResourceProperties`",
+      "A CloudWatch alarm on the table's recovery setting",
+      "A `cdk diff` run against production after each merge"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The **CDK assertions** module synthesizes the stack in a test and checks the template, for example with `Template.fromStack(...).hasResourceProperties(...)`. It runs in seconds with no deployment. A deployed test is slower and costs money. Alarms and `cdk diff` aren't unit tests and run too late.",
+    "references": [
+      {
+        "title": "Test AWS CDK applications",
+        "url": "https://docs.aws.amazon.com/cdk/v2/guide/testing.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2.3 Test events",
+    "type": "single",
+    "prompt": "Several developers test the same Lambda function in the console with hand-typed JSON events, and the events differ between people. The team wants everyone to use the same events. What should they do?",
+    "options": [
+      "Save the events as shareable test events for the function",
+      "Keep the JSON events in each developer's browser history",
+      "Add the test events to the function's environment variables",
+      "Ask each developer to copy events from the CloudWatch logs"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Shareable test events** are saved with the function and visible to other users with permission, so everyone tests with the same payloads. Teams can also keep event files in the repository for `sam local invoke`. Browser history and copying logs are unreliable, and environment variables are limited to 4 KB and aren't for test data.",
+    "references": [
+      {
+        "title": "Testing Lambda functions in the console",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/testing-functions.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2.4 Environments with aliases",
+    "type": "single",
+    "prompt": "A team publishes a Lambda function version for each release. Event sources and the API should call a stable name that the team can point at a new version without changing callers. What should the developer use?",
+    "options": [
+      "The function's `$LATEST` version for every caller",
+      "A Lambda alias such as `prod` that points to a version",
+      "A new function name for each release of the code",
+      "An environment variable holding the version number"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "An **alias** is a named pointer to a version. Callers use the alias ARN, and the team moves the alias to release. Aliases can also split traffic between two versions. `$LATEST` changes with every update. New function names force caller changes. An environment variable inside the function can't redirect callers.",
+    "references": [
+      {
+        "title": "Lambda function aliases",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3.1 Choosing a package type",
+    "type": "single",
+    "prompt": "A Lambda function needs a machine learning library that, with its dependencies, is about 1.2 GB unzipped. The team already builds container images in its CI pipeline. How should the function be packaged?",
+    "options": [
+      "As a .zip file uploaded through Amazon S3",
+      "As a container image stored in Amazon ECR",
+      "As five layers of about 240 MB each",
+      "As a .zip file with the library in /tmp"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Container images** can be up to **10 GB**, which fits the library, and reuse the team's container tooling. A .zip with its layers is limited to 250 MB unzipped, however it's uploaded, so splitting into layers doesn't help. /tmp is empty at start and would need a download at each cold start.",
+    "references": [
+      {
+        "title": "Create a Lambda function using a container image",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/images-create.html"
+      },
+      {
+        "title": "Lambda quotas",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3.3 Previewing stack updates",
+    "type": "single",
+    "prompt": "A developer must change a property of an Amazon RDS instance in a CloudFormation stack and wants to know, before anything happens, whether the database will be replaced. What should they do?",
+    "options": [
+      "Run drift detection on the stack first",
+      "Create a change set and check its Replacement column",
+      "Update the stack and watch the stack events as they arrive",
+      "Read the stack's Outputs section first"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **change set** shows each resource change and whether it requires **Replacement**, without applying it. Drift detection compares the stack to the live resources. Watching events is too late. Outputs show exported values.",
+    "references": [
+      {
+        "title": "Update CloudFormation stacks using change sets",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-changesets.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3.4 Safe Lambda releases",
+    "type": "multiple",
+    "prompt": "A team deploys a Lambda function with AWS SAM. New versions must get 10% of traffic for 10 minutes, then all traffic, and roll back automatically if the function's error alarm fires during the shift. Which settings should the developer add to the function? (Choose two.)",
+    "options": [
+      "`AutoPublishAlias` with a `DeploymentPreference` of type `Canary10Percent10Minutes`",
+      "The error alarm listed in the `DeploymentPreference` `Alarms` property",
+      "`ReservedConcurrentExecutions` of 10 on the function",
+      "A `Linear10PercentEvery1Minute` preference with no alarms",
+      "A `ProvisionedConcurrencyConfig` of 10 on the alias"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "SAM's **`DeploymentPreference`** uses CodeDeploy to shift traffic between alias versions. `Canary10Percent10Minutes` matches the required pattern, and listing **alarms** makes CodeDeploy roll back when one fires. Reserved and provisioned concurrency don't shift traffic. A linear preference doesn't match the pattern, and without alarms there's no automatic rollback.",
+    "references": [
+      {
+        "title": "Deploying serverless applications gradually with AWS SAM",
+        "url": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/automating-updates-to-serverless-apps.html"
+      },
+      {
+        "title": "Working with deployment configurations in CodeDeploy",
+        "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3.6 Container rolling updates",
+    "type": "single",
+    "prompt": "An Amazon ECS service on Fargate uses rolling updates. A bad image caused new tasks to fail health checks for an hour while ECS kept retrying. The team wants ECS to stop and return to the last working deployment on its own. What should they turn on?",
+    "options": [
+      "The deployment circuit breaker with rollback",
+      "A larger minimum healthy percent for the service",
+      "Service Auto Scaling on CPU utilization",
+      "Container Insights for the cluster"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The **ECS deployment circuit breaker** detects a deployment that can't reach a steady state and, with **rollback** on, returns the service to the last completed deployment. Minimum healthy percent controls capacity during updates. Auto Scaling and Container Insights don't stop failing deployments.",
+    "references": [
+      {
+        "title": "How the Amazon ECS deployment circuit breaker detects failures",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html"
+      },
+      {
+        "title": "Deploy Amazon ECS services by replacing tasks",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-ecs.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3.7 Protecting data in stacks",
+    "type": "multiple",
+    "prompt": "A CloudFormation stack contains a DynamoDB table with production data. The team wants to keep the table if the stack is ever deleted, and also if an update would replace it. Which attributes should the developer set on the table resource? (Choose two.)",
+    "options": [
+      "`DeletionPolicy: Retain`",
+      "`UpdateReplacePolicy: Retain`",
+      "`DependsOn` naming the stack's other resources",
+      "`Condition` that is true only in production",
+      "`CreationPolicy` with a resource signal"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "**`DeletionPolicy: Retain`** keeps the resource when the stack deletes it, and **`UpdateReplacePolicy: Retain`** keeps the old resource when an update replaces it. `DependsOn` controls ordering. A `Condition` decides whether the resource is created. `CreationPolicy` waits for signals during creation.",
+    "references": [
+      {
+        "title": "DeletionPolicy attribute",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-attribute-deletionpolicy.html"
+      },
+      {
+        "title": "UpdateReplacePolicy attribute",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-attribute-updatereplacepolicy.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2.5 AI-generated tests",
+    "type": "single",
+    "prompt": "A developer asks an AI coding assistant to write unit tests for a payment module. The tests pass on the first run, and coverage rises to 95%. What should the developer do before relying on them?",
+    "options": [
+      "Accept the tests, because the coverage number proves quality",
+      "Check that tests assert real behaviour, including failure cases",
+      "Delete the older hand-written tests that now overlap",
+      "Ask the assistant to raise the coverage figure to 100%"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "AI-generated tests need **review**: high coverage can come from tests that run code without asserting the right results. Check expected values, edge cases and failure paths, and confirm a test fails when the code is broken. Coverage alone doesn't prove quality, deleting tests loses protection, and chasing 100% adds little.",
+    "references": [
+      {
+        "title": "Kiro documentation",
+        "url": "https://kiro.dev/docs/"
+      }
+    ]
+  }
+]

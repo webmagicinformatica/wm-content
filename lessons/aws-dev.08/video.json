@@ -1,0 +1,479 @@
+{
+  "course_slug": "aws-certified-developer-associate",
+  "course_url": "https://webmagicinformatica.com/courses/aws-certified-developer-associate",
+  "lesson_title": "Lambda in a VPC: reaching private resources safely",
+  "course_title": "AWS Certified Developer – Associate (DVA-C03) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Lambda in a VPC: reaching private resources safely",
+    "description": "Learn how to attach an AWS Lambda function to private subnets so it can reach an Amazon RDS database, with the right security groups and execution role permissions. See how NAT gateways and VPC endpoints keep its calls to AWS services and the internet working, how RDS Proxy pools connections, and how to read the usual timeout symptoms.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/aws-certified-developer-associate\n\nBrand: WebMagic Informatica\n\n#AWS #AWSLambda #AmazonVPC #WebMagicInformatica",
+    "tags": [
+      "Lambda in a VPC",
+      "Lambda VPC timeout",
+      "AWSLambdaVPCAccessExecutionRole",
+      "Lambda security groups",
+      "Lambda NAT gateway",
+      "VPC gateway endpoint S3",
+      "Amazon RDS Proxy Lambda",
+      "Lambda Hyperplane ENI",
+      "AWS developer",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "aws-dev.08",
+    "title": "Lambda in a VPC: reaching private resources safely",
+    "subtitle": "Private access in, a working route out",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your function needs a database in private subnets. You attach it to the VPC, the query works, and then every call to Amazon S3 starts timing out.",
+        "say": "Your function needs a database in private subnets. You attach it to the V P C, the query works, and then every call to Amazon S three starts timing out."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Nothing is wrong with your code. Attaching a function to a VPC changes where its traffic goes, so let's give it a safe way in and a way back out."
+      },
+      {
+        "id": "d1",
+        "scene": "default",
+        "emo": "calm",
+        "text": "By default, a Lambda function runs in a VPC that Lambda manages. It can reach the internet and public AWS endpoints.",
+        "say": "By default, a Lambda function runs in a V P C that Lambda manages. It can reach the internet and public A W S endpoints."
+      },
+      {
+        "id": "d2",
+        "scene": "default",
+        "emo": "calm",
+        "text": "But it can't reach anything in your own private subnets, such as an Amazon RDS database or a cache.",
+        "say": "But it can't reach anything in your own private subnets, such as an Amazon R D S database or a cache."
+      },
+      {
+        "id": "d3",
+        "scene": "default",
+        "emo": "calm",
+        "text": "To reach them, you attach the function to your VPC. You choose subnets, at least two, in different Availability Zones, and one or more security groups."
+      },
+      {
+        "id": "d6",
+        "scene": "default",
+        "emo": "calm",
+        "text": "Usually you choose private subnets, the same ones your database can be reached from. Two zones mean the function keeps working if one zone has a problem."
+      },
+      {
+        "id": "d4",
+        "scene": "default",
+        "emo": "calm",
+        "text": "Lambda then creates Hyperplane network interfaces in those subnets. They're shared by functions with the same subnets and security groups, and created up front, not on every call."
+      },
+      {
+        "id": "d5",
+        "scene": "default",
+        "emo": "calm",
+        "text": "The execution role must be allowed to create and delete those interfaces. The managed policy AWSLambdaVPCAccessExecutionRole grants exactly that.",
+        "say": "The execution role must be allowed to create and delete those interfaces. The managed policy A W S Lambda V P C Access Execution Role grants exactly that."
+      },
+      {
+        "id": "n1",
+        "scene": "network",
+        "emo": "calm",
+        "text": "Here's the full picture. The function sits in two private subnets, and the database sits behind its own security group."
+      },
+      {
+        "id": "n2",
+        "scene": "network",
+        "emo": "calm",
+        "text": "The database's security group allows the database port from the function's security group. Not from an IP range, from the group itself.",
+        "say": "The database's security group allows the database port from the function's security group. Not from an I P range, from the group itself."
+      },
+      {
+        "id": "n3",
+        "scene": "network",
+        "emo": "calm",
+        "text": "Now the way out. Inside your VPC, the function never gets a public IP address, even in a public subnet.",
+        "say": "Now the way out. Inside your V P C, the function never gets a public I P address, even in a public subnet."
+      },
+      {
+        "id": "n4",
+        "scene": "network",
+        "emo": "calm",
+        "text": "To reach the internet, traffic goes through a NAT gateway in a public subnet.",
+        "say": "To reach the internet, traffic goes through a nat gateway in a public subnet."
+      },
+      {
+        "id": "n5",
+        "scene": "network",
+        "emo": "calm",
+        "text": "To reach Amazon S3 or DynamoDB, add a gateway endpoint. For other AWS services, add interface endpoints, which use AWS PrivateLink.",
+        "say": "To reach Amazon S three or Dynamo D B, add a gateway endpoint. For other A W S services, add interface endpoints, which use A W S PrivateLink."
+      },
+      {
+        "id": "n6",
+        "scene": "network",
+        "emo": "calm",
+        "text": "Endpoints keep traffic on the AWS network. NAT gateways and interface endpoints are billed by the hour, so check the pricing page first.",
+        "say": "Endpoints keep traffic on the A W S network. nat gateways and interface endpoints are billed by the hour, so check the pricing page first."
+      },
+      {
+        "id": "p1",
+        "scene": "proxy",
+        "emo": "calm",
+        "text": "There's one more problem with databases. Lambda scales by adding environments, and each one can open its own connection."
+      },
+      {
+        "id": "p2",
+        "scene": "proxy",
+        "emo": "calm",
+        "text": "A burst of traffic can use up every connection the database allows, and then healthy requests start failing."
+      },
+      {
+        "id": "p3",
+        "scene": "proxy",
+        "emo": "calm",
+        "text": "Amazon RDS Proxy sits in between. It keeps a pool of connections and shares them across all your functions.",
+        "say": "Amazon R D S Proxy sits in between. It keeps a pool of connections and shares them across all your functions."
+      },
+      {
+        "id": "p5",
+        "scene": "proxy",
+        "emo": "calm",
+        "text": "You point the function at the proxy's endpoint instead of the database's, and the rest of your code stays the same."
+      },
+      {
+        "id": "p4",
+        "scene": "proxy",
+        "emo": "calm",
+        "text": "It can also use IAM authentication and Secrets Manager, so the function never holds a database password."
+      },
+      {
+        "id": "x1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's the change in Python. The VPC config lists two private subnet IDs, in different zones.",
+        "say": "Here's the change in Python. The V P C config lists two private subnet I Ds, in different zones."
+      },
+      {
+        "id": "x2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "It also names the function's own security group, the one the database will allow."
+      },
+      {
+        "id": "x3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Then a waiter holds until the update is complete, because Lambda is setting up the network interfaces."
+      },
+      {
+        "id": "x4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Then add a gateway endpoint for Amazon S3 if the function reads from it, or that first call to S3 will hang until the timeout.",
+        "say": "Then add a gateway endpoint for Amazon S three if the function reads from it, or that first call to S three will hang until the timeout."
+      },
+      {
+        "id": "f1",
+        "scene": "trouble",
+        "emo": "calm",
+        "text": "When something breaks, the symptom usually points straight at the cause."
+      },
+      {
+        "id": "f2",
+        "scene": "trouble",
+        "emo": "calm",
+        "text": "A timeout calling an AWS API almost always means there's no NAT gateway and no endpoint for that service. The SDK waits for a connection that never comes.",
+        "say": "A timeout calling an A W S A P I almost always means there's no nat gateway and no endpoint for that service. The S D K waits for a connection that never comes."
+      },
+      {
+        "id": "f3",
+        "scene": "trouble",
+        "emo": "calm",
+        "text": "A timeout connecting to the database usually means a missing security group rule."
+      },
+      {
+        "id": "f4",
+        "scene": "trouble",
+        "emo": "calm",
+        "text": "And an error about network interfaces when you save the function means the role lacks permissions, or the subnet has run out of free addresses."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A function in private subnets reads a database fine, but times out calling Amazon S3. What's the simplest fix?",
+        "say": "Quick question. A function in private subnets reads a database fine, but times out calling Amazon S three. What's the simplest fix?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Add a gateway endpoint for Amazon S3 to the subnets' route table. Calls to S3 then stay private and stop timing out.",
+        "say": "Add a gateway endpoint for Amazon S three to the subnets' route table. Calls to S three then stay private and stop timing out."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, attach the function to at least two subnets with a security group, and give its role the network interface permissions."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Allow the function's security group on the database, and use RDS Proxy to pool connections.",
+        "say": "Allow the function's security group on the database, and use R D S Proxy to pool connections."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And give it a way out: a NAT gateway for the internet, and endpoints for AWS services.",
+        "say": "And give it a way out: a nat gateway for the internet, and endpoints for A W S services."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Remember: when a function in a VPC times out on an AWS call, look for the missing route before you look at the code.",
+        "say": "Remember: when a function in a V P C times out on an A W S call, look for the missing route before you look at the code."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Lambda in a VPC: reaching private resources safely",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "default",
+        "template": "bullets",
+        "title": "Attaching a function to your VPC",
+        "items": [
+          "Default: **no access** to private subnets",
+          "**Two or more** subnets in different AZs",
+          "Plus **security groups**",
+          "Shared **Hyperplane ENIs**",
+          "**AWSLambdaVPCAccessExecutionRole**"
+        ],
+        "cues": [
+          {
+            "line": "d2",
+            "keyword": "private",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "subnets",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "security",
+            "action": "show"
+          },
+          {
+            "line": "d4",
+            "keyword": "Hyperplane",
+            "action": "show"
+          },
+          {
+            "line": "d5",
+            "keyword": "policy",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "network",
+        "template": "diagram",
+        "title": "In and out of the VPC",
+        "items": [
+          "AWS Lambda -> Amazon RDS: function's security group",
+          "AWS Lambda -> NAT gateway",
+          "NAT gateway -> Internet",
+          "AWS Lambda -> Gateway endpoint",
+          "Gateway endpoint -> Amazon S3"
+        ],
+        "cues": [
+          {
+            "line": "n2",
+            "keyword": "port",
+            "action": "show"
+          },
+          {
+            "line": "n4",
+            "keyword": "NAT",
+            "action": "show"
+          },
+          {
+            "line": "n4",
+            "keyword": "internet",
+            "action": "show"
+          },
+          {
+            "line": "n5",
+            "keyword": "gateway",
+            "action": "show"
+          },
+          {
+            "line": "n5",
+            "keyword": "S3",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "proxy",
+        "template": "bullets",
+        "title": "Database connections",
+        "items": [
+          "Each environment opens a **connection**",
+          "Bursts can **exhaust** the database",
+          "**Amazon RDS Proxy** pools connections",
+          "IAM auth, **no password** in the function"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "connection",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "burst",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "pool",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "password",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "Attach a function to private subnets",
+        "items": [
+          "Two subnets in **different** AZs",
+          "The function's **own** security group"
+        ],
+        "code": "import boto3\nlam = boto3.client(\"lambda\")\n\nlam.update_function_configuration(\n    FunctionName=\"orders-api\",\n    VpcConfig={\n        \"SubnetIds\": [\"subnet-0a1b2c3d4e5f60001\", \"subnet-0a1b2c3d4e5f60002\"],\n        \"SecurityGroupIds\": [\"sg-0a1b2c3d4e5f60003\"],\n    },\n)\n\nlam.get_waiter(\"function_updated_v2\").wait(FunctionName=\"orders-api\")",
+        "language": "python",
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "Python",
+            "action": "show"
+          },
+          {
+            "line": "x1",
+            "keyword": "subnet",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "waiter",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "trouble",
+        "template": "bullets",
+        "title": "Reading the symptoms",
+        "items": [
+          "AWS API timeout: no **NAT** or endpoint",
+          "Database timeout: **security group** rule",
+          "ENI errors: **role** or free addresses"
+        ],
+        "cues": [
+          {
+            "line": "f2",
+            "keyword": "timeout",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "database",
+            "action": "show"
+          },
+          {
+            "line": "f4",
+            "keyword": "network",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A VPC function reads its database fine but times out calling Amazon S3. Simplest fix?",
+        "items": [
+          "Raise the function timeout",
+          "Add a gateway endpoint for Amazon S3",
+          "Move the function to a public subnet",
+          "Add an inbound rule for Amazon S3"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "gateway",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Subnets, security groups and **ENI** permissions",
+          "Allow the function's group; pool with **RDS Proxy**",
+          "Out via **NAT gateway** or **endpoints**"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "subnets",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Proxy",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "NAT",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          ""
+        ],
+        "cues": []
+      }
+    ]
+  }
+}

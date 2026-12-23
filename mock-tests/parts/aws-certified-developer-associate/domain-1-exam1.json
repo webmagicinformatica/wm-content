@@ -1,0 +1,502 @@
+[
+  {
+    "exam": 1,
+    "objective": "1.1.1 Decoupling",
+    "type": "single",
+    "prompt": "An order service calls a shipping service synchronously over HTTP. When the shipping service slows down during sales, order requests time out and customers see errors, even though the orders themselves are valid. The team wants orders to be accepted even when shipping is slow. What should the developer do?",
+    "options": [
+      "Raise the order service's HTTP client timeout to 60 seconds",
+      "Send shipping requests to an Amazon SQS queue that the shipping service polls",
+      "Add a second instance of the shipping service behind the same endpoint",
+      "Cache the shipping service's responses in Amazon ElastiCache"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Putting an **SQS queue** between the services decouples them: the order service succeeds as soon as the message is stored, and the shipping service processes at its own pace. A longer timeout keeps the tight coupling and makes customers wait longer. Another instance may help capacity but doesn't stop failures from flowing back to orders. Caching responses doesn't apply to requests that create new shipments.",
+    "references": [
+      {
+        "title": "Amazon SQS Developer Guide",
+        "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html"
+      },
+      {
+        "title": "Loosely coupled architectures",
+        "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_loosely_coupled_system.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1.2 Synchronous vs asynchronous",
+    "type": "single",
+    "prompt": "A mobile app uploads a photo and must show the user a confirmation immediately. Generating thumbnails takes up to 40 seconds. The user doesn't need the thumbnails until later. Which design fits best?",
+    "options": [
+      "Have API Gateway invoke a Lambda function synchronously that creates thumbnails before replying",
+      "Upload to Amazon S3 and let an S3 event notification trigger thumbnail processing asynchronously",
+      "Have the mobile app poll a Lambda function every second until thumbnails exist",
+      "Use a Step Functions Express workflow invoked synchronously from the app"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The user only needs to know the upload succeeded, so the slow work should run **asynchronously**. An S3 event notification triggers processing after the upload completes. A synchronous Lambda call keeps the user waiting and risks API Gateway's integration timeout. Polling every second wastes requests. A synchronous Express workflow still blocks the caller until processing ends.",
+    "references": [
+      {
+        "title": "Amazon S3 Event Notifications",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html"
+      },
+      {
+        "title": "Invoking Lambda functions",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-invocation.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1.3 Retries with backoff",
+    "type": "single",
+    "prompt": "A batch job calls the DynamoDB `BatchWriteItem` API. During peak hours, responses often include `UnprocessedItems`, and some writes are lost because the code ignores them. What should the developer change?",
+    "options": [
+      "Retry only the unprocessed items, with exponential backoff and jitter",
+      "Switch the call to `PutItem` inside a loop with no delay between calls",
+      "Send the whole batch again immediately until no error is returned",
+      "Increase the batch size so fewer requests are made in total"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`BatchWriteItem` can partly succeed and return `UnprocessedItems`, usually because of throttling. The code should resubmit just those items, waiting longer between attempts (**exponential backoff with jitter**). Resending the whole batch duplicates work and adds load. A tight `PutItem` loop makes throttling worse. Batch size is capped at 25 items, and larger batches don't solve throttling.",
+    "references": [
+      {
+        "title": "BatchWriteItem",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_BatchWriteItem.html"
+      },
+      {
+        "title": "Retry behavior in AWS SDKs and Tools",
+        "url": "https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1.4 Request validation",
+    "type": "single",
+    "prompt": "A REST API in Amazon API Gateway receives `POST /orders` requests. Requests without the required `customerId` field reach the backend Lambda function and fail there, which wastes invocations. The team wants such requests rejected with a 400 error before the backend runs, without writing code. What should the developer configure?",
+    "options": [
+      "A Lambda authorizer that inspects the request body",
+      "A request validator on the method with a JSON schema model",
+      "A usage plan with a quota for the API key",
+      "A gateway response for the `INTEGRATION_FAILURE` type"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "REST APIs support **request validators** that check required parameters and validate the body against a **model** (JSON schema), returning 400 before the integration is called. A Lambda authorizer is for access control and is itself code. Usage plans limit request rates, not content. Gateway responses customise error messages but don't validate requests.",
+    "references": [
+      {
+        "title": "Request validation for REST APIs",
+        "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-method-request-validation.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1.5 SDK pagination",
+    "type": "single",
+    "prompt": "A Python script uses boto3 to list all objects in a bucket with `list_objects_v2`. The bucket has 40,000 objects, but the script only ever processes 1,000. What is the simplest fix?",
+    "options": [
+      "Set `MaxKeys` to 40000 so one call returns every key",
+      "Use the `list_objects_v2` paginator and iterate over every page",
+      "Call `list_objects_v2` once for each first letter of the keys",
+      "Call `head_object` for each key the script expects to find"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "`ListObjectsV2` returns at most 1,000 keys per call with a continuation token. A **paginator** follows the tokens and returns every page. `MaxKeys` can't raise the per-call maximum above 1,000. Splitting by prefix is fragile and still needs pagination for large prefixes. `head_object` needs you to already know the keys.",
+    "references": [
+      {
+        "title": "Paginators in Boto3",
+        "url": "https://docs.aws.amazon.com/boto3/latest/guide/paginators.html"
+      },
+      {
+        "title": "ListObjectsV2",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectsV2.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1.6 Streaming data",
+    "type": "single",
+    "prompt": "IoT devices send readings to an Amazon Kinesis Data Streams stream. Readings from each device must be processed in the order they were sent. Which partition key should the producer use?",
+    "options": [
+      "A random UUID for each record",
+      "The device ID",
+      "The current timestamp rounded to the second",
+      "The same fixed string for every record"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Kinesis keeps order **within a shard**, and records with the same **partition key** go to the same shard. Using the device ID keeps each device's readings in order while spreading devices across shards. A random key breaks per-device ordering. A timestamp key mixes devices and creates hot shards. A fixed key sends all traffic to one shard.",
+    "references": [
+      {
+        "title": "Kinesis Data Streams terminology and concepts",
+        "url": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html"
+      },
+      {
+        "title": "PutRecord",
+        "url": "https://docs.aws.amazon.com/kinesis/latest/APIReference/API_PutRecord.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1.7 Serialization",
+    "type": "single",
+    "prompt": "A Lambda function behind an API Gateway Lambda proxy integration must return a small PNG chart that browsers display directly. The API has `image/png` configured as a binary media type. How should the function return the image?",
+    "options": [
+      "Return the raw bytes in `body` with no other settings",
+      "Base64-encode the bytes in `body` and set `isBase64Encoded` to true",
+      "Return the bytes as a JSON array of integers in `body`",
+      "Write the image to /tmp and return its file path in the `body` field"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "With a Lambda proxy integration, binary data is returned as a **base64-encoded string** in `body` with `isBase64Encoded: true`, and API Gateway converts it back for clients that accept the binary media type. Raw bytes can't be carried in the JSON response. A JSON array is not an image. A /tmp path is only meaningful inside the execution environment.",
+    "references": [
+      {
+        "title": "Lambda proxy integrations in API Gateway",
+        "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-lambda-proxy-integrations.html"
+      },
+      {
+        "title": "Binary media types for REST APIs",
+        "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-payload-encodings.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1.8 Event-driven patterns",
+    "type": "single",
+    "prompt": "When a customer's order status changes to `SHIPPED`, three teams want to react: email, analytics and loyalty points. Each team owns its own consumer, and only the loyalty team wants orders where `detail.total` is over 100. The order service already emits events. Which solution has the least custom code?",
+    "options": [
+      "An EventBridge bus with one rule and event pattern per team",
+      "A Lambda function that calls each team's API in turn and filters by total",
+      "An S3 bucket of events that each team lists for new objects every minute",
+      "One SQS queue that all three teams read events from"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**EventBridge rules** route each event to every matching target, and **event patterns** can filter on fields in `detail`, including numeric comparisons. A fan-out Lambda function is custom code that couples the teams. Listing S3 objects is polling. One shared queue delivers each message to only one consumer.",
+    "references": [
+      {
+        "title": "Amazon EventBridge event patterns",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html"
+      },
+      {
+        "title": "Amazon EventBridge User Guide",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1.9 AI-assisted development",
+    "type": "single",
+    "prompt": "A team uses an AI coding assistant to generate a new Lambda function and its IAM policy from a written specification. The generated policy grants `dynamodb:*` on `*`. What should the developer do before merging the change?",
+    "options": [
+      "Merge it, because the assistant followed the written specification",
+      "Narrow the policy to the actions and table the function uses, then review and test the code",
+      "Ask the assistant to confirm that the generated policy is secure enough",
+      "Deploy it to production first, then remove any permissions that go unused in the logs"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "AI-generated code and policies need the same **review, testing and least-privilege checks** as any other change. The policy should be scoped to the specific actions and table ARN the function needs. Following a spec doesn't guarantee least privilege. Asking the assistant isn't an independent check. Deploying broad permissions to production first creates real risk.",
+    "references": [
+      {
+        "title": "Security best practices in IAM",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+      },
+      {
+        "title": "Grant least privilege",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/getting-started-reduce-permissions.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1.10 Integrate AI services",
+    "type": "single",
+    "prompt": "A support app calls a foundation model in Amazon Bedrock. The team wants to switch between several models to compare quality, without rewriting the request and response handling for each model's native format. Which API should the developer use?",
+    "options": [
+      "`InvokeModel` with a model-specific request body",
+      "The `Converse` API with the model ID as a parameter",
+      "The Amazon Bedrock batch inference API",
+      "`CreateModelCustomizationJob` for each model"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The **Converse API** gives one consistent message format for supported models, so switching models is mostly a change of `modelId`. `InvokeModel` uses each model's native request body. Batch inference is for large offline jobs. Model customization trains a custom model and doesn't help compare base models.",
+    "references": [
+      {
+        "title": "Carry out a conversation with the Converse API operations",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html"
+      },
+      {
+        "title": "What is Amazon Bedrock?",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1.10 Streaming model responses",
+    "type": "single",
+    "prompt": "A chat interface calls Amazon Bedrock and waits up to 15 seconds for each full answer, so users think the app has frozen. The team wants text to appear as soon as the model produces it. What should the developer use?",
+    "options": [
+      "`ConverseStream` and send the text chunks to the client as they arrive",
+      "A larger `maxTokens` value in the inference configuration",
+      "Provisioned Throughput for the model",
+      "An SQS queue between the app and the model to absorb slow answers"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`ConverseStream` (or `InvokeModelWithResponseStream`) returns the response in chunks as it's generated, so the UI can display text immediately. A larger `maxTokens` makes answers longer, not faster to appear. Provisioned Throughput reserves capacity but still returns the full answer at the end. A queue adds latency.",
+    "references": [
+      {
+        "title": "Using the Converse API",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-call.html"
+      },
+      {
+        "title": "Carry out a conversation with the Converse API operations",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.2.1 Lambda in a VPC",
+    "type": "single",
+    "prompt": "A Lambda function connected to private subnets reads from an Amazon RDS database in the same VPC. It must also write items to a DynamoDB table. The VPC has no NAT gateway, and the calls to DynamoDB time out. What is the most cost-effective fix?",
+    "options": [
+      "Add a gateway VPC endpoint for DynamoDB to the subnets' route tables",
+      "Add a NAT gateway in each Availability Zone",
+      "Move the function out of the VPC and open the database to the internet",
+      "Assign an Elastic IP address to the function's network interfaces"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **gateway endpoint for DynamoDB** gives private subnets a route to DynamoDB with no hourly charge. NAT gateways work but cost more. Removing the function from the VPC would require exposing the database. Lambda's network interfaces can't be given public addresses to reach the internet.",
+    "references": [
+      {
+        "title": "Giving Lambda functions access to resources in a VPC",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html"
+      },
+      {
+        "title": "Gateway endpoints for Amazon DynamoDB",
+        "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-ddb.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.2.2 Lambda configuration",
+    "type": "single",
+    "prompt": "A Lambda function loads a 200 MB machine learning model file from Amazon S3 on every invocation, which makes each call slow. The model changes only once a month. What should the developer do to reduce latency with the least effort?",
+    "options": [
+      "Load the model outside the handler so warm invocations reuse it",
+      "Raise the function timeout to 15 minutes so loads can finish",
+      "Store the model file in an encrypted environment variable",
+      "Switch every caller to asynchronous invocation of the function"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Code outside the handler runs once during **init**, and the loaded object stays in memory for later invocations in the same execution environment (optionally cached in `/tmp`, sized as needed). A longer timeout doesn't make calls faster. Environment variables are limited to 4 KB in total. Asynchronous invocation doesn't remove the load time.",
+    "references": [
+      {
+        "title": "Understanding the Lambda execution environment lifecycle",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html"
+      },
+      {
+        "title": "Best practices for working with Lambda functions",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.2.3 Destinations and DLQs",
+    "type": "multiple",
+    "prompt": "A Lambda function is invoked asynchronously by Amazon S3. When processing fails after all retries, the team needs a single JSON record sent to an SQS queue for review that contains the original event together with the request context and the function's error response. They also want successful results sent to an EventBridge bus. Which configurations meet these requirements? (Choose two.)",
+    "options": [
+      "An on-failure destination that targets the SQS queue",
+      "An on-success destination that targets the EventBridge bus",
+      "A dead-letter queue on the function that targets the SQS queue",
+      "Reserved concurrency of 1 on the function",
+      "A visibility timeout on the SQS queue of six times the function timeout"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "**Destinations** for asynchronous invocation send an invocation record, a JSON document with the request context, the original event and the response or error payload, on success or failure. A dead-letter queue receives only the original event, with the error code and a truncated error message as message attributes, and has no success path. Reserved concurrency limits scaling and doesn't route results. The visibility timeout matters when Lambda reads from a queue, not when a queue is a destination.",
+    "references": [
+      {
+        "title": "Invoking a Lambda function asynchronously",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.2.3 Partial batch failures",
+    "type": "single",
+    "prompt": "A Lambda function processes messages from an SQS standard queue in batches of 10. When one message fails, the whole batch returns to the queue, and the other 9 are processed again. What should the developer do?",
+    "options": [
+      "Set the event source mapping batch size to 1",
+      "Enable `ReportBatchItemFailures` and return the IDs of failed messages",
+      "Add an on-failure destination that targets another queue",
+      "Reduce the queue's visibility timeout to 1 second for retries"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "With `ReportBatchItemFailures` enabled on the event source mapping, the function returns `batchItemFailures` with the failed message IDs, and only those become visible again. A batch size of 1 works but lowers throughput and raises cost. Destinations don't apply to event source mappings for SQS. A tiny visibility timeout causes even more duplicate processing.",
+    "references": [
+      {
+        "title": "Using Lambda with Amazon SQS",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.2.4 Event source mappings",
+    "type": "single",
+    "prompt": "A developer creates an event source mapping so that a Lambda function processes records from a DynamoDB stream. The mapping is created, but the function is never invoked, and the mapping's state shows a permissions error. What should the developer add?",
+    "options": [
+      "A resource-based policy on the table that allows the Lambda service principal",
+      "Stream read permissions, such as `dynamodb:GetRecords`, in the execution role",
+      "An Amazon SNS topic that sits between the stream and the function",
+      "Provisioned concurrency on the function's published alias"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "For event source mappings, **Lambda polls the stream using the execution role**, so the role needs stream read permissions (`DescribeStream`, `GetRecords`, `GetShardIterator`, `ListStreams`). A table resource policy isn't the mechanism used here. SNS isn't needed between streams and Lambda. Provisioned concurrency doesn't affect polling permissions.",
+    "references": [
+      {
+        "title": "Using Lambda with DynamoDB Streams",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-ddb.html"
+      },
+      {
+        "title": "Lambda event source mappings",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.3.1 Data lifecycle",
+    "type": "single",
+    "prompt": "An application stores user session records in DynamoDB. Sessions should be removed 24 hours after they were last used, without consuming write capacity and without a scheduled clean-up job. What should the developer do?",
+    "options": [
+      "Enable TTL on an expiry-time attribute refreshed on each use",
+      "Run a Lambda function every hour that scans the table and deletes old sessions",
+      "Use a DynamoDB stream to delete each item a day after it is written",
+      "Set a lifecycle rule on the table to expire items after one day"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**DynamoDB TTL** deletes items after the epoch timestamp in a chosen attribute, in the background and without using write capacity. Updating the attribute on each use extends the session. Scheduled scans cost read and write capacity. Streams report changes but don't schedule deletions. Lifecycle rules are an S3 feature, not a DynamoDB one.",
+    "references": [
+      {
+        "title": "Using time to live (TTL) in DynamoDB",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.3.2 Choosing a data store",
+    "type": "single",
+    "prompt": "A team needs to store user profile documents, each about 2 KB, read by user ID with single-digit millisecond latency at very high scale. There are no joins or cross-table reports. Which data store fits best?",
+    "options": [
+      "Amazon DynamoDB",
+      "Amazon RDS for MySQL",
+      "Amazon S3 Glacier Flexible Retrieval",
+      "Amazon ElastiCache for Memcached as the only store"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**DynamoDB** is a key-value and document store with consistent single-digit millisecond performance at any scale, ideal for lookups by key. RDS suits relational data with joins and would need scaling work. Glacier classes are for archives with retrieval delays. Memcached is a cache with no persistence, so it can't be the only copy of profiles.",
+    "references": [
+      {
+        "title": "What is Amazon DynamoDB?",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.3.3 Caching for DynamoDB",
+    "type": "single",
+    "prompt": "A read-heavy gaming leaderboard on DynamoDB serves the same items thousands of times per second and needs microsecond read latency. The team wants to keep using DynamoDB API calls with minimal code changes. Which caching solution fits best?",
+    "options": [
+      "DynamoDB Accelerator (DAX)",
+      "Amazon CloudFront in front of DynamoDB",
+      "API Gateway caching on a REST API stage",
+      "Amazon S3 with Transfer Acceleration"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**DAX** is an in-memory cache for DynamoDB that serves eventually consistent reads in microseconds through a DynamoDB-compatible client. CloudFront doesn't sit directly in front of DynamoDB. API Gateway caching applies to API responses and only if traffic goes through a REST API. S3 Transfer Acceleration speeds up uploads to S3, not reads from DynamoDB.",
+    "references": [
+      {
+        "title": "In-memory acceleration with DynamoDB Accelerator (DAX)",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.3.4 DynamoDB keys and indexes",
+    "type": "multiple",
+    "prompt": "A table stores orders with `customerId` as the partition key and `orderDate` as the sort key. The app now needs to list all orders with a given `status`, newest first, and must also read a customer's orders with strongly consistent reads. The table is in production. Which actions meet these requirements? (Choose two.)",
+    "options": [
+      "Create a global secondary index with `status` as the partition key and `orderDate` as the sort key",
+      "Query the base table by `customerId` with `ConsistentRead` set to true",
+      "Create a local secondary index with `status` as the partition key",
+      "Scan the table with a filter expression on `status`",
+      "Query the new global secondary index with `ConsistentRead` set to true"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "A **GSI** can be added to an existing table with a different partition key, so a Query on `status` sorted by `orderDate` works. Strongly consistent reads of a customer's orders come from a **Query on the base table** with `ConsistentRead`. An LSI must keep the table's partition key and can only be created with the table. A Scan reads the whole table. GSIs don't support strongly consistent reads.",
+    "references": [
+      {
+        "title": "Using global secondary indexes in DynamoDB",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GSI.html"
+      },
+      {
+        "title": "DynamoDB read consistency",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+      }
+    ]
+  }
+]
