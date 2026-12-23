@@ -28,14 +28,14 @@
    cat support_desk/.env
    ```
 
-   You should see three lines: `GOOGLE_GENAI_USE_VERTEXAI=TRUE`, `GOOGLE_CLOUD_PROJECT=...` and `GOOGLE_CLOUD_LOCATION=...`.
+   You should see `GOOGLE_GENAI_USE_VERTEXAI=TRUE`, `GOOGLE_CLOUD_PROJECT=...` and `GOOGLE_CLOUD_LOCATION=global`, plus the `AGENT_MODEL=...` line from the first ADK lab.
 
-   If the file is missing, create it. In the second command, replace `us-central1` with the region you set when you created the lab project.
+   If the file is missing, create it. Keep `global` as the location, because current Gemini Flash models are offered there:
 
    ```bash
    echo "GOOGLE_GENAI_USE_VERTEXAI=TRUE" > support_desk/.env
    echo "GOOGLE_CLOUD_PROJECT=$(gcloud config get-value project)" >> support_desk/.env
-   echo "GOOGLE_CLOUD_LOCATION=us-central1" >> support_desk/.env
+   echo "GOOGLE_CLOUD_LOCATION=global" >> support_desk/.env
    ```
 
 3. Create a small server file next to the agent folder:
@@ -81,7 +81,7 @@
    echo "from . import agent" > coordinator/__init__.py
    ```
 
-7. Open `support_desk/agent.py` and note the model id it uses. Add that id to the coordinator's settings, replacing `your-model-id` with the real value:
+7. Open `support_desk/agent.py` and note the model id it uses (the `MODEL` value, for example `gemini-3.8-flash`). Add that id to the coordinator's settings, replacing `your-model-id` with the real value. If `coordinator/.env` already has an `AGENT_MODEL=` line with that id, you can skip this step:
 
    ```bash
    echo "AGENT_MODEL=your-model-id" >> coordinator/.env

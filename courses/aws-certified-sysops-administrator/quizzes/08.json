@@ -1,0 +1,116 @@
+{
+  "section": "Security and compliance: identity, multi-account and compliance checks",
+  "title": "Security and compliance: identity, multi-account and compliance checks: Section Quiz",
+  "questions": [
+    {
+      "question": "Your policy must deny all actions when a user has not signed in with MFA, including calls made with long-term access keys. Which condition should the Deny statement use?",
+      "options": [
+        "Bool on aws:MultiFactorAuthPresent being false",
+        "BoolIfExists on aws:MultiFactorAuthPresent being false",
+        "NumericGreaterThan on aws:MultiFactorAuthAge being 3600 seconds",
+        "Null on aws:MultiFactorAuthPresent being false, for all requests"
+      ],
+      "correct_index": 1,
+      "explanation": "Calls signed with long-term access keys carry no aws:MultiFactorAuthPresent key, so BoolIfExists treats the missing key as a match and the deny applies. A plain Bool test does not match a missing key, so those calls would slip through."
+    },
+    {
+      "question": "An application on an EC2 instance reads from S3 using an access key stored in a configuration file. What is the recommended change?",
+      "options": [
+        "Rotate the access key every 30 days with a scheduled script",
+        "Attach an IAM role through an instance profile",
+        "Move the access key into the instance user data instead",
+        "Create a separate IAM user with its own key for each instance"
+      ],
+      "correct_index": 1,
+      "explanation": "An instance profile gives the instance a role with temporary credentials that the SDK picks up and refreshes automatically. Rotating or moving a long-term key still leaves a long-term secret to leak."
+    },
+    {
+      "question": "A user's identity-based policy allows s3:GetObject on a bucket, but a permissions boundary attached to the user does not mention S3. The request is denied. What kind of deny is this?",
+      "options": [
+        "An implicit deny, as the boundary allows nothing for S3",
+        "An explicit deny, issued by the permissions boundary itself",
+        "An implicit deny, because the bucket has no bucket policy",
+        "An explicit deny, coming from the bucket's default policy"
+      ],
+      "correct_index": 0,
+      "explanation": "A permissions boundary must also allow the action; when it says nothing about S3, the result is an implicit deny. An explicit deny needs a Deny statement that matches, and there is none here."
+    },
+    {
+      "question": "Before attaching a new policy to a role, you want to know whether it would allow ec2:TerminateInstances when the request comes from outside us-east-1. Which tool answers this without making the call?",
+      "options": [
+        "AWS CloudTrail Event history, filtered on the role's name",
+        "IAM Access Analyzer unused access findings for the role",
+        "The IAM policy simulator with a Region context key",
+        "The account credential report, downloaded as a CSV file"
+      ],
+      "correct_index": 2,
+      "explanation": "The policy simulator evaluates chosen actions against policies, including ones not yet attached, and lets you supply context keys such as aws:RequestedRegion. CloudTrail only shows calls that were actually made."
+    },
+    {
+      "question": "The security team wants to know which S3 buckets and IAM roles in the organization can be accessed by accounts outside it. What should you set up?",
+      "options": [
+        "An AWS Config rule that checks each bucket's encryption",
+        "An unused access analyzer created in every member account",
+        "A CloudTrail Lake query across all S3 data events",
+        "An external access analyzer for the whole organization"
+      ],
+      "correct_index": 3,
+      "explanation": "An external access analyzer reports resources such as buckets, roles and KMS keys that are shared outside the zone of trust you choose. The unused access analyzer looks for unused roles and permissions, not external sharing."
+    },
+    {
+      "question": "An SCP attached to an OU allows only ec2:* actions. A user in an account under that OU has an IAM policy that allows only s3:*. What can the user do?",
+      "options": [
+        "Nothing in EC2 or S3, as no action is allowed by both",
+        "Use all EC2 actions, because the SCP allows them",
+        "Use both EC2 and S3, because each policy allows one of them",
+        "Use all S3 actions, because the IAM policy allows them"
+      ],
+      "correct_index": 0,
+      "explanation": "Effective permissions are the overlap of the SCP and IAM policies, and SCPs never grant anything. EC2 has no IAM allow and S3 is outside the SCP, so nothing is allowed."
+    },
+    {
+      "question": "You add an SCP that denies requests where aws:RequestedRegion is not eu-west-1. Soon users report that IAM and Route 53 changes fail. What did the SCP miss?",
+      "options": [
+        "A permissions boundary attached to every user in the OU",
+        "An explicit allow statement for eu-west-1 in each account",
+        "NotAction exceptions for global services like IAM",
+        "A condition on aws:PrincipalOrgID covering the organization"
+      ],
+      "correct_index": 2,
+      "explanation": "Global services such as IAM, Route 53 and CloudFront send their API calls to US East (N. Virginia), so a Region deny must exempt them with NotAction. Adding allow statements does not help, because the explicit deny still wins."
+    },
+    {
+      "question": "In IAM Identity Center, you assign the permission set ReadOnlyOps to the Operations group for three member accounts. What exists in each of those accounts afterwards?",
+      "options": [
+        "A service control policy named ReadOnlyOps on the account",
+        "An IAM user for each member of the Operations group",
+        "A copy of the Operations group, created as an IAM group",
+        "An IAM role built from the permission set's policies"
+      ],
+      "correct_index": 3,
+      "explanation": "A permission set is a template that Identity Center turns into an IAM role in every account it is assigned to; users sign in through the access portal and assume that role. No IAM users or groups are created in the accounts."
+    },
+    {
+      "question": "A company on Basic Support asks why Trusted Advisor shows only a few security checks and service quota checks. What explains this?",
+      "options": [
+        "The account needs AWS Config recording turned on first",
+        "The full set of checks needs Business Support+ or higher",
+        "Security Hub must be made the delegated administrator first",
+        "Trusted Advisor must first be turned on in every Region used"
+      ],
+      "correct_index": 1,
+      "explanation": "Basic Support includes the service quota checks and a few core security and fault tolerance checks; the full set of Trusted Advisor checks needs Business Support+ or higher. AWS Config recording is not what limits the Trusted Advisor checks."
+    },
+    {
+      "question": "You want an automatic Systems Manager runbook to run whenever AWS Health reports a scheduled retirement for one of your EC2 instances. How do you trigger it?",
+      "options": [
+        "An EventBridge rule matching aws.health events for EC2",
+        "A CloudWatch alarm on the instance's StatusCheckFailed metric",
+        "An AWS Config rule that evaluates the instance's configuration",
+        "A Trusted Advisor check refresh scheduled every day"
+      ],
+      "correct_index": 0,
+      "explanation": "AWS Health sends events with source aws.health to EventBridge, where a rule can match scheduled changes for EC2 and start an Automation runbook. A status check alarm only fires after the instance is already impaired."
+    }
+  ]
+}

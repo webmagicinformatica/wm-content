@@ -108,10 +108,10 @@ Create these as alerting policies in Cloud Monitoring with a notification channe
 
 This uses the support-desk agent you deployed to Cloud Run when you deployed an ADK agent.
 
-1. In Cloud Shell, set your project and region (use your own region):
+1. In Cloud Shell, set your project and the region of your Cloud Run service:
    ```bash
    export GOOGLE_CLOUD_PROJECT=$(gcloud config get-value project)
-   export GOOGLE_CLOUD_LOCATION=us-central1
+   export REGION=us-central1
    gcloud services enable cloudtrace.googleapis.com
    ```
 2. Grant the agent's service account the Cloud Trace Agent role (replace `support-agent` with your service account's name):
@@ -120,7 +120,7 @@ This uses the support-desk agent you deployed to Cloud Run when you deployed an 
    ```
 3. Redeploy from the folder that contains your agent folder, with the same options you used before plus `--trace_to_cloud`:
    ```bash
-   adk deploy cloud_run --project=$GOOGLE_CLOUD_PROJECT --region=$GOOGLE_CLOUD_LOCATION --service_name=support-agent --trace_to_cloud ./support_desk
+   adk deploy cloud_run --project=$GOOGLE_CLOUD_PROJECT --region=$REGION --service_name=support-agent --env GOOGLE_CLOUD_LOCATION=global --trace_to_cloud ./support_desk
    ```
 4. Send three questions to the service the same way you did after deploying it.
 5. In the console, search for **Trace Explorer**, open one trace and find the longest span.

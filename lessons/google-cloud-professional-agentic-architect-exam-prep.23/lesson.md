@@ -56,7 +56,7 @@ Ping-pong is when agents keep handing a task back and forth, each sure the other
 from google.adk.agents import LlmAgent
 from google.adk.tools.agent_tool import AgentTool
 
-MODEL = "gemini-2.5-flash"  # check the current Gemini model names
+MODEL = "gemini-3.8-flash"  # check the current Gemini model names
 
 billing = LlmAgent(
     name="billing",

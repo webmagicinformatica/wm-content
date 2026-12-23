@@ -34,7 +34,7 @@ def get_ticket_status(ticket_id: str) -> dict:
 
 root_agent = Agent(
     name="support_desk",
-    model="gemini-2.5-flash",
+    model="gemini-3.8-flash",
     instruction="Help with support tickets. Use get_ticket_status to look them up.",
     tools=[get_ticket_status],
 )
@@ -46,7 +46,7 @@ Read it in three blocks:
 - **The tool.** A plain Python function with typed arguments and a docstring. ADK turns it into a tool and uses the name, the types and the docstring to describe the tool to the model. The function returns a dictionary, so the model gets a clear, structured result, even when a ticket isn't found.
 - **`root_agent`.** It ties everything together: a name, a Gemini model, an instruction and the list of tools.
 
-Model names change over time. Replace `gemini-2.5-flash` with a current Gemini model listed in Model Garden.
+Model names change over time. `gemini-3.8-flash` was current when this lesson was written; if it has been retired, use a current Gemini model listed in Model Garden.
 
 ## Connecting to Gemini on Agent Platform
 
@@ -55,10 +55,10 @@ Three settings in `support_desk/.env` tell ADK to call Gemini models on Agent Pl
 ```bash
 GOOGLE_GENAI_USE_VERTEXAI=TRUE
 GOOGLE_CLOUD_PROJECT=your-project-id
-GOOGLE_CLOUD_LOCATION=us-central1
+GOOGLE_CLOUD_LOCATION=global
 ```
 
-The first setting selects Agent Platform; the variable name still says Vertex AI. The other two give your project ID and a region where your model is available.
+The first setting selects Agent Platform; the variable name still says Vertex AI (newer ADK versions also accept `GOOGLE_GENAI_USE_ENTERPRISE`). The other two give your project ID and the location ADK sends model calls to. Current Gemini Flash models are offered at the `global` location rather than in a single region such as `us-central1`, so use `global` unless the model page lists your region. If you see `NOT_FOUND` or "model not found", check that the model is offered at the location you use.
 
 The credentials come from **Application Default Credentials (ADC)**. The Google client library finds them on its own:
 

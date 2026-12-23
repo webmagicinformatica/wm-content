@@ -1,0 +1,336 @@
+[
+  {
+    "objective": "3.1.1 Image Builder",
+    "type": "single",
+    "prompt": "A company must build a hardened Amazon Linux AMI every month with the latest patches, run tests on it, and share it with 12 accounts in two Regions, without maintaining build scripts on a server. What should they use?",
+    "options": [
+      "An EC2 Image Builder pipeline with a recipe, test components, a schedule and a distribution configuration",
+      "A cron job on a dedicated build instance that runs create-image each month, then calls copy-image and modify-image-attribute for each Region",
+      "An AWS Backup plan that creates a monthly AMI of a running instance and copies it to both Regions",
+      "A Systems Manager Patch Manager baseline that patches the existing AMI in place once each month"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Image Builder pipelines build images from a recipe of components, run test components, run on a schedule, and distribute the result to Regions and accounts (or organizational units). A build server with scripts is what the company wants to avoid, AWS Backup isn't a hardening pipeline, and AMIs can't be patched in place.",
+    "references": [
+      {
+        "title": "What is EC2 Image Builder?",
+        "url": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.1.2 change sets",
+    "type": "single",
+    "prompt": "An operations engineer must update a production CloudFormation stack and needs to know beforehand whether the update will replace the RDS database. What should the engineer do?",
+    "options": [
+      "Create a change set and check the Replacement value for the database resource",
+      "Run drift detection on the stack and check the database's drift status",
+      "Turn on termination protection on the stack, then run the update directly and watch the events",
+      "Run the update with rollback turned off, then check the stack events log"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A change set lists the changes an update would make, including whether each resource is modified or replaced (Replacement: True, False or Conditional), before anything runs. Drift detection compares resources with the template, termination protection only stops stack deletion, and running the update first is too late.",
+    "references": [
+      {
+        "title": "Update CloudFormation stacks using change sets",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-changesets.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.1.2 DeletionPolicy",
+    "type": "single",
+    "prompt": "A CloudFormation stack contains an RDS DB instance. If the stack is deleted, the team wants a final snapshot of the database to be kept automatically. What should be added to the template?",
+    "options": [
+      "DeletionPolicy: Snapshot on the DB instance resource",
+      "DeletionPolicy: Delete on the DB instance resource",
+      "A stack policy that denies Update:Delete actions",
+      "A CreationPolicy with a 30-minute signal timeout on the instance"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "DeletionPolicy Snapshot makes CloudFormation take a snapshot of supported resources (such as RDS instances and EBS volumes) before deleting them; Retain keeps the resource itself. Delete is the default behaviour for most resources, stack policies protect against updates rather than stack deletion, and CreationPolicy waits for signals at creation.",
+    "references": [
+      {
+        "title": "DeletionPolicy attribute",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-attribute-deletionpolicy.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.1.3 CloudFormation errors",
+    "type": "single",
+    "prompt": "A stack creation fails and rolls back. The stack events show `API: ec2:RunInstances You are not authorized to perform this operation` for an EC2 instance, although the engineer who started the stack is an administrator. What is the most likely cause?",
+    "options": [
+      "The stack uses a CloudFormation service role that lacks ec2:RunInstances permission",
+      "The template's AMI ID isn't available in the Region where the engineer is creating the stack",
+      "The account has reached its On-Demand vCPU quota for that instance family",
+      "The stack has termination protection turned on, which blocks new resources"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "When a stack has a service role, CloudFormation makes all calls with that role, not the user's permissions, so the role needs every permission the resources require. A missing AMI or an exceeded quota produce different error messages, and termination protection only blocks stack deletion.",
+    "references": [
+      {
+        "title": "Troubleshooting CloudFormation",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/troubleshooting.html"
+      },
+      {
+        "title": "IAM roles",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.1.3 subnet sizing",
+    "type": "single",
+    "prompt": "An Auto Scaling group fails to launch new instances in one subnet with the error `There are not enough free addresses in subnet`. The subnet is a /28. What is the right long-term fix?",
+    "options": [
+      "Add larger subnets, or a secondary CIDR block, and use them for the Auto Scaling group",
+      "Resize the existing /28 subnet to a /24 in place using the modify-subnet-attribute command on the subnet",
+      "Request an increase to the EC2 On-Demand instances quota through Service Quotas",
+      "Release the Elastic IP addresses in the account to free addresses in the subnet"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A /28 has 16 addresses, of which AWS reserves 5, so only 11 are usable. A subnet's CIDR can't be changed after creation; add new, larger subnets (adding a secondary CIDR to the VPC if needed) and move the group to them. A quota increase and releasing Elastic IPs don't add private addresses to the subnet.",
+    "references": [
+      {
+        "title": "Subnet CIDR blocks",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.1.4 StackSets",
+    "type": "single",
+    "prompt": "A security team must deploy the same IAM role and AWS Config rules to every account in AWS Organizations, including accounts created in the future, in two Regions. What is the simplest approach?",
+    "options": [
+      "CloudFormation StackSets with service-managed permissions and automatic deployment to the organization",
+      "A CloudFormation stack in each account and Region, created by hand by an administrator whenever a new account joins the organization",
+      "AWS RAM resource shares that share the IAM role and Config rules with the whole organization",
+      "An AWS Service Catalog portfolio that each account administrator launches when they choose to"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "StackSets with service-managed permissions deploy stacks to accounts in organizational units and Regions, and automatic deployment adds the stacks to new accounts that join. Manual stacks don't scale, IAM roles and Config rules can't be shared through RAM, and Service Catalog relies on each account choosing to launch.",
+    "references": [
+      {
+        "title": "Managing stacks across accounts and Regions with StackSets",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/what-is-cfnstacksets.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.1.4 RAM",
+    "type": "single",
+    "prompt": "A network team owns a VPC in a central account and wants application teams in other accounts of the organization to launch EC2 instances directly into its private subnets, while the network team keeps control of route tables and gateways. What should they use?",
+    "options": [
+      "AWS RAM to share the subnets with the application accounts",
+      "VPC peering between the central VPC and each application VPC",
+      "A transit gateway attached to an application VPC in each account",
+      "CloudFormation StackSets that copy the VPC into every account"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "VPC sharing through AWS Resource Access Manager lets participant accounts create resources in shared subnets, while the owner account manages the VPC, route tables and gateways. Peering and transit gateways connect separate VPCs, and copying the VPC doesn't give a shared network.",
+    "references": [
+      {
+        "title": "Share your VPC subnets with other accounts",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-sharing.html"
+      },
+      {
+        "title": "What is AWS Resource Access Manager?",
+        "url": "https://docs.aws.amazon.com/ram/latest/userguide/what-is.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.1.5 deployment strategy",
+    "type": "single",
+    "prompt": "A team deploys a new version of a Lambda function. They want 10% of traffic to go to the new version for 10 minutes and to roll back automatically if a CloudWatch alarm fires, before shifting all traffic. What should they use?",
+    "options": [
+      "AWS CodeDeploy with the Canary10Percent10Minutes configuration and an alarm on the deployment group",
+      "A Lambda function URL for each version, with Route 53 weighted records that split the traffic",
+      "An EventBridge scheduled rule that updates the function's $LATEST version every 10 minutes",
+      "An all-at-once deployment with a CloudWatch alarm, then a manual rollback that republishes the previous function version"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "CodeDeploy shifts traffic between Lambda alias versions using predefined configurations such as canary or linear, and rolls back automatically when a configured CloudWatch alarm fires. DNS weighting and schedule-based updates don't give alarm-based rollback, and all-at-once exposes every user at once.",
+    "references": [
+      {
+        "title": "AWS CodeDeploy deployment configurations",
+        "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html"
+      },
+      {
+        "title": "Implement Lambda canary deployments using a weighted alias",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuring-alias-routing.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.1.6 Terraform",
+    "type": "single",
+    "prompt": "A team manages AWS infrastructure with Terraform. Two engineers ran `terraform apply` at the same time and corrupted the state file kept on a laptop. What should the team do?",
+    "options": [
+      "Store state in an S3 backend with state locking, so only one apply can change it at a time",
+      "Commit the terraform.tfstate file to the Git repository after every terraform apply",
+      "Convert all modules to CloudFormation templates by hand, then delete the Terraform state file and its backups",
+      "Run terraform apply with the -refresh=false option to stop it reading the state"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A remote S3 backend shares one state file for the team, and state locking (with S3's native lock file, or DynamoDB in older setups) stops two runs changing it at once; versioning on the bucket allows recovery. Committing state to Git risks secrets and conflicts, converting tools is unnecessary, and skipping refresh doesn't prevent concurrent writes.",
+    "references": [
+      {
+        "title": "Terraform AWS Provider best practices: backend",
+        "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/terraform-aws-provider-best-practices/backend.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.2.1 patching",
+    "type": "multiple",
+    "prompt": "An operations team must patch 500 Windows and Linux instances every Sunday at 02:00, using an approved patch list, and report compliance. Which two Systems Manager capabilities should they combine? (Choose two.)",
+    "options": [
+      "Patch Manager with patch baselines and patch groups or patch policies",
+      "Maintenance Windows that run AWS-RunPatchBaseline on a weekly schedule",
+      "Session Manager sessions that an engineer opens on each instance in turn",
+      "Parameter Store parameters that hold the approved list for every instance",
+      "Inventory that collects installed applications and network configuration"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Patch Manager defines which patches are approved (baselines) and reports compliance, and a Maintenance Window (or a Quick Setup patch policy) runs `AWS-RunPatchBaseline` on schedule. Session Manager is manual, Parameter Store doesn't apply patches, and Inventory lists software but doesn't install it.",
+    "references": [
+      {
+        "title": "AWS Systems Manager Patch Manager",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager.html"
+      },
+      {
+        "title": "AWS Systems Manager Maintenance Windows",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/maintenance-windows.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.2.2 S3 event automation",
+    "type": "single",
+    "prompt": "When images are uploaded to an S3 bucket, a Lambda function must create a thumbnail. Uploads with the .jpg suffix to the uploads/ prefix should trigger the function, but the thumbnails it writes to thumbnails/ must not. What should be configured?",
+    "options": [
+      "An S3 Event Notification for ObjectCreated events filtered by prefix uploads/ and suffix .jpg, with the function as destination",
+      "An S3 Event Notification for all ObjectCreated events in the bucket, with the function deleting any object it has created",
+      "An S3 Lifecycle rule that runs the function each time a new object is stored under the uploads/ prefix in the bucket",
+      "A CloudTrail trail with S3 data events and a CloudWatch Logs metric filter that invokes the function when objects arrive"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "S3 Event Notifications can filter on key prefix and suffix, so only new .jpg objects under uploads/ invoke the function, and writing to thumbnails/ doesn't cause a recursive loop. Lifecycle rules transition or expire objects and can't invoke functions, and metric filters don't invoke Lambda.",
+    "references": [
+      {
+        "title": "Amazon S3 Event Notifications",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.2.2 Health events",
+    "type": "single",
+    "prompt": "AWS sometimes schedules EC2 instances for retirement because of degraded hardware. The operations team wants such instances stopped and started automatically during business hours, with a ticket raised. Which approach requires the least custom code?",
+    "options": [
+      "An EventBridge rule for AWS Health scheduled change events that targets a Systems Manager Automation runbook and the ticketing integration",
+      "A daily Lambda function that calls describe-instance-status for every instance and stops any instance that shows a scheduled event",
+      "A CloudWatch alarm on StatusCheckFailed for every instance in the account, with the reboot action set on each of the alarms",
+      "An AWS Config rule that marks instances with scheduled events as noncompliant and emails the team to fix them by hand"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "AWS Health sends events, such as EC2 scheduled retirement, to EventBridge, where a rule can start an Automation runbook (for example, stop and start the instance) and notify a ticketing system. Polling needs custom code, status-check alarms react only after a failure, and Config doesn't track Health events.",
+    "references": [
+      {
+        "title": "Monitoring AWS Health events with Amazon EventBridge",
+        "url": "https://docs.aws.amazon.com/health/latest/ug/cloudwatch-events-health.html"
+      },
+      {
+        "title": "AWS Systems Manager Automation",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-automation.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.1.1 ECR lifecycle",
+    "type": "single",
+    "prompt": "An Amazon ECR repository holds thousands of old container images, and storage costs keep rising. The team wants to keep only the 20 most recent images tagged `prod` and delete untagged images after 7 days. What should they configure?",
+    "options": [
+      "An ECR lifecycle policy with rules for the prod tag prefix and for untagged images",
+      "Image tag immutability on the repository, so that new pushes of each tag replace the old images",
+      "An S3 Lifecycle rule on the bucket that ECR uses to store the image layers",
+      "Enhanced scanning with Amazon Inspector, which deletes images with findings"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "ECR lifecycle policies expire images by count or age, with rules that match tag prefixes or untagged images. Tag immutability stops tags being overwritten, ECR storage isn't in a bucket you manage, and scanning reports vulnerabilities but doesn't delete images.",
+    "references": [
+      {
+        "title": "Automate the cleanup of images by using lifecycle policies in Amazon ECR",
+        "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.1.2 CDK",
+    "type": "single",
+    "prompt": "An engineer runs `cdk deploy` in a new account and Region for the first time, and the deployment fails because the staging bucket and roles that the CDK expects don't exist. What should the engineer run first?",
+    "options": [
+      "cdk bootstrap for that account and Region",
+      "cdk synth with the --no-staging option, then cdk deploy",
+      "cdk diff against the existing stacks",
+      "cdk destroy, then cdk deploy again"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Bootstrapping creates the CDKToolkit stack with the staging bucket, ECR repository and IAM roles that CDK deployments use in each account and Region. Synth and diff don't create those resources, and destroying stacks doesn't help.",
+    "references": [
+      {
+        "title": "AWS CDK bootstrapping",
+        "url": "https://docs.aws.amazon.com/cdk/v2/guide/bootstrapping.html"
+      },
+      {
+        "title": "What is the AWS CDK?",
+        "url": "https://docs.aws.amazon.com/cdk/v2/guide/home.html"
+      }
+    ],
+    "exam": 1
+  }
+]

@@ -1,0 +1,488 @@
+{
+  "course_slug": "azure-ai-apps-and-agents-developer-ai-103-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/azure-ai-apps-and-agents-developer-ai-103-exam-prep",
+  "lesson_title": "Quotas, rate limits and scaling: TPM, RPM, 429s and provisioned throughput",
+  "course_title": "Microsoft Azure AI Apps and Agents Developer (AI-103) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Quotas, rate limits and scaling: TPM, RPM, 429s and provisioned throughput",
+    "description": "Learn how model quota works in Microsoft Foundry: tokens per minute per subscription, region and model, split across deployments, with requests per minute derived from it. You will see how to handle 429 responses with retry-after and backoff, why agents need more quota than chat apps, and when to scale with more capacity, provisioned throughput, spillover or Batch.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/azure-ai-apps-and-agents-developer-ai-103-exam-prep\n\nBrand: WebMagic Informatica\n\n#MicrosoftFoundry #AzureAI #AzureOpenAI #WebMagicInformatica",
+    "tags": [
+      "Foundry quota TPM RPM",
+      "429 Too Many Requests retry-after",
+      "exponential backoff jitter",
+      "provisioned throughput units PTU",
+      "spillover deployment",
+      "Batch deployment",
+      "Microsoft Foundry",
+      "Azure AI",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "az-ai-quotas-rate-limits-scaling",
+    "subtitle": "How Foundry quota works, what a 429 means and how to scale",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "On Monday morning a marketing email goes out, traffic triples, and a quarter of your requests fail with error four two nine. Nothing is broken.",
+        "cap": "On Monday morning a marketing email goes out, traffic triples, and a quarter of your requests fail with error 429. Nothing is broken."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your deployment just ran out of its share of capacity. Here's how quota works, how to handle that error, and how to scale."
+      },
+      {
+        "id": "c1",
+        "scene": "quota",
+        "emo": "calm",
+        "text": "Quota for a model is granted per subscription, per region and per model. It's measured in tokens per minute, or TPM.",
+        "say": "Quota for a model is granted per subscription, per region and per model. It's measured in tokens per minute, or T P M."
+      },
+      {
+        "id": "c2",
+        "scene": "quota",
+        "emo": "calm",
+        "text": "You split that quota across your deployments. Most might go to production and a little to a test deployment, but the total can't go over what the region grants."
+      },
+      {
+        "id": "c3",
+        "scene": "quota",
+        "emo": "calm",
+        "text": "Requests per minute, or RPM, aren't set separately. They're derived from the TPM you give a deployment, so more TPM also means more requests.",
+        "say": "Requests per minute, or R P M, aren't set separately. They're derived from the T P M you give a deployment, so more T P M also means more requests."
+      },
+      {
+        "id": "c4",
+        "scene": "quota",
+        "emo": "calm",
+        "text": "You see all of this in the Foundry portal, under Manage, then Quota. That's also where you request more."
+      },
+      {
+        "id": "e1",
+        "scene": "error",
+        "emo": "calm",
+        "text": "When a deployment hits its limit, it answers with four two nine, Too Many Requests. It's not a crash, and it's not permanent.",
+        "cap": "When a deployment hits its limit, it answers with 429, Too Many Requests. It's not a crash, and it's not permanent."
+      },
+      {
+        "id": "e2",
+        "scene": "error",
+        "emo": "calm",
+        "text": "The response usually carries a retry after header. It tells you how many seconds to wait before you try again.",
+        "cap": "The response usually carries a retry-after header. It tells you how many seconds to wait before you try again."
+      },
+      {
+        "id": "e3",
+        "scene": "error",
+        "emo": "calm",
+        "text": "If there's no header, use exponential backoff: wait one second, then two, then four. And add jitter, a small random delay, so clients don't all retry together."
+      },
+      {
+        "id": "k1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Here's that in Python. The call sits in a loop, and you catch the rate limit error that the open A I package raises.",
+        "cap": "Here's that in Python. The call sits in a loop, and you catch the RateLimitError that the openai package raises."
+      },
+      {
+        "id": "k2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Inside the handler, you read the retry after header. If it's missing, you fall back to two to the power of the attempt number.",
+        "cap": "Inside the handler, you read the retry-after header. If it's missing, you fall back to two to the power of the attempt number."
+      },
+      {
+        "id": "k3",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Then you sleep for that delay plus a random second, and after a few attempts you give up with a clear error."
+      },
+      {
+        "id": "k4",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Remember, retries only smooth short bursts. If you see these errors all day, you need more capacity, not more retries."
+      },
+      {
+        "id": "a1",
+        "scene": "agents",
+        "emo": "calm",
+        "text": "Agents need extra care. A chat app makes about one model call per user turn. An agent can make many."
+      },
+      {
+        "id": "a2",
+        "scene": "agents",
+        "emo": "calm",
+        "text": "One question can trigger a planning call, two tool calls, a retrieval and a final answer, each carrying the growing conversation."
+      },
+      {
+        "id": "a3",
+        "scene": "agents",
+        "emo": "calm",
+        "text": "Say an agent makes four calls of three thousand tokens per turn, at twenty turns a minute. That's two hundred and forty thousand tokens per minute, not sixty thousand.",
+        "cap": "Say an agent makes four calls of 3,000 tokens per turn, at 20 turns a minute. That's 240,000 tokens per minute, not 60,000."
+      },
+      {
+        "id": "a4",
+        "scene": "agents",
+        "emo": "calm",
+        "text": "So size quota for the agent's steps, not its turns, and cap the steps so one confused conversation can't eat the whole quota."
+      },
+      {
+        "id": "s1",
+        "scene": "ladder",
+        "emo": "calm",
+        "text": "When load really grows, climb a ladder. The first rung is simple: raise the deployment's capacity, or request more quota."
+      },
+      {
+        "id": "s2",
+        "scene": "ladder",
+        "emo": "calm",
+        "text": "Next, spread the load across more deployments or regions, or use Global Standard or Data Zone deployment types, which route across many data centres."
+      },
+      {
+        "id": "s3",
+        "scene": "ladder",
+        "emo": "calm",
+        "text": "For high, steady, predictable volume, buy provisioned throughput units, or PTUs. That's reserved capacity with predictable latency, billed whether you use it or not.",
+        "say": "For high, steady, predictable volume, buy provisioned throughput units, or P T Us. That's reserved capacity with predictable latency, billed whether you use it or not."
+      },
+      {
+        "id": "s4",
+        "scene": "ladder",
+        "emo": "calm",
+        "text": "And add a spillover deployment, so traffic above your provisioned capacity flows to a pay per token deployment instead of failing."
+      },
+      {
+        "id": "b1",
+        "scene": "batch",
+        "emo": "calm",
+        "text": "Some work doesn't need an answer in seconds, like classifying last month's tickets or writing product descriptions in bulk. That's what Batch is for."
+      },
+      {
+        "id": "b2",
+        "scene": "batch",
+        "emo": "calm",
+        "text": "A Batch deployment takes a file of many requests, works through them with a target of twenty four hours, and costs less than standard calls.",
+        "cap": "A Batch deployment takes a file of many requests, works through them with a target of 24 hours, and costs less than standard calls."
+      },
+      {
+        "id": "b3",
+        "scene": "batch",
+        "emo": "calm",
+        "text": "It also uses its own quota, so a big overnight job doesn't steal capacity from your live app."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A workload runs at high, steady volume all day and needs predictable latency, with occasional bursts. What fits best?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Provisioned throughput with a spillover deployment. The PTUs cover the steady load, and spillover catches the bursts instead of returning errors.",
+        "say": "Provisioned throughput with a spillover deployment. The P T Us cover the steady load, and spillover catches the bursts instead of returning errors."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, quota is per subscription, region and model, in TPM, and RPM follows from it.",
+        "say": "So, quota is per subscription, region and model, in T P M, and R P M follows from it."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "A four two nine means a limit was hit. Respect retry after, back off and add jitter.",
+        "cap": "A 429 means a limit was hit. Respect retry-after, back off and add jitter."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Agents make several calls per turn, so plan quota for their steps."
+      },
+      {
+        "id": "r4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And scale up the ladder: capacity, more deployments, provisioned throughput with spillover, and Batch for offline work."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it on a test deployment: lower its TPM, trigger a rate limit on purpose, and watch your retry code wait and recover.",
+        "say": "Try it on a test deployment: lower its T P M, trigger a rate limit on purpose, and watch your retry code wait and recover."
+      }
+    ],
+    "title": "Quotas, rate limits and scaling: TPM, RPM, 429s and provisioned throughput"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Quotas, rate limits and scaling: TPM, RPM, 429s and provisioned throughput",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "quota",
+        "template": "bullets",
+        "title": "How quota works",
+        "items": [
+          "Per **subscription**, region and model",
+          "Split across **deployments**",
+          "**RPM** derived from TPM",
+          "See it in **Manage > Quota**"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "subscription",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "split",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "derived",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "Quota",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "error",
+        "template": "diagram",
+        "title": "What a 429 means",
+        "items": [
+          "App -> Deployment: request",
+          "Deployment -> 429: limit hit",
+          "429 -> retry-after: wait",
+          "retry-after -> Backoff with jitter"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "limit",
+            "action": "show"
+          },
+          {
+            "line": "e1",
+            "keyword": "Too",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "header",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "backoff",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "Retry with backoff",
+        "items": [
+          "Catch **RateLimitError**",
+          "Prefer **retry-after**",
+          "Add **jitter**"
+        ],
+        "code": "for attempt in range(attempts):\n    try:\n        return client.responses.create(model=model, input=prompt)\n\n    except RateLimitError as err:\n        wait = err.response.headers.get(\"retry-after\")\n        delay = float(wait) if wait else 2 ** attempt\n\n        time.sleep(delay + random.uniform(0, 1))\nraise RuntimeError(\"Still rate limited after retries\")",
+        "language": "python",
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "loop",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "handler",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "sleep",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "agents",
+        "template": "bullets",
+        "title": "Agents multiply calls",
+        "items": [
+          "One turn, **many** model and tool calls",
+          "Each call carries the **conversation**",
+          "4 calls x 3,000 tokens x 20 turns = **240,000 TPM**",
+          "Size for **steps**, and cap them"
+        ],
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "many",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "conversation",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "thousand",
+            "action": "show"
+          },
+          {
+            "line": "a4",
+            "keyword": "steps",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "ladder",
+        "template": "diagram",
+        "title": "The scaling ladder",
+        "items": [
+          "More capacity -> More deployments",
+          "More deployments -> Global or Data Zone",
+          "Global or Data Zone -> Provisioned (PTUs)",
+          "Provisioned (PTUs) -> Spillover: bursts"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "capacity",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "Global",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "provisioned",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "spillover",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "batch",
+        "template": "bullets",
+        "title": "Batch for offline jobs",
+        "items": [
+          "**Asynchronous**: a file of many requests",
+          "**24-hour** target, lower cost",
+          "Its **own quota**"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "Batch",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "target",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "quota",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "High, steady volume all day, predictable latency, occasional bursts. What fits best?",
+        "items": [
+          "Batch deployment",
+          "Provisioned throughput with spillover",
+          "A second Standard deployment",
+          "More retries with backoff"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Provisioned",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Quota: subscription, region, model, in **TPM**",
+          "**429**: retry-after, backoff, jitter",
+          "Agents: plan for **steps**",
+          "Ladder: capacity, deployments, **PTUs**, Batch"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "quota",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "limit",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "Agents",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "ladder",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

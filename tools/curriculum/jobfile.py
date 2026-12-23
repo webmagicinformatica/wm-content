@@ -22,7 +22,7 @@ YT_TAGS_MAX = 500
 BANNED_PHRASES = re.compile(
     r"\b(in this course|in this video|in this lesson we|welcome to|previous lesson|next lesson|"
     r"(lesson|module|section|chapter|part) (\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b|"
-    r"smash that|subscribe|game-changer|super easy)",
+    r"smash that|(?:don't forget to|remember to|please) subscribe|subscribe to (?:the|our|my|this) channel|game-changer|super easy)",
     re.I,
 )
 

@@ -7,7 +7,7 @@
 **Before you start:**
 
 - You need the support-desk agent folder from the ADK labs, with `get_ticket_status`, sessions and memory. Like the ADK labs, this lab calls it `support_desk`, in `~/agent-lab`. Use your own folder name wherever you see it.
-- These steps use the region `us-central1`. If you set a different region for your lab project, use it everywhere instead. The dataset, the connection and the code must all use the same region.
+- These steps use the region `us-central1` for BigQuery. If you set a different region for your lab project, use it everywhere in this lab instead. The dataset, the connection and the retrieval code must all use the same region. The agent's own Gemini calls are separate: they keep using `GOOGLE_CLOUD_LOCATION=global` from `support_desk/.env`, so don't change that file.
 
 ## Enable the APIs and create the dataset
 

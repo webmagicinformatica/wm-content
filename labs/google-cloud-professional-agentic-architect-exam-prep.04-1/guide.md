@@ -44,7 +44,7 @@
 1. Choose the Gemini model id. In the console, go to **Agent Platform (Vertex AI) > Model Garden**. Open the current Gemini Flash model card and copy its model id. The exact menu labels can change, so check the current documentation if you can't find the page. Then set the id in Cloud Shell:
 
    ```bash
-   export AGENT_MODEL_ID="gemini-2.5-flash"   # replace with the current Flash model id from Model Garden
+   export AGENT_MODEL_ID="gemini-3.8-flash"   # replace if Model Garden shows a newer Flash model id
    ```
 
 2. Create the folder layout. ADK expects one folder per agent inside an "agents" folder:
@@ -68,13 +68,13 @@
    cat > support_desk/.env <<EOF
    GOOGLE_GENAI_USE_VERTEXAI=TRUE
    GOOGLE_CLOUD_PROJECT=$(gcloud config get-value project)
-   GOOGLE_CLOUD_LOCATION=us-central1
+   GOOGLE_CLOUD_LOCATION=global
    AGENT_MODEL=${AGENT_MODEL_ID}
    EOF
    cat support_desk/.env
    ```
 
-   The output shows your real project id and model id. If you use another region, change `us-central1`, but make sure the model is available there.
+   The output shows your real project id and model id. `GOOGLE_CLOUD_LOCATION` is the location ADK sends model calls to. Current Gemini Flash models are offered at `global`, not in a single region such as `us-central1`, so keep `global`. Later labs copy this file, so they use the same setting.
 
 5. Create `agent.py`. It contains the function tool, which is backed by a small dictionary, and the `root_agent`:
 
@@ -170,6 +170,8 @@ If the preview page doesn't load, stop the server with Ctrl+C and talk to the ag
 If the agent answers without calling the tool, check that `tools=[get_ticket_status]` is in `agent.py` and that the docstring is present. The model decides whether to call a tool from its name and description.
 
 If you see an authentication or permission error, run `gcloud auth application-default login`. Also check that `GOOGLE_CLOUD_PROJECT` in `.env` is your lab project and that the Vertex AI API is enabled there.
+
+If you see `NOT_FOUND` or "model not found", check the model id, and check on the model's page that it is offered at the location in `GOOGLE_CLOUD_LOCATION` (`global`).
 
 ## Clean up
 

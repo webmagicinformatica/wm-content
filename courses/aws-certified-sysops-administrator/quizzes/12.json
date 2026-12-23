@@ -1,0 +1,116 @@
+{
+  "section": "Troubleshooting network connectivity",
+  "title": "Troubleshooting network connectivity: Section Quiz",
+  "questions": [
+    {
+      "question": "A client tries to connect to a server on TCP port 8080 and waits until the attempt times out, with no reply at all. What does this symptom most likely point to?",
+      "options": [
+        "A security group, network ACL or route is dropping the packets",
+        "The server's operating system rejected the connection with a reset",
+        "The server application has crashed and is not listening on 8080",
+        "The server's DNS record has expired and must be refreshed"
+      ],
+      "correct_index": 0,
+      "explanation": "A timeout means packets are silently dropped, which is what security groups, network ACLs and missing routes do. A crashed application with nothing listening usually produces connection refused instead."
+    },
+    {
+      "question": "A subnet's network ACL allows inbound TCP 443 from anywhere and outbound TCP 443 to anywhere, and nothing else. Clients connecting to a web server in the subnet time out. Which rule is missing?",
+      "options": [
+        "Outbound TCP 1024-65535 to the clients for the responses",
+        "Inbound TCP 1024-65535 from the clients for their requests",
+        "Inbound TCP 80 from anywhere for the HTTP redirect page",
+        "Outbound TCP 443 from the server to its own security group"
+      ],
+      "correct_index": 0,
+      "explanation": "Network ACLs are stateless, and responses go back to the clients' ephemeral ports, so the ACL needs an outbound allow for those ports. Outbound 443 does not match responses sent to a client's high port."
+    },
+    {
+      "question": "You turn on VPC Flow Logs for a VPC, but you cannot find any records of instances querying the Amazon-provided DNS server. Why?",
+      "options": [
+        "Flow logs only capture TCP traffic, and DNS uses UDP",
+        "Flow logs need the custom format to include port 53 traffic",
+        "DNS traffic only appears after a 10-minute aggregation delay",
+        "That traffic is never captured by flow logs"
+      ],
+      "correct_index": 3,
+      "explanation": "Traffic to the Amazon-provided resolver, the instance metadata service, Time Sync and DHCP is not recorded in flow logs. Use Resolver query logging to see DNS queries."
+    },
+    {
+      "question": "Flow logs on a server's network interface show a client's inbound request as ACCEPT and the server's response to that client as REJECT. What is blocking the traffic?",
+      "options": [
+        "The route table, which has no route back to the client's range",
+        "The server's security group, which blocks the outbound response",
+        "The subnet's network ACL, which checks the response separately",
+        "The client's security group, which rejects the inbound response"
+      ],
+      "correct_index": 2,
+      "explanation": "Security groups are stateful and always allow the response to an allowed request, so a rejected response points to a stateless network ACL. A missing route would not produce a REJECT record on the server's interface."
+    },
+    {
+      "question": "You want to know, without sending any traffic, whether instance A can reach instance B on TCP 5432, and which component would block it. Which tool do you use?",
+      "options": [
+        "VPC Reachability Analyzer, from A to B on TCP 5432",
+        "CloudWatch Internet Monitor for the VPC with both instances",
+        "VPC Flow Logs on both instances' network interfaces",
+        "CloudWatch Network Flow Monitor agents on both instances"
+      ],
+      "correct_index": 0,
+      "explanation": "Reachability Analyzer reads the configuration and either shows the full path or names the blocking component, such as a security group or a missing route. Flow logs only show traffic that was actually sent."
+    },
+    {
+      "question": "Instances in private subnets cannot reach the internet, although their route tables send 0.0.0.0/0 to a NAT gateway that has an Elastic IP. What is a likely cause?",
+      "options": [
+        "The private subnets have auto-assign public IPv4 turned off",
+        "The NAT gateway was created in a private subnet",
+        "The NAT gateway has no security group allowing outbound",
+        "The instances' security groups allow no inbound traffic"
+      ],
+      "correct_index": 1,
+      "explanation": "A public NAT gateway must sit in a public subnet whose route table sends 0.0.0.0/0 to the internet gateway; in a private subnet it has no way out. NAT gateways have no security groups."
+    },
+    {
+      "question": "An instance in VPC A reaches a server in VPC B through a transit gateway: VPC A's request arrives, but no reply ever comes back. VPC A's routes and the transit gateway routes look correct. What should you check next?",
+      "options": [
+        "Whether VPC B is shared with VPC A through AWS RAM",
+        "Whether VPC B's route table has a route back to A",
+        "Whether the transit gateway's ASN matches VPC A's ASN",
+        "Whether VPC A's attachment has appliance mode turned off"
+      ],
+      "correct_index": 1,
+      "explanation": "Traffic needs routes in both directions: VPC B's subnet route table must send VPC A's range to the transit gateway. Without the return route, replies never leave VPC B correctly."
+    },
+    {
+      "question": "ALB access logs show many requests with elb_status_code 502, target_status_code shown as a dash and target_processing_time of -1. What does this tell you?",
+      "options": [
+        "The load balancer blocked the requests with an AWS WAF rule",
+        "The clients closed the connection before the response arrived",
+        "The targets never returned a valid response",
+        "The listener's TLS certificate expired for these requests"
+      ],
+      "correct_index": 2,
+      "explanation": "A 502 from the load balancer with no target status code and a target time of -1 means the target never answered properly, for example because it closed the connection. The fix is on the target, not the load balancer."
+    },
+    {
+      "question": "Users report slow access from one city, and you also need loss and latency figures for the Direct Connect path to your data centre. Which pair of services fits?",
+      "options": [
+        "Network Synthetic Monitor for the city, VPC Flow Logs for the path",
+        "Reachability Analyzer for the city, Network Flow Monitor for the path",
+        "Network Flow Monitor for the city, Internet Monitor for the path",
+        "Internet Monitor for the city, Synthetic Monitor for the path"
+      ],
+      "correct_index": 3,
+      "explanation": "Internet Monitor shows your users' internet experience by city and provider, and Network Synthetic Monitor probes hybrid paths for packet loss and latency. Network Flow Monitor measures TCP performance between your own workloads."
+    },
+    {
+      "question": "ALB access logs and CloudFront standard logs are delivered to an S3 bucket, and you need to count 5xx responses by target with SQL. What is the simplest approach?",
+      "options": [
+        "Load the logs into an RDS database with a nightly job",
+        "Query the logs in place with Amazon Athena tables",
+        "Turn on CloudFront real-time logs and read the stream",
+        "Copy the logs into CloudWatch Logs and use metric filters"
+      ],
+      "correct_index": 1,
+      "explanation": "Amazon Athena queries log files where they sit in S3 with standard SQL, with no servers to manage. Logs Insights is the query tool for logs that are already in CloudWatch Logs."
+    }
+  ]
+}
