@@ -13,7 +13,7 @@ GitHub also has **discovery features**: Explore, Trending, topics, stars and lis
 Three parts of the profile do most of the work.
 
 - **Profile README.** A Markdown file you write yourself. It appears at the top of your profile, so you decide what people read first.
-- **Pinned items.** You can pin up to six repositories or gists. Pinning puts your best work in front, instead of whatever you changed most recently. Use **Customize your pins** on your profile to choose them.
+- **Pinned items.** You can pin up to six repositories or gists. Pinning puts your best work in front, instead of the repositories GitHub picks for you. Use **Customize your pins** on your profile to choose them.
 - **Contribution graph.** A grid of your activity over the past year, such as commits, issues, pull requests and reviews. Commits must use an email address linked to your account and land on the repository's default branch to count; check the current documentation for the full rules.
 
 You can also choose to include **private contributions** in the graph. People then see that you were active, but not the details of the private work.

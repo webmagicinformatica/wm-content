@@ -1,0 +1,452 @@
+{
+  "course_slug": "cloud-devops-interview-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cloud-devops-interview-prep",
+  "lesson_title": "Add health checks and metrics to the app",
+  "course_title": "Cloud and DevOps Interview Prep: Resume, Projects and Interviews",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Add health checks and metrics to the app",
+    "description": "You will learn the difference between liveness and readiness checks and the four golden signals: latency, traffic, errors and saturation. You will add a /metrics endpoint to a Flask app with the Prometheus Python client, using a request counter and a latency histogram with low-cardinality labels, and see what you would alert on and why.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cloud-devops-interview-prep\n\nBrand: WebMagic Informatica\n\n#Prometheus #Observability #SRE #WebMagicInformatica",
+    "tags": [
+      "Prometheus Python client Flask",
+      "prometheus_client counter histogram",
+      "liveness vs readiness",
+      "four golden signals",
+      "metric label cardinality",
+      "structured logging JSON",
+      "SRE interview questions",
+      "observability basics",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "cloud-devops-interview-prep-health-metrics",
+    "title": "Add health checks and metrics to the app",
+    "subtitle": "Numbers an on-call engineer can use",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "It's two in the morning and someone says the site feels slow. You're on call. Is the app running? How many requests fail? How long do they take?"
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Without numbers, you're guessing. A health check and a few metrics turn the guess into a quick look at a graph."
+      },
+      {
+        "id": "h1",
+        "scene": "health",
+        "emo": "calm",
+        "text": "Health checks answer two different questions. Liveness asks: am I running? If it fails, the orchestrator restarts the container."
+      },
+      {
+        "id": "h2",
+        "scene": "health",
+        "emo": "calm",
+        "text": "Readiness asks: can I serve traffic right now? If it fails, the load balancer stops sending requests until it passes again."
+      },
+      {
+        "id": "h3",
+        "scene": "health",
+        "emo": "calm",
+        "text": "Your slash healthz endpoint is a liveness check. Keep it cheap. If it called the database, one database blip would restart every container.",
+        "cap": "Your /healthz endpoint is a liveness check. Keep it cheap. If it called the database, one database blip would restart every container.",
+        "say": "Your slash health Z endpoint is a liveness check. Keep it cheap. If it called the database, one database blip would restart every container."
+      },
+      {
+        "id": "g1",
+        "scene": "signals",
+        "emo": "calm",
+        "text": "What should you measure? Start with the four golden signals. Latency: how long requests take."
+      },
+      {
+        "id": "g2",
+        "scene": "signals",
+        "emo": "calm",
+        "text": "Traffic: how many requests arrive each second. Errors: how many fail, such as server errors in the five hundreds."
+      },
+      {
+        "id": "g3",
+        "scene": "signals",
+        "emo": "calm",
+        "text": "And saturation: how full the service is, such as CPU, memory or busy threads. That comes from the container and host, not from your code."
+      },
+      {
+        "id": "c1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Prometheus is a monitoring system that scrapes, or pulls, metrics from a metrics endpoint. Its Python client writes that endpoint for you."
+      },
+      {
+        "id": "c2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "First, define a counter called http requests total, with labels for the method, the endpoint and the status code. A counter only goes up.",
+        "cap": "First, define a counter called http_requests_total, with labels for the method, the endpoint and the status code. A counter only goes up."
+      },
+      {
+        "id": "c3",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Then a histogram for request duration. It counts each request in time buckets, so you can work out percentiles, such as the ninety-fifth."
+      },
+      {
+        "id": "c4",
+        "scene": "code",
+        "emo": "calm",
+        "text": "After every request, a hook adds one to the counter and records the duration. Finally, the slash metrics route returns everything as text.",
+        "cap": "After every request, a hook adds one to the counter and records the duration. Finally, the /metrics route returns everything as text."
+      },
+      {
+        "id": "c5",
+        "scene": "code",
+        "emo": "calm",
+        "text": "One detail interviewers like: the client keeps these numbers in memory, in each process. So the container runs one gunicorn worker with four threads, and every scrape sees the same totals.",
+        "say": "One detail interviewers like: the client keeps these numbers in memory, in each process. So the container runs one G unicorn worker with four threads, and every scrape sees the same totals."
+      },
+      {
+        "id": "o2",
+        "scene": "output",
+        "emo": "calm",
+        "text": "Call slash metrics and you get plain text. Each counter line shows the labels and the running total, here thirty home page requests and three errors.",
+        "cap": "Call /metrics and you get plain text. Each counter line shows the labels and the running total, here 30 home page requests and three errors."
+      },
+      {
+        "id": "o3",
+        "scene": "output",
+        "emo": "calm",
+        "text": "The bucket lines show how many requests finished within each limit, such as five milliseconds. Count and sum give the total requests and total time."
+      },
+      {
+        "id": "l1",
+        "scene": "labels",
+        "emo": "calm",
+        "text": "Labels split one metric into many time series, one for each combination of values. Endpoint and status have a handful of values, which is fine."
+      },
+      {
+        "id": "l2",
+        "scene": "labels",
+        "emo": "calm",
+        "text": "A label like user ID or the raw URL creates a new series for every value. That's high cardinality, and it can make Prometheus slow or run out of memory."
+      },
+      {
+        "id": "l3",
+        "scene": "labels",
+        "emo": "calm",
+        "text": "That's why the code records the route pattern, and groups unknown paths as unmatched."
+      },
+      {
+        "id": "l4",
+        "scene": "labels",
+        "emo": "calm",
+        "text": "Metrics say something is wrong. Logs tell you about one request. The app writes one JSON line per request to standard output, where docker logs can read it."
+      },
+      {
+        "id": "a1",
+        "scene": "alerts",
+        "emo": "calm",
+        "text": "In an interview, you'll hear: what would you alert on? Alert on symptoms users feel."
+      },
+      {
+        "id": "a2",
+        "scene": "alerts",
+        "emo": "calm",
+        "text": "The app is down for a minute or two. The error rate stays above an agreed threshold for five minutes. Or slow requests stay above your target."
+      },
+      {
+        "id": "a3",
+        "scene": "alerts",
+        "emo": "calm",
+        "text": "High CPU on its own belongs on a dashboard. It only matters when users see slow or failed requests."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A teammate wants to add a user ID label to the request counter, to see who calls the app. What's the problem?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "It creates high cardinality: a new time series for every user. That uses memory and slows Prometheus. Put user details in logs instead."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, liveness asks if the app is running, and readiness asks if it can take traffic."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Watch the golden signals: latency, traffic, errors and saturation."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "A counter and a histogram on slash metrics cover the first three. Keep labels low in cardinality, and alert on symptoms.",
+        "cap": "A counter and a histogram on /metrics cover the first three. Keep labels low in cardinality, and alert on symptoms."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll run Prometheus and Grafana with Docker Compose and turn these metrics into a dashboard."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Add health checks and metrics to the app",
+        "items": [
+          "Numbers an on-call engineer can use"
+        ],
+        "cues": []
+      },
+      {
+        "id": "health",
+        "template": "compare",
+        "title": "Liveness vs readiness",
+        "items": [
+          "Liveness | Readiness",
+          "Am I **running**? | Can I **serve** now?",
+          "Fails: **restart** | Fails: **no traffic**",
+          "Keep it cheap | May check dependencies"
+        ],
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "running",
+            "action": "show"
+          },
+          {
+            "line": "h1",
+            "keyword": "restarts",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "cheap",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "signals",
+        "template": "bullets",
+        "title": "The four golden signals",
+        "items": [
+          "**Latency**: how long",
+          "**Traffic**: how many",
+          "**Errors**: how many fail",
+          "**Saturation**: how full"
+        ],
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "Latency",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "Traffic",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "Errors",
+            "action": "show"
+          },
+          {
+            "line": "g3",
+            "keyword": "saturation",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "Metrics with the Prometheus Python client",
+        "items": [
+          "A **counter** only goes up",
+          "A **histogram** has buckets",
+          "Recorded **after every request**"
+        ],
+        "code": "REQUESTS = Counter(\"http_requests_total\", \"Total HTTP requests\",\n                   [\"method\", \"endpoint\", \"status\"])\n\nLATENCY = Histogram(\"http_request_duration_seconds\",\n                    \"Time spent handling a request, in seconds\", [\"endpoint\"])\n\n@app.after_request\ndef record_request(response):\n    endpoint = request.url_rule.rule if request.url_rule else \"unmatched\"\n    REQUESTS.labels(request.method, endpoint, str(response.status_code)).inc()\n    LATENCY.labels(endpoint).observe(time.perf_counter() - g.start)\n    return response",
+        "language": "python",
+        "cues": [
+          {
+            "line": "c2",
+            "keyword": "counter",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "histogram",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "hook",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "output",
+        "template": "code",
+        "title": "What Prometheus reads",
+        "items": [
+          "Counter: **running total**",
+          "Buckets: requests **within** each limit"
+        ],
+        "code": "http_requests_total{endpoint=\"/\",method=\"GET\",status=\"200\"} 30.0\nhttp_requests_total{endpoint=\"/fail\",method=\"GET\",status=\"500\"} 3.0\n\nhttp_request_duration_seconds_bucket{endpoint=\"/healthz\",le=\"0.005\"} 32.0\nhttp_request_duration_seconds_count{endpoint=\"/healthz\"} 32.0\nhttp_request_duration_seconds_sum{endpoint=\"/healthz\"} 0.0031",
+        "language": "text",
+        "cues": [
+          {
+            "line": "o2",
+            "keyword": "counter",
+            "action": "show"
+          },
+          {
+            "line": "o3",
+            "keyword": "bucket",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "labels",
+        "template": "bullets",
+        "title": "Labels, cardinality and logs",
+        "items": [
+          "Few values: **endpoint**, status",
+          "User IDs: **high cardinality**",
+          "Route **pattern**, not raw path",
+          "**JSON** logs to standard output"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "handful",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "cardinality",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "pattern",
+            "action": "show"
+          },
+          {
+            "line": "l4",
+            "keyword": "JSON",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "alerts",
+        "template": "bullets",
+        "title": "What would you alert on?",
+        "items": [
+          "App **down** for a minute or two",
+          "**Error rate** high for five minutes",
+          "Slow requests above **target**",
+          "CPU alone: a **dashboard** panel"
+        ],
+        "cues": [
+          {
+            "line": "a2",
+            "keyword": "down",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "error",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "target",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "dashboard",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A teammate wants a user ID label on the request counter. What's the problem?",
+        "items": [
+          "Counters can't have labels",
+          "It creates high cardinality",
+          "Prometheus hides label values",
+          "It turns the counter into a gauge"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "cardinality",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**Liveness** vs readiness",
+          "Golden **signals**",
+          "Counter + histogram, **low cardinality**, alert on symptoms"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "liveness",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "golden",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "counter",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: Prometheus and Grafana with Docker Compose"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}
