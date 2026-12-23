@@ -1,0 +1,419 @@
+{
+  "course_slug": "llmops-running-ai-in-production",
+  "course_url": "https://webmagicinformatica.com/courses/llmops-running-ai-in-production",
+  "lesson_title": "Capacity planning and autoscaling for inference",
+  "course_title": "LLMOps: Running AI in Production",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Capacity planning and autoscaling for inference | LLMOps: Running AI in Production",
+    "description": "LLM capacity works differently from ordinary web services. This lesson explains capacity as rate limits for hosted APIs and as GPU memory and compute for self-hosted models, how to size replicas from a load test, why to autoscale on queue depth or KV cache usage with KEDA instead of CPU, and how to handle slow cold starts and overload.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/llmops-running-ai-in-production\n\nBrand: WebMagic Informatica\n\n#LLMOps #Kubernetes #WebMagicInformatica",
+    "tags": [
+      "LLM capacity planning",
+      "autoscaling inference",
+      "KEDA vLLM",
+      "tokens per minute limit",
+      "provisioned throughput",
+      "GPU cold start",
+      "load shedding",
+      "LLM inference",
+      "LLMOps",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "llmops-capacity",
+    "subtitle": "Rate limits, replicas and the right scaling signal",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Launch day. A marketing email goes out, and helpdesk traffic jumps fivefold in ten minutes. Requests start failing, or queue for twenty seconds before the first word."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Capacity for LLMs works differently from ordinary web services, and the usual rule of scaling on CPU doesn't help. Here's how to plan it and scale it."
+      },
+      {
+        "id": "h1",
+        "scene": "hosted",
+        "emo": "calm",
+        "text": "With a hosted API, your capacity is your rate limit. It's usually counted in requests per minute and tokens per minute, per model and often per region."
+      },
+      {
+        "id": "h2",
+        "scene": "hosted",
+        "emo": "calm",
+        "text": "Both limits count. A few long prompts can hit the token limit long before the request limit. Estimate peak tokens per minute: peak requests times average tokens per request."
+      },
+      {
+        "id": "h3",
+        "scene": "hosted",
+        "emo": "calm",
+        "text": "Before launch, not on launch day, ask for higher limits or buy provisioned throughput, which is reserved capacity, where the provider offers it."
+      },
+      {
+        "id": "h4",
+        "scene": "hosted",
+        "emo": "calm",
+        "text": "And spread load across regions or providers behind your gateway, with per-user quotas so one client can't use the whole limit."
+      },
+      {
+        "id": "g1",
+        "scene": "measure",
+        "emo": "calm",
+        "text": "When you host the model, capacity is GPU memory and compute. The question is how many concurrent requests one replica can serve while still meeting your latency SLO.",
+        "say": "When you host the model, capacity is G P U memory and compute. The question is how many concurrent requests one replica can serve while still meeting your latency S L O."
+      },
+      {
+        "id": "g1b",
+        "scene": "measure",
+        "emo": "calm",
+        "text": "Past that point, requests still succeed, but they wait in a queue, and time to first token climbs. The answer comes, just too late to meet the SLO.",
+        "say": "Past that point, requests still succeed, but they wait in a queue, and time to first token climbs. The answer comes, just too late to meet the S L O."
+      },
+      {
+        "id": "g2",
+        "scene": "measure",
+        "emo": "calm",
+        "text": "You can't reliably calculate that from specifications, so measure it. Load test one replica with realistic prompt and output lengths, raising concurrency step by step."
+      },
+      {
+        "id": "g3",
+        "scene": "measure",
+        "emo": "calm",
+        "text": "Say it holds the SLO up to eight concurrent requests, and your peak is forty. Forty divided by eight is five replicas.",
+        "say": "Say it holds the S L O up to eight concurrent requests, and your peak is forty. Forty divided by eight is five replicas."
+      },
+      {
+        "id": "g4",
+        "scene": "measure",
+        "emo": "calm",
+        "text": "Add headroom for spikes and for a replica being replaced, about thirty percent here, and you plan for seven. These numbers are illustrative; measure your own."
+      },
+      {
+        "id": "s1",
+        "scene": "signal",
+        "emo": "calm",
+        "text": "Now, what should trigger scaling? Not CPU. The GPU does the work, and a saturated inference server can show modest CPU."
+      },
+      {
+        "id": "s2",
+        "scene": "signal",
+        "emo": "calm",
+        "text": "Scale on what the inference server reports: waiting requests, which is the queue depth, and KV cache usage, which shows how close memory is to full.",
+        "say": "Scale on what the inference server reports: waiting requests, which is the queue depth, and K V cache usage, which shows how close memory is to full."
+      },
+      {
+        "id": "s3",
+        "scene": "signal",
+        "emo": "calm",
+        "text": "Time to first token is the symptom users feel, so alert on it, but scale earlier, on the queue."
+      },
+      {
+        "id": "k1",
+        "scene": "keda",
+        "emo": "calm",
+        "text": "On Kubernetes, KEDA, or the horizontal pod autoscaler with custom metrics, can scale on a Prometheus query. Here, KEDA targets the vLLM deployment.",
+        "say": "On Kubernetes, keda, or the horizontal pod autoscaler with custom metrics, can scale on a Prometheus query. Here, keda targets the v L L M deployment."
+      },
+      {
+        "id": "k2",
+        "scene": "keda",
+        "emo": "calm",
+        "text": "The minimum of two replicas keeps warm capacity, so a spike never starts from zero, and the maximum of eight caps GPU cost if something goes wrong."
+      },
+      {
+        "id": "k3",
+        "scene": "keda",
+        "emo": "calm",
+        "text": "The trigger sums waiting requests from vLLM, and adds replicas when there are more than five waiting per replica.",
+        "say": "The trigger sums waiting requests from v L L M, and adds replicas when there are more than five waiting per replica."
+      },
+      {
+        "id": "k4",
+        "scene": "keda",
+        "emo": "calm",
+        "text": "Scaling on the queue means new replicas start while users are still being served, before errors appear, which is exactly when you want them."
+      },
+      {
+        "id": "c1",
+        "scene": "cold",
+        "emo": "calm",
+        "text": "Why scale early? Because new replicas start slowly. A GPU node can take minutes to provision, and the weights, many gigabytes, must be downloaded and loaded into memory."
+      },
+      {
+        "id": "c2",
+        "scene": "cold",
+        "emo": "calm",
+        "text": "So keep warm capacity, pre-scale before known peaks like that marketing email, and cache model weights on the node or in fast storage."
+      },
+      {
+        "id": "c3",
+        "scene": "cold",
+        "emo": "calm",
+        "text": "And when you are full anyway, shed load. Queue low-priority work such as batch summaries, and reject excess requests quickly with a clear retry message, instead of letting everyone time out."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Your vLLM pods show forty percent CPU, but waiting requests keep rising and time to first token has tripled. What should the autoscaler use?",
+        "say": "Quick question. Your v L L M pods show forty percent C P U, but waiting requests keep rising and time to first token has tripled. What should the autoscaler use?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The waiting requests from the inference server. CPU doesn't show GPU saturation, so a CPU-based autoscaler would never add replicas here."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, for hosted APIs, capacity is your rate limit in requests and tokens per minute, and you raise it before launch."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "For self-hosted models, measure one replica at your SLO, divide peak demand by it, and add headroom.",
+        "say": "For self-hosted models, measure one replica at your S L O, divide peak demand by it, and add headroom."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Scale on queue depth or KV cache usage, keep warm capacity for slow cold starts, and shed load when full.",
+        "say": "Scale on queue depth or K V cache usage, keep warm capacity for slow cold starts, and shed load when full."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at incident response for AI features: outages, bad answers and runaway cost."
+      }
+    ],
+    "title": "Capacity planning and autoscaling for inference"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Capacity planning and autoscaling for inference",
+        "items": [
+          "Plan for the peak, scale on the right signal"
+        ],
+        "cues": []
+      },
+      {
+        "id": "hosted",
+        "template": "bullets",
+        "title": "Hosted APIs: capacity is your rate limit",
+        "items": [
+          "**Requests** and **tokens** per minute",
+          "Estimate **peak tokens** per minute",
+          "Raise limits or **provisioned throughput** early",
+          "Spread across **regions** and providers"
+        ],
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "requests",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "estimate",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "provisioned",
+            "action": "show"
+          },
+          {
+            "line": "h4",
+            "keyword": "regions",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "measure",
+        "template": "diagram",
+        "title": "Self-hosted: measure, then divide",
+        "items": [
+          "Load test one replica -> 8 concurrent at SLO",
+          "Peak 40 concurrent -> 5 replicas: 40 / 8",
+          "5 replicas -> 7 replicas: plus headroom"
+        ],
+        "cues": [
+          {
+            "line": "g2",
+            "keyword": "load",
+            "action": "show"
+          },
+          {
+            "line": "g3",
+            "keyword": "peak",
+            "action": "show"
+          },
+          {
+            "line": "g4",
+            "keyword": "headroom",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "signal",
+        "template": "compare",
+        "title": "Which signal to scale on",
+        "items": [
+          "Poor signal | Good signal",
+          "CPU utilisation | Waiting requests",
+          "Error rate (too late) | KV cache usage",
+          "Requests per second | Queue growth"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "CPU",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "waiting",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "KV",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "keda",
+        "template": "code",
+        "title": "Scaling vLLM with KEDA",
+        "items": [
+          "**KEDA** scales on a Prometheus query",
+          "Minimum replicas keep **warm** capacity"
+        ],
+        "code": "apiVersion: keda.sh/v1alpha1\nkind: ScaledObject\nmetadata:\n  name: vllm-scaler\nspec:\n  scaleTargetRef:\n    name: vllm\n\n  minReplicaCount: 2\n  maxReplicaCount: 8\n\n  triggers:\n    - type: prometheus\n      metadata:\n        serverAddress: http://prometheus.monitoring:9090\n        query: sum(vllm:num_requests_waiting)\n        threshold: \"5\"",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "KEDA",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "minimum",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "trigger",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "cold",
+        "template": "bullets",
+        "title": "Cold starts and full servers",
+        "items": [
+          "GPU nodes and weights load **slowly**",
+          "Keep **warm capacity**, pre-scale for peaks",
+          "**Cache** model weights near the node",
+          "**Shed load**: queue or reject quickly"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "slowly",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "warm",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "cache",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "shed",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "vLLM pods at 40% CPU; waiting requests rising; TTFT tripled. Scale on what?",
+        "items": [
+          "CPU utilisation of the pods",
+          "Waiting requests from the server",
+          "Memory of the API gateway",
+          "The number of HTTP 500 errors"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "waiting",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Hosted: **rate limits**, raised before launch",
+          "Self-hosted: **measure one replica**, add headroom",
+          "Scale on **queue depth**; plan for **cold starts**"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "hosted",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "measure",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "queue",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: incident response for AI features"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}

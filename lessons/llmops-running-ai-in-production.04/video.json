@@ -1,0 +1,469 @@
+{
+  "course_slug": "llmops-running-ai-in-production",
+  "course_url": "https://webmagicinformatica.com/courses/llmops-running-ai-in-production",
+  "lesson_title": "How inference works: prefill, decode, the KV cache and batching",
+  "course_title": "LLMOps: Running AI in Production",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "How inference works: prefill, decode, the KV cache and batching | LLMOps: Running AI in Production",
+    "description": "LLM inference has two phases: prefill reads the whole prompt and sets the time to first token, and decode writes one token at a time and sets the streaming speed. You will see what the KV cache stores and why it fills GPU memory, how continuous batching and paged attention keep a GPU busy, and why prefix caching rewards stable prompt prefixes.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/llmops-running-ai-in-production\n\nBrand: WebMagic Informatica\n\n#LLMOps #LLMInference #WebMagicInformatica",
+    "tags": [
+      "prefill and decode",
+      "time to first token",
+      "KV cache explained",
+      "continuous batching",
+      "paged attention",
+      "prefix caching",
+      "LLM latency",
+      "LLM inference",
+      "LLMOps",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "llmops-how-inference-works",
+    "subtitle": "Why latency has two parts, and what keeps a GPU busy",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You send a long question to a model. Nothing happens for a moment, then the answer streams out word by word at a steady pace."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "That pause and that pace come from two different phases of inference. Once you can tell them apart, latency, memory and throughput start to make sense."
+      },
+      {
+        "id": "p1",
+        "scene": "phases",
+        "emo": "calm",
+        "text": "Picture a student in an exam. First they read the whole question. Then they write the answer one word at a time, while remembering everything said so far."
+      },
+      {
+        "id": "p2",
+        "scene": "phases",
+        "emo": "calm",
+        "text": "The model works the same way. The first phase is called prefill. The model reads the whole prompt, processing all its tokens in parallel, and produces the first output token."
+      },
+      {
+        "id": "p3",
+        "scene": "phases",
+        "emo": "calm",
+        "text": "The second phase is decode. The model generates one token at a time, and each new token needs another pass through the model."
+      },
+      {
+        "id": "p4",
+        "scene": "phases",
+        "emo": "calm",
+        "text": "Prefill is heavy on compute, because many tokens are processed at once. Decode is many small steps, each limited mostly by how fast the GPU can read the model's weights from memory."
+      },
+      {
+        "id": "l1",
+        "scene": "latency",
+        "emo": "calm",
+        "text": "So latency has two parts. Time to first token, or TTFT, is mostly prefill, and it grows with the length of the prompt.",
+        "say": "So latency has two parts. Time to first token, or T T F T, is mostly prefill, and it grows with the length of the prompt."
+      },
+      {
+        "id": "l2",
+        "scene": "latency",
+        "emo": "calm",
+        "text": "Time per output token, also called inter-token latency, sets how fast the text streams once it starts."
+      },
+      {
+        "id": "l3",
+        "scene": "latency",
+        "emo": "calm",
+        "text": "Total latency is roughly the time to first token, plus the number of output tokens times the time per token. Long answers are slow answers."
+      },
+      {
+        "id": "l4",
+        "scene": "latency",
+        "emo": "calm",
+        "text": "For example, with half a second to the first token and fifty milliseconds per token, a two hundred token answer takes about ten and a half seconds.",
+        "cap": "For example, with 0.5 s to the first token and 50 ms per token, a 200-token answer takes about 10.5 s."
+      },
+      {
+        "id": "k1",
+        "scene": "kv",
+        "emo": "calm",
+        "text": "During decode, each new token has to look back at every token before it. Recomputing all of that every step would be wasteful."
+      },
+      {
+        "id": "k2",
+        "scene": "kv",
+        "emo": "calm",
+        "text": "So the server keeps a KV cache. It stores the attention keys and values for every token already processed, so they are computed once and reused.",
+        "say": "So the server keeps a K V cache. It stores the attention keys and values for every token already processed, so they are computed once and reused."
+      },
+      {
+        "id": "k3",
+        "scene": "kv",
+        "emo": "calm",
+        "text": "The KV cache lives in GPU memory, next to the model weights. It grows with the context length and with the number of requests running at the same time.",
+        "say": "The K V cache lives in GPU memory, next to the model weights. It grows with the context length and with the number of requests running at the same time."
+      },
+      {
+        "id": "k4",
+        "scene": "kv",
+        "emo": "calm",
+        "text": "That is why long contexts and many concurrent users run out of GPU memory, even when the model itself fits comfortably."
+      },
+      {
+        "id": "b1",
+        "scene": "batching",
+        "emo": "calm",
+        "text": "One request alone leaves most of a GPU idle during decode. Servers run many requests together in a batch."
+      },
+      {
+        "id": "b2",
+        "scene": "batching",
+        "emo": "calm",
+        "text": "Older static batching waited for the whole batch to finish, so short requests waited for long ones, and the GPU idled at the end."
+      },
+      {
+        "id": "b3",
+        "scene": "batching",
+        "emo": "calm",
+        "text": "Continuous batching adds and removes requests from the running batch at every step. A finished request leaves at once, a new one joins, and the GPU stays busy."
+      },
+      {
+        "id": "b4",
+        "scene": "batching",
+        "emo": "calm",
+        "text": "vLLM added paged attention, which manages the KV cache in small blocks, like pages of virtual memory, so little memory is wasted and more requests fit.",
+        "say": "V L L M added paged attention, which manages the K V cache in small blocks, like pages of virtual memory, so little memory is wasted and more requests fit."
+      },
+      {
+        "id": "x1",
+        "scene": "prefix",
+        "emo": "calm",
+        "text": "There is one more trick. Many requests start with the same long prefix, such as a system prompt and fixed instructions."
+      },
+      {
+        "id": "x2",
+        "scene": "prefix",
+        "emo": "calm",
+        "text": "Prefix caching reuses the KV cache of that shared prefix across requests, so prefill only has to process the new part.",
+        "say": "Prefix caching reuses the K V cache of that shared prefix across requests, so prefill only has to process the new part."
+      },
+      {
+        "id": "x3",
+        "scene": "prefix",
+        "emo": "calm",
+        "text": "This is why a stable prompt prefix is cheaper and faster. Put the fixed text first and the changing question last, and don't change the prefix casually."
+      },
+      {
+        "id": "v1",
+        "scene": "tradeoff",
+        "emo": "calm",
+        "text": "Batching also creates a trade-off. Bigger batches raise the total tokens per second the server produces, but each user's tokens can arrive more slowly."
+      },
+      {
+        "id": "v2",
+        "scene": "tradeoff",
+        "emo": "calm",
+        "text": "So you tune batch size and concurrency for your latency target, not for the highest throughput number."
+      },
+      {
+        "id": "v3",
+        "scene": "tradeoff",
+        "emo": "calm",
+        "text": "And streaming the response helps users a lot. They see the first words at the time to first token, instead of waiting for the full answer."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. You add three long help articles to every prompt. Answers are the same length as before. Which number grows the most?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Time to first token. A longer prompt means more prefill work, while the time per output token stays roughly the same."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, prefill reads the whole prompt and sets the time to first token. Decode writes one token at a time and sets the streaming speed."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "The KV cache avoids recomputing past tokens, and it fills GPU memory as contexts and users grow.",
+        "say": "The K V cache avoids recomputing past tokens, and it fills GPU memory as contexts and users grow."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Continuous batching keeps the GPU busy, and prefix caching rewards a stable prompt prefix."
+      },
+      {
+        "id": "o9",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at inference servers: vLLM, SGLang, Ollama and NVIDIA's stack.",
+        "say": "Next, we'll look at inference servers: V L L M, S G Lang, Ollama and NVIDIA's stack."
+      }
+    ],
+    "title": "How inference works: prefill, decode, the KV cache and batching"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "How inference works: prefill, decode, the KV cache and batching",
+        "items": [
+          "Read the question, then write the answer"
+        ],
+        "cues": []
+      },
+      {
+        "id": "phases",
+        "template": "diagram",
+        "title": "Two phases of inference",
+        "items": [
+          "Prompt -> Prefill: all tokens in parallel",
+          "Prefill -> First token",
+          "First token -> Decode: one token per step"
+        ],
+        "cues": [
+          {
+            "line": "p2",
+            "keyword": "prefill",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "output",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "decode",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "latency",
+        "template": "bullets",
+        "title": "Two parts of latency",
+        "items": [
+          "**TTFT** grows with prompt length",
+          "**Time per output token** sets streaming speed",
+          "Total ≈ TTFT + output tokens × time per token",
+          "0.5 s + 200 × 50 ms ≈ **10.5 s**"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "TTFT",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "streams",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "total",
+            "action": "show"
+          },
+          {
+            "line": "l4",
+            "keyword": "example",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "kv",
+        "template": "bullets",
+        "title": "The KV cache",
+        "items": [
+          "Stores **keys and values** of past tokens",
+          "Computed once, **reused** every step",
+          "Lives in **GPU memory**",
+          "Grows with **context** and **concurrency**"
+        ],
+        "cues": [
+          {
+            "line": "k2",
+            "keyword": "stores",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "reused",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "GPU",
+            "action": "show"
+          },
+          {
+            "line": "k4",
+            "keyword": "contexts",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "batching",
+        "template": "compare",
+        "title": "Static vs continuous batching",
+        "items": [
+          "Static batching | Continuous batching",
+          "Waits for the whole batch | Joins and leaves every step",
+          "Short requests wait | Finished requests leave at once",
+          "GPU idles at the end | GPU stays busy"
+        ],
+        "cues": [
+          {
+            "line": "b2",
+            "keyword": "static",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "short",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "busy",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "prefix",
+        "template": "diagram",
+        "title": "Prefix caching",
+        "items": [
+          "Request A -> Shared prefix: computed once",
+          "Request B -> Shared prefix: KV cache reused",
+          "Request B -> New question only: prefill"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "many",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "reuses",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "new",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "tradeoff",
+        "template": "compare",
+        "title": "Throughput vs latency",
+        "items": [
+          "Server throughput | User latency",
+          "Bigger batches, more tokens/s | Each user may wait longer",
+          "Good for cost | Good for experience",
+          "Tune to your latency target | Stream to show words early"
+        ],
+        "cues": [
+          {
+            "line": "v1",
+            "keyword": "bigger",
+            "action": "show"
+          },
+          {
+            "line": "v2",
+            "keyword": "tune",
+            "action": "show"
+          },
+          {
+            "line": "v3",
+            "keyword": "streaming",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Three long articles added to every prompt, same answer length. What grows most?",
+        "items": [
+          "Time per output token",
+          "Time to first token",
+          "Number of output tokens",
+          "Model weight memory"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "time",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**Prefill** sets time to first token",
+          "**Decode** sets streaming speed",
+          "The **KV cache** fills GPU memory",
+          "**Continuous batching** and **prefix caching** raise efficiency"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "prefill",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "decode",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "cache",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "continuous",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: inference servers"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,398 @@
+{
+  "course_slug": "llmops-running-ai-in-production",
+  "course_url": "https://webmagicinformatica.com/courses/llmops-running-ai-in-production",
+  "lesson_title": "Caching: prompt caching, response caching and semantic caching",
+  "course_title": "LLMOps: Running AI in Production",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Caching: prompt caching, response caching and semantic caching | LLMOps: Running AI in Production",
+    "description": "There are three kinds of cache for LLM applications: prompt caching inside the model server, exact response caching and semantic caching. You will learn how to order a prompt for prompt caching, what must go into a response cache key, why semantic caches can return wrong answers to near-miss questions, and the privacy rules every cache needs.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/llmops-running-ai-in-production\n\nBrand: WebMagic Informatica\n\n#LLMOps #Caching #WebMagicInformatica",
+    "tags": [
+      "prompt caching",
+      "semantic caching",
+      "LLM response cache",
+      "cache key design",
+      "prefix caching",
+      "LLM cost reduction",
+      "LLM latency",
+      "LLMOps",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "llmops-caching",
+    "subtitle": "Three caches, three different risks",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Every day, hundreds of users ask your helpdesk how to export their notes. Each time, the model reads the same long instructions and writes almost the same answer, and you pay for all of it."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Caching can cut that cost and latency. But there are three very different kinds of cache, and each one can go wrong in its own way."
+      },
+      {
+        "id": "k1",
+        "scene": "kinds",
+        "emo": "calm",
+        "text": "The first kind is prompt caching, also called prefix caching. It happens inside the provider or the model server, and it reuses work on the start of the prompt."
+      },
+      {
+        "id": "k2",
+        "scene": "kinds",
+        "emo": "calm",
+        "text": "The second is an exact response cache. If the same request arrives again, you return the stored answer without calling the model at all."
+      },
+      {
+        "id": "k3",
+        "scene": "kinds",
+        "emo": "calm",
+        "text": "The third is a semantic cache. If a new question is close in meaning to one you already answered, you return that earlier answer."
+      },
+      {
+        "id": "p1",
+        "scene": "prompt",
+        "emo": "calm",
+        "text": "Start with prompt caching. A long, stable prefix, such as the system prompt and fixed documents, is processed once and then reused by later requests."
+      },
+      {
+        "id": "p2",
+        "scene": "prompt",
+        "emo": "calm",
+        "text": "Providers usually charge less for cached input tokens and respond faster. Check your provider's current documentation for how caching is enabled and priced."
+      },
+      {
+        "id": "p3",
+        "scene": "prompt",
+        "emo": "calm",
+        "text": "The rule is simple. Keep the stable part first, and the changing part, such as the user's question, last. A timestamp at the top of the prompt breaks the cache for every request."
+      },
+      {
+        "id": "p4",
+        "scene": "prompt",
+        "emo": "calm",
+        "text": "And treat the prefix as part of a versioned prompt. Change it on purpose, not by accident."
+      },
+      {
+        "id": "e1",
+        "scene": "exact",
+        "emo": "calm",
+        "text": "Next, the exact response cache. The key is a hash of everything that changes the answer: the model, the prompt version, the parameters, and the normalised input."
+      },
+      {
+        "id": "e2",
+        "scene": "exact",
+        "emo": "calm",
+        "text": "Normalising means small clean-ups, such as trimming spaces and lower-casing, so trivial differences still hit the cache."
+      },
+      {
+        "id": "e3",
+        "scene": "exact",
+        "emo": "calm",
+        "text": "The model and the prompt version must be in the key. Leave them out, and after a prompt change the cache keeps serving answers from the old prompt."
+      },
+      {
+        "id": "e4",
+        "scene": "exact",
+        "emo": "calm",
+        "text": "An exact cache is safe for deterministic, non-personal questions, such as frequently asked questions about the product."
+      },
+      {
+        "id": "e5",
+        "scene": "exact",
+        "emo": "calm",
+        "text": "In the lab, a repeated question comes back in a few milliseconds, marked as cached. When you ship a new prompt version, the key changes, so no old answers are served."
+      },
+      {
+        "id": "s1",
+        "scene": "semantic",
+        "emo": "calm",
+        "text": "A semantic cache goes further. It turns each question into an embedding, a list of numbers that captures meaning, and looks for a cached question nearby."
+      },
+      {
+        "id": "s2",
+        "scene": "semantic",
+        "emo": "calm",
+        "text": "That saves money, because many people ask the same thing in different words. But it can return the wrong answer to a subtly different question."
+      },
+      {
+        "id": "s3",
+        "scene": "semantic",
+        "emo": "calm",
+        "text": "How do I delete a note, and how do I delete my account, look close. The answers are very different, and one of them is destructive."
+      },
+      {
+        "id": "s4",
+        "scene": "semantic",
+        "emo": "calm",
+        "text": "So use a strict similarity threshold, evaluate the cache with near-miss pairs like these, and keep it away from risky topics."
+      },
+      {
+        "id": "r1",
+        "scene": "rules",
+        "emo": "calm",
+        "text": "Some rules apply to every response cache. Never share cached answers across users when they contain personal or tenant data. Scope the key to the user or tenant, or don't cache."
+      },
+      {
+        "id": "r2",
+        "scene": "rules",
+        "emo": "calm",
+        "text": "Set a time to live on every entry, and invalidate entries when the source documents change. Otherwise users get yesterday's answer about today's product."
+      },
+      {
+        "id": "r2b",
+        "scene": "rules",
+        "emo": "calm",
+        "text": "Once the helpdesk answers account questions, a question like why was I charged twice is about one account, so it should never be cached at all."
+      },
+      {
+        "id": "r3",
+        "scene": "rules",
+        "emo": "calm",
+        "text": "And measure. Track the hit rate, the latency saved and the cost saved. A cache nobody hits is just extra complexity and one more thing that can go wrong."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. You ship prompt version two, but users keep getting answers in the old style for hours. What is the likely cause?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The response cache key doesn't include the prompt version, so old answers still match. Add the model and prompt version to the key."
+      },
+      {
+        "id": "c1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, prompt caching reuses a stable prefix: put fixed content first and the question last."
+      },
+      {
+        "id": "c2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "An exact cache key needs the model, prompt version, parameters and normalised input."
+      },
+      {
+        "id": "c3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Semantic caches need strict thresholds and evals, and no cache may share personal data across users."
+      },
+      {
+        "id": "o9",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at prompts as code: versioning, templates and review."
+      }
+    ],
+    "title": "Caching: prompt caching, response caching and semantic caching"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Caching: prompt caching, response caching and semantic caching",
+        "items": [
+          "Save cost and time, without wrong answers"
+        ],
+        "cues": []
+      },
+      {
+        "id": "kinds",
+        "template": "bullets",
+        "title": "Three kinds of cache",
+        "items": [
+          "**Prompt caching**: prefix reused in the server",
+          "**Exact cache**: same request, stored answer",
+          "**Semantic cache**: similar question, stored answer"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "prompt",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "exact",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "semantic",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "prompt",
+        "template": "bullets",
+        "title": "Prompt caching",
+        "items": [
+          "Stable **prefix** processed once, reused",
+          "Cheaper, faster **cached input**",
+          "**Stable first**, changing part last"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "prefix",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "cached",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "stable",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "exact",
+        "template": "code",
+        "title": "An exact cache key",
+        "items": [
+          "Key includes **model** and **prompt version**",
+          "Safe for **FAQs**, not personal data"
+        ],
+        "code": "key = hashlib.sha256(json.dumps({\n    \"model\": model,\n    \"prompt_version\": prompt_version,\n    \"params\": {\"temperature\": 0.2, \"max_tokens\": 400},\n\n    \"question\": \" \".join(question.lower().split()),\n}, sort_keys=True).encode()).hexdigest()",
+        "language": "python",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "hash",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "normalising",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "semantic",
+        "template": "compare",
+        "title": "Exact vs semantic cache",
+        "items": [
+          "Exact cache | Semantic cache",
+          "Same request, same answer | Similar question, same answer",
+          "Hash lookup | Embedding similarity",
+          "Safe for FAQs | Risk: near-miss questions"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "embedding",
+            "action": "show"
+          },
+          {
+            "line": "s1",
+            "keyword": "nearby",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "wrong",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "rules",
+        "template": "bullets",
+        "title": "Rules for every response cache",
+        "items": [
+          "Never share **personal or tenant** answers",
+          "**Time to live** and invalidation",
+          "Measure **hit rate** and savings"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "personal",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "live",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "hit",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "After shipping prompt v2, users get old-style answers for hours. Likely cause?",
+        "items": [
+          "The model server ran out of GPU memory",
+          "The cache key lacks the prompt version",
+          "Prompt caching is turned off",
+          "The time to live is set to zero"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "cache",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Prompt caching: **stable prefix first**",
+          "Exact key: model, **prompt version**, params, input",
+          "Semantic: **strict threshold**; no shared personal data"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "prompt",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "exact",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "semantic",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: prompts as code"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}

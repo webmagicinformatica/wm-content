@@ -1,0 +1,438 @@
+{
+  "course_slug": "llmops-running-ai-in-production",
+  "course_url": "https://webmagicinformatica.com/courses/llmops-running-ai-in-production",
+  "lesson_title": "Structured output and tool schemas as contracts",
+  "course_title": "LLMOps: Running AI in Production",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Structured output and tool schemas as contracts | LLMOps: Running AI in Production",
+    "description": "Code needs model output it can rely on. This lesson shows how to ask for JSON that matches a schema, why structured output features still need validation in code, what to do when the model breaks the contract, and how typed fields such as enums limit the damage of prompt injection.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/llmops-running-ai-in-production\n\nBrand: WebMagic Informatica\n\n#LLMOps #StructuredOutput #WebMagicInformatica",
+    "tags": [
+      "LLM structured output",
+      "JSON schema LLM",
+      "Pydantic validation",
+      "constrained decoding",
+      "tool calling schema",
+      "JSON mode",
+      "prompt injection mitigation",
+      "LLMOps",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "llmops-structured-output-contracts",
+    "subtitle": "JSON schemas, validation and what to do when the model breaks the contract",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your code asks the model to triage a support ticket, and parses the answer as JSON. It works a thousand times. Then one reply starts with a friendly sentence, and the parser crashes."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "The fix is to treat the model's output like an API response: a schema it must match, validation in your code, and a plan for when it doesn't."
+      },
+      {
+        "id": "w1",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Free text is great for people and hard for code. If the next step is a database write, a routing rule or another model call, you need fields you can rely on."
+      },
+      {
+        "id": "w2",
+        "scene": "why",
+        "emo": "calm",
+        "text": "So ask for JSON that matches a schema. The schema names the fields, their types, and for some fields, an enum, a fixed list of allowed values."
+      },
+      {
+        "id": "w3",
+        "scene": "why",
+        "emo": "calm",
+        "text": "For the helpdesk's triage step, that means a category, which must be one of billing, account, sync, sharing or other, and an urgent flag that is true or false."
+      },
+      {
+        "id": "f1",
+        "scene": "features",
+        "emo": "calm",
+        "text": "Model servers help. Many providers offer a JSON mode, or a response format that takes a full JSON schema."
+      },
+      {
+        "id": "f2",
+        "scene": "features",
+        "emo": "calm",
+        "text": "Self-hosted servers such as vLLM, SGLang and Ollama offer constrained decoding, which only lets the model choose tokens that keep the output valid.",
+        "say": "Self-hosted servers such as V L L M, S G Lang and Ollama offer constrained decoding, which only lets the model choose tokens that keep the output valid."
+      },
+      {
+        "id": "f3",
+        "scene": "features",
+        "emo": "calm",
+        "text": "These features make valid JSON much more likely. But they are not a guarantee of correct content, and settings or versions can change. So always validate in your own code."
+      },
+      {
+        "id": "c1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Here is the validation with Pydantic. The Triage class is the schema. Category is a literal type, so only the five allowed values pass, and urgent must be a boolean."
+      },
+      {
+        "id": "c2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Then you validate the raw reply. If it doesn't match, Pydantic raises a validation error that says exactly which field was wrong."
+      },
+      {
+        "id": "v0",
+        "scene": "failure",
+        "emo": "calm",
+        "text": "Every reply goes through validation first. When it passes, you simply use the result."
+      },
+      {
+        "id": "v1",
+        "scene": "failure",
+        "emo": "calm",
+        "text": "So what do you do with a validation failure? First option: retry once, and include the error message, so the model can correct itself."
+      },
+      {
+        "id": "v2",
+        "scene": "failure",
+        "emo": "calm",
+        "text": "If the retry fails too, fall back to a safe default, for example the category other, sent to a human. Or return a clear error to the caller."
+      },
+      {
+        "id": "v3",
+        "scene": "failure",
+        "emo": "calm",
+        "text": "Whichever you choose, count every failure as a metric. A rising failure rate after a prompt or model change is an early warning."
+      },
+      {
+        "id": "v4",
+        "scene": "failure",
+        "emo": "calm",
+        "text": "In the lab, if a triage reply uses a category that is not allowed, such as payments, the app retries once with the error message, which usually returns billing, and it logs a warning with the invalid reply."
+      },
+      {
+        "id": "v5",
+        "scene": "failure",
+        "emo": "calm",
+        "text": "Don't retry endlessly, though. Every retry costs tokens and time, so one retry is usually enough."
+      },
+      {
+        "id": "k1",
+        "scene": "contract",
+        "emo": "calm",
+        "text": "Treat the schema as an API contract. Version it, and keep it next to the prompt version it belongs to."
+      },
+      {
+        "id": "k2",
+        "scene": "contract",
+        "emo": "calm",
+        "text": "Test it with your evals, including a check that every answer is valid. And make breaking changes deliberately, such as renaming a field, because other code depends on it."
+      },
+      {
+        "id": "k3",
+        "scene": "contract",
+        "emo": "calm",
+        "text": "Tool definitions are schemas too. When a model calls tools, clear names, clear descriptions and precise argument types reduce wrong tool calls."
+      },
+      {
+        "id": "i1",
+        "scene": "injection",
+        "emo": "calm",
+        "text": "Validation has one more benefit. It limits the damage of prompt injection."
+      },
+      {
+        "id": "i2",
+        "scene": "injection",
+        "emo": "calm",
+        "text": "A free text field can carry any instruction an attacker smuggled in, straight to the next step in your system."
+      },
+      {
+        "id": "i3",
+        "scene": "injection",
+        "emo": "calm",
+        "text": "A field typed as an enum can only hold one of its allowed values. Whatever the attacker wrote, the next step sees billing, sync, or other."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. You use a server feature that constrains output to your JSON schema. Do you still need to validate the result in code?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Yes. Constrained output makes valid JSON much more likely, but settings, versions and edge cases change. Validation is your contract check."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, ask for JSON that matches a schema with fields, types and enums."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Structured output features help, but always validate in your code. On failure, retry once with the error, then fall back or return a clear error, and count it."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Treat schemas and tool definitions as versioned contracts. Typed fields, such as enums, also limit injection damage."
+      },
+      {
+        "id": "o9",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at why evals are the unit tests of LLM applications."
+      }
+    ],
+    "title": "Structured output and tool schemas as contracts"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Structured output and tool schemas as contracts",
+        "items": [
+          "Treat model output like an API response"
+        ],
+        "cues": []
+      },
+      {
+        "id": "why",
+        "template": "bullets",
+        "title": "Ask for a schema",
+        "items": [
+          "Free text is **hard for code**",
+          "JSON with **fields, types and enums**",
+          "Triage: **category** and **urgent**"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "code",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "schema",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "category",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "features",
+        "template": "bullets",
+        "title": "Structured output features",
+        "items": [
+          "**JSON mode** and JSON schema formats",
+          "**Constrained decoding** in vLLM, SGLang, Ollama",
+          "More likely valid, **still validate**"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "JSON",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "constrained",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "validate",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "Validate with Pydantic",
+        "items": [
+          "`Literal`: only **five** categories",
+          "Errors name the **wrong field**"
+        ],
+        "code": "class Triage(BaseModel):\n    category: Literal[\"billing\", \"account\", \"sync\", \"sharing\", \"other\"]\n    urgent: bool\n\ntry:\n    result = Triage.model_validate_json(raw)\nexcept ValidationError as err:\n    result = retry_once_or_fallback(err)",
+        "language": "python",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "Triage",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "validate",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "failure",
+        "template": "diagram",
+        "title": "When the model breaks the contract",
+        "items": [
+          "Model reply -> Validate",
+          "Validate -> Use it: valid",
+          "Validate -> Retry once with the error: invalid",
+          "Retry once with the error -> Safe default or clear error",
+          "Validate -> Failure metric"
+        ],
+        "cues": [
+          {
+            "line": "v0",
+            "keyword": "validation",
+            "action": "show"
+          },
+          {
+            "line": "v0",
+            "keyword": "passes",
+            "action": "show"
+          },
+          {
+            "line": "v1",
+            "keyword": "retry",
+            "action": "show"
+          },
+          {
+            "line": "v2",
+            "keyword": "default",
+            "action": "show"
+          },
+          {
+            "line": "v3",
+            "keyword": "metric",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "contract",
+        "template": "bullets",
+        "title": "Schemas are contracts",
+        "items": [
+          "**Version** the schema",
+          "**Test** it in evals",
+          "Make **breaking changes** deliberately",
+          "**Tool definitions** are schemas too"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "version",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "test",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "breaking",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "tool",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "injection",
+        "template": "compare",
+        "title": "Free text vs enum field",
+        "items": [
+          "Free text field | Enum field",
+          "Can carry any instruction | Only allowed values",
+          "Passes injected text on | Next step sees billing, sync..."
+        ],
+        "cues": [
+          {
+            "line": "i2",
+            "keyword": "free",
+            "action": "show"
+          },
+          {
+            "line": "i3",
+            "keyword": "enum",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Your server constrains output to your JSON schema. Do you still validate in code?",
+        "items": [
+          "No, constrained output is always correct",
+          "Yes, validation is the contract check",
+          "Only when temperature is above zero",
+          "Only for tool calls, not for answers"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "yes",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Ask for **JSON with a schema**",
+          "**Validate**; retry once, then fall back; count it",
+          "Schemas and tools are **versioned contracts**"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "JSON",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "validate",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "contracts",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: evals, the unit tests of LLM applications"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}

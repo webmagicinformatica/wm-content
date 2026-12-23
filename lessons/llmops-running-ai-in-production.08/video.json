@@ -1,0 +1,442 @@
+{
+  "course_slug": "llmops-running-ai-in-production",
+  "course_url": "https://webmagicinformatica.com/courses/llmops-running-ai-in-production",
+  "lesson_title": "Timeouts, retries, fallbacks and rate limits for model calls",
+  "course_title": "LLMOps: Running AI in Production",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Timeouts, retries, fallbacks and rate limits for model calls | LLMOps: Running AI in Production",
+    "description": "Model calls are slow and variable, so they need explicit timeouts, careful retries and a plan for failure. This lesson shows which errors to retry, why exponential backoff with jitter and a cap prevents retry storms, how circuit breakers and evaluated fallbacks work, and how per-user quotas protect your rate limits.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/llmops-running-ai-in-production\n\nBrand: WebMagic Informatica\n\n#LLMOps #Resilience #WebMagicInformatica",
+    "tags": [
+      "LLM retries",
+      "exponential backoff with jitter",
+      "circuit breaker",
+      "fallback model",
+      "429 rate limit",
+      "tokens per minute",
+      "LLM timeouts",
+      "resilient LLM calls",
+      "LLMOps",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "llmops-timeouts-retries-fallbacks",
+    "subtitle": "Resilient model calls that don't make outages worse",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your model provider slows down for ten minutes. Requests pile up, every client retries at once, and a small slowdown turns into a full outage of your helpdesk."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Timeouts, retries, circuit breakers, fallbacks and limits prevent that. Each one is simple, but the details decide whether they help or hurt."
+      },
+      {
+        "id": "m1",
+        "scene": "timeouts",
+        "emo": "calm",
+        "text": "Model calls are slow and variable. A short answer may take one second, and a long one thirty, so a library's default timeout is rarely right."
+      },
+      {
+        "id": "m2",
+        "scene": "timeouts",
+        "emo": "calm",
+        "text": "Set explicit timeouts. A short connect timeout catches a server that is down. A read timeout, based on your latency target, catches a server that is stuck."
+      },
+      {
+        "id": "m3",
+        "scene": "timeouts",
+        "emo": "calm",
+        "text": "Streaming changes what you measure. Time to first token, and the idle time between chunks, matter more than the total time, because a long answer can legitimately stream for a while."
+      },
+      {
+        "id": "r1",
+        "scene": "retry",
+        "emo": "calm",
+        "text": "Next, retries. Retry only what is retryable: timeouts, four twenty-nine rate limit errors, and five hundred series server errors. These are often temporary.",
+        "cap": "Next, retries. Retry only what is retryable: timeouts, 429 rate limit errors, and 5xx server errors. These are often temporary."
+      },
+      {
+        "id": "r2",
+        "scene": "retry",
+        "emo": "calm",
+        "text": "Never retry a four hundred bad request. The request itself is wrong, for example too long for the context window, so it will fail again and only waste time and tokens.",
+        "cap": "Never retry a 400 bad request. The request itself is wrong, for example too long for the context window, so it will fail again and only waste time and tokens."
+      },
+      {
+        "id": "r3",
+        "scene": "retry",
+        "emo": "calm",
+        "text": "The same goes for authentication errors. A wrong or expired key won't fix itself in a second."
+      },
+      {
+        "id": "b1",
+        "scene": "backoff",
+        "emo": "calm",
+        "text": "When you retry, don't retry at once. Use exponential backoff: wait about one second, then two, then four."
+      },
+      {
+        "id": "b2",
+        "scene": "backoff",
+        "emo": "calm",
+        "text": "Add jitter, a small random amount, so thousands of clients don't retry at the same moment. And if the provider sends a Retry-After header, honour it.",
+        "say": "Add jitter, a small random amount, so thousands of clients don't retry at the same moment. And if the provider sends a Retry After header, honour it."
+      },
+      {
+        "id": "b3",
+        "scene": "backoff",
+        "emo": "calm",
+        "text": "Then cap the attempts, for example one try and two retries. Without a cap, retries become a retry storm: every client multiplies its traffic exactly when the provider is struggling."
+      },
+      {
+        "id": "c1",
+        "scene": "breaker",
+        "emo": "calm",
+        "text": "For longer problems, add a circuit breaker. After repeated failures, it opens, and your client stops calling the failing model for a while."
+      },
+      {
+        "id": "c2",
+        "scene": "breaker",
+        "emo": "calm",
+        "text": "After a pause it lets a few trial requests through. If they succeed, it closes again. This protects the provider and keeps your users from waiting on timeouts."
+      },
+      {
+        "id": "c3",
+        "scene": "breaker",
+        "emo": "calm",
+        "text": "While the circuit is open, a fallback can answer: a second model, or a second provider."
+      },
+      {
+        "id": "c4",
+        "scene": "breaker",
+        "emo": "calm",
+        "text": "But a fallback changes answer quality. So evaluate the fallback model with the same eval set, and log which model answered every request, for example in a field called answered by."
+      },
+      {
+        "id": "l1",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "Providers also limit you, in requests per minute and in tokens per minute, per model and often per region."
+      },
+      {
+        "id": "l2",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "Spread the load over time, and queue work that can wait instead of sending it all at once."
+      },
+      {
+        "id": "l3",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "And give each user or team its own quota. Otherwise one busy client or one buggy script can use the whole limit and starve everyone else."
+      },
+      {
+        "id": "l4",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "And before a big launch, ask the provider for higher limits or reserved capacity. Asking on launch day is too late."
+      },
+      {
+        "id": "k1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Here is the core of a retry loop. A set lists the retryable status codes, and the client uses a short connect timeout with a longer read timeout."
+      },
+      {
+        "id": "k2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "On a timeout or a retryable code, it waits two to the power of the attempt, plus a random jitter, and tries again, at most three times in total. Any other response ends the loop at once."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A model call returns a four hundred error, because the prompt is too long for the context window. What should your client do?",
+        "cap": "Quick question. A model call returns a 400 error, because the prompt is too long for the context window. What should your client do?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Fail fast without retrying. The request itself is invalid, so a retry would fail the same way. Shorten the prompt or return a clear error instead."
+      },
+      {
+        "id": "s1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, set explicit connect and read timeouts from your latency target, and watch time to first token when streaming."
+      },
+      {
+        "id": "s2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Retry only timeouts, rate limits and server errors, with exponential backoff, jitter and a cap."
+      },
+      {
+        "id": "s3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Circuit breakers stop retry storms. Fallbacks need their own evals and a record of which model answered."
+      },
+      {
+        "id": "s4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And quotas per user or team keep one client from using the whole rate limit."
+      },
+      {
+        "id": "o9",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at caching: prompt caching, response caching and semantic caching."
+      }
+    ],
+    "title": "Timeouts, retries, fallbacks and rate limits for model calls"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Timeouts, retries, fallbacks and rate limits for model calls",
+        "items": [
+          "Help the system recover, don't make it worse"
+        ],
+        "cues": []
+      },
+      {
+        "id": "timeouts",
+        "template": "bullets",
+        "title": "Explicit timeouts",
+        "items": [
+          "Model calls are **slow and variable**",
+          "Short **connect**, SLO-based **read** timeout",
+          "Streaming: watch **TTFT** and idle gaps"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "slow",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "connect",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "streaming",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "retry",
+        "template": "compare",
+        "title": "What to retry",
+        "items": [
+          "Retry | Don't retry",
+          "Timeouts | 400 bad request",
+          "429 rate limits | Prompt too long for context",
+          "5xx server errors | Wrong or expired key"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "timeouts",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "twenty-nine",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "hundred",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "backoff",
+        "template": "bullets",
+        "title": "Backoff, jitter and a cap",
+        "items": [
+          "**Exponential** backoff: 1 s, 2 s, 4 s",
+          "**Jitter** and honour **Retry-After**",
+          "**Cap** the attempts",
+          "Uncapped retries cause a **retry storm**"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "exponential",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "jitter",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "cap",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "storm",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "breaker",
+        "template": "diagram",
+        "title": "Circuit breaker and fallback",
+        "items": [
+          "Repeated failures -> Circuit opens: stop calling",
+          "Circuit opens -> Trial requests: after a pause",
+          "Circuit opens -> Fallback model: answered_by"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "failures",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "trial",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "fallback",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "limits",
+        "template": "bullets",
+        "title": "Rate limits and quotas",
+        "items": [
+          "Limits in **requests** and **tokens** per minute",
+          "**Spread** the load, queue what can wait",
+          "**Quotas** per user or team"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "requests",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "spread",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "quota",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "A capped retry with backoff and jitter",
+        "items": [
+          "Retry **429** and **5xx** only",
+          "Backoff + **jitter**, at most 3 tries"
+        ],
+        "code": "RETRYABLE = {429, 500, 502, 503, 504}\ntimeout = httpx.Timeout(30.0, connect=5.0)\n\nfor attempt in range(3):  # 1 try + 2 retries\n    try:\n        r = httpx.post(URL, json=body, timeout=timeout)\n        if r.status_code not in RETRYABLE:\n            break\n    except httpx.TimeoutException:\n        pass\n    time.sleep(2 ** attempt + random.random())  # backoff + jitter",
+        "language": "python",
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "set",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "waits",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A call fails with 400 because the prompt is too long for the context window. What should the client do?",
+        "items": [
+          "Retry at once, up to five times",
+          "Retry with exponential backoff",
+          "Fail fast and fix or reject the request",
+          "Open the circuit breaker for an hour"
+        ],
+        "answer": "C",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "fail",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Explicit **timeouts**; watch TTFT when streaming",
+          "Retry **429, 5xx, timeouts** with backoff, jitter, cap",
+          "**Circuit breakers**; evaluated, logged **fallbacks**",
+          "**Quotas** per user or team"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "timeouts",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "retry",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "circuit",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "quotas",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: prompt, response and semantic caching"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}

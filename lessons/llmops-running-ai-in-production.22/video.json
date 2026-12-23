@@ -1,0 +1,444 @@
+{
+  "course_slug": "llmops-running-ai-in-production",
+  "course_url": "https://webmagicinformatica.com/courses/llmops-running-ai-in-production",
+  "lesson_title": "SLOs for LLM services: latency, availability and quality",
+  "course_title": "LLMOps: Running AI in Production",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "SLOs for LLM services: latency, availability and quality | LLMOps: Running AI in Production",
+    "description": "An LLM request can return status 200 with a useless answer, so classic availability SLOs aren't enough. This lesson shows how to define latency, usable-answer and quality SLIs for an LLM feature, when to use time to first token, whether fallback answers count, how to set targets from baselines and provider limits, and how error budgets decide when to freeze prompt and model changes.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/llmops-running-ai-in-production\n\nBrand: WebMagic Informatica\n\n#LLMOps #SRE #WebMagicInformatica",
+    "tags": [
+      "SLOs for LLM",
+      "LLM SLI",
+      "time to first token SLO",
+      "error budget",
+      "quality SLI",
+      "usable answer rate",
+      "LLM reliability",
+      "site reliability engineering",
+      "LLMOps",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "llmops-llm-slos",
+    "subtitle": "Latency, usable answers and quality as SLIs",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your LLM endpoint returns status two hundred in under a second, with an answer that's wrong, or empty, or broken JSON. By the usual definition, that request succeeded."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "SLOs for LLM services have to describe what users actually experience: how long they wait, whether they get a usable answer, and whether it's any good.",
+        "say": "S L Os for L L M services have to describe what users actually experience: how long they wait, whether they get a usable answer, and whether it's any good."
+      },
+      {
+        "id": "s1",
+        "scene": "three",
+        "emo": "calm",
+        "text": "Quick reminder: an SLI is the share of good events, an SLO is the target for it over a window, and the error budget is what's left. An LLM feature needs three SLIs.",
+        "say": "Quick reminder: an S L I is the share of good events, an S L O is the target for it over a window, and the error budget is what's left. An L L M feature needs three S L Is."
+      },
+      {
+        "id": "s2",
+        "scene": "three",
+        "emo": "calm",
+        "text": "A latency SLI, for how long users wait. An availability SLI, for whether they get a usable answer. And a quality SLI, for whether the answer passes your evals.",
+        "say": "A latency S L I, for how long users wait. An availability S L I, for whether they get a usable answer. And a quality S L I, for whether the answer passes your evals."
+      },
+      {
+        "id": "l1",
+        "scene": "latency",
+        "emo": "calm",
+        "text": "Latency first. For streaming chat, users watch the screen, so measure time to first token. For example, ninety-five percent of chat requests get a first token within two seconds.",
+        "cap": "Latency first. For streaming chat, users watch the screen, so measure time to first token. For example, 95% of chat requests get a first token within 2 seconds."
+      },
+      {
+        "id": "l2",
+        "scene": "latency",
+        "emo": "calm",
+        "text": "For background tasks, such as summaries or classification, nobody watches tokens appear. Measure end-to-end latency against what the calling system needs."
+      },
+      {
+        "id": "l3",
+        "scene": "latency",
+        "emo": "calm",
+        "text": "Thresholds depend on the feature. A two second first token may be fine for a helpdesk and far too slow for code autocomplete."
+      },
+      {
+        "id": "u1",
+        "scene": "usable",
+        "emo": "calm",
+        "text": "Next, availability. Count a request as good only if the user got something usable. Errors, timeouts, unrecovered rate limits, invalid output and empty answers are all bad events."
+      },
+      {
+        "id": "u2",
+        "scene": "usable",
+        "emo": "calm",
+        "text": "Then decide about fallbacks. If the fallback model is evaluated and good enough for that route, counting its answers as good is reasonable."
+      },
+      {
+        "id": "u3",
+        "scene": "usable",
+        "emo": "calm",
+        "text": "If the fallback is a polite please try later, it isn't. Either way, keep a separate fallback rate metric, so you can see how often you rely on it."
+      },
+      {
+        "id": "g1",
+        "scene": "quality",
+        "emo": "calm",
+        "text": "The quality SLI is the share of sampled answers that pass your online evals, for example a judge score above a threshold.",
+        "say": "The quality S L I is the share of sampled answers that pass your online evals, for example a judge score above a threshold."
+      },
+      {
+        "id": "g2",
+        "scene": "quality",
+        "emo": "calm",
+        "text": "It is slower and noisier than latency. With a small sample you may score only a few hundred answers a day, so use long windows and look at it per topic."
+      },
+      {
+        "id": "g3",
+        "scene": "quality",
+        "emo": "calm",
+        "text": "Treat a drop in the quality SLI as a reason to investigate rather than an instant page. Small samples move around, and a real decline shows up as a trend.",
+        "say": "Treat a drop in the quality S L I as a reason to investigate rather than an instant page. Small samples move around, and a real decline shows up as a trend."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's how the helpdesk writes it down. First token latency: ninety-five percent within two seconds over twenty-eight days.",
+        "cap": "Here's how the helpdesk writes it down. First token latency: 95% within 2 seconds over 28 days."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Usable answers: ninety-nine point five percent, with fallbacks counted as good. With a hundred thousand requests in twenty-eight days, that allows five hundred bad ones.",
+        "cap": "Usable answers: 99.5%, with fallbacks counted as good. With 100,000 requests in 28 days, that allows 500 bad ones."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Answer quality: ninety percent of sampled answers pass the online judge. These numbers are illustrative; yours come from your own measurements.",
+        "cap": "Answer quality: 90% of sampled answers pass the online judge. These numbers are illustrative; yours come from your own measurements."
+      },
+      {
+        "id": "b1",
+        "scene": "budget",
+        "emo": "calm",
+        "text": "How do you set targets? Start from measured baselines and what users need, not from wishes. A target users never notice is too strict."
+      },
+      {
+        "id": "b1b",
+        "scene": "budget",
+        "emo": "calm",
+        "text": "Keep your internal SLOs stricter than any SLA you sign with customers, so you notice a problem before it costs you credits.",
+        "say": "Keep your internal S L Os stricter than any S L A you sign with customers, so you notice a problem before it costs you credits."
+      },
+      {
+        "id": "b2",
+        "scene": "budget",
+        "emo": "calm",
+        "text": "Mind your dependencies. Your availability can't be better than your provider's unless you have fallbacks, so read the provider's status history first."
+      },
+      {
+        "id": "b3",
+        "scene": "budget",
+        "emo": "calm",
+        "text": "Then let the error budget drive decisions. While budget remains, ship prompt and model changes normally. When it's spent, freeze them and fix reliability first."
+      },
+      {
+        "id": "b4",
+        "scene": "budget",
+        "emo": "calm",
+        "text": "Each budget points somewhere different. A burning latency budget suggests capacity or prompt length. A burning quality budget right after a release points at that release."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A helpdesk request returns status two hundred quickly, but the structured output fails validation and can't be repaired. Is it a good event for the availability SLI?",
+        "say": "Quick question. A helpdesk request returns status two hundred quickly, but the structured output fails validation and can't be repaired. Is it a good event for the availability S L I?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "No. The user didn't get a usable answer, so it counts against the SLO, even though the status code was two hundred.",
+        "say": "No. The user didn't get a usable answer, so it counts against the S L O, even though the status code was two hundred."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, an LLM feature needs SLIs for latency, usable answers and quality.",
+        "say": "So, an L L M feature needs S L Is for latency, usable answers and quality."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Use time to first token for streaming chat, define usable answers explicitly, and decide whether fallbacks count."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Set targets from baselines and dependencies, and let the error budget decide when to freeze changes."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at alerting without noise: symptoms, thresholds and on-call."
+      }
+    ],
+    "title": "SLOs for LLM services: latency, availability and quality"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "SLOs for LLM services: latency, availability and quality",
+        "items": [
+          "Measure what users actually experience"
+        ],
+        "cues": []
+      },
+      {
+        "id": "three",
+        "template": "bullets",
+        "title": "Three SLIs for an LLM feature",
+        "items": [
+          "**Latency**: how long users wait",
+          "**Availability**: a usable answer",
+          "**Quality**: passes online evals"
+        ],
+        "cues": [
+          {
+            "line": "s2",
+            "keyword": "latency",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "availability",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "quality",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "latency",
+        "template": "compare",
+        "title": "Latency that matches the experience",
+        "items": [
+          "Streaming chat | Background task",
+          "Time to first token | End-to-end latency",
+          "Users watch the screen | Another system waits",
+          "Helpdesk: 2 s may be fine | Set by the caller's needs"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "first",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "background",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "helpdesk",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "usable",
+        "template": "bullets",
+        "title": "What counts as a usable answer",
+        "items": [
+          "Not an **error** or **timeout**",
+          "Not **invalid** or **empty** output",
+          "Decide: does a **fallback** count?",
+          "Track the **fallback rate** separately"
+        ],
+        "cues": [
+          {
+            "line": "u1",
+            "keyword": "errors",
+            "action": "show"
+          },
+          {
+            "line": "u1",
+            "keyword": "invalid",
+            "action": "show"
+          },
+          {
+            "line": "u2",
+            "keyword": "fallbacks",
+            "action": "show"
+          },
+          {
+            "line": "u3",
+            "keyword": "separate",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quality",
+        "template": "bullets",
+        "title": "A quality SLI",
+        "items": [
+          "Share of **sampled** answers passing evals",
+          "**Slower** and noisier than latency",
+          "**Long windows**, per topic"
+        ],
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "sampled",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "slower",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "windows",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "The helpdesk's SLOs",
+        "items": [
+          "Window: **28 days**",
+          "Illustrative targets from **baselines**"
+        ],
+        "code": "slos:\n  - name: first-token-latency\n    sli: share of chat requests with a first token within 2 s\n    target: 95%\n\n  - name: usable-answers\n    sli: share of requests returning a usable answer (fallbacks count)\n    target: 99.5%\n\n  - name: answer-quality\n    sli: share of sampled answers passing the online judge\n    target: 90%",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "latency",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "usable",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "quality",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "budget",
+        "template": "bullets",
+        "title": "Targets and error budgets",
+        "items": [
+          "Targets from **baselines** and user needs",
+          "Can't beat your **provider** without fallbacks",
+          "Budget spent: **freeze** prompt and model changes"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "baselines",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "provider",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "freeze",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Status 200, but the JSON fails validation and can't be repaired. Good event for availability?",
+        "items": [
+          "Yes, because the status code is 200",
+          "No, the user got no usable answer",
+          "Yes, if it was faster than the target",
+          "Only if the fallback model answered"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "usable",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "SLIs for **latency**, **usable answers**, **quality**",
+          "**TTFT** for chat; decide on **fallbacks**",
+          "**Baselines**, dependencies, budget decisions"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "latency",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "first",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "baselines",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: alerting without noise"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}
