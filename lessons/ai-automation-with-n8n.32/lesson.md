@@ -26,8 +26,9 @@ services:
       POSTGRES_USER: n8n
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: n8n
+      PGDATA: /var/lib/postgresql/data
     volumes:
-      - db_storage:/var/lib/postgresql
+      - db_storage:/var/lib/postgresql/data
 
   n8n:
     image: n8nio/n8n:${N8N_VERSION}
@@ -53,7 +54,7 @@ volumes:
   db_storage:
 ```
 
-Next to it, a `.env` file sets `N8N_VERSION` (an exact version tag) and `POSTGRES_PASSWORD` (a long random password). Keep `.env` readable only by you and out of any Git repository. Start everything with `docker compose up -d` and check it with `docker compose ps`. The port is bound to `127.0.0.1`, so only a reverse proxy on the same server can reach it.
+Next to it, a `.env` file sets `N8N_VERSION` (an exact version tag) and `POSTGRES_PASSWORD` (a long random password). Keep `.env` readable only by you and out of any Git repository. The documentation sets `PGDATA` for Postgres 18 so the database stays in the folder the volume covers; don't remove it. Start everything with `docker compose up -d` and check it with `docker compose ps`. The port is bound to `127.0.0.1`, so only a reverse proxy on the same server can reach it.
 
 ## The encryption key
 

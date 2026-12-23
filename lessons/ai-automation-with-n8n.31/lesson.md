@@ -12,7 +12,7 @@ Your request desk has run for a month. Two bills arrive: one for n8n, or for the
 | Model provider | | Input and output tokens, usually priced separately per million |
 | Grows with | How often workflows run | How much text you send and the model writes |
 
-Self-hosted n8n has no per-execution charge, but the server costs money every month, and updates, backups and fixes take your time.
+The free self-hosted Community Edition has no execution quota (paid plans, Cloud or self-hosted, do), but the server costs money every month, and updates, backups and fixes take your time.
 
 ## What counts as an execution on n8n Cloud
 

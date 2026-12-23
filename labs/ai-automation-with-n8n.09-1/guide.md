@@ -11,25 +11,25 @@
 
 ## Step 1: Check every request right after the form
 
-1. Open `Request desk`. On the canvas, hover over the connection between the form trigger (**On form submission**) and your clean-up Edit Fields node, and click **+** to insert a node.
+1. Open `Request desk`. On the canvas, hover over the connection between the `Form` trigger and your clean-up Edit Fields node, and click **+** to insert a node.
 2. Search for **Guardrails** and add it. Set:
    - **Operation:** `Check Text for Violations`
-   - **Text To Check:** `{{ $json.Message }}` (the Message field from the form; drag it from the input panel if the name differs).
+   - **Text To Check:** `{{ $json.message }}` (the `message` field from the form; drag it from the input panel if the name differs).
 3. Under the guardrails, add **Keywords** and type:
    `ignore all previous instructions, ignore your instructions, system prompt`
 4. Add **Jailbreak**. Leave **Threshold** at its default for now.
 5. Close the node. Jailbreak is judged by a model, so the Guardrails node shows a **Model** connector underneath. Click **+** on it and add the same chat model sub-node and credential you use in the Information Extractor (for example **Google Gemini Chat Model** with a small, fast model).
 6. The node now has two outputs. The first carries items that pass to your Edit Fields node. The second is **Fail**.
-7. Open your clean-up Edit Fields node. If its fields now show empty values, the Guardrails output doesn't carry the form fields in the same shape. Change each expression to read from the form node, for example `{{ $('On form submission').item.json.Name }}`, and do the same for Email, Topic and Message.
+7. Open your clean-up Edit Fields node. If its fields now show empty values, the Guardrails output doesn't carry the form fields in the same shape. Change each expression to read from the form node, for example `{{ $('Form').item.json.name }}`, and do the same for `email`, `topic` and `message`.
 
 ## Step 2: Save blocked requests
 
-1. Click **+** on the **Fail** output and add a **Data table** node with the operation **Insert row**.
+1. Click **+** on the **Fail** output and add a **Data table** node: Resource **Row**, Operation **Insert**.
 2. **Data table:** `requests`. Map the columns:
-   - `name`: `{{ $('On form submission').item.json.Name }}`
-   - `email`: `{{ $('On form submission').item.json.Email }}`
-   - `topic`: `{{ $('On form submission').item.json.Topic }}`
-   - `message`: `{{ $('On form submission').item.json.Message }}`
+   - `name`: `{{ $('Form').item.json.name }}`
+   - `email`: `{{ $('Form').item.json.email }}`
+   - `topic`: `{{ $('Form').item.json.topic }}`
+   - `message`: `{{ $('Form').item.json.message }}`
    - `received_at`: `{{ $now.toISO() }}`
    - `status`: `blocked`
 3. Rename the node `Save blocked request` so it's easy to find in executions.
@@ -42,7 +42,8 @@
    - **Text To Check:** `{{ $json.message }}`
    - Add **PII**, with **Type** `Selected` and the entities for phone numbers and email addresses (for example `PHONE_NUMBER` and `EMAIL_ADDRESS`). `All` also works but masks more.
 3. Open the **Information Extractor**. In its text field, replace the old expression with the sanitized text from `Mask personal data`: run the node once with test data, then drag the output field that holds the cleaned text into the field.
-4. If later nodes, such as the Data table insert, used `{{ $json... }}` from the node before them and now show empty values, point them at your clean-up Edit Fields node instead, for example `{{ $('Edit Fields').item.json.name }}`. Use your node's real name.
+4. The **Text Classifier** also sends the message to the model. Open it and point its **Input Prompt** at the same cleaned text, for example `{{ $('Mask personal data').item.json.<field> }}`, using the field name you just dragged.
+5. If later nodes, such as the Data table insert, used `{{ $json... }}` from the node before them and now show empty values, point them at your clean-up Edit Fields node instead, for example `{{ $('Edit Fields').item.json.name }}`. Use your node's real name.
 
 ## Step 4: Test both cases
 
@@ -51,7 +52,7 @@
 2. Look at the canvas: the item should leave the first Guardrails node through **Fail** and reach `Save blocked request`. The Information Extractor should not run.
 3. Click **Execute workflow** again and submit:
    - Name `Test Phone`, Email `phone@example.com`, Topic `Billing`, Message: `My invoice for order 4471 is wrong. Please call me on +91 98765 43210 or write to asha@example.com.`
-4. Open the **Information Extractor** and look at its input panel. The phone number and the email address in the message should be replaced by placeholders.
+4. Open the **Information Extractor** and look at its input panel. The phone number and the email address in the message should be replaced by placeholders. If the phone number is not masked, PII detection may not recognise that number format: try writing it another way, or add a **Custom Regex** for your local phone format.
 5. When both tests work, click **Publish** (Shift+P) so the production form uses the guardrails.
 
 If the injection test passes the check, add the exact phrase to **Keywords**, or adjust the Jailbreak **Threshold** (the node's hint explains which way is stricter), and test again.

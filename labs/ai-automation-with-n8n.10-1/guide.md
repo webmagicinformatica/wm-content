@@ -78,7 +78,7 @@
 
 ## Step 5: n8n Cloud path
 
-1. Open each workflow you want to keep ('Request desk', 'Daily digest', 'Desk assistant', 'Error alerts', 'Triage eval' and the others), open the workflow menu and choose **Download**. Each one saves as a JSON file.
+1. Open each workflow you want to keep ('Request desk', 'Daily digest', 'Desk assistant', 'Error alerts', 'Triage eval' and the others), open the workflow menu (the three dots at the top) and choose **Export JSON** (older menus call it **Download**). Each one saves as a JSON file.
 2. Note the trial end date shown in your n8n Cloud account, and put it in your calendar. n8n Cloud handles the server backups and updates for you; credentials are not part of the downloaded files, so you would create them again elsewhere.
 
 ## Check your work

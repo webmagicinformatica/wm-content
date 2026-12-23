@@ -58,7 +58,7 @@ You can also calculate your own custom metrics. Metrics are always numbers.
 
 You start a scored run from the workflow's **Evaluations** tab with **Run Test**. When it finishes, you see a summary score for each metric, and you can open each test case to see its execution. A workflow can have only one evaluation (one Evaluation Trigger), so keep it in its own copy or sub-workflow.
 
-Availability depends on your edition. At the time of writing, the documentation lists simple evaluations on all n8n Cloud plans and on self-hosted Registered Community (the free licence you get by registering), Business and Enterprise. Metric-based evaluations are on Cloud Pro and Enterprise and self-hosted Enterprise, and on Cloud Starter and Registered Community for a single workflow. Check the current documentation.
+Availability depends on your edition. At the time of writing, the documentation lists light evaluations (no metrics) on all n8n Cloud plans and on self-hosted Registered Community (the free licence you get by registering), Business and Enterprise. Metric-based evaluations are on Cloud Pro and Enterprise and self-hosted Enterprise, and on Cloud Starter and Registered Community for a single workflow. Check the current documentation.
 
 ## Compare runs
 

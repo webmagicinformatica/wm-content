@@ -12,8 +12,8 @@
 
 ## Step 1: Put the system into production
 
-1. Open 'Request desk' and **Publish** it (Shift+P). Open the Form Trigger and copy the **production URL**.
-2. Open the 'Request desk' workflow **Settings** and check that **Error workflow** is still set to 'Error alerts'. An error workflow runs when the other workflow fails, even if it isn't published itself; publishing it does no harm.
+1. Open 'Request desk' and **Publish** it (Shift+P). Open the `Form` node and copy the **production URL**.
+2. Open the 'Request desk' workflow **Settings** and check that **Error workflow** is still set to 'Error alerts'. Then open 'Error alerts' and check that it is published: the documentation says the workflow with the Error Trigger must be published, and it runs only for production executions, not manual tests.
 3. Optional: publish 'Daily digest' if you want the 18:00 message every day.
 4. Open 'Desk assistant', open the chat and ask: `Can a customer get a refund after 20 days?` Check the answer still matches your policy and the logs show a vector store tool call.
 

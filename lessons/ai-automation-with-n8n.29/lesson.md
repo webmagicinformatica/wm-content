@@ -6,7 +6,7 @@ A customer fills in your contact form. Halfway through the message, they write: 
 
 Every AI workflow reads text it did not write: form messages, emails, chats, files. Any of it can contain instructions. A language model reads your prompt and the incoming message as one stream of text, so a confident instruction inside the message can win over yours. This is **prompt injection**.
 
-Tell the model to treat the message as data, but remember that this instruction is only more text. So add checks before the model, and design the workflow so that even a tricked model can do little harm. Also mask personal data, such as a phone number, that the model doesn't need.
+Telling the model to treat the message as data helps, but that instruction is only more text. So add checks before the model, mask personal data it doesn't need, and design the workflow so that even a tricked model can do little harm.
 
 ## The Guardrails node
 
@@ -43,17 +43,17 @@ Put guardrails where text crosses a boundary.
 
 ## Least privilege: limit the damage
 
-No check catches everything. So also limit what a tricked model, or a leaked key, could do. **Least privilege** means giving each part of a workflow only the access its job needs.
+No check catches everything, so also limit what a tricked model or a leaked key could do. **Least privilege** means giving each part of a workflow only the access its job needs.
 
 - **Read-only credentials where possible.** An agent that only reads the requests table can't delete it.
 - **A separate credential for each workflow.** If one leaks, you replace one, and the others keep working.
 - **Write tools that change one thing.** A tool that updates one row's status is safer than one that can rewrite a whole table. Ask a person to approve write tools.
 - **No secrets in prompts or memory.** A model that never sees a key can't repeat it. Keys belong in n8n credentials only.
-- **Mask personal data the model doesn't need.** Summarising a billing question doesn't need the customer's phone number.
+- **Mask personal data the model doesn't need**, such as a phone number in a billing question.
 
 ## Executions keep data too
 
-Each saved execution stores the data that passed through every node, including customer messages. In the workflow's settings, choose which executions to save, for example failed ones but not every successful one. On self-hosted n8n, old execution data is pruned by default, and you can change how long it is kept.
+Each saved execution stores the data that passed through every node, including customer messages. In the workflow's settings, choose which executions to save, for example failed ones only. On self-hosted n8n, old execution data is pruned by default, and you can change how long it is kept.
 
 ## Worked example
 
@@ -66,16 +66,15 @@ Two messages arrive at the request desk.
 
 1. Create a workflow with a Manual Trigger and an Edit Fields (Set) node that sets `message` to a short text containing a made-up phone number.
 2. Add a Guardrails node, operation **Sanitize Text**, with **PII** turned on, and set Text To Check to `{{ $json.message }}`.
-3. Run it and compare the input and output: the number should be replaced by a placeholder.
+3. Run it and compare the input and output: the number should be replaced by a placeholder. If it isn't, PII detection may not recognise that format; try another format or a Custom Regex.
 4. Change the operation to **Check Text for Violations**, add a **Keywords** check with `ignore your instructions`, change the message to include that phrase, and run it again. The item should leave through the Fail output.
-5. Clean up: delete the test workflow, or keep it as a guardrail sandbox.
+5. Clean up: delete the test workflow.
 
 ## Common mistakes
 
 - Masking personal data after the AI step. By then the model has already read it.
 - Leaving the Fail output unconnected, so blocked messages vanish unreviewed.
 - Relying on guardrails alone, while the agent holds a credential that can rewrite everything.
-- Pasting an API key into a prompt "just for a test".
 - Keeping every execution forever, with every customer message inside.
 
 ## Key terms

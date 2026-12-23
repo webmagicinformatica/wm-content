@@ -7,7 +7,7 @@
 ## Before you start
 
 - Continue from the error lab. `Request desk` has the Text Classifier with Billing, Technical, Sales and Other.
-- Check that evaluations are available to you. At the time of writing, the documentation lists them on n8n Cloud plans (the trial includes Pro features) and, for self-hosted, from **Registered Community**: register your Community instance with your email to get the free licence key. On Registered Community and Cloud Starter, metric-based evaluation works for a single workflow, which is all this lab needs. Check the current documentation if the Evaluations tab doesn't offer what this lab describes.
+- Check that evaluations are available to you. At the time of writing, the documentation lists light evaluations on all n8n Cloud plans and on self-hosted Registered Community, Business and Enterprise (register your Community instance with your email to get the free licence key). Metric-based evaluations, which this lab uses, are on n8n Cloud Pro and Enterprise and self-hosted Enterprise, and for a single workflow on n8n Cloud Starter and self-hosted Registered Community. The Cloud trial includes Pro features, and this lab needs only one workflow. Check the current documentation if the Evaluations tab doesn't offer what this lab describes.
 
 ## Step 1: Create the test set
 
