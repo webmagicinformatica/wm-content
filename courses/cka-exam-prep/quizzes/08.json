@@ -1,0 +1,116 @@
+{
+  "section": "Resources, autoscaling and scheduling",
+  "title": "Resources, autoscaling and scheduling: Section Quiz",
+  "questions": [
+    {
+      "question": "A container requests cpu: 250m and memory: 256Mi, with a memory limit of 512Mi and no CPU limit. Under load it tries to use 700Mi of memory and two full cores. What happens?",
+      "options": [
+        "It is throttled on both CPU and memory, and keeps running more slowly",
+        "It may use spare CPU, but it is OOMKilled when it passes 512Mi of memory",
+        "It is evicted to another node, because its usage passes its requests",
+        "It is OOMKilled for CPU use above its request, then restarted"
+      ],
+      "correct_index": 1,
+      "explanation": "Requests are what the scheduler reserves; limits are what the kernel enforces, and going over a memory limit gets the container OOMKilled with exit code 137. There's no CPU limit, so it can use spare CPU time on the node."
+    },
+    {
+      "question": "A node runs short of memory. It hosts one Pod with requests equal to limits for every container, one with only memory requests, and one with no requests or limits. Which does the kubelet evict first?",
+      "options": [
+        "The Pod with only memory requests, because its usage can grow past them",
+        "The Pod with requests equal to limits, because it reserves the most memory",
+        "The newest of the three, whatever its QoS class",
+        "The Pod with no requests or limits, because it's BestEffort"
+      ],
+      "correct_index": 3,
+      "explanation": "A Pod with no requests or limits is BestEffort, and BestEffort Pods are evicted first under node pressure. Requests equal to limits make a Pod Guaranteed, the class protected longest."
+    },
+    {
+      "question": "Namespace team-a has a LimitRange with defaultRequest memory 128Mi and default memory 256Mi. You create a Pod whose container sets no resources. What does the container get?",
+      "options": [
+        "A memory request of 128Mi and a memory limit of 256Mi",
+        "A memory request and limit of 256Mi, because default sets both",
+        "Nothing, because a LimitRange only checks min and max",
+        "A memory request of 256Mi and a memory limit of 128Mi"
+      ],
+      "correct_index": 0,
+      "explanation": "defaultRequest fills in requests and default fills in limits for containers that set none, at the time the Pod is created. min and max are separate fields that reject out-of-range values."
+    },
+    {
+      "question": "In a namespace with a ResourceQuota on requests.memory and no LimitRange, a new Deployment shows READY 0/3 and there are no Pods. Where do you find the cause?",
+      "options": [
+        "In kubectl get pods -A, where the Pods show as QuotaExceeded",
+        "In kubectl describe deployment, under Conditions, as a quota warning",
+        "In the kubelet logs on the nodes, where admission errors are written",
+        "In kubectl describe rs, where the events say the Pods failed the quota"
+      ],
+      "correct_index": 3,
+      "explanation": "The Deployment is admitted, but its ReplicaSet is refused when it creates Pods, so the error appears in the ReplicaSet's events, for example must specify requests.memory. No Pods exist, so there's nothing to list."
+    },
+    {
+      "question": "You create an HPA with kubectl autoscale deployment web --min=2 --max=10 --cpu=70%, and kubectl get hpa shows the target as <unknown>. Which pair of fixes is most likely needed?",
+      "options": [
+        "Install the VerticalPodAutoscaler and enable its Off update mode",
+        "Install metrics-server and set CPU requests on the Deployment's containers",
+        "Set maxReplicas above 10 and add a readiness probe to the containers",
+        "Switch the HPA to autoscaling/v1 and give every container a CPU limit"
+      ],
+      "correct_index": 1,
+      "explanation": "The HPA reads CPU use from the Metrics API, served by metrics-server, and utilization is a percentage of each container's CPU request; without either it shows <unknown> and never scales. A CPU limit isn't what the percentage is based on."
+    },
+    {
+      "question": "An autoscaling/v2 HPA has behavior.scaleDown.stabilizationWindowSeconds: 300 and a policy allowing one Pod per 60 seconds. Load drops sharply. What does the HPA do?",
+      "options": [
+        "It waits for load to stay low for five minutes, then removes at most one Pod a minute",
+        "It removes one Pod every 300 seconds, because the window overrides the policy",
+        "It removes all extra Pods at once, then waits 300 seconds before scaling again",
+        "It ignores behavior for scale-down and uses the 10% tolerance instead"
+      ],
+      "correct_index": 0,
+      "explanation": "The stabilization window makes the HPA act on lower values only after they've held for five minutes, and the Pods policy caps removals at one per minute, so it doesn't flap. behavior applies to both directions."
+    },
+    {
+      "question": "A Pod has required node affinity for zone In [zone-a, zone-b] and preferred affinity weight 50 for disktype=ssd. No node has an ssd label, and kind nodes have no zone labels. What happens?",
+      "options": [
+        "It stays Pending, because the zone rule can't be met, whatever the ssd preference",
+        "It is scheduled on any node, because affinity rules are only hints",
+        "It stays Pending until a node with disktype=ssd joins the cluster",
+        "It is scheduled on a node without ssd, because the zone rule is ignored when unmatched"
+      ],
+      "correct_index": 0,
+      "explanation": "requiredDuringScheduling rules filter nodes out, so with no zone labels no node passes; preferred rules only raise a node's score. The missing ssd label alone would not block scheduling."
+    },
+    {
+      "question": "You run kubectl taint nodes node-2 maint=true:NoExecute on a node running several app Pods without matching tolerations. What happens to them?",
+      "options": [
+        "They keep running until node-2 is cordoned and drained",
+        "They are evicted only if node-2 also runs short of memory",
+        "They are evicted from node-2, and new ones without a toleration stay off it",
+        "They keep running, but no new Pods are scheduled on node-2"
+      ],
+      "correct_index": 2,
+      "explanation": "NoExecute both blocks new Pods and evicts running Pods that don't tolerate the taint; a toleration with tolerationSeconds would let a Pod stay that long. Keeping existing Pods while blocking new ones is NoSchedule."
+    },
+    {
+      "question": "A Deployment of six replicas has a topology spread constraint with maxSkew: 1, topologyKey topology.kubernetes.io/zone and whenUnsatisfiable: DoNotSchedule. One of three zones has no room left. What happens?",
+      "options": [
+        "All six are placed in the two zones that have room, ignoring the skew",
+        "Pods that would push the skew above 1 stay Pending rather than break the rule",
+        "The constraint switches to ScheduleAnyway on its own when a zone is full",
+        "The scheduler evicts Pods in the full zone to make room for an even spread"
+      ],
+      "correct_index": 1,
+      "explanation": "DoNotSchedule is a hard rule, so a Pod stays Pending rather than make one zone more than one Pod ahead of another. ScheduleAnyway is the soft form that would let it place them unevenly."
+    },
+    {
+      "question": "The cluster is full. A Pod with priorityClassName business-critical (value 100000) is Pending, and nodes run batch Pods with no priority class. What can the scheduler do?",
+      "options": [
+        "Move the batch Pods to a node with a system-node-critical class",
+        "Restart the batch Pods with lower CPU limits so the new Pod fits",
+        "Evict lower-priority batch Pods from a node so the higher-priority Pod fits",
+        "Nothing; priority only changes the order of the Pending queue"
+      ],
+      "correct_index": 2,
+      "explanation": "With preemption, the scheduler evicts lower-priority Pods, which shut down gracefully and go back to Pending, so the higher-priority Pod fits. Only a class with preemptionPolicy: Never limits itself to queue order."
+    }
+  ]
+}

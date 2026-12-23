@@ -1,0 +1,116 @@
+{
+  "section": "Troubleshooting applications, logs and resource usage",
+  "title": "Troubleshooting applications, logs and resource usage: Section Quiz",
+  "questions": [
+    {
+      "question": "You're told only that the app is down. Following the course's method, what do you run first?",
+      "options": [
+        "kubectl get nodes, kubectl get pods -A and events sorted by time",
+        "kubectl logs on one of the app's Pods, then kubectl exec into it",
+        "kubectl rollout restart on every Deployment in the app's namespace",
+        "kubectl edit on the app's Deployment to check its settings"
+      ],
+      "correct_index": 0,
+      "explanation": "Start wide: node state, Pods in every namespace and the newest events give the whole picture in a minute, then you narrow to describe, logs and the object's YAML. Restarting things before reading the evidence hides the cause."
+    },
+    {
+      "question": "You want the cluster's recent events with the newest warnings at the bottom. Which command gives that?",
+      "options": [
+        "kubectl get events -A --sort-by=.lastTimestamp",
+        "kubectl describe events -A --order=newest",
+        "kubectl logs events -A --since=1h",
+        "kubectl get events -A"
+      ],
+      "correct_index": 0,
+      "explanation": "kubectl get events isn't sorted by time, so add --sort-by=.lastTimestamp, which lists oldest first and newest last; kubectl events also sorts by time. Events are kept for about an hour by default."
+    },
+    {
+      "question": "A new Pod stays Pending, and its event says 0/3 nodes are available: 1 node(s) had untolerated taint {node-role.kubernetes.io/control-plane: }, 2 Insufficient memory. What is the problem?",
+      "options": [
+        "The kubelet on all three nodes is NotReady and can't accept Pods",
+        "The image can't be pulled on any of the three nodes",
+        "The Pod's memory request doesn't fit on the two workers, and the control plane is tainted",
+        "The Pod's memory limit is below what the app uses at start-up"
+      ],
+      "correct_index": 2,
+      "explanation": "A FailedScheduling event counts nodes per reason: one excluded by a taint without a toleration, two without enough unreserved memory for the Pod's requests. Scheduling uses requests, not limits, and image pulls happen only after a Pod is placed."
+    },
+    {
+      "question": "A Pod shows ImagePullBackOff. Which cause fits that status?",
+      "options": [
+        "A liveness probe that fails before the image has finished pulling",
+        "A Secret key referenced in env that doesn't exist",
+        "A memory limit lower than the image's uncompressed size",
+        "A private registry image with no imagePullSecrets on the Pod"
+      ],
+      "correct_index": 3,
+      "explanation": "ImagePullBackOff means the node couldn't pull the image: usually a wrong name or tag, a private registry without imagePullSecrets, or registry rate limits. A missing Secret key gives CreateContainerConfigError instead."
+    },
+    {
+      "question": "A Pod is in CrashLoopBackOff, and kubectl logs shows only a few start-up lines from the current run. Where is the error most likely to be?",
+      "options": [
+        "In kubectl logs --previous, the run that crashed before the restart",
+        "In kubectl get pod -o wide, under the NOMINATED NODE column",
+        "In kubectl top pod, which shows why the container stopped",
+        "In the Deployment's events, from kubectl describe deployment"
+      ],
+      "correct_index": 0,
+      "explanation": "After a restart the current container's log starts fresh, so the error is in the previous instance, which --previous reads. Events and describe help too, but they show the container's state and exit code, not what the app printed."
+    },
+    {
+      "question": "kubectl describe pod shows Last State: Terminated, Reason OOMKilled, Exit Code 137, for a container with a 256Mi memory limit. What does it mean and what usually fixes it?",
+      "options": [
+        "The container hit its CPU limit; raise the CPU limit or remove it",
+        "The node ran out of disk; free space under /var/lib/containerd",
+        "The container went over 256Mi and was killed; raise the memory limit with headroom",
+        "A liveness probe sent SIGTERM; lengthen the probe's timeoutSeconds"
+      ],
+      "correct_index": 2,
+      "explanation": "Going over the memory limit gets the container killed with SIGKILL, exit code 137 and reason OOMKilled; setting the limit with headroom above normal peaks fixes it. Hitting a CPU limit only throttles the container, and SIGTERM gives exit code 143."
+    },
+    {
+      "question": "Pod web-abc runs two containers, app and log-shipper. Which command shows only the app container's output from the last ten minutes?",
+      "options": [
+        "kubectl logs web-abc --since=10m",
+        "kubectl logs web-abc -c app --since=10m",
+        "kubectl logs web-abc/app --since=10m",
+        "kubectl logs web-abc --all-containers --since=10m"
+      ],
+      "correct_index": 1,
+      "explanation": "-c picks one container of a multi-container Pod, and --since limits the time range. --all-containers prints every container, which is the opposite of what's asked."
+    },
+    {
+      "question": "On a node, you want the log files of the api container in Pod orders-7f9 in namespace shop, which has restarted twice. Where are they?",
+      "options": [
+        "/var/log/containers/shop/orders-7f9/api/current.log, with older runs deleted",
+        "/var/log/pods/shop_orders-7f9_<pod-uid>/api/, with 1.log and 2.log for the last runs",
+        "/var/log/kubelet/shop/orders-7f9-api.log, rotated each time the container restarts",
+        "/var/lib/kubelet/pods/shop/orders-7f9/api.log, appended to on every restart"
+      ],
+      "correct_index": 1,
+      "explanation": "The kubelet's layout is /var/log/pods/<namespace>_<pod>_<uid>/<container>/<N>.log, where N is the restart count, and the previous run's file is kept for --previous. /var/log/containers only holds symlinks into that folder."
+    },
+    {
+      "question": "kubectl answers connection refused because the API server keeps crashing. On the control plane node, how do you read its last output?",
+      "options": [
+        "Run kubectl logs -n kube-system kube-apiserver with --kubeconfig pointing at admin.conf",
+        "Run journalctl -u kube-apiserver, because the API server is a systemd service",
+        "Run sudo crictl ps --name kube-apiserver, which shows only running containers and their logs",
+        "Run sudo crictl ps -a --name kube-apiserver, then sudo crictl logs on the exited container"
+      ],
+      "correct_index": 3,
+      "explanation": "crictl talks to the container runtime directly, so it works without the API server; -a is needed because a crashed container is Exited. On kubeadm clusters the API server is a static Pod container, not a systemd service, so journalctl -u kube-apiserver finds nothing."
+    },
+    {
+      "question": "kubectl top pods fails with an error that the Metrics API is not available. What does that tell you?",
+      "options": [
+        "kube-state-metrics is missing, because it serves the numbers kubectl top reads",
+        "metrics-server isn't installed or isn't healthy, so the Metrics API has no server",
+        "The Pods are idle, so there are no CPU or memory samples to show yet",
+        "Prometheus has no ServiceMonitor for the Pods, so their metrics aren't scraped"
+      ],
+      "correct_index": 1,
+      "explanation": "kubectl top reads the Metrics API, which metrics-server serves with current CPU and memory from each kubelet; the error means that server is missing or unhealthy, not that the app is idle. kube-state-metrics reports object state, not resource use."
+    }
+  ]
+}

@@ -71,7 +71,7 @@ is allowed; opening external search results is not.
 
 - Ingress NGINX (the community controller) was retired in March 2026: no more releases or security fixes. The
   Ingress API stays; the project recommends the Gateway API (GatewayClass, Gateway, HTTPRoute) for new work.
-- kube-proxy `ipvs` mode is deprecated in v1.37 (KEP-5495); iptables and nftables modes remain. kube-dns is
+- kube-proxy `ipvs` mode has been deprecated since v1.35 (KEP-5495; removal planned); iptables and nftables modes remain. kube-dns is
   deprecated; CoreDNS has been the default since v1.13.
 - cgroup v2: since v1.35 the kubelet's `failCgroupV1` defaults to true, so nodes need cgroup v2. Swap is supported on
   cgroup v2 nodes (`NodeSwap`), but kubeadm still checks for swap unless configured.

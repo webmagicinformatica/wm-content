@@ -1,0 +1,116 @@
+{
+  "section": "Workloads: deployments, configuration and self-healing",
+  "title": "Workloads: deployments, configuration and self-healing: Section Quiz",
+  "questions": [
+    {
+      "question": "You run kubectl scale deployment web --replicas=6 and later kubectl set image deployment/web web=nginx:1.29-alpine. What happens to the Deployment's ReplicaSets?",
+      "options": [
+        "Scaling creates a new ReplicaSet, and the image change creates another",
+        "The image change deletes the old ReplicaSet as soon as the new one exists",
+        "Both changes are applied to the current ReplicaSet in place, with no new ReplicaSet",
+        "Scaling changes the current ReplicaSet's count; the image change creates a new one"
+      ],
+      "correct_index": 3,
+      "explanation": "A Deployment keeps one ReplicaSet per version of the Pod template, so only a template change such as a new image creates a new one; scaling only changes the count. The old ReplicaSet is kept, scaled to zero, for rollbacks."
+    },
+    {
+      "question": "A Deployment has 4 replicas with maxSurge: 1 and maxUnavailable: 0. How does a rolling update proceed?",
+      "options": [
+        "It stops one old Pod first, then starts a new one, keeping at most four Pods",
+        "It adds one new Pod, waits until it is Ready, removes one old Pod, and repeats",
+        "It removes all old Pods, then starts four new ones, because maxUnavailable is 0",
+        "It starts four new Pods at once, then removes the old ones when all are Ready"
+      ],
+      "correct_index": 1,
+      "explanation": "maxSurge: 1 allows one Pod above the desired count and maxUnavailable: 0 allows none below it, so it never drops under four serving Pods. Stopping an old Pod first would need maxUnavailable of at least 1."
+    },
+    {
+      "question": "kubectl rollout history deployment/web lists revisions 1, 2 and 3, and you need the version from revision 1 back. Which command does that?",
+      "options": [
+        "kubectl rollout restart deployment/web --revision=1",
+        "kubectl rollout undo deployment/web --to-revision=1",
+        "kubectl rollout resume deployment/web --from-revision=1",
+        "kubectl rollout undo deployment/web, run twice in a row"
+      ],
+      "correct_index": 1,
+      "explanation": "rollout undo with --to-revision goes back to a chosen revision, as a normal rollout. A plain undo goes to the previous revision, and running it twice just toggles between the last two."
+    },
+    {
+      "question": "After kubectl set image with a tag that doesn't exist, the new Pods never become Ready. What do you see after progressDeadlineSeconds passes?",
+      "options": [
+        "Progressing turns False with ProgressDeadlineExceeded while old Pods keep serving",
+        "All old Pods are removed and the Deployment shows zero available replicas",
+        "The Deployment rolls back to the previous ReplicaSet on its own",
+        "The Deployment keeps retrying silently with no change to its conditions"
+      ],
+      "correct_index": 0,
+      "explanation": "The new Pods never count as available, so the Deployment never removes more old Pods than maxUnavailable allows, and after the deadline it reports ProgressDeadlineExceeded. It doesn't roll back by itself; you fix the template or run kubectl rollout undo."
+    },
+    {
+      "question": "A Pod reads LOG_LEVEL through envFrom and mounts app.properties from the same ConfigMap as a volume without subPath. You edit both values in the ConfigMap. What does the running container see a minute later?",
+      "options": [
+        "The new app.properties file, but the old LOG_LEVEL variable",
+        "The new LOG_LEVEL variable, but the old app.properties file",
+        "Both new values, because the kubelet refreshes variables and files together",
+        "Neither new value until the Pod restarts, because ConfigMaps are read at start"
+      ],
+      "correct_index": 0,
+      "explanation": "Mounted ConfigMap files are refreshed by the kubelet after a short delay, but environment variables are fixed when the container starts. Only a new Pod picks up the new variable value."
+    },
+    {
+      "question": "You changed values in a ConfigMap that a Deployment reads as environment variables. How do you get the running app to use them without editing the Deployment's manifest?",
+      "options": [
+        "Wait for the kubelet's next sync, which restarts the affected containers",
+        "Run kubectl rollout undo deployment/api to reload the configuration",
+        "Run kubectl rollout restart deployment/api so new Pods read the current values",
+        "Mark the ConfigMap immutable: true, which pushes the values into the Pods"
+      ],
+      "correct_index": 2,
+      "explanation": "Changing a ConfigMap doesn't restart Pods; rollout restart changes an annotation in the template so every Pod is replaced gradually and reads the current values. immutable only blocks further changes to the data."
+    },
+    {
+      "question": "A log-collector DaemonSet shows DESIRED one lower than kubectl get nodes, and the missing node is the control plane. What makes the DaemonSet run there too?",
+      "options": [
+        "Remove the DaemonSet's default node affinity so the scheduler can choose any node",
+        "Add a toleration for node-role.kubernetes.io/control-plane with effect NoSchedule",
+        "Set replicas in the DaemonSet to the total number of nodes",
+        "Add a nodeSelector for node-role.kubernetes.io/control-plane to the template"
+      ],
+      "correct_index": 1,
+      "explanation": "Control plane nodes usually carry the node-role.kubernetes.io/control-plane:NoSchedule taint, and a toleration lets the Pods onto them. A nodeSelector would only narrow placement; it can't get past a taint, and DaemonSets have no replica count."
+    },
+    {
+      "question": "A StatefulSet db has three replicas with a volumeClaimTemplate called data. Pod db-1's node fails and the Pod is recreated elsewhere. What does the replacement get?",
+      "options": [
+        "The name db-1 and the same PVC, data-db-1",
+        "The name db-3 and a new PVC, data-db-3",
+        "A new random name and a new empty PVC",
+        "The name db-1 and a new empty PVC, data-db-1-2"
+      ],
+      "correct_index": 0,
+      "explanation": "StatefulSet Pods keep their ordinal name, DNS name and claim, and the claim belongs to the ordinal, so it follows db-1 to its new node. Random names and fresh storage are Deployment behaviour."
+    },
+    {
+      "question": "An API's readiness probe on /readyz starts failing because a downstream service is slow, while its liveness probe on /healthz still passes. What happens to the Pod?",
+      "options": [
+        "The Pod is evicted and the ReplicaSet creates a replacement on another node",
+        "The Service keeps sending traffic, because only liveness affects endpoints",
+        "The kubelet restarts the container after three readiness failures in a row",
+        "It is removed from Service endpoints but isn't restarted"
+      ],
+      "correct_index": 3,
+      "explanation": "A failing readiness probe takes the Pod out of Service endpoints until it passes again; only a failing liveness probe makes the kubelet restart the container. That's why the two probes shouldn't share an endpoint."
+    },
+    {
+      "question": "A worker node running two Pods of a Deployment stops responding. What happens with the default settings?",
+      "options": [
+        "The Deployment's status changes to Failed and waits for you to reschedule",
+        "The Pods keep running on the node, and nothing is replaced until it comes back",
+        "After a timeout of about five minutes the Pods are evicted and recreated on healthy nodes",
+        "The kubelet on another node restarts the two containers within seconds"
+      ],
+      "correct_index": 2,
+      "explanation": "When a node stops responding, its Pods are evicted after a timeout, five minutes by default, and the ReplicaSet creates replacements on healthy nodes. kubelets only run the Pods assigned to their own node."
+    }
+  ]
+}

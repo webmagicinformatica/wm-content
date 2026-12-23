@@ -1,0 +1,453 @@
+{
+  "course_slug": "cka-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cka-exam-prep",
+  "lesson_title": "Backing up and restoring etcd: etcdctl snapshot save and etcdutl snapshot restore",
+  "course_title": "CKA: Certified Kubernetes Administrator Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Backing up and restoring etcd: etcdctl snapshot save and etcdutl snapshot restore",
+    "description": "How to back up a kubeadm cluster by taking an etcd snapshot with etcdctl, check it with etcdutl, and restore it into a new data directory that the etcd static Pod then uses. It also covers stopping writers during a restore and why managed services work differently.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cka-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #etcd #CKA #WebMagicInformatica",
+    "tags": [
+      "etcd snapshot restore",
+      "etcdctl snapshot save",
+      "etcdutl snapshot restore",
+      "Kubernetes etcd backup",
+      "kubeadm etcd",
+      "Kubernetes disaster recovery",
+      "Kubernetes administration",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-admin-09-etcd-backup-restore",
+    "title": "Backing up and restoring etcd: etcdctl snapshot save and etcdutl snapshot restore",
+    "subtitle": "A save point for the whole cluster, and how to go back to it",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Someone deletes a namespace full of production workloads by mistake. Every Deployment, Secret and Service in it is gone."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "On a cluster you run yourself, the way back is an etcd snapshot. Here's how to take one, check it, and restore from it."
+      },
+      {
+        "id": "w1",
+        "scene": "why",
+        "emo": "calm",
+        "text": "etcd is the key-value store behind the Kubernetes API. Every object you create is stored there, and only the API server talks to it."
+      },
+      {
+        "id": "w2",
+        "scene": "why",
+        "emo": "calm",
+        "text": "So a snapshot of etcd is a copy of the whole cluster's state, in one file."
+      },
+      {
+        "id": "w3",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Keep it with the certificates in the pki folder, because a restored etcd is only useful to a control plane that trusts it.",
+        "cap": "Keep it with the certificates in /etc/kubernetes/pki, because a restored etcd is only useful to a control plane that trusts it."
+      },
+      {
+        "id": "w4",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Think of it as a save point in a game. You can go back to where you last saved, and anything after that is lost."
+      },
+      {
+        "id": "f1",
+        "scene": "find",
+        "emo": "calm",
+        "text": "On a kubeadm cluster, etcd runs as a static Pod, and its manifest holds everything the client needs."
+      },
+      {
+        "id": "f2",
+        "scene": "find",
+        "emo": "calm",
+        "text": "The listen client URLs flag gives you the endpoint, usually the local address on port 2379.",
+        "cap": "The --listen-client-urls flag gives you the endpoint, usually https://127.0.0.1:2379.",
+        "say": "The listen client U R Ls flag gives you the endpoint, usually the local address on port twenty three seventy nine."
+      },
+      {
+        "id": "f3",
+        "scene": "find",
+        "emo": "calm",
+        "text": "Then three files: the trusted CA file, the cert file and the key file. etcd only accepts clients that present a certificate from its own CA."
+      },
+      {
+        "id": "f4",
+        "scene": "find",
+        "emo": "calm",
+        "text": "Grep them out of the manifest instead of typing them from memory. Paths can differ from the defaults."
+      },
+      {
+        "id": "s1",
+        "scene": "save",
+        "emo": "calm",
+        "text": "Now the backup. Run etcdctl with the endpoint and the three certificate flags, then snapshot save and a file path."
+      },
+      {
+        "id": "s2",
+        "scene": "save",
+        "emo": "calm",
+        "text": "It answers with snapshot saved, and the path."
+      },
+      {
+        "id": "s3",
+        "scene": "save",
+        "emo": "calm",
+        "text": "Then check the file with etcdutl snapshot status. It works on the file alone, and its table shows the hash, revision, key count and size."
+      },
+      {
+        "emo": "calm",
+        "id": "s4",
+        "scene": "save",
+        "text": "Save the file to exactly the path you were given, and copy it off the node. A backup that lives only on the machine you are protecting isn't much of a backup."
+      },
+      {
+        "id": "r1",
+        "scene": "restore",
+        "emo": "calm",
+        "text": "Restoring uses etcdutl, not etcdctl. The old etcdctl restore command was removed in etcd three point six."
+      },
+      {
+        "id": "r2",
+        "scene": "restore",
+        "emo": "calm",
+        "text": "etcdutl snapshot restore writes a brand new data directory, for example var lib etcd restore. The running data is never touched.",
+        "cap": "etcdutl snapshot restore writes a brand new data directory, for example /var/lib/etcd-restore. The running data is never touched."
+      },
+      {
+        "id": "r3",
+        "scene": "restore",
+        "emo": "calm",
+        "text": "Then edit the etcd manifest. Change the hostPath of the volume named etcd data to the new directory, and save.",
+        "cap": "Then edit the etcd manifest. Change the hostPath of the volume named etcd-data to the new directory, and save."
+      },
+      {
+        "id": "r4",
+        "scene": "restore",
+        "emo": "calm",
+        "text": "The kubelet restarts etcd on the restored data. The API server comes back a minute or two later, so be patient and watch with crictl ps."
+      },
+      {
+        "emo": "calm",
+        "id": "r5",
+        "scene": "restore",
+        "text": "You don't need to change the data dir flag. The container still mounts the volume at the same path inside, only the folder on the node has changed."
+      },
+      {
+        "id": "x1",
+        "scene": "careful",
+        "emo": "calm",
+        "text": "On a real cluster, stop the writers first. Move the API server manifest out of the manifests folder on every control plane node, restore, then move it back."
+      },
+      {
+        "id": "x2",
+        "scene": "careful",
+        "emo": "calm",
+        "text": "After the restore, everything created since the snapshot is gone. That's expected. Controllers then bring the cluster back in line with the restored state."
+      },
+      {
+        "id": "x3",
+        "scene": "careful",
+        "emo": "calm",
+        "text": "And on a managed service you never touch etcd. The provider backs it up, and you back up workloads with a tool such as Velero."
+      },
+      {
+        "emo": "calm",
+        "id": "m1",
+        "scene": "tools",
+        "text": "People often mix up the two tools, so keep them apart. etcdctl is a client. It talks to a running etcd member over the network, which is why it needs the endpoint and certificates."
+      },
+      {
+        "emo": "calm",
+        "id": "m2",
+        "scene": "tools",
+        "text": "etcdutl is a utility for files. It reads a snapshot or writes a data directory directly on disk, with no connection and no certificates."
+      },
+      {
+        "emo": "calm",
+        "id": "m3",
+        "scene": "tools",
+        "text": "So the rule is simple: save with etcdctl, check and restore with etcdutl."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. You restored a snapshot with etcdutl into a new directory, but the cluster still shows objects created after the backup. What did you miss?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The etcd manifest still points at the old data directory. Change the etcd data hostPath to the restored directory, and etcd restarts on it.",
+        "cap": "The etcd manifest still points at the old data directory. Change the etcd-data hostPath to the restored directory, and etcd restarts on it."
+      },
+      {
+        "id": "c1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, etcd holds every object, and a snapshot is the backup that matters."
+      },
+      {
+        "id": "c2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Take the endpoint and certificates from the etcd manifest, and save with etcdctl snapshot save."
+      },
+      {
+        "id": "c3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Restore with etcdutl into a new directory, then point the manifest's hostPath at it."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Practise the full cycle once on a test cluster, so the commands are familiar on the day you need them."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Backing up and restoring etcd",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "why",
+        "template": "bullets",
+        "title": "Why etcd is the backup",
+        "items": [
+          "**etcd** stores every API object",
+          "A snapshot copies the cluster's **state**",
+          "Keep it with the **pki** certificates",
+          "A **save point**: later changes are lost"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "key-value",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "snapshot",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "certificates",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "save",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "find",
+        "template": "code",
+        "title": "Read the flags from etcd.yaml",
+        "items": [
+          "Endpoint from **--listen-client-urls**",
+          "Three files for **TLS**"
+        ],
+        "code": "sudo grep -E -- '--(listen-client-urls|trusted-ca-file|cert-file|key-file)=' \\\n  /etc/kubernetes/manifests/etcd.yaml\n\n--listen-client-urls=https://127.0.0.1:2379,https://192.168.64.10:2379\n--trusted-ca-file=/etc/kubernetes/pki/etcd/ca.crt\n--cert-file=/etc/kubernetes/pki/etcd/server.crt\n--key-file=/etc/kubernetes/pki/etcd/server.key",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "manifest",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "three",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "save",
+        "template": "code",
+        "title": "Save and check a snapshot",
+        "items": [
+          "**etcdctl** talks to the running member",
+          "**etcdutl** reads the file offline"
+        ],
+        "code": "sudo mkdir -p /opt/backup\nsudo etcdctl --endpoints=https://127.0.0.1:2379 \\\n  --cacert=/etc/kubernetes/pki/etcd/ca.crt \\\n  --cert=/etc/kubernetes/pki/etcd/server.crt \\\n  --key=/etc/kubernetes/pki/etcd/server.key \\\n  snapshot save /opt/backup/etcd-snap.db\n\nsudo etcdutl snapshot status /opt/backup/etcd-snap.db --write-out=table",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "backup",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "check",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "restore",
+        "template": "diagram",
+        "title": "Restore into a new directory",
+        "items": [
+          "Snapshot file -> etcdutl restore",
+          "etcdutl restore -> /var/lib/etcd-restore",
+          "etcd.yaml hostPath -> /var/lib/etcd-restore: etcd-data",
+          "kubelet -> etcd Pod: restart"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "Restoring",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "directory",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "edit",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "restarts",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "careful",
+        "template": "bullets",
+        "title": "Restore safely",
+        "items": [
+          "**Stop** the API servers first",
+          "Changes after the snapshot are **gone**",
+          "Managed services: back up with **Velero**"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "stop",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "gone",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "managed",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "tools",
+        "template": "compare",
+        "title": "etcdctl or etcdutl",
+        "items": [
+          "etcdctl | etcdutl",
+          "Talks to a running member | Works on files on disk",
+          "Needs endpoint and certificates | Needs no connection",
+          "snapshot save | snapshot status and restore"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "client",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "connection",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "save",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "After an etcdutl restore, new objects are still there. What was missed?",
+        "items": [
+          "The snapshot needs a second restore",
+          "The kubelet needs a new certificate",
+          "The manifest still uses the old data directory",
+          "etcdctl must be run with --force"
+        ],
+        "answer": "C",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "manifest",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "etcd holds **every object**",
+          "Flags from **etcd.yaml**, then **snapshot save**",
+          "**etcdutl restore** to a new dir, then change the hostPath"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "holds",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "endpoint",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "Restore",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "section": "The cluster from an administrator's view",
+  "title": "The cluster from an administrator's view: Section Quiz",
+  "questions": [
+    {
+      "question": "The kube-scheduler has picked a node for a new Pod. How does the kubelet on that node learn about the decision?",
+      "options": [
+        "The controller manager pushes the Pod to the kubelet once the scheduler finishes",
+        "The scheduler writes the binding through the API server, and the kubelet reads it there",
+        "The scheduler calls the kubelet's API directly and passes it the Pod spec",
+        "The scheduler writes the node name into etcd, and the kubelet reads etcd directly"
+      ],
+      "correct_index": 1,
+      "explanation": "Components talk to each other only through the API server, and only the API server talks to etcd; the scheduler binds the Pod through the API and the kubelet watches for Pods assigned to its node. The kubelet never reads etcd directly."
+    },
+    {
+      "question": "On a worker node, which component starts a Pod's containers, and which programs the rules that make Services work?",
+      "options": [
+        "The scheduler starts the containers, and CoreDNS programs the Service rules",
+        "The kubelet starts them through the CRI, and kube-proxy programs the Service rules",
+        "kube-proxy starts the containers, and the kubelet programs the Service rules",
+        "containerd starts them on its own, and the CNI plugin programs the Service rules"
+      ],
+      "correct_index": 1,
+      "explanation": "The kubelet finds the Pods assigned to its node and asks the container runtime, through the CRI, to run them; kube-proxy programs the routing rules for Services. The scheduler only picks a node and never starts containers."
+    },
+    {
+      "question": "A Deployment wants three replicas. You delete one of its Pods by hand. What happens next?",
+      "options": [
+        "The ReplicaSet controller sees two running instead of three and creates a new Pod",
+        "The scheduler notices the gap and creates a new Pod on its own",
+        "The Pod stays deleted, and the Deployment now reports two desired replicas",
+        "The kubelet restarts the deleted Pod with the same name on the same node"
+      ],
+      "correct_index": 0,
+      "explanation": "Controllers loop forever comparing desired with current state; the ReplicaSet still wants three, so it creates a replacement Pod. The scheduler only places Pods that already exist, it doesn't create them."
+    },
+    {
+      "question": "You add a status block with readyReplicas: 5 to a Deployment manifest and apply it. What should you expect?",
+      "options": [
+        "The status is kept until the next rollout, then recalculated by the controller",
+        "The Deployment controller scales the Deployment to five replicas",
+        "The status you wrote is ignored or overwritten with what the controllers observe",
+        "The API server rejects the whole manifest because status is read-only"
+      ],
+      "correct_index": 2,
+      "explanation": "You write spec, the desired state; controllers write status, a report of what they observed, so anything you put there is ignored or overwritten. Changing the count means changing spec.replicas, not status."
+    },
+    {
+      "question": "A pipeline runs the same manifest folder through kubectl apply on every commit. On a run where nothing in the files changed, what does apply do?",
+      "options": [
+        "It fails with an AlreadyExists error, like kubectl create does",
+        "It deletes and recreates each object so the cluster matches the files",
+        "It restarts every Pod so that they pick up the same configuration again",
+        "It compares the files with the live objects and reports them unchanged"
+      ],
+      "correct_index": 3,
+      "explanation": "Declarative apply works out the difference between the files and the live objects, so a second run with no changes reports unchanged. An imperative create is a one-off action that fails when the object already exists."
+    },
+    {
+      "question": "Someone scaled the web Deployment to 5 with kubectl scale, but the file in Git still says 3. What does kubectl diff -f web.yaml do?",
+      "options": [
+        "It shows the replicas line that apply would change, and changes nothing",
+        "It sets replicas back to 3 and prints the lines it changed",
+        "It updates web.yaml to say 5 so the file matches the cluster",
+        "It prints nothing, because diff ignores changes made with kubectl scale"
+      ],
+      "correct_index": 0,
+      "explanation": "kubectl diff previews what apply would change, here replicas going from 5 to 3, without touching the cluster or the file. Applying afterwards is what would actually reset the count."
+    },
+    {
+      "question": "Pods in the try namespace carry env=dev, env=test or env=prod. Which command lists only the dev and test Pods?",
+      "options": [
+        "kubectl get pods -n try -l 'env in (dev,test)'",
+        "kubectl get pods -n try -l 'env notin (dev,test)'",
+        "kubectl get pods -n try -l 'env=dev,env=test'",
+        "kubectl get pods -n try --annotation 'env in (dev,test)'"
+      ],
+      "correct_index": 0,
+      "explanation": "A set-based selector env in (dev,test) matches either value. Comma-separated requirements must all hold, so env=dev,env=test can never match, because one label key can't have both values."
+    },
+    {
+      "question": "You run kubectl get pv -n shop and get the same list as with no namespace at all. Why?",
+      "options": [
+        "The -n flag only works with get pods, so kubectl drops it for other kinds",
+        "PersistentVolumes are always created in the default namespace",
+        "PersistentVolumes are cluster-scoped, so a namespace doesn't apply to them",
+        "The current context has no default namespace set, so -n is overridden"
+      ],
+      "correct_index": 2,
+      "explanation": "Nodes, PersistentVolumes, StorageClasses, ClusterRoles and Namespaces belong to the whole cluster, so namespace flags make no difference; kubectl api-resources --namespaced=false lists such kinds. PVs aren't stored in the default namespace, they have no namespace at all."
+    },
+    {
+      "question": "Before deleting objects, you want to confirm which cluster your terminal points at and then make shop the default namespace. Which pair of commands does that?",
+      "options": [
+        "kubectl get nodes, then kubectl config set-cluster --current --namespace=shop",
+        "kubectl config get-contexts, then kubectl config set-context --current --namespace=shop",
+        "kubectl config view --minify, then kubectl create namespace shop",
+        "kubectl cluster-info, then kubectl config use-context shop"
+      ],
+      "correct_index": 1,
+      "explanation": "get-contexts lists the contexts and marks the current one with *, and set-context --current --namespace sets the default namespace of that context. use-context switches to another context; it doesn't set a namespace."
+    },
+    {
+      "question": "A Pod won't start and you want the recent events about it, then later the complete object with every field Kubernetes filled in. Which commands fit?",
+      "options": [
+        "kubectl explain pod for the events, then kubectl describe pod for the full object",
+        "kubectl get pod -w for the events, then kubectl explain pod for the full object",
+        "kubectl logs for the events, then kubectl get pod -o wide for the full object",
+        "kubectl describe pod for the events, then kubectl get pod -o yaml for the full object"
+      ],
+      "correct_index": 3,
+      "explanation": "describe gives a readable summary with the object's Events at the bottom, and get -o yaml shows the whole stored object, status included. explain shows field documentation from the API, not a live object."
+    }
+  ]
+}
