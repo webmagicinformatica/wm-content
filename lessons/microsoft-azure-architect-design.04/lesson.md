@@ -44,7 +44,7 @@ Create another subscription when a boundary demands it: separate production from
 
 ## Worked example
 
-The retailer splits its single subscription. Under the intermediate root it creates **Platform** (connectivity and management subscriptions) and **Landing zones** with **Corp** and **Online**. The web shop gets `sub-shop-prod` under Online and `sub-shop-test` under a non-production branch. A German subsidiary, with stricter data rules, gets its own management group with an "Allowed locations: Germany West Central, Germany North" policy. Data science moves to **Sandbox**. Inside `sub-shop-prod`, resources are grouped by lifecycle: `rg-shop-web`, `rg-shop-data`, `rg-shop-monitoring`. Each team is Contributor on its own subscriptions only.
+The retailer splits its single subscription. Under the intermediate root it creates **Platform** (connectivity and management subscriptions) and **Landing zones** with **Corp** and **Online**. The web shop gets `sub-shop-prod` under Online and `sub-shop-test` under a non-production branch. A German subsidiary, with stricter data rules, gets its own management group with an "Allowed locations: Germany West Central" policy (Germany North is a restricted-access region, so it's left out). Data science moves to **Sandbox**. Inside `sub-shop-prod`, resources are grouped by lifecycle: `rg-shop-web`, `rg-shop-data`, `rg-shop-monitoring`. Each team is Contributor on its own subscriptions only.
 
 ## Try it
 

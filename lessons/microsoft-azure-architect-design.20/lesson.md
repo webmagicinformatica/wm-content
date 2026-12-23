@@ -42,7 +42,7 @@ When one database can't hold the data or the write volume, split it.
 ## Open-source engines
 
 - **Azure Database for PostgreSQL** and **MySQL flexible server** support **read replicas**, in the same or another region.
-- **Azure Cosmos DB for PostgreSQL** (with the Citus extension) distributes PostgreSQL tables across nodes for very large, scale-out relational workloads.
+- **Elastic clusters in Azure Database for PostgreSQL flexible server** (based on Citus) shard PostgreSQL tables across nodes for very large, scale-out relational workloads. Azure Cosmos DB for PostgreSQL, the older option, is no longer offered for new projects.
 
 ## Exam patterns
 
@@ -58,7 +58,7 @@ A ticketing SaaS has one Business Critical database. During big on-sales, report
 ## Try it
 
 1. Create a small Azure SQL database in the **Premium** or **Business Critical** tier (or read the docs if cost is a concern).
-2. Connect with `sqlcmd` adding `-K ReadOnly`, then run `SELECT DATABASEPROPERTYEX(DB_NAME(), 'Updateability');`. It returns **READ_ONLY** on the replica.
+2. Add a server firewall rule for your IP address, connect with `sqlcmd -G` (Microsoft Entra authentication) adding `-K ReadOnly`, then run `SELECT DATABASEPROPERTYEX(DB_NAME(), 'Updateability');`. It returns **READ_ONLY** on the replica.
 3. Connect again without `-K ReadOnly` and see **READ_WRITE**.
 4. Clean up: delete the resource group straight away.
 

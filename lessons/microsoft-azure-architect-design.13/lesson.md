@@ -50,7 +50,7 @@ The expense app (IIS, Windows authentication) is published with **application pr
 ## Try it
 
 1. In the Microsoft Entra admin center, open **Global Secure Access** and read the **Private Access** overview.
-2. Open **Enterprise applications > New application > Add an on-premises application** to see the application proxy settings (internal URL, external URL, pre-authentication).
+2. Open **Entra ID > Enterprise apps > New application > Add an on-premises application** to see the application proxy settings (internal URL, external URL, pre-authentication).
 3. Note what a connector would need: a Windows server with outbound access to Microsoft Entra.
 Nothing to clean up if you only looked. Global Secure Access features need the right licences; check the current documentation.
 

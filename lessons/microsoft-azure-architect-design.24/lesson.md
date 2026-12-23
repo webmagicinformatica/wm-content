@@ -26,7 +26,7 @@ Blob Storage also supports **NFS 3.0** and **SFTP** for apps that can't use REST
 
 ## High-performance files
 
-- **Azure NetApp Files:** enterprise-grade **NFS and SMB** with **sub-millisecond latency** and high throughput, for **SAP HANA**, Oracle, high-performance computing, VDI and databases on file shares. Service levels Standard, Premium and Ultra.
+- **Azure NetApp Files:** enterprise-grade **NFS and SMB** with **sub-millisecond latency** and high throughput, for **SAP HANA**, Oracle, high-performance computing, VDI and databases on file shares. Service levels Standard, Premium, Ultra and Flexible.
 - **Azure Managed Lustre:** a parallel file system for **HPC scratch** and AI training, with integration to Blob Storage.
 
 ## Disks: Azure managed disks

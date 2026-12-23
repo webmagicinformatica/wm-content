@@ -24,7 +24,7 @@ Hyperscale is a strong default for new databases of any size: it now costs about
 ## Compute tiers
 
 - **Provisioned:** a fixed number of vCores, billed per hour. Best for steady, predictable load.
-- **Serverless:** compute scales automatically between a **minimum and maximum vCores**, and you pay **per second** for what is used. In **General Purpose**, the database can **auto-pause** after a period of inactivity, so you pay only for storage; the first connection after a pause waits while it resumes. Serverless is also available in Hyperscale (without auto-pause).
+- **Serverless:** compute scales automatically between a **minimum and maximum vCores**, and you pay **per second** for what is used. In **General Purpose**, the database can **auto-pause** after a period of inactivity, so you pay only for storage; the first connection after a pause waits while it resumes. Serverless is also available in Hyperscale, where auto-pause is in preview.
 
 ## Elastic pools
 
@@ -46,7 +46,7 @@ An **elastic pool** gives many databases a shared set of resources (vCores or eD
 
 ## Worked example
 
-A software company has three needs. Its trading engine database handles thousands of small transactions a second and needs the fastest failover: **Business Critical**, provisioned, with the built-in replica serving reports. An internal survey tool is used for a few hours a month: **General Purpose serverless** with auto-pause after an hour. A SaaS product gives each of 300 customers their own database, most of them quiet most of the time: an **elastic pool**. Its analytics store expects 40 TB within two years: **Hyperscale**, which scales storage automatically.
+A software company has four needs. Its trading engine database handles thousands of small transactions a second and needs the fastest failover: **Business Critical**, provisioned, with the built-in replica serving reports. An internal survey tool is used for a few hours a month: **General Purpose serverless** with auto-pause after an hour. A SaaS product gives each of 300 customers their own database, most of them quiet most of the time: an **elastic pool**. Its analytics store expects 40 TB within two years: **Hyperscale**, which scales storage automatically.
 
 ## Try it
 

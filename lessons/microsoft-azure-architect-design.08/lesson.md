@@ -57,9 +57,9 @@ A company's requirements: staff sign in once to Microsoft 365, Salesforce and an
 
 ## Try it
 
-1. In the Microsoft Entra admin center, open **Protection > Conditional Access > Policies** and look at the templates.
-2. Open **Authentication methods > Policies** and see which methods are enabled.
-3. Open **Protection > Authentication strengths** and look at the built-in **Phishing-resistant MFA** strength.
+1. In the Microsoft Entra admin center, open **Entra ID > Conditional Access > Policies** and look at the templates.
+2. Open **Entra ID > Authentication methods > Policies** and see which methods are enabled.
+3. Open **Entra ID > Authentication methods > Authentication strengths** and look at the built-in **Phishing-resistant MFA** strength.
 4. If you create a test policy, use **Report-only** and delete it afterwards.
 
 ## Exam tips

@@ -57,10 +57,10 @@ For Priya's company: **lifecycle workflows** handle joiners and leavers from the
 
 ## Try it
 
-1. In the Microsoft Entra admin center, open **Identity Governance** and look at **Entitlement management > Access packages**, **Access reviews** and **Privileged Identity Management**.
+1. In the Microsoft Entra admin center, open **ID Governance** and look at **Entitlement management > Access packages**, **Access reviews** and **Privileged Identity Management**.
 2. In PIM, open **Azure resources** and see which roles on your subscription are permanent.
 3. Write down one role you would make eligible, with its activation time and requirements.
-Nothing to clean up if you only looked. Some features need a P2 or ID Governance licence; a trial may be available.
+Nothing to clean up if you only looked. Some features need a P2 or ID Governance licence, and lifecycle workflows need the Microsoft Entra ID Governance licence specifically; a trial may be available.
 
 ## Exam tips
 

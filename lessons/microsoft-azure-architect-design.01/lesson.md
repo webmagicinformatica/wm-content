@@ -47,14 +47,14 @@ That changes how you study. For each service, learn:
 
 Exam details change, so check the official exam page and study guide before you book.
 
-## How the course maps to the domains
+## How the domains map to study areas
 
 - **Identity, governance and monitoring:** governance, authentication and identity, authorization and secrets, logging and monitoring.
 - **Data storage:** relational data, semi-structured and unstructured data, data integration and analysis.
 - **Business continuity:** backup and disaster recovery, high availability.
 - **Infrastructure:** compute, application architecture, migrations, networking.
 
-Each section ends with a quiz, most have a hands-on lab in your own Azure subscription, and the course closes with a full case study, a final review and two practice exams.
+Each section ends with a quiz, most have a hands-on lab in your own Azure subscription, and the study plan closes with a full case study, a final review and two practice exams.
 
 ## Worked example
 

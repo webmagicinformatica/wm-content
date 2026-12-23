@@ -13,7 +13,7 @@ A manufacturer has 8,000 users in Active Directory Domain Services and is moving
 | Where the engine runs | In the cloud; lightweight **provisioning agents** on-premises | On an on-premises server (sync engine and database) |
 | Configuration | In the Microsoft Entra admin center | On the server |
 | High availability | Several active agents | One active server plus a **staging** server |
-| Disconnected forests | Supported | Supported with more setup |
+| Disconnected forests | Supported | Needs network connectivity to every forest |
 | Feature coverage | Growing; some advanced scenarios not yet covered | The broadest, including scenarios Cloud Sync lacks |
 
 Microsoft's 2026 guidance is to **evaluate Cloud Sync first** for new deployments and to use Connect Sync where you need a feature Cloud Sync doesn't support yet. Check Microsoft's current comparison of supported scenarios before you decide, because Cloud Sync gains features over time.
@@ -30,7 +30,7 @@ Once users exist in Microsoft Entra ID, there are three ways to check their pass
 
 ## Microsoft Entra Domain Services
 
-Some applications moved to Azure still need **LDAP, Kerberos or NTLM** and domain join. **Microsoft Entra Domain Services** provides a managed domain in an Azure virtual network, synchronised from Microsoft Entra ID, with no domain controllers for you to run. It is a good fit for lift-and-shift of legacy apps; it is not a full replacement for Active Directory (for example, you don't get schema extensions or forest trusts in the same way). If you need full Active Directory features in Azure, run domain controllers as Azure virtual machines.
+Some applications moved to Azure still need **LDAP, Kerberos or NTLM** and domain join. **Microsoft Entra Domain Services** provides a managed domain in an Azure virtual network, synchronised from Microsoft Entra ID, with no domain controllers for you to run. It is a good fit for lift-and-shift of legacy apps; it is not a full replacement for Active Directory (for example, there are no schema extensions, and forest trusts need the Enterprise SKU or higher). If you need full Active Directory features in Azure, run domain controllers as Azure virtual machines.
 
 ## Worked example
 
@@ -40,7 +40,7 @@ The manufacturer's requirements: one identity for users; the least on-premises i
 
 1. Open Microsoft Learn's decision guide for choosing between Connect Sync and Cloud Sync.
 2. List three requirements of an organisation you know and decide which tool fits.
-3. In the Microsoft Entra admin center, open **Entra Connect** to see the Cloud Sync and Connect Sync status pages (they show nothing if you don't sync).
+3. In the Microsoft Entra admin center, open **Entra ID > Entra Connect** to see the Cloud Sync and Connect Sync status pages (they show nothing if you don't sync).
 Nothing to clean up.
 
 ## Exam tips

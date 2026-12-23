@@ -11,12 +11,12 @@ Azure Cosmos DB is a fully managed, globally distributed NoSQL database. It prom
 | API | Choose it when |
 |---|---|
 | **NoSQL** | New apps; JSON documents queried with SQL-like syntax; the native API that gets new features first |
-| **MongoDB** | An app already uses MongoDB drivers. Choose **RU-based** for serverless-style scaling, or **vCore-based** for full MongoDB compatibility and familiar cluster sizing |
+| **MongoDB** | An app already uses MongoDB drivers. Choose **Azure Cosmos DB for MongoDB (RU)** for serverless-style scaling, or **Azure DocumentDB** (formerly Azure Cosmos DB for MongoDB vCore) for full MongoDB compatibility and familiar cluster sizing |
 | **Apache Cassandra** | An app uses Cassandra Query Language and wide-column data |
 | **Apache Gremlin** | Graph data: relationships such as social networks or recommendations |
 | **Table** | An app uses Azure Table Storage and needs global distribution, guaranteed latency and secondary indexes |
 
-The rule: **pick the API that matches the app's existing driver and query model**. For new apps, choose **NoSQL**. Azure Cosmos DB for PostgreSQL is a different, relational service for distributed PostgreSQL.
+The rule: **pick the API that matches the app's existing driver and query model**. For new apps, choose **NoSQL**. Azure Cosmos DB for PostgreSQL was a different, relational service for distributed PostgreSQL, and it's no longer offered for new projects.
 
 ## Partition keys
 

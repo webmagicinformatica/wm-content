@@ -2,7 +2,7 @@
 
 **Goal:** create a serverless General Purpose database on a server that accepts only Microsoft Entra sign-ins, add a failover group with a second server in the paired region, and prove that the same connection name works after a planned failover.
 
-**Where and cost:** your own Azure subscription: the Azure portal and the Azure CLI in Azure Cloud Shell (Bash). About 15 minutes of work, plus waiting for the geo-secondary to seed. Serverless databases bill per second while running and for storage; the lab costs under one US dollar if you delete it the same day.
+**Where and cost:** your own Azure subscription: the Azure portal and the Azure CLI in Azure Cloud Shell (Bash). About 15 minutes of work, plus waiting for the geo-secondary to seed. Serverless databases bill per second for compute and for storage. A database in a failover group never auto-pauses, so both databases bill at least their minimum vCores (about US$0.50 an hour together) until you delete them: finish and clean up in one sitting.
 
 **Before you start:** open **Cloud Shell** (Bash). Pick a lab region and its pair, for example `westeurope` and `northeurope`.
 
@@ -18,10 +18,10 @@ az group create -n $RG -l $LOC
 az sql server create -n $SRV -g $RG -l $LOC --enable-ad-only-auth \
   --external-admin-principal-type User --external-admin-name "$ME_UPN" --external-admin-sid $ME_ID
 az sql db create -g $RG -s $SRV -n db-az305 --edition GeneralPurpose --compute-model Serverless \
-  --family Gen5 --capacity 2 --min-capacity 0.5 --auto-pause-delay 60 --backup-storage-redundancy Local
+  --family Gen5 --capacity 2 --min-capacity 0.5 --auto-pause-delay -1 --backup-storage-redundancy Local
 ```
 
-The server has no SQL admin password at all: **Microsoft Entra-only authentication** is on, with you as the Entra admin. Portal check: the server > **Settings** > **Microsoft Entra ID**.
+`--auto-pause-delay -1` turns auto-pause off, because geo-replication and failover groups prevent it anyway. The server has no SQL admin password at all: **Microsoft Entra-only authentication** is on, with you as the Entra admin. Portal check: the server > **Settings** > **Microsoft Entra ID**.
 
 ## 2. Allow your connection and write some rows
 

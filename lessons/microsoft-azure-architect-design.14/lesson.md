@@ -50,7 +50,7 @@ Key Vault has two permission models. **Azure RBAC** is recommended: control-plan
 
 ## Customer-managed keys
 
-Many services encrypt data at rest with Microsoft-managed keys by default. **Customer-managed keys (CMK)** let you use your own key from Key Vault or Managed HSM for services such as **Azure Storage**, **Azure SQL** transparent data encryption, **Azure Cosmos DB** and managed disks. The service reaches the key through a **user-assigned managed identity** with **Key Vault Crypto Service Encryption User**. If you disable or delete the key, the data becomes unreadable, which is the point: you control it.
+Many services encrypt data at rest with Microsoft-managed keys by default. **Customer-managed keys (CMK)** let you use your own key from Key Vault or Managed HSM for services such as **Azure Storage**, **Azure SQL** transparent data encryption, **Azure Cosmos DB** and managed disks. The service reaches the key through a **managed identity** (user-assigned is usual, because it can be granted access before the resource exists) with **Key Vault Crypto Service Encryption User**. If you disable or delete the key, the data becomes unreadable, which is the point: you control it.
 
 ## Worked example
 

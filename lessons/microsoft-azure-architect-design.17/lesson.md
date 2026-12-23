@@ -1,6 +1,6 @@
 # Designing a monitoring solution: alerts, Application Insights, insights and workbooks
 
-Logs in a workspace are the raw material. Monitoring turns them into action: someone is told when something breaks, the cause is easy to find, and the team can see the health of the whole workload at a glance. This lesson puts the Azure Monitor pieces together.
+Logs in a workspace are the raw material. Monitoring turns them into action: someone is told when something breaks, the cause is easy to find, and the team can see the health of the whole workload at a glance. Here are the Azure Monitor pieces, put together.
 
 ## Alerts
 

@@ -49,8 +49,8 @@ The customer app: an external tenant with a sign-up user flow using email one-ti
 
 ## Try it
 
-1. In the Microsoft Entra admin center, open **External Identities > External collaboration settings** and read the guest invite options.
-2. Open **External Identities > Cross-tenant access settings** and look at the default inbound settings.
+1. In the Microsoft Entra admin center, open **Entra ID > External Identities > External collaboration settings** and read the guest invite options.
+2. Open **Entra ID > External Identities > Cross-tenant access settings** and look at the default inbound settings.
 3. Read the Microsoft Learn overview that compares workforce and external tenant configurations.
 Nothing to clean up if you only looked.
 

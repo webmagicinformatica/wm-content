@@ -91,4 +91,4 @@ az lock delete --name lock-nodelete --resource-group $RG
 az group delete -n $RG --yes
 ```
 
-Then in the portal: open **Policy** > **Assignments**, delete both assignments; open **Management groups** > `mg-az305-lab` > **Subscriptions**, select your subscription and **Move** it back to **Tenant Root Group**; finally delete `mg-az305-lab`.
+Then in the portal: open **Policy** > **Assignments**, delete both assignments; open `mg-az305-lab` > **Access control (IAM)** > **Role assignments** and remove any assignment shown as **Identity not found** (left by the tag policy's managed identity); open **Management groups** > `mg-az305-lab` > **Subscriptions**, select your subscription and **Move** it back to **Tenant Root Group**; finally delete `mg-az305-lab`.

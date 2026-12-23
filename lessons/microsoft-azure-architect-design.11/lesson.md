@@ -58,7 +58,7 @@ A Global Administrator has no access to Azure resources by default (they can ele
 
 ## Worked example
 
-A team must create and manage virtual machines, but only in `rg-app-prod`, and must not change networking or assign roles. Give their group **Virtual Machine Contributor** at the `rg-app-prod` scope, and **Reader** on the subscription so they can see other resources. The network team's group holds **Network Contributor** on the network resource group. A support engineer who must read logs from storage gets **Storage Blob Data Reader** on that one storage account.
+A team must create and manage virtual machines, but only in `rg-app-prod`, and must not change networking or assign roles. Give their group **Virtual Machine Contributor** at the `rg-app-prod` scope, plus permission to join the subnet (for example a custom role with `Microsoft.Network/virtualNetworks/subnets/join/action` on the network resource group), and **Reader** on the subscription so they can see other resources. The network team's group holds **Network Contributor** on the network resource group. A support engineer who must read logs from storage gets **Storage Blob Data Reader** on that one storage account.
 
 ## Try it
 

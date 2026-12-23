@@ -58,7 +58,7 @@ Data is **encrypted at rest by default** with Microsoft-managed keys. Use **cust
 
 ## Worked example
 
-A brokerage must keep trade confirmations unaltered for seven years, recover from mistakes quickly and resist ransomware. The design: a container with a **locked time-based retention policy** of seven years; **soft delete**, **versioning** and **point-in-time restore** on the account for other data; **vaulted backup** to a Backup vault with **immutability** and multi-user authorisation; **shared key access disabled**, with apps using **managed identities** and **Storage Blob Data Contributor**; a **private endpoint** with public access disabled; **customer-managed keys** in Key Vault.
+A brokerage must keep trade confirmations unaltered for seven years, recover from mistakes quickly and resist ransomware. The design: trade confirmations go in a **dedicated storage account** whose container has a **locked time-based retention policy** of seven years, because immutable storage can't be combined with point-in-time restore on the same account; other data lives in a second account with **soft delete**, **versioning** and **point-in-time restore**; **vaulted backup** to a Backup vault with **immutability** and multi-user authorisation; **shared key access disabled**, with apps using **managed identities** and **Storage Blob Data Contributor**; a **private endpoint** with public access disabled; **customer-managed keys** in Key Vault.
 
 ## Try it
 
@@ -69,7 +69,8 @@ A brokerage must keep trade confirmations unaltered for seven years, recover fro
 
 ## Exam tips
 
-- Overwrites: **versioning**. Deletes: **soft delete**. Whole-container rollback: **point-in-time restore**.
+- Overwrites: **versioning** keeps every previous version (soft delete also keeps overwritten data, but only for its retention period). Deletes: **soft delete**. Whole-container rollback: **point-in-time restore**.
+- Immutability and point-in-time restore can't be combined on one storage account.
 - Regulatory WORM: **locked time-based retention**, or **legal hold** for investigations.
 - Prefer **Entra ID and RBAC**; disable shared key; use **user delegation SAS**.
 - Off-account protection: **vaulted backup**.
