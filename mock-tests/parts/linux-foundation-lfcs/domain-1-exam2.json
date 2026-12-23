@@ -1,0 +1,254 @@
+[
+  {
+    "exam": 2,
+    "objective": "Kernel parameters",
+    "type": "multiple",
+    "prompt": "A task asks you to add the kernel boot parameter `audit=1` to every installed kernel so that it is used on all future boots. Which TWO approaches do that on their distribution? (Choose two.)",
+    "options": [
+      "On RHEL 9: `grubby --update-kernel=ALL --args=\"audit=1\"`",
+      "On Ubuntu: add `audit=1` to `GRUB_CMDLINE_LINUX` in `/etc/default/grub`, then run `update-grub`",
+      "On either: create `/etc/sysctl.d/90-audit.conf` with `audit=1`, then run `sysctl --system`",
+      "On either: append `audit=1` to the file `/proc/cmdline` as root",
+      "On either: press `e` in the GRUB menu and add `audit=1` to the line that starts with `linux`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Kernel boot parameters live in the boot loader configuration. On RHEL, `grubby --update-kernel=ALL --args=...` adds the parameter to every boot entry; on Ubuntu, `GRUB_CMDLINE_LINUX` in `/etc/default/grub` is written into `grub.cfg` by `update-grub`. After the next boot, `cat /proc/cmdline` shows it.\n\n- `sysctl.d` files set runtime kernel parameters under `/proc/sys`, not boot parameters.\n- `/proc/cmdline` is a read-only view of the current boot's command line.\n- Editing the entry in the GRUB menu affects that one boot only.",
+    "references": [
+      {
+        "title": "The kernel's command-line parameters",
+        "url": "https://docs.kernel.org/admin-guide/kernel-parameters.html"
+      },
+      {
+        "title": "RHEL 9: Managing, monitoring, and updating the kernel",
+        "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/managing_monitoring_and_updating_the_kernel/index"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Processes and services",
+    "type": "single",
+    "prompt": "On host `node2`, a hung process with PID `2210` keeps running after `kill 2210`. A task asks you to end it immediately. Which command does that?",
+    "options": [
+      "`kill -9 2210`",
+      "`kill -1 2210`",
+      "`kill -STOP 2210`",
+      "`kill -15 2210`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Signal 9 (`SIGKILL`) cannot be caught or ignored, so the kernel ends the process at once. Use it after the polite `SIGTERM` has failed, since the process gets no chance to clean up.\n\n- Signal 1 (`SIGHUP`) usually asks a daemon to reload, and can be ignored.\n- `SIGSTOP` pauses the process; it does not end it.\n- Signal 15 (`SIGTERM`) is what plain `kill` already sent.",
+    "references": [
+      {
+        "title": "kill(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/kill.1.html"
+      },
+      {
+        "title": "signal(7) manual page",
+        "url": "https://man7.org/linux/man-pages/man7/signal.7.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Processes and services",
+    "type": "single",
+    "prompt": "On host `node1`, `systemctl start postfix.service` fails with `Unit postfix.service is masked.` A task asks you to make the service startable again. Which command removes the cause?",
+    "options": [
+      "`systemctl unmask postfix.service`",
+      "`systemctl enable postfix.service`",
+      "`systemctl daemon-reload`",
+      "`systemctl reset-failed postfix.service`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Masking links the unit name to `/dev/null` (usually in `/etc/systemd/system`), so it cannot be started by anyone or anything. `systemctl unmask` removes that link; then the service can be started and enabled.\n\n- `enable` refuses a masked unit.\n- `daemon-reload` re-reads unit files, but the mask link is still there afterwards.\n- `reset-failed` clears a unit's failed state; it does not remove a mask.",
+    "references": [
+      {
+        "title": "systemctl(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/systemctl.1.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Scheduled jobs",
+    "type": "single",
+    "prompt": "A task asks you to run `cleanup.service` every day at 03:15 with a systemd timer. If the host is powered off at 03:15, the job must run soon after the next boot. Which `[Timer]` section in `cleanup.timer` meets the task?",
+    "options": [
+      "```\n[Timer]\nOnCalendar=*-*-* 03:15:00\nPersistent=true\n```",
+      "```\n[Timer]\nOnBootSec=3h15min\nPersistent=true\n```",
+      "```\n[Timer]\nOnCalendar=*-*-* 03:15:00\nAccuracySec=1us\n```",
+      "```\n[Timer]\nOnUnitActiveSec=24h\nPersistent=true\n```"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`OnCalendar=` sets a wall-clock schedule, and `Persistent=true` stores the last run time on disk so that a run missed while the host was off happens right after the next boot. Enable it with `systemctl enable --now cleanup.timer`.\n\n- `OnBootSec=3h15min` runs once, 3 hours 15 minutes after each boot, not at 03:15.\n- `AccuracySec=` only makes the timer more precise; a missed run is not caught up.\n- `OnUnitActiveSec=24h` is relative to the last activation, so the time of day drifts, and `Persistent=` applies only to `OnCalendar=` timers.",
+    "references": [
+      {
+        "title": "systemd.timer (systemd documentation)",
+        "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html"
+      },
+      {
+        "title": "systemd.time (systemd documentation)",
+        "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.time.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Software packages and repositories",
+    "type": "single",
+    "prompt": "A task on a Rocky Linux 9 host asks you to add the internal repository at `https://repo.example.com/el9/app/`, signed with the key at `https://repo.example.com/RPM-GPG-KEY-app`, so that `dnf install` can use it. Which file does that?",
+    "options": [
+      "`/etc/yum.repos.d/app.repo`:\n```\n[app]\nname=Internal app repository\nbaseurl=https://repo.example.com/el9/app/\ngpgcheck=1\ngpgkey=https://repo.example.com/RPM-GPG-KEY-app\n```",
+      "`/etc/yum.repos.d/app.conf`:\n```\n[app]\nname=Internal app repository\nbaseurl=https://repo.example.com/el9/app/\ngpgcheck=1\ngpgkey=https://repo.example.com/RPM-GPG-KEY-app\n```",
+      "`/etc/yum.repos.d/app.repo`:\n```\nname=Internal app repository\nbaseurl=https://repo.example.com/el9/app/\ngpgcheck=1\ngpgkey=https://repo.example.com/RPM-GPG-KEY-app\n```",
+      "`/etc/yum.repos.d/app.repo`:\n```\n[app]\nname=Internal app repository\nurl=https://repo.example.com/el9/app/\ngpgcheck=1\ngpgkey=https://repo.example.com/RPM-GPG-KEY-app\n```"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "DNF reads repository definitions from files ending in `.repo` in `/etc/yum.repos.d/`. Each repository is an INI section whose header (`[app]`) is the repository ID, with `baseurl=` for its location and `gpgcheck=1` plus `gpgkey=` for signature checking. Check it with `dnf repolist`.\n\n- A file ending in `.conf` in that directory is not read.\n- Without a `[section]` header the file is not a valid repository definition.\n- `url=` is not a repository option; the location goes in `baseurl=` (or `mirrorlist=`/`metalink=`).",
+    "references": [
+      {
+        "title": "Rocky Linux admin guide: software management",
+        "url": "https://docs.rockylinux.org/books/admin_guide/13-softwares/"
+      },
+      {
+        "title": "RHEL 9: Managing software with the DNF tool",
+        "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/managing_software_with_the_dnf_tool/index"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Recovering from failures",
+    "type": "single",
+    "prompt": "A service that hangs during boot stops host `node3` from reaching a login prompt. At the GRUB menu you press `e` to edit the boot entry. What do you append to the line that starts with `linux` to boot into a root shell with only the basic system running?",
+    "options": [
+      "`systemd.unit=rescue.target`",
+      "`systemd.unit=multi-user.target`",
+      "`init=rescue.target`",
+      "`systemctl isolate rescue.target`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`systemd.unit=` on the kernel command line tells systemd which target to boot. `rescue.target` mounts local filesystems and starts a single-user root shell (after the root password) without the normal services, so you can disable the faulty one.\n\n- `multi-user.target` is the normal non-graphical boot, which would start the hanging service again.\n- `init=` expects the path of a program to run as PID 1, not a target name.\n- `systemctl isolate` is a command for a running system; it means nothing on the kernel command line.",
+    "references": [
+      {
+        "title": "kernel-command-line (systemd documentation)",
+        "url": "https://www.freedesktop.org/software/systemd/man/latest/kernel-command-line.html"
+      },
+      {
+        "title": "systemd.special (systemd documentation)",
+        "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.special.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Virtual machines (libvirt)",
+    "type": "single",
+    "prompt": "The VM `db01` on KVM host `kvm1` no longer responds and ignores `virsh shutdown db01`. A task asks you to power it off immediately while keeping its definition and disk image. Which command does that?",
+    "options": [
+      "`virsh destroy db01`",
+      "`virsh undefine db01`",
+      "`virsh suspend db01`",
+      "`virsh reboot db01`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Despite its name, `virsh destroy` only forces the running domain off, like pulling the power cord; the definition and the disk image stay, and `virsh start db01` boots it again.\n\n- `undefine` removes the VM's definition from libvirt.\n- `suspend` pauses the VM in memory; it stays allocated and is not powered off.\n- `reboot` asks the guest to restart, which an unresponsive guest ignores as it ignored `shutdown`.",
+    "references": [
+      {
+        "title": "virsh manual (libvirt)",
+        "url": "https://libvirt.org/manpages/virsh.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Containers",
+    "type": "multiple",
+    "prompt": "User `app` on host `node2` runs a rootless Podman container `web`. A task asks for the container to start at boot, before anyone logs in, and still run as the rootless user `app`. Which TWO steps are needed? (Choose two.)",
+    "options": [
+      "Write a Quadlet file `~/.config/containers/systemd/web.container` for `app` with `WantedBy=default.target` under `[Install]`, then run `systemctl --user daemon-reload` as `app`",
+      "Run `loginctl enable-linger app` so that the systemd user instance of `app` starts at boot without a login",
+      "Recreate the container as `app` with `podman run --restart=always` and add no systemd unit at all",
+      "Copy the same Quadlet file to `/etc/containers/systemd/web.container` and run `systemctl daemon-reload` as root",
+      "Run `systemctl enable --now podman.socket` as root so that the Podman API service starts at every boot"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Quadlet turns a `.container` file in `~/.config/containers/systemd/` into a user service when the user's systemd instance reloads; the `[Install]` section makes it start with that instance. Lingering starts the user's systemd instance at boot, so the container starts without anyone logging in. (Run the `systemctl --user` command in a real session of `app`, for example over `ssh`.)\n\n- `--restart=always` restarts a container that exits, but nothing starts it after a reboot.\n- Files in `/etc/containers/systemd/` become system services run by root, so the container would no longer be rootless.\n- `podman.socket` provides the Podman API; it does not start containers.",
+    "references": [
+      {
+        "title": "podman-systemd.unit (Quadlet)",
+        "url": "https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html"
+      },
+      {
+        "title": "loginctl (systemd documentation)",
+        "url": "https://www.freedesktop.org/software/systemd/man/latest/loginctl.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "SELinux",
+    "type": "single",
+    "prompt": "On a Rocky Linux 9 host with SELinux enforcing, a task asks you to make `sshd` listen on TCP port `2222`. After setting `Port 2222` and restarting the service, `journalctl -u sshd` shows `Bind to port 2222 on 0.0.0.0 failed: Permission denied.` Which command fixes the cause persistently?",
+    "options": [
+      "`semanage port -a -t ssh_port_t -p tcp 2222`",
+      "`semanage port -a -t http_port_t -p tcp 2222`",
+      "`setsebool -P ssh_sysadm_login on`",
+      "`restorecon -Rv /etc/ssh`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "SELinux lets `sshd` bind only to ports labelled `ssh_port_t` (by default 22). `semanage port -a` adds 2222 to that type in the policy, which persists across reboots; check it with `semanage port -l | grep ssh`. The firewall still has to allow the port too.\n\n- `http_port_t` is the type for web server ports, which `sshd` may not bind to.\n- The boolean `ssh_sysadm_login` controls logins as the `sysadm_r` role, not ports.\n- `restorecon` fixes file labels; the denial is about a network port.",
+    "references": [
+      {
+        "title": "RHEL 9: Using SELinux",
+        "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/using_selinux/index"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "SELinux",
+    "type": "single",
+    "prompt": "A task asks you to put SELinux on host `node3` into permissive mode now and keep it permissive after every reboot. Which approach meets the task?",
+    "options": [
+      "Run `setenforce 0`, and set `SELINUX=permissive` in `/etc/selinux/config`.",
+      "Set `SELINUX=disabled` in `/etc/selinux/config`, then reboot the host.",
+      "Run `setenforce 0`, and set `SELINUXTYPE=permissive` in `/etc/selinux/config`.",
+      "Run `setenforce Permissive`, then confirm the new mode with `getenforce`."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`setenforce 0` switches to permissive mode at once, and `SELINUX=permissive` in `/etc/selinux/config` sets the mode used at boot. `getenforce` shows `Permissive` both now and after a reboot.\n\n- `SELINUX=disabled` turns SELinux off rather than putting it in permissive mode, and does nothing until the reboot.\n- `SELINUXTYPE=` names the policy (such as `targeted`), not the mode.\n- `setenforce` alone changes only the running system; the next boot reads the config file again.",
+    "references": [
+      {
+        "title": "selinux_config(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/selinux_config.5.html"
+      },
+      {
+        "title": "setenforce(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/setenforce.8.html"
+      }
+    ]
+  }
+]

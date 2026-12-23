@@ -1,0 +1,250 @@
+[
+  {
+    "exam": 1,
+    "objective": "Kernel parameters",
+    "type": "single",
+    "prompt": "A task on host `node1` asks you to set the kernel parameter `vm.swappiness` to `10`. The value must be active now and must still apply after a reboot. Which approach meets the task?",
+    "options": [
+      "Create `/etc/sysctl.d/90-swappiness.conf` containing `vm.swappiness = 10`, then run `sysctl --system`.",
+      "Run `sysctl -w vm.swappiness=10`, then confirm the value with `sysctl vm.swappiness`.",
+      "Run `echo 10 > /proc/sys/vm/swappiness` and add the same command to root's `~/.bashrc`.",
+      "Create `/etc/sysctl.d/90-swappiness` containing `vm.swappiness = 10`, then run `sysctl --system`."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Files in `/etc/sysctl.d/` are applied at every boot by `systemd-sysctl.service`, and `sysctl --system` loads them now, so the setting is both active and persistent. Only files whose names end in `.conf` are read.\n\n- `sysctl -w` and writing to `/proc/sys` change the running kernel only; the value is lost at the next reboot.\n- Root's `~/.bashrc` runs only when root opens an interactive shell, not at boot.\n- The file without the `.conf` suffix is ignored, so nothing is applied at boot.",
+    "references": [
+      {
+        "title": "sysctl.d(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/sysctl.d.5.html"
+      },
+      {
+        "title": "sysctl(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/sysctl.8.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Processes and services",
+    "type": "single",
+    "prompt": "On host `node2`, a running report job with PID `4321` is slowing down an interactive service. A task asks you to lower the job's CPU priority to a nice value of `10` without restarting it. Which command does that?",
+    "options": [
+      "`renice -n 10 -p 4321`",
+      "`nice -n 10 4321`",
+      "`kill -SIGSTOP 4321`",
+      "`chrt -p 10 4321`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`renice` changes the nice value of processes that are already running; `-p` selects them by PID. A higher nice value means a lower CPU priority.\n\n- `nice` starts a **new** command with an adjusted priority; here it would try to run a program called `4321`.\n- `SIGSTOP` pauses the process entirely instead of lowering its priority.\n- `chrt` changes real-time scheduling attributes, not the nice value of a normal process.",
+    "references": [
+      {
+        "title": "renice(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/renice.1.html"
+      },
+      {
+        "title": "nice(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/nice.1.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Processes and services",
+    "type": "single",
+    "prompt": "You edit `/etc/systemd/system/report.service` on host `node1` to change its `ExecStart=` line, then run `systemctl restart report.service`. The service still runs the old command, and `systemctl status report.service` warns that the unit file changed on disk. What is the most likely cause?",
+    "options": [
+      "systemd still uses its loaded copy of the unit; run `systemctl daemon-reload`, then restart the service.",
+      "systemd ignores units in `/etc/systemd/system`; the file must be moved to `/usr/lib/systemd/system`.",
+      "`restart` reuses the previous command line; only `systemctl stop` followed by `start` reads the new one.",
+      "systemd reads unit files only once at boot, so the new `ExecStart=` applies after the host reboots."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "systemd keeps the parsed unit files in memory. After you change a unit file, `systemctl daemon-reload` makes it read them again; the next restart then uses the new `ExecStart=`.\n\n- `/etc/systemd/system` is the right place for administrator units and takes precedence over `/usr/lib/systemd/system`.\n- `stop` plus `start` uses the same loaded definition as `restart`, so it doesn't help either.\n- A reboot would work, but it isn't needed: `daemon-reload` re-reads unit files at any time.",
+    "references": [
+      {
+        "title": "systemctl(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/systemctl.1.html"
+      },
+      {
+        "title": "systemd.unit (systemd documentation)",
+        "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Scheduled jobs",
+    "type": "single",
+    "prompt": "A backup script `/usr/local/bin/backup.sh` on host `node1` must run at 02:30 every Monday to Friday. Which line in root's crontab (edited with `crontab -e`) schedules it?",
+    "options": [
+      "`30 2 * * 1-5 /usr/local/bin/backup.sh`",
+      "`2 30 * * 1-5 /usr/local/bin/backup.sh`",
+      "`30 2 * * 0-4 /usr/local/bin/backup.sh`",
+      "`30 2 1-5 * * /usr/local/bin/backup.sh`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The five time fields are minute, hour, day of month, month and day of week, so `30 2 * * 1-5` means 02:30 on Monday (1) to Friday (5).\n\n- `2 30` puts 30 in the hour field, which is out of range.\n- In the day-of-week field 0 is Sunday, so `0-4` means Sunday to Thursday.\n- `1-5` in the third field means the 1st to the 5th day of every month.",
+    "references": [
+      {
+        "title": "crontab(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/crontab.5.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Software packages and repositories",
+    "type": "multiple",
+    "prompt": "Two hosts, one running Ubuntu and one running Rocky Linux, need a check that names the installed package that owns `/usr/bin/ssh-keygen`, so that the package can be reinstalled if the file is damaged. Which TWO commands answer that question on their distribution? (Choose two.)",
+    "options": [
+      "On Rocky Linux: `rpm -qf /usr/bin/ssh-keygen`",
+      "On Ubuntu: `dpkg -S /usr/bin/ssh-keygen`",
+      "On Rocky Linux: `rpm -ql /usr/bin/ssh-keygen`",
+      "On Ubuntu: `dpkg -L /usr/bin/ssh-keygen`",
+      "On Ubuntu: `apt show /usr/bin/ssh-keygen`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "`rpm -qf FILE` (query by file) and `dpkg -S FILE` (search) look up which installed package owns a file.\n\n- `rpm -ql` and `dpkg -L` do the reverse: they take a **package** name and list its files.\n- `apt show` takes a package name and shows its metadata; it does not search by file path.",
+    "references": [
+      {
+        "title": "dpkg(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/dpkg.1.html"
+      },
+      {
+        "title": "RPM documentation: querying packages",
+        "url": "https://docs.rockylinux.org/books/admin_guide/13-softwares/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Recovering from failures",
+    "type": "single",
+    "prompt": "Host `node3` stops in emergency mode at boot after a USB data disk was removed. Its `/etc/fstab` contains:\n\n```\nUUID=3f6d2c1e-8b1a-4c55-9a0e-5d2b7c9e1a42  /data  xfs  defaults  0 0\n```\n\nA task asks you to make the host boot normally when the disk is missing, while still mounting `/data` at boot when the disk is present. Which change to the options field does that?",
+    "options": [
+      "Change `defaults` to `defaults,nofail`.",
+      "Change `defaults` to `defaults,noauto`.",
+      "Change `defaults` to `defaults,ro`.",
+      "Change `defaults` to `defaults,user`."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "With `nofail`, systemd treats the mount as wanted rather than required by `local-fs.target`, so a missing device no longer stops the boot; when the disk is present it is still mounted.\n\n- `noauto` keeps the host booting but never mounts `/data` at boot, which breaks the second requirement.\n- `ro` and `user` only change how the filesystem is mounted; the mount is still required, so the boot still fails.",
+    "references": [
+      {
+        "title": "fstab(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/fstab.5.html"
+      },
+      {
+        "title": "systemd.mount (systemd documentation)",
+        "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.mount.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Virtual machines (libvirt)",
+    "type": "single",
+    "prompt": "The virtual machine `web01` on KVM host `kvm1` is managed by libvirt. A task asks you to make `web01` start automatically whenever the host boots. Which command does that?",
+    "options": [
+      "`virsh autostart web01`",
+      "`virsh start web01`",
+      "`systemctl enable web01`",
+      "`virsh managedsave web01`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`virsh autostart` marks the domain to be started when the libvirt daemon starts at boot (the daemon itself must be enabled). `virsh dominfo web01` then shows `Autostart: enable`.\n\n- `virsh start` starts the VM now but does not change what happens at the next boot.\n- libvirt domains are not systemd units, so `systemctl enable web01` fails.\n- `managedsave` saves the VM's memory state and stops it.",
+    "references": [
+      {
+        "title": "virsh manual (libvirt)",
+        "url": "https://libvirt.org/manpages/virsh.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Containers",
+    "type": "single",
+    "prompt": "On host `node2`, a task asks you to run the image `docker.io/library/nginx:latest` as a detached Podman container named `web`, reachable from other hosts on port `8081`. nginx inside the container listens on port 80. Which command does that?",
+    "options": [
+      "`podman run -d --name web -p 8081:80 docker.io/library/nginx:latest`",
+      "`podman run -d --name web -p 80:8081 docker.io/library/nginx:latest`",
+      "`podman run -d --name web --expose 8081 docker.io/library/nginx:latest`",
+      "`podman create --name web -p 8081:80 docker.io/library/nginx:latest`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`-p HOST_PORT:CONTAINER_PORT` publishes the container's port 80 on the host's port 8081, and `-d` runs the container in the background.\n\n- `-p 80:8081` has the ports the wrong way round: it publishes host port 80 and forwards to 8081 in the container, where nothing listens.\n- `--expose` only records a port in the container's metadata; it publishes nothing on the host.\n- `podman create` creates the container but does not start it.",
+    "references": [
+      {
+        "title": "podman-run (Podman documentation)",
+        "url": "https://docs.podman.io/en/latest/markdown/podman-run.1.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "SELinux",
+    "type": "single",
+    "prompt": "On a RHEL 9 host with SELinux in enforcing mode, Apache serves files from a new directory `/srv/web`, and every request returns 403. `ls -Zd /srv/web` shows the type `var_t`. Which fix labels the content correctly and survives a full filesystem relabel?",
+    "options": [
+      "```\nsemanage fcontext -a -t httpd_sys_content_t \"/srv/web(/.*)?\"\nrestorecon -Rv /srv/web\n```",
+      "```\nchcon -R -t httpd_sys_content_t /srv/web\nsystemctl restart httpd\n```",
+      "```\nsemanage fcontext -a -t httpd_sys_content_t \"/srv/web(/.*)?\"\nsystemctl restart httpd\n```",
+      "```\nsetenforce 0\nsystemctl restart httpd\n```"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`semanage fcontext -a` adds a persistent labelling rule to the policy, and `restorecon` applies it to the files that already exist.\n\n- `chcon` changes the labels directly, but a relabel or `restorecon` resets them to what the policy says (`var_t`).\n- `semanage fcontext` alone only records the rule; existing files keep `var_t` until `restorecon` runs.\n- `setenforce 0` switches the whole host to permissive mode until the next boot; it hides the problem rather than fixing the label.",
+    "references": [
+      {
+        "title": "restorecon(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/restorecon.8.html"
+      },
+      {
+        "title": "RHEL 9: Using SELinux",
+        "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/using_selinux/index"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Processes and services",
+    "type": "multiple",
+    "prompt": "A task on host `node1` says the service `report.service` must be running now and must start at every boot. Which TWO ways meet the task? (Choose two.)",
+    "options": [
+      "`systemctl enable --now report.service`",
+      "`systemctl enable report.service`, then `systemctl start report.service`",
+      "`systemctl start report.service`, then `systemctl is-active report.service`",
+      "`systemctl enable report.service`, then `systemctl is-enabled report.service`",
+      "`systemctl restart report.service`, then `systemctl daemon-reload`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "`enable` creates the links that start the unit at boot (through its `[Install]` section), and `start` starts it now. `enable --now` does both in one command.\n\n- `start` plus `is-active` leaves the service running now but not enabled, so it is not started after a reboot.\n- `enable` plus `is-enabled` makes it start at the next boot but leaves it stopped now.\n- `restart` and `daemon-reload` don't enable anything.",
+    "references": [
+      {
+        "title": "systemctl(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/systemctl.1.html"
+      }
+    ]
+  }
+]

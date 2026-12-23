@@ -1,0 +1,200 @@
+[
+  {
+    "exam": 1,
+    "objective": "Basic Git operations",
+    "type": "single",
+    "prompt": "In a clone of the team's repository on host `node1`, you created the branch `fix-cron` with `git switch -c fix-cron` and committed a change. A task asks you to publish the branch to the remote `origin` and make it the branch's upstream, so that a plain `git push` works later. Which command does that?",
+    "options": [
+      "`git push -u origin fix-cron`",
+      "`git push -u fix-cron origin`",
+      "`git push origin`",
+      "`git branch -u origin/fix-cron`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`git push -u origin fix-cron` (`-u` is `--set-upstream`) creates `fix-cron` on `origin` and records `origin/fix-cron` as the local branch's upstream; `git status` then reports it as tracking `origin/fix-cron`.\n\n- The repository comes first and the branch second, so `fix-cron origin` fails.\n- With no upstream set, a plain `git push origin` stops with \"The current branch fix-cron has no upstream branch\".\n- `git branch -u origin/fix-cron` fails because that remote branch does not exist yet.",
+    "references": [
+      {
+        "title": "git-push documentation",
+        "url": "https://git-scm.com/docs/git-push"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Basic Git operations",
+    "type": "single",
+    "prompt": "The team's Git server moved. In an existing clone on host `node1`, `git remote -v` shows `origin` pointing at `https://git.example.com/old/app.git`, and the new address is `https://git.example.com/ops/app.git`. A task asks you to make `git pull` and `git push` in this clone use the new address. Which command does that?",
+    "options": [
+      "`git remote set-url origin https://git.example.com/ops/app.git`",
+      "`git remote add origin https://git.example.com/ops/app.git`",
+      "`git config remote.origin.fetch https://git.example.com/ops/app.git`",
+      "`git push --mirror https://git.example.com/ops/app.git`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`git remote set-url` changes the URL of an existing remote; `git remote -v` then shows the new address for fetch and push.\n\n- `git remote add` fails with \"remote origin already exists\".\n- `remote.origin.fetch` holds the refspec that maps remote branches to local ones, not the URL, so this breaks fetching.\n- `git push --mirror` copies refs to that address once but leaves `origin` unchanged.",
+    "references": [
+      {
+        "title": "git-remote documentation",
+        "url": "https://git-scm.com/docs/git-remote"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Create, configure and troubleshoot services",
+    "type": "single",
+    "prompt": "A task on host `node1` asks you to create a service that runs `/opt/report/run.sh --daemon` as user `report`, restarts it when it fails, and starts it at boot. Which `/etc/systemd/system/report.service`, followed by `systemctl daemon-reload` and `systemctl enable --now report.service`, does that?",
+    "options": [
+      "```\n[Unit]\nDescription=Report daemon\nAfter=network.target\n\n[Service]\nUser=report\nExecStart=/opt/report/run.sh --daemon\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target\n```",
+      "```\n[Unit]\nDescription=Report daemon\nAfter=network.target\n\n[Service]\nUser=report\nWorkingDirectory=/opt/report\nExecStart=run.sh --daemon\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target\n```",
+      "```\n[Unit]\nDescription=Report daemon\nAfter=network.target\n\n[Service]\nUser=report\nExecStart=/opt/report/run.sh --daemon\n\n[Install]\nWantedBy=multi-user.target\nRestart=on-failure\n```",
+      "```\n[Unit]\nDescription=Report daemon\nAfter=network.target\n\n[Service]\nUser=report\nExecStart=/opt/report/run.sh --daemon\nRestart=on-failure\n```"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`User=`, `ExecStart=` (with the program's absolute path) and `Restart=on-failure` belong in `[Service]`, and `WantedBy=multi-user.target` in `[Install]` is what `systemctl enable` uses to start the unit at boot.\n\n- `WorkingDirectory=` sets the current directory but is not searched for the program, so `run.sh` is not found.\n- `Restart=` is a `[Service]` setting; in `[Install]` it is ignored with a warning, so the service is never restarted.\n- Without an `[Install]` section, `systemctl enable` has nothing to link, so the service does not start at boot.",
+    "references": [
+      {
+        "title": "systemd.service (systemd documentation)",
+        "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html"
+      },
+      {
+        "title": "systemd.unit (systemd documentation)",
+        "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "System performance and services",
+    "type": "single",
+    "prompt": "On host `app2`, which has 4 CPUs, `uptime` shows `load average: 7.85, 7.60, 6.90`. Which reading is correct?",
+    "options": [
+      "Load has been above the 4 CPUs for a while and is rising, so tasks are waiting for CPU or disk I/O.",
+      "The CPUs are 785% busy, because each value is a percentage of one CPU over the last minute.",
+      "Load is falling, because the first value is the 15-minute average and the last the 1-minute one.",
+      "The host is idle, because only processes blocked on disk I/O count towards the load average."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The three values are the 1-, 5- and 15-minute load averages: the average number of tasks that are runnable or in uninterruptible sleep (usually waiting for disk I/O). Values well above the CPU count, growing from 6.90 to 7.85, mean work is queuing. `top` or `ps -eo stat,pid,cmd` shows whether it is CPU-bound (`R`) or waiting on I/O (`D`).\n\n- Load averages are counts of tasks, not percentages.\n- The order is 1, 5, then 15 minutes, so the load is rising.\n- Runnable tasks count as well as tasks blocked on I/O.",
+    "references": [
+      {
+        "title": "proc_loadavg(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/proc_loadavg.5.html"
+      },
+      {
+        "title": "uptime(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/uptime.1.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Application and service constraints",
+    "type": "single",
+    "prompt": "The service `api.service` on host `app1` logs `Too many open files`. `/etc/security/limits.conf` already contains `api  -  nofile  65536`, but `/proc/<PID>/limits` for the service's main process still shows `Max open files  1024`. A task asks you to raise the service's limit persistently. Which fix works?",
+    "options": [
+      "Run `systemctl edit api.service`, add `LimitNOFILE=65536` under `[Service]`, then restart it.",
+      "Run `ulimit -n 65536` in a root shell, then run `systemctl restart api.service` from it.",
+      "Add `fs.file-max = 65536` to a file in `/etc/sysctl.d/` and run `sysctl --system`.",
+      "Add `session required pam_limits.so` to `/etc/pam.d/sshd`, then restart the service."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`limits.conf` is applied by `pam_limits` to login sessions; systemd services do not go through PAM and take their limits from the unit. `systemctl edit` creates a drop-in in `/etc/systemd/system/api.service.d/`, where `LimitNOFILE=` sets the open-files limit; after the restart, `/proc/<PID>/limits` shows it.\n\n- `ulimit` changes the limits of the current shell only; `systemctl` asks systemd to start the service, which doesn't inherit them.\n- `fs.file-max` is the system-wide maximum of open files, not the per-process limit.\n- PAM settings for `sshd` affect SSH logins, not services started by systemd.",
+    "references": [
+      {
+        "title": "systemd.exec (systemd documentation)",
+        "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html"
+      },
+      {
+        "title": "limits.conf(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/limits.conf.5.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Disk space issues",
+    "type": "single",
+    "prompt": "On host `node2`, `df -h /var` shows the filesystem 100% full, but `du -sh /var` reports only a few gigabytes in use. Earlier today someone deleted a large log file that a running service writes to. What is the most likely cause and fix?",
+    "options": [
+      "The service still holds the deleted file open; find it with `lsof +L1` and restart that service.",
+      "`du` skips hidden files whose names start with a dot; check them with `du -sh /var/.*`.",
+      "Blocks reserved for root make `df` report 100%; free them with `tune2fs -m 0` on the device.",
+      "The journal holds the space outside `/var`; free it with `journalctl --vacuum-size=100M`."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Deleting a file removes its name, but its blocks are freed only when the last process holding it open closes it. `du` adds up files it can find by name, while `df` counts used blocks, so the two disagree. `lsof +L1` lists open files with no remaining links; restarting (or reloading) the service releases the space.\n\n- `du` counts hidden files like any others.\n- Reserved blocks are a few percent of the filesystem and cannot explain most of it being missing from `du`.\n- Journal files are ordinary files under `/var/log/journal`, so `du` would count them.",
+    "references": [
+      {
+        "title": "lsof(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/lsof.8.html"
+      },
+      {
+        "title": "du(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/du.1.html"
+      },
+      {
+        "title": "df(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/df.1.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "SSL certificates",
+    "type": "single",
+    "prompt": "A task on host `web1` asks you to create a self-signed certificate for `www.example.com`, valid for 365 days, with a new 2048-bit RSA key that has no passphrase. The key must go to `site.key` and the certificate to `site.crt`. Which command does that?",
+    "options": [
+      "`openssl req -x509 -newkey rsa:2048 -nodes -keyout site.key -out site.crt -days 365 -subj \"/CN=www.example.com\"`",
+      "`openssl req -new -newkey rsa:2048 -nodes -keyout site.key -out site.crt -days 365 -subj \"/CN=www.example.com\"`",
+      "`openssl req -x509 -newkey rsa:2048 -keyout site.key -out site.crt -days 365 -subj \"/CN=www.example.com\"`",
+      "`openssl req -x509 -newkey rsa:2048 -nodes -keyout site.crt -out site.key -days 365 -subj \"/CN=www.example.com\"`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`openssl req -x509` writes a self-signed certificate instead of a request, `-newkey rsa:2048` creates the key, `-nodes` (named `-noenc` in OpenSSL 3) leaves the key unencrypted, and `-days 365` sets the validity. `openssl x509 -in site.crt -noout -subject -dates` checks the result.\n\n- Without `-x509`, the output is a certificate signing request, even though the file is named `site.crt`.\n- Without `-nodes`, OpenSSL asks for a passphrase and encrypts the key.\n- The last command swaps the files: the key ends up in `site.crt` and the certificate in `site.key`.",
+    "references": [
+      {
+        "title": "openssl-req (OpenSSL documentation)",
+        "url": "https://docs.openssl.org/3.0/man1/openssl-req/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "SSL certificates",
+    "type": "multiple",
+    "prompt": "A task asks you to report when the certificate in `/etc/pki/tls/certs/site.crt` expires. Which TWO commands show the expiry date? (Choose two.)",
+    "options": [
+      "`openssl x509 -in /etc/pki/tls/certs/site.crt -noout -enddate`",
+      "`openssl x509 -in /etc/pki/tls/certs/site.crt -noout -text`",
+      "`openssl req -in /etc/pki/tls/certs/site.crt -noout -text`",
+      "`openssl verify /etc/pki/tls/certs/site.crt`",
+      "`openssl x509 -in /etc/pki/tls/certs/site.crt -noout -checkend 0`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "`-enddate` prints the `notAfter=` line, and `-text` prints the whole certificate, including `Not After :` under `Validity`.\n\n- `openssl req` reads certificate signing requests and fails on a certificate.\n- `openssl verify` checks the chain of trust and prints `OK` or an error, not the date.\n- `-checkend 0` only says whether the certificate has expired (\"Certificate will not expire\"), without the date.",
+    "references": [
+      {
+        "title": "openssl-x509 (OpenSSL documentation)",
+        "url": "https://docs.openssl.org/3.0/man1/openssl-x509/"
+      }
+    ]
+  }
+]

@@ -1,0 +1,100 @@
+[
+  {
+    "exam": 2,
+    "objective": "Local users and groups",
+    "type": "multiple",
+    "prompt": "A task on host `node1` says user `bob` must change his password at least every 90 days, and his account must stop working after 31 March 2027. Which TWO commands meet the task? (Choose two.)",
+    "options": [
+      "`chage -M 90 bob`",
+      "`chage -E 2027-03-31 bob`",
+      "`chage --mindays 90 bob`",
+      "`chage -W 90 bob`",
+      "`chage -I 90 bob`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "`chage -M` sets the maximum number of days a password stays valid, and `-E` sets the date on which the account expires. `chage -l bob` lists both.\n\n- `--mindays` (`-m`) sets the **minimum** number of days between password changes.\n- `-W` sets how many days before expiry the user is warned.\n- `-I` sets how many days after the password expires the account stays usable before it is locked; it is not a fixed date.",
+    "references": [
+      {
+        "title": "chage(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/chage.1.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Environment profiles",
+    "type": "single",
+    "prompt": "On an Ubuntu host, a task asks for the alias `ll='ls -alF --color=auto'` in every interactive bash shell of every user, including terminals that are not login shells. Which file should you add it to?",
+    "options": [
+      "`/etc/bash.bashrc`",
+      "`/etc/profile`",
+      "`/etc/bashrc`",
+      "`/etc/environment`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "On Ubuntu, interactive non-login bash shells read `/etc/bash.bashrc` (and then `~/.bashrc`), and Ubuntu's `/etc/profile` also sources it for login shells. On RHEL the equivalent file is `/etc/bashrc`, read from each user's `~/.bashrc`.\n\n- `/etc/profile` is read by login shells only, so new terminal windows that are not login shells miss the alias.\n- `/etc/bashrc` is the RHEL name; Ubuntu's bash does not read it.\n- `/etc/environment` holds plain `NAME=value` variables for `pam_env`; it is not a shell script and cannot define aliases.",
+    "references": [
+      {
+        "title": "bash(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/bash.1.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "LDAP accounts",
+    "type": "single",
+    "prompt": "On a RHEL 9 host, you wrote `/etc/sssd/sssd.conf` to use the directory at `ldaps://ldap.example.com` and selected the `sssd` profile with `authselect`. `systemctl start sssd` fails, and the log says the configuration file could not be read. `ls -l` shows `-rw-r--r-- root root /etc/sssd/sssd.conf`. What is the most likely cause?",
+    "options": [
+      "SSSD refuses a config file that others can read; it must be owned by root with mode `0600`.",
+      "`ldaps://` is not supported in `ldap_uri`; the URI must use `ldap://` and then STARTTLS.",
+      "`/etc/nsswitch.conf` lacks `sss` for `passwd`, so SSSD has no database to answer for.",
+      "The `oddjob-mkhomedir` service is not running, so SSSD cannot create home directories."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Because the file can hold bind passwords, SSSD checks its ownership and mode and won't start if anyone other than root can read it. `chmod 600 /etc/sssd/sssd.conf`, then `systemctl restart sssd`; `getent passwd someuser` and `id someuser` then show directory users.\n\n- `ldaps://` URIs are supported.\n- A missing `sss` entry in `nsswitch.conf` stops lookups but does not stop the daemon from starting; the `sssd` authselect profile adds it anyway.\n- Creating home directories happens at login, long after the daemon has started.",
+    "references": [
+      {
+        "title": "SSSD documentation: introduction",
+        "url": "https://sssd.io/docs/introduction.html"
+      },
+      {
+        "title": "RHEL 9: Configuring authentication and authorization",
+        "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_authentication_and_authorization_in_rhel/index"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "ACLs",
+    "type": "single",
+    "prompt": "On host `node2`, `getfacl /srv/reports/q4.csv` shows the output below. User `alice` cannot write to the file. What is the most likely cause?\n\n```\n# file: srv/reports/q4.csv\n# owner: root\n# group: finance\nuser::rw-\nuser:alice:rw-        #effective:r--\ngroup::r--\nmask::r--\nother::---\n```",
+    "options": [
+      "The ACL mask is `r--`, which limits alice's named-user entry to read only.",
+      "The `other::---` entry overrides every named-user entry in the ACL.",
+      "Named-user entries apply only to directories, not to regular files.",
+      "alice must also be in the owning group `finance` to use her entry."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The mask sets the maximum permissions for named users, named groups and the owning group, so alice's effective permissions are `r--` (which is why `getfacl` adds `#effective:r--` to her line). A `chmod g-w` on a file with an ACL lowers the mask. `setfacl -m m::rw /srv/reports/q4.csv` restores write access.\n\n- `other` applies only to users who match no other entry; alice matches her own.\n- Named-user entries work on files and directories alike.\n- A named-user entry needs no group membership.",
+    "references": [
+      {
+        "title": "acl(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/acl.5.html"
+      },
+      {
+        "title": "setfacl(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/setfacl.1.html"
+      }
+    ]
+  }
+]

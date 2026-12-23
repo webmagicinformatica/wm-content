@@ -1,0 +1,204 @@
+[
+  {
+    "exam": 2,
+    "objective": "Basic Git operations",
+    "type": "single",
+    "prompt": "A commit `a1b2c3d` that broke a configuration file was pushed to the shared branch `main` yesterday, and colleagues have already pulled it. A task asks you to undo its changes without rewriting the branch's history. Which command does that, before you push?",
+    "options": [
+      "`git revert a1b2c3d`",
+      "`git reset --hard a1b2c3d~1`",
+      "`git checkout a1b2c3d`",
+      "`git commit --amend`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`git revert` creates a new commit that applies the inverse of `a1b2c3d`. History only grows, so a normal `git push` works and colleagues can pull it without conflicts in their history.\n\n- `git reset --hard` moves the branch back and drops every later commit; publishing that needs a force-push, which rewrites shared history.\n- `git checkout a1b2c3d` only moves you to that commit in a detached HEAD state.\n- `git commit --amend` rewrites the latest commit, which may not be `a1b2c3d`, and also needs a force-push.",
+    "references": [
+      {
+        "title": "git-revert documentation",
+        "url": "https://git-scm.com/docs/git-revert"
+      },
+      {
+        "title": "git-reset documentation",
+        "url": "https://git-scm.com/docs/git-reset"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Create, configure and troubleshoot services",
+    "type": "single",
+    "prompt": "After `systemctl start backup.service` on host `node1`, `systemctl status backup.service` shows `Main process exited, code=exited, status=203/EXEC`. What is the most likely cause?",
+    "options": [
+      "systemd could not run the `ExecStart=` program: the path is wrong or it isn't executable.",
+      "The program started, then exited with status 203 because its configuration file has an error.",
+      "The service is not enabled, so systemd refuses to start it until `systemctl enable` is run.",
+      "Another process already listens on the service's port, so the program could not bind to it."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Exit status 203 (`EXEC`) is set by systemd itself when it cannot execute the command in `ExecStart=`: a wrong path, a missing execute bit, a script with a bad interpreter line, or (on SELinux hosts) a wrong file label. `ls -l` on the path and `journalctl -u backup.service` show which.\n\n- 203/EXEC is reported before the program runs, so the program's own configuration was never read.\n- Enabling only affects boot; `systemctl start` works for units that are not enabled.\n- A port conflict happens inside the running program and gives its own exit status.",
+    "references": [
+      {
+        "title": "systemd.exec (systemd documentation)",
+        "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html"
+      },
+      {
+        "title": "systemd.service (systemd documentation)",
+        "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "System performance and services",
+    "type": "single",
+    "prompt": "On host `app3`, `free -h` shows the output below, and a colleague says the host is about to run out of memory. Which reading is correct?\n\n```\n               total        used        free      shared  buff/cache   available\nMem:            15Gi       3.1Gi       420Mi       210Mi        12Gi        12Gi\nSwap:          2.0Gi          0B       2.0Gi\n```",
+    "options": [
+      "No: most memory is page cache the kernel can reclaim, and about 12 GiB is still available.",
+      "Yes: only 420 MiB is free, so the kernel's OOM killer will soon start stopping processes.",
+      "Yes: memory in `buff/cache` is locked by applications and cannot be given to other ones.",
+      "No: the kernel always uses the 2 GiB of swap first, before it gives out any more RAM."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Linux uses otherwise idle memory as page cache, so `free` is usually small. The `available` column estimates how much memory new work can get without swapping, counting cache the kernel can drop; here it is about 12 GiB, and no swap is in use.\n\n- A low `free` value is normal; what matters is `available`.\n- Most of `buff/cache` can be reclaimed when applications need memory.\n- Swap is used when memory runs short, not before RAM.",
+    "references": [
+      {
+        "title": "free(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/free.1.html"
+      },
+      {
+        "title": "proc_meminfo(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/proc_meminfo.5.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Application and service constraints",
+    "type": "single",
+    "prompt": "The service `web.service` runs as the unprivileged user `web` and must listen on TCP port 443. It fails with `bind: permission denied`. A task asks you to let it bind the port while it keeps running as `web`. Which setting in the `[Service]` section does that?",
+    "options": [
+      "`AmbientCapabilities=CAP_NET_BIND_SERVICE`",
+      "`CapabilityBoundingSet=CAP_NET_BIND_SERVICE`",
+      "`PrivateNetwork=yes`",
+      "`NoNewPrivileges=yes`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Ports below 1024 need the capability `CAP_NET_BIND_SERVICE`. `AmbientCapabilities=` grants capabilities to a process that runs as a non-root user, so the service can bind 443 without running as root.\n\n- `CapabilityBoundingSet=` only limits which capabilities the process may ever have; it grants none.\n- `PrivateNetwork=yes` gives the service its own network namespace with only a loopback interface.\n- `NoNewPrivileges=yes` stops the process from gaining privileges, the opposite of what is needed.",
+    "references": [
+      {
+        "title": "systemd.exec (systemd documentation)",
+        "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html"
+      },
+      {
+        "title": "capabilities(7) manual page",
+        "url": "https://man7.org/linux/man-pages/man7/capabilities.7.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Disk space issues",
+    "type": "single",
+    "prompt": "On host `mail1`, creating a new file in `/var/spool/app` fails with `No space left on device`, but `df -h /var` shows the filesystem only 40% full. Which command most likely shows the cause?",
+    "options": [
+      "`df -i /var`",
+      "`du -sh /var/spool/app`",
+      "`lsblk -f`",
+      "`free -h`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Each file needs an inode, and filesystems such as ext4 have a fixed number of them. Millions of small files can use them all while plenty of blocks remain; `df -i` shows `IUse%` at 100%. Removing the small files (often old spool or session files) fixes it.\n\n- `du` shows how much space the directory uses, which `df -h` already says is not the problem.\n- `lsblk -f` lists devices and filesystems, not their usage.\n- `free` reports memory, not disk space.",
+    "references": [
+      {
+        "title": "df(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/df.1.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Disk space issues",
+    "type": "multiple",
+    "prompt": "The `/var` filesystem on host `node3` is almost full. A task asks you to find what is using the space, without counting other filesystems mounted below `/var`. Which TWO commands help? (Choose two.)",
+    "options": [
+      "`du -xh --max-depth=1 /var | sort -h`",
+      "`find /var -xdev -type f -size +500M -exec ls -lh {} +`",
+      "`df -h /var`",
+      "`lsblk -f`",
+      "`fdisk -l`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "`du -x` and `find -xdev` stay on one filesystem. The `du` command totals each top-level directory under `/var`, sorted by size, and the `find` command lists files larger than 500 MiB.\n\n- `df -h` shows how full the filesystem is, not what fills it.\n- `lsblk -f` and `fdisk -l` describe devices and partitions, not files.",
+    "references": [
+      {
+        "title": "du(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/du.1.html"
+      },
+      {
+        "title": "find(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/find.1.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "SSL certificates",
+    "type": "single",
+    "prompt": "Browsers report that `https://www.example.com`, served by nginx on host `web1`, presents an expired certificate, although the file `/etc/nginx/ssl/site.crt` was renewed yesterday. A task asks you to see which certificate the server actually sends to clients for that name. Which command shows it?",
+    "options": [
+      "`openssl s_client -connect www.example.com:443 -servername www.example.com`",
+      "`openssl x509 -in /etc/nginx/ssl/site.crt -noout -subject -enddate`",
+      "`openssl verify -show_chain www.example.com:443`",
+      "`openssl s_server -accept 443 -cert /etc/nginx/ssl/site.crt`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`openssl s_client` opens a TLS connection as a browser does and prints the certificate chain the server sends; `-servername` sets the SNI name, so a server with several sites picks the right one. Piping its output (with `</dev/null` so it exits) to `openssl x509 -noout -subject -enddate` shows the expiry date. If it still shows the old certificate, nginx has not loaded the new file yet: `nginx -t && systemctl reload nginx`.\n\n- Reading the file shows the renewed certificate on disk, not what the running server sends.\n- `openssl verify` checks certificate files against trusted CAs; it does not connect to a server.\n- `openssl s_server` starts a test TLS server of its own; it says nothing about the certificate nginx sends, and port 443 is already in use.",
+    "references": [
+      {
+        "title": "openssl-s_client (OpenSSL documentation)",
+        "url": "https://docs.openssl.org/3.0/man1/openssl-s_client/"
+      },
+      {
+        "title": "openssl-x509 (OpenSSL documentation)",
+        "url": "https://docs.openssl.org/3.0/man1/openssl-x509/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "SSL certificates",
+    "type": "single",
+    "prompt": "The certificate authority returned `site.crt`, and its own certificate is in `ca.crt`. Before installing `site.crt`, a task asks you to confirm that it was issued by that CA and is currently valid. Which command does that?",
+    "options": [
+      "`openssl verify -CAfile ca.crt site.crt`",
+      "`openssl verify -CAfile site.crt ca.crt`",
+      "`openssl x509 -in site.crt -noout -issuer`",
+      "`openssl x509 -in ca.crt -noout -checkend 0`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`openssl verify` builds the chain from `site.crt` to a trusted certificate in `-CAfile`, checking the signatures and validity dates, and prints `site.crt: OK` on success.\n\n- With the files swapped, OpenSSL tries to verify the CA certificate against `site.crt` and fails.\n- `-issuer` prints the issuer's name, which anyone can copy; it does not check the signature or the dates.\n- `-checkend 0` on `ca.crt` only says whether the CA certificate has expired.",
+    "references": [
+      {
+        "title": "openssl-verify (OpenSSL documentation)",
+        "url": "https://docs.openssl.org/3.0/man1/openssl-verify/"
+      }
+    ]
+  }
+]

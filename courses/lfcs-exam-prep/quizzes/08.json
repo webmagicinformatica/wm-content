@@ -1,0 +1,116 @@
+{
+  "section": "Networking: SSH, firewalls, bonds and proxies",
+  "title": "Networking: SSH, firewalls, bonds and proxies: Section Quiz",
+  "questions": [
+    {
+      "question": "You add `/etc/ssh/sshd_config.d/10-lab.conf` with `PasswordAuthentication no`, but `50-cloud-init.conf` in the same folder says `PasswordAuthentication yes`. Which value does sshd use?",
+      "options": [
+        "yes, because cloud-init settings always take priority",
+        "yes, because the later file overrides earlier ones",
+        "no, because the first value sshd reads wins",
+        "Neither: sshd refuses to start with a conflict"
+      ],
+      "correct_index": 2,
+      "explanation": "For most keywords sshd uses the first value it reads, and drop-ins are read in name order, so 10-lab.conf wins. Later files do not override earlier ones, which is why drop-ins that must win get a low number."
+    },
+    {
+      "question": "You edited an sshd drop-in on a remote server. What should you run before restarting SSH?",
+      "options": [
+        "journalctl -u ssh, which validates the new file",
+        "sshd -t, which checks the configuration and prints nothing when it is valid",
+        "ssh -G localhost, which tests the server's configuration",
+        "systemctl reload ssh, which rolls back automatically on errors"
+      ],
+      "correct_index": 1,
+      "explanation": "sshd -t tests the server configuration without touching the running service. A reload does not roll back a bad file, and ssh -G only prints the client's settings."
+    },
+    {
+      "question": "On Rocky Linux with SELinux enforcing, you set `Port 2222` for sshd and open the port in firewalld, but sshd fails to start. What is missing?",
+      "options": [
+        "setsebool -P ssh_port_2222 on",
+        "restorecon -Rv /etc/ssh",
+        "setenforce 0 in /etc/selinux/config",
+        "semanage port -a -t ssh_port_t -p tcp 2222"
+      ],
+      "correct_index": 3,
+      "explanation": "SELinux only lets sshd bind ports labelled ssh_port_t, so the new port needs that label. There is no such boolean, restorecon fixes file contexts rather than ports, and turning SELinux off is not the fix."
+    },
+    {
+      "question": "You can reach 10.99.0.2 only through the bastion node1. Which command connects to it in one step?",
+      "options": [
+        "ssh -J ubuntu@node1 ubuntu@10.99.0.2",
+        "ssh -p node1 ubuntu@10.99.0.2",
+        "ssh -L node1 ubuntu@10.99.0.2",
+        "ssh -R node1:22 ubuntu@10.99.0.2"
+      ],
+      "correct_index": 0,
+      "explanation": "-J (ProxyJump) connects to the target through the named host. -L and -R create port forwards, not jumps, and -p sets a port number."
+    },
+    {
+      "question": "A packet arrives from the network for a service running on the host itself. Which nftables hooks does it pass?",
+      "options": [
+        "prerouting, then input",
+        "input, then output",
+        "output, then postrouting",
+        "prerouting, forward, then postrouting"
+      ],
+      "correct_index": 0,
+      "explanation": "Packets for the host pass prerouting and then input. Prerouting, forward and postrouting is the path of a routed packet, and output then postrouting is the path of a packet the host sends."
+    },
+    {
+      "question": "You want TCP port 80 on node2 to reach a service on port 8080 of node2 itself. Which nat rule fits best?",
+      "options": [
+        "tcp dport 80 masquerade in a postrouting chain",
+        "tcp dport 80 redirect to :8080 in prerouting",
+        "tcp dport 8080 redirect to :80 in prerouting",
+        "tcp dport 80 dnat ip to 10.99.0.1:8080 in prerouting"
+      ],
+      "correct_index": 1,
+      "explanation": "redirect keeps the packet on the same host and only changes the port. dnat sends it to another address, which is for forwarding to a different host, and masquerade changes the source address, not the destination."
+    },
+    {
+      "question": "node1 has a masquerade rule for 10.99.0.0/24, but hosts on that network still can't reach the outside through it. What is the most likely cause?",
+      "options": [
+        "net.ipv4.ip_forward is 0, so node1 does not route the packets",
+        "The filter table has no output chain",
+        "Masquerade works only in the ip6 family",
+        "The masquerade rule must be in an input chain"
+      ],
+      "correct_index": 0,
+      "explanation": "Masquerade only rewrites packets the host forwards, so routing must be on with net.ipv4.ip_forward = 1. It belongs in a postrouting chain, not input, and a missing output chain does not block forwarding."
+    },
+    {
+      "question": "Your nftables rules work, but they are gone after a reboot of an Ubuntu server. What makes them persistent?",
+      "options": [
+        "Add them with nft add rule --permanent",
+        "Save them to /etc/sysctl.d/nftables.conf",
+        "Put them in /etc/nftables.conf and run systemctl enable nftables",
+        "Run nft list ruleset after every change"
+      ],
+      "correct_index": 2,
+      "explanation": "The nftables service loads /etc/nftables.conf at boot when it is enabled. nft has no --permanent option (that is firewalld), and sysctl.d holds kernel parameters, not firewall rules."
+    },
+    {
+      "question": "A server's bond must survive one link failing, and the switch it connects to has no special configuration. Which bond mode fits?",
+      "options": [
+        "balance-xor",
+        "802.3ad",
+        "balance-rr",
+        "active-backup"
+      ],
+      "correct_index": 3,
+      "explanation": "active-backup uses one link and keeps another on standby, and needs nothing from the switch. 802.3ad needs LACP on the switch, and balance-rr and balance-xor need the switch ports grouped."
+    },
+    {
+      "question": "nginx has `upstream web_pool { server node1:80; server node2:8081; }` and `proxy_pass http://web_pool;`. With no other options, how are requests shared?",
+      "options": [
+        "To the server with the fewest connections",
+        "To each server in turn, round robin",
+        "By a hash of the client's address",
+        "All go to node1 until it fails"
+      ],
+      "correct_index": 1,
+      "explanation": "Round robin is nginx's default method for an upstream group. least_conn and ip_hash must be set explicitly, and sending everything to one server is what a backup server does."
+    }
+  ]
+}
