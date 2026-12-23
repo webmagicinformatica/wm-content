@@ -1,0 +1,450 @@
+[
+  {
+    "exam": 1,
+    "objective": "1.1 Messaging guarantees",
+    "type": "single",
+    "prompt": "An online retailer processes payment events from Amazon SQS standard queues with AWS Lambda. During a recent incident, some customers were charged twice because the same message was delivered more than once. Events for different customers can be processed in any order. The team wants to prevent double charges with the least change to the architecture. What should the solutions architect recommend?",
+    "options": [
+      "Record an idempotency key in DynamoDB with a conditional write before charging",
+      "Increase the queue's visibility timeout to six times the function timeout",
+      "Replace the standard queue with an Amazon SNS topic and email subscriptions",
+      "Set the Lambda function's reserved concurrency to one"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "SQS standard queues deliver at least once, so the consumer must be idempotent. Writing a unique payment key with a conditional write (for example `attribute_not_exists`) lets the function detect and skip a repeated message. A longer visibility timeout reduces but cannot prevent duplicates. SNS also delivers at least once, and reserved concurrency of one only slows processing without stopping redelivery.",
+    "references": [
+      {
+        "title": "Amazon SQS at-least-once delivery",
+        "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html"
+      },
+      {
+        "title": "DynamoDB condition expressions",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Expressions.ConditionExpressions.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 Ordering with partition keys",
+    "type": "single",
+    "prompt": "A fleet of 50,000 sensors sends readings to Amazon Kinesis Data Streams. Analytics consumers must process each sensor's readings in the order they were produced, and the stream must scale as more sensors are added. How should the producers write records?",
+    "options": [
+      "Use a random UUID as the partition key for even distribution",
+      "Use the sensor ID as the partition key for each record",
+      "Write all records with one fixed partition key value",
+      "Use the current timestamp as the partition key"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Kinesis keeps order within a shard, and records with the same partition key go to the same shard. Using the sensor ID keeps each sensor's readings in order while spreading sensors across shards. A random key breaks per-sensor ordering, a single fixed key creates one hot shard that cannot scale, and a timestamp key scatters one sensor's readings across shards.",
+    "references": [
+      {
+        "title": "Kinesis Data Streams key concepts",
+        "url": "https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 Durable workflows",
+    "type": "single",
+    "prompt": "An insurance company's claims process calls four internal services, waits up to ten days for an adjuster's decision, and must never run a step twice. Auditors want to see each claim's execution history visually. Which design meets these requirements with the least custom code?",
+    "options": [
+      "An AWS Step Functions Express workflow with a Wait state",
+      "An AWS Step Functions Standard workflow",
+      "A Lambda function that polls a DynamoDB table every hour",
+      "An Amazon SQS delay queue between each pair of services"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Standard workflows run for up to a year with exactly-once workflow execution and keep a visual execution history, so the workflow can wait ten days for the adjuster. Express workflows last at most five minutes. Polling with Lambda or chaining delay queues needs custom state handling, and SQS delays are limited to 15 minutes.",
+    "references": [
+      {
+        "title": "AWS Step Functions",
+        "url": "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html"
+      },
+      {
+        "title": "Choosing workflow type in Step Functions",
+        "url": "https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 Cross-account event routing",
+    "type": "single",
+    "prompt": "A company has 120 workload accounts in AWS Organizations. The security team wants all Amazon GuardDuty findings delivered to a custom event bus in a security tooling account, including findings from accounts created in the future, without updating policies each time. What should the solutions architect configure on the central event bus?",
+    "options": [
+      "A resource-based policy that allows `events:PutEvents` with an `aws:PrincipalOrgID` condition",
+      "A resource-based policy that lists each workload account ID as a principal",
+      "An IAM role in the security account that every workload account assumes",
+      "An Amazon SQS queue policy that allows each workload account to send"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A bus resource policy with `aws:PrincipalOrgID` allows every account in the organization, now and later, to put events. Listing account IDs needs an update for every new account. Workload rules use their own IAM role to send to the bus, so a role in the security account is not what grants access, and a queue policy does not control the event bus.",
+    "references": [
+      {
+        "title": "Permissions for Amazon EventBridge event buses",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-bus-perms.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 Stateless applications",
+    "type": "multiple",
+    "prompt": "A web application runs on EC2 instances in an Auto Scaling group behind an Application Load Balancer. Users lose their shopping carts whenever an instance is replaced, because sessions are kept in instance memory. The team wants instances to be disposable and sessions to survive scaling events with low latency. What should the solutions architect recommend? (Choose two.)",
+    "options": [
+      "Store session data in Amazon ElastiCache",
+      "Enable sticky sessions on the target group as the only change",
+      "Store session data in an Amazon DynamoDB table",
+      "Write session files to an instance store volume",
+      "Increase the Auto Scaling group's minimum size"
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "Externalizing session state to ElastiCache or DynamoDB makes instances stateless, so any instance can serve any user and replacements lose nothing. Sticky sessions still lose data when an instance is terminated. Instance store volumes disappear with the instance, and a larger minimum size does not stop instances from being replaced.",
+    "references": [
+      {
+        "title": "Session management with ElastiCache",
+        "url": "https://aws.amazon.com/caching/session-management/"
+      },
+      {
+        "title": "Amazon DynamoDB",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 Container orchestration",
+    "type": "single",
+    "prompt": "A team is moving 30 stateless microservices to containers. They do not use Kubernetes today, want no servers or clusters of instances to patch, and want deep integration with IAM roles for each service. Which platform should they choose?",
+    "options": [
+      "Amazon EKS with self-managed node groups",
+      "Amazon ECS with the AWS Fargate launch type",
+      "Amazon EC2 instances running Docker Compose",
+      "Amazon EKS Anywhere on existing hardware"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "ECS on Fargate runs containers without managing hosts, needs no Kubernetes skills, and gives each task its own IAM task role. EKS self-managed nodes add both Kubernetes operations and instance patching. Docker Compose on EC2 leaves scheduling, scaling and patching to the team, and EKS Anywhere runs on the customer's own infrastructure.",
+    "references": [
+      {
+        "title": "AWS Fargate for Amazon ECS",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 Service networking",
+    "type": "single",
+    "prompt": "A company runs services on Amazon ECS, Amazon EKS and AWS Lambda across 25 accounts. Many VPCs have overlapping CIDR ranges. Each HTTP call between services must be authorized based on the caller's IAM identity, and the platform team wants to avoid managing sidecar proxies. Which solution should the solutions architect recommend?",
+    "options": [
+      "Amazon VPC Lattice service network shared through AWS RAM",
+      "AWS Transit Gateway with route tables for each account",
+      "Amazon ECS Service Connect in every account",
+      "VPC peering between every pair of VPCs"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "VPC Lattice connects services across accounts, VPCs and compute types, works with overlapping CIDRs, uses auth policies that evaluate IAM identity, and needs no sidecars. Transit Gateway and VPC peering cannot route between overlapping CIDRs and give no per-request authorization. ECS Service Connect works within ECS namespaces only, not for EKS or Lambda.",
+    "references": [
+      {
+        "title": "What is Amazon VPC Lattice?",
+        "url": "https://docs.aws.amazon.com/vpc-lattice/latest/ug/what-is-vpc-lattice.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 Container image management",
+    "type": "single",
+    "prompt": "A security team requires that every container image in Amazon ECR is continuously checked for operating system and programming language package vulnerabilities, including when new CVEs are published after an image was pushed. Old untagged images must also be removed automatically. What should the solutions architect configure?",
+    "options": [
+      "Basic scanning on push and tag immutability",
+      "Enhanced scanning with Amazon Inspector and a lifecycle policy",
+      "Replication rules to a second Region and a repository policy",
+      "Pull through cache rules and image signing"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Enhanced scanning uses Amazon Inspector to scan OS and language packages continuously, rescanning when new vulnerabilities are published. A lifecycle policy expires untagged images. Basic scanning covers OS packages at push or on demand only, and replication, repository policies, pull through cache and signing do not scan or expire images.",
+    "references": [
+      {
+        "title": "Image scanning in Amazon ECR",
+        "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html"
+      },
+      {
+        "title": "Lifecycle policies",
+        "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 Auto scaling",
+    "type": "single",
+    "prompt": "An Amazon EKS cluster runs batch-style pods whose numbers change sharply during the day. When the Horizontal Pod Autoscaler adds pods, many stay in the Pending state for several minutes because the nodes are full. The team wants nodes chosen to fit the pending pods quickly and cost-effectively. What should they add?",
+    "options": [
+      "Karpenter to provision right-sized nodes for pending pods",
+      "A Vertical Pod Autoscaler with recommendation mode",
+      "A larger minimum size on the existing node group",
+      "Kubernetes resource quotas in every namespace"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Karpenter watches for unschedulable pods and launches nodes of suitable instance types quickly, and it consolidates them when demand falls. The Vertical Pod Autoscaler changes pod requests, not node count. A larger fixed minimum wastes money at quiet times, and resource quotas limit usage rather than adding capacity.",
+    "references": [
+      {
+        "title": "Scale cluster compute with Karpenter and Cluster Autoscaler",
+        "url": "https://docs.aws.amazon.com/eks/latest/userguide/autoscaling.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.2 Generative AI integration",
+    "type": "multiple",
+    "prompt": "A company has a central AI platform account and 15 business unit accounts that call Amazon Bedrock models. Finance needs each business unit's model usage cost reported separately, and the platform team wants to restrict business units to an approved list of models. Which approach meets both requirements? (Choose two.)",
+    "options": [
+      "Use application inference profiles tagged with each business unit",
+      "Share one IAM user's access keys with every business unit",
+      "Use a service control policy that denies invoking any unapproved model ARN",
+      "Turn on Amazon Bedrock model invocation logging in each account only",
+      "Buy Provisioned Throughput for every model in every account"
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "Application inference profiles can be tagged per business unit, so model usage appears by tag in cost reports. An SCP that denies `bedrock:InvokeModel` on any model or profile ARN not on the approved list enforces the approved list across accounts. Shared access keys are insecure and give no attribution, invocation logging records content but does not restrict or allocate cost, and Provisioned Throughput is a capacity purchase, not a control.",
+    "references": [
+      {
+        "title": "Inference profiles in Amazon Bedrock",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles.html"
+      },
+      {
+        "title": "Service control policies",
+        "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.2 RAG architectures",
+    "type": "single",
+    "prompt": "A support team wants an assistant that answers questions from 40,000 product manuals stored in Amazon S3. Manuals change weekly, answers must cite their source documents, and the team wants a managed ingestion and retrieval pipeline rather than custom code. What should the solutions architect recommend?",
+    "options": [
+      "Fine-tune a foundation model on the manuals every week",
+      "Amazon Bedrock Knowledge Bases with the S3 bucket as a data source",
+      "Put every manual in the prompt as context for each question",
+      "Amazon SageMaker AI batch transform on the manuals nightly"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Bedrock Knowledge Bases manage chunking, embedding, storage in a vector store and retrieval, sync from S3 data sources, and return citations. Weekly fine-tuning is costly, slow to update and gives no citations. Putting 40,000 manuals in the prompt exceeds context limits and cost goals, and batch transform does not provide question answering.",
+    "references": [
+      {
+        "title": "Amazon Bedrock Knowledge Bases",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.2 AI agents with tools",
+    "type": "single",
+    "prompt": "A team is building an AI agent that must call internal REST APIs and AWS Lambda functions as tools, run with session isolation for each user, and keep short-term and long-term memory between conversations. They want managed infrastructure that works with open-source agent frameworks. Which service should they use?",
+    "options": [
+      "Amazon Bedrock AgentCore with Runtime, Gateway and Memory",
+      "Amazon Lex bots with Lambda fulfillment functions",
+      "Amazon SageMaker AI real-time inference endpoints",
+      "AWS Step Functions Express workflows for each user"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "AgentCore Runtime hosts agents from any framework with session isolation, Gateway turns APIs and Lambda functions into tools, and Memory keeps short-term and long-term memory. Lex is for intent-based conversational bots, SageMaker AI endpoints host models rather than agents, and Express workflows don't provide agent memory or tool discovery.",
+    "references": [
+      {
+        "title": "Amazon Bedrock AgentCore",
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.2 ML inference",
+    "type": "single",
+    "prompt": "A media company runs a custom computer vision model on Amazon SageMaker AI. Requests arrive a few times an hour, each payload is a video file of about 500 MB, and processing takes up to 20 minutes. Clients can receive results later through a notification. Which inference option fits best?",
+    "options": [
+      "Real-time inference with a large instance type",
+      "Serverless inference with maximum memory",
+      "Asynchronous inference with Amazon SNS notifications",
+      "Batch transform scheduled every 15 minutes"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Asynchronous inference queues requests, supports large payloads and long processing times, can scale to zero between requests, and notifies through SNS. Real-time and serverless inference have small payload and short timeout limits. Batch transform suits large offline datasets, not individual requests that arrive throughout the day.",
+    "references": [
+      {
+        "title": "Asynchronous inference",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/async-inference.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.3 Hybrid connectivity",
+    "type": "single",
+    "prompt": "A bank connects its data centre to AWS with a single 10 Gbps AWS Direct Connect connection. A recent fibre cut took the link down for six hours. The bank needs a design that survives the loss of a device or an entire Direct Connect location for critical workloads. What should the solutions architect recommend?",
+    "options": [
+      "Add a second connection on another device at the same location",
+      "Add a Site-to-Site VPN over the internet as the only backup",
+      "Use connections on separate devices at two Direct Connect locations",
+      "Upgrade the existing connection to 100 Gbps"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Separate connections terminating on separate devices in two or more locations survive both device and location failures, which is the high or maximum resiliency model. A second connection at the same location still fails if the location does. A VPN backup is a lower-cost option but limited in bandwidth, and a faster single connection remains a single point of failure.",
+    "references": [
+      {
+        "title": "AWS Direct Connect Resiliency Toolkit",
+        "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/resiliency_toolkit.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.3 Hybrid DNS",
+    "type": "single",
+    "prompt": "Applications in 40 VPCs across many accounts must resolve names in an on-premises domain, `corp.example.com`. The network team wants one place to manage the forwarding and no DNS servers on EC2. What should the solutions architect design?",
+    "options": [
+      "A Route 53 private hosted zone for corp.example.com in every VPC",
+      "Route 53 Resolver outbound endpoints with a forwarding rule shared through AWS RAM",
+      "Route 53 Resolver inbound endpoints in every VPC",
+      "A DHCP options set pointing every VPC at on-premises DNS servers"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Outbound endpoints in a central networking VPC forward queries for `corp.example.com` to on-premises resolvers, and the forwarding rule is shared with other accounts through AWS RAM and associated with their VPCs. A private hosted zone would duplicate on-premises records. Inbound endpoints serve the opposite direction, and pointing DHCP options at on-premises DNS breaks resolution of AWS private names.",
+    "references": [
+      {
+        "title": "Resolving DNS queries between VPCs and your network",
+        "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.4 Multi-VPC connectivity",
+    "type": "single",
+    "prompt": "A SaaS provider exposes one internal API to 300 customer VPCs in other AWS accounts. Several customers use the same CIDR range as the provider, and the provider must not have any network path into customer VPCs. What should the solutions architect use?",
+    "options": [
+      "VPC peering connections with each customer",
+      "AWS PrivateLink with a Network Load Balancer endpoint service",
+      "An AWS Transit Gateway shared with customer accounts",
+      "Public endpoints protected by security group rules"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "PrivateLink publishes the service behind a Network Load Balancer, and each customer creates an interface endpoint in their VPC. It works with overlapping CIDRs and is one-directional. Peering and Transit Gateway need non-overlapping ranges and open broader network paths, and public endpoints expose the API to the internet.",
+    "references": [
+      {
+        "title": "AWS PrivateLink concepts",
+        "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/concepts.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.4 IPv6 adoption",
+    "type": "single",
+    "prompt": "A company is moving a web tier to dual stack. Application servers in private subnets need outbound IPv6 access to software repositories, but must not accept connections initiated from the internet. The team wants no hourly gateway charges for IPv6 traffic. What should be added to the private subnets' route tables?",
+    "options": [
+      "A route for ::/0 to a NAT gateway",
+      "A route for ::/0 to an egress-only internet gateway",
+      "A route for ::/0 to the internet gateway",
+      "A route for 0.0.0.0/0 to a gateway VPC endpoint"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "An egress-only internet gateway allows outbound IPv6 connections and blocks inbound ones, with no hourly charge. Routing `::/0` to the internet gateway would allow inbound connections because IPv6 addresses are public. NAT gateways are for IPv4 (and NAT64) and have hourly charges, and gateway endpoints only reach S3 and DynamoDB.",
+    "references": [
+      {
+        "title": "Enable outbound IPv6 traffic using an egress-only internet gateway",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/egress-only-internet-gateway.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.4 Network security",
+    "type": "multiple",
+    "prompt": "A company must inspect all traffic between its VPCs, and between VPCs and the internet, with stateful rules and domain-name filtering, managed from one place. The VPCs connect through AWS Transit Gateway. Which design meets the requirement with the least operational overhead? (Choose two.)",
+    "options": [
+      "Attach AWS Network Firewall directly to the transit gateway",
+      "Route VPC and internet traffic to the firewall attachment",
+      "Add a deny rule to every security group for unknown domains",
+      "Run open-source firewalls on EC2 in each VPC",
+      "Enable VPC Flow Logs in every VPC"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "A transit gateway-attached Network Firewall gives managed stateful inspection and domain filtering without an inspection VPC to run, and appliance mode is enabled automatically for symmetric routing. Transit gateway route tables steer traffic through the attachment. Security groups cannot filter by domain, firewalls on EC2 add patching and scaling work, and Flow Logs record traffic without inspecting it.",
+    "references": [
+      {
+        "title": "AWS Network Firewall",
+        "url": "https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html"
+      },
+      {
+        "title": "Transit gateway-attached firewalls",
+        "url": "https://docs.aws.amazon.com/network-firewall/latest/developerguide/tgw-firewall.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.5 Database scaling",
+    "type": "single",
+    "prompt": "A travel booking platform uses Amazon Aurora PostgreSQL in us-east-1. It is expanding to Europe and needs low-latency reads in eu-west-1 and a recovery point of about one second if us-east-1 fails, with a managed promotion process. What should the solutions architect recommend?",
+    "options": [
+      "Aurora Global Database with a secondary cluster in eu-west-1",
+      "A cross-Region read replica created from automated snapshots",
+      "AWS DMS continuous replication to a new cluster in eu-west-1",
+      "Aurora Multi-AZ with an extra reader in another Availability Zone"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Aurora Global Database replicates storage to secondary Regions with typical lag under a second, serves local reads, and supports managed switchover and failover. Snapshots give a much larger recovery point. DMS replication adds tasks to operate and has no managed promotion, and Multi-AZ readers stay in one Region.",
+    "references": [
+      {
+        "title": "Using Amazon Aurora Global Database",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html"
+      }
+    ]
+  }
+]
