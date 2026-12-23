@@ -41,7 +41,7 @@ Useful CloudWatch metrics:
 ## Health checks
 
 
-Healthy instances keep performance steady: load balancer **target health checks**, ECS container **health checks**, Kubernetes **liveness and readiness probes**, and **Route 53 health checks** for failover between endpoints. Make health checks cheap and honest: check the app's real dependencies only where a failure means the instance should leave service.
+Healthy instances keep performance steady: load balancer **target health checks**, ECS container **health checks**, Kubernetes **liveness and readiness probes**, and **Route 53 health checks** for failover between endpoints. Make health checks cheap and honest, so a struggling instance is replaced before users notice: check the app's real dependencies only where a failure means the instance should leave service.
 
 ## Worked example
 
