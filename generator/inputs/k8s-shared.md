@@ -113,3 +113,96 @@ and `k8s-security.23` (securityContext), and does not write its own.
 | `k8s-security.38` | Behavioural detection and the phases of an attack: MITRE ATT&CK for containers | 6 |
 | `k8s-security.39` | Immutable containers at runtime: read-only filesystems, no shells and drift detection | 6 |
 | `k8s-security.40` | Investigating a suspicious pod: crictl, /proc, processes and connections | 7 |
+
+## `k8s-dev.*`: planned by CB34 (CKAD), written by the CB34 session
+
+Application-developer depth beyond the `k8s-core.*` introductions: how to build, ship, configure, observe and expose an
+app from the command line, with the flags and gotchas exam tasks use. Current as of Kubernetes v1.37 (Dec 2026),
+5-7 minutes, course-neutral. CKAD reuses `k8s-core.*` for the introductions (pods, multi-container pods, probes,
+requests and limits, Deployments and rolling updates, Jobs, volumes, ConfigMaps and Secrets, Helm and Kustomize basics,
+observing and troubleshooting, CRDs and operators, deprecated APIs, Services, Ingress, Gateway API) and CB35's
+`k8s-security.01`, `.06`, `.07`, `.14`, `.15`, `.16`, `.23` and `.26`, and writes only what follows. Zero to Pro, CKA
+and KCNA can list any of them where a hands-on app lesson fits.
+
+| Key | Title | Minutes |
+|---|---|---|
+| `k8s-dev.01` | kubectl at speed: imperative commands, dry-run YAML, kubectl explain and aliases | 7 |
+| `k8s-dev.02` | Container images for Kubernetes: Dockerfiles, multi-stage builds and non-root images | 7 |
+| `k8s-dev.03` | Building, tagging, saving and loading images with Docker and Podman | 6 |
+| `k8s-dev.04` | Choosing the right workload: Deployment, StatefulSet, DaemonSet, Job or CronJob | 5 |
+| `k8s-dev.05` | Jobs in depth: completions, parallelism, backoff limits, deadlines and clean-up | 7 |
+| `k8s-dev.06` | CronJobs in depth: schedules, time zones, concurrency policy and history limits | 6 |
+| `k8s-dev.07` | Multi-container patterns in practice: sidecar, ambassador and adapter | 7 |
+| `k8s-dev.08` | Blue/green deployments with two Deployments and a Service selector switch | 6 |
+| `k8s-dev.09` | Canary releases with labels, replica ratios and a shared Service | 6 |
+| `k8s-dev.10` | Deploying existing charts with Helm: repositories, values, upgrade, rollback and template | 7 |
+| `k8s-dev.11` | Kustomize in depth: overlays, patches, image overrides and generators | 7 |
+| `k8s-dev.12` | Inspecting a running app: kubectl logs, events, top, exec and port-forward | 6 |
+| `k8s-dev.13` | kubectl debug: ephemeral containers, debugging copies and node shells | 6 |
+| `k8s-dev.14` | Fixing deprecated manifests: api-resources, explain and kubectl convert | 6 |
+| `k8s-dev.15` | ConfigMaps and Secrets in depth: envFrom, keys as files, updates and immutable objects | 7 |
+| `k8s-dev.16` | ResourceQuota and LimitRange: namespace budgets and defaults | 6 |
+| `k8s-dev.17` | Troubleshooting access to an app: Service selectors, ports, EndpointSlices and DNS | 7 |
+| `k8s-dev.18` | Ingress rules in depth: hosts, paths, pathType, ingressClassName and default backends | 7 |
+
+## `cloudnative.*`: planned and written by CB32 (KCNA)
+
+Overview depth (what it is, why it exists, the main options, the words that point to each answer), current names as
+of Dec 2026, 5-6 minutes, course-neutral. KCNA reuses `k8s-core.*`, `k8s-dev.13` and `.17` (kubectl debug, troubleshooting access)
+and `k8s-security.*` (4Cs, NetworkPolicy) for hands-on topics, so these cover only what those families don't.
+CB32 also writes the library lesson `core-containers.07` (Beyond Docker: OCI, containerd, Podman and orchestration).
+
+| Key | Title | Minutes |
+|---|---|---|
+| `cloudnative.01` | What cloud native means: the CNCF definition, microservices and the twelve factors | 6 |
+| `cloudnative.02` | Container runtimes in Kubernetes: the CRI, containerd, CRI-O and sandboxed runtimes | 6 |
+| `cloudnative.03` | Service mesh: what Istio and Linkerd add, sidecar and ambient modes | 6 |
+| `cloudnative.04` | How an API request is checked: authentication, authorization and admission control | 6 |
+| `cloudnative.05` | Cloud native application delivery: CI/CD pipelines and container builds | 5 |
+| `cloudnative.06` | Progressive delivery: rolling, blue-green and canary with Argo Rollouts and Flagger | 5 |
+| `cloudnative.07` | GitOps tools compared: Argo CD and Flux | 5 |
+| `cloudnative.08` | Serverless on Kubernetes: Knative, functions and scale to zero | 5 |
+| `cloudnative.09` | Open standards that make cloud native portable: OCI, CRI, CNI, CSI and OpenTelemetry | 5 |
+| `cloudnative.10` | Telemetry on Kubernetes: Prometheus, OpenTelemetry, Fluent Bit and where signals go | 6 |
+| `cloudnative.11` | Cost management for Kubernetes: rightsizing, autoscaling and OpenCost | 5 |
+| `cloudnative.12` | The CNCF: governance, the TOC and project maturity (sandbox, incubating, graduated) | 5 |
+| `cloudnative.13` | How Kubernetes is built: SIGs, KEPs, the release cycle and how to contribute | 6 |
+| `cloudnative.14` | A map of the CNCF landscape: the key projects by category | 6 |
+| `cloudnative.15` | Cloud native roles: DevOps, SRE, platform engineering and internal developer platforms | 5 |
+
+## `k8s-admin.*`: planned by CB33 (CKA), written by the CB33 session
+
+Administrator depth: build, run, upgrade, back up and fix a kubeadm cluster, at Kubernetes v1.37 (Dec 2026). 5-8
+minutes, course-neutral. They build on `k8s-core.*` and don't repeat it: CKA reuses `k8s-core.*` for the
+workload-level basics, `k8s-dev.01` (kubectl at speed), `.10`-`.13`, `.15`-`.18` and
+`k8s-security.06`, `.14`, `.15` and `.17` (NetworkPolicy, RBAC, service accounts, CSR and kubeconfig) instead of
+writing admin copies. Other courses can reuse any key below (e.g. CKS: `.08` kubeadm upgrade, `.09` etcd backup,
+`.10` certificates, `.12` Pod Security Admission; CKAD and Zero to Pro: `.16`, `.17` and `.25` Gateway API).
+
+| Key | Title | Minutes |
+|---|---|---|
+| `k8s-admin.01` | A practice cluster for administrators: kubeadm on three Multipass VMs | 6 |
+| `k8s-admin.02` | Preparing nodes for kubeadm: containerd, cgroup v2, kernel modules, sysctls and swap | 7 |
+| `k8s-admin.03` | Installing kubeadm, kubelet and kubectl from the pkgs.k8s.io repositories | 6 |
+| `k8s-admin.04` | kubeadm init: the configuration file, control plane static Pods and the admin kubeconfig | 7 |
+| `k8s-admin.05` | Installing a CNI plugin and joining worker nodes with kubeadm join | 6 |
+| `k8s-admin.06` | Extension interfaces: the CRI, CNI and CSI and what plugs into each | 6 |
+| `k8s-admin.07` | Static Pods and the kubelet: the manifests directory, kubelet configuration and mirror Pods | 6 |
+| `k8s-admin.08` | Upgrading a kubeadm cluster: control plane first, then each node | 8 |
+| `k8s-admin.09` | Backing up and restoring etcd: etcdctl snapshot save and etcdutl snapshot restore | 8 |
+| `k8s-admin.10` | Cluster certificates: the kubeadm PKI, checking expiry and renewing | 6 |
+| `k8s-admin.11` | A highly available control plane: stacked or external etcd, a load-balanced endpoint and joining control plane nodes | 7 |
+| `k8s-admin.12` | Pod admission: admission controllers and Pod Security Admission | 6 |
+| `k8s-admin.13` | The Pod network in depth: CNI plugins, routes, overlays and Pod-to-Pod traffic across nodes | 7 |
+| `k8s-admin.14` | Services under the hood: EndpointSlices, kube-proxy modes and ExternalName Services | 7 |
+| `k8s-admin.15` | CoreDNS in depth: DNS names, the Corefile, Pod DNS policies and fixing DNS | 6 |
+| `k8s-admin.16` | The Gateway API in practice: installing an implementation, listeners, hostnames and attaching routes | 7 |
+| `k8s-admin.17` | Gateway API traffic management: matching, traffic splitting, redirects, TLS and ReferenceGrants | 7 |
+| `k8s-admin.18` | StorageClasses in depth: provisioners, the default class, volumeBindingMode and expansion | 6 |
+| `k8s-admin.19` | Persistent volumes for administrators: access modes, reclaim policies, binding and static provisioning | 7 |
+| `k8s-admin.20` | A method for troubleshooting Kubernetes: from symptom to cause | 6 |
+| `k8s-admin.21` | Container output streams on the node: stdout and stderr, kubelet log files, crictl logs and rotation | 6 |
+| `k8s-admin.22` | Troubleshooting nodes: NotReady, the kubelet, containerd, journalctl, crictl and kubectl debug node | 7 |
+| `k8s-admin.23` | Troubleshooting the control plane: API server, scheduler, controller manager and etcd | 7 |
+| `k8s-admin.24` | Troubleshooting cluster networking: kube-proxy, the CNI plugin, CoreDNS and NetworkPolicies | 7 |
+| `k8s-admin.25` | Moving from Ingress to the Gateway API: ingress2gateway and running both side by side | 6 |

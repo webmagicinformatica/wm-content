@@ -1,0 +1,437 @@
+{
+  "course_slug": "cks-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cks-exam-prep",
+  "lesson_title": "Encrypting Secrets at rest in etcd: EncryptionConfiguration and KMS v2",
+  "course_title": "CKS: Certified Kubernetes Security Specialist Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Encrypting Secrets at rest in etcd: EncryptionConfiguration and KMS v2",
+    "description": "By default the API server stores Secrets in etcd as readable bytes. You will understand how an EncryptionConfiguration encrypts them at rest, why provider order matters, how to rewrite existing Secrets, how to check the result with etcdctl, and where KMS v2 fits for keys held outside the cluster.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cks-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #CKS #WebMagicInformatica",
+    "tags": [
+      "Kubernetes encryption at rest",
+      "EncryptionConfiguration",
+      "encrypt Secrets etcd",
+      "KMS v2 Kubernetes",
+      "aescbc provider",
+      "encryption-provider-config",
+      "CKS exam prep",
+      "Kubernetes security",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-security-27",
+    "title": "Encrypting Secrets at rest in etcd: EncryptionConfiguration and KMS v2",
+    "subtitle": "Write an EncryptionConfiguration, rewrite old Secrets and prove the result in etcd",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You read a Secret straight out of etcd, and the password is sitting there in plain text. Anyone with a copy of etcd's data, or one of its backups, has every Secret in the cluster.",
+        "say": "You read a Secret straight out of et see dee, and the password is sitting there in plain text. Anyone with a copy of et see dee's data, or one of its backups, has every Secret in the cluster."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Encryption at rest fixes that. The API server encrypts Secrets before it writes them, so a stolen copy is useless without the key. Let's turn it on and prove it works."
+      },
+      {
+        "id": "h1",
+        "scene": "how",
+        "emo": "calm",
+        "text": "The API server reads an EncryptionConfiguration file when it starts. For each resource type you list, usually secrets, it names one or more providers."
+      },
+      {
+        "id": "h2",
+        "scene": "how",
+        "emo": "calm",
+        "text": "The first provider in the list encrypts every new write. That single rule matters more than anything else in the file."
+      },
+      {
+        "id": "h3",
+        "scene": "how",
+        "emo": "calm",
+        "text": "Every provider in the list can decrypt, so data written earlier, with an older key or no key at all, can still be read."
+      },
+      {
+        "id": "h4",
+        "scene": "how",
+        "emo": "calm",
+        "text": "The encryption happens inside the API server. kubectl still shows normal Secrets. Only the bytes stored in etcd change.",
+        "say": "The encryption happens inside the API server. cube control still shows normal Secrets. Only the bytes stored in et see dee change."
+      },
+      {
+        "id": "p1",
+        "scene": "providers",
+        "emo": "calm",
+        "text": "The identity provider does no encryption at all. It writes plain data and reads plain data."
+      },
+      {
+        "id": "p2",
+        "scene": "providers",
+        "emo": "calm",
+        "text": "A E S C B C, A E S G C M and secretbox encrypt with a key written in the configuration file on the control-plane node.",
+        "cap": "aescbc, aesgcm and secretbox encrypt with a key written in the configuration file on the control-plane node."
+      },
+      {
+        "id": "p3",
+        "scene": "providers",
+        "emo": "calm",
+        "text": "A K M S provider uses envelope encryption. Each object gets a data key, and an external key service protects that key. KMS version two is current, and version one is deprecated.",
+        "cap": "A KMS provider uses envelope encryption. Each object gets a data key, and an external key service protects that key. KMS v2 is current, and v1 is deprecated.",
+        "say": "A K M S provider uses envelope encryption. Each object gets a data key, and an external key service protects that key. K M S version two is current, and version one is deprecated."
+      },
+      {
+        "id": "p4",
+        "scene": "providers",
+        "emo": "calm",
+        "text": "Here's the trap. If identity is first, new Secrets are written unencrypted, even with a key listed below it. Put your encryption provider first, and identity last."
+      },
+      {
+        "id": "p5",
+        "scene": "providers",
+        "emo": "calm",
+        "text": "A local key is better than nothing, but anyone with root on the control-plane node can read it. That's why the documentation recommends a K M S provider for production.",
+        "cap": "A local key is better than nothing, but anyone with root on the control-plane node can read it. That's why the documentation recommends a KMS provider for production."
+      },
+      {
+        "id": "c1",
+        "scene": "config",
+        "emo": "calm",
+        "text": "Make a thirty-two byte random key with head and base64. Then write the file. Secrets, with an A E S C B C key called key one first, and identity last.",
+        "cap": "Make a 32-byte random key with head and base64. Then write the file. Secrets, with an aescbc key called key1 first, and identity last.",
+        "say": "Make a thirty-two byte random key with head and base sixty-four. Then write the file. Secrets, with an A E S C B C key called key one first, and identity last."
+      },
+      {
+        "id": "c2",
+        "scene": "config",
+        "emo": "calm",
+        "text": "In the kube-apiserver manifest, add the encryption provider config flag. Then add a volume and a mount, so the static pod can see the file on the node.",
+        "say": "In the cube A P I server manifest, add the encryption provider config flag. Then add a volume and a mount, so the static pod can see the file on the node."
+      },
+      {
+        "id": "c3",
+        "scene": "config",
+        "emo": "calm",
+        "text": "Forget the volume, and the API server can't find the file and won't start. If that happens, crictl ps with minus a and crictl logs show you why.",
+        "cap": "Forget the volume, and the API server can't find the file and won't start. If that happens, crictl ps -a and crictl logs show you why.",
+        "say": "Forget the volume, and the API server can't find the file and won't start. If that happens, cry control ps with minus a and cry control logs show you why."
+      },
+      {
+        "id": "c4",
+        "scene": "config",
+        "emo": "calm",
+        "text": "When the manifest is saved, the kubelet restarts the API server on its own. Wait until kubectl answers again before the next step.",
+        "say": "When the manifest is saved, the cube-let restarts the API server on its own. Wait until cube control answers again before the next step."
+      },
+      {
+        "id": "v1",
+        "scene": "verify",
+        "emo": "calm",
+        "text": "Existing Secrets are still in plain text, because data is only encrypted when it's written. So rewrite them all. Get every secret as JSON and pipe it into kubectl replace.",
+        "say": "Existing Secrets are still in plain text, because data is only encrypted when it's written. So rewrite them all. Get every secret as JSON and pipe it into cube control replace."
+      },
+      {
+        "id": "v2",
+        "scene": "verify",
+        "emo": "calm",
+        "text": "Now read one from etcd with the API server's client certificates. The value starts with k8s colon enc colon aescbc colon v1 colon key1, then unreadable bytes.",
+        "cap": "Now read one from etcd with the API server's client certificates. The value starts with k8s:enc:aescbc:v1:key1, then unreadable bytes.",
+        "say": "Now read one from etcd with the A P I server's client certificates. The value starts with K eights, enc, A E S C B C, v one, key one, then unreadable bytes."
+      },
+      {
+        "id": "v3",
+        "scene": "verify",
+        "emo": "calm",
+        "text": "Create one more Secret after the change and check it the same way. New writes should carry the prefix without any extra step."
+      },
+      {
+        "id": "v4",
+        "scene": "verify",
+        "emo": "calm",
+        "text": "And kubectl get secret still shows the normal value, because the API server decrypts it for you.",
+        "say": "And cube control get secret still shows the normal value, because the API server decrypts it for you."
+      },
+      {
+        "id": "k1",
+        "scene": "rotate",
+        "emo": "calm",
+        "text": "To rotate, first add a new key as the second key, and restart every API server, so they can all decrypt with it."
+      },
+      {
+        "id": "k2",
+        "scene": "rotate",
+        "emo": "calm",
+        "text": "Then move the new key to the first position and restart again, so new writes use it."
+      },
+      {
+        "id": "k3",
+        "scene": "rotate",
+        "emo": "calm",
+        "text": "Rewrite every Secret with the same replace command, and finally remove the old key. With a single API server, you can combine the first two steps."
+      },
+      {
+        "id": "k4",
+        "scene": "rotate",
+        "emo": "calm",
+        "text": "Keep a safe copy of every key you use. If you lose the key, you lose every Secret it encrypted, and no one can read them back."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. Your configuration lists identity first, then an A E S C B C key. A new Secret is created. How is it stored in etcd?",
+        "cap": "Quick check. Your configuration lists identity first, then an aescbc key. A new Secret is created. How is it stored in etcd?",
+        "say": "Quick check. Your configuration lists identity first, then an A E S C B C key. A new Secret is created. How is it stored in et see dee?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "In plain text. The first provider encrypts new writes, and identity does no encryption. The aescbc key below it is only used to decrypt.",
+        "say": "In plain text. The first provider encrypts new writes, and identity does no encryption. The A E S C B C key below it is only used to decrypt."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "The first provider encrypts and every provider can decrypt. Mount the config file into the API server, and rewrite existing Secrets after enabling."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Prove it in etcd with the k8s enc prefix, and use K M S version two when the key must live outside the cluster.",
+        "cap": "Prove it in etcd with the k8s:enc prefix, and use KMS v2 when the key must live outside the cluster.",
+        "say": "Prove it in etcd with the K eights enc prefix, and use K M S version two when the key must live outside the cluster."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Remember the order. Encryption provider first, identity last, then rewrite every Secret and check etcd.",
+        "say": "Remember the order. Encryption provider first, identity last, then rewrite every Secret and check et see dee."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "how",
+        "template": "bullets",
+        "title": "How encryption at rest works",
+        "items": [
+          "An **EncryptionConfiguration** file",
+          "The **first** provider encrypts",
+          "All providers can **decrypt**",
+          "Clients see normal Secrets"
+        ],
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "EncryptionConfiguration",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "first",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "decrypt",
+            "action": "show"
+          },
+          {
+            "line": "h4",
+            "keyword": "normal",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "providers",
+        "template": "bullets",
+        "title": "Providers, and the order trap",
+        "items": [
+          "`identity`: no encryption",
+          "`aescbc`, `aesgcm`, `secretbox`: a local key",
+          "`kms` v2: a key held outside",
+          "Encryption **first**, `identity` last"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "identity",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "secretbox",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "envelope",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "trap",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "config",
+        "template": "code",
+        "title": "The configuration and the API server",
+        "items": [
+          "Key from `head -c 32 /dev/urandom | base64`",
+          "Back up the manifest first"
+        ],
+        "code": "apiVersion: apiserver.config.k8s.io/v1\nkind: EncryptionConfiguration\nresources:\n- resources: [\"secrets\"]\n  providers:\n  - aescbc:\n      keys:\n      - {name: key1, secret: <32-byte key, base64>}\n  - identity: {}\n\n# kube-apiserver.yaml\n- --encryption-provider-config=/etc/kubernetes/enc/enc.yaml\nvolumeMounts:\n- {name: enc, mountPath: /etc/kubernetes/enc, readOnly: true}\nvolumes:\n- name: enc\n  hostPath: {path: /etc/kubernetes/enc, type: DirectoryOrCreate}",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "file",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "flag",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "verify",
+        "template": "code",
+        "title": "Rewrite, then check etcd",
+        "items": [],
+        "code": "kubectl get secrets -A -o json | kubectl replace -f -\n\nsudo etcdctl --endpoints=https://127.0.0.1:2379 \\\n  --cacert=/etc/kubernetes/pki/etcd/ca.crt \\\n  --cert=/etc/kubernetes/pki/apiserver-etcd-client.crt \\\n  --key=/etc/kubernetes/pki/apiserver-etcd-client.key \\\n  get /registry/secrets/default/db | hexdump -C\nk8s:enc:aescbc:v1:key1:...unreadable bytes...",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "v1",
+            "keyword": "rewrite",
+            "action": "show"
+          },
+          {
+            "line": "v2",
+            "keyword": "etcd",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "rotate",
+        "template": "bullets",
+        "title": "Rotating a key",
+        "items": [
+          "Add **key2** second, restart",
+          "Move **key2** first, restart",
+          "Rewrite every Secret",
+          "Remove **key1**"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "second",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "position",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "Rewrite",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "remove",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Your EncryptionConfiguration lists identity, then aescbc. A new Secret is created. How is it stored?",
+        "items": [
+          "Encrypted with the aescbc key",
+          "In plain text",
+          "Encrypted twice",
+          "It is rejected by the API server"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "plain",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "The first provider encrypts; all can decrypt",
+          "Mount the config file into the API server",
+          "Rewrite existing Secrets after enabling",
+          "Check for the k8s:enc prefix in etcd",
+          "KMS v2 keeps the key outside the cluster"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "first",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "Mount",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "rewrite",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Prove",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "version",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
