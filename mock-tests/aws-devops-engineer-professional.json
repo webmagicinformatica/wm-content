@@ -150,7 +150,7 @@
           "correct": [
             3
           ],
-          "explanation": "**SNS** fans out one message to many subscribers, and **subscription filter policies** let each subscriber receive only matching messages. Adding a consumer is just a new subscription.\n\n- With one queue, each message goes to only one consumer.\n- Separate buses and rules duplicate configuration.\n- A Lambda router is custom code to maintain.",
+          "explanation": "**SNS** fans out one message to many subscribers, and **subscription filter policies** (scoped to the message body, because EventBridge doesn't set message attributes) let each subscriber receive only matching messages. Adding a consumer is just a new subscription.\n\n- With one queue, each message goes to only one consumer.\n- Separate buses and rules duplicate configuration.\n- A Lambda router is custom code to maintain.",
           "references": [
             {
               "title": "Amazon SNS message filtering",
@@ -217,7 +217,7 @@
           "correct": [
             3
           ],
-          "explanation": "A **State Manager association** with tag targets applies to new instances automatically and runs on a schedule, so manual changes are corrected and compliance is reported.\n\n- Run Command runs once and doesn't correct later drift.\n- Baking into the AMI doesn't fix changes made after launch.\n- AWS Config records EC2 resource configuration, not files inside the operating system, and only reports.",
+          "explanation": "A **State Manager association** with tag targets applies to new instances automatically and runs on a schedule, so manual changes are corrected and compliance is reported.\n\n- Run Command runs once and doesn't correct later drift.\n- Baking into the AMI doesn't fix changes made after launch.\n- AWS Config only records and reports; it doesn't put the file back.",
           "references": [
             {
               "title": "AWS Systems Manager State Manager",
@@ -562,7 +562,7 @@
           "correct": [
             0
           ],
-          "explanation": "A **rate-based rule** counts requests per IP address (or another key) and blocks those over the limit, and a scope-down statement can limit it to the login path. The AWS WAF bot control and account takeover prevention rule groups can add more protection.\n\n- Security groups only allow traffic; they can't deny specific addresses.\n- Network ACLs have a small rule limit and block whole countries.\n- Shield Advanced focuses on DDoS; application-layer rules still come from WAF.",
+          "explanation": "A **rate-based rule** counts requests per IP address (or another key) and blocks those over the limit, and a scope-down statement can limit it to the login path. The AWS WAF bot control and account takeover prevention rule groups can add more protection.\n\n- Security groups only allow traffic; they can't deny specific addresses.\n- Network ACLs match IP ranges, not countries, have a small rule limit, and can't react to changing sources.\n- Shield Advanced focuses on DDoS; application-layer rules still come from WAF.",
           "references": [
             {
               "title": "Using rate-based rule statements in AWS WAF",
@@ -667,7 +667,7 @@
           "domain": "Security and Compliance",
           "prompt": "A database password used by 30 ECS services must change every 30 days without downtime and without anyone handling the new value. What should the DevOps engineer implement?",
           "options": [
-            "A Secrets Manager secret with managed rotation, read by the services at runtime",
+            "A Secrets Manager secret with automatic rotation, read at runtime",
             "A KMS key with automatic rotation that encrypts the password",
             "An environment variable in each task definition updated by the pipeline",
             "A Parameter Store `SecureString` updated by an engineer each month"
@@ -1005,7 +1005,7 @@
         {
           "type": "single",
           "domain": "Monitoring and Logging",
-          "prompt": "A company has 60 accounts. Application logs from CloudWatch Logs in every account must reach a central security account in near real time, where they are stored in S3 for long-term analysis. Account owners must not be able to stop the flow by changing permissions in the central account. What should the DevOps engineer set up?",
+          "prompt": "A company has 60 accounts. Application logs from CloudWatch Logs in every account must reach a central security account in near real time, where they are stored in S3 for long-term analysis. The central team must control which accounts can send. What should the DevOps engineer set up?",
           "options": [
             "Subscription filters to a central Logs destination backed by Firehose",
             "A Lambda function in the central account that reads every account's logs each minute",
@@ -1391,7 +1391,7 @@
         {
           "type": "single",
           "domain": "Incident and Event Response",
-          "prompt": "An EventBridge rule sends order events to an API destination for a partner system. When the partner's API was down for two hours, events were dropped after the retries ran out, and orders were lost. What should the DevOps engineer configure so events are never silently lost?",
+          "prompt": "An EventBridge rule sends order events to an API destination for a partner system. The target's retry policy has a maximum event age of one hour. When the partner's API was down for two hours, events were dropped after the retries ran out, and orders were lost. What should the DevOps engineer configure so events are never silently lost?",
           "options": [
             "A longer timeout on the connection used by the API destination",
             "A higher invocation rate limit on the API destination",
@@ -2027,7 +2027,7 @@
             1,
             3
           ],
-          "explanation": "**Automatic rotation** creates new key material every year (or on a period you choose) while old data can still be decrypted. The **key policy** controls who can disable or delete the key.\n\n- Re-encrypting is the work the company wants to avoid.\n- AWS owned keys give no control or visibility.\n- Deleting a primary multi-Region key doesn't depend on its replicas for recovery.",
+          "explanation": "**Automatic rotation** creates new key material every year (or on a period you choose) while old data can still be decrypted. The **key policy** controls who can disable or delete the key.\n\n- Re-encrypting is the work the company wants to avoid.\n- AWS owned keys give no control or visibility.\n- Multi-Region keys are copies for other Regions, not a backup; deleted key material can't be restored, so the key policy is what prevents deletion.",
           "references": [
             {
               "title": "Rotate AWS KMS keys",
@@ -2578,7 +2578,7 @@
         {
           "type": "multiple",
           "domain": "Resilient Cloud Solutions",
-          "prompt": "A new product launch will send unpredictable traffic to a DynamoDB table, with spikes up to 50 times normal within seconds and long quiet periods. The team wants to avoid throttling and capacity planning, and to stay cost-effective in quiet periods. Which actions should the DevOps engineer take? (Choose two.)",
+          "prompt": "A new product launch will send unpredictable traffic to a DynamoDB table, with sudden spikes well above normal and long quiet periods. The team wants to avoid throttling and capacity planning, and to stay cost-effective in quiet periods. Which actions should the DevOps engineer take? (Choose two.)",
           "options": [
             "Use provisioned capacity sized for the expected peak all the time",
             "Design partition keys with high cardinality so traffic spreads across partitions",
@@ -2590,7 +2590,7 @@
             1,
             3
           ],
-          "explanation": "**On-demand** mode handles sudden spikes without capacity planning and charges per request. A **high-cardinality partition key** avoids hot partitions, which can throttle even in on-demand mode.\n\n- Provisioning for the peak wastes money in quiet periods.\n- Auto scaling reacts over minutes, too slowly for spikes in seconds.\n- DAX caches reads; it doesn't help writes.",
+          "explanation": "**On-demand** mode scales without capacity planning and charges per request. It instantly serves up to double the previous peak, so for a known launch you can also set warm throughput to pre-warm the table. A **high-cardinality partition key** avoids hot partitions, which can throttle even in on-demand mode.\n\n- Provisioning for the peak wastes money in quiet periods.\n- Auto scaling reacts over minutes, too slowly for spikes in seconds.\n- DAX caches reads; it doesn't help writes.",
           "references": [
             {
               "title": "DynamoDB on-demand capacity mode",
@@ -2679,7 +2679,7 @@
           "correct": [
             0
           ],
-          "explanation": "**EBS encryption by default** makes every new volume and snapshot copy in the Region encrypted, even from unencrypted snapshots, using the key you choose. It can be set across accounts with a declarative policy or StackSets.\n\n- Volumes can't be encrypted after creation in place.\n- Deleting volumes nightly loses data.\n- Snapshots aren't in a bucket you manage.",
+          "explanation": "**EBS encryption by default** makes every new volume and snapshot copy in the Region encrypted, even from unencrypted snapshots, using the key you choose. It's set per Region in each account, so roll it out with StackSets or an Automation runbook; an SCP condition on `ec2:Encrypted` can also deny unencrypted volumes.\n\n- Volumes can't be encrypted after creation in place.\n- Deleting volumes nightly loses data.\n- Snapshots aren't in a bucket you manage.",
           "references": [
             {
               "title": "Amazon EBS encryption",
@@ -2723,7 +2723,7 @@
             2,
             3
           ],
-          "explanation": "A **delegated administrator** account manages a service for the whole organization, keeping daily work out of the management account. **Auto-enable** settings turn the service on in new member accounts.\n\n- IAM users in every account are hard to manage and use long-lived credentials.\n- Sending findings to the management account brings the work back there.\n- SCPs don't grant permissions.",
+          "explanation": "A **delegated administrator** account manages a service for the whole organization, keeping daily work out of the management account. **Auto-enable** settings turn GuardDuty and Security Hub CSPM on in new member accounts, and Access Analyzer's organization analyzer covers new accounts automatically.\n\n- IAM users in every account are hard to manage and use long-lived credentials.\n- Sending findings to the management account brings the work back there.\n- SCPs don't grant permissions.",
           "references": [
             {
               "title": "AWS services that you can use with AWS Organizations",
