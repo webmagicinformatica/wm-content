@@ -18,7 +18,7 @@ Write a ValidatingAdmissionPolicy that admits pods only if every image comes fro
 
 ## Write the policy
 
-1. Save this as `registries.yaml`. A variable collects the images of all containers, init containers and ephemeral containers, so no container type slips through. Each image must start with an allowed registry **followed by a slash**, so a look-alike such as `registry.k8s.io.example.com/app` is refused.
+1. Save this as `registries.yaml`. A variable collects the images of all containers, init containers and ephemeral containers. The rule also matches the `pods/ephemeralcontainers` subresource, because `kubectl debug` adds ephemeral containers through it rather than through the pod itself, so no container type slips through. Each image must start with an allowed registry **followed by a slash**, so a look-alike such as `registry.k8s.io.example.com/app` is refused.
 
    ```yaml
    apiVersion: admissionregistration.k8s.io/v1
@@ -32,7 +32,7 @@ Write a ValidatingAdmissionPolicy that admits pods only if every image comes fro
        - apiGroups: [""]
          apiVersions: ["v1"]
          operations: ["CREATE", "UPDATE"]
-         resources: ["pods"]
+         resources: ["pods", "pods/ephemeralcontainers"]
      variables:
      - name: images
        expression: >-

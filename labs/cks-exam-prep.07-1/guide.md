@@ -105,7 +105,7 @@ Label a `prod` namespace so Pod Security Admission enforces the `restricted` pro
              type: RuntimeDefault
          containers:
          - name: web
-           image: nginxinc/nginx-unprivileged
+           image: nginxinc/nginx-unprivileged:1.27
            ports:
            - containerPort: 8080
            securityContext:

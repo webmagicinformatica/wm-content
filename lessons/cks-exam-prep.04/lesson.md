@@ -45,7 +45,7 @@ kubectl auth can-i list pods -n team-a --as=system:serviceaccount:team-a:app
 
 **API access.** Anonymous auth off, no `AlwaysAllow`, the `NodeRestriction` admission plugin on, and the API server not exposed beyond what's needed. Client certificates go through a CertificateSigningRequest: create, `kubectl certificate approve`, fetch `.status.certificate`, build a kubeconfig.
 
-**Upgrades.** One minor version at a time: control plane first (`kubeadm upgrade plan`, `kubeadm upgrade apply v1.37.x`, then kubelet and kubectl), then each worker (`kubectl drain`, `kubeadm upgrade node`, kubelet, `kubectl uncordon`).
+**Upgrades.** One minor version at a time: control plane first (upgrade the kubeadm package, `kubeadm upgrade plan`, `kubeadm upgrade apply v1.37.x`, drain, upgrade kubelet and kubectl, restart the kubelet, uncordon), then each worker (upgrade kubeadm, `kubeadm upgrade node`, `kubectl drain`, kubelet and kubectl, `kubectl uncordon`).
 
 ## System Hardening (10%)
 

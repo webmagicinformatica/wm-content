@@ -54,7 +54,7 @@ spec:
 Check it:
 
 ```bash
-kubectl exec web-immutable -- touch /usr/share/nginx/html/x   # Read-only file system
+kubectl exec web-immutable -- touch /etc/nginx/x   # Read-only file system
 kubectl exec web-immutable -- touch /tmp/x                    # works: an emptyDir
 ```
 

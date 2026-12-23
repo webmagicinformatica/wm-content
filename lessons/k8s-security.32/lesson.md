@@ -35,7 +35,7 @@ kube-linter checks list          # every built-in check
 Each finding names the object, the problem, the **check** and the remediation, for example:
 
 ```
-pod.yaml: (object: default/web /v1, Kind=Pod) container "web" does not have a read-only root file system
+pod.yaml: (object: <no namespace>/web /v1, Kind=Pod) container "web" does not have a read-only root file system
 (check: no-read-only-root-fs, remediation: Set readOnlyRootFilesystem to true in the container securityContext.)
 ```
 

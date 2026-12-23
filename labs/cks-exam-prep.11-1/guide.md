@@ -74,6 +74,7 @@ spec:
   template:
     metadata: {labels: {app: $d}}
     spec:
+      nodeSelector: {kubernetes.io/hostname: worker1}
       containers:
       - name: worker
         image: busybox:1.36
@@ -91,6 +92,7 @@ spec:
   template:
     metadata: {labels: {app: web}}
     spec:
+      nodeSelector: {kubernetes.io/hostname: worker1}
       containers:
       - name: web
         image: busybox:1.36

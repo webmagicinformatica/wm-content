@@ -63,7 +63,7 @@ A service account read the Secret at 02:14 from a pod address, and it worked. Ne
 
 ```bash
 kubectl auth can-i --list --as=system:serviceaccount:shop:api -n shop
-kubectl get rolebindings,clusterrolebindings -A -o wide | grep shop:api
+kubectl get rolebindings,clusterrolebindings -A -o wide | grep 'shop/api'
 ```
 
 If the account can read every Secret in the namespace, the investigation has also found the weakness to fix.
@@ -91,7 +91,7 @@ An `exec` shows up in the audit log, but the commands typed inside the shell do 
 
 ## Try it
 
-1. On a test cluster with audit logging on, run `kubectl create serviceaccount test-sa`, then try to list Secrets with a token for it: `kubectl get secrets -n default --token=$(kubectl create token test-sa)`. It is refused, which is what you want to find.
+1. On a test cluster with audit logging on, run `kubectl create serviceaccount test-sa`, then try to list Secrets with only a token for it. Don't use `kubectl --token` on the control plane node: kubectl still sends the admin's client certificate from your kubeconfig, and that wins. Use curl instead: `curl -sk -H "Authorization: Bearer $(kubectl create token test-sa)" $(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}')/api/v1/namespaces/default/secrets`. It is refused with 403, which is what you want to find.
 2. Find the event with `jq` and print the time, user, verb and response code.
 3. Find all `403` responses from that account.
 4. Clean up: delete the service account and any Secret you created.

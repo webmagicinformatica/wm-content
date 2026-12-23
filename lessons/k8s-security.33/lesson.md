@@ -67,7 +67,7 @@ spec:
 Details that matter:
 
 - Keep the **trailing slash** in each prefix. Without it, `registry.example.com.attacker.example` would also match.
-- Init containers and ephemeral containers have their own lists. A complete policy checks them too, guarded with `has()`.
+- Init containers and ephemeral containers have their own lists. A complete policy checks them too, guarded with `has()`, and also matches the `pods/ephemeralcontainers` subresource, because `kubectl debug` adds ephemeral containers through it.
 - To require digests as well, add a rule such as `c.image.contains('@sha256:')`.
 - The policy matches **pods**. A deployment with a bad image is accepted, but its ReplicaSet cannot create pods: look for `FailedCreate` in `kubectl describe replicaset` or `kubectl get events`.
 
