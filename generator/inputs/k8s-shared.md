@@ -66,3 +66,44 @@ Already written before wave 7 (reuse as written): `k8s-security.01`-`.04`, `core
 | `k8s-security.38` | Behavioural detection and the phases of an attack: MITRE ATT&CK for containers | 6 |
 | `k8s-security.39` | Immutable containers at runtime: read-only filesystems, no shells and drift detection | 6 |
 | `k8s-security.40` | Investigating a suspicious pod: crictl, /proc, processes and connections | 7 |
+
+## `k8s-dev.*`: planned by CB34 (CKAD), written by the CB34 session
+
+Application-developer depth: how to build, configure, ship, observe and expose an app on Kubernetes from the command
+line, with the flags and gotchas a developer meets. Current as of Kubernetes v1.37 (Dec 2026), 5-8 minutes,
+course-neutral. They build on `k8s-core.*` (pods, Deployments, Services, ConfigMaps, Secrets, volumes) and reuse
+CB35's `k8s-security.06`/`.07` (NetworkPolicy), `.14` (RBAC), `.15` (service accounts), `.16` (API access and
+admission) and `.23` (securityContext) instead of writing developer copies. Zero to Pro, CKA and KCNA can list any
+of them where a hands-on app lesson fits.
+
+| Key | Title | Minutes |
+|---|---|---|
+| `k8s-dev.01` | kubectl at speed: imperative commands, dry-run YAML, kubectl explain and aliases | 7 |
+| `k8s-dev.02` | Container images for Kubernetes: Dockerfiles, multi-stage builds and non-root images | 7 |
+| `k8s-dev.03` | Building, tagging, saving and loading images with Docker and Podman | 6 |
+| `k8s-dev.04` | Choosing the right workload: Deployment, StatefulSet, DaemonSet, Job or CronJob | 6 |
+| `k8s-dev.05` | Jobs in depth: completions, parallelism, backoff limits, deadlines and clean-up | 7 |
+| `k8s-dev.06` | CronJobs: schedules, time zones, concurrency policy and history limits | 6 |
+| `k8s-dev.07` | Init containers: preparing a pod before the app starts | 6 |
+| `k8s-dev.08` | Native sidecar containers: restartPolicy Always and the pod lifecycle | 6 |
+| `k8s-dev.09` | Ambassador and adapter patterns: sharing the network and volumes inside a pod | 6 |
+| `k8s-dev.10` | Ephemeral volumes: emptyDir, projected, ConfigMap and Secret volumes, and generic ephemeral volumes | 7 |
+| `k8s-dev.11` | Rolling updates in depth: maxSurge, maxUnavailable, rollout history, pause and undo | 7 |
+| `k8s-dev.12` | Blue/green deployments with two Deployments and a Service selector switch | 6 |
+| `k8s-dev.13` | Canary releases with labels, replica ratios and a shared Service | 6 |
+| `k8s-dev.14` | Helm for application developers: charts, repositories, releases and Helm 4 | 6 |
+| `k8s-dev.15` | Deploying existing charts with Helm: install, values, upgrade, rollback and uninstall | 7 |
+| `k8s-dev.16` | Kustomize basics: kustomization.yaml, resources and kubectl apply -k | 6 |
+| `k8s-dev.17` | Kustomize overlays: bases, patches, image overrides, name prefixes and generators | 7 |
+| `k8s-dev.18` | Probes: startup, liveness and readiness, and how to tune them | 7 |
+| `k8s-dev.19` | Container logs with kubectl: containers, previous instances, selectors and follow | 5 |
+| `k8s-dev.20` | Monitoring applications with kubectl: describe, events, top and the Metrics API | 6 |
+| `k8s-dev.21` | Debugging pods: Pending, ImagePullBackOff, CrashLoopBackOff, OOMKilled and kubectl debug | 8 |
+| `k8s-dev.22` | API deprecations: the deprecation policy, api-resources, explain and kubectl convert | 6 |
+| `k8s-dev.23` | Using ConfigMaps and Secrets in pods: env, envFrom, volumes, updates and immutable | 7 |
+| `k8s-dev.24` | Requests, limits and QoS classes for applications, and resizing pods in place | 7 |
+| `k8s-dev.25` | ResourceQuota and LimitRange: namespace budgets and defaults | 6 |
+| `k8s-dev.26` | Custom resources: discovering and using CustomResourceDefinitions | 6 |
+| `k8s-dev.27` | Operators: the controller pattern, installing an operator and using its custom resources | 6 |
+| `k8s-dev.28` | Troubleshooting access to an app: Service selectors, ports, EndpointSlices, DNS and port-forward | 7 |
+| `k8s-dev.29` | Ingress rules: hosts, paths, pathType, ingressClassName and default backends | 7 |
