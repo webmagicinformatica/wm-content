@@ -66,7 +66,7 @@ The payment function is deployed through SAM with `Canary10Percent5Minutes` and 
 ## Try it
 
 1. Create a Lambda function, publish version 1, and create an alias `live` pointing to it.
-2. Change the code, publish version 2, and in CodeDeploy create an application (Lambda) and a deployment group with `LambdaCanary10Percent5Minutes`.
+2. Change the code, publish version 2, and in CodeDeploy create an application (Lambda) and a deployment group with the `CodeDeployDefault.LambdaCanary10Percent5Minutes` configuration and a service role that has the `AWSCodeDeployRoleForLambda` managed policy.
 3. Create a deployment with an AppSpec that moves `live` from version 1 to 2, and watch the alias weights in the Lambda console.
 4. Clean up: delete the CodeDeploy application, the function and its versions.
 

@@ -16,7 +16,7 @@ Run the cheapest tests first, so most problems are caught in minutes.
 
 ## Exit codes decide pass or fail
 
-AWS CodeBuild runs the commands in each buildspec phase. If any command returns a **non-zero exit code**, the phase fails. A failed `build` phase fails the build, and a failed build fails the pipeline action. Every test runner already works this way: `pytest`, `npm test` and `mvn test` exit with a non-zero code when a test fails. The `on-failure` setting on a phase can be `ABORT` (stop) or `CONTINUE`, and a `finally` block runs clean-up commands either way.
+AWS CodeBuild runs the commands in each buildspec phase. If any command returns a **non-zero exit code**, the phase fails. A failed `build` phase fails the build, and a failed build fails the pipeline action. Every test runner already works this way: `pytest`, `npm test` and `mvn test` exit with a non-zero code when a test fails. The `on-failure` setting on a phase can be `ABORT` (stop), `CONTINUE`, or a `RETRY` option that runs the phase again, and a `finally` block runs clean-up commands either way.
 
 ## Test and coverage reports
 

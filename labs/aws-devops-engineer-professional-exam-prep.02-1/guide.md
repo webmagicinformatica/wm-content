@@ -93,6 +93,7 @@ Open **dop-pipeline > Execution history**. You see two runs. The first waits at 
 1. Delete the pipeline: `aws codepipeline delete-pipeline --name dop-pipeline`.
 2. Delete the build project: `aws codebuild delete-project --name dop-build`.
 3. Delete the topic in **SNS > Topics**.
-4. Empty and delete both buckets. In the S3 console choose the bucket, **Empty**, then **Delete**; Empty removes all object versions too.
+4. Empty and delete both buckets, and the artifact bucket the wizard created (its name starts with `codepipeline-us-east-1-`). In the S3 console choose the bucket, **Empty**, then **Delete**; Empty removes all object versions too.
 5. In **EventBridge > Rules**, delete the rule the wizard created for the S3 source (its name starts with `codepipeline-`). If the wizard also created a CloudTrail trail for the source, delete it.
-6. Delete the two service roles the wizard created in **IAM > Roles** (names start with `AWSCodePipelineServiceRole-` and `codebuild-dop-build-`).
+6. Delete the two service roles the wizard created in **IAM > Roles** (names start with `AWSCodePipelineServiceRole-` and `codebuild-dop-build-`), then the customer managed policies it created for them in **IAM > Policies** (names start with `AWSCodePipelineServiceRole-` and `CodeBuildBasePolicy-dop-build-`).
+7. In **CloudWatch > Log groups**, delete `/aws/codebuild/dop-build`.

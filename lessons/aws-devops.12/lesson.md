@@ -15,7 +15,7 @@ A **custom resource** lets a template call your own code during create, update a
 
 - The **CloudFormation registry** holds extensions: AWS resource types, **public third-party extensions** you activate, and **private** types, modules and Hooks you register.
 - A **module** packages a reusable template fragment (for example, a standard VPC or an encrypted bucket with logging) as a type such as `MyOrg::Network::Vpc::MODULE`. Templates use it like any resource, and the module expands into its resources.
-- A **macro** is a Lambda function that transforms template text before deployment. `AWS::Serverless` (the transform behind AWS SAM) and `AWS::Include` are AWS-provided transforms; you can write your own with `AWS::CloudFormation::Macro`. Templates that use macros need the `CAPABILITY_AUTO_EXPAND` capability.
+- A **macro** is a Lambda function that transforms template text before deployment. `AWS::Serverless-2016-10-31` (the transform behind AWS SAM) and `AWS::Include` are AWS-provided transforms; you can write your own with `AWS::CloudFormation::Macro`. Templates that use macros need the `CAPABILITY_AUTO_EXPAND` capability.
 
 ## Nested stacks vs cross-stack references
 

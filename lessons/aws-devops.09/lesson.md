@@ -28,7 +28,7 @@ Blue/green and its variants temporarily run two copies of the service, so they c
 
 ## CodeDeploy for ECS
 
-AWS CodeDeploy blue/green deployments for ECS still work and you will see them in existing setups and exam questions: an AppSpec file names the task definition and container, CodeDeploy shifts traffic between two target groups with configurations such as `CodeDeployDefault.ECSCanary10Percent5Minutes`, and hooks run Lambda validation functions. For new services, AWS now recommends the native ECS strategies.
+AWS CodeDeploy blue/green deployments for ECS still work and you will see them in many existing setups: an AppSpec file names the task definition and container, CodeDeploy shifts traffic between two target groups with configurations such as `CodeDeployDefault.ECSCanary10Percent5Minutes`, and hooks run Lambda validation functions. For new services, AWS now recommends the native ECS strategies.
 
 ## Images that really roll back
 

@@ -1,0 +1,254 @@
+[
+  {
+    "exam": 1,
+    "objective": "4.1 Operating system metrics",
+    "type": "single",
+    "prompt": "An operations team wants alarms when memory use on any EC2 instance in an Auto Scaling group goes above 85% and when the root file system is more than 80% full. The CloudWatch console shows CPU and network metrics, but nothing for memory or disk space. What should the DevOps engineer do?",
+    "options": [
+      "Turn on detailed monitoring for the instances in the launch template",
+      "Install the CloudWatch agent to collect memory and disk metrics",
+      "Create an AWS Config rule for EC2 instances that checks memory and disk",
+      "Turn on VPC Flow Logs for the subnets and create metric filters"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Memory and disk space are measured inside the operating system, which EC2's default metrics can't see. The **CloudWatch agent** publishes them as custom metrics; a Parameter Store configuration and a State Manager association can roll it out to the fleet.\n\n- Detailed monitoring sends the default metrics every minute instead of every five, but adds no memory or disk metrics.\n- AWS Config doesn't measure resource usage.\n- Flow Logs record network traffic only.",
+    "references": [
+      {
+        "title": "Collect metrics, logs, and traces using the CloudWatch agent",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Install-CloudWatch-Agent.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1 Centralized logs",
+    "type": "single",
+    "prompt": "A company has 60 accounts. Application logs from CloudWatch Logs in every account must reach a central security account in near real time, where they are stored in S3 for long-term analysis. Account owners must not be able to stop the flow by changing permissions in the central account. What should the DevOps engineer set up?",
+    "options": [
+      "An export task in each account that copies log groups to the central bucket daily",
+      "Subscription filters to a central Logs destination backed by Firehose",
+      "A Lambda function in the central account that reads every account's logs each minute",
+      "S3 Cross-Region Replication from a log bucket in each account"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **CloudWatch Logs destination** in the central account, with a policy allowing the member accounts, receives events from **subscription filters** in each account. Backed by Amazon Data Firehose, it delivers the events to S3 in near real time.\n\n- Export tasks are batch jobs, not near real time.\n- Reading every account from Lambda needs cross-account roles and is custom polling.\n- Logs in CloudWatch Logs aren't in S3 buckets to replicate.",
+    "references": [
+      {
+        "title": "Cross-account cross-Region subscriptions",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CrossAccountSubscriptions.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1 Log retention and encryption",
+    "type": "single",
+    "prompt": "A compliance review finds that CloudWatch log groups keep data forever and are encrypted only with the default service encryption. The new policy requires 400-day retention and encryption with a customer managed KMS key that security controls. What should the DevOps engineer do for each log group?",
+    "options": [
+      "Export the logs to S3 every day and delete the log groups",
+      "Set 400-day retention and associate the key, allowing the Logs principal",
+      "Turn on S3 default encryption in the account and set retention on the account settings page",
+      "Move the log groups to the Infrequent Access log class, which encrypts with customer keys"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Retention is set per log group (the default is never expire). To use a **customer managed key**, the key policy must allow the `logs.<region>.amazonaws.com` principal, then the key is associated with the log group.\n\n- Exporting and deleting changes the whole logging design and loses CloudWatch features.\n- S3 settings don't apply to CloudWatch Logs.\n- Log classes affect features and price, not the encryption key.",
+    "references": [
+      {
+        "title": "Encrypt log data in CloudWatch Logs using AWS KMS",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/encrypt-log-data-kms.html"
+      },
+      {
+        "title": "Change log data retention in CloudWatch Logs",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Alarms on log patterns",
+    "type": "single",
+    "prompt": "An application writes a JSON log line with `\"level\":\"ERROR\"` and `\"service\":\"checkout\"` when a payment fails. The team wants an alarm when there are more than 10 such lines in 5 minutes, with the least cost and maintenance. What should the DevOps engineer do?",
+    "options": [
+      "Create a metric filter on the log group and a CloudWatch alarm on the metric",
+      "Create a subscription filter to a Lambda function that counts errors and calls SNS",
+      "Schedule a Logs Insights query every 5 minutes through EventBridge and Lambda",
+      "Export the logs to S3 and query them with Athena on a schedule"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **metric filter** turns matching log events into a metric as they arrive, and a normal CloudWatch alarm watches it. JSON filter patterns can match on fields such as `$.level` and `$.service`.\n\n- A Lambda subscription adds code and invocations for every log batch.\n- Scheduled queries and Athena exports are slower and more complex.",
+    "references": [
+      {
+        "title": "Creating metrics from log events using filters",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Dynamic thresholds",
+    "type": "single",
+    "prompt": "Website traffic varies strongly between night and day and between weekdays and weekends. A static alarm on request count either misses real drops at peak times or fires every night. The team wants an alarm that fires when traffic is unusually low for that time of day. What should the DevOps engineer configure?",
+    "options": [
+      "A composite alarm that combines a day alarm and a night alarm",
+      "An anomaly detection alarm that fires below the band",
+      "A metric math expression that multiplies the threshold by the hour of the day",
+      "A scheduled Lambda function that updates the alarm threshold every hour"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Anomaly detection** builds a model of the metric's normal pattern, including daily and weekly cycles, and an alarm can fire when the value goes below (or above) the expected band.\n\n- Composite alarms and hourly threshold updates are workarounds that need tuning.\n- A metric math expression based on the hour doesn't learn weekly patterns.",
+    "references": [
+      {
+        "title": "Using CloudWatch anomaly detection",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Anomaly_Detection.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Finding top contributors",
+    "type": "single",
+    "prompt": "An API sometimes slows down because a few customers send far more requests than others. Engineers want a continuously updated view of the top 10 API keys by request count and by error count, built from the existing structured access logs in CloudWatch Logs. What should they use?",
+    "options": [
+      "CloudWatch anomaly detection on the total request count",
+      "CloudWatch Contributor Insights rules on the access log group",
+      "A metric filter with one dimension for every API key",
+      "AWS X-Ray groups with a filter for each customer"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Contributor Insights** evaluates log events with rules and shows the top contributors, such as API keys or IP addresses, over time, and can feed alarms.\n\n- Anomaly detection on the total doesn't show who is responsible.\n- A metric per API key creates many custom metrics and costs more.\n- X-Ray groups filter traces; they don't rank contributors from logs.",
+    "references": [
+      {
+        "title": "Use Contributor Insights to analyze high-cardinality data",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/ContributorInsights.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.3 Reducing alarm noise",
+    "type": "multiple",
+    "prompt": "The on-call engineer gets paged dozens of times during each incident, because separate alarms for latency, 5xx errors and unhealthy hosts all fire together. Management wants one page per incident but still wants each alarm visible on dashboards. Which actions meet these requirements? (Choose two.)",
+    "options": [
+      "Create a composite alarm that goes into ALARM when the related alarms do, and send pages only from it",
+      "Remove the paging actions from the individual alarms but keep the alarms",
+      "Delete the latency and unhealthy host alarms so only the 5xx alarm remains",
+      "Raise every alarm's threshold until it fires less often",
+      "Set every alarm to treat missing data as breaching"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "A **composite alarm** combines other alarms with a rule expression and can be the only alarm with paging actions. Keeping the child alarms without actions keeps them on dashboards.\n\n- Deleting alarms loses visibility.\n- Raising thresholds hides real problems.\n- Treating missing data as breaching creates more alarms, not fewer.",
+    "references": [
+      {
+        "title": "Create a composite alarm",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Create_Composite_Alarm.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1 Metrics to partners",
+    "type": "single",
+    "prompt": "A company uses a third-party observability platform. It must receive all CloudWatch metrics from the AWS/EC2, AWS/ApplicationELB and AWS/Lambda namespaces within a few minutes, without polling the CloudWatch API. What should the DevOps engineer configure?",
+    "options": [
+      "A Lambda function that calls `GetMetricData` every minute and posts the results",
+      "A metric stream with namespace filters through Firehose",
+      "A subscription filter on every log group that sends logs to the partner",
+      "A daily export of metric data to S3 that the partner reads"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Metric streams** send metrics continuously, with low latency, through Firehose to S3 or to partner HTTP endpoints, and can include or exclude namespaces.\n\n- Polling `GetMetricData` is the approach the team wants to avoid, and it costs more.\n- Subscription filters carry logs, not metrics.\n- A daily export isn't near real time.",
+    "references": [
+      {
+        "title": "Use metric streams",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Metric-Streams.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Tracing searches",
+    "type": "single",
+    "prompt": "Engineers want to find traces in AWS X-Ray for requests from premium customers that took longer than 2 seconds. The application already sends traces through the AWS Distro for OpenTelemetry. How should the customer tier be recorded so it can be used in filter expressions?",
+    "options": [
+      "As an annotation on the segment or span",
+      "As metadata on the segment or span",
+      "As a separate log line in CloudWatch Logs",
+      "As the name of a new subsegment for each tier"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Annotations** are indexed key-value pairs that can be used in filter expressions and groups. **Metadata** can hold any data but isn't indexed. With OpenTelemetry, span attributes can be configured to become annotations.\n\n- Metadata can't be searched.\n- Log lines aren't trace filters.\n- Subsegment names aren't designed for searching by value.",
+    "references": [
+      {
+        "title": "Add annotations and metadata to segments",
+        "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html"
+      },
+      {
+        "title": "AWS Distro for OpenTelemetry and X-Ray",
+        "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-services-adot.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Choosing a query tool",
+    "type": "single",
+    "prompt": "Two years of ALB access logs and VPC Flow Logs are stored in S3 in Parquet format. Analysts must join them with SQL to investigate a past incident, without loading the data anywhere else. Which tool should the DevOps engineer recommend?",
+    "options": [
+      "CloudWatch Logs Insights",
+      "Amazon Athena",
+      "CloudWatch Contributor Insights",
+      "CloudWatch Metrics Insights"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Athena** runs SQL directly on data in S3, including Parquet files, and supports joins across tables.\n\n- Logs Insights queries data in CloudWatch Logs log groups, not S3.\n- Contributor Insights ranks contributors in CloudWatch Logs.\n- Metrics Insights queries CloudWatch metrics.",
+    "references": [
+      {
+        "title": "What is Amazon Athena?",
+        "url": "https://docs.aws.amazon.com/athena/latest/ug/what-is.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.3 Cross-account monitoring",
+    "type": "single",
+    "prompt": "A central operations team wants one CloudWatch console view of metrics, logs and traces from 25 workload accounts, including dashboards and alarms that use metrics from several accounts, without copying the data. What should the DevOps engineer set up?",
+    "options": [
+      "Subscription filters from every log group to the operations account",
+      "Cross-account observability with a monitoring account",
+      "A metric stream from each account to an S3 bucket in the operations account",
+      "IAM users in every workload account for the operations team"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Cross-account observability** links source accounts to a monitoring account, which can then search, graph and alarm on their metrics, logs and traces in place.\n\n- Subscription filters copy logs only.\n- Metric streams copy metrics only, and S3 isn't a console view.\n- IAM users mean switching accounts and long-lived credentials.",
+    "references": [
+      {
+        "title": "CloudWatch cross-account observability",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Unified-Cross-Account.html"
+      }
+    ]
+  }
+]

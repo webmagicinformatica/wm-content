@@ -1,0 +1,404 @@
+[
+  {
+    "exam": 2,
+    "objective": "1.1 Change detection",
+    "type": "single",
+    "prompt": "A pipeline created several years ago uses a CodeCommit source with periodic checks turned on. Developers complain that pipelines take up to a few minutes to notice new commits, and the account makes many unnecessary polling calls. What should the DevOps engineer change?",
+    "options": [
+      "Shorten the polling interval in the source action settings to ten seconds",
+      "Use an EventBridge rule for repository changes instead of polling",
+      "Add a webhook from CodeCommit to the pipeline through an API Gateway endpoint",
+      "Replace the source action with a CodeBuild project that clones the repository on a schedule"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The recommended change detection for CodeCommit and S3 sources is an **EventBridge rule** that starts the pipeline as soon as the change event arrives, instead of polling.\n\n- The polling interval isn't configurable this way, and polling still makes calls.\n- CodeCommit doesn't use pipeline webhooks; that mechanism is for other Git providers in V1 pipelines.\n- A scheduled CodeBuild clone adds delay and custom work.",
+    "references": [
+      {
+        "title": "CodeCommit source actions and EventBridge",
+        "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/triggering.html"
+      },
+      {
+        "title": "Update polling pipelines to the recommended change detection method",
+        "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/update-change-detection.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1 Stage conditions",
+    "type": "single",
+    "prompt": "A V2 pipeline deploys to production in the last stage. The team wants the pipeline to automatically return production to the last successful release if the application's error-rate alarm goes into ALARM within the period after the deployment finishes. Which feature meets this requirement with the least custom code?",
+    "options": [
+      "A CodeBuild action after the deployment that polls the alarm for 30 minutes and fails if it fires",
+      "A manual approval action after the deployment with an SNS notification to the on-call engineer",
+      "An on-success stage condition with a CloudWatch alarm rule and a rollback result",
+      "An EventBridge rule on the alarm that starts a Lambda function to redeploy the old artifact"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "V2 **stage conditions** can check rules such as a CloudWatch alarm. An on-success condition with a **rollback** result returns the stage to the last successful pipeline execution if the alarm fires.\n\n- A polling CodeBuild action and an EventBridge plus Lambda flow are custom code.\n- A manual approval depends on a person noticing the problem.",
+    "references": [
+      {
+        "title": "Configure stage conditions",
+        "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/stage-conditions.html"
+      },
+      {
+        "title": "Configure stage rollback",
+        "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/stage-rollback.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1 Build performance",
+    "type": "single",
+    "prompt": "A CodeBuild project downloads the same 800 MB of Maven dependencies on every build, which makes each build take 9 minutes. Builds run every few minutes on the same project during the working day. What is the most effective way to cut build time?",
+    "options": [
+      "Increase the build timeout to 60 minutes and turn on batch builds",
+      "Turn on caching for the Maven repository directory, using local or S3 cache",
+      "Move the build into a VPC with a NAT gateway for faster downloads",
+      "Switch the build image to a newer version of the standard image"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "CodeBuild **caching** keeps dependency directories between builds. A local cache is fastest when builds run often on the same host, and an S3 cache works across hosts.\n\n- A longer timeout and batch builds don't reduce download time.\n- A VPC adds network hops and doesn't cache anything.\n- A newer image doesn't contain the project's dependencies.",
+    "references": [
+      {
+        "title": "Cache builds to improve performance",
+        "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/build-caching.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1 Approvals",
+    "type": "single",
+    "prompt": "Releases to production need sign-off from the change board. Board members don't use the AWS console, and approvals must be recorded with a comment. What should the DevOps engineer add to the pipeline?",
+    "options": [
+      "A Lambda invoke action that waits for an email reply from a board member",
+      "A manual approval action that notifies the board's SNS topic",
+      "A CodeBuild action that pauses until a file appears in an S3 bucket",
+      "A stage condition that waits for a CloudWatch alarm set by the board"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **manual approval action** pauses the stage and can notify an SNS topic with a link for reviewers. The approver's decision and comment are recorded in the pipeline history. Approvers need IAM permission to approve, for example through a role they sign in to.\n\n- Waiting for email replies or files in S3 is custom and hard to audit.\n- Alarms aren't a sign-off mechanism.",
+    "references": [
+      {
+        "title": "Add a manual approval action to a stage",
+        "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/approvals-action-add.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1 Multi-Region deployment",
+    "type": "single",
+    "prompt": "A pipeline in us-east-1 must deploy the same CloudFormation template to us-east-1 and eu-west-1 in one stage. The eu-west-1 deploy action fails because it can't find the input artifact. What is missing?",
+    "options": [
+      "A second pipeline in eu-west-1 that receives the artifact from S3 Cross-Region Replication",
+      "An artifact store in eu-west-1 configured for the pipeline",
+      "A VPC peering connection between the two Regions",
+      "A StackSet in the management account that deploys the template"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "For **cross-Region actions**, the pipeline needs an artifact store (an S3 bucket) in each Region where actions run. CodePipeline copies the artifacts there before running the action.\n\n- A second pipeline and replication add complexity.\n- Artifact access doesn't use VPC peering.\n- StackSets are an alternative design but don't fix this pipeline's missing artifact store.",
+    "references": [
+      {
+        "title": "Add a cross-Region action in CodePipeline",
+        "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/actions-create-cross-region.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1 Private builds",
+    "type": "multiple",
+    "prompt": "A CodeBuild project must run integration tests against an Amazon RDS database in private subnets. Security doesn't allow any internet access from the build. The build also downloads source from S3 and writes logs to CloudWatch Logs. Which actions are required? (Choose two.)",
+    "options": [
+      "Configure the project with the VPC, private subnets and a security group that can reach the database",
+      "Create VPC endpoints for Amazon S3 and CloudWatch Logs in that VPC",
+      "Assign public IP addresses to the build containers and attach an internet gateway",
+      "Make the RDS database publicly accessible and restrict it by source IP",
+      "Run the tests from a separate Lambda function in a public subnet"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "CodeBuild can run **inside a VPC**, using the chosen subnets and security groups to reach private resources. With no internet path, **VPC endpoints** let it reach S3 for the source and CloudWatch Logs for logs.\n\n- CodeBuild in a VPC doesn't get public IP addresses, and the internet isn't allowed anyway.\n- A public database breaks the security requirement.\n- A separate Lambda function adds complexity and still needs network access to the database.",
+    "references": [
+      {
+        "title": "Use AWS CodeBuild with Amazon Virtual Private Cloud",
+        "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/vpc-support.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.2 Load testing",
+    "type": "single",
+    "prompt": "Before each major release, a company must check that its API handles 40,000 concurrent users with p99 latency under 300 ms. Tests should run from the pipeline and use no long-running test servers. Which approach fits best?",
+    "options": [
+      "Run a load testing tool on one large EC2 instance that stays running between releases",
+      "Create 500 CloudWatch Synthetics canaries that each call the API every minute",
+      "Run load generators as Fargate tasks from a step that fails on high p99",
+      "Use Route 53 health checks with a 10-second interval from all checker Regions"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Distributing load generators across many short-lived **Fargate tasks** scales to large user counts without servers to maintain, and the pipeline step can fail when results break the threshold.\n\n- A single instance can't generate that load reliably and runs all the time.\n- Canaries check availability, not load.\n- Health checks generate very little traffic.",
+    "references": [
+      {
+        "title": "Distributed Load Testing on AWS",
+        "url": "https://aws.amazon.com/solutions/implementations/distributed-load-testing-on-aws/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.2 Exit codes",
+    "type": "single",
+    "prompt": "A buildspec runs `npm test` in the build phase and then a command that uploads a report. Tests fail, but the team notices the upload never happens and the build fails immediately. They still need the report uploaded every time. What should they do?",
+    "options": [
+      "Add `|| true` to the test command so the build always succeeds",
+      "Move the upload to the `post_build` phase, which still runs",
+      "Change the build phase's `on-failure` setting so later phases are skipped",
+      "Split the tests into a separate pipeline stage with a manual approval"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A non-zero exit code fails the phase and the remaining commands in it don't run. The **post_build** phase still runs after a failed build phase, so the upload works and the build still fails.\n\n- `|| true` hides test failures and lets broken code through.\n- Skipping later phases makes the problem worse.\n- An extra stage and approval don't upload the report.",
+    "references": [
+      {
+        "title": "Build specification reference for CodeBuild",
+        "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/build-spec-ref.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.2 SBOM",
+    "type": "single",
+    "prompt": "A customer contract requires a software bill of materials for every container image the company deploys, kept up to date and delivered in a standard format. Images are in Amazon ECR with enhanced scanning. What should the DevOps engineer use?",
+    "options": [
+      "AWS Config resource relationships for every ECS task definition",
+      "Amazon Inspector SBOM export in CycloneDX or SPDX format to S3",
+      "AWS Artifact reports downloaded for each image",
+      "Amazon ECR image manifests exported with the Docker CLI"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Amazon Inspector** can export SBOMs for the resources it monitors, including ECR images, in **CycloneDX** or **SPDX** format to an S3 bucket.\n\n- AWS Config tracks resources and relationships, not packages in images.\n- AWS Artifact provides AWS's own compliance reports.\n- Image manifests list layers, not packages.",
+    "references": [
+      {
+        "title": "Exporting SBOMs with Amazon Inspector",
+        "url": "https://docs.aws.amazon.com/inspector/latest/user/sbom-export.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.3 Cross-account packages",
+    "type": "single",
+    "prompt": "A shared CodeArtifact domain lives in a tools account. Build roles in 15 workload accounts must read packages from its `shared` repository, and new workload accounts are added every month. What should the DevOps engineer do?",
+    "options": [
+      "Create a repository in each workload account that copies packages every night",
+      "Allow the organization in the domain and repository policies",
+      "Share the domain's KMS key with each account and let builds read S3 directly",
+      "Create an IAM user in the tools account for each workload account's builds"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "CodeArtifact uses **resource policies** on the domain and repository. Allowing the organization with the `aws:PrincipalOrgID` condition covers new accounts automatically; each build role still needs IAM permissions to call CodeArtifact.\n\n- Copying packages to every account duplicates storage and work.\n- Builds can't read CodeArtifact storage directly from S3.\n- IAM users mean long-lived keys.",
+    "references": [
+      {
+        "title": "Domain policies",
+        "url": "https://docs.aws.amazon.com/codeartifact/latest/ug/domain-policies.html"
+      },
+      {
+        "title": "Repository policies",
+        "url": "https://docs.aws.amazon.com/codeartifact/latest/ug/repo-policies.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.3 Multi-Region images",
+    "type": "single",
+    "prompt": "A company runs ECS services in us-east-1 and ap-southeast-2. Images are built once in us-east-1. Tasks in ap-southeast-2 start slowly and fail when there are cross-Region network problems. What is the simplest fix?",
+    "options": [
+      "Build every image twice, once in each Region, from the same pipeline",
+      "Replicate images to ap-southeast-2 with an ECR replication rule",
+      "Put Amazon CloudFront in front of the us-east-1 ECR registry",
+      "Add an ECR pull through cache rule in ap-southeast-2 for Docker Hub"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**ECR replication** copies images to other Regions as they are pushed, so tasks pull from a repository in their own Region.\n\n- Building twice can produce different images and doubles build work.\n- CloudFront can't serve as an ECR registry endpoint.\n- Pull through cache for Docker Hub doesn't copy private images from another Region.",
+    "references": [
+      {
+        "title": "Private image replication in Amazon ECR",
+        "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/replication.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.3 Container image pipelines",
+    "type": "single",
+    "prompt": "A platform team must rebuild a standard container base image whenever the parent image changes, run tests, and publish it to ECR repositories in several accounts. They want a managed service rather than custom pipelines. What should they use?",
+    "options": [
+      "AWS Batch jobs scheduled each night to rebuild the image",
+      "An Image Builder container recipe, pipeline and distribution",
+      "An ECS scheduled task that runs `docker build` against a mounted socket",
+      "AWS App Runner with automatic deployments from the base image"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**EC2 Image Builder** supports container recipes with components and tests, pipelines on a schedule or when dependencies update, and distribution to ECR repositories in other Regions and accounts.\n\n- AWS Batch and an ECS scheduled task are custom build systems.\n- App Runner runs web services; it doesn't build and distribute base images.",
+    "references": [
+      {
+        "title": "What is Image Builder?",
+        "url": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/what-is-image-builder.html"
+      },
+      {
+        "title": "Manage container recipes with Image Builder",
+        "url": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/manage-recipes.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.4 CodeDeploy hooks",
+    "type": "single",
+    "prompt": "A team uses CodeDeploy in-place deployments to EC2 behind a load balancer. After a deployment, some instances served errors for several minutes because the application was still warming up, yet the deployment reported success. Which change best prevents this?",
+    "options": [
+      "Add the warm-up commands to the `BeforeInstall` hook",
+      "Add a `ValidateService` script that checks the application",
+      "Change the deployment configuration to `CodeDeployDefault.AllAtOnce`",
+      "Remove the load balancer from the deployment group"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**ValidateService** runs after `ApplicationStart`. A script that checks the application's health and fails if it isn't ready makes the deployment fail (and roll back if configured) instead of reporting success. With a load balancer, the instance is only put back into service after the hooks succeed.\n\n- `BeforeInstall` runs before the new version is installed.\n- AllAtOnce makes every instance warm up at the same time.\n- Removing the load balancer means traffic isn't blocked from instances during the deployment.",
+    "references": [
+      {
+        "title": "AppSpec 'hooks' section",
+        "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/reference-appspec-file-structure-hooks.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.4 Amazon EKS rollouts",
+    "type": "single",
+    "prompt": "A Kubernetes Deployment on Amazon EKS has 6 replicas. During updates the service briefly drops below capacity, because new pods receive traffic before the application has finished loading. What should the DevOps engineer change?",
+    "options": [
+      "Set the update strategy to `Recreate` so that all pods start together",
+      "Add a readiness probe and set `maxUnavailable: 0` with `maxSurge: 1`",
+      "Add a liveness probe that restarts pods every five minutes",
+      "Increase the node group's maximum size to 12 nodes"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **readiness probe** keeps a pod out of service endpoints until it is ready. With `maxUnavailable: 0` and `maxSurge: 1`, the rollout adds a new pod before removing an old one, so capacity never drops.\n\n- `Recreate` stops all old pods first, which causes downtime.\n- Liveness probes restart unhealthy containers; they don't control when traffic starts.\n- More nodes don't stop unready pods from receiving traffic.",
+    "references": [
+      {
+        "title": "Amazon EKS best practices: reliability",
+        "url": "https://docs.aws.amazon.com/eks/latest/best-practices/reliability.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.4 ECS rolling safety",
+    "type": "single",
+    "prompt": "An ECS service uses rolling updates. A bad task definition was deployed, and the service kept launching tasks that failed health checks for an hour until someone noticed. What should the DevOps engineer enable so this stops on its own and returns to the working version?",
+    "options": [
+      "A target tracking scaling policy on the service's CPU use",
+      "The deployment circuit breaker with rollback",
+      "A capacity provider with managed termination protection",
+      "A longer health check grace period on the service"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The **deployment circuit breaker** detects that a rolling deployment can't reach a steady state, fails it, and with rollback enabled returns to the last completed deployment.\n\n- Scaling policies change the number of tasks, not the version.\n- Managed termination protection is about scale-in of instances.\n- A longer grace period only delays failing health checks.",
+    "references": [
+      {
+        "title": "How the Amazon ECS deployment circuit breaker detects failures",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.4 Shared storage",
+    "type": "multiple",
+    "prompt": "A content management application runs on EC2 instances in an Auto Scaling group across three Availability Zones. Uploaded media must survive instance replacement during immutable deployments, and all instances must read and write the same files. Which storage choices fit? (Choose two.)",
+    "options": [
+      "Amazon EFS mounted on every instance",
+      "Amazon S3 accessed through the application's SDK",
+      "An EBS volume attached to the first instance and shared over NFS",
+      "The instance store of each instance, synchronized with rsync",
+      "EBS volumes created from a snapshot at each launch"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Data must live outside the instances. **EFS** gives a shared file system across AZs, and **S3** stores objects that every instance can read and write through the API.\n\n- An EBS volume belongs to one instance and one AZ, so it becomes a single point of failure.\n- Instance store is lost when the instance is replaced.\n- Snapshots at launch give each instance an old, separate copy.",
+    "references": [
+      {
+        "title": "What is Amazon Elastic File System?",
+        "url": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html"
+      },
+      {
+        "title": "What is Amazon S3?",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.4 Feature flags in releases",
+    "type": "single",
+    "prompt": "A team wants to deploy code for a new checkout flow to production on Monday but turn it on for customers on Thursday, gradually, without another deployment. If errors rise, the flow must turn off automatically. What should they use?",
+    "options": [
+      "Two Lambda aliases with a weighted Route 53 record switched on Thursday",
+      "An AppConfig feature flag with a gradual strategy and a rollback alarm",
+      "An environment variable on the function updated by a scheduled Lambda function on Thursday",
+      "A CodeDeploy deployment group with a manual approval on Thursday"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**AppConfig feature flags** separate deployment from release. A deployment strategy turns the flag on gradually, and an alarm makes AppConfig roll back the flag automatically.\n\n- Weighted DNS and aliases need routing changes and don't switch a feature in the same code.\n- Changing an environment variable creates a new configuration with all-at-once behavior.\n- A CodeDeploy approval still means a deployment on Thursday.",
+    "references": [
+      {
+        "title": "Creating a feature flag configuration profile in AWS AppConfig",
+        "url": "https://docs.aws.amazon.com/appconfig/latest/userguide/appconfig-creating-configuration-and-profile-feature-flags.html"
+      },
+      {
+        "title": "Working with deployment strategies",
+        "url": "https://docs.aws.amazon.com/appconfig/latest/userguide/appconfig-creating-deployment-strategy.html"
+      }
+    ]
+  }
+]

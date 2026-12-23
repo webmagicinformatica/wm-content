@@ -4,7 +4,7 @@ The AWS Certified DevOps Engineer – Professional exam (DOP-C02) checks that yo
 
 ## Who it's for
 
-AWS aims the exam at people with **two or more years** of experience provisioning, operating and managing AWS environments, who also write code or scripts and know modern development and operations processes. You don't need an associate certification first, but the Developer or SysOps Administrator associate level is a common stepping stone.
+AWS aims the exam at people with **two or more years** of experience provisioning, operating and managing AWS environments, who also write code or scripts and know modern development and operations processes. You don't need an associate certification first, but the Developer or CloudOps Engineer associate level is a common stepping stone.
 
 ## Format
 

@@ -1,0 +1,258 @@
+[
+  {
+    "exam": 2,
+    "objective": "3.1 Health checks in Auto Scaling",
+    "type": "single",
+    "prompt": "Instances behind an Application Load Balancer sometimes hang: the operating system runs but the web application stops responding. The target group marks them unhealthy, yet the Auto Scaling group never replaces them, and capacity slowly drops. What should the DevOps engineer change?",
+    "options": [
+      "Shorten the target group's health check interval and lower the unhealthy threshold to 2",
+      "Turn on Elastic Load Balancing health checks for the Auto Scaling group",
+      "Add a CloudWatch alarm on `StatusCheckFailed_System` with an EC2 recover action",
+      "Turn on cross-zone load balancing so traffic avoids the hung instances"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "By default, an Auto Scaling group uses EC2 status checks only, which pass while the application is hung. With **ELB health checks** turned on, the group replaces instances that the target group reports as unhealthy.\n\n- A faster target group check marks targets unhealthy sooner but still doesn't replace them.\n- The recover action handles underlying hardware problems, not a hung application.\n- Cross-zone load balancing only changes how traffic is spread.",
+    "references": [
+      {
+        "title": "Health checks for instances in an Auto Scaling group",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-health-checks.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.1 Load balancing across zones",
+    "type": "single",
+    "prompt": "A Network Load Balancer has 2 targets in one Availability Zone and 8 in another. Clients resolve both NLB nodes equally, so the 2 targets are overloaded while the other 8 are mostly idle. What should the DevOps engineer do?",
+    "options": [
+      "Turn on cross-zone load balancing for the NLB's target group",
+      "Increase the deregistration delay on the target group to 600 seconds",
+      "Switch the target group to use the least outstanding requests algorithm",
+      "Add a Route 53 weighted record that sends 80% of traffic to one AZ"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "With **cross-zone load balancing** off (the default for Network Load Balancers), each node sends traffic only to targets in its own AZ. Turning it on spreads traffic across all registered targets. (Application Load Balancers have it on by default.) Balancing the number of targets per AZ is also good practice.\n\n- Deregistration delay affects targets leaving the group.\n- Least outstanding requests is an ALB algorithm.\n- Weighted DNS records for AZs are fragile and don't apply to NLB node selection.",
+    "references": [
+      {
+        "title": "Cross-zone load balancing for Network Load Balancers",
+        "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/network-load-balancers.html"
+      },
+      {
+        "title": "How Elastic Load Balancing works",
+        "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.1 Edge failover",
+    "type": "single",
+    "prompt": "A static website is served through CloudFront from an S3 bucket in us-east-1. The company copies the content to a bucket in us-west-2 with S3 replication. It wants CloudFront to serve from us-west-2 automatically when the primary bucket returns 5xx errors or can't be reached. What should the DevOps engineer configure?",
+    "options": [
+      "Two CloudFront distributions behind a Route 53 failover record pair",
+      "A CloudFront origin group with both buckets and failover on 5xx status codes",
+      "A Lambda@Edge function that retries each failed request against the second bucket",
+      "An S3 Multi-Region Access Point in front of both buckets with manual failover"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "An **origin group** has a primary and secondary origin. CloudFront retries a request on the secondary when the primary returns the chosen status codes or times out.\n\n- Two distributions and DNS failover are slower and more complex.\n- Lambda@Edge retries are custom code.\n- A Multi-Region Access Point with manual failover needs someone to act.",
+    "references": [
+      {
+        "title": "Optimize high availability with CloudFront origin failover",
+        "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.1 Predictable replication",
+    "type": "single",
+    "prompt": "A financial company must prove that new objects written to its primary S3 bucket are copied to another Region within a predictable time, and it wants alerts when replication falls behind. What should the DevOps engineer enable?",
+    "options": [
+      "S3 Same-Region Replication with S3 Inventory reports",
+      "S3 Transfer Acceleration on the source bucket",
+      "S3 Replication Time Control with replication metrics",
+      "An hourly S3 Batch Operations job that copies new objects"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "**S3 Replication Time Control** replicates most new objects within 15 minutes, backed by an SLA, and adds replication metrics and notifications for objects that take longer.\n\n- Same-Region Replication doesn't copy to another Region.\n- Transfer Acceleration speeds up uploads over long distances; it doesn't replicate.\n- An hourly batch job gives no predictable time or alerts.",
+    "references": [
+      {
+        "title": "Meeting compliance requirements with S3 Replication Time Control",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-time-control.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.2 Forecast-based scaling",
+    "type": "single",
+    "prompt": "An Auto Scaling group runs an application whose traffic rises steeply every weekday at 08:00 and falls at 18:00. Instances need 8 minutes to become ready. With target tracking alone, response times are poor for the first 15 minutes each morning. What should the DevOps engineer add, with the least ongoing effort?",
+    "options": [
+      "A step scaling policy with larger steps for high CPU",
+      "A predictive scaling policy alongside the target tracking policy",
+      "A Lambda function that sets desired capacity from last week's metrics",
+      "A lower CPU target that keeps more instances running all day"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Predictive scaling** learns daily and weekly patterns from history and launches capacity ahead of the forecast, while target tracking still handles unexpected changes.\n\n- Step scaling still reacts after the load arrives.\n- A custom Lambda function is work to build and maintain.\n- A lower target wastes capacity outside peak hours.",
+    "references": [
+      {
+        "title": "Predictive scaling for Amazon EC2 Auto Scaling",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.2 Lambda concurrency",
+    "type": "single",
+    "prompt": "An account runs an order-processing Lambda function and many less important reporting functions. During a reporting spike, the order function was throttled because the account's concurrency was used up. The order function must always be able to scale to 300 concurrent executions. What should the DevOps engineer do?",
+    "options": [
+      "Turn on provisioned concurrency of 300 for the reporting functions",
+      "Set reserved concurrency of 300 on the order function",
+      "Increase the memory of the order function to the maximum",
+      "Put an SQS queue in front of the reporting functions with a large batch size"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Reserved concurrency** guarantees capacity for one function and also caps it, so other functions can't use that share of the account's concurrency.\n\n- Provisioned concurrency on other functions doesn't protect the order function.\n- More memory doesn't change concurrency.\n- A queue may smooth reporting load, but it doesn't guarantee 300 for the order function.",
+    "references": [
+      {
+        "title": "Configuring reserved concurrency for a function",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.2 Kubernetes node scaling",
+    "type": "single",
+    "prompt": "An Amazon EKS cluster runs batch jobs with very different CPU, memory and GPU needs. Pods often stay Pending for several minutes because the managed node groups have fixed instance types. The team wants nodes of the right size added quickly and removed when idle. What should the DevOps engineer use?",
+    "options": [
+      "The Horizontal Pod Autoscaler with a CPU target of 50%",
+      "Karpenter with NodePools that allow a range of instance types",
+      "A larger fixed node group sized for the biggest job",
+      "The Vertical Pod Autoscaler in recommendation mode"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Karpenter** watches unschedulable pods and launches right-sized instances from a range of types within seconds, then consolidates or removes nodes that aren't needed.\n\n- The Horizontal Pod Autoscaler changes replicas, not nodes.\n- A large fixed group wastes money when idle.\n- VPA recommends pod requests; it doesn't add nodes.",
+    "references": [
+      {
+        "title": "Scale cluster compute with Karpenter and Cluster Autoscaler",
+        "url": "https://docs.aws.amazon.com/eks/latest/userguide/autoscaling.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.2 Unpredictable database traffic",
+    "type": "multiple",
+    "prompt": "A new product launch will send unpredictable traffic to a DynamoDB table, with spikes up to 50 times normal within seconds and long quiet periods. The team wants to avoid throttling and capacity planning, and to stay cost-effective in quiet periods. Which actions should the DevOps engineer take? (Choose two.)",
+    "options": [
+      "Switch the table to on-demand capacity mode",
+      "Design partition keys with high cardinality so traffic spreads across partitions",
+      "Use provisioned capacity sized for the expected peak all the time",
+      "Use provisioned capacity with auto scaling at a 90% target utilization",
+      "Add a DynamoDB Accelerator (DAX) cluster for write traffic"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "**On-demand** mode handles sudden spikes without capacity planning and charges per request. A **high-cardinality partition key** avoids hot partitions, which can throttle even in on-demand mode.\n\n- Provisioning for the peak wastes money in quiet periods.\n- Auto scaling reacts over minutes, too slowly for spikes in seconds.\n- DAX caches reads; it doesn't help writes.",
+    "references": [
+      {
+        "title": "DynamoDB on-demand capacity mode",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/on-demand-capacity-mode.html"
+      },
+      {
+        "title": "Best practices for designing and using partition keys effectively",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.3 Zonal impairment",
+    "type": "single",
+    "prompt": "An application runs behind an Application Load Balancer across three Availability Zones. Monitoring shows high latency only for targets in one AZ, caused by a problem the team can't fix. The team wants to move traffic away from that AZ quickly, for a limited time, without changing the infrastructure. What should they use?",
+    "options": [
+      "Deregister every target in the affected AZ from the target group",
+      "A zonal shift in Amazon Application Recovery Controller",
+      "A Route 53 failover record that points to another Region",
+      "An Auto Scaling group update that removes the AZ's subnet"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **zonal shift** temporarily moves traffic for supported resources, such as load balancers, away from one AZ and expires automatically. Zonal autoshift lets AWS start a shift when it detects an AZ problem.\n\n- Deregistering targets is manual and must be undone by hand.\n- Failing over to another Region is far larger than needed.\n- Changing the group's subnets changes infrastructure.",
+    "references": [
+      {
+        "title": "Zonal shift in ARC",
+        "url": "https://docs.aws.amazon.com/r53recovery/latest/dg/arc-zonal-shift.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.3 Instance recovery",
+    "type": "single",
+    "prompt": "A legacy licensing server runs on a single EC2 instance with a fixed private IP address and an attached EBS volume. It can't run behind a load balancer. The team wants it to recover automatically if the underlying hardware fails, keeping the same instance ID and IP address. What should the DevOps engineer do?",
+    "options": [
+      "Rely on EC2 automatic recovery, or an alarm with the recover action",
+      "Put the instance in an Auto Scaling group with a desired capacity of one",
+      "Create an AWS Backup plan with hourly snapshots of the EBS volume",
+      "Turn on termination protection and stop protection on the instance"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Automatic recovery** moves the instance to new hardware and keeps its instance ID, private IP addresses, Elastic IP addresses and EBS volumes. Supported instances have simplified automatic recovery by default, and an alarm with the recover action also works.\n\n- An Auto Scaling group launches a new instance with a new ID and usually a new IP.\n- Snapshots need a manual restore.\n- Termination protection doesn't help with hardware failure.",
+    "references": [
+      {
+        "title": "Automatic instance recovery",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-recover.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.3 Testing resilience",
+    "type": "single",
+    "prompt": "A team claims its service survives the loss of an Availability Zone. The CTO wants regular, controlled tests in production that stop automatically if customer impact grows too large. What should the DevOps engineer set up?",
+    "options": [
+      "A quarterly game day where engineers stop instances by hand in the console",
+      "AWS Fault Injection Service experiments with stop conditions on CloudWatch alarms",
+      "AWS Resilience Hub assessments run after every deployment",
+      "Amazon CloudWatch Synthetics canaries that run every minute"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Fault Injection Service** runs controlled experiments, including AZ power interruption scenarios, and **stop conditions** end the experiment when an alarm fires.\n\n- Manual game days are useful but have no automatic stop and are hard to repeat.\n- Resilience Hub assesses designs against targets; it doesn't inject faults.\n- Canaries monitor; they don't create failures.",
+    "references": [
+      {
+        "title": "What is AWS Fault Injection Service?",
+        "url": "https://docs.aws.amazon.com/fis/latest/userguide/what-is.html"
+      },
+      {
+        "title": "Stop conditions for AWS FIS",
+        "url": "https://docs.aws.amazon.com/fis/latest/userguide/stop-conditions.html"
+      }
+    ]
+  }
+]

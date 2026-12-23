@@ -49,7 +49,7 @@ AWS OpsWorks Stacks, OpsWorks for Chef Automate and OpsWorks for Puppet Enterpri
 - Existing Ansible playbooks run through the Systems Manager document **AWS-ApplyAnsiblePlaybooks**, and Chef recipes through **AWS-ApplyChefRecipes**, often as State Manager associations.
 - Many teams move instead to immutable images (EC2 Image Builder) or containers, so there's less to configure on running servers.
 
-If an exam answer suggests OpsWorks for a new design, treat it as out of date.
+OpsWorks is not an option for new designs.
 
 ## Where infrastructure as code stops
 

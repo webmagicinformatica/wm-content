@@ -57,7 +57,7 @@ Images are versioned semantically (`1.2.0/3`), so you always know which build a 
 A golden image works with immutable deployments:
 
 1. The pipeline builds a new AMI after the monthly patch release, or whenever the parent image changes.
-2. Distribution updates the Auto Scaling group's **launch template** to a new version with the new AMI.
+2. Distribution updates the Auto Scaling group's **launch template** to a new version with the new AMI. The group uses it only if it references `$Latest` or `$Default` (and the new version is the default), or if you point it at the new version.
 3. An **instance refresh** replaces running instances gradually, with a minimum healthy percentage and automatic rollback.
 
 Nobody patches a running server. You replace it with one built from a tested image.

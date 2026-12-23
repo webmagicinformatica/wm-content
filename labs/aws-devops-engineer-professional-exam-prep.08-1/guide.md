@@ -46,7 +46,7 @@ aws ssm create-association --association-name dop-nginx --name AWS-RunShellScrip
 
 ## Step 3: Set up Inventory
 
-1. Open **Systems Manager > Inventory > Setup Inventory**.
+1. Open **Systems Manager > Inventory**. If the account already collects inventory (for example through Quick Setup), skip to step 5. Otherwise choose **Setup Inventory**.
 2. Name `dop-inventory`. Targets: **Manually selecting instances**, select `dop-web`.
 3. Schedule: every 30 minutes. Parameters: keep **Applications** and **Network configurations** enabled; you can disable the others.
 4. **Setup Inventory**. This creates an association with the `AWS-GatherSoftwareInventory` document.

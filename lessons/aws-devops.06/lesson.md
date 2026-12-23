@@ -43,7 +43,7 @@ Keep the SBOM as a build artifact: it is evidence of what shipped, and it lets y
 
 ## Acting on findings
 
-Inspector sends findings to **AWS Security Hub** and **Amazon EventBridge**, so you can notify owners or open tickets automatically. **Suppression rules** hide findings you have reviewed and accepted, so the gate doesn't fail forever on a risk you've decided to carry.
+Inspector can also **export SBOMs** for the resources it already scans (such as ECR images) to an S3 bucket, in CycloneDX or SPDX format. It sends findings to **AWS Security Hub** (the older product is now called Security Hub CSPM) and **Amazon EventBridge**, so you can notify owners or open tickets automatically. **Suppression rules** hide findings you have reviewed and accepted, so the gate doesn't fail forever on a risk you've decided to carry.
 
 ## Try it
 

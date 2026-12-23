@@ -19,7 +19,7 @@ AWS pipelines can start from several kinds of source:
 
 ## Event-driven, not polling
 
-Older pipelines checked the source on a timer. That is called polling. It is slow, it wastes API calls, and AWS recommends moving pipelines to event-based change detection. With connections, the provider sends a webhook. With CodeCommit, S3 and ECR, an EventBridge rule notices the change and starts the pipeline. If a question describes a pipeline that starts minutes late, polling is a likely cause.
+Older pipelines checked the source on a timer. That is called polling. It is slow, it wastes API calls, and AWS recommends moving pipelines to event-based change detection. With connections, the provider sends a webhook. With CodeCommit, S3 and ECR, an EventBridge rule notices the change and starts the pipeline. A pipeline that starts minutes after a change is often still polling.
 
 ## What the source stage hands to the build
 

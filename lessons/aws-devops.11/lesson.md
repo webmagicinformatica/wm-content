@@ -6,7 +6,7 @@ A CloudFormation stack reports `CREATE_COMPLETE` and the team moves on. Ten minu
 
 You can configure an instance with a **user data** script, but a long Bash script is hard to read and can't be re-applied safely. CloudFormation offers a declarative alternative: **`AWS::CloudFormation::Init` metadata** on the instance resource. It describes the desired state in sections:
 
-- `packages` (yum, dnf, apt, rpm, python and others), `groups`, `users`
+- `packages` (yum, apt, rpm, python and others; on Amazon Linux 2023 the `yum` key works because yum maps to dnf), `groups`, `users`
 - `sources` (download and unpack an archive), `files` (write files with content and permissions)
 - `commands` (run in alphabetical order of their keys) and `services` (enable, start and restart on change)
 - **configSets** to group configurations and run them in a chosen order
@@ -29,7 +29,7 @@ WebServer:
     AWS::CloudFormation::Init:
       config:
         packages:
-          dnf:
+          yum:
             httpd: []
         services:
           systemd:

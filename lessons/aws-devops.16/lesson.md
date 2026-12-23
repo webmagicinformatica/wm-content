@@ -9,7 +9,7 @@ Systems Manager can only manage a server that runs the **SSM Agent** and can rea
 - **Instance profile**: an IAM role with the managed policy **AmazonSSMManagedInstanceCore** attached to the EC2 instance.
 - **Default Host Management Configuration (DHMC)**: an account-level setting that gives every EC2 instance in a Region the permissions, without changing instance profiles (it needs IMDSv2).
 - **Hybrid activations**: on-premises servers and VMs register with an activation code and ID, and appear with an `mi-` prefix.
-- Private subnets need a NAT gateway or **VPC endpoints** for `ssm`, `ssmmessages` and `ec2messages`.
+- Private subnets need a NAT gateway or **VPC endpoints** for `ssm` and `ssmmessages` (older agent versions also need `ec2messages`).
 
 ## Inventory
 
