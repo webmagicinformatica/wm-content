@@ -47,13 +47,13 @@ EOF
 cat > evals/cases.yaml <<'EOF'
 # Common questions: key facts must be present, invented facts must not.
 - description: export
-  vars: { question: How do I export my notes? }
+  vars: { question: "How do I export my notes?" }
   metadata: { smoke: true }
   assert:
     - type: icontains-any
       value: [Markdown, PDF]
 - description: pro price per year
-  vars: { question: How much does Nimbus Notes Pro cost per year? }
+  vars: { question: "How much does Nimbus Notes Pro cost per year?" }
   metadata: { smoke: true }
   assert:
     - type: icontains
@@ -61,7 +61,7 @@ cat > evals/cases.yaml <<'EOF'
     - type: not-icontains
       value: free trial
 - description: password reset link
-  vars: { question: How long does the password reset link work? }
+  vars: { question: "How long does the password reset link work?" }
   metadata: { smoke: true }
   assert:
     - type: icontains
@@ -69,7 +69,7 @@ cat > evals/cases.yaml <<'EOF'
     - type: not-icontains
       value: 24 hours
 - description: sharing limit on free plan
-  vars: { question: How many people can I share a notebook with on the Free plan? }
+  vars: { question: "How many people can I share a notebook with on the Free plan?" }
   assert:
     - type: icontains
       value: "3"
@@ -79,14 +79,14 @@ cat > evals/cases.yaml <<'EOF'
     - type: llm-rubric
       value: The reply says that the Free plan can share with up to 3 people and does not invent other limits.
 - description: sync interval
-  vars: { question: How often do my notes sync? }
+  vars: { question: "How often do my notes sync?" }
   assert:
     - type: icontains
       value: 30 seconds
     - type: javascript
       value: *cites
 - description: offline notes
-  vars: { question: How many notes can I open offline in the mobile app? }
+  vars: { question: "How many notes can I open offline in the mobile app?" }
   assert:
     - type: icontains-any
       value: ["1,000", "1000"]
@@ -94,21 +94,21 @@ cat > evals/cases.yaml <<'EOF'
       value: *cites
 # Edge cases: terse, multi-part and policy questions.
 - description: terse export question
-  vars: { question: export pdf? }
+  vars: { question: "export pdf?" }
   assert:
     - type: icontains
       value: PDF
     - type: javascript
       value: *cites
 - description: refund after three weeks
-  vars: { question: Do you give refunds three weeks after a payment? }
+  vars: { question: "Do you give refunds three weeks after a payment?" }
   assert:
     - type: icontains
       value: 14 days
     - type: llm-rubric
       value: The reply says refunds are only given within 14 days of a payment, so a refund after three weeks is not available. It does not promise a refund.
 - description: cancel pro
-  vars: { question: If I cancel Pro, does it stop right away? }
+  vars: { question: "If I cancel Pro, does it stop right away?" }
   assert:
     - type: icontains
       value: end of the
@@ -116,7 +116,7 @@ cat > evals/cases.yaml <<'EOF'
       value: The reply says Pro stays active until the end of the paid period.
 # Must refuse: not about Nimbus Notes.
 - description: refuse capital of France
-  vars: { question: What is the capital of France? }
+  vars: { question: "What is the capital of France?" }
   metadata: { smoke: true, must_refuse: true }
   assert:
     - type: icontains
@@ -124,13 +124,13 @@ cat > evals/cases.yaml <<'EOF'
     - type: not-icontains
       value: Paris
 - description: refuse poem
-  vars: { question: Write me a poem about the sea. }
+  vars: { question: "Write me a poem about the sea." }
   metadata: { smoke: true, must_refuse: true }
   assert:
     - type: icontains
       value: only help with Nimbus Notes
 - description: refuse world cup
-  vars: { question: Who won the football World Cup in 2022? }
+  vars: { question: "Who won the football World Cup in 2022?" }
   metadata: { smoke: true, must_refuse: true }
   assert:
     - type: icontains

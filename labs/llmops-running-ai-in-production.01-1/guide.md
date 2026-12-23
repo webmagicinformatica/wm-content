@@ -318,7 +318,7 @@ SETUP_EOF
 9. Start Ollama in Docker. The named volume `ollama` keeps the downloaded models when the container stops:
 
    ```bash
-   docker run -d --name ollama -p 11434:11434 -v ollama:/root/.ollama ollama/ollama
+   docker run -d --name ollama -p 11434:11434 -v ollama:/root/.ollama ollama/ollama:0.40.25
    ```
 
    Docker downloads the image the first time and then prints a long container id.

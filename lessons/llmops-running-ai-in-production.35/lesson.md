@@ -33,7 +33,8 @@ Not every gap blocks a launch. Decide in advance which basics do. A reasonable s
 
 - no evals in CI for prompt and model changes;
 - no tracing, so a bad answer can't be explained;
-- no fallback and no kill switch, so an outage or a harmful answer can't be stopped quickly;
+- no fallback, so a provider outage takes the feature down;
+- no kill switch, so a harmful answer can't be stopped quickly;
 - no budget or quota, so cost can run away;
 - no runbook for the main alerts.
 

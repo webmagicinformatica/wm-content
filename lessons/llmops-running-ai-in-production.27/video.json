@@ -109,14 +109,14 @@
         "id": "k1",
         "scene": "code",
         "emo": "calm",
-        "text": "In the labs, the helpdesk keeps a daily token count per user. Before each call, it checks whether the new tokens would go over the budget."
+        "text": "In the labs, the helpdesk keeps a daily token count per user. Before each call, it checks whether that user has already used up the budget."
       },
       {
         "id": "k2",
         "scene": "code",
         "emo": "calm",
-        "text": "If they would, it answers with HTTP four twenty-nine and a clear message saying when to try again. Otherwise it adds the tokens to the count.",
-        "cap": "If they would, it answers with HTTP 429 and a clear message saying when to try again. Otherwise it adds the tokens to the count."
+        "text": "If so, it answers with HTTP four twenty-nine and a clear message saying when to try again. Otherwise it calls the model, then adds the tokens it used to the count.",
+        "cap": "If so, it answers with HTTP 429 and a clear message saying when to try again. Otherwise it calls the model, then adds the tokens it used to the count."
       },
       {
         "id": "k3",
@@ -270,8 +270,34 @@
         "id": "quotas",
         "template": "bullets",
         "title": "A quota stops the spend",
-        "items": [],
-        "cues": []
+        "items": [
+          "**Limit** per user, key or tenant",
+          "Return **429** with a retry time",
+          "**Log** and count every rejection",
+          "Higher quotas for **paid plans**"
+        ],
+        "cues": [
+          {
+            "line": "q0",
+            "keyword": "limit",
+            "action": "show"
+          },
+          {
+            "line": "q0b",
+            "keyword": "four twenty-nine",
+            "action": "show"
+          },
+          {
+            "line": "q0b",
+            "keyword": "log",
+            "action": "show"
+          },
+          {
+            "line": "q0d",
+            "keyword": "paid",
+            "action": "show"
+          }
+        ]
       },
       {
         "id": "code",
@@ -281,7 +307,7 @@
           "**429** with a clear message",
           "Shared store or **gateway** in production"
         ],
-        "code": "def check_budget(user: str, tokens: int) -> None:\n    key = (user, datetime.date.today())\n\n    if _used.get(key, 0) + tokens > DAILY_TOKEN_BUDGET:\n        raise HTTPException(429, \"Daily limit reached; try again tomorrow\")\n\n    _used[key] = _used.get(key, 0) + tokens",
+        "code": "def over_budget(user: str) -> bool:\n    return _used.get((user, date.today()), 0) >= DAILY_TOKEN_BUDGET\n\ndef spend(user: str, tokens: int) -> None:\n    key = (user, date.today())\n    _used[key] = _used.get(key, 0) + tokens\n\nif over_budget(q.user):  # in /ask, before the model call\n    raise HTTPException(429, \"Daily token budget used up; try again tomorrow\")",
         "language": "python",
         "cues": [
           {

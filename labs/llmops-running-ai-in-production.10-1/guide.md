@@ -309,14 +309,16 @@ kubectl get pods
 
     A line of `200` codes starts to grow.
 
-12. In the first terminal, record why you are changing, point the Deployment at the v2 ConfigMap, and watch the rolling update:
+12. In the first terminal, point the Deployment at the v2 ConfigMap, record why you changed it, and watch the rolling update:
 
     ```bash
-    kubectl annotate deployment/helpdesk kubernetes.io/change-cause="prompt answer_v2" --overwrite
     kubectl patch deployment helpdesk --type=json \
       -p='[{"op": "replace", "path": "/spec/template/spec/containers/0/envFrom/0/configMapRef/name", "value": "helpdesk-config-v2"}]'
+    kubectl annotate deployment/helpdesk kubernetes.io/change-cause="prompt answer_v2" --overwrite
     kubectl rollout status deployment/helpdesk
     ```
+
+    Annotate after the patch: Kubernetes copies the Deployment's change cause to its current revision, so annotating first would label revision 1 with `prompt answer_v2` too.
 
     `rollout status` reports `Waiting for deployment "helpdesk" rollout to finish: 1 out of 2 new replicas have been updated...` and then `successfully rolled out`. In the probe terminal, every code stays `200`: no request failed during the rollout.
 

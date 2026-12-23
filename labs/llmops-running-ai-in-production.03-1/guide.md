@@ -204,10 +204,13 @@ def ask(q: Question):
         "latency_ms": result["latency_ms"],
         "cached": False,
     }
-    cache.put(key, body)
+    if result["answered_by"] == "primary":  # a fallback answer must not be cached under the primary's key
+        cache.put(key, body)
     return body
 EOF
 ```
+
+   Only answers from the primary model are cached. The cache key names the primary model, so storing a fallback answer under it would keep serving the fallback's answer after the primary recovers.
 
 4. The cache would make `scripts/load.py` measure cache hits instead of the model. Replace it with a version that tags each question so it is unique:
 

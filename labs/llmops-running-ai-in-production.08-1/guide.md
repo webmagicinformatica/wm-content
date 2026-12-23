@@ -318,7 +318,8 @@ def answer(q):
         "cached": False,
     }
     cost.spend(q.user, result["input_tokens"] + result["output_tokens"])
-    cache.put(key, body)
+    if result["answered_by"] == "primary":  # a fallback answer must not be cached under the primary's key
+        cache.put(key, body)
     return body
 
 

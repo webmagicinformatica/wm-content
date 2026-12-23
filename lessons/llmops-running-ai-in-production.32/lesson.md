@@ -48,7 +48,7 @@ The result is lower latency under load and better use of expensive GPUs than rou
 - **KV-cache-aware routing**, so requests with a shared prefix go where that prefix is already cached;
 - **disaggregated prefill and decode**, running the compute-heavy prefill and the memory-heavy decode on separate pods that can scale independently.
 
-Several platforms build on these pieces; for example, GKE Inference Gateway uses llm-d's endpoint picker. You don't need llm-d for a small deployment; it matters at larger scale, with many replicas and long shared prompts.
+Managed inference gateways from cloud providers build on the same pieces. You don't need llm-d for a small deployment; it matters at larger scale, with many replicas and long shared prompts.
 
 ## Autoscaling and GPU cost
 

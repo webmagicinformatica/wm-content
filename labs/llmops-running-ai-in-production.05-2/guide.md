@@ -67,7 +67,7 @@ jobs:
     timeout-minutes: 20
     services:
       ollama:
-        image: ollama/ollama
+        image: ollama/ollama:0.40.25
         ports:
           - 11434:11434
     env:
@@ -123,7 +123,7 @@ EOF
 ```
 
    How it works:
-   - `services.ollama` starts the `ollama/ollama` image next to the job, with port 11434 published on the runner, so the app reaches it at `localhost:11434`.
+   - `services.ollama` starts the pinned `ollama/ollama:0.40.25` image next to the job, with port 11434 published on the runner, so the app reaches it at `localhost:11434`.
    - The job uses the smaller `qwen2.5:0.5b` for both primary and fallback, so the runs stay short on a CPU runner; `PROMPT_VERSION` is `answer_v2`, the version you would ship.
    - `--filter-metadata smoke=true` runs only the six smoke cases: three factual questions and the three must-refuse questions. They use code checks only, so no judge model is needed in CI.
    - promptfoo normally exits with an error when any case fails. `PROMPTFOO_FAILED_TEST_EXIT_CODE: "0"` hands that decision to the gate, which tolerates one wrong answer out of six (non-determinism) but never a failed refusal.

@@ -51,7 +51,7 @@ Every alert links to a short runbook:
 
 ```markdown
 ## Alert: HelpdeskFallbackRateHigh
-Means: over 20% of answers came from the fallback model for 10 minutes.
+Means: over 20% of answers came from the fallback model for 1 minute.
 First checks:
 1. Primary model health: Ollama or provider status, error logs
 2. Latency, timeouts and 429s on the primary model

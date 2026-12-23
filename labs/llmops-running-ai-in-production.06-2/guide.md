@@ -236,7 +236,8 @@ def answer(q):
         "latency_ms": result["latency_ms"],
         "cached": False,
     }
-    cache.put(key, body)
+    if result["answered_by"] == "primary":  # a fallback answer must not be cached under the primary's key
+        cache.put(key, body)
     return body
 
 

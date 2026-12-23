@@ -79,7 +79,7 @@ Every distinct combination of label values is a separate time series. Label by *
 
 ## Worked example
 
-The helpdesk dashboard shows p95 latency rising from 4 to 9 seconds at 10:00. Tokens per minute for `qwen2.5:1.5b` are flat, but input tokens per request doubled. Errors are flat, and fallbacks are zero. The quality row shows no change. The likely cause is longer prompts, perhaps a retrieval change adding more context. A trace from 10:05 confirms it: the `build_prompt` span shows twice as many retrieved chunks.
+The helpdesk dashboard shows p95 latency rising from 4 to 9 seconds at 10:00. Requests per minute are flat, but input tokens per request doubled. Errors are flat, and fallbacks are zero. The quality row shows no change. The likely cause is longer prompts, perhaps a retrieval change adding more context. A trace from 10:05 confirms it: the `build_prompt` span shows twice as many retrieved chunks.
 
 ## Try it
 

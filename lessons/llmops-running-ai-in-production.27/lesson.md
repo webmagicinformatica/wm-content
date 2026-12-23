@@ -41,14 +41,19 @@ A budget alert tells you; a quota stops it. Give each user, API key or tenant a 
 In the labs, the helpdesk keeps a per-user daily token budget and answers 429 once it is used up:
 
 ```python
-def check_budget(user: str, tokens: int) -> None:
-    key = (user, datetime.date.today())
-    if _used.get(key, 0) + tokens > DAILY_TOKEN_BUDGET:
-        raise HTTPException(429, "Daily limit reached; try again tomorrow")
+def over_budget(user: str) -> bool:
+    return _used.get((user, date.today()), 0) >= DAILY_TOKEN_BUDGET
+
+def spend(user: str, tokens: int) -> None:
+    key = (user, date.today())
     _used[key] = _used.get(key, 0) + tokens
+
+# in /ask, before calling the model:
+if over_budget(q.user):
+    raise HTTPException(429, "Daily token budget used up; try again tomorrow")
 ```
 
-An in-memory counter works for one process; in production, keep counters in a shared store or enforce them at the gateway.
+After each answer, `/ask` calls `spend()` with the tokens the model used. An in-memory counter works for one process; in production, keep counters in a shared store or enforce them at the gateway.
 
 ## Unit economics
 
