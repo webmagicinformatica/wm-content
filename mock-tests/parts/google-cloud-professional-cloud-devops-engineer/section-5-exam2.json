@@ -1,0 +1,152 @@
+[
+  {
+    "exam": 2,
+    "objective": "5.1 Agent performance monitoring",
+    "type": "single",
+    "prompt": "A team monitors its document-drafting agent with dashboards of request latency and of input and output token counts per request. After a prompt change last week, p95 latency rose from 8 to 19 seconds. Input tokens per request are unchanged, output tokens per request have more than doubled, and tool call latency is unchanged. What is the most likely cause?",
+    "options": [
+      "The model endpoint is overloaded and is queuing the agent's requests before it processes them.",
+      "The agent's tool calls fail more often after the change and are retried until they succeed.",
+      "The new prompt makes the model generate much longer responses, which take longer to produce.",
+      "The larger prompt takes longer to send to the model, which adds network time to each request."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "A model generates output tokens one after another, so generation time grows with the length of the response. Output tokens per request doubled with the prompt change while input tokens and tool latency stayed flat, which points to longer responses. Asking for concise output, or setting a sensible output limit, would bring latency and cost back down.\n\n- Endpoint queuing would raise latency without changing the number of output tokens per request.\n- Failing and retried tool calls would show in tool call latency, which is unchanged.\n- Input tokens are unchanged, so the prompt is not larger and does not take longer to send.",
+    "references": [
+      {
+        "title": "Prompt design strategies",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/prompts/prompt-design-strategies"
+      },
+      {
+        "title": "Cloud Trace overview",
+        "url": "https://cloud.google.com/trace/docs/overview"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.2 Optimizing GKE costs",
+    "type": "single",
+    "prompt": "A GKE Standard cluster with the cluster autoscaler runs 50 Deployments. Monitoring shows that most Pods use under a quarter of the CPU and memory they request, so nodes are added even though they are mostly idle. The team wants evidence-based request values without Pods being restarted automatically during the review. What should you do?",
+    "options": [
+      "Configure a Vertical Pod Autoscaler for each Deployment in recommendation mode and lower the requests it suggests.",
+      "Increase the machine type of the node pool so that each node can fit more of the oversized Pods.",
+      "Disable the cluster autoscaler so that the node pool cannot add nodes for Pods that request too much.",
+      "Remove the CPU and memory requests from every Deployment so that the scheduler packs Pods densely."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Node count follows Pod requests, so oversized requests waste nodes. A Vertical Pod Autoscaler with its update mode set to `Off` only produces recommendations based on observed usage, without restarting Pods, and the team can then set requests to match real needs so that the autoscaler removes surplus nodes.\n\n- Larger nodes fit the same oversized requests; the reserved but unused capacity remains.\n- Disabling the cluster autoscaler leaves Pods unschedulable when real demand grows.\n- Pods without requests get no guaranteed resources, can starve each other and make scheduling and HPA unreliable.",
+    "references": [
+      {
+        "title": "Vertical Pod autoscaling",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/concepts/verticalpodautoscaler"
+      },
+      {
+        "title": "Configure vertical Pod autoscaling",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/how-to/vertical-pod-autoscaling"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.2 Optimizing Cloud Run costs",
+    "type": "single",
+    "prompt": "An internal approvals API on Cloud Run gets a few hundred requests a day, mostly during office hours, and does no work outside requests. It was configured with instance-based billing and a minimum of three instances when it was launched, and it is now one of the team's most expensive services. Users accept a short delay on the first request after idle periods. What should you do?",
+    "options": [
+      "Keep instance-based billing and raise the concurrency so that each instance handles more requests.",
+      "Keep the minimum of three instances and move the service to a region with lower resource prices.",
+      "Lower the memory limit of each instance and keep the current billing and minimum instance settings.",
+      "Switch to request-based billing and set minimum instances to zero so that idle time is not billed."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "With instance-based billing, instances are charged for their whole lifetime, and minimum instances keep three of them running all day. For a low-traffic service with no background work, request-based billing charges only while requests are processed, and scaling to zero removes the cost of idle instances; the only trade-off is the cold start that users accept.\n\n- Higher concurrency does not help when the instances are idle most of the day under instance-based billing.\n- A different region changes the rate, not the fact that idle instances are billed around the clock.\n- Less memory lowers the rate a little but still pays for three idle instances all day.",
+    "references": [
+      {
+        "title": "Billing settings for services",
+        "url": "https://cloud.google.com/run/docs/configuring/billing-settings"
+      },
+      {
+        "title": "Set minimum instances for services",
+        "url": "https://cloud.google.com/run/docs/configuring/min-instances"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.2 Infrastructure cost planning",
+    "type": "single",
+    "prompt": "A regional newspaper serves downloadable PDF archives to readers who are almost all in the same country as its Google Cloud region. Each file is personalized with the reader's subscription details, so it cannot be cached. Internet egress is the largest item on the bill, and readers accept slightly higher latency. What should you do to lower costs?",
+    "options": [
+      "Put Cloud CDN in front of the download service so that the files are served from edge caches.",
+      "Use the Standard Network Tier for the download service's external IP addresses and load balancer.",
+      "Use the Premium Network Tier so that traffic stays on Google's network until it reaches readers.",
+      "Move the download service to a multi-region deployment so that each reader is served nearby."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Standard Tier routes outbound traffic over the public internet close to the region instead of carrying it on Google's global network, at a lower egress price. It suits regional audiences that accept slightly lower network performance.\n\n- Cloud CDN saves egress only for cacheable content, and these files are personalized per reader.\n- Premium Tier gives the best global performance at a higher price, the opposite of the goal for a regional audience.\n- A multi-region deployment adds infrastructure cost for readers who are already near the single region.",
+    "references": [
+      {
+        "title": "Network Service Tiers overview",
+        "url": "https://cloud.google.com/network-tiers/docs/overview"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.2 Provisioned Throughput",
+    "type": "single",
+    "prompt": "A bank's customer-facing chat agent sends a steady, high volume of real-time requests to a Gemini model all day. During busy periods, some requests fail with `429` errors because shared capacity is not available, and finance wants model costs to be predictable from month to month. What should you recommend?",
+    "options": [
+      "Send the requests through batch prediction so that they are processed in larger, cheaper groups.",
+      "Add client retries with exponential backoff so that requests that fail with `429` succeed later.",
+      "Purchase Provisioned Throughput for the model so that capacity is reserved at a fixed cost.",
+      "Switch the agent to a larger Gemini model so that each request is handled with more capacity."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Provisioned Throughput is a fixed-cost, fixed-term subscription that reserves throughput for a model. It suits steady, real-time production traffic such as chat agents: it removes capacity errors for traffic within the reservation and makes model costs predictable.\n\n- Batch prediction is for asynchronous jobs, not real-time chat responses.\n- Retries with backoff smooth brief errors but add latency and do not guarantee capacity or predict costs.\n- A larger model does not reserve capacity and usually costs more per request.",
+    "references": [
+      {
+        "title": "Provisioned Throughput overview",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/provisioned-throughput/overview"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.2 Optimizing resource usage",
+    "type": "multiple",
+    "prompt": "A software company runs several products in shared Google Cloud projects. Finance cannot tell how much each product team and each environment costs, so no one owns optimization work. The FinOps lead wants a monthly cost report per team and environment that analysts can query with SQL. Which two actions should you take? (Choose two.)",
+    "options": [
+      "Apply consistent labels, such as `team` and `env`, to resources through the infrastructure-as-code modules.",
+      "Create a separate Cloud Billing account for each product team and move the shared projects between them.",
+      "Create a budget for each shared project so that alerts show which product team is spending the most.",
+      "Enable the detailed Cloud Billing export to BigQuery and group the cost data by the label values.",
+      "Turn on Active Assist recommendations so that each recommendation shows which team owns the resource."
+    ],
+    "correct": [
+      0,
+      3
+    ],
+    "explanation": "Labels attach ownership to resources, and they appear in the Cloud Billing export to BigQuery. Applying them consistently through infrastructure as code and grouping the exported cost data by label gives a SQL-queryable cost report per team and environment.\n\n- Billing accounts belong to projects, so separate accounts cannot divide the cost of resources that share a project.\n- Budgets alert on spend for their scope; on a shared project they cannot split costs between teams.\n- Recommendations help reduce waste but do not allocate costs or show ownership by themselves.",
+    "references": [
+      {
+        "title": "Export Cloud Billing data to BigQuery",
+        "url": "https://cloud.google.com/billing/docs/how-to/export-data-bigquery"
+      },
+      {
+        "title": "Creating and managing labels",
+        "url": "https://cloud.google.com/resource-manager/docs/creating-managing-labels"
+      }
+    ]
+  }
+]
