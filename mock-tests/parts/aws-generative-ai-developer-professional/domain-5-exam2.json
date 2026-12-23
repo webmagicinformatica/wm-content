@@ -1,0 +1,188 @@
+[
+  {
+    "exam": 2,
+    "objective": "5.1 Collecting user ratings on answers",
+    "type": "single",
+    "prompt": "A company's internal assistant has no way to learn which answers users find unhelpful. The product team wants thumbs-up and thumbs-down ratings with an optional comment on each answer, and the ML team must be able to join every rating to the exact prompt, prompt version, retrieved passages and response that produced it, to find patterns and build test cases. What should the developer build?",
+    "options": [
+      "A weekly email survey that asks every user to rate the assistant overall from 1 to 5 and to describe any problems in a free-text box.",
+      "A CloudWatch alarm on the `InvocationClientErrors` metric, treating each client error as a negative rating from a user.",
+      "A feedback API in API Gateway and Lambda that stores each rating under an interaction ID also logged with the prompt and response.",
+      "A guardrail that counts how often it intervenes on outputs, using each intervention as a thumbs-down rating for that answer."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Per-answer feedback is only useful if it can be traced to what produced the answer. Giving each interaction an ID, logging the prompt version, retrieved passages and response under that ID, and storing ratings with the same ID (for example in DynamoDB through API Gateway and Lambda) lets the team analyze failures and turn them into regression tests.\n- **A weekly survey** gives an overall impression but cannot be tied to individual answers.\n- **Client error counts** measure failed API calls, not whether successful answers were helpful.\n- **Guardrail interventions** measure policy violations, not answer quality as users see it.",
+    "references": [
+      {
+        "title": "What is Amazon API Gateway?",
+        "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html"
+      },
+      {
+        "title": "What is Amazon DynamoDB?",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.1 Comparing generator models for a RAG assistant",
+    "type": "single",
+    "prompt": "A team keeps its Amazon Bedrock knowledge base fixed and wants to choose between two response generator models. Reviewers have seen answers that include claims not supported by the retrieved passages, and citations that point to passages that do not support the cited claim. The team has 300 questions with reference answers and wants a managed, repeatable comparison. What should the team run?",
+    "options": [
+      "Retrieve-only RAG evaluation jobs on the knowledge base, comparing the context relevance and context coverage scores.",
+      "Automatic model evaluation jobs on a general question-answering dataset, comparing the two models' accuracy scores.",
+      "A load test that sends the 300 questions to both models in parallel and compares their average response latency.",
+      "Retrieve-and-generate RAG evaluation jobs for both generator models, comparing faithfulness and citation precision."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "A retrieve-and-generate RAG evaluation scores the generated responses together with the retrieved context. Faithfulness measures whether responses avoid claims not supported by the retrieved texts, and citation precision measures whether cited passages were cited correctly, which are the two problems reviewers saw.\n- **Retrieve-only evaluation** scores the retrieved passages only; with the knowledge base fixed, it would give the same result for both generators.\n- **A general QA benchmark** does not use the team's knowledge base, so it cannot measure grounding or citations.\n- **A latency test** says nothing about unsupported claims or wrong citations.",
+    "references": [
+      {
+        "title": "Evaluate the performance of RAG sources using Amazon Bedrock evaluations",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation-kb.html"
+      },
+      {
+        "title": "Use metrics to understand RAG system performance",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-evaluation-metrics.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.1 Validating a GenAI app continuously after releases",
+    "type": "single",
+    "prompt": "A travel booking assistant is updated often: prompts, retrieval settings and model versions change. Twice, a release passed offline tests but broke a key journey in production: asking for a hotel, refining dates and receiving a valid booking link. The team wants to detect such breaks within minutes of a release and at any time afterward, without waiting for user reports. What should the developer add?",
+    "options": [
+      "A CloudWatch alarm on the Lambda `Errors` metric, because a broken journey always raises an exception in the backend.",
+      "CloudWatch Synthetics canaries that run the scripted journey every few minutes, check the answers and alarm on failure.",
+      "A monthly human review of 50 random production conversations, scored by the support team against a written quality checklist.",
+      "Model invocation logging to Amazon S3, so that the team can review the conversations after users report broken journeys."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Synthetic user workflows test the real production path continuously. CloudWatch Synthetics canaries can script the multi-turn journey, assert on the responses (for example, that a valid booking link is returned) and raise an alarm within minutes of a regression.\n- **The Lambda `Errors` metric** misses broken answers that are returned successfully, which is the common GenAI failure.\n- **A monthly human review** is far too slow to catch a release that breaks a journey.\n- **Invocation logs** help investigate after the fact but do not detect anything on their own.",
+    "references": [
+      {
+        "title": "Synthetic monitoring (canaries)",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.2 Timeouts with a new JSON schema",
+    "type": "single",
+    "prompt": "A team switched an extraction service to Converse structured outputs with a new JSON schema. In each new deployment, the first requests that use the schema fail with a client read timeout after 60 seconds, but later requests with the same schema succeed with normal latency. Requests that use a schema already in use for a while never time out. What is the most likely cause and fix?",
+    "options": [
+      "The schema is too large for the model's context window; split it into several smaller schemas and merge the partial results.",
+      "First use of a new schema compiles a grammar, which can take over a minute; set the read timeout to 120 seconds or more.",
+      "The account is being throttled on the first requests; request a higher tokens-per-minute quota for the model in the Region.",
+      "The schema sets `additionalProperties` to false; remove it from every object so that the model generates the output faster."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "With structured outputs, the first request that uses a new schema compiles a grammar, which can take up to about 90 seconds; the compiled grammar is then cached, so later requests have normal latency. AWS recommends a client read timeout of at least 120 seconds.\n- **Context window size** would fail every request with the schema, not only the first ones.\n- **Throttling** returns a `ThrottlingException` rather than a read timeout, and does not depend on whether a schema is new.\n- **`additionalProperties: false`** is required on every object; removing it causes a validation error.",
+    "references": [
+      {
+        "title": "Get validated JSON results from models",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.2 Connection resets on long-running requests",
+    "type": "multiple",
+    "prompt": "An Amazon ECS service in private subnets calls Amazon Bedrock through a NAT gateway with the AWS SDK for Python (Boto3). Requests that use long reasoning or stream large responses sometimes fail with connection resets, and the first call after an idle period sometimes takes over a minute. Short requests work. AWS documents a fixed 350-second idle timeout for NAT gateways. Which two changes together fix this? (Choose two.)",
+    "options": [
+      "Enable TCP keep-alive in the Bedrock client, for example with `tcp_keepalive=True` in the Boto3 `Config` object.",
+      "Raise the SDK's maximum retry attempts so that requests whose connection was reset are sent again more times.",
+      "Lower the operating system's TCP keep-alive time well below 350 seconds, for example in the ECS task's settings.",
+      "Raise `maxTokens` for the long requests so that the model has room to finish before the connection is closed.",
+      "Move the service to a public subnet with public IP addresses so that the calls to Amazon Bedrock avoid the NAT gateway."
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "Idle TCP connections through a NAT gateway are dropped silently after 350 seconds. Keep-alive needs two settings working together: the SDK must enable TCP keep-alive on its sockets, and the operating system's keep-alive time (2 hours by default on Linux) must be shorter than the idle timeout. Setting only one has no effect.\n- **More retries** repeat long, expensive requests and do not stop connections from being dropped.\n- **A higher `maxTokens`** makes responses longer, not the connection more stable.\n- **Public subnets** weaken the network design and are not the documented fix; the same applies to interface endpoints, which have the same idle timeout.",
+    "references": [
+      {
+        "title": "Troubleshooting Amazon Bedrock API Error Codes",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/troubleshooting-api-error-codes.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.2 Wrong answers about figures in tables",
+    "type": "single",
+    "prompt": "A knowledge base built from financial reports in PDF answers narrative questions well, but answers about figures that appear in tables are often wrong or missing, although the tables are clearly in the source files. The data source uses the default parser and fixed-size chunking. What should the developer do?",
+    "options": [
+      "Raise the number of retrieved results so that more chunks from each report reach the model when it answers a question.",
+      "Switch the generation model to a larger one that is better at reading numbers in the passages it receives as context.",
+      "Turn on hybrid search so that the exact figures in the questions are matched as keywords in the text of the chunks.",
+      "Use Amazon Bedrock Data Automation or a foundation model as the parser, then re-ingest the reports."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "The default parser outputs only text, so table structure in PDFs is lost and the numbers lose their row and column meaning. AWS recommends Bedrock Data Automation or a foundation model as the parser for documents with tables, figures and charts, followed by a re-ingestion.\n- **More retrieved results** only adds more chunks with the same broken table text.\n- **A larger model** cannot recover structure that parsing already removed.\n- **Hybrid search** helps match exact terms, but the matched text is still a flattened table without its structure.",
+    "references": [
+      {
+        "title": "Parsing options for your data source",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-advanced-parsing.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.2 Input-length errors from retrieved context",
+    "type": "single",
+    "prompt": "A RAG application calls `RetrieveAndGenerate` with five results. Most questions work, but questions about the company's long engineering standards fail with an error that the input is too long for the model. Earlier, to keep each standard together, an engineer had set the knowledge base data source to no chunking. What is the most likely cause and the best fix?",
+    "options": [
+      "With no chunking, each standard is a single huge chunk, so five results overflow the context; re-ingest with a chunking strategy.",
+      "The embedding model cannot read long documents, so retrieval returns empty results; switch to an embedding model with more dimensions.",
+      "The model's `maxTokens` value is too low for long answers; raise `maxTokens` so that the input fits alongside the output.",
+      "The knowledge base needs a reranker, because without one it returns duplicate chunks that make the prompt too long for the model."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "With no chunking, each file becomes one chunk, so retrieving five long standards sends whole documents to the model and exceeds its context window. Re-ingesting with a chunking strategy, such as hierarchical chunking to keep surrounding context, keeps each retrieved unit to a manageable size.\n- **More embedding dimensions** does not change chunk size, and the error is about the generation input, not empty results.\n- **Raising `maxTokens`** reserves more room for output and leaves less for input.\n- **A reranker** reorders results; it does not make whole-document chunks smaller.",
+    "references": [
+      {
+        "title": "How content chunking works for knowledge bases",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-chunking.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.2 Answers that copy the prompt's examples",
+    "type": "single",
+    "prompt": "To improve tone, a developer added three few-shot examples to a retailer's support prompt. All three are about refunds for shoes. Since then, answers about electronics and furniture sometimes mention shoes or reuse sentences from the examples word for word. The rest of the prompt did not change. What should the developer do?",
+    "options": [
+      "Use varied examples across products in `<example>` tags, say they show tone only, and retest on a fixed question set.",
+      "Raise `temperature` so that the model produces more varied wording and stops reusing the exact sentences from the examples.",
+      "Remove the system prompt and keep only the three examples, so that the model has fewer instructions that could conflict.",
+      "Raise `maxTokens` so that the model has room to write a complete answer instead of falling back on sentences from the examples."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The model is over-fitting to narrow, undelimited examples. Diverse examples that cover different products, clear delimiters such as `<example>` tags and an instruction that they illustrate tone rather than content reduce copying, and rerunning a fixed test set confirms the fix.\n- **A higher temperature** adds randomness and can still copy the examples' content.\n- **Removing the system prompt** leaves the examples as the main signal, which makes copying worse.\n- **A higher `maxTokens`** only allows longer output; length is not the cause.",
+    "references": [
+      {
+        "title": "Prompt engineering concepts",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-engineering-guidelines.html"
+      }
+    ]
+  }
+]
