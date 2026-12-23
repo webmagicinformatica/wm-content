@@ -66,7 +66,7 @@ Before you call it finished:
 
 1. **Problem (about 20 seconds):** what you wanted to show or solve. "I wanted to show I can take a small app from code to a published, tested container."
 2. **Design (about 40 seconds):** the main parts and why. "Flask app, slim Docker image as a non-root user, GitHub Actions that tests on pull requests and publishes to GitHub Container Registry with the built-in token."
-3. **One challenge (about 40 seconds):** a real problem and how you solved it. "The first push failed with permission denied; I learned the job needs `packages: write`."
+3. **One challenge (about 40 seconds):** a real problem and how you solved it. Use a challenge you really hit; for example: "The first push failed with permission denied; I learned the job needs `packages: write`."
 4. **Result (about 20 seconds):** what exists now and what you'd do next. "Version 1.0.0 is published and anyone can run it with one command. Next I'd add a deployment stage."
 
 Practise it out loud with a timer. Then stop and let the interviewer choose what to dig into.

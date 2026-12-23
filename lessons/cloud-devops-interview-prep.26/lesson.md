@@ -17,8 +17,8 @@ If the log isn't enough, use **Re-run jobs > Re-run failed jobs** and tick **Ena
 A worked example from a Python project:
 
 ```text
-Run python -m pytest -q
-F.                                                   [100%]
+Run pytest -q
+.F                                                   [100%]
 FAILED test_app.py::test_healthz - assert 500 == 200
 1 failed, 1 passed in 0.41s
 Error: Process completed with exit code 1.
@@ -60,7 +60,7 @@ The pipeline succeeded and the new version is live, but users see errors.
    kubectl rollout status deployment/shop-app
    ```
 
-   Without Kubernetes, the same idea applies: deploy the previous tag again, for example by setting the image in your Compose file back to `ghcr.io/my-org/devops-portfolio-app:<previous-sha>` and running `docker compose up -d`.
+   Without Kubernetes, the same idea applies: deploy the previous tag again, for example by setting `image:` in your Compose file to `ghcr.io/<your-username>/devops-portfolio-app:<previous-sha>` (in place of `build: .`) and running `docker compose up -d`.
 3. **Confirm recovery:** the error rate drops and health checks pass.
 4. **Then investigate:** compare the two versions, read the logs from the failed release, and reproduce the problem in a test environment.
 
@@ -78,7 +78,7 @@ Interviewers prefer a real story to a list. If you built the portfolio pipeline,
 1. **What broke:** "A pull request changed the health endpoint and the test job failed."
 2. **How you found it:** "I opened the failed run and read the first failed test, not the last line."
 3. **What you did:** "I fixed the handler, pushed, and the checks went green before merge."
-4. **What you changed:** "I made the test job a required check, so a red build can't be merged."
+4. **What you changed:** "I made the test job a required check, so a red build can't be merged." Only say this if you did it: in your repository, **Settings > Rules > Rulesets** can require the `test` check on `main`.
 
 ## Try it
 

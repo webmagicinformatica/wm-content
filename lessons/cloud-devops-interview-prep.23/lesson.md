@@ -85,7 +85,7 @@ A team deploys a new version at 8:50 pm. At 9:00 pm users get 502s.
 
 ## Try it
 
-1. In any Linux terminal (a GitHub Codespace works), run `dig +short example.com` and note the address.
+1. In any Linux terminal (a GitHub Codespace works), run `dig +short example.com` and note the address (if `dig` is missing, run `sudo apt-get update && sudo apt-get install -y dnsutils`, or use `nslookup example.com`).
 2. Run `curl -sv https://example.com/ -o /dev/null` and find the connected address, the certificate's expiry date and the status code in the output.
 3. Start a small web server: `python3 -m http.server 8080 &`.
 4. Run `ss -tlnp` and find the line for port 8080 and its process.

@@ -2,7 +2,7 @@
 
 **Goal:** Start a small Docker Compose stack that has two faults: one container keeps exiting and restarting, and another runs but fails its health check. You find each cause with `docker compose ps`, `docker compose logs` and `docker inspect`, fix the wrong environment variable and the wrong port, check that both services are healthy, and add both cases to `docs/troubleshooting-notes.md`.
 
-**Where and cost:** Continue in your `devops-portfolio-app` Codespace from the previous lab. Allow about 15 minutes. It uses two small public images (`postgres:16-alpine` and `nginx:1.27-alpine`) and counts against your personal account's free Codespaces allowance; stop the Codespace when you finish.
+**Where and cost:** Continue in your `devops-portfolio-app` Codespace from the previous lab. Allow about 15 minutes. It uses two small public images (`postgres:16-alpine` and `nginx:1.28-alpine`) and counts against your personal account's free Codespaces allowance; stop the Codespace when you finish.
 
 ## Before you start
 
@@ -38,7 +38,7 @@
          retries: 5
 
      web:
-       image: nginx:1.27-alpine
+       image: nginx:1.28-alpine
        restart: unless-stopped
        ports:
          - "8081:80"
@@ -164,7 +164,7 @@
 
 ## Step 6: Add both cases to your notes
 
-1. Open `docs/troubleshooting-notes.md` in `devops-portfolio-app` (from the previous lab) and add:
+1. Open `docs/troubleshooting-notes.md` in `devops-portfolio-app` (from the previous lab) and add the two cases below. They use a shorter layout (symptom, cause, the command that found it, fix, prevent), which suits a single fault; Cases 1 and 2 kept the full clarify, isolate, fix, prevent steps. Both layouts are fine in one notes file:
 
    ```markdown
    ## Case 3: database container keeps restarting
@@ -204,7 +204,7 @@
    cd ~/lab-compose && docker compose down && cd ~ && rm -rf ~/lab-compose
    ```
 
-   `docker compose down` removes both containers and the `lab08_default` network. To free the image space as well, you can run `docker image rm postgres:16-alpine nginx:1.27-alpine`.
+   `docker compose down` removes both containers and the `lab08_default` network. To free the image space as well, you can run `docker image rm postgres:16-alpine nginx:1.28-alpine`.
 
 2. Keep `docs/troubleshooting-notes.md` in your repository as interview material.
 3. Stop the Codespace: on github.com go to **Your codespaces**, click **...** next to it and choose **Stop codespace**.

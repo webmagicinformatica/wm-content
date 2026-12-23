@@ -10,7 +10,7 @@ IaC means describing infrastructure in text files that a tool reads and applies.
 - **Reviewable:** changes go through pull requests, so someone can read them before they happen.
 - **Traceable:** Git history shows who changed what and why.
 
-Terraform is the most widely asked-about IaC tool in cloud and DevOps job descriptions, so it is a sensible choice for a portfolio. The same ideas apply to OpenTofu, Bicep, CloudFormation and Pulumi.
+Terraform appears in many cloud and DevOps job descriptions, so it is a sensible choice for a portfolio. The same ideas apply to OpenTofu, Bicep, CloudFormation and Pulumi.
 
 ## Terraform basics to explain
 
@@ -119,7 +119,7 @@ This example uses AWS because its provider is common in job descriptions; an Azu
       - run: terraform validate
 ```
 
-`init -backend=false` downloads the provider but skips remote state, and `validate` doesn't call the cloud API, so the job needs no secrets and costs nothing. A reviewer sees a green check on every pull request that touches `infra/`.
+`init -backend=false` downloads the provider but skips remote state, and `validate` doesn't call the cloud API, so the job needs no secrets and costs nothing. A reviewer sees a green check, or a clear failure, on every pull request.
 
 ## If you deploy to a real cloud
 

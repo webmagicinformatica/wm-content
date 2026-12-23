@@ -80,7 +80,7 @@ After each session, write down the questions you answered badly, with a note on 
 
 ## A worked example
 
-Asha is preparing for an SRE role. On Monday she records her answer to "What happens when a pod is stuck Pending?" It runs for three and a half minutes and never mentions `kubectl describe pod`. Her notes say: too long, missed the first command. She rewrites the answer around the four causes she knows and the command that shows them. A week later she records it again: under two minutes, with the command first. She moves it off her weak list.
+Asha is preparing for an SRE role. On Monday she records her answer to "What happens when a pod is stuck Pending?" It runs for three and a half minutes and never mentions `kubectl describe pod`. Her notes say: too long, missed the first command. She rewrites the answer around the causes she knows and the command that shows them. A week later she records it again: under two minutes, with the command first. She moves it off her weak list.
 
 ## Try it
 

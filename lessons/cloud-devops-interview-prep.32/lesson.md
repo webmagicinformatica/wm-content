@@ -25,7 +25,7 @@ This is the most common question in SRE and DevOps rounds. A good answer has thr
 
 This follows the blameless idea from postmortems: look at the system and process, not at who to blame.
 
-If you have no work incident, use the postmortem you wrote for your portfolio app. You stopped the app container on purpose, watched the dashboard and Prometheus show it down, restored it and wrote up the timeline. Say honestly that it was a practice incident in your own project. Interviewers respect an honest lab story more than an invented production one.
+If you have no work incident, use the postmortem you wrote for your portfolio app. You stopped the app container on purpose, watched Prometheus (and your dashboard, if you built it) show it down, restored it and wrote up the timeline. Say honestly that it was a practice incident in your own project. Interviewers respect an honest lab story more than an invented production one.
 
 ## On-call and pressure
 

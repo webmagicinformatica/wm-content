@@ -77,13 +77,18 @@ Pulling without logging in needs a public package. On the package page:
 
 3. Under **How to run it**, replace "Coming soon" with the build and run commands and the release image:
 
-   ```markdown
+   ````markdown
+   ```bash
    docker build -t devops-portfolio-app .
    docker run --rm -p 8000:8000 devops-portfolio-app
+   ```
 
    Or run the published release:
+
+   ```bash
    docker run --rm -p 8000:8000 ghcr.io/<you>/devops-portfolio-app:v1.0.0
    ```
+   ````
 
 4. Commit and push:
 

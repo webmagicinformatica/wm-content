@@ -33,7 +33,7 @@
 
 4. Click **Commit changes...**. In the dialog, set **Commit message:** `Add URL shortener design outline`, keep **Commit directly to the `main` branch** selected, and click **Commit changes**.
 
-GitHub shows the rendered file with six headings.
+GitHub shows the rendered file with the title and six section headings.
 
 ## Step 2: Write the requirements and estimates
 
