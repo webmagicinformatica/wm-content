@@ -42,7 +42,7 @@ SageMaker AI provides **Large Model Inference (LMI) containers** built for LLM s
 
 ## Inference components
 
-An endpoint normally serves one model. With **inference components** you deploy several models, or several fine-tuned adapters, onto one endpoint. Each component declares the accelerators and memory it needs and has its own copy count and scaling policy. A busy model scales up while a quiet one stays small, and you pay for one shared fleet instead of many half-empty endpoints.
+An endpoint normally serves one model. With **inference components** you deploy several models onto one endpoint. Each model component declares the accelerators and memory it needs and has its own copy count and scaling policy. A busy model scales up while a quiet one stays small, and you pay for one shared fleet instead of many half-empty endpoints. Fine-tuned LoRA adapters can be deployed as inference components too: an adapter component sits on its base model's component and uses that component's compute, so many adapters share one base model's instances.
 
 ## SageMaker JumpStart and hybrid designs
 
@@ -88,7 +88,7 @@ This is a reading exercise, because GPU endpoints cost money every hour.
 - "Model not available in Bedrock" or "full control of the container" points to **SageMaker AI**; "least operational effort" with a catalog model points to **Bedrock**.
 - Long-running requests, large payloads or queued bursts point to **asynchronous inference**, not real-time.
 - Serverless inference has no GPUs, so it is wrong for large LLMs.
-- Several models or adapters sharing one endpoint, each scaled separately, points to **inference components**.
+- Several models sharing one endpoint, each scaled separately, or many LoRA adapters on one base model, points to **inference components**.
 - Out-of-memory errors under load point to the **KV cache**: use a larger GPU, tensor parallelism, quantization or fewer concurrent requests.
 
 ## Key terms
@@ -98,4 +98,4 @@ This is a reading exercise, because GPU endpoints cost money every hour.
 - **KV cache**: per-token attention data kept in GPU memory during generation.
 - **LMI container**: a SageMaker AI container for serving LLMs with vLLM or TensorRT-LLM.
 - **Tensor parallelism**: splitting a model across several GPUs.
-- **Inference component**: one model or adapter deployed on a shared endpoint with its own scaling.
+- **Inference component**: one model deployed on a shared endpoint with its own scaling; an adapter component uses its base model component's compute.

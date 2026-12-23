@@ -1,0 +1,360 @@
+[
+  {
+    "exam": 1,
+    "objective": "3.1 Blocking an unwanted topic",
+    "type": "single",
+    "prompt": "A bank's customer assistant on Amazon Bedrock must never give personalized investment advice, such as which stocks or funds a customer should buy, however the question is phrased. It must still answer general questions about the bank's savings accounts and fees. What should the developer configure?",
+    "options": [
+      "A guardrail word filter that lists the words stock, fund, ETF and invest, so that any prompt containing them is blocked.",
+      "A guardrail denied topic that defines personalized investment advice, with sample phrases, applied to inputs and outputs.",
+      "A guardrail content filter for the misconduct category at high strength, so that financial advice is treated as misconduct.",
+      "A sentence in the system prompt that asks the model to politely decline any question about investing or financial markets."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A denied topic is defined in natural language with example phrases, so it catches the advice however it is worded, while unrelated banking questions still pass.\n- **A word filter** matches exact words: it misses paraphrases and blocks harmless questions that mention a fund or an investment account.\n- **The misconduct content filter** targets criminal or harmful activity, not legitimate but unwanted financial advice.\n- **A system prompt instruction** is not enforced and can be talked around by users.",
+    "references": [
+      {
+        "title": "Block denied topics to help remove harmful content",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-denied-topics.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Catching ungrounded RAG answers",
+    "type": "single",
+    "prompt": "A RAG assistant answers HR questions from retrieved policy passages. Reviewers find that some answers add details, such as extra leave days, that are not in any retrieved passage, and some answers drift off the user's question. The team wants these responses blocked automatically at run time, with thresholds it can tune. What should the developer add?",
+    "options": [
+      "A guardrail contextual grounding check with grounding and relevance thresholds, evaluated against the retrieved passages.",
+      "A guardrail Automated Reasoning check created from the HR policy, which validates each answer against its formal logic rules.",
+      "A lower temperature for the generation model, which stops the model from adding facts that are not in the passages.",
+      "A larger number of retrieved passages, so that the model always has every HR policy in its context before it answers."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Contextual grounding checks compare the response with the reference source (the retrieved passages) and with the query, and block it when the grounding or relevance score falls below the thresholds you set.\n- **Automated Reasoning checks** validate claims against a formal policy built from a document; they do not score each answer against whatever passages were retrieved for that request.\n- **A lower temperature** reduces randomness but does not detect or block unsupported claims.\n- **More retrieved passages** add context, but they do not stop the model from inventing details or drifting off the question.",
+    "references": [
+      {
+        "title": "Use contextual grounding check to filter hallucinations in responses",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding-check.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Prompt attack detection",
+    "type": "single",
+    "prompt": "An application calls InvokeModel with a guardrail that has content filters and a prompt attack filter at high strength. The prompt combines the developer's system instructions, retrieved documents and the user's message. Content filters block harmful text as expected, but obvious jailbreak attempts in user messages are never blocked. What is the most likely cause?",
+    "options": [
+      "The prompt attack filter applies only to model outputs, so it cannot see jailbreak attempts in the user's message.",
+      "The prompt attack filter needs a higher strength than high, which can be set only through the ApplyGuardrail API.",
+      "The guardrail must be published as a numbered version before its prompt attack filter starts to evaluate any input.",
+      "The user message lacks guardrail input tags, so with InvokeModel the prompt attack filter is not applied."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "With InvokeModel and InvokeModelWithResponseStream, you must mark user input with the guardrail input tags; without tags, prompt attacks are not filtered. Tagging also keeps the developer's own system prompt from being flagged as an attack.\n- **Outputs only** is wrong: the prompt attack filter evaluates user input.\n- **A strength above high** does not exist; high is the strictest setting.\n- **A numbered version** is good practice for production, but the working draft also evaluates inputs, and content filters on the same guardrail already work.",
+    "references": [
+      {
+        "title": "Apply tags to user input to filter content",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-tagging.html"
+      },
+      {
+        "title": "Detect prompt attacks with Amazon Bedrock Guardrails",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-prompt-attack.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Defense in depth",
+    "type": "multiple",
+    "prompt": "A company's support assistant already uses an Amazon Bedrock guardrail on model calls. A security review asks for more layers: a cheap check that stops personal data in user input before any model call, and a deterministic check that blocks any response containing account numbers or links outside `example.com` before it reaches the user. Which two additions meet these requirements? (Choose two.)",
+    "options": [
+      "A pre-processing Lambda function that calls Amazon Comprehend PII detection on user input and rejects messages with PII.",
+      "A second Amazon Bedrock model that rewrites every response in a more polite tone before the API returns it to the user.",
+      "A post-processing Lambda function that checks each response against regular expressions for account numbers and allowed domains.",
+      "A higher `maxTokens` value, so that the model has room to explain why it will not include sensitive data in its responses.",
+      "An instruction at the end of the system prompt reminding the model never to output any account numbers or any links to other domains."
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "Defense in depth adds independent layers around the model guardrail: Amazon Comprehend PII detection is an inexpensive pre-filter that stops personal data before any model call, and a post-processing Lambda function applies deterministic rules (regular expressions and an allow list of domains) to every response.\n- **A second model that rewrites tone** adds cost and is neither a PII check nor deterministic.\n- **A higher `maxTokens`** changes output length, not safety.\n- **A system prompt reminder** is guidance the model may not follow, so it is not a deterministic control.",
+    "references": [
+      {
+        "title": "Detecting PII entities",
+        "url": "https://docs.aws.amazon.com/comprehend/latest/dg/how-pii.html"
+      },
+      {
+        "title": "Detect and filter harmful content by using Amazon Bedrock Guardrails",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Deterministic answers for numeric questions",
+    "type": "single",
+    "prompt": "Sales managers ask an assistant questions such as \"What was revenue in the north region last quarter?\" The current design summarizes sales reports with a model, and the numbers in answers are sometimes wrong. The figures live in an Amazon Aurora PostgreSQL database, and answers must match the database exactly. What should the developer do?",
+    "options": [
+      "Have the model write a read-only SQL query, validate and run it in a Lambda function, and answer from the returned rows.",
+      "Paste the full sales table into the prompt of each request, so that the model can read every figure before it answers.",
+      "Fine-tune a model on past sales reports, so that it learns the company's revenue figures and can quote them from memory.",
+      "Raise the temperature and ask the model three times, then return the figure that appears most often in the three answers."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Text-to-SQL moves the calculation to the database: the model only writes the query, a Lambda function checks it (for example, read-only statements against allowed tables) and runs it, and the answer comes from the actual rows, so the figures are deterministic.\n- **Pasting the whole table** is expensive, may not fit, and the model can still miscalculate.\n- **Fine-tuning on reports** memorizes old numbers imperfectly and goes stale as data changes.\n- **Voting across random samples** may reduce some errors but still relies on the model to produce the numbers.",
+    "references": [
+      {
+        "title": "Working with Amazon Aurora PostgreSQL",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.AuroraPostgreSQL.html"
+      },
+      {
+        "title": "Use a tool to complete an Amazon Bedrock model response",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Enforcing structured output",
+    "type": "single",
+    "prompt": "A Lambda function sends invoice text to a model through the Converse API and parses the reply as JSON for a payments system. About 2% of replies have a missing field, an extra comment or invalid JSON, and the parser fails. The team wants responses that always match its JSON Schema. What should the developer do?",
+    "options": [
+      "Add the instruction \"Respond only with valid JSON\" in capital letters at both the start and the end of the system prompt.",
+      "Set a stop sequence of `}` so that the model stops generating as soon as it closes the outermost JSON object in its reply.",
+      "Use Converse structured outputs (`outputConfig`) with the JSON Schema, with `additionalProperties` false on every object.",
+      "Lower the temperature to 0 so that the model always produces the same JSON structure for every invoice that it processes."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Structured outputs constrain decoding to the supplied JSON Schema, so the response always parses and has the required fields. Every object in the schema must set `additionalProperties` to `false`. Also set `maxTokens` high enough, because a truncated response cannot be complete JSON.\n- **A stronger prompt instruction** improves compliance but does not guarantee it.\n- **A `}` stop sequence** stops at the first closing brace, which breaks nested objects.\n- **Temperature 0** makes output more repeatable but does not enforce a schema.",
+    "references": [
+      {
+        "title": "Get validated JSON results from models",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Private network access to Amazon Bedrock",
+    "type": "single",
+    "prompt": "A healthcare company runs Lambda functions in private subnets of a VPC that has no internet gateway or NAT gateway. Policy forbids any path to the internet. The functions must call the Bedrock Converse API, and the security team wants to restrict which principals can use that network path. What should the developer do?",
+    "options": [
+      "Add a NAT gateway in a public subnet, and restrict outbound traffic in a security group to the Bedrock public endpoint addresses.",
+      "Create a gateway VPC endpoint for Amazon Bedrock, and add a route to it in the route tables of the private subnets.",
+      "Create an interface VPC endpoint for `bedrock-runtime` with private DNS, and attach an endpoint policy that limits principals.",
+      "Move the Lambda functions out of the VPC, so that they reach Amazon Bedrock through the AWS-managed Lambda network."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "An interface VPC endpoint (AWS PrivateLink) for `bedrock-runtime` keeps the Converse calls on the AWS network without an internet path, private DNS lets the SDK use the normal endpoint name, and an endpoint policy restricts which principals and actions may use it.\n- **A NAT gateway** creates an internet path, which the policy forbids.\n- **Gateway endpoints** exist only for Amazon S3 and DynamoDB, not for Amazon Bedrock.\n- **Moving the functions out of the VPC** gives them internet access outside the company's network controls.",
+    "references": [
+      {
+        "title": "Use interface VPC endpoints (AWS PrivateLink) to create a private connection between your VPC and Amazon Bedrock",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Finding PII before ingestion",
+    "type": "single",
+    "prompt": "Before a company indexes 2 million documents from several S3 buckets into a knowledge base, compliance requires an inventory of which objects contain personal data such as passport numbers and bank details. The team wants a managed service that scans the buckets on a schedule and reports findings, with no custom code. What should the developer use?",
+    "options": [
+      "IAM Access Analyzer, which reviews each S3 bucket and reports which objects contain passport numbers or bank details.",
+      "Amazon Macie sensitive data discovery jobs on the buckets, with findings for each object that holds personal data.",
+      "An Amazon Bedrock guardrail with sensitive information filters, attached to the knowledge base's ingestion job.",
+      "AWS Config managed rules on the buckets, which flag every S3 object whose content includes personal data."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Amazon Macie scans S3 objects with managed and custom data identifiers, runs on a schedule, and produces findings that list the objects and the types of sensitive data found.\n- **IAM Access Analyzer** finds resources shared outside your zone of trust; it does not inspect object contents.\n- **Guardrail sensitive information filters** act on model inputs and outputs at inference time, not on ingestion jobs or stored objects.\n- **AWS Config rules** evaluate resource configuration, such as encryption settings, not the data inside objects.",
+    "references": [
+      {
+        "title": "What is Amazon Macie?",
+        "url": "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Masking sensitive data in responses",
+    "type": "single",
+    "prompt": "A call-summary feature must keep summaries useful for supervisors, but card numbers, email addresses and the company's internal customer IDs (format `CUST-` followed by eight digits) must never appear in a summary. Supervisors complained when whole summaries were blocked. What should the developer configure in the guardrail?",
+    "options": [
+      "Sensitive information filters set to mask card numbers and emails, plus a regex entity for `CUST-` IDs set to mask.",
+      "Sensitive information filters that block card numbers and email addresses, so that any response containing them is rejected in full.",
+      "A denied topic named customer identifiers, with sample phrases that describe card numbers, email addresses and customer IDs.",
+      "A word filter that lists every customer ID and email address from the CRM, refreshed each night from a scheduled export."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "With the mask (anonymize) action, a sensitive information filter replaces each detected value with a placeholder such as `{EMAIL}` and returns the rest of the summary. A custom regex entity covers the internal ID format.\n- **The block action** rejects the whole response, which is the behavior supervisors complained about.\n- **A denied topic** blocks whole subjects of conversation, not specific values within an otherwise useful summary.\n- **A word filter of real IDs and emails** is impractical to maintain and copies personal data into the guardrail.",
+    "references": [
+      {
+        "title": "Remove PII from conversations by using sensitive information filters",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-sensitive-filters.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Retention and encryption of logged prompts",
+    "type": "multiple",
+    "prompt": "A company stores Amazon Bedrock model invocation logs in Amazon S3. The logs include prompts with personal data. Policy requires encryption with a key the company controls and can audit, and deletion of the log objects 90 days after creation without manual work. Which two actions meet these requirements? (Choose two.)",
+    "options": [
+      "Turn on S3 Object Lock in compliance mode with a 90-day retention period, so that log objects are removed after 90 days.",
+      "Configure default encryption on the log bucket with a customer managed AWS KMS key, and audit its use in CloudTrail.",
+      "Add an S3 Lifecycle rule to the log bucket that transitions log objects to S3 Glacier Deep Archive after 90 days.",
+      "Add an S3 Lifecycle rule to the log bucket that expires log objects 90 days after they are created.",
+      "Turn off model invocation logging, so that no prompts with personal data are stored anywhere in the account."
+    ],
+    "correct": [
+      1,
+      3
+    ],
+    "explanation": "A customer managed KMS key gives the company control of the key policy, rotation and disabling, and every use is recorded in CloudTrail. An S3 Lifecycle expiration rule deletes objects automatically at 90 days.\n- **Object Lock compliance mode** prevents deletion during the retention period; it does not delete anything afterwards.\n- **A transition to Glacier Deep Archive** moves the data to cheaper storage but keeps it, which breaks the retention policy.\n- **Turning off invocation logging** removes the audit record the company relies on instead of protecting it.",
+    "references": [
+      {
+        "title": "Managing the lifecycle of objects",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html"
+      },
+      {
+        "title": "AWS Key Management Service",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html"
+      },
+      {
+        "title": "Monitor model invocation using CloudWatch Logs and Amazon S3",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Documenting a model for compliance",
+    "type": "single",
+    "prompt": "A lender fine-tuned a model that drafts credit decision letters. Regulators ask for a single record of the model's intended uses, risk rating, training data sources, evaluation results and known limitations, kept with the model and updated when new versions are approved. What should the developer use?",
+    "options": [
+      "AWS CloudTrail, which records who trained and deployed the model and therefore documents its intended uses and limitations.",
+      "A README file in the S3 bucket that holds the model artifacts, edited by hand whenever someone remembers to update it.",
+      "Amazon SageMaker Model Cards, created programmatically and linked to each model version in the SageMaker Model Registry.",
+      "Tags on the SageMaker AI endpoint with short values for intended use, risk rating and the date of the last evaluation."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "SageMaker Model Cards record intended uses, risk rating, training details, evaluation results and limitations in one versioned document that can be created through the API and associated with registered model versions.\n- **CloudTrail** records API activity, not the purpose, risk or limitations of a model.\n- **A hand-edited README** has no structure, versioning discipline or link to approvals.\n- **Endpoint tags** are short key-value pairs that cannot hold evaluation results or limitations.",
+    "references": [
+      {
+        "title": "Amazon SageMaker Model Cards",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/model-cards.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Traceability of data sources",
+    "type": "single",
+    "prompt": "Auditors require that every answer from a company's RAG assistant can be traced to the exact source documents used and to the registered data source each came from, including its owner and classification. Which approach meets this requirement?",
+    "options": [
+      "Turn on CloudTrail data events for the S3 buckets, which link each answer to the objects that the model read while answering.",
+      "Ask the model to list the documents it used at the end of each answer, and store those answers in Amazon S3 for the auditors.",
+      "Register the data sources in the AWS Glue Data Catalog, add source IDs as document metadata, and log citations per answer.",
+      "Keep a spreadsheet of all data sources and their owners, and update it whenever the team adds a new bucket to the assistant."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Registering sources in the AWS Glue Data Catalog gives each one an owner and classification; carrying the source ID as document metadata means every retrieved chunk identifies its source; and logging the citations returned with each answer links the response to those documents.\n- **CloudTrail S3 data events** show the knowledge base's ingestion reads, not which chunks were used for a particular answer.\n- **A model-written source list** can be invented and is not a reliable audit record.\n- **A manual spreadsheet** is not linked to answers and drifts out of date.",
+    "references": [
+      {
+        "title": "Data discovery and cataloging in AWS Glue",
+        "url": "https://docs.aws.amazon.com/glue/latest/dg/catalog-and-crawler.html"
+      },
+      {
+        "title": "Include metadata in a data source to improve knowledge base query",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-metadata.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Enforcing guardrails across accounts",
+    "type": "single",
+    "prompt": "A company's security team has approved a guardrail for all generative AI workloads in its AWS Organizations accounts. It must be impossible for any developer to call a model with the Converse or InvokeModel APIs without that guardrail, even if they forget to add it in code. Which preventive control should the team use?",
+    "options": [
+      "A policy that denies `bedrock:InvokeModel` unless `bedrock:GuardrailIdentifier` matches the approved guardrail.",
+      "An AWS Config rule that checks each account for a guardrail resource and reports accounts where the guardrail is missing.",
+      "A CloudWatch alarm on CloudTrail events that alerts the security team when a model call is made without the guardrail.",
+      "A code review checklist item that asks reviewers to confirm the guardrail ID appears in every model call before merge."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The `bedrock:GuardrailIdentifier` condition key lets an IAM policy or SCP deny inference requests (Converse, ConverseStream, InvokeModel and InvokeModelWithResponseStream) that do not use the specified guardrail, so the control is enforced at the API level.\n- **An AWS Config rule** checks that a guardrail exists, not that each call uses it, and it is detective rather than preventive.\n- **A CloudWatch alarm** fires after the call has already happened.\n- **A code review checklist** depends on people and does not stop a call at run time.",
+    "references": [
+      {
+        "title": "Enforce the use of specific guardrails in model inference requests",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-permissions-id.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.4 Transparent answers with evidence",
+    "type": "single",
+    "prompt": "Employees do not trust an internal policy assistant because they cannot see where its answers come from. The assistant uses RetrieveAndGenerate with an Amazon Bedrock knowledge base. The team wants users to verify each answer themselves with minimal extra work. What should the developer do?",
+    "options": [
+      "Ask the model to add a confidence score from 0 to 100 at the end of each answer, and show the score next to the answer.",
+      "Display the citations returned by RetrieveAndGenerate, with the source passage and a link to the document for each claim.",
+      "Set the temperature to 0, so that the same question always produces the same answer and users learn to trust the assistant.",
+      "Add a disclaimer under every answer that says the response was generated by AI and may contain errors that need checking."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "`RetrieveAndGenerate` returns citations that map parts of the answer to the retrieved source chunks and their locations. Showing the passage and a link next to each claim lets users check the evidence themselves.\n- **A model-stated confidence score** is generated text, not a calibrated measure, and gives users nothing to verify.\n- **Temperature 0** makes answers repeatable but no more verifiable.\n- **A disclaimer** is useful but does not show where an answer came from.",
+    "references": [
+      {
+        "title": "Retrieve data and generate AI responses with Amazon Bedrock Knowledge Bases",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.4 Evaluating fairness",
+    "type": "single",
+    "prompt": "A recruiting company uses a model to write feedback on candidate CVs. Before launch, the responsible AI team must check whether the feedback's tone and score change with a candidate's gender or nationality, and repeat the test for each new prompt version. The team is building this process now. What should it do?",
+    "options": [
+      "Run SageMaker Clarify bias reports on the model, because Clarify is the recommended service for new fairness evaluation pipelines.",
+      "Turn on a guardrail content filter for hate at high strength, which also detects and blocks unfair differences in feedback tone.",
+      "Remove names from the CVs before each request, and assume that the feedback is fair when no names reach the model at all.",
+      "Build paired CVs that differ only in gender or nationality, score them with an LLM-as-a-judge evaluation, and compare groups."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "Counterfactual pairs isolate the attribute under test, and an Amazon Bedrock LLM-as-a-judge evaluation job can score tone and quality at scale, so differences between groups show bias; the same dataset can be rerun for every prompt version.\n- **SageMaker Clarify** is in maintenance mode for existing customers, so it is not the choice for a new process.\n- **The hate content filter** blocks hateful content; it does not measure subtle differences in tone or score between groups.\n- **Removing names** leaves other signals such as nationality, schools and locations, and it is an assumption, not an evaluation.",
+    "references": [
+      {
+        "title": "Evaluate model performance using another LLM as a judge",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation-judge.html"
+      }
+    ]
+  }
+]

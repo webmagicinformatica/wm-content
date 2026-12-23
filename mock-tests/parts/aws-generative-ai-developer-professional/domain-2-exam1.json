@@ -1,0 +1,488 @@
+[
+  {
+    "exam": 1,
+    "objective": "2.1 Agent memory across sessions",
+    "type": "single",
+    "prompt": "A retailer runs a customer support agent on Amazon Bedrock AgentCore Runtime. The agent must keep the turns of the current conversation, and it must also remember each customer's stated preferences, such as delivery times and contact channel, when the customer returns weeks later. The team wants a managed solution. What should the developer use?",
+    "options": [
+      "AgentCore Runtime session state, because each session's microVM keeps its data for that customer's later sessions.",
+      "A model with a larger context window, sending the full history of all earlier sessions with every request.",
+      "Prompt caching with a one-hour TTL, so that the model recalls each customer's preferences between sessions.",
+      "AgentCore Memory, with short-term events for the session and a long-term user preference strategy per customer."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "AgentCore Memory stores short-term memory as events within a session and extracts long-term memory with strategies such as user preferences, semantic facts and summaries, scoped to an actor such as the customer ID, so the agent can recall preferences weeks later.\n- **Runtime session state** is isolated per session and does not persist as long-term memory for later sessions.\n- **Sending the full history** grows cost and latency with every session and eventually overflows the context window.\n- **Prompt caching** reduces the cost of a repeated prefix for minutes or an hour; it is not a store of customer facts.",
+    "references": [
+      {
+        "title": "Add memory to your Amazon Bedrock AgentCore agent",
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Structured reasoning loops",
+    "type": "single",
+    "prompt": "A finance team wants an agent that follows a reason-act-observe loop: the model proposes an action, a tool runs, the observation goes back to the model, and the loop ends when the model gives a final answer or after 10 iterations. Auditors require every step, input and output to be visible in an execution history. Which design meets these requirements?",
+    "options": [
+      "A single Lambda function that loops until the model answers, writing each step to the function's local temporary storage.",
+      "A Step Functions state machine looping over a model call, a Choice state on the stop reason, a tool task and a counter.",
+      "One InvokeModel call with a long prompt that asks the model to imagine the tool results and reason to a final answer.",
+      "An Amazon SQS queue that receives each model reply, with a consumer that calls tools until the queue is empty for an hour."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A Step Functions state machine makes each reason-act-observe step an explicit state: a task calls the model, a Choice state checks whether the model asked for a tool or gave a final answer, a task runs the tool, and a counter enforces the 10-iteration limit. Every state's input and output is kept in the execution history.\n- **A looping Lambda function** hides the steps inside one invocation, and its temporary storage disappears, so there is no audit trail.\n- **Asking the model to imagine tool results** produces invented observations instead of real tool output.\n- **An SQS queue with an idle timeout** has no stopping condition tied to the task and no step-by-step history.",
+    "references": [
+      {
+        "title": "What is Step Functions?",
+        "url": "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Stopping conditions and resource boundaries",
+    "type": "multiple",
+    "prompt": "An agent can call a refund API and an order lookup API. In testing, it sometimes repeats the same tool call many times without finishing. Security also requires that the agent can never touch any other API or resource, even if a prompt injection succeeds. Which two controls meet these requirements? (Choose two.)",
+    "options": [
+      "Cap the number of tool-call iterations in the orchestration loop, and end the run with a fallback reply at the cap.",
+      "Raise the model's temperature so that it chooses a different tool or different arguments when it starts repeating itself.",
+      "Give the agent's execution role permissions for only the refund and lookup actions on the specific resources it needs.",
+      "Increase the Lambda function timeout to the maximum so that long loops have time to reach a final answer by themselves.",
+      "Add a sentence to the system prompt telling the agent never to call any API other than the refund and lookup APIs."
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "An iteration limit is a hard stopping condition that ends runaway loops with a controlled reply. A least-privilege execution role is a boundary enforced by IAM, so even a manipulated model cannot call anything else.\n- **A higher temperature** makes behavior less predictable; it does not guarantee the loop ends.\n- **A longer timeout** lets a runaway loop spend more time and tokens.\n- **A system prompt instruction** is guidance the model can be tricked into ignoring; it is not an enforced boundary.",
+    "references": [
+      {
+        "title": "Security best practices in IAM",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+      },
+      {
+        "title": "What is Step Functions?",
+        "url": "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Human review in an AI workflow",
+    "type": "single",
+    "prompt": "An insurer's claims workflow uses an Amazon Bedrock model to recommend a payout. Payouts above $10,000 must be approved by an adjuster before money moves, and the adjuster may take up to two days. The team is building this as a new workflow and wants to avoid polling. What should the developer do?",
+    "options": [
+      "Add a Wait state of 48 hours to the workflow, and pay the claim automatically when the wait ends if nobody has objected by then.",
+      "Pause the Step Functions workflow with a task token, notify the adjuster with Amazon SNS, and resume when the decision returns.",
+      "Ask a second Amazon Bedrock model to review the first model's recommendation, and pay the claim if both models agree.",
+      "Create a new Amazon Augmented AI human review workflow, because it is the recommended service for building new human review flows."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The Step Functions callback pattern (`.waitForTaskToken`) pauses the execution for up to a year without polling. The adjuster gets a notification, and an approval app calls `SendTaskSuccess` or `SendTaskFailure` with the token to resume.\n- **A fixed 48-hour wait** pays claims nobody reviewed, which breaks the approval rule.\n- **A second model** is not the human approval the policy requires.\n- **Amazon Augmented AI** is in maintenance mode and available only to existing customers, so it is not the choice for a new build.",
+    "references": [
+      {
+        "title": "Discover service integration patterns in Step Functions",
+        "url": "https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html"
+      },
+      {
+        "title": "What is Amazon SNS?",
+        "url": "https://docs.aws.amazon.com/sns/latest/dg/welcome.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Tool error handling",
+    "type": "single",
+    "prompt": "An application uses the Converse API with a `book_meeting` tool. The model returns a `toolUse` block with a date that is in the past, and the Lambda function behind the tool rejects it. The team wants the model to recover and finish the task without user help. What should the application send back to the model?",
+    "options": [
+      "A `toolResult` block for the same `toolUseId` that reports the error and explains that the date must be in the future.",
+      "An HTTP 500 error to the client, ending the conversation so that the user can start again with a valid date.",
+      "A `toolResult` block that reports success after the Lambda function quietly replaces the date with today's date.",
+      "A new user message saying that the tool call failed, sent without any `toolResult` block for the outstanding `toolUseId`."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "After a `toolUse` block, the next user message must contain a matching `toolResult`. Returning the error with a clear explanation lets the model correct the argument and call the tool again.\n- **An HTTP 500 to the client** throws away the conversation instead of letting the model recover.\n- **Quietly changing the date and reporting success** books the wrong meeting and hides the problem.\n- **A user message without a `toolResult`** breaks the tool-use protocol, so the request is rejected.",
+    "references": [
+      {
+        "title": "Use a tool to complete an Amazon Bedrock model response",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Exposing existing APIs as MCP tools",
+    "type": "single",
+    "prompt": "A company wants several new agents to use 30 existing internal REST APIs, which have OpenAPI specifications, and a few Lambda functions as MCP tools. Callers must authenticate with the corporate identity provider, agents should find the right tool among many, and the team wants to write as little server code as possible. What should the developer use?",
+    "options": [
+      "Build one MCP server on Amazon ECS for each REST API, and put an Application Load Balancer with OIDC authentication in front of each.",
+      "Create action groups in Amazon Bedrock Agents Classic from the OpenAPI specifications, and attach them to each new agent.",
+      "Amazon Bedrock AgentCore Gateway, adding the OpenAPI specs and Lambda functions as targets with inbound auth from the IdP.",
+      "Put the REST APIs behind Amazon API Gateway, and paste each OpenAPI specification into the agents' system prompts as text."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "AgentCore Gateway turns OpenAPI specifications and Lambda functions into MCP tools without custom server code, uses AgentCore Identity for inbound authentication with providers such as Cognito, Okta or Entra ID, and offers semantic tool search across many tools.\n- **One ECS MCP server per API** means building and running 30 servers.\n- **Bedrock Agents Classic** is closed to new customers, and its action groups are not MCP tools that any agent can use.\n- **OpenAPI specs in the system prompt** give the model text, not callable tools, and waste tokens on every request.",
+    "references": [
+      {
+        "title": "Amazon Bedrock AgentCore Gateway: A secure AI gateway for agents, tools, and models",
+        "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Coordinating several models",
+    "type": "single",
+    "prompt": "A compliance team classifies trade messages as `allowed`, `review` or `blocked`. A single model's labels are not reliable enough, and a missed `blocked` label is very costly. The team has three different Amazon Bedrock models that each perform reasonably well on its test set. Which approach will most likely make the final label more reliable?",
+    "options": [
+      "Send each message to the three models one after another, and keep only the label from whichever model responds the fastest.",
+      "Send each message to one of the three models chosen at random, so that the errors of any one model are spread across traffic.",
+      "Send each message to the most expensive of the three models only, because the highest-priced model always gives the best label.",
+      "Send each message to all three models in parallel, and combine the labels with a majority vote that escalates disagreements."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "An ensemble with custom aggregation (for example, majority vote, and any disagreement escalated to `review`) reduces the effect of one model's mistakes, which suits a task where a missed label is costly.\n- **Keeping the fastest answer** chooses by speed, not quality, so reliability does not improve.\n- **Random routing** gives each message one model's opinion, so it is no more reliable than a single model.\n- **The most expensive model** is not guaranteed to be the most accurate for this task; the test set shows all three perform similarly.",
+    "references": [
+      {
+        "title": "Supported foundation models in Amazon Bedrock",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/models-supported.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Deploying a large model on SageMaker AI",
+    "type": "single",
+    "prompt": "A team deploys a 70-billion-parameter open-weight model to a SageMaker AI real-time endpoint on a single-GPU instance. The endpoint fails to start with an out-of-memory error while loading the model. The team needs low-latency real-time inference. What should the developer do?",
+    "options": [
+      "Raise the endpoint's initial instance count, so that the model weights are spread across the additional single-GPU instances.",
+      "Move the model to a SageMaker AI serverless endpoint and choose the largest memory size available for serverless inference.",
+      "Use a multi-GPU instance with a Large Model Inference container that shards the model across GPUs with tensor parallelism.",
+      "Load the model in an AWS Lambda function with the maximum memory setting, and call the function from the application."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Large Model Inference (LMI) containers, with engines such as vLLM or TensorRT-LLM, can split a model that does not fit on one GPU across all GPUs on an instance with tensor parallelism.\n- **More instances** each load a full copy of the model, so every copy still runs out of memory.\n- **Serverless endpoints** do not support GPUs and have too little memory for a 70B model.\n- **Lambda** has no GPUs and far too little memory to host a model of this size.",
+    "references": [
+      {
+        "title": "Model parallelism and large model inference",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/large-model-inference.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Choosing a deployment option for steady load",
+    "type": "single",
+    "prompt": "A company serves a model on Amazon Bedrock with a steady, predictable load 24 hours a day. A new contract requires a committed level of throughput, and the company cannot rely on shared on-demand capacity during regional demand peaks. What should the developer do?",
+    "options": [
+      "Keep on-demand inference and add SDK retries with exponential backoff to absorb any throttling during demand peaks.",
+      "Purchase Provisioned Throughput for the model with enough model units for the contracted load, and invoke it by ARN.",
+      "Send all requests with the Flex service tier, which offers discounted processing for workloads that can tolerate waiting longer.",
+      "Move the workload to batch inference jobs, which process the requests from Amazon S3 at about half the on-demand price."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Provisioned Throughput reserves dedicated model units for a model, giving a committed throughput level that does not depend on shared on-demand capacity; the application calls the provisioned model's ARN.\n- **On-demand with retries** still shares capacity, so throttling during peaks is reduced but not prevented.\n- **The Flex tier** trades latency and priority for a discount, which is the opposite of a committed level.\n- **Batch inference** is asynchronous and suits offline work, not a live service with a throughput commitment.",
+    "references": [
+      {
+        "title": "Increase model invocation capacity with Provisioned Throughput in Amazon Bedrock",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Smaller models and cascading",
+    "type": "single",
+    "prompt": "A help desk assistant answers about 100,000 questions a day. Most are routine password and VPN questions that a small model answers well, but about 10% need deeper reasoning. Using a large model for every question is too expensive, and using only the small model gives poor answers on the hard questions. Which approach should the team use?",
+    "options": [
+      "Send every question to both models in parallel and return whichever answer arrives first, so that users always get a fast reply.",
+      "Send every question to the large model with a lower `maxTokens` value, so that each answer from the large model costs less.",
+      "Send every question to the small model only and add more few-shot examples to its prompt so that it can handle the hard questions.",
+      "Send each question to the small model first, validate its answer, and escalate to the large model when the check fails."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "An API-based cascade uses the cheap model for the routine majority and escalates only when a check (such as a confidence signal, a validator or a classifier) shows the answer is not good enough, so the large model's cost applies only to the hard 10%.\n- **Calling both models in parallel** pays for both on every question, which raises cost.\n- **The large model with fewer output tokens** still pays large-model prices on every question and may cut answers short.\n- **Few-shot examples alone** will not give a small model the reasoning depth that the hard questions need.",
+    "references": [
+      {
+        "title": "Supported foundation models in Amazon Bedrock",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/models-supported.html"
+      },
+      {
+        "title": "Generative AI Lens - AWS Well-Architected Framework",
+        "url": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lens.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 Event-driven integration with business systems",
+    "type": "single",
+    "prompt": "A CRM system sends a webhook for each new support ticket and expects an HTTP response within 3 seconds, otherwise it retries. Drafting a reply with an Amazon Bedrock model takes 15 to 30 seconds, and the CRM exposes an API to attach the draft to the ticket later. Ticket volume spikes during outages. Which design should the developer use?",
+    "options": [
+      "API Gateway invokes a Lambda function that calls the model synchronously and returns the draft in the webhook response.",
+      "API Gateway puts each webhook on an Amazon SQS queue and returns; a worker Lambda drafts the reply and calls the CRM API.",
+      "An Amazon EC2 instance polls the CRM database every minute for new tickets, drafts replies, and writes them into the database.",
+      "API Gateway invokes a Lambda function that raises its timeout to 15 minutes, so that the webhook waits for the model to finish."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Accepting the webhook into a queue and acknowledging immediately meets the 3-second requirement, decouples the CRM from model latency, and absorbs spikes; workers process at a controlled rate and push the draft back through the CRM API.\n- **Calling the model synchronously** takes 15 to 30 seconds, so the CRM times out and retries, creating duplicates.\n- **Polling the CRM database** couples tightly to the CRM's internals, adds delay and needs a server to manage.\n- **A longer Lambda timeout** does not change the CRM's 3-second limit.",
+    "references": [
+      {
+        "title": "What is Amazon Simple Queue Service?",
+        "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html"
+      },
+      {
+        "title": "What is Amazon API Gateway?",
+        "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 Federated, least-privilege access to models",
+    "type": "single",
+    "prompt": "Two data science teams sign in with the company's corporate identity provider. Team A may invoke only one approved Anthropic Claude model through the Converse API. Team B may also invoke Amazon Titan Text Embeddings V2. The security team wants no long-term credentials and least privilege. What should the developer configure?",
+    "options": [
+      "IAM Identity Center federated with the IdP, with one permission set per team that allows the `bedrock:Converse` action on the approved model ARNs.",
+      "An IAM user with access keys for each data scientist, with a policy that allows `bedrock:*` on all resources in the account.",
+      "One shared IAM role for both teams that allows `bedrock:InvokeModel` on all foundation models, with access controlled by naming rules.",
+      "IAM Identity Center federated with the IdP, with one permission set per team that allows `bedrock:InvokeModel` on the approved model ARNs."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "IAM Identity Center federates the corporate IdP and issues short-term credentials, and a permission set per team grants `bedrock:InvokeModel` (which also authorizes Converse) only on the approved foundation model ARNs.\n- **A `bedrock:Converse` action** does not exist; Converse is authorized by `bedrock:InvokeModel`, so that policy grants nothing.\n- **IAM users with `bedrock:*`** use long-term keys and grant far more than either team needs.\n- **One shared role for all models** ignores the difference between the teams and grants access to every model.",
+    "references": [
+      {
+        "title": "What is IAM Identity Center?",
+        "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html"
+      },
+      {
+        "title": "Identity and access management for Amazon Bedrock",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/security-iam.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 Hybrid deployment for data residency",
+    "type": "single",
+    "prompt": "A hospital's regulator requires that identifiable patient records never leave the hospital's own data center. The hospital wants to run its document processing and retrieval components on AWS infrastructure with the same APIs and tools it uses in the Region. It may send de-identified text to Amazon Bedrock in the Region. Which approach meets these requirements?",
+    "options": [
+      "Run the document processing and retrieval components on AWS Outposts in the hospital, and send only de-identified text to Bedrock.",
+      "Run the components in an AWS Wavelength Zone, which places AWS compute inside 5G networks close to mobile users at the network edge.",
+      "Call Amazon Bedrock in the nearest Region through an interface VPC endpoint, so that patient records travel only on private connections.",
+      "Use a geographic cross-Region inference profile for the hospital's country, so that patient records are processed only in that country."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "AWS Outposts brings AWS infrastructure and APIs into the customer's own data center, so the identifiable records stay on premises; only de-identified prompts go to Bedrock in the Region.\n- **AWS Wavelength** puts compute in telecom 5G networks for low-latency mobile apps, not in the hospital's data center.\n- **A VPC endpoint** keeps traffic private, but the records still leave the hospital for the Region.\n- **A geographic inference profile** keeps data in a geography, but still outside the hospital's own data center.",
+    "references": [
+      {
+        "title": "What is AWS Outposts?",
+        "url": "https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 A central GenAI gateway",
+    "type": "multiple",
+    "prompt": "Twenty internal teams call Amazon Bedrock directly from their own code. The platform team now needs per-team request quotas, one place to apply the company's guardrail and log every request, and the ability to change model providers without each team changing its code. Which two components should the platform team build into a central gateway? (Choose two.)",
+    "options": [
+      "An Amazon API Gateway API with one API key and usage plan per team, so that each team's request rate and quota are enforced.",
+      "A service control policy that denies all Amazon Bedrock actions to every account, so that teams must stop using models entirely.",
+      "A Lambda integration behind the API that applies the guardrail, logs the request and calls the model chosen in configuration.",
+      "A separate AWS account for each team with its own copy of the guardrail, so that each team can tune the guardrail independently.",
+      "A CloudFront distribution in front of Amazon Bedrock that caches every model response for 24 hours to reduce the request volume."
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "A GenAI gateway is a central abstraction layer: API Gateway usage plans and API keys enforce per-team throttling and quotas, and a Lambda integration applies the guardrail, logs each request and calls whichever model the configuration names, so teams never call Bedrock directly.\n- **An SCP denying all Bedrock actions** blocks the teams instead of giving them controlled access.\n- **Per-team guardrail copies** defeat the goal of one central place to enforce the company guardrail.\n- **CloudFront caching for 24 hours** would return stale or other users' answers and does not provide quotas or logging per team.",
+    "references": [
+      {
+        "title": "Usage plans and API keys for REST APIs in API Gateway",
+        "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-api-usage-plans.html"
+      },
+      {
+        "title": "Detect and filter harmful content by using Amazon Bedrock Guardrails",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.4 Asynchronous FM processing",
+    "type": "single",
+    "prompt": "Partner systems submit document summarization requests at unpredictable times, sometimes 5,000 within a few minutes. Results are needed within about 15 minutes, not instantly. During bursts, direct calls to Amazon Bedrock are throttled and requests are lost. Which design should the developer use?",
+    "options": [
+      "Submit each burst as an Amazon Bedrock batch inference job and return results when the job completes, whatever time that takes.",
+      "Increase the Lambda function timeout so that each synchronous request keeps retrying until Amazon Bedrock accepts the call.",
+      "Put requests on an Amazon SQS queue, and process them with a Lambda function whose maximum concurrency stays within the quota.",
+      "Call Amazon Bedrock directly from each partner system with its own credentials, so that throttling spreads across partners."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "An SQS queue buffers bursts so no request is lost, and capping the Lambda event source's maximum concurrency keeps the call rate inside the Bedrock quota; failed messages return to the queue or go to a dead-letter queue.\n- **Batch inference** is asynchronous at the job level and suits large offline workloads; completion time is not bounded to minutes.\n- **Retrying inside long Lambda timeouts** keeps hammering the quota and still loses requests when retries run out.\n- **Direct partner calls** share the same account quota, so throttling continues and the company loses control and visibility.",
+    "references": [
+      {
+        "title": "Using Lambda with Amazon SQS",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html"
+      },
+      {
+        "title": "What is Amazon Simple Queue Service?",
+        "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.4 Real-time streaming to a browser",
+    "type": "single",
+    "prompt": "A web chat calls Amazon Bedrock through API Gateway and a Lambda function. Long answers take 20 seconds, and users see nothing until the whole answer arrives, so many leave. The team wants text to appear in the browser as the model generates it, and wants a persistent two-way connection for follow-up messages. What should the developer do?",
+    "options": [
+      "Keep the Converse call, and return the full response to the browser as soon as the Lambda function receives the last token.",
+      "Call ConverseStream in the Lambda function, and push each text chunk to the browser over an API Gateway WebSocket.",
+      "Lower `maxTokens` to 100 so that each answer finishes sooner, and ask users to type continue for the rest of the answer.",
+      "Have the browser poll a status endpoint every second, and display the full answer once the background job writes it to S3."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "`ConverseStream` returns the response as a stream of events, and a WebSocket API gives a persistent two-way connection, so the Lambda function can post each text delta to the client as it arrives.\n- **Returning the full Converse response** keeps the 20-second wait before anything appears.\n- **A 100-token limit** truncates answers and pushes work onto users.\n- **Polling for a finished answer** still shows nothing until the whole answer exists.",
+    "references": [
+      {
+        "title": "Inference using Converse API",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html"
+      },
+      {
+        "title": "API Gateway WebSocket APIs",
+        "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-websocket-api.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.4 Resilient FM calls under throttling",
+    "type": "multiple",
+    "prompt": "An application on Amazon Bedrock receives `ThrottlingException` errors during short traffic bursts. Most throttled requests would succeed a moment later, and the model is offered through a cross-Region inference profile in the application's geography. The team wants fewer user-visible failures without changing the model. Which two actions should the developer take? (Choose two.)",
+    "options": [
+      "Retry throttled calls immediately in a tight loop, so that each request gets back into the queue as quickly as possible.",
+      "Use the SDK's retry configuration with exponential backoff and jitter for throttling and other retryable errors.",
+      "Raise `maxTokens` on each request, so that each call does more work and the application needs fewer calls overall.",
+      "Invoke the model through the geographic cross-Region inference profile, so that requests can be served by several Regions.",
+      "Switch from the Converse API to InvokeModel, because InvokeModel requests are counted against their own separate, higher quota."
+    ],
+    "correct": [
+      1,
+      3
+    ],
+    "explanation": "Exponential backoff with jitter spreads retries out so that short bursts clear without retry storms, and a cross-Region inference profile lets Bedrock route requests to other Regions in the geography, raising the throughput available to the application.\n- **Immediate tight-loop retries** add load during the burst and make throttling worse.\n- **A higher `maxTokens`** does not reduce the number of user requests and can use up token quotas faster.\n- **Switching to InvokeModel** does not help: both APIs invoke the same model against the same quotas.",
+    "references": [
+      {
+        "title": "Route model inference requests across AWS Regions with cross-Region inference",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html"
+      },
+      {
+        "title": "Retry behavior (AWS SDKs and Tools)",
+        "url": "https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.4 Content-based model routing",
+    "type": "single",
+    "prompt": "A company's assistant handles three kinds of requests: SQL generation, legal clause review and general questions. The team has picked a different model from different providers for each kind, based on its evaluations, and wants routing decisions to be visible and easy to change. Which approach should the developer use?",
+    "options": [
+      "Amazon Bedrock Intelligent Prompt Routing, which predicts the best model for each request across any providers you choose.",
+      "A Step Functions workflow that classifies each request, then a Choice state calls the model configured for that kind.",
+      "An Application Load Balancer with weighted target groups that send one third of all requests to each of the three models.",
+      "One large general-purpose model for all three kinds of requests, with the request type described in the system prompt."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Content-based routing with Step Functions classifies the request first and then routes with a Choice state to the specialized model for that category; each execution shows the routing decision, and the mapping can be changed in configuration.\n- **Intelligent Prompt Routing** chooses between models in the same model family by predicted quality and cost; it does not route by task type across providers.\n- **Weighted load balancing** splits traffic by percentage, ignoring what each request needs.\n- **One general model** throws away the specialized models the team selected through its evaluations.",
+    "references": [
+      {
+        "title": "What is Step Functions?",
+        "url": "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html"
+      },
+      {
+        "title": "Understanding intelligent prompt routing in Amazon Bedrock",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-routing.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.5 Automated document processing",
+    "type": "single",
+    "prompt": "An insurer receives claim forms, repair invoices and photos of damage in many layouts. It needs the same set of custom fields, such as policy number, total amount and damage type, extracted to JSON for its claims system each time a file lands in Amazon S3. The team wants a managed service and no model training. What should the developer use?",
+    "options": [
+      "An Amazon Bedrock Data Automation project with custom blueprints for the fields, started by an S3 event through Step Functions.",
+      "Amazon Comprehend custom entity recognition, trained on the claim forms and invoices to find each custom field in the files.",
+      "Amazon Transcribe call analytics, run on each new file to extract the custom fields and write them out as JSON for the claims system.",
+      "Amazon Rekognition custom labels, trained on the damage photos to classify each file and return the extracted fields as JSON."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Bedrock Data Automation processes documents and images (and audio and video) into standard or custom output; blueprints define the fields to extract, and an S3 event can start the processing through Step Functions or Lambda, with no model training.\n- **Comprehend custom entity recognition** needs training data and works on text, not on photos or document layouts.\n- **Transcribe call analytics** analyzes speech in calls, not forms, invoices or photos.\n- **Rekognition custom labels** needs training and labels images; it does not extract field values such as totals.",
+    "references": [
+      {
+        "title": "Transform unstructured data into meaningful insights using Amazon Bedrock Data Automation",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/bda.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.5 Tracing FM calls across services",
+    "type": "single",
+    "prompt": "A GenAI application runs API Gateway, three Lambda functions, a DynamoDB table and Amazon Bedrock calls. Some user requests take over 40 seconds, and the team cannot tell whether the time goes to retrieval, the model call or the downstream writes. What should the developer do to find where the latency comes from?",
+    "options": [
+      "Turn on AWS CloudTrail data events for the Lambda functions, and compare the event times to work out where time is spent.",
+      "Turn on Amazon Bedrock model invocation logging, which records the time spent in each service that handles the user request.",
+      "Turn on AWS X-Ray tracing for API Gateway and Lambda, and instrument the SDK clients to trace each downstream call.",
+      "Raise the memory of all three Lambda functions to the maximum, and check whether the slow requests disappear afterwards."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "AWS X-Ray traces a request across API Gateway, Lambda and instrumented AWS SDK calls (including Bedrock and DynamoDB), showing each call as a subsegment with its duration, so the slow step is visible.\n- **CloudTrail events** record API activity for audit, not end-to-end timing of one request through all services.\n- **Model invocation logging** records model requests and responses, not time spent in retrieval or DynamoDB writes.\n- **Raising Lambda memory** is a guess that may cost more without showing where the time goes.",
+    "references": [
+      {
+        "title": "What is AWS X-Ray?",
+        "url": "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html"
+      }
+    ]
+  }
+]
