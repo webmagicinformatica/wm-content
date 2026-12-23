@@ -1,0 +1,116 @@
+{
+  "section": "Exam strategy and final review",
+  "title": "Exam strategy and final review: Section Quiz",
+  "questions": [
+    {
+      "question": "A CI pipeline must read a secret from Vault. The CI platform can issue an OIDC token for each job, and the team doesn't want to store any long-lived Vault credential in the pipeline. Which auth method fits best?",
+      "options": [
+        "Token, with a root token saved in the pipeline",
+        "Userpass, with a service account password",
+        "AppRole, with the secret ID saved as a CI variable",
+        "JWT, validating the pipeline's OIDC token"
+      ],
+      "correct_index": 3,
+      "explanation": "A pipeline with OIDC tokens has a platform identity, so the JWT auth method can verify it with no secret to hand out. AppRole works, but it needs a secret ID stored somewhere, which is what the team wants to avoid."
+    },
+    {
+      "question": "A user's policy allows read on `secret/data/team-a/*` in a KV v2 engine at `secret/`. Running `vault kv list -mount=secret team-a` returns permission denied. What must be added?",
+      "options": [
+        "`list` on `secret/metadata/team-a/*`",
+        "`list` on `secret/data/team-a/*`",
+        "`read` on `secret/metadata/team-a/*`",
+        "`sudo` on `secret/data/team-a/*`"
+      ],
+      "correct_index": 0,
+      "explanation": "In KV v2, listing goes to the `metadata/` path, so the policy needs `list` on `secret/metadata/team-a/*`. Adding `list` on the `data/` path doesn't help, because the list request never goes there."
+    },
+    {
+      "question": "A long-running service has a token created with `-period=24h` and no explicit max TTL. It renews the token every few hours. What happens after the system max TTL of 32 days?",
+      "options": [
+        "The token becomes a batch token",
+        "The token keeps working while renewed",
+        "The token is revoked at 32 days",
+        "The token's TTL drops to zero seconds"
+      ],
+      "correct_index": 1,
+      "explanation": "Each renewal of a periodic token resets its TTL to the period, and periodic tokens have no max TTL unless an explicit max TTL is set. The 32-day max TTL limits ordinary service tokens, not periodic ones."
+    },
+    {
+      "question": "Credentials from the database role `readonly` may have leaked. You must revoke every credential that role has issued, without affecting other roles. What do you run?",
+      "options": [
+        "`vault lease revoke -prefix database/creds/readonly`",
+        "`vault token revoke -mode=orphan` on the admin token",
+        "`vault lease renew -increment=0 database/creds/readonly`",
+        "`vault secrets disable database`"
+      ],
+      "correct_index": 0,
+      "explanation": "A prefix revoke removes every lease under that role's path, and the token running it needs `sudo`. Disabling the engine would also revoke them, but it deletes every role and connection with no undo."
+    },
+    {
+      "question": "An app stores customers' card numbers in its own database and must keep them encrypted at rest. The team doesn't want the app to handle encryption keys. Which approach fits?",
+      "options": [
+        "Keep the card numbers in each token's cubbyhole",
+        "Response-wrap each card number on write",
+        "Encrypt with transit; store only ciphertext",
+        "Store each card number as its own KV v2 secret"
+      ],
+      "correct_index": 2,
+      "explanation": "Transit encrypts data for the app and returns ciphertext that the app keeps in its own database, while the keys stay in Vault. KV stores secrets you supply, like API keys; it isn't meant to hold every row of an app's data."
+    },
+    {
+      "question": "A Vault cluster auto-unseals with a cloud KMS. During an incident, the security lead asks the recovery key holders to unseal a node by hand. What will happen?",
+      "options": [
+        "The keys unseal it after a rekey",
+        "The recovery keys cannot unseal it",
+        "One recovery key unseals it alone",
+        "Three of five recovery keys unseal it"
+      ],
+      "correct_index": 1,
+      "explanation": "Recovery keys authorise quorum operations such as generating a root token or rekeying, but they can never unseal Vault. With auto-unseal, only the seal (here, the KMS key) can unseal the node."
+    },
+    {
+      "question": "A company runs Vault Enterprise in two regions. If one region goes down, a cluster in the other region must take over with the same tokens and leases, and it doesn't need to serve clients before then. Which replication type fits?",
+      "options": [
+        "A performance standby node",
+        "Disaster recovery replication",
+        "Performance replication",
+        "Raft snapshots copied each night"
+      ],
+      "correct_index": 1,
+      "explanation": "A DR secondary is a warm standby with everything, tokens and leases included, and serves clients only after it is promoted. Performance secondaries serve nearby clients with their own tokens and leases, which doesn't match the need."
+    },
+    {
+      "question": "One app runs on a virtual machine and reads its database password from a config file. Another runs in Kubernetes and expects an ordinary Kubernetes Secret with no sidecar. Which tools fit each?",
+      "options": [
+        "Vault Agent templates for both apps",
+        "VSO for the VM, Vault Agent for Kubernetes",
+        "Vault Agent for the VM, VSO for Kubernetes",
+        "The Vault Secrets Operator for both apps"
+      ],
+      "correct_index": 2,
+      "explanation": "Vault Agent runs next to an app and renders secrets into files with templates, which suits the VM. The Vault Secrets Operator writes native Kubernetes Secrets with no sidecar, which suits the Kubernetes app."
+    },
+    {
+      "question": "`vault status` on a node shows `Sealed true`, `Threshold 3` and `Unseal Progress 1/3`. What must happen before the node serves requests?",
+      "options": [
+        "One more key holder runs vault operator unseal",
+        "Three more key holders enter their key shares",
+        "An operator runs vault operator init again",
+        "Two more key holders run vault operator unseal"
+      ],
+      "correct_index": 3,
+      "explanation": "Progress 1/3 means one share has been entered and the threshold is three, so two more are needed. Running init again is wrong: a Vault server is initialised only once."
+    },
+    {
+      "question": "A week before the exam, your mock test review shows most wrong and guessed answers are about leases and transit, plus two questions you misread. How should you plan the last week?",
+      "options": [
+        "Study leases and transit hands-on, then do fresh sets",
+        "Reread every topic evenly from the very beginning",
+        "Retake the same mock test daily until the score rises",
+        "Skip the review and move the exam to an earlier date"
+      ],
+      "correct_index": 0,
+      "explanation": "A gap list ranks the topics you missed or guessed and matches the action to the gap: reading and hands-on work for knowledge gaps, timed practice for misreads, then fresh questions to check. Retaking the same mock raises the score because you remember the answers."
+    }
+  ]
+}

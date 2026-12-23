@@ -1,0 +1,116 @@
+{
+  "section": "Encryption as a service with the transit engine",
+  "title": "Encryption as a service with the transit engine: Section Quiz",
+  "questions": [
+    {
+      "question": "octo-app uses the transit engine to encrypt customer card numbers before saving them. After a successful encrypt call, where is the encrypted card number kept?",
+      "options": [
+        "In a KV v2 secret that transit creates for each value",
+        "In Vault's storage backend, under the transit key's path",
+        "In the transit key's metadata, next to its key versions",
+        "In the app's own database, as returned ciphertext"
+      ],
+      "correct_index": 3,
+      "explanation": "Transit encrypts and returns the ciphertext but never stores the data; the application keeps it. Vault stores only the keys, so the storage backend does not hold the card numbers."
+    },
+    {
+      "question": "A team must protect national ID numbers stored in a column of their PostgreSQL database, without developers handling encryption keys. Which Vault secrets engine fits best?",
+      "options": [
+        "The KV v2 secrets engine",
+        "The database secrets engine",
+        "The PKI secrets engine",
+        "The transit secrets engine"
+      ],
+      "correct_index": 3,
+      "explanation": "Transit gives applications encryption as a service: the app sends the value, gets ciphertext back and stores it, while the key stays in Vault. The database engine creates database credentials; it does not encrypt column data."
+    },
+    {
+      "question": "Why does transit require the plaintext you send to be base64-encoded?",
+      "options": [
+        "Base64 makes the ciphertext shorter so it fits in a database column",
+        "Base64 lets any bytes travel safely inside JSON",
+        "Vault checks the base64 padding to detect a wrong key version",
+        "Base64 adds a first layer of encryption before the key is used"
+      ],
+      "correct_index": 1,
+      "explanation": "Transit can encrypt any bytes, including files and images, and base64 lets them be carried inside the JSON API. Base64 is an encoding, not encryption: anyone can reverse it."
+    },
+    {
+      "question": "A ciphertext stored by octo-app reads `vault:v1:3QQ6iE27...`. What does `v1` tell you?",
+      "options": [
+        "The version of the KV engine holding the value",
+        "The version of the transit key that encrypted it",
+        "The number of times the value has been encrypted",
+        "The version of the transit API that was called"
+      ],
+      "correct_index": 1,
+      "explanation": "The middle part of the ciphertext is the key version, which tells Vault which version to use when decrypting. It has nothing to do with API or KV engine versions."
+    },
+    {
+      "question": "You run `vault write transit/decrypt/octo-app ciphertext=vault:v1:...`. What does the `plaintext` field in the response contain?",
+      "options": [
+        "A hash of the original value for comparison",
+        "The ciphertext re-encrypted with the latest key",
+        "The original value, encoded in base64",
+        "The original value as readable text"
+      ],
+      "correct_index": 2,
+      "explanation": "Decrypt returns base64-encoded plaintext, which you decode with `base64 --decode`. It does not return the readable text directly; returning new ciphertext is what rewrap does."
+    },
+    {
+      "question": "octo-app's web front end must be able to encrypt card numbers with the `octo-app` key but must never decrypt them. Which policy rule does it need?",
+      "options": [
+        "`update` on `transit/encrypt/octo-app`",
+        "`create` on `transit/keys/octo-app`",
+        "`read` on `transit/keys/octo-app`",
+        "`update` on `transit/decrypt/octo-app`"
+      ],
+      "correct_index": 0,
+      "explanation": "Encrypt and decrypt are separate paths, and both are called with the `update` capability, so granting it only on the encrypt path allows encrypting but not decrypting. Granting `update` on the decrypt path would do the opposite."
+    },
+    {
+      "question": "You rotate the `octo-app` transit key with `vault write -f transit/keys/octo-app/rotate`. What happens to the card numbers already stored as `vault:v1:` ciphertext?",
+      "options": [
+        "They stay as v1 ciphertext and still decrypt normally",
+        "Vault re-encrypts them with the new version in the background",
+        "They can no longer be decrypted until they are rewrapped",
+        "They are moved into a new key named after the version"
+      ],
+      "correct_index": 0,
+      "explanation": "Rotation adds a new key version for new encryptions, and old versions stay in the key ring, so v1 ciphertext still decrypts. Nothing is re-encrypted automatically."
+    },
+    {
+      "question": "After rotating the key to version 3, you run `vault write transit/rewrap/octo-app ciphertext=vault:v1:...`. What do you get back?",
+      "options": [
+        "A new ciphertext that starts with `vault:v3:`",
+        "A base64-encoded copy of the version 1 key",
+        "The same v1 ciphertext with a new expiry time",
+        "The plaintext together with a new v3 ciphertext"
+      ],
+      "correct_index": 0,
+      "explanation": "Rewrap decrypts and re-encrypts the value inside Vault with the latest key version and returns only the new ciphertext. The plaintext never leaves Vault."
+    },
+    {
+      "question": "You set `min_decryption_version=3` on the `octo-app` key. What changes?",
+      "options": [
+        "The key is rotated automatically every three days",
+        "Decrypting v1 and v2 ciphertext is refused",
+        "Key versions 1 and 2 are deleted permanently",
+        "New encryptions start using version 3 of the key"
+      ],
+      "correct_index": 1,
+      "explanation": "`min_decryption_version` sets the oldest key version allowed to decrypt, so v1 and v2 ciphertext is refused as too old. The old versions are not deleted; that is what trimming does."
+    },
+    {
+      "question": "You create a transit key with `vault write -f transit/keys/octo-app` and choose no type. Which key type does Vault use?",
+      "options": [
+        "`rsa-2048`",
+        "`ed25519`",
+        "`aes256-gcm96`",
+        "`chacha20-poly1305`"
+      ],
+      "correct_index": 2,
+      "explanation": "The default transit key type is `aes256-gcm96`. `chacha20-poly1305` is another symmetric option you must ask for, and `ed25519` is an asymmetric type for signing."
+    }
+  ]
+}

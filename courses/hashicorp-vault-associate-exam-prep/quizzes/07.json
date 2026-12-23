@@ -1,0 +1,116 @@
+{
+  "section": "Dynamic secrets and leases",
+  "title": "Dynamic secrets and leases: Section Quiz",
+  "questions": [
+    {
+      "question": "A credential for one of five services that share a database leaks. The team wants future leaks to cause less damage. What is the main benefit of moving each service to dynamic database secrets?",
+      "options": [
+        "Each service gets a stronger password that never changes",
+        "The database no longer needs any user accounts at all",
+        "Vault stores the shared password in an encrypted file",
+        "Each credential is unique and expires on its own lease"
+      ],
+      "correct_index": 3,
+      "explanation": "Dynamic secrets are generated per client with a lease, so a leaked value stops working when the lease ends and one client can be revoked alone. A stronger static password still lives until someone rotates it."
+    },
+    {
+      "question": "A read of database/creds/readonly returns lease_id database/creds/readonly/STtoS5E78Z2Sh1QzCskNArzd. What does this lease ID identify?",
+      "options": [
+        "The admin connection to the database",
+        "The token that the app used to log in",
+        "The readonly role and every credential it issues",
+        "One specific credential that Vault issued"
+      ],
+      "correct_index": 3,
+      "explanation": "A lease ID is the role's path plus a unique suffix, so it names one issued credential, and it is what you renew or revoke. The prefix alone, database/creds/readonly, covers every credential from the role."
+    },
+    {
+      "question": "An app reads PostgreSQL credentials with a 10-minute lease and never renews it. What happens when the lease expires?",
+      "options": [
+        "The user stays valid until the app logs out",
+        "Vault drops the generated user from the database",
+        "Vault renews the lease once on the app's behalf",
+        "Vault keeps the user but stops showing the password"
+      ],
+      "correct_index": 1,
+      "explanation": "When a lease expires, Vault revokes the secret in the target system, so the database engine drops the user it created. Vault does not renew leases automatically; a client or Vault Agent has to ask."
+    },
+    {
+      "question": "A role has default_ttl=10m and max_ttl=30m. Twenty minutes after a credential was issued, the app runs vault lease renew -increment=1h. What is the result?",
+      "options": [
+        "Capped at about ten minutes, with a warning",
+        "The renewal is refused and the lease is unchanged",
+        "The lease is extended by one full hour from now",
+        "A new credential is created with a one hour lease"
+      ],
+      "correct_index": 0,
+      "explanation": "The increment is only a request, and renewal never goes past the max TTL counted from when the secret was issued, so Vault caps the lease at the time left and warns. It does not grant the hour or issue a new credential."
+    },
+    {
+      "question": "An app called reporting is being retired, and every database credential its readonly role has issued must stop working now. Which command does this?",
+      "options": [
+        "vault secrets tune -max-lease-ttl=0 database/",
+        "vault lease revoke -prefix database/creds/readonly",
+        "vault lease renew -increment=0 database/creds/readonly",
+        "vault lease lookup database/creds/readonly"
+      ],
+      "correct_index": 1,
+      "explanation": "A prefix revoke ends every lease under the path, and the engine drops each user. Tuning the mount's max lease TTL does not revoke credentials that were already issued."
+    },
+    {
+      "question": "The database is unreachable, so vault lease revoke -prefix database/creds/readonly fails. An operator adds -force. What does -force do?",
+      "options": [
+        "It retries the revoke until the database comes back",
+        "It removes the leases from Vault; users may remain",
+        "It drops the users directly from the database server",
+        "It revokes the leases and also rotates the root password"
+      ],
+      "correct_index": 1,
+      "explanation": "With -force, Vault deletes the leases from its own records even though the engine could not revoke the credentials, so users may still work in the database. That is why it is a last resort followed by a manual check."
+    },
+    {
+      "question": "An operator with a token that holds only the default policy and update on sys/leases/revoke runs vault lease revoke -prefix database/creds/readonly, and it is denied. What is missing?",
+      "options": [
+        "The sudo capability on sys/leases/revoke-prefix",
+        "The list capability on sys/leases/lookup",
+        "The read capability on database/config",
+        "The create capability on database/creds/readonly"
+      ],
+      "correct_index": 0,
+      "explanation": "Revoking by prefix calls sys/leases/revoke-prefix, which needs the sudo capability, as does -force. Reading or listing leases does not grant the right to revoke a whole prefix."
+    },
+    {
+      "question": "An app's token is revoked while three of its database credentials still have several minutes left on their leases. What happens to those credentials?",
+      "options": [
+        "They move to the token's parent token",
+        "They stay valid until their leases expire",
+        "They are revoked along with the token",
+        "They turn into static role credentials"
+      ],
+      "correct_index": 2,
+      "explanation": "Leases are tied to the token that created them, so revoking the token revokes its leases and Vault drops the users. They do not run out their remaining time."
+    },
+    {
+      "question": "A nightly job needs cloud credentials for AWS that stop working on their own after an hour, without anyone storing a permanent key. Which secrets engine fits best?",
+      "options": [
+        "The AWS secrets engine with a role and TTL",
+        "The KV version 2 engine with a rotation note",
+        "The transit engine to encrypt a stored key",
+        "The PKI engine issuing a short certificate"
+      ],
+      "correct_index": 0,
+      "explanation": "The AWS secrets engine generates credentials per request with a TTL and removes them when the lease ends. A key kept in KV, even encrypted with transit, stays valid until someone rotates it."
+    },
+    {
+      "question": "You read four secrets and check each response for a lease ID. Which one returns an empty lease ID and a lease duration of 0?",
+      "options": [
+        "A read of database/creds/readonly",
+        "A read from the AWS engine's creds path",
+        "A read of a KV version 2 secret",
+        "A read from the Azure engine's creds path"
+      ],
+      "correct_index": 2,
+      "explanation": "KV secrets are static and have no lease, so the response shows an empty lease ID and a duration of 0. Database, AWS and Azure credentials are dynamic and come with leases."
+    }
+  ]
+}

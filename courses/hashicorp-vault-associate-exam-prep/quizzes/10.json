@@ -1,0 +1,116 @@
+{
+  "section": "Access management: Vault Agent and the Vault Secrets Operator",
+  "title": "Access management: Vault Agent and the Vault Secrets Operator: Section Quiz",
+  "questions": [
+    {
+      "question": "A team runs Vault Agent with auto-auth next to an app on a virtual machine. What does auto-auth do for the app?",
+      "options": [
+        "It logs in to Vault and keeps the token renewed",
+        "It copies every secret into the app's memory",
+        "It encrypts the app's traffic to Vault with mutual TLS",
+        "It creates a new AppRole role for each app start"
+      ],
+      "correct_index": 0,
+      "explanation": "Auto-auth logs in with an auth method, renews the token, and logs in again when the token can no longer be renewed. It does not manage TLS or create roles."
+    },
+    {
+      "question": "In a Vault Agent configuration, what is a sink?",
+      "options": [
+        "The auth method the agent uses to log in",
+        "The file that holds the AppRole secret ID",
+        "The place where the agent writes its token",
+        "The Vault server address the agent connects to"
+      ],
+      "correct_index": 2,
+      "explanation": "A sink is where the agent writes the auto-auth token, usually a file, optionally wrapped or encrypted. The secret ID file is a login input, not a sink."
+    },
+    {
+      "question": "A Vault Agent template reads the KV v2 secret `octo/data/app/config`. How does it refer to the field `db_user`?",
+      "options": [
+        "{{ .Data.data.db_user }}",
+        "{{ .Secrets.db_user }}",
+        "{{ .Data.db_user }}",
+        "{{ .Data.metadata.db_user }}"
+      ],
+      "correct_index": 0,
+      "explanation": "In a KV v2 response the fields sit under `.Data.data`, because the outer `.Data` also holds the metadata. `.Data.db_user` is the KV v1 shape."
+    },
+    {
+      "question": "A Vault Agent template renders a KV v2 secret, which has no lease. When does the agent render the file again?",
+      "options": [
+        "Only when the agent process is restarted",
+        "Every time the app reads the rendered file",
+        "When its render interval passes",
+        "Only when the token is written to a new sink"
+      ],
+      "correct_index": 2,
+      "explanation": "Static secrets with no lease are read again on `static_secret_render_interval` (five minutes by default) and re-rendered if they changed. Leased secrets re-render when the lease is renewed or re-issued."
+    },
+    {
+      "question": "An app reads its database user only from environment variables at startup. Which Vault Agent feature fits best?",
+      "options": [
+        "The agent cache with a local listener port",
+        "Process supervisor mode with env_template",
+        "A file sink with a response-wrapped token",
+        "A template with an inline contents block too"
+      ],
+      "correct_index": 1,
+      "explanation": "Process supervisor mode renders `env_template` values, starts the app with them as environment variables, and restarts it when they change. A file sink only delivers a token."
+    },
+    {
+      "question": "How does the Vault Secrets Operator deliver a Vault secret to the pods that use it?",
+      "options": [
+        "It adds a Vault Agent sidecar to each pod",
+        "It writes a native Kubernetes Secret pods use",
+        "It patches the app's code to call the Vault API",
+        "It mounts the Vault storage backend in the pod"
+      ],
+      "correct_index": 1,
+      "explanation": "VSO reads from Vault and writes an ordinary Kubernetes Secret that pods consume as environment variables or a volume, with no sidecar. Sidecars are the Agent Injector's approach."
+    },
+    {
+      "question": "In the Vault Secrets Operator, which custom resource says how to log in to Vault, such as the auth method and role?",
+      "options": [
+        "VaultDynamicSecret",
+        "VaultAuth",
+        "VaultConnection",
+        "VaultStaticSecret"
+      ],
+      "correct_index": 1,
+      "explanation": "VaultAuth names the auth method (usually Kubernetes), the mount, the role and the service account. VaultConnection only holds the address and TLS settings."
+    },
+    {
+      "question": "You want the Vault Secrets Operator to sync the KV v2 secret `octo/app/config` into a Kubernetes Secret. Which resource do you create?",
+      "options": [
+        "VaultStaticSecret",
+        "VaultDynamicSecret",
+        "VaultConnection",
+        "VaultPKISecret"
+      ],
+      "correct_index": 0,
+      "explanation": "VaultStaticSecret syncs static secrets such as KV v1 and KV v2. VaultDynamicSecret is for leased credentials, such as database users."
+    },
+    {
+      "question": "Why would you turn on the encrypted client cache for the Vault Secrets Operator?",
+      "options": [
+        "So the synced Kubernetes Secrets are encrypted",
+        "So KV secrets sync without a refresh interval set",
+        "So pods can still read secrets when Vault is sealed",
+        "So restarts don't re-issue dynamic credentials"
+      ],
+      "correct_index": 3,
+      "explanation": "The cache saves the operator's tokens and leases, encrypted with transit, so after a restart or upgrade it keeps renewing them instead of requesting new credentials. It does not encrypt the synced Secrets in etcd."
+    },
+    {
+      "question": "A VaultStaticSecret has `syncConfig.instantUpdates: true`. What must be in place for it to sync as soon as the secret changes?",
+      "options": [
+        "A VaultPKISecret in the same namespace",
+        "A refreshAfter value of exactly zero seconds",
+        "A Vault Agent sidecar container in each pod",
+        "Event notifications from Vault Enterprise"
+      ],
+      "correct_index": 3,
+      "explanation": "Instant updates depend on Vault event notifications, which need Vault Enterprise (HCP Vault Dedicated runs Enterprise). Without them the operator falls back to the refreshAfter interval."
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "section": "Vault tokens",
+  "title": "Vault tokens: Section Quiz",
+  "questions": [
+    {
+      "question": "A build platform starts thousands of short jobs an hour. Each job logs in, reads one secret and finishes within two minutes. Which token type should its AppRole role issue to keep the load on Vault's storage low?",
+      "options": [
+        "Service tokens with a use limit of one",
+        "Root tokens created for each job",
+        "Batch tokens, set with token_type=batch",
+        "Periodic service tokens with a short period"
+      ],
+      "correct_index": 2,
+      "explanation": "Batch tokens are encrypted blobs that Vault doesn't store, so they are cheap at high volume and suit many short jobs. Service tokens, even with a use limit or a period, are still written to and deleted from storage for every job."
+    },
+    {
+      "question": "Which of these tokens can be renewed before its TTL runs out?",
+      "options": [
+        "A service token with default settings",
+        "Any token whose num_uses has reached zero",
+        "A batch token issued by an AppRole role",
+        "A batch token created with -type=batch"
+      ],
+      "correct_index": 0,
+      "explanation": "Service tokens are renewable by default. Batch tokens are never renewable, whichever way they were created, so their lifetime is fixed at creation."
+    },
+    {
+      "question": "An admin has only the accessor of octo-app's service token and a policy that allows the accessor endpoints. What can the admin do with it?",
+      "options": [
+        "Revoke the token octo-app holds",
+        "Read the token ID from a lookup",
+        "Read the secrets octo-app can read",
+        "Log in to Vault as octo-app"
+      ],
+      "correct_index": 0,
+      "explanation": "An accessor can look up, check capabilities, renew and revoke its token. It can't authenticate, and a lookup by accessor never returns the token ID."
+    },
+    {
+      "question": "Every root token in your cluster has been revoked, as recommended, and the admin logins are now broken. How do you get a new root token?",
+      "options": [
+        "Run vault operator init again",
+        "Log in with userpass as an admin user",
+        "Restart Vault so it prints a new one",
+        "Use generate-root with key holders"
+      ],
+      "correct_index": 3,
+      "explanation": "vault operator generate-root lets a quorum of unseal key holders (or recovery key holders) create a new root token, encoded with an OTP or a PGP key. Running init again is refused on a Vault that is already initialised, and no auth method login returns a root token."
+    },
+    {
+      "question": "An operator's token created three tokens with vault token create, without any special flags. The operator's token is now revoked. What happens to the three tokens?",
+      "options": [
+        "They become orphans and keep working",
+        "They are revoked with their leases",
+        "They lose their policies but stay valid",
+        "They keep working until their TTLs end"
+      ],
+      "correct_index": 1,
+      "explanation": "Tokens created by another token are its children, and revoking a parent revokes all of its children and their leases. Only orphans, or children kept with revoke -mode=orphan, survive."
+    },
+    {
+      "question": "Which statement is true of an orphan token?",
+      "options": [
+        "It must be a batch token",
+        "It is not revoked when its creator is",
+        "It can only be created by a root token",
+        "It can never be renewed by anyone"
+      ],
+      "correct_index": 1,
+      "explanation": "An orphan has no parent, so revoking the token that created it doesn't affect it. Orphans can be service tokens, and they can be made with sudo, the create-orphan endpoint or a token role with orphan=true, not only by root."
+    },
+    {
+      "question": "A token has 20 minutes left and was created with -explicit-max-ttl that ends in 30 minutes. You run vault token renew -increment=1h on it. What happens?",
+      "options": [
+        "The TTL becomes 1 hour 20 minutes",
+        "The TTL becomes 1 hour",
+        "The renewal fails with an error",
+        "It is capped at about 30 minutes"
+      ],
+      "correct_index": 3,
+      "explanation": "Renewal never goes past the max TTL or the explicit max TTL, so Vault grants only the time left before the limit and returns a warning. It does not fail the request, and the increment is never added on top of the time left."
+    },
+    {
+      "question": "A monitoring daemon has a periodic token with -period=1h and no explicit max TTL. How does it keep the token valid for months?",
+      "options": [
+        "It asks root to raise the mount max TTL",
+        "It sets -increment to a large value",
+        "It renews before each hour runs out",
+        "It logs in again before the system max TTL"
+      ],
+      "correct_index": 2,
+      "explanation": "Each renewal of a periodic token resets its TTL to the period, and periodic tokens have no max TTL, so it lives as long as it renews in time. Logging in again works but gives a new token, which is what the period avoids."
+    },
+    {
+      "question": "A lookup of a token shows type service, num_uses 3 and ttl 9m. What does this tell you?",
+      "options": [
+        "It can create three child tokens",
+        "It may make three more requests",
+        "It has been used three times so far",
+        "It can be renewed three more times"
+      ],
+      "correct_index": 1,
+      "explanation": "num_uses is the number of requests the token may still make; after the last one, Vault revokes it. A value of 0 would mean unlimited uses, not that the token is used up."
+    },
+    {
+      "question": "A token with the policies default and octo-app tries to create a child token with the admin policy. Vault refuses. Why?",
+      "options": [
+        "Children get a subset of parent policies",
+        "Only batch tokens can create child tokens",
+        "Child tokens can never have policies",
+        "The admin policy can only be attached by AppRole"
+      ],
+      "correct_index": 0,
+      "explanation": "A child token can only have policies its parent has, so a token can't give itself more power by creating children. Only a root token, or a token role's allowed_policies, can hand out other policies."
+    }
+  ]
+}

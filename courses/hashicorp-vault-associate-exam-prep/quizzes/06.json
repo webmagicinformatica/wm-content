@@ -1,0 +1,116 @@
+{
+  "section": "Secrets engines and the KV store",
+  "title": "Secrets engines and the KV store: Section Quiz",
+  "questions": [
+    {
+      "question": "A request arrives for the path octo/data/app/config. How does Vault decide which secrets engine handles it?",
+      "options": [
+        "It matches the path prefix to a mount",
+        "It uses the token's default engine",
+        "It reads the engine name from a header",
+        "It asks every enabled engine in turn"
+      ],
+      "correct_index": 0,
+      "explanation": "Vault's router matches the start of the path, here octo/, to the engine mounted there and passes it the rest of the path. Engines are not tried in turn, and the token does not choose an engine."
+    },
+    {
+      "question": "Two teams on Vault Community Edition need KV stores that the other team cannot read, on one cluster. What should you do?",
+      "options": [
+        "Store both teams under one secret/ mount",
+        "Mount KV at its own path for each team",
+        "Use KV version 1 for one of the two teams",
+        "Create one namespace for each team"
+      ],
+      "correct_index": 1,
+      "explanation": "Mounting the KV engine at two paths, with a policy per team, separates them on Community Edition. Namespaces would also isolate them, but they need Vault Enterprise or HCP Vault Dedicated."
+    },
+    {
+      "question": "octo-app must encrypt customers' phone numbers before saving them in its own PostgreSQL database. Which secrets engine fits?",
+      "options": [
+        "Cubbyhole",
+        "Transit",
+        "KV version 2",
+        "Database"
+      ],
+      "correct_index": 1,
+      "explanation": "Transit encrypts and decrypts data that the app stores elsewhere, and Vault keeps only the keys. The database engine creates database credentials; it does not encrypt the app's data."
+    },
+    {
+      "question": "Which feature does KV version 2 offer that KV version 1 does not?",
+      "options": [
+        "Reading values with the vault kv CLI tool",
+        "Keeping earlier versions of a secret",
+        "Storing several keys at one path",
+        "Listing key names under a folder"
+      ],
+      "correct_index": 1,
+      "explanation": "KV version 2 keeps versions, metadata, soft delete and check-and-set; version 1 keeps one value per path and overwrites are final. Both versions can hold several keys at a path and work with vault kv."
+    },
+    {
+      "question": "You soft-deleted version 3 of a secret and destroyed version 1. What can you still recover with vault kv undelete?",
+      "options": [
+        "Both versions",
+        "Version 1 only",
+        "Version 3 only",
+        "Neither version"
+      ],
+      "correct_index": 2,
+      "explanation": "A soft delete only hides a version, so undelete brings version 3 back. Destroy removes a version's data for good, so version 1 cannot be recovered by any token."
+    },
+    {
+      "question": "Which command lists the secrets engines enabled on a Vault server?",
+      "options": [
+        "vault kv list",
+        "vault read sys/health",
+        "vault secrets list",
+        "vault auth list"
+      ],
+      "correct_index": 2,
+      "explanation": "vault secrets list shows every mounted secrets engine, and -detailed adds options such as the KV version. vault auth list lists auth methods, and vault kv list lists key names inside one KV mount."
+    },
+    {
+      "question": "An engineer disables a KV mount by mistake and enables it again at the same path a minute later. What happens to the secrets?",
+      "options": [
+        "They return after an unseal",
+        "They return with all versions",
+        "They stay readable for 32 days",
+        "They are gone for good"
+      ],
+      "correct_index": 3,
+      "explanation": "Disabling a secrets engine revokes its secrets and deletes all its data, and there is no undo. The new mount at the same path starts empty."
+    },
+    {
+      "question": "A script reads a KV version 2 secret with curl from /v1/secret/data/octo-app/config. Where are the secret's keys and values in the JSON response?",
+      "options": [
+        "In .auth.data",
+        "In .data.metadata",
+        "In .data",
+        "In .data.data"
+      ],
+      "correct_index": 3,
+      "explanation": "KV version 2 wraps the values: .data.data holds the keys and values, and .data.metadata holds the version details. Reading .data alone is the KV version 1 shape."
+    },
+    {
+      "question": "Asha's service token writes a note to cubbyhole/note. Which tokens can read that note?",
+      "options": [
+        "Only Asha's token",
+        "Any child token of Asha's token",
+        "Any token with the default policy",
+        "Asha's token and the root token"
+      ],
+      "correct_index": 0,
+      "explanation": "A cubbyhole is private to the token that owns it; no other token, not even root, can read it. When root reads cubbyhole/note, it reads its own cubbyhole."
+    },
+    {
+      "question": "Why is response wrapping safer than pasting a secret into a chat message?",
+      "options": [
+        "Only a short-lived, one-use token travels",
+        "The secret is encrypted with the transit key",
+        "The receiver needs the root token to read it",
+        "The secret is stored in the receiver's KV"
+      ],
+      "correct_index": 0,
+      "explanation": "With wrapping, only a short-lived, single-use wrapping token travels, and a failed unwrap shows that someone else opened it first. The secret itself is held in the wrapping token's cubbyhole, not encrypted with a transit key."
+    }
+  ]
+}
