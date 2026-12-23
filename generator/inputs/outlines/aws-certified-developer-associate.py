@@ -505,8 +505,8 @@ S.append({
     "lessons": [
         R("aws-iam.03", "IAM policies: identity-based and resource-based policies, actions, resources and conditions", exam=["D2"]),
         R(f"{SCS}.04", "AWS STS and temporary credentials: AssumeRole, federation and presigned URLs", exam=["D2"]),
-        R(f"{SCS}.44", "Instance profiles, service roles, execution roles and IMDSv2", exam=["D2"]),
         R(f"{SCS}.05", "Amazon Cognito: user pools, identity pools and MFA for applications", exam=["D2"]),
+        R(f"{SCS}.44", "Instance profiles, service roles, execution roles and IMDSv2", exam=["D2"]),
         N("aws-dev.23", "Securing APIs: IAM, Amazon Cognito and Lambda authorizers in API Gateway", 7,
           "Protect Amazon API Gateway APIs with IAM authorization, Amazon Cognito user pool authorizers, JWT authorizers and Lambda authorizers, and pass identity to the backend.",
           ["IAM authorization: callers sign requests with SigV4; execute-api:Invoke permissions; best for AWS-to-AWS callers",
@@ -570,7 +570,6 @@ S.append({
            "encryption in transit: TLS everywhere and the aws:SecureTransport condition"],
           "envelope encryption: a data key locks the file, the KMS key locks the data key, and both locked pieces stored together; then SSE-S3 vs SSE-KMS vs client-side as three boxes.", ["D2"],
           analogy="Envelope encryption is locking your valuables in a box, then putting the box key in a bank's safe deposit: you carry the box, the bank guards the key."),
-        R(f"{SCS}.57", "Secrets and certificates: Secrets Manager rotation, Parameter Store and AWS Private CA", exam=["D2", "D3"]),
         N("aws-dev.26", "Certificates and keys for developers: ACM, AWS Private CA, TLS and SSH key pairs", 6,
           "Get TLS certificates for applications with AWS Certificate Manager and AWS Private CA, and create certificates and SSH keys for development safely.",
           ["AWS Certificate Manager: free public certificates for ELB, CloudFront and API Gateway, DNS validation with Route 53, automatic renewal; certificates for CloudFront must be in us-east-1",
@@ -581,6 +580,7 @@ S.append({
            "SSH key pairs: EC2 key pairs (ED25519 or RSA), ssh-keygen, and EC2 Instance Connect or Systems Manager Session Manager instead of long-lived keys",
            "keeping private keys out of code and repositories: Secrets Manager and Parameter Store SecureString"],
           "a certificate request validated by a DNS record in Amazon Route 53 and attached to Amazon CloudFront and Amazon API Gateway, then an internal service pair talking mutual TLS with AWS Private CA.", ["D2"]),
+        R(f"{SCS}.57", "Secrets and certificates: Secrets Manager rotation, Parameter Store and AWS Private CA", exam=["D2", "D3"]),
         R(f"{SCS}.58", "Masking sensitive data: CloudWatch Logs data protection and SNS message data protection", exam=["D2"]),
     ],
     "labs": [
