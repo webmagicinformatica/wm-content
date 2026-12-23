@@ -1,0 +1,523 @@
+{
+  "course_slug": "kubernetes-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/kubernetes-for-beginners",
+  "lesson_title": "Upgrades and deprecated APIs: living with the Kubernetes release cycle",
+  "course_title": "Kubernetes: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Upgrades and deprecated APIs: living with the Kubernetes release cycle | Kubernetes: Zero to Pro",
+    "description": "Kubernetes ships about three minor releases a year, each patched for about 14 months, so clusters need regular upgrades. You will learn the safe upgrade order and version skew rules, how the API deprecation policy works, how warnings and the apiserver_requested_deprecated_apis metric reveal what is still used, and how to fix old API versions in Git and Helm charts.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/kubernetes-for-beginners\n\nBrand: WebMagic Informatica\n\n#Kubernetes #DevOps #WebMagicInformatica",
+    "tags": [
+      "Kubernetes upgrade",
+      "deprecated APIs",
+      "Kubernetes release cycle",
+      "version skew policy",
+      "apiserver_requested_deprecated_apis",
+      "kubectl convert",
+      "Pluto kubent",
+      "Kubernetes for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-core-upgrades-deprecations",
+    "title": "Upgrades and deprecated APIs: living with the Kubernetes release cycle",
+    "subtitle": "Plan upgrades, and find deprecated APIs before they break",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A cluster has run untouched for two years. Now its version is out of support, and the first upgrade attempt fails."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Several Helm charts use an API version the new release no longer serves. Upgrades are only painful when you skip them."
+      },
+      {
+        "id": "c1",
+        "scene": "cycle",
+        "emo": "calm",
+        "text": "Kubernetes ships about three minor releases a year. The newest is version one point thirty-eight, from December twenty twenty-six.",
+        "cap": "Kubernetes ships about three minor releases a year. The newest is v1.38, from December 2026."
+      },
+      {
+        "id": "c2",
+        "scene": "cycle",
+        "emo": "calm",
+        "text": "Each minor release gets patches for about fourteen months.",
+        "cap": "Each minor release gets patches for about 14 months."
+      },
+      {
+        "id": "c3",
+        "scene": "cycle",
+        "emo": "calm",
+        "text": "So right now, one point thirty-five to one point thirty-eight receive patches.",
+        "cap": "So right now, v1.35 to v1.38 receive patches."
+      },
+      {
+        "id": "c4",
+        "scene": "cycle",
+        "emo": "calm",
+        "text": "To stay supported, plan to upgrade at least once a year, with patch releases in between. Think of phone updates: skip too many, and your apps stop working."
+      },
+      {
+        "id": "c5",
+        "scene": "cycle",
+        "emo": "calm",
+        "text": "Managed services publish their own calendars, and some offer extended support for older versions. Check your provider's documentation."
+      },
+      {
+        "id": "o1",
+        "scene": "order",
+        "emo": "calm",
+        "text": "Start with the release notes for every minor version you cross, especially the deprecations and removals."
+      },
+      {
+        "id": "o2",
+        "scene": "order",
+        "emo": "calm",
+        "text": "Then upgrade the control plane first, one minor version at a time: thirty-six to thirty-seven, then thirty-seven to thirty-eight. Never skip one.",
+        "cap": "Then upgrade the control plane first, one minor version at a time: v1.36 to v1.37, then v1.37 to v1.38. Never skip one."
+      },
+      {
+        "id": "o3",
+        "scene": "order",
+        "emo": "calm",
+        "text": "Then the nodes. The kubelet may be up to three minor versions older than the API server, but never newer, so nodes catch up afterwards.",
+        "say": "Then the nodes. The cube-let may be up to three minor versions older than the A P I server, but never newer, so nodes catch up afterwards."
+      },
+      {
+        "id": "o4",
+        "scene": "order",
+        "emo": "calm",
+        "text": "Then the add-ons: the network plugin, CoreDNS, your Gateway controller and your operators. Check each one supports the new version.",
+        "cap": "Then the add-ons: the CNI plugin, CoreDNS, your Gateway controller and your operators. Check each one supports the new version.",
+        "say": "Then the add-ons: the network plugin, core D N S, your Gateway controller and your operators. Check each one supports the new version."
+      },
+      {
+        "id": "o5",
+        "scene": "order",
+        "emo": "calm",
+        "text": "Node upgrades drain nodes, so your apps need several replicas, spreading and a disruption budget that leaves room. And test it all in a staging cluster first."
+      },
+      {
+        "id": "p1",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "APIs grow from alpha, to beta, to stable. Stable API versions aren't removed within a major version of Kubernetes."
+      },
+      {
+        "id": "p2",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "A deprecated beta version stays served for at least nine months or three releases, whichever is longer. Then it's removed, and requests for it fail.",
+        "cap": "A deprecated beta version stays served for at least 9 months or 3 releases, whichever is longer. Then it's removed, and requests for it fail."
+      },
+      {
+        "id": "p3",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "Single fields can be deprecated too, such as external IPs on a Service.",
+        "cap": "Single fields can be deprecated too, such as .spec.externalIPs on a Service."
+      },
+      {
+        "id": "p4",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "And whenever you use something deprecated, the API server warns you."
+      },
+      {
+        "id": "p5",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "The removal is the real deadline. Once a version is removed, applying a manifest that uses it simply fails."
+      },
+      {
+        "id": "f1",
+        "scene": "find",
+        "emo": "calm",
+        "text": "kubectl prints that warning. Ask for Endpoints, for example, and it tells you they're deprecated, and to use EndpointSlices instead. Don't ignore these lines in pipeline logs."
+      },
+      {
+        "id": "f2",
+        "scene": "find",
+        "emo": "calm",
+        "text": "The API server also counts every request for a deprecated API in a metric, with the release where it will be removed."
+      },
+      {
+        "id": "f3",
+        "scene": "find",
+        "emo": "calm",
+        "text": "Because it counts every client, it catches the pipelines and controllers you didn't know about."
+      },
+      {
+        "id": "f4",
+        "scene": "find",
+        "emo": "calm",
+        "text": "Tools such as Pluto and kube-no-trouble scan your manifests, your Helm releases and the cluster for deprecated and removed versions.",
+        "say": "Tools such as Pluto and cube no trouble scan your manifests, your Helm releases and the cluster for deprecated and removed versions."
+      },
+      {
+        "id": "x1",
+        "scene": "fix",
+        "emo": "calm",
+        "text": "Then fix the manifests in Git, not just the live objects. A classic example: PodDisruptionBudgets used policy v1 beta1, which was removed in one point twenty-five.",
+        "cap": "Then fix the manifests in Git, not just the live objects. A classic example: PodDisruptionBudgets used policy/v1beta1, which was removed in v1.25."
+      },
+      {
+        "id": "x2",
+        "scene": "fix",
+        "emo": "calm",
+        "text": "The new version is policy v1. Often only the API version changes, but read the notes, because fields can change too.",
+        "cap": "The new version is policy/v1. Often only the API version changes, but read the notes, because fields can change too."
+      },
+      {
+        "id": "x3",
+        "scene": "fix",
+        "emo": "calm",
+        "text": "The kubectl convert plugin can rewrite a manifest for you. It's installed separately. And upgrade your Helm charts to versions that render current APIs, before the cluster upgrade."
+      },
+      {
+        "id": "x4",
+        "scene": "fix",
+        "emo": "calm",
+        "text": "Do this every release, in small steps, and each upgrade becomes a routine task instead of a project."
+      },
+      {
+        "id": "r1",
+        "scene": "recent",
+        "emo": "calm",
+        "text": "Some recent examples. In one point thirty-five, kube-proxy's ipvs mode was deprecated, and the kubelet started refusing cgroup v1 by default.",
+        "cap": "Some recent examples. In v1.35, kube-proxy's ipvs mode was deprecated, and the kubelet started refusing cgroup v1 by default.",
+        "say": "Some recent examples. In one point thirty-five, cube proxy's I P V S mode was deprecated, and the cube let started refusing C group v one by default."
+      },
+      {
+        "id": "r2",
+        "scene": "recent",
+        "emo": "calm",
+        "text": "In one point thirty-six, Service external IPs were deprecated, and gitRepo volumes were removed.",
+        "cap": "In v1.36, Service externalIPs were deprecated, and gitRepo volumes were removed.",
+        "say": "In one point thirty-six, Service external I Ps were deprecated, and git repo volumes were removed."
+      },
+      {
+        "id": "r3",
+        "scene": "recent",
+        "emo": "calm",
+        "text": "In one point thirty-eight, the old v1 alpha1 Metrics API was removed. Clients now use the stable v1.",
+        "cap": "In v1.38, the old metrics.k8s.io/v1alpha1 API was removed. Clients now use the stable v1.",
+        "say": "In one point thirty-eight, the old v one alpha one Metrics A P I was removed. Clients now use the stable v one."
+      },
+      {
+        "id": "r3b",
+        "scene": "recent",
+        "emo": "calm",
+        "text": "And back in one point thirty-seven, kube-dns was deprecated. CoreDNS is the default cluster DNS.",
+        "cap": "And back in v1.37, kube-dns was deprecated. CoreDNS is the default cluster DNS.",
+        "say": "And back in one point thirty-seven, cube D N S was deprecated. core D N S is the default cluster D N S."
+      },
+      {
+        "id": "r4",
+        "scene": "recent",
+        "emo": "calm",
+        "text": "And outside the core project, Ingress NGINX was retired in March twenty twenty-six, with no more security fixes.",
+        "cap": "And outside the core project, Ingress NGINX was retired in March 2026, with no more security fixes.",
+        "say": "And outside the core project, Ingress engine X was retired in March twenty twenty-six, with no more security fixes."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Your control plane runs one point thirty-six, and you need one point thirty-eight. What's the right first step?",
+        "cap": "Quick question. Your control plane runs v1.36, and you need v1.38. What's the right first step?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Upgrade the control plane to one point thirty-seven. The control plane goes first, one minor version at a time, and nodes must never be newer than it.",
+        "cap": "Upgrade the control plane to v1.37. The control plane goes first, one minor version at a time, and nodes must never be newer than it."
+      },
+      {
+        "id": "z1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, three releases a year, about fourteen months of patches each: upgrade at least once a year."
+      },
+      {
+        "id": "z2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Upgrade the control plane first, one minor at a time, then the nodes, then the add-ons."
+      },
+      {
+        "id": "z3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "kubectl's warnings and the deprecated API metric show what's still in use."
+      },
+      {
+        "id": "z4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And fix old API versions in Git and in your Helm charts, before the upgrade, not after."
+      },
+      {
+        "id": "o9",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Before your next upgrade, read the deprecations in the release notes, and check the metric on your own cluster."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Upgrades and deprecated APIs: living with the Kubernetes release cycle",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "cycle",
+        "template": "bullets",
+        "title": "The release cycle",
+        "items": [
+          "About **three** minor releases a year",
+          "About **14 months** of patches each",
+          "Today: **v1.35 to v1.38** patched",
+          "Upgrade at least **once a year**"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "three",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "fourteen",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "patches",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "once",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "order",
+        "template": "diagram",
+        "title": "Upgrade order",
+        "items": [
+          "Release notes -> Control plane: one minor at a time",
+          "Control plane -> Nodes: kubelet never newer",
+          "Nodes -> Add-ons: CNI, CoreDNS, controllers"
+        ],
+        "cues": [
+          {
+            "line": "o1",
+            "keyword": "notes",
+            "action": "show"
+          },
+          {
+            "line": "o2",
+            "keyword": "control",
+            "action": "show"
+          },
+          {
+            "line": "o3",
+            "keyword": "nodes",
+            "action": "show"
+          },
+          {
+            "line": "o4",
+            "keyword": "add-ons",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "policy",
+        "template": "bullets",
+        "title": "Deprecated, then removed",
+        "items": [
+          "**Stable** versions: not removed in a major",
+          "**Beta**: at least 9 months or 3 releases",
+          "Fields can be deprecated too",
+          "The API server **warns** you"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "stable",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "beta",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "fields",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "warns",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "find",
+        "template": "code",
+        "title": "Find what's still used",
+        "items": [
+          "**Warning:** lines from kubectl",
+          "**removed_release**: when it goes"
+        ],
+        "code": "$ kubectl get endpoints\nWarning: v1 Endpoints is deprecated in v1.33+;\n  use discovery.k8s.io/v1 EndpointSlice\n\n$ kubectl get --raw /metrics \\\n    | grep apiserver_requested_deprecated_apis",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "warning",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "metric",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "fix",
+        "template": "code",
+        "title": "Fix it in Git",
+        "items": [
+          "**kubectl convert**: a separate plugin",
+          "Update **Helm charts** first"
+        ],
+        "code": "# before: removed in v1.25\napiVersion: policy/v1beta1\nkind: PodDisruptionBudget\n\n# after\napiVersion: policy/v1\nkind: PodDisruptionBudget",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "removed",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "new",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "recent",
+        "template": "bullets",
+        "title": "Recent changes to know",
+        "items": [
+          "**v1.35**: ipvs mode deprecated, cgroup v1 refused",
+          "**v1.36**: externalIPs deprecated, gitRepo removed",
+          "**v1.38**: metrics.k8s.io/v1alpha1 removed",
+          "**Ingress NGINX** retired, March 2026"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "ipvs",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "external",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "alpha",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "retired",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Your control plane runs v1.36 and you need v1.38. What is the right first step?",
+        "items": [
+          "Upgrade the nodes to v1.38 first",
+          "Upgrade the control plane to v1.37",
+          "Upgrade the control plane to v1.38",
+          "Upgrade the add-ons to v1.38"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "thirty-seven",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Upgrade at least **once a year**",
+          "**Control plane**, then nodes, then add-ons",
+          "**Warnings** and the metric show what's used",
+          "Fix old APIs **in Git** and in charts"
+        ],
+        "cues": [
+          {
+            "line": "z1",
+            "keyword": "year",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "control",
+            "action": "show"
+          },
+          {
+            "line": "z3",
+            "keyword": "warnings",
+            "action": "show"
+          },
+          {
+            "line": "z4",
+            "keyword": "Git",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
