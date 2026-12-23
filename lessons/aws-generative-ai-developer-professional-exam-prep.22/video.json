@@ -1,0 +1,464 @@
+{
+  "course_slug": "aws-generative-ai-developer-professional-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/aws-generative-ai-developer-professional-exam-prep",
+  "lesson_title": "Tool use with the Converse API: definitions, the tool loop and error handling",
+  "course_title": "AWS Certified Generative AI Developer - Professional (AIP-C01) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Tool use with the Converse API: definitions, the tool loop and error handling",
+    "description": "Tool use lets a model ask your application to run functions such as an order lookup. You will learn how to define tools in toolConfig, run the tool_use and toolResult loop with the Converse API, return errors so the model can recover, and keep the loop safe with iteration caps, idempotency and least-privilege AWS Lambda roles.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/aws-generative-ai-developer-professional-exam-prep\n\nBrand: WebMagic Informatica\n\n#AmazonBedrock #ToolUse #AWSCertification #WebMagicInformatica",
+    "tags": [
+      "Converse API tool use",
+      "Bedrock toolConfig",
+      "tool_use stopReason",
+      "toolResult error handling",
+      "function calling AWS",
+      "AWS Lambda tools",
+      "AIP-C01",
+      "Amazon Bedrock",
+      "generative AI on AWS",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "aip-c01-converse-tool-use",
+    "title": "Tool use with the Converse API: definitions, the tool loop and error handling",
+    "subtitle": "Define tools, run the loop, handle errors safely",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A customer asks a shop's chat assistant where order A100 is. The model can't know. The answer lives in an order database."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "With tool use, the model asks, your application looks it up, and the model answers. Let's make that loop reliable."
+      },
+      {
+        "id": "d1",
+        "scene": "define",
+        "emo": "calm",
+        "text": "You describe tools in the tool config. Each tool has a name, like get order status, and a description.",
+        "cap": "You describe tools in the toolConfig. Each tool has a name, like get_order_status, and a description."
+      },
+      {
+        "id": "d2",
+        "scene": "define",
+        "emo": "calm",
+        "text": "The description matters most. The model decides when to call the tool from that text, so say what it does and when to use it."
+      },
+      {
+        "id": "d3",
+        "scene": "define",
+        "emo": "calm",
+        "text": "The input schema is JSON schema for the arguments: types and required fields. Where the model supports it, strict mode holds the arguments to that schema exactly."
+      },
+      {
+        "id": "d4",
+        "scene": "define",
+        "emo": "calm",
+        "text": "Tool choice sets the rule. Auto lets the model decide. Any forces some tool call. A named tool forces that one."
+      },
+      {
+        "id": "d5",
+        "scene": "define",
+        "emo": "calm",
+        "text": "Keep descriptions distinct when tools are similar. Two tools that both say look up an order leave the model guessing which to call."
+      },
+      {
+        "id": "s1",
+        "scene": "loop",
+        "emo": "calm",
+        "text": "Here's the loop. Your app sends the question and the tools to the model through Converse."
+      },
+      {
+        "id": "s2",
+        "scene": "loop",
+        "emo": "calm",
+        "text": "The model replies with stop reason tool use, and a tool use block with an ID, the tool name and the input.",
+        "cap": "The model replies with stopReason tool_use, and a toolUse block with an ID, the tool name and the input."
+      },
+      {
+        "id": "s3",
+        "scene": "loop",
+        "emo": "calm",
+        "text": "Your app runs the tool, here an AWS Lambda function that reads the order."
+      },
+      {
+        "id": "s4",
+        "scene": "loop",
+        "emo": "calm",
+        "text": "Then it sends a tool result block with the same ID back to the model, and calls Converse again.",
+        "cap": "Then it sends a toolResult block with the same ID back to the model, and calls Converse again."
+      },
+      {
+        "id": "s5",
+        "scene": "loop",
+        "emo": "calm",
+        "text": "When the stop reason is end turn, the answer is final. The model never ran anything itself.",
+        "cap": "When the stopReason is end_turn, the answer is final. The model never ran anything itself."
+      },
+      {
+        "id": "s6",
+        "scene": "loop",
+        "emo": "calm",
+        "text": "One rule catches many people out. Every tool use needs a matching tool result in the next message, or Converse rejects the request with a validation error.",
+        "cap": "One rule catches many people out. Every toolUse needs a matching toolResult in the next message, or Converse rejects the request with a ValidationException."
+      },
+      {
+        "id": "c1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "In code, the loop runs at most five times. Each response message is appended to the conversation."
+      },
+      {
+        "id": "c2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "If the stop reason isn't tool use, the loop ends. Otherwise each tool use is run, and its output goes back as a tool result."
+      },
+      {
+        "id": "c3",
+        "scene": "code",
+        "emo": "calm",
+        "text": "And if the tool raises an error, the result carries status error and the message, instead of crashing the script."
+      },
+      {
+        "id": "c4",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Run it for order A100 and you get end turn after two calls. Ask about A999, and the model apologises and asks for the correct ID.",
+        "cap": "Run it for order A100 and you get end_turn after two calls. Ask about A999, and the model apologises and asks for the correct ID."
+      },
+      {
+        "id": "e1",
+        "scene": "errors",
+        "emo": "calm",
+        "text": "That error path is the part people skip. The model writes the arguments, and arguments can be wrong."
+      },
+      {
+        "id": "e2",
+        "scene": "errors",
+        "emo": "calm",
+        "text": "Validate them before you run anything. If an order doesn't exist, return an error result that says so."
+      },
+      {
+        "id": "e3",
+        "scene": "errors",
+        "emo": "calm",
+        "text": "The model reads it and recovers. It apologises, or asks the customer for the right order ID."
+      },
+      {
+        "id": "e4",
+        "scene": "errors",
+        "emo": "calm",
+        "text": "Cap the loop so a confused model can't spend tokens forever, and set a timeout on every tool."
+      },
+      {
+        "id": "e5",
+        "scene": "errors",
+        "emo": "calm",
+        "text": "For tools that change things, like refunds, pass an idempotency key, so a retried step doesn't refund twice."
+      },
+      {
+        "id": "e6",
+        "scene": "errors",
+        "emo": "calm",
+        "text": "A tool that times out simply returns another error result. The model can try again, or tell the customer the system is busy."
+      },
+      {
+        "id": "i1",
+        "scene": "iam",
+        "emo": "calm",
+        "text": "When tools are Lambda functions, permissions decide what the model can reach."
+      },
+      {
+        "id": "i2",
+        "scene": "iam",
+        "emo": "calm",
+        "text": "Your app's role may invoke only those functions. Each function's role allows only what its tool needs, like reading one table."
+      },
+      {
+        "id": "i3",
+        "scene": "iam",
+        "emo": "calm",
+        "text": "The model chooses a tool and its arguments. IAM, not the prompt, decides what that tool can touch."
+      },
+      {
+        "id": "i4",
+        "scene": "iam",
+        "emo": "calm",
+        "text": "So a read-only lookup tool gets no write permissions at all, even if the prompt promises it will never write."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A tool fails because the model passed an order ID that doesn't exist. What should your loop do?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Return a tool result with status error and a short message. The model can then recover, instead of the conversation breaking.",
+        "cap": "Return a toolResult with status error and a short message. The model can then recover, instead of the conversation breaking."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, a tool is a name, a description and an input schema, and tool choice controls whether a call is forced."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "The loop runs while the stop reason is tool use, and every tool use gets a tool result with the same ID.",
+        "cap": "The loop runs while the stopReason is tool_use, and every toolUse gets a toolResult with the same ID."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Validate inputs, return errors to the model, cap iterations, and keep tool permissions narrow."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at Bedrock Agents Classic: action groups, knowledge bases, return of control and collaboration."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Tool use with the Converse API: definitions, the tool loop and error handling",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "define",
+        "template": "bullets",
+        "title": "Defining tools in toolConfig",
+        "items": [
+          "**name**: get_order_status",
+          "**description**: when to use it",
+          "**inputSchema**: JSON schema, strict mode",
+          "**toolChoice**: auto, any or a named tool"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "name",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "description",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "schema",
+            "action": "show"
+          },
+          {
+            "line": "d4",
+            "keyword": "Tool",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "loop",
+        "template": "diagram",
+        "title": "One tool call, step by step",
+        "items": [
+          "App -> Amazon Bedrock: question and tools",
+          "Amazon Bedrock -> App: tool_use, get_order_status",
+          "App -> AWS Lambda: run the tool",
+          "App -> Amazon Bedrock: toolResult, same ID",
+          "Amazon Bedrock -> App: end_turn, the answer"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "sends",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "replies",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "runs",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "sends",
+            "action": "show"
+          },
+          {
+            "line": "s5",
+            "keyword": "end",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "The loop in Python",
+        "items": [
+          "At most five iterations",
+          "tool_use: run tools, send results",
+          "Errors go back with status error"
+        ],
+        "code": "for step in range(5):\n    response = bedrock.converse(modelId=MODEL_ID, messages=messages, toolConfig=TOOLS)\n    message = response[\"output\"][\"message\"]\n    messages.append(message)\n\n    if response[\"stopReason\"] != \"tool_use\":\n        break\n    results = []\n    for use in [b[\"toolUse\"] for b in message[\"content\"] if \"toolUse\" in b]:\n        try:\n            out = {\"content\": [{\"json\": run_tool(use[\"name\"], use[\"input\"])}]}\n\n        except ValueError as err:\n            out = {\"content\": [{\"text\": str(err)}], \"status\": \"error\"}\n        results.append({\"toolResult\": {\"toolUseId\": use[\"toolUseId\"], **out}})\n    messages.append({\"role\": \"user\", \"content\": results})",
+        "language": "python",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "loop",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "stop",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "error",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "errors",
+        "template": "bullets",
+        "title": "Making the loop reliable",
+        "items": [
+          "**Validate** arguments first",
+          "Return **status error**, don't crash",
+          "**Cap** iterations, **time out** tools",
+          "**Idempotency** keys for changes"
+        ],
+        "cues": [
+          {
+            "line": "e2",
+            "keyword": "Validate",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "recovers",
+            "action": "show"
+          },
+          {
+            "line": "e4",
+            "keyword": "Cap",
+            "action": "show"
+          },
+          {
+            "line": "e5",
+            "keyword": "idempotency",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "iam",
+        "template": "bullets",
+        "title": "AWS Lambda functions as tools",
+        "items": [
+          "App role: invoke **these functions** only",
+          "Function role: **only** what the tool needs",
+          "IAM decides reach, not the prompt"
+        ],
+        "cues": [
+          {
+            "line": "i2",
+            "keyword": "invoke",
+            "action": "show"
+          },
+          {
+            "line": "i2",
+            "keyword": "Each",
+            "action": "show"
+          },
+          {
+            "line": "i3",
+            "keyword": "IAM",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "The model passed an order ID that doesn't exist, and the tool fails. What should the loop do?",
+        "items": [
+          "Stop the conversation with an error page",
+          "Return a toolResult with status error",
+          "Retry the same call until it works",
+          "Invent a plausible order status"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Return",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Tool: **name**, **description**, **schema**",
+          "Loop while **tool_use**; match every ID",
+          "Validate, return errors, cap, least privilege"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "tool",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "loop",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "Validate",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: Bedrock Agents Classic"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}
