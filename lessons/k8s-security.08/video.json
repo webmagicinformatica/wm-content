@@ -1,0 +1,442 @@
+{
+  "course_slug": "cks-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cks-exam-prep",
+  "lesson_title": "Cilium network policies: L7 HTTP rules and cluster-wide policies",
+  "course_title": "CKS: Certified Kubernetes Security Specialist Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Cilium network policies: L7 HTTP rules and cluster-wide policies",
+    "description": "Cilium enforces standard Kubernetes NetworkPolicy and adds its own policy types. You will understand how a CiliumNetworkPolicy selects endpoints, how layer 7 rules allow only certain HTTP methods and paths, how DNS-aware egress works, and when a CiliumClusterwideNetworkPolicy is the right tool.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cks-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #Cilium #CloudSecurity #WebMagicInformatica",
+    "tags": [
+      "CiliumNetworkPolicy",
+      "CiliumClusterwideNetworkPolicy",
+      "Cilium L7 policy",
+      "Cilium toFQDNs",
+      "Cilium HTTP rules",
+      "Kubernetes network policy",
+      "eBPF networking",
+      "Kubernetes security",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-security-08",
+    "title": "Cilium network policies: L7 HTTP rules and cluster-wide policies",
+    "subtitle": "Go beyond ports with HTTP-aware rules, DNS names and policies for the whole cluster",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your backend serves product pages to the frontend, and an admin reset endpoint to operators. A normal network policy can't tell those two apart."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Cilium can. Let's write a policy that lets the frontend send only GET requests to one path, and look at rules for the whole cluster."
+      },
+      {
+        "id": "c1",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "Cilium is a network plugin built on e B P F. It enforces the standard NetworkPolicy objects you already know.",
+        "cap": "Cilium is a network plugin built on eBPF. It enforces the standard NetworkPolicy objects you already know."
+      },
+      {
+        "id": "c2",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "It also adds its own policy kind, the CiliumNetworkPolicy. It lives in a namespace and can look inside HTTP requests."
+      },
+      {
+        "id": "c3",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "And a cluster-wide version, which has no namespace and applies everywhere."
+      },
+      {
+        "id": "c4",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "Cilium policies can also deny traffic explicitly and allow egress by DNS name, two things standard policies can't do."
+      },
+      {
+        "id": "c5",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "All these policy kinds work together. Once any policy selects a pod in a direction, that direction becomes default deny, and the allows add up."
+      },
+      {
+        "id": "c6",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "The standard object is portable and easy to read, so use it when it's enough. Reach for the Cilium kinds when you need what only they can express."
+      },
+      {
+        "id": "p1",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "Here's a CiliumNetworkPolicy. Instead of a pod selector, it has an endpoint selector. Cilium calls the pods it manages endpoints. This one selects the backend."
+      },
+      {
+        "id": "p2",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "The ingress rule allows traffic from endpoints labelled frontend."
+      },
+      {
+        "id": "p3",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "Then the ports section allows T C P eight thousand eighty, and the rules section adds the HTTP condition. Only GET requests, and only paths that start with slash products.",
+        "cap": "Then the ports section allows TCP 8080, and the rules section adds the HTTP condition. Only GET requests, and only paths that start with /products."
+      },
+      {
+        "id": "p4",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "The path is a regular expression, so dot star at the end matches anything after it.",
+        "cap": "The path is a regular expression, so .* at the end matches anything after it."
+      },
+      {
+        "id": "p5",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "To select pods in another namespace, add Cilium's namespace label to the selector, k8s colon io dot kubernetes dot pod dot namespace.",
+        "cap": "To select pods in another namespace, add Cilium's namespace label to the selector: k8s:io.kubernetes.pod.namespace.",
+        "say": "To select pods in another namespace, add Cilium's namespace label to the selector. It's the pod namespace label with a K eight S prefix."
+      },
+      {
+        "id": "r1",
+        "scene": "result",
+        "emo": "calm",
+        "text": "With that policy applied, a GET to slash products from the frontend returns two hundred, as normal.",
+        "cap": "With that policy applied, a GET to /products from the frontend returns 200, as normal."
+      },
+      {
+        "id": "r2",
+        "scene": "result",
+        "emo": "calm",
+        "text": "A POST to the admin reset path goes through Cilium's proxy, which checks the method and path."
+      },
+      {
+        "id": "r3",
+        "scene": "result",
+        "emo": "calm",
+        "text": "It doesn't match, so the frontend gets an HTTP four oh three, access denied. The connection itself worked. Only the request was refused.",
+        "cap": "It doesn't match, so the frontend gets an HTTP 403, Access denied. The connection itself worked. Only the request was refused."
+      },
+      {
+        "id": "r4",
+        "scene": "result",
+        "emo": "calm",
+        "text": "That's a useful clue when you test. A four oh three means a layer seven rule. A timeout means the traffic was blocked lower down, by address or port.",
+        "cap": "That's a useful clue when you test. A 403 means a layer 7 rule. A timeout means the traffic was blocked lower down, by address or port."
+      },
+      {
+        "id": "f1",
+        "scene": "fqdn",
+        "emo": "calm",
+        "text": "Cilium can also allow egress to a DNS name instead of an address range, with a to F Q D Ns rule and a name like api dot example dot com.",
+        "cap": "Cilium can also allow egress to a DNS name instead of an address range, with a toFQDNs rule and a name like api.example.com."
+      },
+      {
+        "id": "f2",
+        "scene": "fqdn",
+        "emo": "calm",
+        "text": "For that to work, the same policy needs a DNS rule that allows lookups to the cluster DNS and lets Cilium's proxy see them."
+      },
+      {
+        "id": "f3",
+        "scene": "fqdn",
+        "emo": "calm",
+        "text": "Cilium learns the addresses from the DNS answers it sees, and allows exactly those, even when they change."
+      },
+      {
+        "id": "f4",
+        "scene": "fqdn",
+        "emo": "calm",
+        "text": "That's much more reliable than a fixed address range for a service whose addresses change behind a load balancer."
+      },
+      {
+        "id": "w1",
+        "scene": "clusterwide",
+        "emo": "calm",
+        "text": "So when do you use each kind? A CiliumNetworkPolicy lives in one namespace and usually belongs to the app team."
+      },
+      {
+        "id": "w2",
+        "scene": "clusterwide",
+        "emo": "calm",
+        "text": "A cluster-wide policy has no namespace. Platform teams use it for baselines that teams can't delete, like denying the metadata address from every pod."
+      },
+      {
+        "id": "w3",
+        "scene": "clusterwide",
+        "emo": "calm",
+        "text": "It can also select nodes, for host policies when Cilium's host firewall is turned on."
+      },
+      {
+        "id": "w4",
+        "scene": "clusterwide",
+        "emo": "calm",
+        "text": "To see what's loaded, list them with kubectl get c n p and c c n p, and inside an agent pod, Cilium's debug tool shows each endpoint's policy.",
+        "cap": "To see what's loaded, list them with kubectl get cnp and ccnp, and inside an agent pod, cilium-dbg shows each endpoint's policy.",
+        "say": "To see what's loaded, list them with cube control get c n p and c c n p, and inside an agent pod, Cilium's debug tool shows each endpoint's policy."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. A request is refused with HTTP four oh three, access denied, but the connection opened. What blocked it?",
+        "cap": "Quick check. A request is refused with HTTP 403 Access denied, but the connection opened. What blocked it?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "A Cilium layer seven rule. Port and address rules drop the connection, which shows up as a timeout. Only the proxy answers with a four oh three.",
+        "cap": "A Cilium layer 7 rule. Port and address rules drop the connection, which shows up as a timeout. Only the proxy answers with a 403."
+      },
+      {
+        "id": "z1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Cilium enforces standard policies and adds its own, with endpoint selectors and HTTP rules for method and path."
+      },
+      {
+        "id": "z2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "A four oh three means a layer seven rule, DNS names need a DNS rule, and cluster-wide policies hold the baselines.",
+        "cap": "A 403 means a layer 7 rule, DNS names need a DNS rule, and cluster-wide policies hold the baselines."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it on a Cilium cluster. Allow one method and path, then send a GET and a POST and compare the status codes."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "concept",
+        "template": "bullets",
+        "title": "What Cilium adds",
+        "items": [
+          "**Cilium** enforces standard NetworkPolicy",
+          "**CiliumNetworkPolicy**: namespaced, with L7 rules",
+          "**CiliumClusterwideNetworkPolicy**: all namespaces",
+          "Explicit **deny** rules and DNS names"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "standard",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "own",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "cluster",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "deny",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "policy",
+        "template": "code",
+        "title": "A layer 7 HTTP rule",
+        "items": [
+          "`endpointSelector`, not `podSelector`",
+          "`path` is a regular expression"
+        ],
+        "code": "kind: CiliumNetworkPolicy\nspec:\n  endpointSelector:\n    matchLabels: {app: backend}\n\n  ingress:\n  - fromEndpoints:\n    - matchLabels: {app: frontend}\n\n    toPorts:\n    - ports: [{port: \"8080\", protocol: TCP}]\n      rules:\n        http:\n        - {method: GET, path: \"/products.*\"}",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "endpoint",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "ingress",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "ports",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "result",
+        "template": "diagram",
+        "title": "What the frontend sees",
+        "items": [
+          "Frontend -> Backend: GET /products, 200",
+          "Frontend -> Cilium proxy: POST /admin/reset",
+          "Cilium proxy -> Frontend: 403 Access denied"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "GET",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "POST",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "denied",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "fqdn",
+        "template": "bullets",
+        "title": "Egress by DNS name",
+        "items": [
+          "`toFQDNs` with `matchName` or `matchPattern`",
+          "Needs a **DNS rule** so Cilium sees lookups",
+          "Addresses learned from the answers"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "name",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "DNS",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "learns",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "clusterwide",
+        "template": "compare",
+        "title": "Namespaced or cluster-wide",
+        "items": [
+          "CiliumNetworkPolicy | CiliumClusterwideNetworkPolicy",
+          "One namespace | Every namespace",
+          "Owned by the app team | Owned by the platform team",
+          "L7 rules for one app | Baselines, metadata deny, nodes"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "namespace",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "Platform",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "nodes",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A request is refused with HTTP 403 Access denied, but the connection opened. What blocked it?",
+        "items": [
+          "A Cilium layer 7 HTTP rule",
+          "A standard NetworkPolicy port rule",
+          "An ipBlock except entry",
+          "A missing DNS egress rule"
+        ],
+        "answer": "A",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Cilium",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Cilium enforces NetworkPolicy and its own kinds",
+          "`endpointSelector` and L7 `rules.http`",
+          "403 means L7, a timeout means L3 or L4",
+          "`toFQDNs` needs a DNS rule",
+          "Cluster-wide policies for baselines"
+        ],
+        "cues": [
+          {
+            "line": "z1",
+            "keyword": "standard",
+            "action": "show"
+          },
+          {
+            "line": "z1",
+            "keyword": "endpoint",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "four",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "names",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "baselines",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

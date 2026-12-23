@@ -1,0 +1,400 @@
+{
+  "course_slug": "cks-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cks-exam-prep",
+  "lesson_title": "The ImagePolicyWebhook admission controller: configure it and fail closed",
+  "course_title": "CKS: Certified Kubernetes Security Specialist Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "The ImagePolicyWebhook admission controller: configure it and fail closed",
+    "description": "The ImagePolicyWebhook admission plugin asks an external service whether a pod's images may run. You will understand how to enable it with an AdmissionConfiguration and a kubeconfig, what each setting means, why defaultAllow false makes the cluster fail closed, and how to recover an API server that will not start after the change.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cks-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #CKS #WebMagicInformatica",
+    "tags": [
+      "ImagePolicyWebhook",
+      "Kubernetes admission plugin",
+      "AdmissionConfiguration",
+      "admission-control-config-file",
+      "defaultAllow false",
+      "fail closed admission",
+      "CKS exam prep",
+      "Kubernetes security",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-security-34",
+    "title": "The ImagePolicyWebhook admission controller: configure it and fail closed",
+    "subtitle": "Send every pod's images to an external checker, and refuse pods when it cannot answer",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your security team runs a service that knows which images have passed review. They want the cluster to ask it before any pod starts."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "And if that service is down, nothing unchecked should start at all. Let's configure the ImagePolicyWebhook admission plugin, and make it fail closed."
+      },
+      {
+        "id": "w1",
+        "scene": "what",
+        "emo": "calm",
+        "text": "ImagePolicyWebhook is an admission plugin built into the API server. When someone creates a pod, the API server pauses before saving it."
+      },
+      {
+        "id": "w2",
+        "scene": "what",
+        "emo": "calm",
+        "text": "It sends an image review request to an external HTTPS service, listing the pod's container images, its namespace and some annotations."
+      },
+      {
+        "id": "w3",
+        "scene": "what",
+        "emo": "calm",
+        "text": "The service answers allowed true or allowed false, with a reason. If it says no, the pod is rejected, and the reason is shown to the user."
+      },
+      {
+        "id": "w5",
+        "scene": "what",
+        "emo": "calm",
+        "text": "Because it only looks at image names, it's a focused control. Other admission rules still check the rest of the pod spec."
+      },
+      {
+        "id": "w4",
+        "scene": "what",
+        "emo": "calm",
+        "text": "You run the checking service yourself, or use one your organisation provides. Kubernetes only defines the request and the answer."
+      },
+      {
+        "id": "c1",
+        "scene": "config",
+        "emo": "calm",
+        "text": "The plugin's settings go in an AdmissionConfiguration file. Its kube config file setting points at a kubeconfig that says how to reach the service.",
+        "say": "The plugin's settings go in an AdmissionConfiguration file. Its cube config file setting points at a cube config that says how to reach the service."
+      },
+      {
+        "id": "c2",
+        "scene": "config",
+        "emo": "calm",
+        "text": "Allow TTL and deny TTL say how many seconds to cache each kind of answer. Retry backoff is the wait between retries, in milliseconds. And default allow decides what happens when the service can't be reached.",
+        "say": "Allow T T L and deny T T L say how many seconds to cache each kind of answer. Retry backoff is the wait between retries, in milliseconds. And default allow decides what happens when the service can't be reached."
+      },
+      {
+        "id": "c4",
+        "scene": "config",
+        "emo": "calm",
+        "text": "Keep all of these files in one directory on the control-plane node, such as slash etc slash kubernetes slash admission. That makes the mount simple.",
+        "cap": "Keep all of these files in one directory on the control-plane node, such as /etc/kubernetes/admission. That makes the mount simple."
+      },
+      {
+        "id": "c3",
+        "scene": "config",
+        "emo": "calm",
+        "text": "The kubeconfig is an ordinary one, read in reverse. Its cluster is the remote service, with its URL and CA. Its user is the API server's own client certificate for calling it.",
+        "say": "The cube config is an ordinary one, read in reverse. Its cluster is the remote service, with its URL and C A. Its user is the API server's own client certificate for calling it."
+      },
+      {
+        "id": "a1",
+        "scene": "apiserver",
+        "emo": "calm",
+        "text": "Back up the kube-apiserver manifest first. Then add ImagePolicyWebhook to the existing enable admission plugins list, and set the admission control config file flag.",
+        "say": "Back up the cube A P I server manifest first. Then add ImagePolicyWebhook to the existing enable admission plugins list, and set the admission control config file flag."
+      },
+      {
+        "id": "a2",
+        "scene": "apiserver",
+        "emo": "calm",
+        "text": "The paths in these files are paths inside the API server's container. So mount the whole directory from the node, at the same path, read-only."
+      },
+      {
+        "id": "a4",
+        "scene": "apiserver",
+        "emo": "calm",
+        "text": "When you save the manifest, the kubelet restarts the API server on its own. Give it a minute, then check that kubectl answers before you test anything.",
+        "say": "When you save the manifest, the cube-let restarts the API server on its own. Give it a minute, then check that cube control answers before you test anything."
+      },
+      {
+        "id": "a3",
+        "scene": "apiserver",
+        "emo": "calm",
+        "text": "That's three changes. The plugin, the config file flag, and the mount. Miss any one of them and the plugin won't work, or the API server won't start."
+      },
+      {
+        "id": "f1",
+        "scene": "fail",
+        "emo": "calm",
+        "text": "Default allow true means fail open. If the service doesn't answer, pods are admitted without any check."
+      },
+      {
+        "id": "f2",
+        "scene": "fail",
+        "emo": "calm",
+        "text": "Default allow false means fail closed. If the service doesn't answer, pods are rejected."
+      },
+      {
+        "id": "f3",
+        "scene": "fail",
+        "emo": "calm",
+        "text": "Fail open keeps deployments flowing, but an attacker who can take the service down can bypass it. Fail closed blocks deployments during an outage, but nothing unchecked runs. For a security control, tasks usually want fail closed."
+      },
+      {
+        "id": "f4",
+        "scene": "fail",
+        "emo": "calm",
+        "text": "Caching matters here too. An answer cached for the allow TTL can still admit a pod for a short time after the service goes down.",
+        "say": "Caching matters here too. An answer cached for the allow T T L can still admit a pod for a short time after the service goes down."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "To prove it, point the service URL at a host that isn't running, keep default allow false, and run a test pod. It's refused, because the backend can't be reached. Set it to true, and the same pod is admitted."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "If kubectl stops answering after your edit, the API server didn't come back. On the node, crictl ps minus a finds the exited container, and crictl logs usually names the file it couldn't read.",
+        "cap": "If kubectl stops answering after your edit, the API server didn't come back. On the node, crictl ps -a finds the exited container, and crictl logs usually names the file it couldn't read.",
+        "say": "If cube control stops answering after your edit, the API server didn't come back. On the node, cry control ps minus a finds the exited container, and cry control logs usually names the file it couldn't read."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "The kubelet's journal helps too. Fix the path or the mount, or restore your backup, and wait for the static pod to restart.",
+        "say": "The cube-let's journal helps too. Fix the path or the mount, or restore your backup, and wait for the static pod to restart."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. The image policy service is down, and default allow is false. A user creates a pod. What happens?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The pod is rejected. Default allow false means fail closed, so no answer means no pod. The API server itself keeps running, and pods are admitted again once the service answers."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "ImagePolicyWebhook asks an external service about each pod's images. It needs an AdmissionConfiguration and a kubeconfig that points at the service.",
+        "say": "ImagePolicyWebhook asks an external service about each pod's images. It needs an AdmissionConfiguration and a cube config that points at the service."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Enable the plugin, set the config file flag and mount the directory. Default allow false fails closed. And if the API server won't start, crictl logs tells you why.",
+        "say": "Enable the plugin, set the config file flag and mount the directory. Default allow false fails closed. And if the API server won't start, cry control logs tells you why."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Remember the three changes, and always back up the API server manifest before you make them."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "what",
+        "template": "diagram",
+        "title": "Ask before admitting",
+        "items": [
+          "kubectl -> API server: create pod",
+          "API server -> Image policy service: ImageReview",
+          "Image policy service -> API server: allowed true or false"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "creates",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "sends",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "answers",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "config",
+        "template": "code",
+        "title": "The AdmissionConfiguration",
+        "items": [
+          "TTLs in **seconds**",
+          "`retryBackoff` in **milliseconds**"
+        ],
+        "code": "apiVersion: apiserver.config.k8s.io/v1\nkind: AdmissionConfiguration\nplugins:\n- name: ImagePolicyWebhook\n  configuration:\n    imagePolicy:\n      kubeConfigFile: /etc/kubernetes/admission/imagepolicy.kubeconfig\n\n      allowTTL: 50\n      denyTTL: 50\n      retryBackoff: 500\n      defaultAllow: false",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "AdmissionConfiguration",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "Allow",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "apiserver",
+        "template": "code",
+        "title": "Wire it into the API server",
+        "items": [
+          "Add to the list, don't replace it",
+          "Mount the directory at the **same path**"
+        ],
+        "code": "- --enable-admission-plugins=NodeRestriction,ImagePolicyWebhook\n- --admission-control-config-file=/etc/kubernetes/admission/admission-config.yaml\n\nvolumeMounts:\n- {name: admission, mountPath: /etc/kubernetes/admission, readOnly: true}\nvolumes:\n- name: admission\n  hostPath: {path: /etc/kubernetes/admission, type: DirectoryOrCreate}",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "Back",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "mount",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "fail",
+        "template": "compare",
+        "title": "Fail open or fail closed",
+        "items": [
+          "defaultAllow: true | defaultAllow: false",
+          "Fail open | Fail closed",
+          "Service down, pods admitted | Service down, pods rejected",
+          "Cluster keeps working | Nothing unchecked runs"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "open",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "closed",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "flowing",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "Prove it, and recover",
+        "items": [],
+        "code": "$ kubectl run test --image=nginx\nError from server (Forbidden): pods \"test\" is forbidden: ...\n(the reason says the backend could not be reached)\n\nsudo crictl ps -a | grep kube-apiserver\nsudo crictl logs <container-id>\nsudo journalctl -u kubelet --since \"5 min ago\"",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "prove",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "stops",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "The image policy service is down and defaultAllow is false. A user creates a pod. What happens?",
+        "items": [
+          "The pod is admitted without a check",
+          "The pod is rejected",
+          "The API server stops running",
+          "The pod waits until the service returns"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "rejected",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "The API server asks an external service about each pod's images",
+          "AdmissionConfiguration plus a kubeconfig for the service",
+          "Enable the plugin, set the config flag, mount the directory",
+          "defaultAllow false fails closed",
+          "crictl logs when the API server won't start"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "asks",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "AdmissionConfiguration",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Enable",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "closed",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "logs",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

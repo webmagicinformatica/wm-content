@@ -1,0 +1,116 @@
+{
+  "section": "Cluster Setup: network policies",
+  "title": "Cluster Setup: network policies: Section Quiz",
+  "questions": [
+    {
+      "question": "What decides which pods a NetworkPolicy applies to?",
+      "options": [
+        "A label on the node the pod is running on",
+        "The ingress rules' from section of the policy",
+        "spec.podSelector in the policy's namespace",
+        "The policy's name matching the pod's name"
+      ],
+      "correct_index": 2,
+      "explanation": "spec.podSelector picks the pods the policy applies to, within the policy's own namespace. The from section picks who may connect, not which pods are protected."
+    },
+    {
+      "question": "A policy has podSelector: {} and policyTypes: [Ingress] with no ingress rules. What happens?",
+      "options": [
+        "All incoming traffic to pods in the namespace is denied",
+        "Only traffic coming from other namespaces is denied",
+        "Nothing changes, because the policy has no rules",
+        "All outgoing traffic from pods in the namespace is denied"
+      ],
+      "correct_index": 0,
+      "explanation": "An empty pod selector matches every pod in the namespace, and listing Ingress with no rules allows nothing in. Egress is untouched because it isn't listed."
+    },
+    {
+      "question": "After adding a default deny egress policy, pods can reach a service by IP but not by name. What do you add?",
+      "options": [
+        "An egress rule for UDP and TCP port 53 to the DNS pods",
+        "An egress rule allowing port 443 to the API server",
+        "An ingress rule allowing port 53 from all pods in the cluster",
+        "A Service of type ExternalName for each target"
+      ],
+      "correct_index": 0,
+      "explanation": "Name lookups go to the cluster DNS pods on port 53, which the deny blocks. Allowing egress to them on UDP and TCP 53 fixes it; an ingress rule doesn't help outgoing traffic."
+    },
+    {
+      "question": "A from entry has a namespaceSelector and a podSelector in the same item. Which traffic is allowed?",
+      "options": [
+        "Matching pods in every namespace except kube-system",
+        "Any pod in the matching namespaces, plus matching pods anywhere",
+        "Only pods in the policy's own namespace",
+        "Pods matching the pod labels inside the matching namespaces"
+      ],
+      "correct_index": 3,
+      "explanation": "Both selectors in one entry are combined with AND. Written as two separate list items, they would mean OR, which is much wider."
+    },
+    {
+      "question": "How can a policy select the namespace named payments without adding labels yourself?",
+      "options": [
+        "Use the label kubernetes.io/metadata.name",
+        "Use the annotation namespace: payments on the policy",
+        "Use the label name: payments in the selector",
+        "Use the field namespaceName: payments in the rule"
+      ],
+      "correct_index": 0,
+      "explanation": "Kubernetes sets the kubernetes.io/metadata.name label on every namespace automatically. A plain name label only exists if someone added it."
+    },
+    {
+      "question": "An egress rule has ipBlock cidr 0.0.0.0/0 with except 169.254.169.254/32. What does it do?",
+      "options": [
+        "Blocks traffic to any address except the metadata endpoint",
+        "Allows traffic to any address except the metadata endpoint",
+        "Allows only the metadata endpoint",
+        "Blocks all traffic, because except overrides cidr"
+      ],
+      "correct_index": 1,
+      "explanation": "except removes addresses from the allowed CIDR. This is the usual way to allow outbound traffic while keeping pods away from the cloud metadata service."
+    },
+    {
+      "question": "Two policies select the same pod. One allows port 80 from app A, the other port 443 from app B. What is allowed?",
+      "options": [
+        "Only port 80, because that policy was created first",
+        "Nothing, because the two policies conflict",
+        "Only traffic that both of the policies allow",
+        "Both, since policies add up"
+      ],
+      "correct_index": 3,
+      "explanation": "NetworkPolicies are additive: if any policy allows a connection, it's allowed. There's no deny rule and no order, so policies never conflict."
+    },
+    {
+      "question": "You create a valid NetworkPolicy but traffic is still not blocked. What is the most likely cause?",
+      "options": [
+        "NetworkPolicies take about an hour to apply",
+        "Policies only apply to namespaces created after them",
+        "The CNI plugin doesn't enforce NetworkPolicies",
+        "The policy needs a restart of kube-proxy first"
+      ],
+      "correct_index": 2,
+      "explanation": "The API server stores the policy, but the CNI plugin has to enforce it. With a plugin that doesn't support policies, they are silently ignored."
+    },
+    {
+      "question": "Which Cilium feature lets you allow only GET requests to /api on a pod?",
+      "options": [
+        "An Ingress with a path rule",
+        "An L7 HTTP rule in a CiliumNetworkPolicy",
+        "A standard NetworkPolicy with port 80",
+        "A Service with sessionAffinity"
+      ],
+      "correct_index": 1,
+      "explanation": "CiliumNetworkPolicy can match HTTP methods and paths at layer 7. A standard NetworkPolicy only sees addresses and ports."
+    },
+    {
+      "question": "You need one Cilium policy that applies in every namespace. What do you use?",
+      "options": [
+        "One NetworkPolicy with namespaceSelector: {}",
+        "A CiliumClusterwideNetworkPolicy",
+        "A CiliumNetworkPolicy in kube-system",
+        "A NetworkPolicy in the default namespace"
+      ],
+      "correct_index": 1,
+      "explanation": "CiliumClusterwideNetworkPolicy is cluster-scoped. NetworkPolicies and CiliumNetworkPolicies are namespaced, so they only protect pods in their own namespace."
+    }
+  ]
+}

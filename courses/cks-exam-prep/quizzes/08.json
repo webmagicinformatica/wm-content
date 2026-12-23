@@ -1,0 +1,116 @@
+{
+  "section": "Microservice Vulnerabilities: secrets, isolation and pod-to-pod encryption",
+  "title": "Microservice Vulnerabilities: secrets, isolation and pod-to-pod encryption: Section Quiz",
+  "questions": [
+    {
+      "question": "A Secret holds cGFzc3dvcmQ= as a value. How protected is it?",
+      "options": [
+        "Fully, because base64 is a strong cipher",
+        "Not at all: anyone can decode base64",
+        "Fully, as long as etcd is on a private network",
+        "Partly, because decoding needs the cluster CA"
+      ],
+      "correct_index": 1,
+      "explanation": "base64 is only encoding; base64 -d reverses it. Protection comes from RBAC, encryption at rest and limiting access to etcd."
+    },
+    {
+      "question": "Why are Secrets as mounted files often safer than environment variables?",
+      "options": [
+        "Mounted files are encrypted inside the container",
+        "Environment variables leak into logs and child processes",
+        "Mounted files can't be read by anyone except root",
+        "Environment variables are stored in plain text in etcd"
+      ],
+      "correct_index": 1,
+      "explanation": "Environment variables are copied into child processes and often printed in crash dumps or logs. Mounted Secrets also update when the Secret changes."
+    },
+    {
+      "question": "Who can read Secrets in namespace shop?",
+      "options": [
+        "Anyone who is allowed to list the namespaces",
+        "Only cluster admins with the cluster-admin role",
+        "Anyone allowed to get Secrets or create pods there",
+        "Only pods carrying the same labels as the Secret"
+      ],
+      "correct_index": 2,
+      "explanation": "get or list on secrets reads them directly, and creating pods in the namespace can mount any Secret there. Both should be tightly limited."
+    },
+    {
+      "question": "In an EncryptionConfiguration, which provider encrypts new writes?",
+      "options": [
+        "identity, if present",
+        "All of them, in turn",
+        "The first one in the list",
+        "The last one in the list"
+      ],
+      "correct_index": 2,
+      "explanation": "The first provider encrypts writes; all of them are tried for reads. Put identity last so existing plain-text data can still be read."
+    },
+    {
+      "question": "You turned on encryption at rest. What about Secrets that already existed?",
+      "options": [
+        "They stay plain text until they are rewritten",
+        "They are deleted and have to be created again",
+        "They are encrypted automatically within an hour",
+        "They become unreadable until you add a second key"
+      ],
+      "correct_index": 0,
+      "explanation": "Encryption happens on write. kubectl get secrets -A -o json | kubectl replace -f - rewrites every Secret with the new provider."
+    },
+    {
+      "question": "How do you prove a Secret is encrypted in etcd?",
+      "options": [
+        "Run kubectl get secret -o yaml and check the data",
+        "Search the API server's logs for the word encrypted",
+        "Decode the stored value with base64 -d and compare",
+        "Read it with etcdctl and look for k8s:enc:"
+      ],
+      "correct_index": 3,
+      "explanation": "etcdctl reads the raw value under /registry/secrets/<namespace>/<name>. kubectl always shows decrypted data, so it proves nothing."
+    },
+    {
+      "question": "How does a pod ask to run under gVisor?",
+      "options": [
+        "runtimeClassName set to a runsc RuntimeClass",
+        "A nodeSelector that targets only gVisor nodes",
+        "An annotation runtime: gvisor on the pod",
+        "securityContext.sandbox: true on the container"
+      ],
+      "correct_index": 0,
+      "explanation": "The RuntimeClass maps a name to a runtime handler configured in containerd. The pod refers to it with runtimeClassName."
+    },
+    {
+      "question": "How does gVisor isolate containers differently from Kata Containers?",
+      "options": [
+        "Both share the host kernel directly with no extra layer",
+        "gVisor: a lightweight VM per pod; Kata: user-space kernel",
+        "gVisor works only with Docker; Kata only with containerd",
+        "gVisor: user-space kernel; Kata: a lightweight VM per pod"
+      ],
+      "correct_index": 3,
+      "explanation": "gVisor intercepts syscalls in its own kernel written in user space. Kata gives each pod a small virtual machine with its own kernel."
+    },
+    {
+      "question": "What does Cilium transparent encryption protect?",
+      "options": [
+        "Pod traffic between nodes, using WireGuard or IPsec",
+        "Images stored in the cluster's container registry",
+        "Secrets stored in etcd on the control plane nodes",
+        "Traffic between the kubelet and containerd on a node"
+      ],
+      "correct_index": 0,
+      "explanation": "It encrypts traffic between nodes without changing the apps. Secrets at rest need an EncryptionConfiguration."
+    },
+    {
+      "question": "What does an Istio PeerAuthentication with mode STRICT do?",
+      "options": [
+        "Secrets are encrypted with Istio's CA",
+        "Only mutual TLS traffic is accepted",
+        "Sidecars are turned off in the namespace",
+        "Both plain text and mutual TLS are accepted"
+      ],
+      "correct_index": 1,
+      "explanation": "STRICT requires mTLS, so plain-text connections are refused. PERMISSIVE accepts both and is used while migrating."
+    }
+  ]
+}
