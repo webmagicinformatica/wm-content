@@ -1,0 +1,20 @@
+{
+  "key": "microsoft-certified-azure-administrator-associate.11-1",
+  "course": "microsoft-certified-azure-administrator-associate",
+  "title": "Lab: Build an image in ACR, run it in ACI and in Container Apps with a scale rule",
+  "env": "console",
+  "where": "your own Azure subscription: the Azure portal and Azure Cloud Shell (Bash) in your browser",
+  "ui_share": "50%",
+  "minutes": 30,
+  "steps": [
+    "Create a Basic registry: az acr create -g rg-az104-labs -n <unique acr name> --sku Basic.",
+    "Build a sample image in the cloud: az acr build -r <acr> -t hello:v1 https://github.com/Azure-Samples/aci-helloworld.git (or a two-line Dockerfile FROM mcr.microsoft.com/azuredocs/aci-helloworld).",
+    "Run it in ACI with a public DNS name, using the registry's credentials for this quick test: az container create -g rg-az104-labs -n aci-hello --image <acr>.azurecr.io/hello:v1 --cpu 1 --memory 1.5 --ports 80 --dns-name-label <unique label> --os-type Linux --registry-login-server <acr>.azurecr.io --registry-username <from az acr credential show after enabling the admin user> --registry-password <password>; open the FQDN in a browser.",
+    "Deploy the same image to Container Apps: az containerapp up -n ca-hello -g rg-az104-labs --image <acr>.azurecr.io/hello:v1 --ingress external --target-port 80 (it creates an environment).",
+    "Set scaling: az containerapp update -n ca-hello -g rg-az104-labs --min-replicas 0 --max-replicas 3 --scale-rule-name http --scale-rule-type http --scale-rule-http-concurrency 20.",
+    "Open the app URL, then check az containerapp replica list -n ca-hello -g rg-az104-labs and the revision list."
+  ],
+  "done_when": "The ACI FQDN and the Container Apps URL both show the hello page, and the app shows min 0, max 3 and the http scale rule.",
+  "cleanup": "Delete aci-hello, ca-hello, its Container Apps environment and Log Analytics workspace, and the registry (az container delete, az containerapp delete, az containerapp env delete, az acr delete). Disable the registry admin user first if you keep the registry.",
+  "guide": "guide.md"
+}
