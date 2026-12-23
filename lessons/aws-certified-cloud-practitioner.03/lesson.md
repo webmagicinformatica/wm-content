@@ -54,7 +54,7 @@ Domains 1 and 2 together are **54%** of the exam. This review is a cheat sheet: 
 | Amazon Inspector | Vulnerability scanning |
 | Amazon Macie | Sensitive data in S3 |
 | Amazon Detective | Investigation |
-| AWS Security Hub | One view of security findings and checks |
+| AWS Security Hub (with Security Hub CSPM for standards checks) | One view of security findings; CSPM runs best-practice checks |
 | AWS Shield | DDoS protection (Standard is free) |
 | AWS WAF | Web request filtering |
 | AWS Firewall Manager | Firewall rules across accounts |

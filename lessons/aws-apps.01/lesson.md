@@ -27,7 +27,7 @@ SES handles the hard parts of sending email at volume: it tracks bounces and com
 End-user computing services run the desktop or application **in AWS** and send only the **screen output** to the user's device. Data stays in AWS, so a lost laptop doesn't mean lost data, and new staff can start work from any device.
 
 - **Amazon WorkSpaces**: managed **virtual desktops** running **Windows or Linux**, reached from the user's own laptop, tablet or thin client.
-- **Amazon AppStream 2.0**: streams **individual desktop applications** to a web browser, without a full desktop. Good for giving students or customers one specialist program.
+- **Amazon WorkSpaces Applications** (formerly **Amazon AppStream 2.0**, the name the exam guide still uses): streams **individual desktop applications** to a web browser, without a full desktop. Good for giving students or customers one specialist program.
 - **Amazon WorkSpaces Secure Browser**: a managed, **isolated browser** for reaching **internal websites and SaaS apps** safely, without a VPN on the device.
 
 Think of it like streaming a film: the projector is in AWS, and only the picture comes to your screen.

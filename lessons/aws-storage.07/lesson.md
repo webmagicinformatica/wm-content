@@ -27,7 +27,7 @@ A reboot keeps the data. Use instance store for **caches, buffers, scratch data*
 **AWS Storage Gateway** lets on-premises applications keep using files, volumes or tapes while the data is stored in AWS. The gateway runs in your data centre (as a virtual machine or hardware appliance) and keeps a **local cache** of recently used data, so access stays fast.
 
 - **Amazon S3 File Gateway**: applications save files over NFS or SMB; they are stored as objects in **Amazon S3**.
-- **Amazon FSx File Gateway**: low-latency office access to **Amazon FSx for Windows File Server** shares.
+- **Amazon FSx File Gateway**: low-latency office access to **Amazon FSx for Windows File Server** shares (no longer available to new customers since October 2024; existing gateways keep working).
 - **Tape Gateway**: backup software writes to **virtual tapes** kept in Amazon S3 and archived to S3 Glacier storage classes, replacing physical tapes.
 - **Volume Gateway**: servers use **iSCSI block volumes** whose data is backed up to AWS as **EBS snapshots**.
 
@@ -37,7 +37,7 @@ Typical uses are moving backups to the cloud, replacing tape libraries, and givi
 
 **AWS Elastic Disaster Recovery (AWS DRS)** **continuously replicates** your servers, on premises or in another cloud or Region, to a **low-cost staging area** in AWS. If a disaster strikes, it **launches recovered servers within minutes**, and you pay for full-size servers only when you use them. When the original site is back, you can fail back.
 
-Central backup plans across services are handled by **AWS Backup**, covered separately.
+Central backup plans across services are handled by **AWS Backup**.
 
 ## Choosing
 
@@ -56,7 +56,7 @@ A design studio renders video on EC2 instances that use **instance store** for t
 ## Try it
 
 1. Open the **Amazon EC2** console, choose **Instance types**, and filter on **Instance storage: Yes** to see which types include instance store.
-2. Open **AWS Storage Gateway** and choose **Create gateway** to read the four gateway types. Cancel without creating one.
+2. Open **AWS Storage Gateway** and choose **Create gateway** to read the gateway types offered. Cancel without creating one.
 3. Nothing to clean up.
 
 ## Exam tips

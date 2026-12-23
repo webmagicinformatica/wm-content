@@ -25,6 +25,7 @@ A freelancer wants a small website with a predictable monthly price. A startup w
 - You submit jobs to a **job queue**; AWS Batch plans, schedules and runs them, choosing the right amount of compute.
 - It can use **Amazon EC2** (including Spot Instances for lower cost) or **AWS Fargate** capacity.
 - No batch software or cluster of your own to install and manage.
+- With a managed compute environment, AWS Batch scales compute down when no jobs are waiting, so you don't pay for idle servers.
 
 ## How they compare on effort
 

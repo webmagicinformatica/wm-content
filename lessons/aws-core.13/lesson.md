@@ -63,7 +63,7 @@ The **AWS Knowledge Center** answers the questions AWS Support receives most oft
 ## Try it
 
 1. Open docs.aws.amazon.com and find the Amazon S3 user guide. Search it for "versioning".
-2. Open the AWS Knowledge Center and search for an EC2 connection problem.
+2. Open the AWS Knowledge Center (repost.aws/knowledge-center) and search for an EC2 connection problem.
 3. Open AWS re:Post and browse the questions tagged with a service you use. Nothing was created, so there is nothing to clean up.
 
 ## Exam tips

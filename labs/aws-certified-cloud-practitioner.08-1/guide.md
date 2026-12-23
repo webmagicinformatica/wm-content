@@ -59,7 +59,7 @@ The page says **Hello from EC2**. If it doesn't load, wait a minute for user dat
 
 1. With the instance selected, choose **Connect**.
 2. Read the tabs: **EC2 Instance Connect**, **Session Manager**, **SSH client** and **EC2 serial console**.
-3. EC2 Instance Connect needs an inbound SSH rule (port 22). If you want to try it, add an SSH rule with **Source** **My IP** to `clf-lab-web-sg`, connect, run `curl localhost`, and then remove the rule. Otherwise, just read the options.
+3. EC2 Instance Connect needs an inbound SSH rule (port 22). If you want to try it, add an SSH rule to `clf-lab-web-sg` with **Source type** **Custom** and the prefix list `com.amazonaws.us-east-1.ec2-instance-connect` (browser connections come from this AWS range, not from your own IP). Connect, run `curl localhost`, and then remove the rule. Otherwise, just read the options.
 
 Session Manager connects without opening any inbound port, but needs an IAM role on the instance.
 

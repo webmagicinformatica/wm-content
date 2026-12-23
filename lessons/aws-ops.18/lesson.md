@@ -34,11 +34,11 @@ Every AWS account has **quotas** (limits), such as the number of instances of a 
 ## Rightsizing and scaling
 
 - **AWS Compute Optimizer** analyses usage data and recommends better-sized EC2 instances, EBS volumes, Lambda functions and more.
-- **AWS Auto Scaling** builds scaling plans for several services together, so capacity follows demand.
+- **AWS Auto Scaling** (with Amazon EC2 Auto Scaling and Application Auto Scaling) adjusts capacity across services so it follows demand.
 
 ## The rest of the control room
 
-The **AWS Management Console** is the home of all of these. **AWS Trusted Advisor** (best-practice checks) and the **AWS Health Dashboard** (events affecting AWS and your resources) also belong to management and governance; they are covered with AWS Support.
+The **AWS Management Console** is the home of all of these. **AWS Trusted Advisor** (best-practice checks) and the **AWS Health Dashboard** (events affecting AWS and your resources) also belong to management and governance.
 
 | Need | Service |
 |---|---|

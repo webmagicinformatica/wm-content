@@ -70,7 +70,7 @@ The **AWS Health Dashboard** has two views:
 ## Key terms
 
 - **Check**: one Trusted Advisor test of your account against a best practice.
-- **Unassociated Elastic IP address**: a reserved public IP address not attached to a running resource, which is charged.
+- **Unassociated Elastic IP address**: a reserved public IPv4 address not attached to a running resource. It is still charged by the hour (as all public IPv4 addresses are) while doing nothing.
 - **Health event**: a notice from AWS about something affecting services or your resources.
 - **Scheduled retirement**: AWS plans to stop an instance on failing hardware.
 - **EventBridge rule**: a rule that matches events and sends them to a target.

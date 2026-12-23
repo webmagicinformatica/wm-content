@@ -23,7 +23,7 @@ Domain 3 is the largest at **34%**, and Domain 4 adds **12%**. Together they are
 
 **Analytics and AI**: Athena, Glue, Redshift, Kinesis, Amazon Quick; Comprehend, Textract, Rekognition, Lex, Polly, Transcribe, Translate, Amazon SageMaker AI and Amazon Bedrock.
 
-**Other services**: **SQS**, **SNS** and **EventBridge** for integration; **Amazon Connect** and **SES** for business apps; **WorkSpaces** and **AppStream 2.0** for end-user computing; **CodeBuild**, **CodePipeline** and **X-Ray** for developers; **AWS Amplify** for web and mobile; **AWS IoT Core** for devices.
+**Other services**: **SQS**, **SNS** and **EventBridge** for integration; **Amazon Connect** and **SES** for business apps; **WorkSpaces** and **WorkSpaces Applications** (formerly AppStream 2.0) for end-user computing; **CodeBuild**, **CodePipeline** and **X-Ray** for developers; **AWS Amplify** for web and mobile; **AWS IoT Core** for devices.
 
 ## Domain 4: Billing, Pricing, and Support (12%)
 

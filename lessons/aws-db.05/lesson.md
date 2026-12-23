@@ -33,11 +33,11 @@ NoSQL databases drop the fixed table schema to scale out and serve specific acce
 
 ## Analytics
 
-- **Amazon Redshift** is a **data warehouse** for analytics across large amounts of data, not for day-to-day transactions. It is covered with the analytics services.
+- **Amazon Redshift** is a **data warehouse** for analytics across large amounts of data, not for day-to-day transactions.
 
 ## Moving databases
 
-**AWS Database Migration Service (AWS DMS)** moves data between databases with ongoing replication, and the **AWS Schema Conversion Tool (AWS SCT)** converts schemas between different engines.
+**AWS Database Migration Service (AWS DMS)** moves data between databases with ongoing replication, and the **AWS Schema Conversion Tool (AWS SCT)** converts schemas between different engines. The source database stays online during the move, with a short cut-over at the end. For a change of engine, such as Oracle to Aurora PostgreSQL, use AWS SCT first, then AWS DMS.
 
 ## Worked example: the online shop
 

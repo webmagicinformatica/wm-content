@@ -54,7 +54,7 @@ Textract doesn't just read characters: it keeps the structure of forms and table
 
 ## 6. Match services to needs
 
-Write the service you'd use for each:
+Cover the right-hand column, name the service you'd use for each need, then check your answers:
 
 | Need | Service |
 |---|---|
