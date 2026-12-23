@@ -1,0 +1,116 @@
+{
+  "section": "Vault policies",
+  "title": "Vault policies: Section Quiz",
+  "questions": [
+    {
+      "question": "A user logs in successfully with userpass, but no policy attached to the token mentions the path they try to read. What does Vault do?",
+      "options": [
+        "Asks the user to log in again with MFA",
+        "Refuses it with 403 permission denied",
+        "Allows the read but writes an audit warning",
+        "Allows the read because the login succeeded"
+      ],
+      "correct_index": 1,
+      "explanation": "Vault denies by default: anything no policy allows is refused with 403. A successful login only proves identity; access comes from policies."
+    },
+    {
+      "question": "A token carries only the default policy. Which of these can it do?",
+      "options": [
+        "Create child tokens with any policy name",
+        "Read any secret on the secret/ mount path",
+        "Look up and renew itself, use cubbyhole",
+        "List every policy stored in this Vault"
+      ],
+      "correct_index": 2,
+      "explanation": "The default policy lets a token manage itself (look up, renew, revoke) and use its cubbyhole. It grants no access to secrets engines such as secret/."
+    },
+    {
+      "question": "An administrator wants to change the rules of one built-in policy. Which policy can never be edited?",
+      "options": [
+        "root",
+        "default",
+        "Any policy attached to a group",
+        "Any policy written in JSON"
+      ],
+      "correct_index": 0,
+      "explanation": "The root policy can be neither edited nor deleted. The default policy can be edited, though it cannot be deleted."
+    },
+    {
+      "question": "A policy grants read on kv/+/team_*. Which request path does it allow?",
+      "options": [
+        "kv/data/apps/team_red",
+        "kv/team_red",
+        "kv/data/team_red",
+        "kv/data/red_team"
+      ],
+      "correct_index": 2,
+      "explanation": "The + matches exactly one segment (data) and team_* matches team_red. kv/team_red has no segment for the +, and kv/data/apps/team_red has two."
+    },
+    {
+      "question": "Where in a policy path may the * glob appear?",
+      "options": [
+        "Only at the start of the path",
+        "Anywhere a full segment would go",
+        "Anywhere, any number of times",
+        "Only as the last character"
+      ],
+      "correct_index": 3,
+      "explanation": "The * glob is supported only at the end of a path. For a wildcard in the middle you use +, which matches exactly one segment."
+    },
+    {
+      "question": "octo-app must read a KV version 2 secret that the CLI reads with vault kv get -mount=secret octo-app/config. Which path must the policy name?",
+      "options": [
+        "secret/data/octo-app/config",
+        "secret/octo-app/config",
+        "secret/metadata/octo-app/config",
+        "octo-app/config"
+      ],
+      "correct_index": 0,
+      "explanation": "KV v2 values live under the data/ API path, which vault kv hides but policies do not. secret/octo-app/config is the CLI path and never matches the request."
+    },
+    {
+      "question": "A policy grants only create on secret/data/team-a/*. A user writes a new secret there, then writes it again with a new value. What happens?",
+      "options": [
+        "Both writes are denied without update",
+        "The first write works and the second is denied",
+        "Both writes work because they use the same path",
+        "The second write silently creates a copy"
+      ],
+      "correct_index": 1,
+      "explanation": "create covers a path that doesn't exist yet; changing an existing secret needs update. That is why KV write policies usually grant both."
+    },
+    {
+      "question": "An operator's policy grants update on sys/seal, but vault operator seal still fails. Which capability is missing?",
+      "options": [
+        "create",
+        "delete",
+        "patch",
+        "sudo"
+      ],
+      "correct_index": 3,
+      "explanation": "sys/seal is a root-protected path, so it needs sudo in addition to update."
+    },
+    {
+      "question": "A policy grants read on secret/data/shared/*, and another policy on the same token puts deny on secret/data/shared/payroll. What happens when the token reads payroll?",
+      "options": [
+        "The read is denied",
+        "Vault returns the secret without values",
+        "The read is allowed by the glob",
+        "The newer of the two policies decides"
+      ],
+      "correct_index": 0,
+      "explanation": "The deny on the exact path is the most specific rule, and deny overrides any grant on its path. A glob grant cannot reopen it."
+    },
+    {
+      "question": "You add list to the rules of a policy and run vault policy write. When do tokens that already carry that policy get the new capability?",
+      "options": [
+        "Only after the user logs in again",
+        "At their next request",
+        "Only after Vault is restarted",
+        "Only after they are renewed"
+      ],
+      "correct_index": 1,
+      "explanation": "Tokens store policy names, not rules, so a changed policy applies to existing tokens at once. Logging in again is needed only when a role's list of policies changes."
+    }
+  ]
+}
