@@ -1,94 +1,89 @@
-# CloudFormation StackSets and AWS RAM: deploying and sharing across accounts and Regions
+# AWS Backup: backup plans, vaults, cross-Region and cross-account copies and Vault Lock
 
-Once an organization has dozens of accounts, two needs appear. First, the **same baseline** must exist everywhere: an IAM role for auditors, a CloudTrail trail, AWS Config rules, an SNS topic for alerts. Second, some resources should exist **once** and be used by many accounts: a network, a Transit Gateway, DNS rules. CloudFormation **StackSets** handle the first; **AWS Resource Access Manager (RAM)** handles the second; **AWS Service Catalog** lets teams launch approved products themselves.
+Every AWS service has its own backup feature: EBS snapshots, RDS automated backups, DynamoDB point-in-time recovery. Managing them one by one across dozens of accounts is how backups get missed. **AWS Backup** puts them under one policy: what to back up, how often, how long to keep it, where to copy it, and who can delete it.
 
-## CloudFormation StackSets
+## What it covers
 
-A **stack set** is a template plus parameters, managed from an **administrator account**, that deploys **stack instances** into chosen **target accounts and Regions**. Updating the stack set updates every instance.
+AWS Backup supports most stateful services, including:
 
-### Permission models
+- Amazon EC2 instances and Amazon EBS volumes
+- Amazon RDS, Amazon Aurora, Amazon DocumentDB and Amazon Neptune
+- Amazon DynamoDB
+- Amazon EFS and the Amazon FSx family
+- Amazon S3
+- AWS Storage Gateway volumes, Amazon Redshift, VMware workloads, SAP HANA on EC2 and CloudFormation stacks
 
-| Model | How it works | Use when |
-|---|---|---|
-| **Self-managed** | you create `AWSCloudFormationStackSetAdministrationRole` in the administrator account and `AWSCloudFormationStackSetExecutionRole` in each target account | accounts outside an organization, or full control |
-| **Service-managed** | uses **AWS Organizations** trusted access; you target **organizational units (OUs)**, and CloudFormation creates the roles | most organizations |
+Some services support **continuous backup** for point-in-time restore (RDS, Aurora, S3), as well as snapshots. Check the current supported-services table for features by resource type.
 
-With service-managed permissions you can turn on **automatic deployment**: when an account joins a target OU it gets the stack, and when it leaves, the stack is removed or retained as you choose. The management account can register a **delegated administrator** account to run stack sets.
+## Backup plans
 
-### Deployment options
+A **backup plan** is a set of **rules**. Each rule has:
 
-- **Region order**: deploy to one Region first, then the rest.
-- **Maximum concurrent accounts**: how many accounts at once, as a number or percentage.
-- **Failure tolerance**: how many account failures per Region before CloudFormation stops the operation.
-- **Region concurrency**: sequential or parallel.
+- **Schedule**: a frequency or cron expression, for example daily at 05:00 UTC.
+- **Backup window**: when the job may start and how long it may take to complete.
+- **Lifecycle**: move recovery points to **cold storage** after a number of days (for supported resources; minimum 90 days there), and **expire** them after the retention period.
+- **Copy**: optionally copy each recovery point to a **vault in another Region or another account**, with its own retention.
+- **Target vault**: where recovery points are stored.
 
-Start conservative (one account at a time, zero failures tolerated) for risky changes. Each stack instance has a status; a failed instance shows the reason, which is usually a missing execution role, a resource name clash, or a quota in that account. Stack sets also support **drift detection** across all instances.
+**Resource assignments** pick what the plan protects, by **tags** (for example `backup=daily`), resource IDs, or resource types. Tag-based assignment means a new resource is protected as soon as someone tags it. AWS Backup uses an IAM role (the default service role, or your own) to create backups.
 
-## AWS Resource Access Manager
+## Backup vaults
 
-RAM shares resources you own with other accounts, OUs or the whole organization, so they don't have to create their own copies.
+A **backup vault** is a container for recovery points.
 
-Commonly shared resources:
+- Encrypted with an **AWS KMS key** (for services that AWS Backup encrypts independently).
+- A **vault access policy** controls who can, for example, delete recovery points or copy into the vault. Denying `backup:DeleteRecoveryPoint` to everyone except a break-glass role is common.
+- Monitor jobs with the AWS Backup console, **EventBridge** events and **SNS** notifications for failed backup, copy and restore jobs.
 
-- **VPC subnets** (for shared VPCs)
-- **Transit Gateways**
-- **Route 53 Resolver rules** (forwarding rules for hybrid DNS) and Resolver DNS Firewall rule groups
-- **Prefix lists** and **IPAM pools**
-- **License Manager** configurations
-- **EC2 Capacity Reservations** and dedicated hosts
-- **AWS Network Firewall** policies, Aurora DB clusters and others
+## Across Regions and accounts
 
-Inside an organization with sharing turned on, shares are accepted automatically; outside it, the other account must accept an invitation. A **resource share** lists the resources, the principals, and the permissions (managed permissions control what the other account may do).
+- **Cross-Region copy** protects against a Regional outage.
+- **Cross-account copy** protects against a compromised or deleted account. It needs **AWS Organizations** and the destination vault's access policy must allow the source account.
+- **Backup policies** in AWS Organizations apply plans to every account in an organizational unit centrally, and a **delegated administrator** account can manage them.
+- Encrypted copies to another account need a key the destination can use: use a customer managed KMS key shared with the destination, or let AWS Backup re-encrypt with the destination vault's key where supported.
 
-## Shared VPCs
+## AWS Backup Vault Lock and air-gapped vaults
 
-With RAM, a central networking account owns a VPC and **shares subnets** with application accounts.
+**Vault Lock** enforces write-once, read-many (WORM) protection on a vault, with minimum and maximum retention:
 
-| Owner account | Participant accounts |
-|---|---|
-| creates and manages the VPC, subnets, route tables, network ACLs, gateways, VPC endpoints | launch their own resources (EC2, RDS, Lambda, load balancers) into the shared subnets |
-| pays for NAT gateways, Transit Gateway attachments and VPC endpoints | pay for their own resources |
-| can't modify participants' resources | can't see or modify other participants' resources, or change the network |
+- **Governance mode**: users with the right IAM permissions can still change or remove the lock. Good for testing a policy.
+- **Compliance mode**: after a **grace time** (at least 72 hours) the lock becomes **immutable**. Nobody, including the root user and AWS, can delete recovery points before their retention ends or remove the lock.
 
-Security groups belong to the account that creates them; the owner can also share security groups with participants. Shared VPCs cut the number of VPCs and IP ranges to manage while keeping billing and permissions separate per account.
+A **logically air-gapped vault** is locked in compliance mode, isolated from your account's own keys, and can be **shared through AWS RAM** with a recovery account, so you can restore even if the source account is compromised.
 
-## AWS Service Catalog
+## Restore testing and audit
 
-Service Catalog offers **approved, self-service products**:
+- **Restore testing** runs scheduled restores of selected recovery points, lets you validate the result (for example with a Lambda function), and deletes the restored resource after a set time. It proves backups actually restore.
+- **AWS Backup Audit Manager** evaluates your backups against **frameworks** of controls (for example, "resources are backed up at least daily", "recovery points are encrypted", "backups are copied cross-Region") and produces **reports**.
 
-- An administrator creates **products** (CloudFormation templates or Terraform configurations) and groups them into **portfolios**.
-- Portfolios are shared with accounts or the organization, and granted to IAM principals.
-- **Launch constraints** give the product an IAM role to launch with, so end users don't need permissions for the underlying services.
-- **Template constraints** limit parameter values, such as allowed instance types.
+## Restoring
 
-A developer launches "standard web server" from the catalog and gets the approved, tagged, compliant version.
+Restores create a **new resource** from a recovery point: a new EBS volume, a new RDS instance, a new DynamoDB table. You choose settings such as instance class, subnet and encryption key, then point the application at the new resource.
 
-## Which tool?
+## Troubleshooting failed jobs
 
-| Need | Tool |
-|---|---|
-| The same IAM role, trail or Config rule in every account and Region | StackSets with service-managed permissions |
-| Every new account gets the baseline automatically | StackSets automatic deployment (or Control Tower) |
-| One network used by many accounts | RAM: shared VPC subnets or a shared Transit Gateway |
-| Central DNS forwarding rules used by all VPCs | RAM: Route 53 Resolver rules |
-| Teams launch approved resources without broad permissions | Service Catalog with launch constraints |
+- **IAM role** missing permissions for a resource type, or for the KMS key that encrypts it.
+- The resource type isn't **opted in** under **Settings > Service opt-in** for the Region.
+- The **backup window** is too short, so jobs expire before they start.
+- A copy fails because the destination vault policy or KMS key policy doesn't allow it.
 
 ## Try it
 
-1. In **CloudFormation > StackSets**, choose **Create StackSet** and read the permission options.
-2. In **Resource Access Manager**, open **Settings** and see whether sharing within your organization is on.
-3. In **Service Catalog**, look at **Portfolios** and the constraint types.
+1. Open **AWS Backup > Settings** and check which resource types are opted in.
+2. Create a backup plan from the **Daily-35day-Retention** template and assign resources with a tag.
+3. Open **Jobs** after the window to see the backup job, and **Backup vaults** to see the recovery point.
 
 ## Exam tips
 
-- New accounts must get a stack automatically: StackSets, service-managed, automatic deployment.
-- StackSet fails in some accounts with self-managed permissions: execution role missing in those accounts.
-- Share subnets, Transit Gateways or Resolver rules: AWS RAM.
-- Self-service without granting underlying permissions: Service Catalog launch constraints.
+- One central policy for many services and accounts: AWS Backup plans plus Organizations backup policies.
+- Protect new resources automatically: tag-based resource assignment.
+- Survive a Regional outage or a compromised account: cross-Region and cross-account copies.
+- Immutable backups nobody can delete early: Vault Lock in compliance mode.
+- Prove restores work: restore testing. Prove compliance: Backup Audit Manager.
 
 ## Key terms
 
-- **Stack instance**: one stack set deployment in one account and Region.
-- **Failure tolerance**: failures allowed before a stack set operation stops.
-- **Resource share**: a RAM grant of resources to principals.
-- **Launch constraint**: the role Service Catalog uses to launch a product.
+- **Backup plan**: rules for when, how long and where to back up.
+- **Recovery point**: one backup of one resource.
+- **Backup vault**: an encrypted container of recovery points.
+- **Vault Lock**: WORM protection for a vault.

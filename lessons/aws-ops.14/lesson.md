@@ -1,88 +1,78 @@
-# AWS CloudFormation for operators: change sets, drift, stack policies, rollback and errors
+# Patch Manager, State Manager and maintenance windows
 
-Developers write CloudFormation templates; operators keep the stacks healthy. That means previewing updates before they replace a database, spotting changes someone made by hand, protecting critical resources, and getting a failed stack moving again. This lesson is about running CloudFormation, not just writing it.
+An auditor asks a simple question: "Which of your servers are missing critical security updates today?" Without a system, the honest answer is "we'd have to check each one". With **Patch Manager**, **State Manager** and **maintenance windows** in AWS Systems Manager, the answer is a compliance report, and the fix runs on a schedule you chose.
 
-## Template anatomy, briefly
+## Patch baselines
 
-| Section | Holds |
+A **patch baseline** defines which patches are approved for installation:
+
+- **AWS predefined baselines** exist for each supported operating system, such as `AWS-AmazonLinux2023DefaultPatchBaseline` and `AWS-DefaultPatchBaseline` for Windows. They typically approve critical and important security updates a few days after release.
+- **Custom baselines** let you set **approval rules** by classification and severity, an **auto-approval delay** (for example, seven days after release, so others find the bad patches first) or a fixed cut-off date, plus explicitly approved and rejected patches.
+- You can make a custom baseline the **default** for an operating system.
+
+Nodes join a baseline through **patch groups** (the tag key `Patch Group` or `PatchGroup`) or, more simply today, through **patch policies**.
+
+## Scanning and installing
+
+The `AWS-RunPatchBaseline` document does the work, with an **Operation** of:
+
+- **Scan**: report which approved patches are missing, change nothing
+- **Install**: install missing approved patches, then reboot if needed (`RebootOption`: `RebootIfNeeded` or `NoReboot`)
+
+**Patch policies**, created with **Quick Setup**, are the recommended way to patch at scale: one policy sets scan and install schedules, the baselines to use and the targets, across many accounts and Regions of an organization.
+
+## Patch compliance
+
+After each scan or install, nodes report their **patch compliance**: compliant, or non-compliant with counts of missing critical, security and other patches. You see it in **Patch Manager**'s dashboard and in **Compliance**, and you can sync it to Amazon S3 with a **resource data sync** and query it with Amazon Athena. **Inventory** collects software, applications and configuration from nodes for the same kind of reporting.
+
+## Maintenance windows
+
+A **maintenance window** is a schedule for disruptive work:
+
+- **Schedule**: a cron or rate expression, a duration (for example 3 hours) and a cutoff (stop starting new tasks 1 hour before the end)
+- **Targets**: nodes by ID, tag or resource group
+- **Tasks**: Run Command (such as `AWS-RunPatchBaseline`), Automation runbooks, Lambda functions or Step Functions
+- **Concurrency** and **error thresholds** per task
+
+Maintenance windows suit teams that want patching inside an agreed change window.
+
+## State Manager
+
+**State Manager** keeps nodes in a defined state with **associations**: a document, targets and a schedule. Examples:
+
+- keep the CloudWatch agent installed and configured on every instance with a tag
+- run `AWS-GatherSoftwareInventory` daily
+- make sure a security tool is installed, and reinstall it if someone removes it
+
+Associations also run when a new node matches the targets, so new instances get the same setup.
+
+## Troubleshooting missed patches
+
+| Symptom | Check |
 |---|---|
-| `Parameters` | values supplied at deploy time, such as an instance type |
-| `Mappings` | lookup tables, such as an AMI per Region |
-| `Conditions` | true or false tests, such as `IsProduction` |
-| `Resources` | the only required section: what to create |
-| `Outputs` | values to show or export, such as a load balancer DNS name |
-
-**Intrinsic functions** connect them: `!Ref`, `!GetAtt`, `!Sub`, `!Join`, `!FindInMap`, `!If`, `!ImportValue`. **Pseudo parameters** such as `AWS::Region`, `AWS::AccountId` and `AWS::StackName` make templates reusable.
-
-## Update behaviour and change sets
-
-Every property change has an update behaviour, listed in the resource reference:
-
-- **No interruption**: changed in place, no downtime.
-- **Some interruption**: changed in place, but the resource may restart (for example an EC2 instance type).
-- **Replacement**: a **new physical resource** is created and the old one deleted. For a database or a bucket with a fixed name, this can mean data loss or a failed update.
-
-A **change set** previews an update before you run it. It lists each resource with its action (Add, Modify, Remove) and, for modifications, whether **Replacement** is True, False or Conditional. Always create and review a change set for production stacks, then execute it.
-
-## Protecting resources
-
-- **DeletionPolicy**: what happens to a resource when it is removed from the template or the stack is deleted: `Delete` (default for most), `Retain` (keep it), `Snapshot` (for EBS volumes, RDS, ElastiCache, Redshift and others), or `RetainExceptOnCreate`.
-- **UpdateReplacePolicy**: the same choices, for the **old** resource when an update replaces it.
-- **Stack policy**: a JSON document that denies updates to chosen resources, for example `Update:Replace` or `Update:Delete` on the production database. Once set, a stack policy can be changed but not removed; you can supply a temporary overriding policy for one update.
-- **Termination protection**: stops the whole stack being deleted until someone turns it off.
-- **IAM**: give CloudFormation a **service role** with the permissions it needs, and let operators use CloudFormation without having those permissions directly.
-
-## Drift detection
-
-Changes made outside CloudFormation (in the console or CLI) cause **drift**. **Detect drift** compares each supported resource's actual configuration with the template and marks it `IN_SYNC`, `MODIFIED`, `DELETED` or `NOT_CHECKED`, showing the expected and actual values. Fix drift by updating the template to match, or by updating the stack to put the resource back. AWS Config's `cloudformation-stack-drift-detection-check` rule can check this regularly.
-
-## Rollback
-
-- **On create failure**, CloudFormation rolls back and deletes what it created. For troubleshooting you can choose **preserve successfully provisioned resources** (or `--disable-rollback`) and fix forward.
-- **On update failure**, it rolls back to the last working state.
-- **Rollback triggers** watch CloudWatch alarms during an update and for a monitoring period after it (up to 180 minutes); if an alarm fires, the stack rolls back.
-- **UPDATE_ROLLBACK_FAILED**: the rollback itself failed, often because a resource was changed or deleted by hand, or a dependency blocks it. Fix the cause, then choose **Continue update rollback**, optionally **skipping** the resources that can't roll back. You can't update the stack until it leaves this state.
-
-## Bootstrapping EC2
-
-- **cfn-init** reads `AWS::CloudFormation::Init` metadata and installs packages, writes files and starts services.
-- **cfn-signal** tells CloudFormation whether the instance finished setting up.
-- A **CreationPolicy** with `ResourceSignal` (count and timeout) makes the stack wait for those signals. If they don't arrive in time, the resource fails and the stack rolls back: check the instance's `/var/log/cfn-init.log` and network access to the CloudFormation endpoint.
-
-## Reading stack events
-
-When a stack fails, open the **Events** tab and find the **first** event with a `CREATE_FAILED` or `UPDATE_FAILED` status, scrolling from the oldest; later failures are usually just "resource creation cancelled". Its **status reason** names the cause:
-
-| Status reason | Fix |
-|---|---|
-| `... already exists` | a resource with that explicit name exists: remove the name and let CloudFormation generate one, or import the resource |
-| `not authorized to perform` | the user's or service role's permissions; check CloudTrail for the denied call |
-| `limit exceeded` | a Service Quotas limit: request an increase or clean up |
-| `Property validation failure`, `invalid value` | a wrong property in the template |
-| `Resource handler returned message` with a service error | the underlying service refused, for example an invalid AMI for the Region |
-| `Received 0 SUCCESS signal(s)` | the CreationPolicy timed out: bootstrapping failed |
-
-`aws cloudformation describe-stack-events` gives the same list from the command line.
+| Node not in the report | Not a managed node (agent, instance profile, network) |
+| Patches never installed | The task runs Scan, not Install; or no window or policy covers the node |
+| Patch installed later than expected | The baseline's auto-approval delay |
+| Install failed | The node can't reach its OS repositories (for example, no NAT gateway) |
+| Reboot didn't happen | `RebootOption` set to `NoReboot` |
 
 ## Try it
 
-1. Create a stack from a small template with an S3 bucket.
-2. Change a tag in the template, create a **change set**, and read it before executing.
-3. Change the bucket by hand in the S3 console and run **Detect drift**.
-4. Delete the stack.
+1. Open **Systems Manager > Patch Manager** and view the predefined baselines.
+2. Choose **Patch now** with **Scan** for a test managed instance.
+3. Open the compliance report and see the missing patch counts.
+4. Clean up: terminate the test instance if you launched one.
 
 ## Exam tips
 
-- Preview whether an update replaces a resource: change set.
-- Keep data when a resource is deleted or replaced: `DeletionPolicy` and `UpdateReplacePolicy` set to `Retain` or `Snapshot`.
-- Stop updates to one critical resource: stack policy. Stop stack deletion: termination protection.
-- Manual changes: drift detection.
-- `UPDATE_ROLLBACK_FAILED`: fix the cause, continue update rollback, skip resources if needed.
-- Wait for instance setup: CreationPolicy with cfn-signal.
+- Approval delays and approval rules belong to the patch baseline.
+- Scan reports, Install changes; check which one a task uses.
+- Patch policies in Quick Setup patch across accounts and Regions; maintenance windows control when.
+- State Manager associations keep software installed and configuration consistent, including on new nodes.
 
 ## Key terms
 
-- **Change set**: a preview of a stack update.
-- **Drift**: a difference between a resource and its template.
-- **Stack policy**: rules that block updates to resources.
-- **Creation policy**: a wait for success signals before a resource counts as created.
+- **Patch baseline**: the rules that decide which patches are approved.
+- **AWS-RunPatchBaseline**: the document that scans for or installs approved patches.
+- **Maintenance window**: a scheduled period with targets and tasks for disruptive work.
+- **Association**: a State Manager link between a document, targets and a schedule.

@@ -1,116 +1,89 @@
-# Systems Manager Automation runbooks: AWS-owned and custom, approvals and rate control
+# Amazon EventBridge: event buses, rules, patterns, input transformers and troubleshooting
 
-At 2 a.m. a web server stops responding. The fix is always the same: create a snapshot for later analysis, stop the instance, start it again, check the health check. Done by a tired person, steps get skipped. **Systems Manager Automation** runs those steps as a **runbook**, the same way every time.
+An instance is stopped by hand at midnight, and nobody notices until morning. AWS knew the moment it happened: it published an event. **Amazon EventBridge** is the service that lets you react to that event, by sending it to a function, a queue, an automation runbook or a person.
 
-## What a runbook is
+## Events and event buses
 
-An **Automation runbook** is an SSM document of type Automation, written in YAML or JSON. It has:
+An **event** is a small JSON document that says something happened. AWS services send events such as `EC2 Instance State-change Notification`, `CloudWatch Alarm State Change` or `AWS Health Event`. Through AWS CloudTrail, most API calls also become events (`AWS API Call via CloudTrail`).
 
-- **Parameters**: inputs such as `InstanceId`
-- **assumeRole**: the IAM role the automation uses to call AWS APIs
-- **mainSteps**: a list of steps, each with an **action**
-
-Common actions:
-
-| Action | What it does |
-|---|---|
-| `aws:executeAwsApi` | Calls any AWS API, such as `CreateSnapshot` |
-| `aws:changeInstanceState` | Stops, starts or terminates instances and waits |
-| `aws:runCommand` | Runs a Run Command document on instances |
-| `aws:executeScript` | Runs a Python or PowerShell script |
-| `aws:waitForAwsResourceProperty` | Waits until a resource reaches a state |
-| `aws:branch` | Chooses the next step from a condition |
-| `aws:approve` | Pauses until named people approve |
-| `aws:sleep`, `aws:assertAwsResourceProperty` | Waits, or checks a value |
-
-## AWS-owned runbooks
-
-AWS publishes hundreds of runbooks you can run as they are, such as:
-
-- `AWS-RestartEC2Instance`, `AWS-StopEC2Instance`, `AWS-StartEC2Instance`
-- `AWS-CreateImage`, `AWS-UpdateLinuxAmi`
-- `AWS-EnableS3BucketEncryption`, `AWS-DisablePublicAccessForSecurityGroup`
-- `AWSSupport-TroubleshootSSH`, `AWSSupport-ExecuteEC2Rescue`
-
-Look in **Systems Manager > Documents > Owned by Amazon** before writing your own.
-
-## A custom runbook
-
-```yaml
-schemaVersion: '0.3'
-assumeRole: '{{ AutomationAssumeRole }}'
-parameters:
-  InstanceId: { type: String }
-  AutomationAssumeRole: { type: String }
-mainSteps:
-  - name: snapshotRoot
-    action: aws:executeScript
-    # (script that snapshots the root volume, omitted here)
-  - name: approve
-    action: aws:approve
-    inputs:
-      Approvers: ['arn:aws:iam::111122223333:role/OnCallLead']
-      MinRequiredApprovals: 1
-  - name: restart
-    action: aws:changeInstanceState
-    inputs: { InstanceIds: ['{{ InstanceId }}'], DesiredState: stopped }
-  - name: start
-    action: aws:changeInstanceState
-    inputs: { InstanceIds: ['{{ InstanceId }}'], DesiredState: running }
+```json
+{
+  "source": "aws.ec2",
+  "detail-type": "EC2 Instance State-change Notification",
+  "region": "us-east-1",
+  "detail": { "instance-id": "i-0123456789abcdef0", "state": "stopped" }
+}
 ```
 
-Each step's output can feed later steps, and `onFailure` decides whether a failed step aborts the run or moves to a clean-up step.
+Events arrive on an **event bus**:
 
-## Running runbooks
+- the **default** bus receives events from AWS services in that account and Region
+- **custom** buses receive events your applications send with `PutEvents`
+- **partner** buses receive events from SaaS partners
 
-You can start an automation from the console, the AWS CLI (`aws ssm start-automation-execution`) or an SDK, and you can run one against many resources:
+## Rules and event patterns
 
-- **Targets** by tag or resource group, with a **target parameter** such as `InstanceId`
-- **Concurrency** (how many at a time) and **error threshold** (when to stop)
-- **Multi-account and multi-Region** execution from a central account, using roles in each target account
+A **rule** on a bus matches events with an **event pattern** and sends matches to up to five **targets**. A pattern lists the fields and values that must match:
 
-The **assume role** needs permission for every API the runbook calls, and the person starting it needs `iam:PassRole` for that role.
+```json
+{
+  "source": ["aws.ec2"],
+  "detail-type": ["EC2 Instance State-change Notification"],
+  "detail": { "state": ["stopped", "terminated"] }
+}
+```
 
-## What triggers runbooks
+Values are arrays, and any value in the array matches. Patterns can also use **prefix**, **suffix**, **anything-but**, **numeric** ranges, **exists** and **wildcard** matching. Matching is **case-sensitive**.
 
-- An **EventBridge rule** with Systems Manager Automation as the target
-- **AWS Config** remediation, manual or automatic, for non-compliant resources
-- **CloudWatch alarms** through OpsCenter OpsItems, or EventBridge rules
-- **Maintenance windows** on a schedule
-- an `aws:approve` step for changes that need approval
+For time-based work, use **EventBridge Scheduler**, which runs one-time or recurring schedules (cron or rate) with time zones and many targets. Scheduled rules on a bus still work, but Scheduler is the recommended choice for new schedules.
 
-## Designing safe runbooks
+## Targets and input transformers
 
-A runbook that restarts the wrong instances at the wrong time does damage quickly. A few habits keep automation safe:
+Common targets: AWS Lambda, Amazon SNS, Amazon SQS, AWS Step Functions, **Systems Manager Automation** and Run Command, Amazon ECS tasks, another event bus (in the same or another account or Region) and API destinations (HTTP endpoints).
 
-- **Make steps idempotent.** Running the runbook twice should leave things in the same state as running it once; check the current state before changing it.
-- **Give the assume role least privilege.** Allow only the actions and resources the runbook needs, not administrator access.
-- **Test on one resource first**, then widen the targets, and keep concurrency low for changes that interrupt service.
-- **Add an approval** for anything destructive or customer-facing, and use `onFailure` to roll back or clean up.
-- **Version your documents.** Each update creates a new version; set the default version on purpose, and keep runbooks in source control alongside your infrastructure code.
-- **Write outputs** that the next step or a person can read, so a failed run is easy to understand.
+An **input transformer** reshapes the event before it reaches the target. You pick fields with an input path map and write a template:
 
-## Watching an execution
+```
+Input path:  {"id": "$.detail.instance-id", "state": "$.detail.state"}
+Template:    "Instance <id> is now <state>."
+```
 
-Each execution shows every step's status, inputs and outputs in **Systems Manager > Automation**. Failed steps show the error, which is often a missing permission on the assume role.
+## EventBridge Pipes
+
+**EventBridge Pipes** connect one source (such as an SQS queue, a DynamoDB stream or a Kinesis stream) to one target, with optional filtering and **enrichment** by a Lambda function, Step Functions or an API call, without writing glue code.
+
+## Cross-account and cross-Region events
+
+To send events to another account, the receiving bus needs a **resource-based policy** that allows the sender (an account, or the whole organization with `aws:PrincipalOrgID`). The sending rule targets that bus and needs an IAM role that can call `events:PutEvents` on it. This is how teams centralise security or operations events.
+
+## Troubleshooting a rule that doesn't fire
+
+| Check | Why |
+|---|---|
+| Pattern matches the real event | Use **Test event pattern** in the console with a sample event; case and arrays matter |
+| Right bus and Region | AWS service events go to the default bus in the Region where they happen |
+| CloudTrail-based events | Need CloudTrail to record the API call (management events are recorded by default in Event history) |
+| Target permissions | Lambda, SNS and SQS need a resource policy allowing `events.amazonaws.com`; other targets need the rule's IAM role |
+| Metrics | `MatchedEvents` (pattern works), `Invocations`, `FailedInvocations` (target problem) |
+| Retries and DLQ | EventBridge retries with backoff for up to 24 hours by default; attach an SQS **dead-letter queue** to keep events that still fail |
 
 ## Try it
 
-1. Launch a test instance with an SSM instance profile.
-2. Open **Systems Manager > Automation > Execute automation**, choose `AWS-RestartEC2Instance`, and enter the instance ID.
-3. Watch the steps run, then open each step's output.
-4. Clean up: terminate the instance.
+1. Create an SNS topic with an email subscription and confirm it.
+2. In **EventBridge > Rules > Create rule**, use the pattern above for `stopped` instances and the topic as target, with an input transformer that names the instance.
+3. Stop and start any test instance and check your email.
+4. Clean up: delete the rule and the topic.
 
 ## Exam tips
 
-- Repeatable multi-step fixes on AWS resources: Systems Manager Automation runbooks.
-- Check for an AWS-owned runbook before writing a custom one.
-- `aws:approve` adds a human approval; rate control limits blast radius.
-- A failed step with AccessDenied usually means the automation's assume role lacks a permission.
+- React to AWS service changes with an EventBridge rule on the default bus.
+- If `MatchedEvents` rises but the target does nothing, look at the target's permissions or `FailedInvocations`.
+- Use an input transformer to send only the fields a target needs, in the format it expects.
+- Cross-account delivery needs a bus policy on the receiving side.
 
 ## Key terms
 
-- **Automation runbook**: an SSM document whose steps call AWS APIs, scripts and commands.
-- **Assume role**: the IAM role an automation uses for its API calls.
-- **Rate control**: concurrency and error thresholds for running against many targets.
-- **aws:approve**: a step that waits for approval from named principals.
+- **Event bus**: the channel that receives events; default, custom or partner.
+- **Event pattern**: the JSON filter that decides which events a rule matches.
+- **Input transformer**: reshapes an event before delivery.
+- **Dead-letter queue**: an SQS queue that keeps events that could not be delivered.

@@ -9,7 +9,7 @@ written work is never retitled):
     python3 generator/inputs/outlines/aws-certified-sysops-administrator.py
 
 Shared AWS lessons (agreed with CB21 SAA-C03 and CB23 DVA-C03, 23 Dec): this course owns the new numbers in
-`aws-ops` (.03 onwards) and `aws-net` (.02 onwards), written course-neutral so the other AWS courses can list them.
+`aws-ops` (.05-.17) and `aws-net` (.10-.16), registered in generator/inputs/aws-associate-shared.md and written course-neutral so the other AWS courses can list them.
 """
 
 from __future__ import annotations
@@ -117,7 +117,7 @@ S.append({
 S.append({
     "title": "Monitoring and logging with CloudWatch",
     "lessons": [
-        N("aws-ops.03", "Amazon CloudWatch metrics: namespaces, dimensions, resolution, custom metrics and metric math", 7,
+        N("aws-ops.05", "Amazon CloudWatch metrics: namespaces, dimensions, resolution, custom metrics and metric math", 7,
           "Find, publish and combine CloudWatch metrics, and pick the right statistic, period and resolution.",
           ["metrics, namespaces (AWS/EC2, custom), dimensions and the data points behind a graph",
            "statistics (Average, Sum, Maximum, p99) and periods; basic (5-minute) vs detailed (1-minute) EC2 monitoring",
@@ -126,7 +126,7 @@ S.append({
            "metric math and search expressions; anomaly detection bands",
            "retention: 1-second data 3 hours, 1-minute 15 days, 5-minute 63 days, 1-hour 15 months"],
           "a metric as a stream of data points with its namespace and dimensions as labels, then the same data rolled up by different periods and statistics.", ["D1"]),
-        N("aws-ops.04", "The CloudWatch agent: memory, disk and logs from EC2, Amazon ECS and Amazon EKS", 7,
+        N("aws-ops.06", "The CloudWatch agent: memory, disk and logs from EC2, Amazon ECS and Amazon EKS", 7,
           "Install and configure the CloudWatch agent to collect system metrics and log files, on EC2 and in container clusters.",
           ["what the unified CloudWatch agent collects: memory, disk, swap, processes, StatsD and collectd metrics, and log files",
            "the instance profile it needs (CloudWatchAgentServerPolicy) and the most common failure: no permission or no route to CloudWatch",
@@ -135,7 +135,7 @@ S.append({
            "Container Insights for Amazon ECS and Amazon EKS (the CloudWatch Observability add-on), enhanced observability",
            "troubleshooting: agent status, the agent's own log, metrics in the CWAgent namespace"],
           "an EC2 instance with the agent box inside sending memory and disk metrics and a log file to CloudWatch, then the same agent as a daemon on a cluster.", ["D1"]),
-        N("aws-ops.05", "CloudWatch alarms: states, evaluation, missing data, composite alarms and actions", 8,
+        N("aws-ops.07", "CloudWatch alarms: states, evaluation, missing data, composite alarms and actions", 8,
           "Create and troubleshoot CloudWatch alarms, combine them into composite alarms, and choose the right alarm action.",
           ["alarm states OK, ALARM, INSUFFICIENT_DATA; period, evaluation periods and datapoints to alarm (M out of N)",
            "treating missing data: missing, notBreaching, breaching, ignore, and why it causes false alarms",
@@ -144,7 +144,7 @@ S.append({
            "composite alarms: AND/OR/NOT rules over other alarms, actions suppression to cut noise",
            "anomaly detection and metric math alarms; troubleshooting an alarm that never fires or never clears"],
           "an alarm's state machine moving between OK, ALARM and INSUFFICIENT_DATA as data points cross a threshold, then several alarms feeding one composite alarm.", ["D1"]),
-        N("aws-ops.06", "CloudWatch Logs: log groups, retention, metric filters, subscriptions and Logs Insights", 8,
+        N("aws-ops.08", "CloudWatch Logs: log groups, retention, metric filters, subscriptions and Logs Insights", 8,
           "Organise logs in CloudWatch Logs, turn log lines into metrics and alarms, stream them elsewhere and query them with Logs Insights.",
           ["log groups, log streams, retention settings (never expire by default) and the Infrequent Access log class",
            "encrypting a log group with AWS KMS",
@@ -153,7 +153,7 @@ S.append({
            "CloudWatch Logs Insights queries: fields, filter, stats, sort, parse",
            "Live Tail and log anomaly detection for troubleshooting"],
           "log events flowing into a log group, a metric filter pulling out ERROR lines into a metric and an alarm, and a Logs Insights query table.", ["D1"]),
-        N("aws-ops.07", "CloudWatch dashboards, cross-account observability and Amazon SNS notifications", 7,
+        N("aws-ops.09", "CloudWatch dashboards, cross-account observability and Amazon SNS notifications", 7,
           "Build shareable CloudWatch dashboards across accounts and Regions and send notifications through Amazon SNS.",
           ["dashboards: widgets for metrics, alarms, logs and text; automatic dashboards; one dashboard can show several Regions",
            "sharing dashboards with people outside the account",
@@ -162,7 +162,7 @@ S.append({
            "services that publish to SNS directly: CloudWatch alarms, AWS Budgets, Auto Scaling, RDS events, S3 Event Notifications",
            "troubleshooting a missing notification: unconfirmed subscription, topic policy, KMS key policy on an encrypted topic"],
           "a monitoring account dashboard pulling widgets from three source accounts in two Regions, and an alarm fanning out through an SNS topic to email and a queue.", ["D1"]),
-        N("aws-ops.08", "Monitoring containers, serverless and AI workloads: Prometheus, Grafana, Application Signals and X-Ray", 7,
+        N("aws-ops.10", "Monitoring containers, serverless and AI workloads: Prometheus, Grafana, Application Signals and X-Ray", 7,
           "Choose the right AWS monitoring service for container, serverless and AI workloads.",
           ["Amazon Managed Service for Prometheus: a Prometheus-compatible metrics store for EKS and ECS; scrapers and remote write",
            "Amazon Managed Grafana: dashboards over CloudWatch, Prometheus and other sources with IAM Identity Center sign-in",
@@ -212,7 +212,7 @@ S.append({
 S.append({
     "title": "Events, Systems Manager and automated remediation",
     "lessons": [
-        N("aws-ops.09", "Amazon EventBridge: event buses, rules, patterns, input transformers and troubleshooting", 8,
+        N("aws-ops.11", "Amazon EventBridge: event buses, rules, patterns, input transformers and troubleshooting", 8,
           "Route, filter, enrich and deliver events with EventBridge, and troubleshoot a rule that doesn't fire.",
           ["events, the default event bus, custom buses, partner buses; events from AWS services and CloudTrail API calls",
            "rules: event patterns (source, detail-type, detail fields, prefix and numeric matching) and schedules (EventBridge Scheduler for new work)",
@@ -221,7 +221,7 @@ S.append({
            "cross-account and cross-Region delivery with bus resource policies",
            "troubleshooting: pattern doesn't match (case, arrays), target resource policy or role missing, retries and dead-letter queues, FailedInvocations metric"],
           "an event entering a bus, rules testing their patterns against it, one matching and its target receiving a transformed event, with a dead-letter queue catching a failure.", ["D1", "D3"]),
-        N("aws-ops.10", "AWS Systems Manager: managed nodes, Session Manager, Run Command and Parameter Store", 8,
+        N("aws-ops.12", "AWS Systems Manager: managed nodes, Session Manager, Run Command and Parameter Store", 8,
           "Make EC2 instances and on-premises servers managed nodes and operate them with Session Manager, Run Command and Parameter Store.",
           ["what makes a managed node: the SSM Agent, an instance profile (AmazonSSMManagedInstanceCore) or Default Host Management Configuration, and a route to the Systems Manager endpoints (internet, NAT or VPC endpoints)",
            "hybrid activations for on-premises servers",
@@ -231,7 +231,7 @@ S.append({
            "Parameter Store: String, StringList and SecureString (KMS), hierarchies, standard vs advanced tiers",
            "troubleshooting a node that doesn't appear: agent, role, network"],
           "instances with the SSM Agent connecting outbound to Systems Manager, an operator opening a Session Manager shell, and a Run Command fanning out to tagged instances.", ["D3", "D1"]),
-        N("aws-ops.11", "Systems Manager Automation runbooks: AWS-owned and custom, approvals and rate control", 7,
+        N("aws-ops.13", "Systems Manager Automation runbooks: AWS-owned and custom, approvals and rate control", 7,
           "Run and write Systems Manager Automation runbooks to automate operational tasks safely.",
           ["Automation documents (runbooks) in YAML or JSON: parameters, steps (actions such as aws:executeAwsApi, aws:runCommand, aws:executeScript, aws:approve, aws:branch)",
            "AWS-owned runbooks such as AWS-RestartEC2Instance, AWS-StopEC2Instance and AWSSupport-TroubleshootSSH",
@@ -240,7 +240,7 @@ S.append({
            "triggers: EventBridge rules, AWS Config remediation, CloudWatch alarms through OpsItems, maintenance windows",
            "multi-account and multi-Region automation"],
           "a runbook as a list of steps with one approval gate, running across tagged instances with a concurrency dial.", ["D1", "D3"]),
-        N("aws-ops.12", "Patch Manager, State Manager and maintenance windows", 7,
+        N("aws-ops.14", "Patch Manager, State Manager and maintenance windows", 7,
           "Keep a fleet patched and configured with Systems Manager Patch Manager, State Manager and maintenance windows.",
           ["patch baselines (AWS predefined and custom), approval rules and auto-approval delays, patch groups by tag",
            "scan vs install operations, AWS-RunPatchBaseline, patch policies with Quick Setup across accounts",
@@ -464,7 +464,7 @@ S.append({
 S.append({
     "title": "Backup, restore and disaster recovery",
     "lessons": [
-        N("aws-ops.13", "AWS Backup: backup plans, vaults, cross-Region and cross-account copies and Vault Lock", 7,
+        N("aws-ops.15", "AWS Backup: backup plans, vaults, cross-Region and cross-account copies and Vault Lock", 7,
           "Automate backups across AWS services with AWS Backup plans, vaults and copies.",
           ["what AWS Backup covers: EC2, EBS, RDS and Aurora, DynamoDB, EFS, FSx, S3 and more",
            "backup plans: rules with schedule, window, lifecycle to cold storage and retention; assigning resources by tag",
@@ -547,7 +547,7 @@ S.append({
            "rolling a new AMI out with a launch template version and an Auto Scaling instance refresh",
            "troubleshooting: AMI not found in another Region or account"],
           "an Image Builder pipeline turning a base image and components into a tested AMI, distributed to two Regions and an Auto Scaling group.", ["D3"]),
-        N("aws-ops.14", "AWS CloudFormation for operators: change sets, drift, stack policies, rollback and errors", 8,
+        N("aws-ops.16", "AWS CloudFormation for operators: change sets, drift, stack policies, rollback and errors", 8,
           "Create, update and troubleshoot CloudFormation stacks safely.",
           ["templates (Parameters, Mappings, Conditions, Resources, Outputs), intrinsic functions, pseudo parameters",
            "change sets to preview updates; replacement vs in-place updates",
@@ -556,7 +556,7 @@ S.append({
            "cfn-init, cfn-signal and creation policies for EC2 bootstrapping",
            "reading stack events to find the failing resource: permissions, name already exists, limits, bad property values"],
           "a stack update preview where a change set marks one resource 'Replace', then a stack events list with the first failed event highlighted.", ["D3"]),
-        N("aws-ops.15", "CloudFormation StackSets and AWS RAM: deploying and sharing across accounts and Regions", 7,
+        N("aws-ops.17", "CloudFormation StackSets and AWS RAM: deploying and sharing across accounts and Regions", 7,
           "Deploy stacks to many accounts and Regions with StackSets and share resources with AWS Resource Access Manager.",
           ["StackSets: administrator and target accounts, self-managed vs service-managed permissions with AWS Organizations, automatic deployment to new accounts",
            "deployment options: Regions order, maximum concurrent accounts, failure tolerance",
@@ -753,7 +753,7 @@ S.append({
 S.append({
     "title": "VPC networking and connectivity",
     "lessons": [
-        N("aws-net.02", "Building a VPC: CIDR blocks, subnets, route tables, internet and NAT gateways, IPv6", 8,
+        N("aws-net.10", "Building a VPC: CIDR blocks, subnets, route tables, internet and NAT gateways, IPv6", 8,
           "Build a VPC with public and private subnets, the right route tables and internet access in both directions.",
           ["VPC CIDR blocks and planning addresses; subnets per Availability Zone; the five reserved addresses",
            "route tables: local route, main vs custom tables, subnet associations",
@@ -763,7 +763,7 @@ S.append({
            "DHCP option sets, DNS resolution and DNS hostnames settings"],
           "a VPC drawn with two AZs, public and private subnets, an internet gateway, NAT gateways and the route table of each subnet.", ["D5"]),
         R("aws-net.01", "Security groups and network ACLs: stateful vs stateless filtering", ["D5"]),
-        N("aws-net.03", "Private connectivity: gateway and interface endpoints, AWS PrivateLink and VPC peering", 8,
+        N("aws-net.11", "Private connectivity: gateway and interface endpoints, AWS PrivateLink and VPC peering", 8,
           "Reach AWS services and other VPCs privately with VPC endpoints, PrivateLink and VPC peering.",
           ["gateway endpoints for S3 and DynamoDB: route table entries, free, endpoint policies",
            "interface endpoints (AWS PrivateLink): ENIs in your subnets, private DNS, security groups, hourly and data charges",
@@ -772,7 +772,7 @@ S.append({
            "restricting S3 access to a VPC endpoint with aws:SourceVpce in a bucket policy",
            "troubleshooting: private DNS off, missing route, security group on the endpoint, endpoint policy"],
           "a private subnet reaching S3 through a gateway endpoint and Systems Manager through interface endpoints, and two VPCs joined by peering.", ["D5"]),
-        N("aws-net.04", "Transit Gateway, Site-to-Site VPN, Client VPN and Direct Connect", 8,
+        N("aws-net.12", "Transit Gateway, Site-to-Site VPN, Client VPN and Direct Connect", 8,
           "Connect many VPCs and on-premises networks with Transit Gateway, VPNs and Direct Connect, and operate them.",
           ["AWS Transit Gateway: a regional hub with attachments, route tables, associations and propagations; sharing with AWS RAM; inter-Region peering",
            "AWS Site-to-Site VPN: virtual private gateway or Transit Gateway, customer gateway, two tunnels, static vs BGP routing, accelerated VPN",
@@ -829,7 +829,7 @@ S.append({
 S.append({
     "title": "DNS and content delivery",
     "lessons": [
-        N("aws-net.05", "Amazon Route 53: hosted zones, records, alias, routing policies, health checks and query logging", 8,
+        N("aws-net.13", "Amazon Route 53: hosted zones, records, alias, routing policies, health checks and query logging", 8,
           "Configure Route 53 hosted zones, records and routing policies with health checks, and log DNS queries.",
           ["public and private hosted zones; record types A, AAAA, CNAME, MX, TXT; alias records (free, work at the zone apex) vs CNAME",
            "routing policies: simple, weighted, latency, failover, geolocation, geoproximity, multivalue answer, IP-based",
@@ -838,7 +838,7 @@ S.append({
            "public DNS query logging to CloudWatch Logs (us-east-1) and Resolver query logging for VPCs",
            "troubleshooting: wrong record, NS delegation at the registrar, private zone not associated with the VPC"],
           "a domain name resolving through Route 53 with a failover policy, a health check turning red and traffic moving to the secondary.", ["D5", "D2"]),
-        N("aws-net.06", "Route 53 Resolver: inbound and outbound endpoints, forwarding rules and hybrid DNS", 6,
+        N("aws-net.14", "Route 53 Resolver: inbound and outbound endpoints, forwarding rules and hybrid DNS", 6,
           "Resolve names between VPCs and on-premises networks with Route 53 Resolver endpoints and rules.",
           ["the Route 53 Resolver in every VPC (the .2 address) and private hosted zones",
            "outbound endpoints and forwarding rules to send corp.example.com queries to on-premises DNS",
@@ -847,7 +847,7 @@ S.append({
            "Resolver query logging",
            "troubleshooting hybrid DNS: security groups on endpoints, rule associations, VPN routes"],
           "on-premises DNS and a VPC resolver exchanging queries through an inbound and an outbound endpoint across a VPN.", ["D5"]),
-        N("aws-net.07", "Amazon CloudFront: origins, behaviors, cache policies, invalidations and caching issues", 8,
+        N("aws-net.15", "Amazon CloudFront: origins, behaviors, cache policies, invalidations and caching issues", 8,
           "Configure CloudFront distributions and fix caching problems.",
           ["distributions, origins (S3 with origin access control, ALB, custom), origin groups for failover",
            "cache behaviors by path pattern; cache policies, origin request policies and response headers policies",
@@ -894,7 +894,7 @@ S.append({
 S.append({
     "title": "Troubleshooting network connectivity",
     "lessons": [
-        N("aws-net.08", "VPC Flow Logs and VPC Reachability Analyzer", 7,
+        N("aws-net.16", "VPC Flow Logs and VPC Reachability Analyzer", 7,
           "Capture and read VPC Flow Logs and prove a network path with Reachability Analyzer.",
           ["flow logs at VPC, subnet or ENI level; destinations CloudWatch Logs, S3 or Data Firehose; default and custom formats",
            "reading a record: source, destination, ports, protocol, ACCEPT or REJECT; what flow logs don't capture (DNS to the Resolver, instance metadata, DHCP)",
@@ -1065,7 +1065,7 @@ OUTLINE = {
         "Built from the official exam guide (generator/inputs/exam-guides/aws-certified-sysops-administrator.md, read 23 Dec 2026; SOA-C03 guide version 1.2 of 29 Oct 2026): five domains, 22/22/22/16/18%, and the in-scope services list. Use the guide's product names and say 'check the current documentation' for console paths, prices and feature lists.",
         "The exam is associate level for operators: scenario questions on configuring, monitoring, automating and troubleshooting. There are no exam labs on SOA-C03 (multiple choice and multiple response only). Lessons explain how a feature works, how to operate and troubleshoot it, and the exam traps; the labs give the hands-on feel.",
         "Labs run in the learner's own AWS account in us-east-1, in the console and AWS CloudShell. Every lab states its cost and ends with clean-up. Prefer t3.micro or t4g.micro, the default VPC and no NAT gateway; load balancers, interface endpoints and instances bill by the hour, so labs delete them. Never use Shield Advanced, Network Firewall, Direct Connect or Vault Lock compliance mode in a lab.",
-        "New shared lessons for the AWS courses (agreed with CB21 and CB23, 23 Dec): aws-ops.03-.15 and aws-net.02-.08: write them course-neutral (no 'in this course', no exam code in titles or narration). Reused as written: core-exam.01, .02, .04, .06, .07, .08, aws-ops.01, .02, aws-iam.01, .02, .03, .05, .06, aws-security.01, .02, .03, .04, aws-net.01, core-cicd.05.",
+        "New shared lessons for the AWS courses (registered in generator/inputs/aws-associate-shared.md, 23 Dec): aws-ops.05-.17 and aws-net.10-.16: write them course-neutral (no 'in this course', no exam code in titles or narration). Reused as written: core-exam.01, .02, .04, .06, .07, .08, aws-ops.01, .02, aws-iam.01, .02, .03, .05, .06, aws-security.01, .02, .03, .04, aws-net.01, core-cicd.05.",
         "Facts that changed recently, teach the current state: AWS DevOps Agent and AWS Security Agent penetration testing generally available March 2026; Amazon S3 Files launched April 2026; CloudWatch Database Insights alongside Performance Insights; EventBridge Scheduler for new schedules; S3 default encryption SSE-S3 since Jan 2023; public IPv4 charges since Feb 2024; ElastiCache supports Valkey; Amazon Data Firehose (renamed from Kinesis Data Firehose).",
     ],
     "source": "planned in a Claude session from the official exam guide; content written in Claude Code sessions (owner, 22 Dec)",

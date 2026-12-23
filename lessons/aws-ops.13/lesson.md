@@ -1,89 +1,116 @@
-# AWS Backup: backup plans, vaults, cross-Region and cross-account copies and Vault Lock
+# Systems Manager Automation runbooks: AWS-owned and custom, approvals and rate control
 
-Every AWS service has its own backup feature: EBS snapshots, RDS automated backups, DynamoDB point-in-time recovery. Managing them one by one across dozens of accounts is how backups get missed. **AWS Backup** puts them under one policy: what to back up, how often, how long to keep it, where to copy it, and who can delete it.
+At 2 a.m. a web server stops responding. The fix is always the same: create a snapshot for later analysis, stop the instance, start it again, check the health check. Done by a tired person, steps get skipped. **Systems Manager Automation** runs those steps as a **runbook**, the same way every time.
 
-## What it covers
+## What a runbook is
 
-AWS Backup supports most stateful services, including:
+An **Automation runbook** is an SSM document of type Automation, written in YAML or JSON. It has:
 
-- Amazon EC2 instances and Amazon EBS volumes
-- Amazon RDS, Amazon Aurora, Amazon DocumentDB and Amazon Neptune
-- Amazon DynamoDB
-- Amazon EFS and the Amazon FSx family
-- Amazon S3
-- AWS Storage Gateway volumes, Amazon Redshift, VMware workloads, SAP HANA on EC2 and CloudFormation stacks
+- **Parameters**: inputs such as `InstanceId`
+- **assumeRole**: the IAM role the automation uses to call AWS APIs
+- **mainSteps**: a list of steps, each with an **action**
 
-Some services support **continuous backup** for point-in-time restore (RDS, Aurora, S3), as well as snapshots. Check the current supported-services table for features by resource type.
+Common actions:
 
-## Backup plans
+| Action | What it does |
+|---|---|
+| `aws:executeAwsApi` | Calls any AWS API, such as `CreateSnapshot` |
+| `aws:changeInstanceState` | Stops, starts or terminates instances and waits |
+| `aws:runCommand` | Runs a Run Command document on instances |
+| `aws:executeScript` | Runs a Python or PowerShell script |
+| `aws:waitForAwsResourceProperty` | Waits until a resource reaches a state |
+| `aws:branch` | Chooses the next step from a condition |
+| `aws:approve` | Pauses until named people approve |
+| `aws:sleep`, `aws:assertAwsResourceProperty` | Waits, or checks a value |
 
-A **backup plan** is a set of **rules**. Each rule has:
+## AWS-owned runbooks
 
-- **Schedule**: a frequency or cron expression, for example daily at 05:00 UTC.
-- **Backup window**: when the job may start and how long it may take to complete.
-- **Lifecycle**: move recovery points to **cold storage** after a number of days (for supported resources; minimum 90 days there), and **expire** them after the retention period.
-- **Copy**: optionally copy each recovery point to a **vault in another Region or another account**, with its own retention.
-- **Target vault**: where recovery points are stored.
+AWS publishes hundreds of runbooks you can run as they are, such as:
 
-**Resource assignments** pick what the plan protects, by **tags** (for example `backup=daily`), resource IDs, or resource types. Tag-based assignment means a new resource is protected as soon as someone tags it. AWS Backup uses an IAM role (the default service role, or your own) to create backups.
+- `AWS-RestartEC2Instance`, `AWS-StopEC2Instance`, `AWS-StartEC2Instance`
+- `AWS-CreateImage`, `AWS-UpdateLinuxAmi`
+- `AWS-EnableS3BucketEncryption`, `AWS-DisablePublicAccessForSecurityGroup`
+- `AWSSupport-TroubleshootSSH`, `AWSSupport-ExecuteEC2Rescue`
 
-## Backup vaults
+Look in **Systems Manager > Documents > Owned by Amazon** before writing your own.
 
-A **backup vault** is a container for recovery points.
+## A custom runbook
 
-- Encrypted with an **AWS KMS key** (for services that AWS Backup encrypts independently).
-- A **vault access policy** controls who can, for example, delete recovery points or copy into the vault. Denying `backup:DeleteRecoveryPoint` to everyone except a break-glass role is common.
-- Monitor jobs with the AWS Backup console, **EventBridge** events and **SNS** notifications for failed backup, copy and restore jobs.
+```yaml
+schemaVersion: '0.3'
+assumeRole: '{{ AutomationAssumeRole }}'
+parameters:
+  InstanceId: { type: String }
+  AutomationAssumeRole: { type: String }
+mainSteps:
+  - name: snapshotRoot
+    action: aws:executeScript
+    # (script that snapshots the root volume, omitted here)
+  - name: approve
+    action: aws:approve
+    inputs:
+      Approvers: ['arn:aws:iam::111122223333:role/OnCallLead']
+      MinRequiredApprovals: 1
+  - name: restart
+    action: aws:changeInstanceState
+    inputs: { InstanceIds: ['{{ InstanceId }}'], DesiredState: stopped }
+  - name: start
+    action: aws:changeInstanceState
+    inputs: { InstanceIds: ['{{ InstanceId }}'], DesiredState: running }
+```
 
-## Across Regions and accounts
+Each step's output can feed later steps, and `onFailure` decides whether a failed step aborts the run or moves to a clean-up step.
 
-- **Cross-Region copy** protects against a Regional outage.
-- **Cross-account copy** protects against a compromised or deleted account. It needs **AWS Organizations** and the destination vault's access policy must allow the source account.
-- **Backup policies** in AWS Organizations apply plans to every account in an organizational unit centrally, and a **delegated administrator** account can manage them.
-- Encrypted copies to another account need a key the destination can use: use a customer managed KMS key shared with the destination, or let AWS Backup re-encrypt with the destination vault's key where supported.
+## Running runbooks
 
-## AWS Backup Vault Lock and air-gapped vaults
+You can start an automation from the console, the AWS CLI (`aws ssm start-automation-execution`) or an SDK, and you can run one against many resources:
 
-**Vault Lock** enforces write-once, read-many (WORM) protection on a vault, with minimum and maximum retention:
+- **Targets** by tag or resource group, with a **target parameter** such as `InstanceId`
+- **Concurrency** (how many at a time) and **error threshold** (when to stop)
+- **Multi-account and multi-Region** execution from a central account, using roles in each target account
 
-- **Governance mode**: users with the right IAM permissions can still change or remove the lock. Good for testing a policy.
-- **Compliance mode**: after a **grace time** (at least 72 hours) the lock becomes **immutable**. Nobody, including the root user and AWS, can delete recovery points before their retention ends or remove the lock.
+The **assume role** needs permission for every API the runbook calls, and the person starting it needs `iam:PassRole` for that role.
 
-A **logically air-gapped vault** is locked in compliance mode, isolated from your account's own keys, and can be **shared through AWS RAM** with a recovery account, so you can restore even if the source account is compromised.
+## What triggers runbooks
 
-## Restore testing and audit
+- An **EventBridge rule** with Systems Manager Automation as the target
+- **AWS Config** remediation, manual or automatic, for non-compliant resources
+- **CloudWatch alarms** through OpsCenter OpsItems, or EventBridge rules
+- **Maintenance windows** on a schedule
+- an `aws:approve` step for changes that need approval
 
-- **Restore testing** runs scheduled restores of selected recovery points, lets you validate the result (for example with a Lambda function), and deletes the restored resource after a set time. It proves backups actually restore.
-- **AWS Backup Audit Manager** evaluates your backups against **frameworks** of controls (for example, "resources are backed up at least daily", "recovery points are encrypted", "backups are copied cross-Region") and produces **reports**.
+## Designing safe runbooks
 
-## Restoring
+A runbook that restarts the wrong instances at the wrong time does damage quickly. A few habits keep automation safe:
 
-Restores create a **new resource** from a recovery point: a new EBS volume, a new RDS instance, a new DynamoDB table. You choose settings such as instance class, subnet and encryption key, then point the application at the new resource.
+- **Make steps idempotent.** Running the runbook twice should leave things in the same state as running it once; check the current state before changing it.
+- **Give the assume role least privilege.** Allow only the actions and resources the runbook needs, not administrator access.
+- **Test on one resource first**, then widen the targets, and keep concurrency low for changes that interrupt service.
+- **Add an approval** for anything destructive or customer-facing, and use `onFailure` to roll back or clean up.
+- **Version your documents.** Each update creates a new version; set the default version on purpose, and keep runbooks in source control alongside your infrastructure code.
+- **Write outputs** that the next step or a person can read, so a failed run is easy to understand.
 
-## Troubleshooting failed jobs
+## Watching an execution
 
-- **IAM role** missing permissions for a resource type, or for the KMS key that encrypts it.
-- The resource type isn't **opted in** under **Settings > Service opt-in** for the Region.
-- The **backup window** is too short, so jobs expire before they start.
-- A copy fails because the destination vault policy or KMS key policy doesn't allow it.
+Each execution shows every step's status, inputs and outputs in **Systems Manager > Automation**. Failed steps show the error, which is often a missing permission on the assume role.
 
 ## Try it
 
-1. Open **AWS Backup > Settings** and check which resource types are opted in.
-2. Create a backup plan from the **Daily-35day-Retention** template and assign resources with a tag.
-3. Open **Jobs** after the window to see the backup job, and **Backup vaults** to see the recovery point.
+1. Launch a test instance with an SSM instance profile.
+2. Open **Systems Manager > Automation > Execute automation**, choose `AWS-RestartEC2Instance`, and enter the instance ID.
+3. Watch the steps run, then open each step's output.
+4. Clean up: terminate the instance.
 
 ## Exam tips
 
-- One central policy for many services and accounts: AWS Backup plans plus Organizations backup policies.
-- Protect new resources automatically: tag-based resource assignment.
-- Survive a Regional outage or a compromised account: cross-Region and cross-account copies.
-- Immutable backups nobody can delete early: Vault Lock in compliance mode.
-- Prove restores work: restore testing. Prove compliance: Backup Audit Manager.
+- Repeatable multi-step fixes on AWS resources: Systems Manager Automation runbooks.
+- Check for an AWS-owned runbook before writing a custom one.
+- `aws:approve` adds a human approval; rate control limits blast radius.
+- A failed step with AccessDenied usually means the automation's assume role lacks a permission.
 
 ## Key terms
 
-- **Backup plan**: rules for when, how long and where to back up.
-- **Recovery point**: one backup of one resource.
-- **Backup vault**: an encrypted container of recovery points.
-- **Vault Lock**: WORM protection for a vault.
+- **Automation runbook**: an SSM document whose steps call AWS APIs, scripts and commands.
+- **Assume role**: the IAM role an automation uses for its API calls.
+- **Rate control**: concurrency and error thresholds for running against many targets.
+- **aws:approve**: a step that waits for approval from named principals.

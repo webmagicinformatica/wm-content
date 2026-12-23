@@ -1,113 +1,116 @@
-# CloudWatch alarms: states, evaluation, missing data, composite alarms and actions
+# Amazon CloudWatch metrics: namespaces, dimensions, resolution, custom metrics and metric math
 
-Your phone buzzes at night: CPU high. By the time you open a laptop the alarm is back to OK. It happens again an hour later. Either the alarm is tuned badly, or nobody decided what it should do on its own. Amazon CloudWatch alarms have a handful of settings that decide exactly this.
+A web server feels slow, and someone asks you to prove it. You open Amazon CloudWatch, pick a graph, and the line looks flat. Is the server fine, or are you looking at the wrong statistic over the wrong period? Reading metrics well starts with knowing what a metric actually is.
 
-## How an alarm works
+## What a metric is
 
-A **metric alarm** watches one metric (or a metric math expression) and compares it with a **threshold**. It is always in one of three **states**:
+A **metric** is a time-ordered set of data points. Each data point has a timestamp, a value and a unit, such as Percent or Count. AWS services publish metrics for you: Amazon EC2 publishes `CPUUtilization`, Elastic Load Balancing publishes `RequestCount`, and so on.
 
-| State | Meaning |
-|---|---|
-| `OK` | The metric is within the threshold |
-| `ALARM` | The metric has breached the threshold for long enough |
-| `INSUFFICIENT_DATA` | Not enough data yet: a new alarm, a stopped instance, or missing data |
+Three labels identify a metric:
 
-An alarm acts only when its **state changes**, not every minute it stays in ALARM.
+- **Namespace**: a container for related metrics. AWS services use names like `AWS/EC2`, `AWS/EBS` and `AWS/ApplicationELB`. Your own metrics go in a namespace you choose, such as `MyApp`. Names that start with `AWS/` are reserved.
+- **Metric name**: for example `CPUUtilization`.
+- **Dimensions**: name and value pairs that narrow the metric down, such as `InstanceId=i-0abc123example`. A metric with different dimensions is a different metric.
 
-## Evaluation: period, evaluation periods, datapoints to alarm
+Metrics are Regional. A graph in US East (N. Virginia) does not show instances in Europe (Ireland) unless you add that Region to it.
 
-- **Period**: the length of each data point the alarm looks at, such as 60 or 300 seconds. High-resolution metrics allow 10 or 30 seconds.
-- **Evaluation periods (N)**: how many recent periods the alarm considers.
-- **Datapoints to alarm (M)**: how many of those N must breach to go to ALARM.
+## Statistics and periods
 
-An "M out of N" alarm such as 3 out of 5 ignores one short spike but still catches a problem that keeps coming back. A 1 out of 1 alarm on a 1-minute period fires on every blip.
+CloudWatch never shows you raw data points in a graph. It groups them into **periods** (for example 1 minute or 5 minutes) and applies a **statistic** to each group:
 
-## Treating missing data
+| Statistic | What it tells you | Good for |
+|---|---|---|
+| Average | The mean of the data points | Steady load, CPU |
+| Sum | The total | Request counts, errors |
+| Maximum / Minimum | The extreme value | Spikes, free space |
+| SampleCount | How many data points | Checking data arrives |
+| Percentiles (p90, p99) | The value below which that share of points falls | Latency |
 
-Metrics sometimes have gaps: a stopped instance, a custom metric that only reports on errors, a delay. You choose how gaps count:
+A flat Average can hide short spikes that a Maximum or p99 would show. When a graph disagrees with what users feel, change the statistic and shorten the period before you decide anything.
 
-- `missing` (default): gaps are ignored; if all data is missing, the state becomes INSUFFICIENT_DATA
-- `notBreaching`: gaps count as good, useful for metrics that only appear when something goes wrong
-- `breaching`: gaps count as bad, useful when silence itself is a problem, such as a heartbeat
-- `ignore`: keep the current state
+### Basic and detailed monitoring on EC2
 
-Many "false alarms" and "alarms that never clear" come down to this one setting.
+By default, EC2 sends metrics every 5 minutes (**basic monitoring**, no extra charge). **Detailed monitoring** sends them every minute, for a charge. Turn it on when you need faster alarms or Auto Scaling that reacts within a minute.
 
-## Alarm actions
+### What EC2 does not report
 
-Each state can have actions:
+EC2 metrics come from the hypervisor, which cannot see inside the operating system. So there is no metric for **memory use** or **disk space use** by default. To collect those, you install the CloudWatch agent on the instance. This is one of the most common exam traps.
 
-- **Amazon SNS** notifications to email, SMS, chat tools, queues or Lambda functions
-- **EC2 actions** on a per-instance metric: stop, terminate, reboot or **recover** (move the instance to new hardware when a system status check fails, keeping its instance ID, private IP and EBS volumes)
-- **Auto Scaling** policies
-- **Systems Manager** OpsItems in OpsCenter
-- Lambda functions as a direct action
+## Custom metrics and resolution
 
-Every state change is also an event in **Amazon EventBridge** (`CloudWatch Alarm State Change`). A rule can send it to targets that alarms can't call directly, such as Step Functions or a Systems Manager Automation runbook, or reshape it first.
+You can publish your own metrics with the `PutMetricData` API, the AWS CLI or an SDK. Each custom metric has a resolution:
 
-## Composite alarms
+- **Standard resolution**: one data point per minute is kept at 1-minute granularity.
+- **High resolution**: data down to **1 second**, useful for very short spikes. Alarms on high-resolution metrics can use 10-second or 30-second periods.
 
-A **composite alarm** combines other alarms with a rule using `AND`, `OR` and `NOT`, for example:
+Applications that already write structured logs can use the **embedded metric format (EMF)**: a JSON log line with a special structure that CloudWatch Logs turns into metrics automatically. This is common in AWS Lambda functions.
 
-```
-ALARM("HighCPU") AND ALARM("HighLatency")
-```
+## Retention
 
-Typical uses:
+CloudWatch keeps metric data for 15 months, rolling it up as it ages:
 
-- Fire one alert when several symptoms agree, instead of five separate alerts.
-- **Actions suppression**: keep child alarms quiet while a parent alarm, such as a known maintenance window or an outage of a dependency, is in ALARM.
+- Data points with a period under 60 seconds: 3 hours
+- 1-minute data points: 15 days
+- 5-minute data points: 63 days
+- 1-hour data points: 15 months
 
-Composite alarms send notifications and create OpsItems or incidents; they do not run EC2 or Auto Scaling actions.
+So if you need second-by-second detail from last week, it is already gone. Export or record it elsewhere if you need it for longer.
 
-## Other alarm types
+## Metric math, search and anomaly detection
 
-- **Anomaly detection alarms** fire when a metric leaves its learned band.
-- **Metric math alarms** use an expression, such as an error rate.
-- **Logs** become alarms through a metric filter that turns log lines into a metric.
+**Metric math** builds a new time series from existing ones. For example, an error rate from two Sum metrics: `100 * errors / requests`. You can graph the result and alarm on it.
+
+**Search expressions** find metrics by pattern, so a graph keeps up as instances come and go, for example `SEARCH('{AWS/EC2,InstanceId} MetricName="CPUUtilization"', 'Average', 300)`.
+
+**Anomaly detection** learns a metric's normal pattern, including daily and weekly cycles, and draws an expected band. You can alarm when the value leaves the band instead of crossing a fixed number.
 
 ## Worked example
 
-Create an alarm that recovers an instance when its system status check fails twice in a row:
+Your team wants to track orders per minute from an application. Publish a custom metric from AWS CloudShell:
 
 ```bash
-aws cloudwatch put-metric-alarm \
-  --alarm-name web-1-auto-recover \
-  --namespace AWS/EC2 --metric-name StatusCheckFailed_System \
-  --dimensions Name=InstanceId,Value=i-0123456789abcdef0 \
-  --statistic Maximum --period 60 \
-  --evaluation-periods 2 --datapoints-to-alarm 2 \
-  --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold \
-  --alarm-actions arn:aws:automate:us-east-1:ec2:recover
+aws cloudwatch put-metric-data \
+  --namespace MyApp \
+  --metric-name OrdersPlaced \
+  --dimensions Environment=test \
+  --unit Count \
+  --value 12
 ```
 
-## Troubleshooting
+Then read it back as one-minute sums for the last hour:
 
-| Problem | Check |
-|---|---|
-| Never fires | Threshold and comparison, the statistic, the dimensions (alarm on the right instance?), the period |
-| Never clears | Missing data treatment set to `breaching`, or the metric stopped reporting |
-| Fires on every spike | 1 out of 1 evaluation; use M out of N or a longer period |
-| No notification | Unconfirmed SNS subscription, topic policy, or KMS key on an encrypted topic |
-| Stuck in INSUFFICIENT_DATA | Metric not published, wrong namespace or dimensions |
+```bash
+aws cloudwatch get-metric-statistics \
+  --namespace MyApp --metric-name OrdersPlaced \
+  --dimensions Name=Environment,Value=test \
+  --statistics Sum --period 60 \
+  --start-time $(date -u -d '-1 hour' +%Y-%m-%dT%H:%M:%SZ) \
+  --end-time $(date -u +%Y-%m-%dT%H:%M:%SZ)
+```
+
+A new metric can take a few minutes to appear in the console. Remember that `Environment=test` is part of the metric's identity: if you query without that dimension, you get nothing back.
 
 ## Try it
 
-1. Create an SNS topic and confirm an email subscription.
-2. Create an alarm on a test instance's `CPUUtilization` above 50% for 1 out of 1 five-minute periods (or one-minute periods if detailed monitoring is on), notifying the topic.
-3. Raise CPU on the instance and watch the alarm history.
-4. Clean up: delete the alarm and the topic, and terminate the instance.
+1. Open AWS CloudShell in your lab Region.
+2. Run the `put-metric-data` command above three or four times with different values.
+3. In the CloudWatch console, open **Metrics > All metrics**, choose the **MyApp** namespace and graph `OrdersPlaced`.
+4. Switch the statistic between Sum and Average, and the period between 1 minute and 5 minutes, and watch the line change.
+5. Clean up: nothing to delete. Custom metrics you stop publishing expire on their own after the retention periods above.
 
 ## Exam tips
 
-- Use M out of N datapoints to stop flapping alarms; use composite alarms to cut alert noise.
-- `notBreaching` suits metrics that only exist when something fails; `breaching` suits heartbeats.
-- EC2 recover keeps the instance ID, private IP and EBS volumes; it needs a system status check alarm.
-- Route alarm state changes through EventBridge for targets an alarm can't call directly.
+- Memory and disk space use on EC2 need the CloudWatch agent; they are not default metrics.
+- Basic monitoring is 5-minute data; detailed monitoring is 1-minute data for a charge.
+- High-resolution custom metrics go down to 1 second; use them for very short spikes.
+- A different dimension means a different metric: queries must match the dimensions exactly.
+- Use Sum for counts, Average for steady load and percentiles for latency.
 
 ## Key terms
 
-- **Datapoints to alarm**: how many breaching periods out of the evaluation periods move an alarm to ALARM.
-- **Composite alarm**: an alarm whose state comes from a rule over other alarms.
-- **Actions suppression**: holding back a composite alarm's actions while a suppressor alarm is active.
-- **EC2 recover action**: moves an impaired instance to new hardware, keeping its identity.
+- **Namespace**: a container that groups related metrics.
+- **Dimension**: a name and value pair that identifies a metric more precisely.
+- **Period**: the length of time each graphed data point summarises.
+- **Statistic**: how data points in a period are combined (Average, Sum, Maximum, percentile).
+- **High-resolution metric**: a custom metric stored at down to 1-second granularity.
+- **Metric math**: expressions that combine metrics into a new time series.

@@ -1,86 +1,113 @@
-# CloudWatch dashboards, cross-account observability and Amazon SNS notifications
+# CloudWatch alarms: states, evaluation, missing data, composite alarms and actions
 
-Your company runs production in three accounts and two Regions. During an incident, people open six browser tabs and still miss the graph that matters. Amazon CloudWatch can put all of it on one screen, and Amazon SNS can make sure the right people hear about it.
+Your phone buzzes at night: CPU high. By the time you open a laptop the alarm is back to OK. It happens again an hour later. Either the alarm is tuned badly, or nobody decided what it should do on its own. Amazon CloudWatch alarms have a handful of settings that decide exactly this.
 
-## CloudWatch dashboards
+## How an alarm works
 
-A **dashboard** is a page of **widgets**: line and number graphs of metrics, alarm status, Logs Insights results, text and links.
+A **metric alarm** watches one metric (or a metric math expression) and compares it with a **threshold**. It is always in one of three **states**:
 
-- Dashboards are **global**: one dashboard can show metrics from several Regions side by side.
-- **Automatic dashboards** appear for many services, a quick place to start.
-- A dashboard is stored as JSON, so you can create it with `put-dashboard`, CloudFormation or the CDK and keep it in version control.
-- **Variables** (a drop-down at the top) let one dashboard switch between, for example, instances or environments.
-- You can **share** a dashboard with people who have no AWS account: publicly, with specific email addresses, or through single sign-on.
-
-## Cross-account observability
-
-With **CloudWatch cross-account observability**, you choose a **monitoring account** and link **source accounts** to it (the feature is built on the Observability Access Manager, OAM). In the monitoring account you can then:
-
-- graph and alarm on metrics from every linked account
-- query logs from linked accounts with Logs Insights
-- see traces and service maps across accounts
-
-You set it up with a **sink** in the monitoring account and a **link** in each source account, and with AWS Organizations you can link every account in an organization or OU at once. A dashboard in the monitoring account becomes a single pane of glass for many accounts and Regions.
-
-## Amazon SNS for notifications
-
-**Amazon Simple Notification Service (Amazon SNS)** is a publish/receive messaging service. A publisher sends a message to a **topic**, and SNS delivers a copy to every **subscription**:
-
-| Protocol | Typical use |
+| State | Meaning |
 |---|---|
-| Email, Email-JSON | People |
-| SMS | Urgent pages |
-| HTTPS | Webhooks, chat tools, incident tools |
-| Amazon SQS | A queue that processes alerts |
-| AWS Lambda | Custom handling |
-| Amazon Data Firehose | Archiving |
+| `OK` | The metric is within the threshold |
+| `ALARM` | The metric has breached the threshold for long enough |
+| `INSUFFICIENT_DATA` | Not enough data yet: a new alarm, a stopped instance, or missing data |
 
-Email and HTTPS subscriptions must be **confirmed** before they receive messages. **Subscription filter policies** let one subscription receive only some messages.
+An alarm acts only when its **state changes**, not every minute it stays in ALARM.
 
-Many services publish to SNS directly: CloudWatch alarms, AWS Budgets, EC2 Auto Scaling notifications, Amazon RDS event subscriptions, AWS Backup, S3 Event Notifications and AWS CloudFormation stack events.
+## Evaluation: period, evaluation periods, datapoints to alarm
 
-A common pattern is one topic per severity: critical alarms page the on-call engineer by SMS, while warnings go only to a team chat and a queue for later review. The pager then rings only when a person is needed now.
+- **Period**: the length of each data point the alarm looks at, such as 60 or 300 seconds. High-resolution metrics allow 10 or 30 seconds.
+- **Evaluation periods (N)**: how many recent periods the alarm considers.
+- **Datapoints to alarm (M)**: how many of those N must breach to go to ALARM.
 
-## Topic policies and encryption
+An "M out of N" alarm such as 3 out of 5 ignores one short spike but still catches a problem that keeps coming back. A 1 out of 1 alarm on a 1-minute period fires on every blip.
 
-A topic has an **access policy**. For a service to publish, the policy must allow its service principal (for example `s3.amazonaws.com` or `events.amazonaws.com`), ideally restricted with `aws:SourceArn` or `aws:SourceAccount`.
+## Treating missing data
 
-If the topic is encrypted with a **customer managed KMS key**, the key policy must also allow the publishing service to use the key (`kms:GenerateDataKey*` and `kms:Decrypt`). The AWS managed key for SNS cannot be used by other services to publish, so encrypted topics that receive from CloudWatch, S3 or EventBridge need a customer managed key.
+Metrics sometimes have gaps: a stopped instance, a custom metric that only reports on errors, a delay. You choose how gaps count:
+
+- `missing` (default): gaps are ignored; if all data is missing, the state becomes INSUFFICIENT_DATA
+- `notBreaching`: gaps count as good, useful for metrics that only appear when something goes wrong
+- `breaching`: gaps count as bad, useful when silence itself is a problem, such as a heartbeat
+- `ignore`: keep the current state
+
+Many "false alarms" and "alarms that never clear" come down to this one setting.
+
+## Alarm actions
+
+Each state can have actions:
+
+- **Amazon SNS** notifications to email, SMS, chat tools, queues or Lambda functions
+- **EC2 actions** on a per-instance metric: stop, terminate, reboot or **recover** (move the instance to new hardware when a system status check fails, keeping its instance ID, private IP and EBS volumes)
+- **Auto Scaling** policies
+- **Systems Manager** OpsItems in OpsCenter
+- Lambda functions as a direct action
+
+Every state change is also an event in **Amazon EventBridge** (`CloudWatch Alarm State Change`). A rule can send it to targets that alarms can't call directly, such as Step Functions or a Systems Manager Automation runbook, or reshape it first.
+
+## Composite alarms
+
+A **composite alarm** combines other alarms with a rule using `AND`, `OR` and `NOT`, for example:
+
+```
+ALARM("HighCPU") AND ALARM("HighLatency")
+```
+
+Typical uses:
+
+- Fire one alert when several symptoms agree, instead of five separate alerts.
+- **Actions suppression**: keep child alarms quiet while a parent alarm, such as a known maintenance window or an outage of a dependency, is in ALARM.
+
+Composite alarms send notifications and create OpsItems or incidents; they do not run EC2 or Auto Scaling actions.
+
+## Other alarm types
+
+- **Anomaly detection alarms** fire when a metric leaves its learned band.
+- **Metric math alarms** use an expression, such as an error rate.
+- **Logs** become alarms through a metric filter that turns log lines into a metric.
 
 ## Worked example
 
+Create an alarm that recovers an instance when its system status check fails twice in a row:
+
 ```bash
-TOPIC=$(aws sns create-topic --name ops-alerts --query TopicArn --output text)
-# In the SNS console: Topics > ops-alerts > Create subscription,
-# Protocol: Email, Endpoint: ops-team@example.com. Confirm from the email, then:
-aws sns publish --topic-arn "$TOPIC" --subject "Test" --message "Alert path works"
+aws cloudwatch put-metric-alarm \
+  --alarm-name web-1-auto-recover \
+  --namespace AWS/EC2 --metric-name StatusCheckFailed_System \
+  --dimensions Name=InstanceId,Value=i-0123456789abcdef0 \
+  --statistic Maximum --period 60 \
+  --evaluation-periods 2 --datapoints-to-alarm 2 \
+  --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold \
+  --alarm-actions arn:aws:automate:us-east-1:ec2:recover
 ```
 
-## Troubleshooting missing notifications
+## Troubleshooting
 
-1. Is the subscription **confirmed**? Pending subscriptions get nothing.
-2. Does the **topic policy** allow the publishing service or account?
-3. Is the topic encrypted with a key whose **policy** doesn't allow the publisher?
-4. Does a **filter policy** drop the message?
-5. Did the alarm actually change state? Check its history.
+| Problem | Check |
+|---|---|
+| Never fires | Threshold and comparison, the statistic, the dimensions (alarm on the right instance?), the period |
+| Never clears | Missing data treatment set to `breaching`, or the metric stopped reporting |
+| Fires on every spike | 1 out of 1 evaluation; use M out of N or a longer period |
+| No notification | Unconfirmed SNS subscription, topic policy, or KMS key on an encrypted topic |
+| Stuck in INSUFFICIENT_DATA | Metric not published, wrong namespace or dimensions |
 
 ## Try it
 
-1. Create the topic and email subscription above and confirm it.
-2. Create a dashboard with a metric widget from your Region and another from a second Region.
-3. Add an alarm status widget for an alarm that notifies the topic.
-4. Clean up: delete the dashboard, the alarm and the topic.
+1. Create an SNS topic and confirm an email subscription.
+2. Create an alarm on a test instance's `CPUUtilization` above 50% for 1 out of 1 five-minute periods (or one-minute periods if detailed monitoring is on), notifying the topic.
+3. Raise CPU on the instance and watch the alarm history.
+4. Clean up: delete the alarm and the topic, and terminate the instance.
 
 ## Exam tips
 
-- One dashboard can show several Regions; cross-account observability adds several accounts.
-- Share dashboards with people outside AWS through sharing, not by creating IAM users.
-- An unconfirmed subscription, a topic policy or a KMS key policy explains most "no notification" questions.
-- Encrypted topics that receive from AWS services need a customer managed key.
+- Use M out of N datapoints to stop flapping alarms; use composite alarms to cut alert noise.
+- `notBreaching` suits metrics that only exist when something fails; `breaching` suits heartbeats.
+- EC2 recover keeps the instance ID, private IP and EBS volumes; it needs a system status check alarm.
+- Route alarm state changes through EventBridge for targets an alarm can't call directly.
 
 ## Key terms
 
-- **Monitoring account**: the account that sees metrics, logs and traces from linked source accounts.
-- **SNS topic**: a channel that publishers send to and subscriptions receive from.
-- **Subscription confirmation**: the step that activates an email or HTTPS subscription.
-- **Topic access policy**: the resource policy that decides who can publish to a topic.
+- **Datapoints to alarm**: how many breaching periods out of the evaluation periods move an alarm to ALARM.
+- **Composite alarm**: an alarm whose state comes from a rule over other alarms.
+- **Actions suppression**: holding back a composite alarm's actions while a suppressor alarm is active.
+- **EC2 recover action**: moves an impaired instance to new hardware, keeping its identity.

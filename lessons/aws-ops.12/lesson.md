@@ -1,78 +1,86 @@
-# Patch Manager, State Manager and maintenance windows
+# AWS Systems Manager: managed nodes, Session Manager, Run Command and Parameter Store
 
-An auditor asks a simple question: "Which of your servers are missing critical security updates today?" Without a system, the honest answer is "we'd have to check each one". With **Patch Manager**, **State Manager** and **maintenance windows** in AWS Systems Manager, the answer is a compliance report, and the fix runs on a schedule you chose.
+You have fifty instances, and a security fix needs one command run on each of them. Opening SSH port 22, sharing keys and logging in fifty times is slow and risky. **AWS Systems Manager** lets you run that command, open a shell or read a setting on every server, with access controlled by IAM and every action logged.
 
-## Patch baselines
+## Managed nodes
 
-A **patch baseline** defines which patches are approved for installation:
+Systems Manager works on **managed nodes**: EC2 instances, on-premises servers and virtual machines in other clouds. A node becomes managed when three things are true:
 
-- **AWS predefined baselines** exist for each supported operating system, such as `AWS-AmazonLinux2023DefaultPatchBaseline` and `AWS-DefaultPatchBaseline` for Windows. They typically approve critical and important security updates a few days after release.
-- **Custom baselines** let you set **approval rules** by classification and severity, an **auto-approval delay** (for example, seven days after release, so others find the bad patches first) or a fixed cut-off date, plus explicitly approved and rejected patches.
-- You can make a custom baseline the **default** for an operating system.
+1. **The SSM Agent** is installed and running. It is preinstalled on many AWS-provided AMIs, including Amazon Linux 2023 and recent Windows Server and Ubuntu images.
+2. **Permissions.** An instance profile with the managed policy `AmazonSSMManagedInstanceCore`, or **Default Host Management Configuration**, which gives every EC2 instance in a Region the permissions through a Systems Manager setting.
+3. **A network path** from the agent, outbound over HTTPS, to the Systems Manager endpoints: through an internet gateway, a NAT gateway, or **interface VPC endpoints** for `ssm`, `ssmmessages` and `ec2messages` in private subnets.
 
-Nodes join a baseline through **patch groups** (the tag key `Patch Group` or `PatchGroup`) or, more simply today, through **patch policies**.
+No inbound ports are needed: the agent always connects out.
 
-## Scanning and installing
+For servers outside AWS, create a **hybrid activation**; the code and ID register the server as a managed node with an `mi-` ID.
 
-The `AWS-RunPatchBaseline` document does the work, with an **Operation** of:
+**Fleet Manager** in the console shows all managed nodes, their OS, agent version and status, and lets you browse files, view logs and manage users. The Systems Manager console can show nodes across accounts and Regions of an organization.
 
-- **Scan**: report which approved patches are missing, change nothing
-- **Install**: install missing approved patches, then reboot if needed (`RebootOption`: `RebootIfNeeded` or `NoReboot`)
+## Session Manager
 
-**Patch policies**, created with **Quick Setup**, are the recommended way to patch at scale: one policy sets scan and install schedules, the baselines to use and the targets, across many accounts and Regions of an organization.
+**Session Manager** opens an interactive shell (or PowerShell) on a managed node from the console, the AWS CLI or a Session Manager plugin.
 
-## Patch compliance
+- No SSH keys, no open inbound ports, no bastion hosts.
+- Access is IAM: allow `ssm:StartSession` on chosen instances or tags.
+- Sessions can be **logged** to Amazon S3 or CloudWatch Logs, and the start and end are recorded in CloudTrail.
+- **Port forwarding** reaches, for example, a database through the node.
 
-After each scan or install, nodes report their **patch compliance**: compliant, or non-compliant with counts of missing critical, security and other patches. You see it in **Patch Manager**'s dashboard and in **Compliance**, and you can sync it to Amazon S3 with a **resource data sync** and query it with Amazon Athena. **Inventory** collects software, applications and configuration from nodes for the same kind of reporting.
+## Run Command
 
-## Maintenance windows
+**Run Command** runs an SSM **document** on many nodes at once, such as `AWS-RunShellScript`, `AWS-RunPowerShellScript` or `AWS-ConfigureAWSPackage`.
 
-A **maintenance window** is a schedule for disruptive work:
+- **Targets**: instance IDs, tags (for example `Environment=prod`) or resource groups.
+- **Rate control**: concurrency (how many nodes at a time) and an error threshold that stops the run if too many fail.
+- Output goes to the console, Amazon S3 or CloudWatch Logs; status changes can notify through Amazon SNS.
 
-- **Schedule**: a cron or rate expression, a duration (for example 3 hours) and a cutoff (stop starting new tasks 1 hour before the end)
-- **Targets**: nodes by ID, tag or resource group
-- **Tasks**: Run Command (such as `AWS-RunPatchBaseline`), Automation runbooks, Lambda functions or Step Functions
-- **Concurrency** and **error thresholds** per task
+```bash
+aws ssm send-command \
+  --document-name AWS-RunShellScript \
+  --targets Key=tag:Environment,Values=prod \
+  --parameters 'commands=["sudo dnf -y update openssl"]' \
+  --max-concurrency 10% --max-errors 1
+```
 
-Maintenance windows suit teams that want patching inside an agreed change window.
+## Parameter Store
 
-## State Manager
+**Parameter Store** keeps configuration and secrets centrally:
 
-**State Manager** keeps nodes in a defined state with **associations**: a document, targets and a schedule. Examples:
-
-- keep the CloudWatch agent installed and configured on every instance with a tag
-- run `AWS-GatherSoftwareInventory` daily
-- make sure a security tool is installed, and reinstall it if someone removes it
-
-Associations also run when a new node matches the targets, so new instances get the same setup.
-
-## Troubleshooting missed patches
-
-| Symptom | Check |
+| Type | Use |
 |---|---|
-| Node not in the report | Not a managed node (agent, instance profile, network) |
-| Patches never installed | The task runs Scan, not Install; or no window or policy covers the node |
-| Patch installed later than expected | The baseline's auto-approval delay |
-| Install failed | The node can't reach its OS repositories (for example, no NAT gateway) |
-| Reboot didn't happen | `RebootOption` set to `NoReboot` |
+| `String` | Plain values such as an endpoint URL |
+| `StringList` | Comma-separated values |
+| `SecureString` | Values encrypted with AWS KMS (the AWS managed key or your own) |
+
+- **Hierarchies** such as `/prod/web/db-host` let IAM policies allow a whole path.
+- **Standard** tier is free with smaller values; **Advanced** tier allows larger values and parameter policies (such as expiration), for a charge.
+- Applications read values with `GetParameter` (add `--with-decryption` for SecureString), and CloudFormation can reference them.
+- For automatic rotation of secrets, use AWS Secrets Manager instead.
+
+## Troubleshooting a node that doesn't appear
+
+1. Is the **agent** running? (`sudo systemctl status amazon-ssm-agent` on Linux)
+2. Does the instance have the **instance profile** or Default Host Management Configuration?
+3. Can it **reach** the endpoints? Private subnets need a NAT gateway or the three interface endpoints.
+4. Is the instance's **clock** and DNS working? The agent's log is in `/var/log/amazon/ssm/`.
 
 ## Try it
 
-1. Open **Systems Manager > Patch Manager** and view the predefined baselines.
-2. Choose **Patch now** with **Scan** for a test managed instance.
-3. Open the compliance report and see the missing patch counts.
-4. Clean up: terminate the test instance if you launched one.
+1. Launch a small Amazon Linux 2023 instance with an instance profile that has `AmazonSSMManagedInstanceCore`, no key pair and no inbound rules.
+2. Find it in **Fleet Manager** and start a **Session Manager** session.
+3. Tag it `Patch=lab` and run `AWS-RunShellScript` with `uptime` against that tag.
+4. Create a `SecureString` parameter and read it back with decryption.
+5. Clean up: terminate the instance, delete the parameter and the role.
 
 ## Exam tips
 
-- Approval delays and approval rules belong to the patch baseline.
-- Scan reports, Install changes; check which one a task uses.
-- Patch policies in Quick Setup patch across accounts and Regions; maintenance windows control when.
-- State Manager associations keep software installed and configuration consistent, including on new nodes.
+- "Shell access without SSH or open ports" means Session Manager.
+- A node missing from Fleet Manager: check agent, instance profile and network path, in that order.
+- Run Command targets by tag with concurrency and error thresholds.
+- Parameter Store SecureString encrypts with KMS but doesn't rotate; Secrets Manager rotates.
 
 ## Key terms
 
-- **Patch baseline**: the rules that decide which patches are approved.
-- **AWS-RunPatchBaseline**: the document that scans for or installs approved patches.
-- **Maintenance window**: a scheduled period with targets and tasks for disruptive work.
-- **Association**: a State Manager link between a document, targets and a schedule.
+- **Managed node**: a server Systems Manager can manage, with the SSM Agent, permissions and a network path.
+- **SSM document**: a JSON or YAML definition of actions Systems Manager runs.
+- **Session Manager**: browser or CLI shell access to managed nodes through IAM.
+- **SecureString**: a Parameter Store value encrypted with AWS KMS.
