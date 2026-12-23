@@ -1,0 +1,402 @@
+[
+  {
+    "exam": 1,
+    "objective": "2.1 Networking",
+    "type": "single",
+    "prompt": "A backend Deployment's Pods are replaced several times a day and get new IP addresses each time. Frontend Pods in the same cluster need one stable address to reach the backend. What should you create?",
+    "options": [
+      "A ClusterIP Service that selects the backend Pods by label",
+      "A NodePort Service on every node that runs a frontend Pod",
+      "A NetworkPolicy that allows traffic from the frontend",
+      "A ConfigMap that lists the current backend Pod IPs"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A ClusterIP Service gives the backend a stable virtual IP and DNS name inside the cluster and forwards to whichever Pods match its selector. NodePort exposes the Service on node ports, which isn't needed for in-cluster traffic, a NetworkPolicy controls what is allowed but gives no address, and a hand-kept list of Pod IPs goes stale.",
+    "references": [
+      {
+        "title": "Service",
+        "url": "https://kubernetes.io/docs/concepts/services-networking/service/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Networking",
+    "type": "single",
+    "prompt": "A Pod in the namespace `shop` must call the Service `orders` in the namespace `billing`. Which DNS name works from any namespace?",
+    "options": [
+      "`orders.billing.svc.cluster.local`",
+      "`billing.orders.svc.cluster.local`",
+      "`orders.shop.svc.cluster.local`",
+      "`orders.cluster.local.billing`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Service DNS names follow `<service>.<namespace>.svc.<cluster-domain>`, and `cluster.local` is the default cluster domain, so `orders.billing.svc.cluster.local` works everywhere (`orders.billing` also works). Swapping the service and namespace, using the caller's namespace, or reordering the labels gives names CoreDNS doesn't serve.",
+    "references": [
+      {
+        "title": "DNS for Services and Pods",
+        "url": "https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Networking",
+    "type": "single",
+    "prompt": "A security review asks that Pods in the `payments` namespace accept traffic only from Pods labelled `app: checkout`. The cluster's network plugin supports NetworkPolicy. What should you do?",
+    "options": [
+      "A NetworkPolicy in `payments` allowing ingress only from Pods labelled `app: checkout`",
+      "A ClusterIP type on every `payments` Service so that outside traffic is blocked",
+      "An RBAC Role in `payments` that only the checkout service account is bound to",
+      "Moving all of the checkout Pods into the `payments` namespace next to them"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Once a NetworkPolicy selects Pods for ingress, only the traffic it allows reaches them, so a policy allowing only `app: checkout` (with a namespace selector if checkout runs elsewhere) meets the requirement. A ClusterIP Service still accepts traffic from every Pod in the cluster, RBAC controls API access rather than network traffic, and sharing a namespace doesn't isolate anything.",
+    "references": [
+      {
+        "title": "Network Policies",
+        "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Networking",
+    "type": "single",
+    "prompt": "A team is choosing how to route HTTP traffic from outside the cluster to several Services. They want role-oriented resources, where the platform team manages the entry point and application teams manage their own routes. Which API is designed for this?",
+    "options": [
+      "The Gateway API, with Gateway and HTTPRoute resources",
+      "A Service of type NodePort for each application",
+      "The Ingress API with one Ingress object shared by every team",
+      "A headless Service in front of each application"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The Gateway API separates roles: infrastructure providers offer a GatewayClass, the platform team runs a Gateway, and application teams attach HTTPRoutes. NodePort Services expose raw ports with no HTTP routing, a single shared Ingress mixes every team's rules in one object, and headless Services only return Pod IPs through DNS.",
+    "references": [
+      {
+        "title": "Gateway API",
+        "url": "https://kubernetes.io/docs/concepts/services-networking/gateway/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Networking",
+    "type": "single",
+    "prompt": "Which statement describes the Kubernetes network model?",
+    "options": [
+      "Every Pod gets its own IP address and can reach every other Pod without NAT",
+      "Pods share the node's IP address and are told apart only by port",
+      "Pods can reach each other only through a Service of type NodePort",
+      "Each namespace gets its own isolated network by default"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The model gives each Pod a unique, cluster-wide IP, and Pods can communicate with all other Pods without network address translation; CNI plugins implement it. Pods don't share the node IP, Services are optional for Pod-to-Pod traffic, and namespaces aren't network boundaries unless NetworkPolicies make them so.",
+    "references": [
+      {
+        "title": "Cluster networking",
+        "url": "https://kubernetes.io/docs/concepts/cluster-administration/networking/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Security",
+    "type": "single",
+    "prompt": "A developer must be able to view and restart Deployments in the `team-a` namespace only, and nothing else. What is the least-privilege setup?",
+    "options": [
+      "A namespaced Role for Deployments in `team-a`, granted with a RoleBinding",
+      "A ClusterRole with full Deployment access, granted with a ClusterRoleBinding",
+      "The built-in `cluster-admin` ClusterRole granted with a RoleBinding in `team-a`",
+      "A ServiceAccount in `team-a` whose long-lived token is handed to the developer"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A namespaced Role lists only the verbs and resources needed, and a RoleBinding grants it to the developer in that namespace only. A ClusterRoleBinding applies cluster-wide, `cluster-admin` grants far more than Deployments even when bound in one namespace, and sharing a service account token gives a person a workload identity and loses accountability.",
+    "references": [
+      {
+        "title": "Using RBAC authorization",
+        "url": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Security",
+    "type": "single",
+    "prompt": "A request to create a Pod passes authentication and authorization, and is then changed to add default labels before it is rejected for running as root. Which stage did both of those things?",
+    "options": [
+      "Admission control (mutating, then validating)",
+      "Authentication (bearer token checks)",
+      "Authorization (RBAC rules)",
+      "Scheduling (filtering and scoring)"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Admission control runs after authorization: mutating admission can change the object (adding defaults), then validating admission can reject it (for example Pod Security Admission). Authentication only establishes who is calling, authorization decides whether the caller may perform the action, and scheduling happens after the Pod is stored.",
+    "references": [
+      {
+        "title": "Controlling access to the Kubernetes API",
+        "url": "https://kubernetes.io/docs/concepts/security/controlling-access/"
+      },
+      {
+        "title": "Admission control",
+        "url": "https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Security",
+    "type": "single",
+    "prompt": "A namespace must reject Pods that run privileged containers, use host namespaces or run as root, following the current Kubernetes standard. Which built-in mechanism should you use?",
+    "options": [
+      "Pod Security Admission enforcing the `restricted` standard on the namespace",
+      "A PodSecurityPolicy in the namespace that denies privileged Pods",
+      "`automountServiceAccountToken: false` on the namespace's default ServiceAccount",
+      "A NetworkPolicy in the namespace that denies all ingress traffic to its Pods"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Pod Security Admission enforces the Pod Security Standards per namespace through labels such as `pod-security.kubernetes.io/enforce: restricted`. PodSecurityPolicy was removed in v1.25, token automount controls API credentials rather than privileges, and NetworkPolicies control traffic, not Pod settings.",
+    "references": [
+      {
+        "title": "Pod Security Admission",
+        "url": "https://kubernetes.io/docs/concepts/security/pod-security-admission/"
+      },
+      {
+        "title": "Pod Security Standards",
+        "url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Security",
+    "type": "single",
+    "prompt": "An auditor notes that a team stores database passwords in Kubernetes Secrets and assumes they are encrypted. What is true by default?",
+    "options": [
+      "Values are only base64-encoded and sit unencrypted in etcd unless encryption at rest is set",
+      "Values are always encrypted in etcd with a key that each node's kubelet manages",
+      "Values can be read only by the Pod that mounts them, whatever the RBAC rules say",
+      "Values are encrypted with the namespace's service account token before storage"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "base64 is an encoding, not encryption, and by default the API server stores Secrets unencrypted in etcd; you configure encryption at rest (for example with a KMS provider) and restrict access with RBAC. The kubelet holds no encryption key for etcd, anyone with RBAC permission to read Secrets in the namespace can read them, and service account tokens are not encryption keys.",
+    "references": [
+      {
+        "title": "Secrets",
+        "url": "https://kubernetes.io/docs/concepts/configuration/secret/"
+      },
+      {
+        "title": "Encrypting confidential data at rest",
+        "url": "https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Security",
+    "type": "multiple",
+    "prompt": "Which two belong to the 4Cs of cloud native security? (Choose two.)",
+    "options": [
+      "Cluster",
+      "Container",
+      "Compiler",
+      "Certificate",
+      "Compliance"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "The 4Cs are Cloud, Cluster, Container and Code, each layer building on the security of the one outside it. Compilers, certificates and compliance matter for security but are not layers of the 4Cs model.",
+    "references": [
+      {
+        "title": "Cloud native security and Kubernetes",
+        "url": "https://kubernetes.io/docs/concepts/security/cloud-native-security/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 Troubleshooting",
+    "type": "single",
+    "prompt": "A Service `web` exists, but requests to it time out. `kubectl get endpointslices -l kubernetes.io/service-name=web` shows no endpoints, although the Pods are Running and Ready. What is the most likely cause?",
+    "options": [
+      "The Service's selector doesn't match the Pods' labels",
+      "The Pods' liveness probes are failing",
+      "CoreDNS isn't running in the cluster",
+      "The Service is of type ClusterIP instead of NodePort"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A Service only gets endpoints for Ready Pods whose labels match its selector, so empty EndpointSlices with healthy Pods almost always mean a selector or label mismatch. Failing liveness probes would restart the Pods, a DNS failure would stop name resolution rather than empty the endpoints, and the Service type doesn't affect endpoint selection.",
+    "references": [
+      {
+        "title": "Debug Services",
+        "url": "https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 Troubleshooting",
+    "type": "single",
+    "prompt": "A Pod can reach another Service by its cluster IP but not by its name. What should you check first?",
+    "options": [
+      "Whether CoreDNS is running and the Pod resolves through the cluster DNS Service",
+      "Whether the readiness probes of the target Pods are currently passing",
+      "Whether the target Service has `externalTrafficPolicy: Local` set on it",
+      "Whether the calling Pod has enough memory left to resolve names quickly"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "If the IP works but the name doesn't, DNS is the problem: check the CoreDNS Pods and Service, and that the Pod's resolver points at the cluster DNS (for example with `nslookup` from a debug Pod). Readiness affects endpoints, which already work by IP, external traffic policy applies to external traffic, and memory isn't the issue.",
+    "references": [
+      {
+        "title": "Debugging DNS resolution",
+        "url": "https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 Troubleshooting",
+    "type": "single",
+    "prompt": "A Pod stays `Pending`. `kubectl describe pod` shows `0/4 nodes are available: 4 node(s) had untolerated taint {dedicated: gpu}`. What will let the Pod schedule on those nodes?",
+    "options": [
+      "Add a matching toleration for `dedicated=gpu` to the Pod spec",
+      "Add the label `dedicated=gpu` to the Pod",
+      "Remove the Pod's resource requests",
+      "Increase the Deployment's replica count"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Taints repel Pods that don't tolerate them, so the Pod needs a toleration that matches the taint's key, value and effect (or the taint must be removed). A Pod label doesn't override a taint, removing requests doesn't affect taints, and more replicas would create more Pending Pods.",
+    "references": [
+      {
+        "title": "Taints and tolerations",
+        "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.4 Storage",
+    "type": "single",
+    "prompt": "A StatefulSet's database Pod must keep its data when it is rescheduled to another node. What should provide the storage?",
+    "options": [
+      "A PersistentVolumeClaim per replica, from `volumeClaimTemplates`",
+      "An `emptyDir` volume mounted at the database's data directory",
+      "A `hostPath` volume on the node where the Pod first started",
+      "A ConfigMap mounted as a volume at the database's data directory"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "PersistentVolumeClaims bind to PersistentVolumes whose lifecycle is independent of the Pod, and a StatefulSet's `volumeClaimTemplates` give each replica its own claim that follows it. `emptyDir` is deleted with the Pod, `hostPath` data stays on one node, and ConfigMaps hold small read-only configuration.",
+    "references": [
+      {
+        "title": "Persistent Volumes",
+        "url": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/"
+      },
+      {
+        "title": "StatefulSets",
+        "url": "https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.4 Storage",
+    "type": "single",
+    "prompt": "A developer creates a PersistentVolumeClaim and a matching volume is created automatically by the cloud provider's storage driver. Which object made this dynamic provisioning possible?",
+    "options": [
+      "A StorageClass that names the CSI provisioner and its parameters",
+      "A PersistentVolume created in advance by an administrator",
+      "A ResourceQuota on the namespace",
+      "A DaemonSet running on every node"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A StorageClass names a provisioner (usually a CSI driver) and parameters, and a claim that requests the class triggers dynamic provisioning of a new PersistentVolume. A pre-created PersistentVolume is static provisioning, a ResourceQuota only limits usage, and although CSI node plugins run as DaemonSets, the StorageClass is what describes how to provision.",
+    "references": [
+      {
+        "title": "Storage Classes",
+        "url": "https://kubernetes.io/docs/concepts/storage/storage-classes/"
+      },
+      {
+        "title": "Persistent Volumes",
+        "url": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.4 Storage",
+    "type": "single",
+    "prompt": "Several Pods on different nodes must read and write the same shared files at the same time. Which access mode must the volume support?",
+    "options": [
+      "ReadWriteMany (RWX)",
+      "ReadWriteOnce (RWO)",
+      "ReadOnlyMany (ROX)",
+      "ReadWriteOncePod (RWOP)"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "ReadWriteMany lets the volume be mounted read-write by many nodes at once, which shared file systems support. ReadWriteOnce allows read-write mounting by a single node, ReadOnlyMany allows many nodes but read-only, and ReadWriteOncePod restricts the volume to a single Pod.",
+    "references": [
+      {
+        "title": "Persistent Volumes",
+        "url": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.4 Storage",
+    "type": "single",
+    "prompt": "Which interface lets storage vendors ship drivers for Kubernetes without adding code to the Kubernetes project itself?",
+    "options": [
+      "The Container Storage Interface (CSI)",
+      "The Container Network Interface (CNI)",
+      "The Container Runtime Interface (CRI)",
+      "The OCI image specification"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The Container Storage Interface is a standard for exposing block and file storage to container orchestrators, so vendors maintain CSI drivers outside the Kubernetes code base. CNI is for network plugins, CRI for container runtimes, and the OCI image specification describes image formats.",
+    "references": [
+      {
+        "title": "Volumes",
+        "url": "https://kubernetes.io/docs/concepts/storage/volumes/"
+      },
+      {
+        "title": "Container Storage Interface (CSI)",
+        "url": "https://github.com/container-storage-interface/spec"
+      }
+    ]
+  }
+]
