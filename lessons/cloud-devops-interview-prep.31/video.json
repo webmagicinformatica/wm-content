@@ -1,0 +1,475 @@
+{
+  "course_slug": "cloud-devops-interview-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cloud-devops-interview-prep",
+  "lesson_title": "Worked design: a CI/CD and logging platform for many teams",
+  "course_title": "Cloud and DevOps Interview Prep: Resume, Projects and Interviews",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Worked design: a CI/CD and logging platform for many teams",
+    "description": "You will walk through the design of a shared CI/CD and logging platform for many teams, the kind of question DevOps and platform engineering interviews ask. You will see shared pipeline templates, ephemeral autoscaling runners, OIDC instead of stored cloud keys, signed artifacts, a central logging pipeline with retention tiers, multi-tenancy with quotas, and the main trade-offs.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cloud-devops-interview-prep\n\nBrand: WebMagic Informatica\n\n#PlatformEngineering #DevOps #SystemDesign #WebMagicInformatica",
+    "tags": [
+      "CI CD platform design",
+      "OIDC GitHub Actions cloud",
+      "ephemeral self hosted runners",
+      "centralised logging design",
+      "multi tenant platform",
+      "platform engineering interview",
+      "DevOps system design interview",
+      "DevOps interview preparation",
+      "system design basics",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "cloud-devops-interview-prep-design-cicd-logging-platform",
+    "title": "Worked design: a CI/CD and logging platform for many teams",
+    "subtitle": "A paved road for fifty teams",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Fifty teams each run their own pipelines, keep cloud keys in repository secrets, and send logs wherever they like. You're asked to design one shared platform for all of them."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "DevOps and platform interviews ask this a lot, because it is the job. Here's a complete answer, from requirements to trade-offs."
+      },
+      {
+        "id": "a1",
+        "scene": "reqs",
+        "emo": "calm",
+        "text": "Start with requirements. Many teams and hundreds of repositories need to build, test and deploy, and every service needs logs, metrics and alerts."
+      },
+      {
+        "id": "a2",
+        "scene": "reqs",
+        "emo": "calm",
+        "text": "It must be self-service: a new repository gets a working pipeline in minutes, without raising a ticket."
+      },
+      {
+        "id": "a3",
+        "scene": "reqs",
+        "emo": "calm",
+        "text": "It must be secure, with no long-lived cloud keys, and auditable: who deployed what, when, and who approved it."
+      },
+      {
+        "id": "a4",
+        "scene": "reqs",
+        "emo": "calm",
+        "text": "And feedback must be fast, even at busy times. Assume a thousand pipeline runs an hour at ten minutes each. That's about a hundred and seventy jobs at once, so runners must autoscale."
+      },
+      {
+        "id": "b1",
+        "scene": "cicd",
+        "emo": "calm",
+        "text": "Now the CI/CD design. The platform team keeps shared, versioned pipeline templates for build, test, scan and deploy. A team's pipeline is a few lines calling a pinned version."
+      },
+      {
+        "id": "b2",
+        "scene": "cicd",
+        "emo": "calm",
+        "text": "Jobs run on hosted runners, or on self-hosted ephemeral runners that autoscale on Kubernetes. Each job gets a fresh runner, destroyed afterwards, so nothing leaks between jobs."
+      },
+      {
+        "id": "b3",
+        "scene": "cicd",
+        "emo": "calm",
+        "text": "Images go to a container registry with immutable tags. Then they move through dev, staging and production environments, and production needs an approval from a reviewer. It only deploys from the main branch, and every approval is logged for the audit."
+      },
+      {
+        "id": "s1",
+        "scene": "security",
+        "emo": "calm",
+        "text": "The security deep dive starts with OIDC. Each job gets a short-lived identity token from the CI system.",
+        "say": "The security deep dive starts with O I D C. Each job gets a short-lived identity token from the CI system."
+      },
+      {
+        "id": "s2",
+        "scene": "security",
+        "emo": "calm",
+        "text": "The cloud trusts that issuer and swaps the token for temporary credentials, limited to one repository, branch or environment. There's no stored key to leak."
+      },
+      {
+        "id": "s3",
+        "scene": "security",
+        "emo": "calm",
+        "text": "Remaining secrets live in a secrets manager. The pipeline signs every image, records where it came from, and lists its components."
+      },
+      {
+        "id": "s4",
+        "scene": "security",
+        "emo": "calm",
+        "text": "Policy checks enforce the rules automatically: only signed images from the approved registry, no containers running as root."
+      },
+      {
+        "id": "g1",
+        "scene": "logging",
+        "emo": "calm",
+        "text": "Underneath sits the logging pipeline. An agent on every node ships logs with labels for team, service and environment."
+      },
+      {
+        "id": "g2",
+        "scene": "logging",
+        "emo": "calm",
+        "text": "They land in a central store, either one you run, like Loki or OpenSearch, or a managed cloud logging service. Metrics go to Prometheus, or a managed Prometheus service."
+      },
+      {
+        "id": "g3",
+        "scene": "logging",
+        "emo": "calm",
+        "text": "Each team gets its own dashboards and alerts, routed to its own on-call. The platform team watches the shared parts, like runners and the log store."
+      },
+      {
+        "id": "g4",
+        "scene": "logging",
+        "emo": "calm",
+        "text": "Retention drives cost. Keep logs searchable for a short time, then move them to cheap object storage. Drop noisy debug logs at the agent."
+      },
+      {
+        "id": "m1",
+        "scene": "tenancy",
+        "emo": "calm",
+        "text": "With many teams sharing one platform, you need isolation. Give each team its own namespace, with role-based access so it sees only its own resources and logs."
+      },
+      {
+        "id": "m2",
+        "scene": "tenancy",
+        "emo": "calm",
+        "text": "Set quotas on runners, compute and log volume, so one team's spike can't slow everyone else down."
+      },
+      {
+        "id": "m3",
+        "scene": "tenancy",
+        "emo": "calm",
+        "text": "And tag every resource and log stream by team, so each team sees what it costs."
+      },
+      {
+        "id": "c1",
+        "scene": "tradeoffs",
+        "emo": "calm",
+        "text": "Finally, the trade-offs. Build versus buy: running it yourself gives control, while hosted runners and managed logging mean less work for a usage-based bill."
+      },
+      {
+        "id": "c2",
+        "scene": "tradeoffs",
+        "emo": "calm",
+        "text": "One cluster versus many: one is efficient and simpler, while many give stronger isolation and a smaller blast radius."
+      },
+      {
+        "id": "c3",
+        "scene": "tradeoffs",
+        "emo": "calm",
+        "text": "Retention versus cost: long, searchable retention makes investigations easy, but a short hot tier with an archive is much cheaper."
+      },
+      {
+        "id": "c4",
+        "scene": "tradeoffs",
+        "emo": "calm",
+        "text": "A sensible default is to buy what isn't your company's specialty, isolate production deploy runners, and keep the hot log tier short."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A security review finds long-lived cloud keys stored in dozens of repositories. What's the best platform fix?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Use OIDC federation. Each job swaps a short-lived token for temporary, scoped credentials, so there's no stored key to leak or rotate.",
+        "say": "Use O I D C federation. Each job swaps a short-lived token for temporary, scoped credentials, so there's no stored key to leak or rotate."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, start with self-service, security, audit and fast feedback, and estimate concurrent jobs and log volume."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Use shared templates, ephemeral autoscaling runners, registries and environments with approvals."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Use OIDC instead of keys, signed artifacts and policy checks. Ship logs centrally, with short hot retention.",
+        "say": "Use O I D C instead of keys, signed artifacts and policy checks. Ship logs centrally, with short hot retention."
+      },
+      {
+        "id": "r4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And isolate teams with namespaces, quotas and cost tags."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll build behavioural answers with STAR, and start your story bank."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Worked design: a CI/CD and logging platform for many teams",
+        "items": [
+          "A paved road for fifty teams"
+        ],
+        "cues": []
+      },
+      {
+        "id": "reqs",
+        "template": "bullets",
+        "title": "Requirements and estimates",
+        "items": [
+          "**Self-service** onboarding",
+          "**Secure**: no long-lived keys",
+          "**Auditable** deployments",
+          "About **170** jobs at peak"
+        ],
+        "cues": [
+          {
+            "line": "a2",
+            "keyword": "self-service",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "secure",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "auditable",
+            "action": "show"
+          },
+          {
+            "line": "a4",
+            "keyword": "seventy",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "cicd",
+        "template": "diagram",
+        "title": "Shared CI/CD",
+        "items": [
+          "Team repositories -> Shared templates",
+          "Shared templates -> Ephemeral runners",
+          "Ephemeral runners -> Registry",
+          "Registry -> Dev -> Staging -> Production: approval"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "templates",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "ephemeral",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "registry",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "production",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "security",
+        "template": "bullets",
+        "title": "Security without stored keys",
+        "items": [
+          "**OIDC** token for each job",
+          "**Temporary**, scoped credentials",
+          "**Signed** images and SBOM",
+          "**Policy** checks enforce rules"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "OIDC",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "temporary",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "signs",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "policy",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "logging",
+        "template": "diagram",
+        "title": "The logging pipeline",
+        "items": [
+          "Node agents -> Central log store",
+          "Central log store -> Team dashboards and alerts",
+          "Central log store -> Object storage archive: after hot period"
+        ],
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "agent",
+            "action": "show"
+          },
+          {
+            "line": "g3",
+            "keyword": "dashboards",
+            "action": "show"
+          },
+          {
+            "line": "g4",
+            "keyword": "object",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "tenancy",
+        "template": "bullets",
+        "title": "Many teams, one platform",
+        "items": [
+          "**Namespace** and access per team",
+          "**Quotas** on runners and logs",
+          "**Cost** tags per team"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "namespace",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "quotas",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "costs",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "tradeoffs",
+        "template": "compare",
+        "title": "Trade-offs",
+        "items": [
+          "Option A | Option B",
+          "Build: control, more work | Buy: less work, usage bill",
+          "One cluster: efficient | Many clusters: isolation",
+          "Long hot retention | Short hot tier plus archive"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "build",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "cluster",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "retention",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Long-lived cloud keys sit in dozens of repositories. What's the best platform fix?",
+        "items": [
+          "Rotate the keys every month",
+          "Use OIDC federation for each job",
+          "Move the keys into a shared repository",
+          "Give each team one admin key"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "OIDC",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Self-service, secure, **auditable**, fast",
+          "**Templates**, ephemeral runners, approvals",
+          "**OIDC**, signing, central logs",
+          "**Isolate** teams with quotas and tags"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "audit",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "templates",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "OIDC",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "isolate",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: behavioural answers with STAR"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}
