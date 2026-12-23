@@ -6,21 +6,21 @@
 
 ## Before you start
 
-- Continue in `Request desk` from the extraction lab: the Information Extractor feeds the Data table node (Insert row), and the `requests` data table has a `category` column.
+- Continue in `Request desk` from the extraction lab: the Information Extractor feeds `Save request` (the Data table insert), and the `requests` data table has a `category` column.
 - You need the chat model credential you created earlier.
 - If `Request desk` is published, your edits are saved as a draft. The production form keeps running the published version until you publish again.
 
 ## Step 1: Add the Text Classifier
 
-1. Open `Request desk`. Hover over the connection between the **Information Extractor** and the **Data table** insert node, and delete it.
+1. Open `Request desk`. Hover over the connection between the **Information Extractor** and `Save request`, and delete it.
 2. Choose the **+** on the Information Extractor's output and add a **Text Classifier**.
-3. Set **Input Prompt** to the message from your cleaning step. The Information Extractor's output holds the extracted fields, so point back to the Edit Fields node by its name:
+3. Set **Input Prompt** to the message from your cleaning step. The Information Extractor's output holds only the extracted fields, so point back to `Clean fields` by its name:
 
    ```
-   {{ $('Edit Fields').item.json.message }}
+   {{ $('Clean fields').item.json.message }}
    ```
 
-   If you renamed that node, use your name. The preview under the field should show the request's message.
+   The preview under the field should show the request's message.
 4. Under **Categories**, add three categories:
 
    | Name | Description |
@@ -38,14 +38,14 @@ The classifier now shows four outputs: Billing, Technical, Sales and Other.
 ## Step 2: Set the category on each output
 
 1. On the **Billing** output, add an **Edit Fields (Set)** node and rename it `Set Billing`. Add one field: name `category`, type String, value `Billing`.
-2. Turn on **Include Other Input Fields** (under the fields, or in the node's options) so the extracted summary and sentiment travel on with the item.
+2. Turn on **Include Other Input Fields** so the extracted `output` (summary, sentiment, order number) travels on with the item.
 3. Repeat for the other outputs: `Set Technical` (category `Technical`), `Set Sales` (category `Sales`) and `Set Other` (category `Other`).
-4. Connect all four Set nodes to your **Data table** insert node.
-5. Open the Data table node and map the `category` column to `{{ $json.category }}`. Check the other columns: if a mapping now shows an empty preview, point it at the node it came from, for example `{{ $('Edit Fields').item.json.name }}`.
+4. Connect all four Set nodes to `Save request`.
+5. Open `Save request` and map the `category` column to `{{ $json.category }}`. The other mappings stay as they were: `{{ $('Clean fields').item.json.name }}` and the like for the form answers, and `{{ $json.output.summary }}` and the like for the extracted fields. If a preview is empty, check the node name in the expression.
 
 ## Step 3: Test with four requests
 
-1. Choose **Execute workflow** and open the form's test URL. Submit one request, then choose **Execute workflow** again before each next one.
+1. Unpin the `Form` node's data if it is pinned. Choose **Execute workflow** (if n8n asks which trigger to run, choose `Form`) and open the form's test URL. Submit one request, then choose **Execute workflow** again before each next one.
 2. Choose Topic **Other** every time, so the dropdown gives the model no help. Use messages that avoid the category words:
 
    | Message | Expected category |
@@ -69,5 +69,5 @@ If a request lands in the wrong category, improve that category's description (w
 ## Clean up
 
 - Keep the `Request desk` workflow: later labs build on it. If you published it earlier, publish again when you want the production form to use the classifier.
-- You may delete the old Switch on topic, or keep it for comparison. If your notification node hangs off the Switch's Technical output, move it to `Set Technical` before you delete the Switch.
+- You may delete the old Switch on topic, or keep it for comparison. If you delete it, move `Notify technical` from its Technical output to `Set Technical` first, and change its expressions to read from `Clean fields`, for example `{{ $('Clean fields').item.json.name }}`.
 - Optional: delete the test rows from the `requests` data table.

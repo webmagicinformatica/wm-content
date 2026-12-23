@@ -4,7 +4,7 @@ The first time you open n8n, you see a large empty grid, a plus button and a few
 
 ## What n8n is
 
-**n8n** (say "n-eight-n") is a workflow automation tool with a visual editor. You build a workflow by placing boxes and connecting them. It comes with over 400 built-in integrations, for apps such as Gmail, Google Sheets, Slack and Telegram, plus AI nodes that work with language models. You mostly fill in fields; code is optional.
+**n8n** (say "n-eight-n") is a workflow automation tool with a visual editor. You build a workflow by placing boxes and connecting them. It comes with hundreds of built-in integrations, for apps such as Gmail, Google Sheets, Slack and Telegram, plus AI nodes that work with language models. You mostly fill in fields; code is optional.
 
 ## The editor: canvas, nodes and connections
 

@@ -29,7 +29,7 @@
    - **Must Match:** `All Conditions`
    - **Conditions:** column `received_at`, condition **Greater Than or Equal**, value `{{ $today.toISO() }}`
    - **Return All:** on
-2. `$today` is midnight at the start of today, so this finds every request received since then. Choose **Execute step**: you should see one item per request from today.
+2. `$today` is midnight at the start of today, so this finds every request received since then. It works on a text column because `received_at` is ISO text in your n8n's time zone, and a later time also sorts later as text. Choose **Execute step**: you should see one item per request from today.
 
 ## Step 3: Collect the rows into one item
 
@@ -66,7 +66,7 @@ Leaving out email addresses and full messages keeps the prompt short and sends t
 Add the node for the channel you set up earlier:
 
 - **Gmail**, operation **Send**: **To** your own address, **Subject** `Daily digest {{ $now.toFormat('yyyy-MM-dd') }}`, **Email Type** `Text`, **Message** `{{ $json.text }}`.
-- **Telegram**, operation **Send Message**: your **Chat ID**, **Text** `{{ $json.text }}`.
+- **Telegram**, operation **Send Message**: your **Chat ID**, **Text** `{{ $json.text }}`, and under **Additional Fields** set **Parse Mode** to **HTML**, as in the notification lab. Without it, a `*` or `_` in the model's text can make Telegram reject the message.
 
 Choose **Execute workflow** to run the whole workflow once by hand.
 

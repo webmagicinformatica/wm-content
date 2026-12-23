@@ -12,7 +12,7 @@
 ## Step 1: Publish the workflow
 
 1. Select **Publish** in the canvas header (or press **Shift+P**).
-2. In the dialog, set the version name to `v1 routing` if a name field is offered, then confirm.
+2. If the publish dialog shows a version name field (it starts as a random ID), replace it with `v1 routing`. Then select **Publish**.
 3. Wait until the button shows the workflow as published. If n8n reports that a trigger failed to start, read the message, fix the node it names, and publish again.
 
 The form trigger is now on. Your edits from now on go into a new draft and do not change this published version until you publish again.
@@ -51,7 +51,7 @@ If an execution shows an error, open it, select the node marked with the error a
 1. Select the **history** icon in the header to open the version history. The published version is marked.
 2. If it is not already named `v1 routing`, open its **Options** menu, choose **Name version**, enter `v1 routing` and select **Save**.
 
-Naming versions depends on your plan. The n8n Cloud trial includes Pro features. If your self-hosted Community Edition doesn't offer **Name version**, note the date and time of the published version instead; you can still restore or publish it from the history.
+**Name version** depends on your plan: n8n Cloud Pro and Enterprise (the Cloud trial includes Pro features), or a self-hosted Business or Enterprise licence. On the free self-hosted Community Edition, **Name version** isn't offered, and the history keeps only the last 24 hours of versions. Note the date and time of the published version, or download it from the history as a backup.
 
 ## Check your work
 

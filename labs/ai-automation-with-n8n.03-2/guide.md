@@ -6,7 +6,7 @@
 
 ## Before you start
 
-- Continue in the `Request desk` workflow from the previous lab, with the `Save request` node on the If node's true output and the Switch on topic.
+- Continue in the `Request desk` workflow from the previous lab, with the `Save request` node on the true output of `Long enough`, next to `Route by topic`.
 - Choose one channel:
   - **Gmail**: quickest on **n8n Cloud** (one click). On a **self-hosted** n8n it needs an app in Google Cloud first, which adds about 10 minutes.
   - **Telegram**: quickest on a **self-hosted** n8n. You need the Telegram app on your phone or computer.
@@ -31,7 +31,7 @@
 
 ## Step 2: Add the notification node
 
-1. In `Request desk`, select **+** on the Switch node's **Technical** output.
+1. In `Request desk`, select **+** on the **Technical** output of `Route by topic`.
 2. Add the node for your channel:
 
 **Gmail:** choose **Gmail**, then **Send a message** (Resource **Message**, Operation **Send**).
@@ -61,7 +61,7 @@ Message: {{ $json.message.slice(0, 200) }}
 
 ## Step 3: Send yourself a test
 
-1. Select **Execute workflow** and open the form trigger's **Test URL** in another tab. If n8n asks which trigger to run, choose the form trigger.
+1. Select **Execute workflow** and open the `Form` node's **Test URL** in another tab. The workflow has two triggers now (`Form` and the Manual Trigger of the `Get new requests` branch), so if n8n asks which trigger to run, choose `Form`.
 2. Submit: Name `Ravi Kumar`, Email `ravi@example.com`, Topic `Technical`, Message `The checkout page shows an error after I enter my card.`
 3. Check your inbox or Telegram. You should get one message with the name, the email address and the message text.
 4. Look for empty spots, such as `From:  ()`. An empty value means a field name is wrong: open `Notify technical`, check the preview under each field and fix it.

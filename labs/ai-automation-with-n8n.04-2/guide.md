@@ -7,7 +7,7 @@
 ## Before you start
 
 - Continue in `Request desk` with the `Gemini sandbox` credential (or your paid-key credential) from the chat model lab.
-- Your workflow should have the form trigger, the Edit Fields node that cleans the fields, the If node, and the Data table node (Insert row) on the If node's true output.
+- Your workflow should have `Form`, `Clean fields`, `Long enough`, and `Save request` (the Data table insert) on the true output of `Long enough`, next to `Route by topic`.
 
 ## Step 1: Add the new columns
 
@@ -16,7 +16,7 @@
 
 ## Step 2: Add the Information Extractor
 
-1. In `Request desk`, hover over the connection between the If node's **true** output and the Data table (Insert row) node, and click **+** to insert a node there. Choose **Information Extractor**. If the If node's true output also goes to other nodes, leave those connections as they are.
+1. In `Request desk`, hover over the connection between the **true** output of `Long enough` and `Save request`, and click **+** to insert a node there. Choose **Information Extractor**. Leave the connection to `Route by topic` as it is.
 2. Set **Text** to `{{ $json.message }}`.
 3. Click the **Model** connector, choose **Google Gemini Chat Model** (or your provider's chat model), select your credential and a small, fast model. Add **Sampling Temperature** with a low value.
 4. Set **Schema Type** to **From Attribute Descriptions** and add four attributes:
@@ -30,7 +30,7 @@
 
 ## Step 3: Run it on the pinned request
 
-1. If the form trigger still has pinned data, run the workflow with **Execute workflow**. If not, open the form's test URL, submit a request, then pin the trigger's output.
+1. Open the `Form` node, select **Execute step**, open its test URL and submit a request, then pin the node's output. Now **Execute workflow** reuses that item (if n8n asks which trigger to run, choose `Form`).
 2. Open the Information Extractor's output. The attributes appear grouped under `output`. Check each one:
    - `summary` is one sentence and says nothing that isn't in the message.
    - `sentiment` is exactly `positive`, `neutral` or `negative`.
@@ -38,16 +38,16 @@
 
 ## Step 4: Map the new fields into the data table
 
-The Information Extractor's output holds only the extracted fields, so the original name, email and message now come from the earlier Edit Fields node.
+The Information Extractor's output holds only the extracted fields, so the original name, email and message now come from the earlier `Clean fields` node.
 
-1. Open the Data table (Insert row) node. In the input panel, switch the node selector to your Edit Fields node and drag `name`, `email`, `topic`, `message` and `received_at` onto their columns again. n8n writes expressions such as `{{ $('Edit Fields').item.json.name }}`; your node name may differ.
+1. Open `Save request`. In the input panel, switch the node selector to `Clean fields` and drag `name`, `email`, `topic`, `message` and `received_at` onto their columns again. n8n writes expressions such as `{{ $('Clean fields').item.json.name }}`.
 2. Keep `status` set to `new`.
 3. Switch the input panel back to the Information Extractor and drag `summary`, `sentiment` and `order_number` from `output` onto the new columns. The expressions look like `{{ $json.output.summary }}`.
-4. Run the workflow with the pinned data and check that the Insert row node succeeds.
+4. Run the workflow with the pinned data and check that `Save request` succeeds.
 
 ## Step 5: Test with and without an order number
 
-1. Unpin the form trigger's data, so real submissions go through.
+1. Unpin the `Form` node's data, so real submissions go through.
 2. Choose **Execute workflow** so the form trigger waits, open the test URL and submit:
    - Name `Meera Test`, email `meera@example.com`, topic `Other`, message: `My order ORD-5532 arrived without the charger. Please send it this week.`
 3. Run again and submit:
@@ -63,4 +63,4 @@ You are done when:
 
 ## Clean up
 
-Keep everything for the next section: the workflow, the Information Extractor, the new columns and your test rows. If you pinned the form trigger's data again, that's fine; unpin it before you test with real submissions.
+Keep everything for the next section: the workflow, the Information Extractor, the new columns and your test rows. If you pinned the `Form` node's data again, that's fine; unpin it before you test with real submissions.

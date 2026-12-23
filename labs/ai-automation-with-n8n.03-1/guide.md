@@ -6,8 +6,8 @@
 
 ## Before you start
 
-- Continue in the `Request desk` workflow from the previous section: the form trigger "Contact the team", then Edit Fields, the If node and the Switch on topic.
-- If the form trigger still shows pinned data, open it and select **Unpin**, so that real test submissions come through.
+- Continue in the `Request desk` workflow from the previous section: `Form` (the "Contact the team" form), `Clean fields`, `Long enough` and `Route by topic`.
+- If the `Form` node still shows pinned data, open it and select **Unpin**, so that real test submissions come through.
 - Keep a second browser tab free for the test form.
 
 ## Step 1: Create the data table
@@ -30,7 +30,7 @@
 ## Step 2: Insert a row for every valid request
 
 1. Open the `Request desk` workflow.
-2. Hover over the **true** output of the If node and select **+**. The true output already leads to the Switch; a second connection from the same output is fine, because n8n sends the item down both.
+2. Hover over the **true** output of `Long enough` and select **+**. The true output already leads to `Route by topic`; a second connection from the same output is fine, because n8n sends the item down both.
 3. Search for **Data table** and choose the row action **Insert row** (Resource **Row**, Operation **Insert**).
 4. **Data table:** **From list**, then `requests`.
 5. **Mapping Column Mode:** **Map Each Column Manually**. Map the columns from the input panel, dragging each field onto its column or typing the expression:
@@ -50,7 +50,7 @@
 ## Step 3: Submit two test requests
 
 1. Select **Execute workflow**. The form trigger starts listening.
-2. Open the form trigger, copy its **Test URL** and open it in your second tab.
+2. Open the `Form` node, copy its **Test URL** and open it in your second tab.
 3. Submit a request: Name `Asha Rao`, Email `asha@example.com`, Topic `Billing`, Message `I was charged twice for invoice 1042.`
 4. Back in the editor, check that `Save request` shows a green tick and one output item.
 5. Select **Execute workflow** again and submit a second request: Name `Ravi Kumar`, Email `ravi@example.com`, Topic `Technical`, Message `The checkout page shows an error after I enter my card.`

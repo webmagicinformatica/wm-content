@@ -79,7 +79,7 @@ Today may not be a holiday, so test the other case.
 ## Step 5: Try another country
 
 1. In `Get public holidays`, change `SG` at the end of the URL to `GB` and run the node. You get the United Kingdom's holidays. Find one where `global` is `false`, such as Saint Andrew's Day, and read its `counties`: it applies only in Scotland (`GB-SCT`).
-2. Now try `IN`. The API answers with an empty response (status 204, No Content), not an error, so you get no holiday items. That's a useful lesson: an API can succeed and still return nothing, so check what it covers.
+2. Now try `IN`. The API answers with an empty response (status 204, No Content), not an error, so you get no holiday data. That's a useful lesson: an API can succeed and still return nothing, so check what it covers.
 3. Set the country back to `SG`, or to your own country's code if it's in the list, and run the branch again.
 
 ## Check your work
