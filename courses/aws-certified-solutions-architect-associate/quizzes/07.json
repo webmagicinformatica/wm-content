@@ -1,0 +1,116 @@
+{
+  "section": "Decoupled and event-driven architectures",
+  "title": "Decoupled and event-driven architectures: Section Quiz",
+  "questions": [
+    {
+      "question": "A payment service must process each customer's transactions in the exact order they were sent, with no duplicates. Which queue should it use?",
+      "options": [
+        "An SQS FIFO queue, grouped by customer ID",
+        "An SNS standard topic with an email endpoint",
+        "An SQS standard queue with a dead-letter queue",
+        "An SQS standard queue with long polling"
+      ],
+      "correct_index": 0,
+      "explanation": "A FIFO queue keeps strict order within a message group and removes duplicates, so using the customer ID as the group ID orders each customer's transactions. A standard queue offers best-effort order and at-least-once delivery, so messages can arrive out of order or twice."
+    },
+    {
+      "question": "A consumer receives a message from an SQS queue but crashes before deleting it. What happens to the message?",
+      "options": [
+        "It stays hidden until the retention period ends",
+        "It reappears after the visibility timeout expires",
+        "It is deleted when the consumer's connection closes",
+        "It moves straight to the dead-letter queue"
+      ],
+      "correct_index": 1,
+      "explanation": "A received message is hidden for the visibility timeout; if it is not deleted in that time it becomes visible again for another consumer. It only moves to a dead-letter queue after the maximum receive count is exceeded."
+    },
+    {
+      "question": "A queue has a redrive policy with a maximum receive count of 5. When does a message move to the dead-letter queue?",
+      "options": [
+        "When it has been received five times without being deleted",
+        "When it has waited in the queue for five minutes",
+        "When five consumers are polling at the same time",
+        "When the queue holds more than five messages"
+      ],
+      "correct_index": 0,
+      "explanation": "SQS moves a message to the DLQ once its receive count exceeds the maximum receive count, which happens when consumers keep receiving it without deleting it. Time in the queue is governed by the retention period, not the redrive policy."
+    },
+    {
+      "question": "Workers in an Auto Scaling group process messages from an SQS queue. The backlog grows during the day while CPU stays low. What should the group scale on?",
+      "options": [
+        "Average CPU utilisation of the workers",
+        "A fixed schedule every morning",
+        "Network traffic into the instances",
+        "The queue's backlog per instance"
+      ],
+      "correct_index": 3,
+      "explanation": "Backlog per instance, based on ApproximateNumberOfMessagesVisible divided by running instances, tracks the work waiting. CPU can stay low while messages pile up, so scaling on CPU would not add workers."
+    },
+    {
+      "question": "Billing, shipping and analytics services must each receive every order event and process it at their own pace, even if one of them is down for a while. What design fits?",
+      "options": [
+        "One SQS queue that all three services read from",
+        "A Step Functions workflow that calls each service",
+        "An SNS topic with an SQS queue for each service",
+        "An SNS topic with an HTTP endpoint for each service"
+      ],
+      "correct_index": 2,
+      "explanation": "Fan-out gives each service its own copy in its own queue, which buffers messages while a service is down. With one shared queue, each message is delivered to only one of the services."
+    },
+    {
+      "question": "A team wants to react when an EC2 instance changes state and also route events from a SaaS partner, filtering on fields inside each event. Which service fits best?",
+      "options": [
+        "Amazon MQ with a RabbitMQ broker",
+        "Amazon SQS with long polling",
+        "Amazon EventBridge with rules",
+        "Amazon SNS with filter policies"
+      ],
+      "correct_index": 2,
+      "explanation": "EventBridge receives AWS service events on the default bus and SaaS events on partner buses, and rules match any field in the event. SNS is built for high-throughput push to subscriptions, not for receiving AWS and SaaS events by content."
+    },
+    {
+      "question": "A workflow processes millions of short IoT events per hour, and each run takes a few seconds. Which Step Functions workflow type fits?",
+      "options": [
+        "A Standard workflow",
+        "An Express workflow",
+        "A Standard workflow with a Map state",
+        "A Standard workflow with a task token"
+      ],
+      "correct_index": 1,
+      "explanation": "Express workflows are built for high-volume, short runs of up to five minutes and cost less at that scale. Standard workflows suit long-running processes of up to a year with exactly-once steps."
+    },
+    {
+      "question": "A company is moving an on-premises application that uses JMS with an ActiveMQ broker, and it does not want to rewrite the messaging code. What should it use?",
+      "options": [
+        "Amazon MQ",
+        "Amazon SNS FIFO topics",
+        "Amazon SQS with the extended client",
+        "Amazon EventBridge Pipes"
+      ],
+      "correct_index": 0,
+      "explanation": "Amazon MQ runs managed ActiveMQ and RabbitMQ brokers that speak JMS, AMQP and MQTT, so the application can move without code changes. SQS would require rewriting the code to use the SQS API."
+    },
+    {
+      "question": "A standard SQS queue occasionally delivers the same order message twice. How should the consumer be designed?",
+      "options": [
+        "Set the retention period to one minute",
+        "Raise the visibility timeout to the maximum",
+        "Turn off long polling on the queue",
+        "Make it idempotent, skipping order IDs it has processed"
+      ],
+      "correct_index": 3,
+      "explanation": "Standard queues deliver at least once, so consumers must be idempotent, for example by recording processed order IDs. A longer visibility timeout reduces repeats during processing but cannot prevent duplicate delivery."
+    },
+    {
+      "question": "Images uploaded to an S3 bucket must be resized as soon as they arrive, with no servers to manage. What should start the processing?",
+      "options": [
+        "An AWS Config rule on the bucket",
+        "An S3 event notification that invokes a Lambda function",
+        "A cron job on an EC2 instance that lists the bucket",
+        "An S3 lifecycle rule that runs after one day"
+      ],
+      "correct_index": 1,
+      "explanation": "S3 event notifications send an event to Lambda, SQS, SNS or EventBridge when an object is created, which starts processing at once. Polling the bucket from an instance adds servers and delay."
+    }
+  ]
+}

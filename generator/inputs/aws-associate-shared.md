@@ -43,7 +43,7 @@ Written course-neutral: no course name, no "in this course", no exam domain name
 | `aws-db.03` | Amazon DynamoDB: keys, capacity modes, indexes and global tables | 8 |
 | `aws-db.04` | Amazon ElastiCache: caching with Valkey, Redis OSS and Memcached | 6 |
 | `aws-int.01` | Amazon SQS: queues, visibility timeout and dead-letter queues | 7 |
-| `aws-int.02` | Amazon SNS and Amazon EventBridge: publish/subscribe and event routing | 7 |
+| `aws-int.02` | Amazon SNS and Amazon EventBridge: pub/sub messaging and event routing | 7 |
 | `aws-int.03` | AWS Step Functions: orchestrating workflows | 6 |
 | `aws-int.04` | Amazon API Gateway: REST, HTTP and WebSocket APIs | 6 |
 | `aws-ops.03` | Amazon CloudWatch: metrics, alarms, logs and dashboards | 7 |
