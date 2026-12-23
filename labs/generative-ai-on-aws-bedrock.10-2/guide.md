@@ -17,7 +17,9 @@
 
 ## Step 2: Delete the knowledge base and its storage
 
-1. In **Amazon Bedrock > Knowledge Bases**, select `ridgeway-help`. Under **Data source**, select the S3 data source and choose **Delete**. Then choose **Delete** for the knowledge base and confirm.
+1. Delete `ridgeway-help` where you created it:
+   - **Managed path:** open **Amazon Bedrock AgentCore** and choose **Built-in tools > Knowledge Base** in the left menu. Select `ridgeway-help`, choose **Delete** and confirm.
+   - **Customer-managed path:** open **Amazon Bedrock > Knowledge Bases** and select `ridgeway-help`. Under **Data source**, select the S3 data source and choose **Delete**. Then choose **Delete** for the knowledge base and confirm.
 2. On the customer-managed path, also open **Amazon S3 > Vector buckets**, select the vector bucket the quick create made, delete its index, then the vector bucket.
 3. In **CloudShell**, empty and delete the document and evaluation buckets:
 
@@ -45,7 +47,7 @@
    aws logs delete-log-group --log-group-name /bedrock/ridgeway
    ```
 
-   If you created the `ridgeway-alerts` topic, delete it in **Amazon SNS > Topics**.
+   If you created the `ridgeway-alerts` topic, delete it in **Amazon SNS > Topics**; its email subscription goes with it.
 
 ## Step 4: Confirm the agent is gone
 
@@ -55,7 +57,7 @@
    cd ~/RidgewayDesk && agentcore remove all --yes && agentcore deploy --yes
    ```
 
-2. Open **Amazon Bedrock AgentCore** in the console and check that **Harnesses** and **Runtimes** list nothing.
+2. Open **Amazon Bedrock AgentCore** in the console and check that **Harnesses** and **Runtimes** list nothing, and that **Memory** shows no memory left from the harness (deleting the harness deletes its managed memory; delete any that remains).
 3. Open **CloudFormation > Stacks**. The `CDKToolkit` stack was created by the first `agentcore deploy`. Delete it only if nothing else in your account uses AWS CDK. If you aren't sure, keep it: it costs almost nothing. Before deleting, empty its staging bucket (named `cdk-...-assets-...`) in S3, or the stack deletion fails.
 
 ## Step 5: Check for anything that bills by the hour
@@ -63,15 +65,16 @@
 1. In **Amazon Bedrock**, open **Provisioned Throughput** and check that the list is empty.
 2. Open **Marketplace deployments** (under the model catalog) and check that no endpoint is listed.
 3. In **Amazon OpenSearch Service > Serverless > Collections**, check there is no collection left from a knowledge base.
-4. Keep the `bedrock-labs` budget. It costs nothing and keeps watching the account.
+4. In **IAM > Roles**, search for `bedrock` and `agentcore`. Delete the service roles the labs' consoles created: the knowledge base role (customer-managed path), the evaluation job role and the invocation logging role. Leave any role you didn't create for this course. Roles cost nothing, but unused roles with access are worth removing.
+5. Keep the `bedrock-labs` budget. It costs nothing and keeps watching the account.
 
 ## Check your work
 
 - Your cost review is written down: the total and the most expensive lab.
-- Knowledge Bases, Guardrails, Prompt Management, application inference profiles, Provisioned Throughput and AgentCore show no course resources.
+- The knowledge base (in the AgentCore console or the Bedrock console, depending on your path), Guardrails, Prompt Management, application inference profiles, Provisioned Throughput and AgentCore show no course resources.
 - The `ridgeway-help-...` and `ridgeway-eval-...` buckets and the `/bedrock/ridgeway` log group are gone.
 - Only the budget, MFA and your CloudShell files remain.
 
 ## Clean up
 
-This lab is the clean-up. Afterwards, AWS Budgets keeps watching the account at no cost. You can delete your CloudShell files too, with **Actions > Delete** in CloudShell, or keep the scripts as a reference.
+This lab is the clean-up. Afterwards, AWS Budgets keeps watching the account at no cost. You can delete your CloudShell files too, including the `~/strands-env` environment and the `~/RidgewayDesk` project folder, with **Actions > Delete** in CloudShell, or keep the scripts as a reference.

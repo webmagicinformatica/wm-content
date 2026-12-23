@@ -34,7 +34,7 @@ Give each application only what it needs:
 }
 ```
 
-The account ID and guardrail ID are placeholders. The second resource uses `*` for the Region because a cross-Region profile can route to the model in several Regions. Applications running on AWS use an **IAM role** with this policy, never stored access keys: a role gives temporary credentials that rotate on their own, so there is no long-lived key to leak. Keep one policy per application.
+The account ID and guardrail ID are placeholders. To make the guardrail rule strict, add a matching Deny statement with `StringNotEquals`, so no other policy can allow unguarded calls, and allow `bedrock:ApplyGuardrail` on the guardrail. The second resource uses `*` for the Region because a cross-Region profile can route to the model in several Regions. Applications running on AWS use an **IAM role** with this policy, never stored access keys: a role gives temporary credentials that rotate on their own, so there is no long-lived key to leak. Keep one policy per application.
 
 ## Private connectivity with AWS PrivateLink
 

@@ -19,14 +19,14 @@ resp = client.converse(
                      "guardrailVersion": "1", "trace": "enabled"},
 )
 print(resp["stopReason"])                      # guardrail_intervened
-print(resp["output"]["message"]["content"][0]["text"])   # your blocked message
+print("".join(b["text"] for b in resp["output"]["message"]["content"] if "text" in b))  # your blocked message
 ```
 
 When the guardrail acts, `stopReason` is `guardrail_intervened` and the reply is your blocked message. With the trace enabled, the response's `trace` shows which policy acted, for example the denied topic.
 
 ### guardContent blocks
 
-By default the guardrail checks the whole conversation, including your system prompt and earlier turns. Wrapping text in **guardContent** blocks tells it to check only those parts, for example the user's latest question and not your own instructions. That avoids false positives from your system prompt and saves text units. Your system prompt is text you wrote and trust; the customer's message is the text you don't.
+By default the guardrail checks every message in the conversation, including earlier turns and any instructions or examples you put in the messages. Your system prompt is checked only if you wrap it in a guardContent block too. Once any message contains a **guardContent** block, the guardrail checks only the guardContent blocks, for example the user's latest question and not your own instructions or the history. That avoids false positives from your own text and checks less of it. Your system prompt is text you wrote and trust; the customer's message is the text you don't.
 
 ## ApplyGuardrail: checking text without a model
 
@@ -58,7 +58,7 @@ Guardrails still apply to Bedrock model calls made by an Amazon Bedrock AgentCor
 
 ## Enforce it for everyone
 
-You don't have to trust every developer to remember. An **IAM condition key**, `bedrock:GuardrailIdentifier`, can require a specific guardrail on every inference call. A policy that allows `bedrock:InvokeModel` only when that key matches your guardrail's ARN makes unguarded calls fail.
+You don't have to trust every developer to remember. An **IAM condition key**, `bedrock:GuardrailIdentifier`, can require a specific guardrail on every inference call. A policy that allows `bedrock:InvokeModel` only when that key matches your guardrail's ARN (with its version, for example `...:guardrail/abc123:1`), plus an explicit deny when it doesn't match, makes unguarded calls fail. The role also needs `bedrock:ApplyGuardrail` on the guardrail. One limit to know: don't give that same role RetrieveAndGenerate, because the knowledge base makes some internal model calls without the guardrail and they would be denied. Give the knowledge-base path its own role, with `guardrailConfiguration` in its code.
 
 ## Guardrails reduce risk, they don't remove it
 
@@ -78,7 +78,7 @@ Filters miss things and sometimes block good answers. Keep the other layers:
 | Agent | Guardrail on its model calls; Policy at AgentCore Gateway for tools |
 | A model outside AWS | ApplyGuardrail on input and output |
 
-Plus an IAM policy that requires `ridgeway-guard` on every inference call.
+Plus an IAM policy that requires `ridgeway-guard` on the chat role's direct model calls.
 
 ## Try it
 
@@ -89,7 +89,7 @@ Plus an IAM policy that requires `ridgeway-guard` on every inference call.
 ## Common mistakes
 
 - Attaching the guardrail to the chat but not to the knowledge-base or agent paths.
-- Checking the system prompt with every call, then wondering why harmless instructions trigger filters.
+- Leaving your own instructions and the whole history in checked messages, then wondering why harmless text triggers filters.
 - Using the working draft instead of a numbered version.
 - Treating a guardrail as the only safety layer.
 

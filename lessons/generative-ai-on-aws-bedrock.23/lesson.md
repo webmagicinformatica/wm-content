@@ -8,7 +8,9 @@ Automated Reasoning checks are a policy in Amazon Bedrock Guardrails. They:
 
 1. turn a policy document (a returns policy, an HR policy, an eligibility guide) into **formal logic rules** with named **variables**, such as `days_since_purchase`, `item_worn` and `refund_allowed`;
 2. take a question and an answer, and translate the answer's claims into the same variables;
-3. check the claims against the rules and return a result such as **valid**, **invalid** or **ambiguous**.
+3. check the claims against the rules and return a finding such as **valid**, **invalid**, **satisfiable** (true only under assumptions the answer didn't state) or **translation ambiguous** (the claims could be read more than one way).
+
+They work in **detect mode**: they return findings and feedback, and your application decides what to do. They don't block content on their own.
 
 They also return **explanations** and **suggested corrections**: which rule an invalid answer breaks, and what would make it valid. Grounding checks ask whether an answer is supported by some text; Automated Reasoning asks the sharper question of whether it follows from the rules. So your application can fix the answer, ask a clarifying question, or hand over to a person, instead of guessing.
 
@@ -60,7 +62,7 @@ Two answers to "boots bought 40 days ago, worn twice, not faulty":
 - "No, worn items can only be returned if they're faulty." **Valid**: it matches rules 2 and 3.
 - "Yes, within 60 days." **Invalid**: it breaks rules 2 and 3, and the check says so.
 
-If the customer hadn't said whether the boots were faulty, the result could be ambiguous, and the right move is to ask.
+If the customer hadn't said whether the boots were faulty, a "No" answer would be satisfiable rather than valid: it holds only if the boots aren't faulty, an assumption nobody stated. The right move is to ask.
 
 ## Try it
 
@@ -81,5 +83,5 @@ If the customer hadn't said whether the boots were faulty, the result could be a
 
 - **Automated Reasoning checks**: a guardrail policy that verifies answers against formal rules from your documents.
 - **Variable**: a named fact in a rule, such as `days_since_purchase`.
-- **Valid / invalid / ambiguous**: whether an answer's claims follow from the rules, break them, or can't be decided.
+- **Valid / invalid / satisfiable**: whether an answer's claims follow from the rules, break them, or hold only under unstated assumptions.
 - **Suggested correction**: what would make an invalid answer valid.

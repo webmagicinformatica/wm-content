@@ -43,7 +43,7 @@
 1. In the draft, add this to the system instructions: `Start with one sentence that thanks the customer by name if a name is given, and end by offering further help.`
 2. Run both test emails again, plus this one: `Hi, it's Sam. My boots are unworn but I bought them 40 days ago. Can I return them?`
 3. Choose **Create version** to create version 2.
-4. On the prompt's page, open **Versions**. Copy the ARN of each version. A version ARN ends in `:1` or `:2`, for example `arn:aws:bedrock:us-east-1:111122223333:prompt/ABCD1234:2`.
+4. On the prompt's page, open **Versions**. Copy the ARN of each version. A version ARN ends in `:1` or `:2`, for example `arn:aws:bedrock:us-east-1:111122223333:prompt/ABCDE12345:2` (the prompt ID is 10 characters).
 
 ## Step 4: Call a version from code
 
@@ -70,7 +70,7 @@
 
 2. Paste your version 2 ARN, then run `python3 prompt_call.py`. The reply should thank Sam by name and decline the late return politely.
 
-When `modelId` is a prompt ARN, the model, system instructions and inference settings come from the stored prompt, so the call passes only the variables. Don't add `system` or `inferenceConfig` to this call.
+When `modelId` is a prompt ARN, the model, system instructions and inference settings come from the stored prompt, so the call passes only the variables. Converse refuses `system`, `inferenceConfig`, `toolConfig` and `additionalModelRequestFields` when `modelId` is a prompt, so don't add them. Calling a prompt also needs the `bedrock:RenderPrompt` permission, which your admin user already has.
 
 ## Step 5: Switch versions
 

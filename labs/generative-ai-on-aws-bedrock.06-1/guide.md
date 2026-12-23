@@ -6,7 +6,7 @@
 
 ## Before you start
 
-Continue in CloudShell with the `ridgeway-help` knowledge base from the knowledge bases section. Set its ID again if this is a new CloudShell session: `export KB_ID=AB12CD34EF` (your own ID).
+Continue in CloudShell with the `ridgeway-help` knowledge base from the knowledge bases section. Set its ID again if this is a new CloudShell session: `export KB_ID=AB12CD34EF` (your own ID). If you took the customer-managed path, also run `export KB_SEARCH=vectorSearchConfiguration`, as in the previous lab.
 
 ## Step 1: Install Strands Agents
 
@@ -62,8 +62,10 @@ Strands needs Python 3.10 or later. CloudShell may still ship an older Python 3.
        Args:
            question: What to look up, in plain words.
        """
+       # managedSearchConfiguration for a Managed Knowledge Base, vectorSearchConfiguration for customer-managed
+       search = {os.environ.get("KB_SEARCH", "managedSearchConfiguration"): {"numberOfResults": 3}}
        results = kb.retrieve(knowledgeBaseId=os.environ["KB_ID"], retrievalQuery={"text": question},
-                             retrievalConfiguration={"vectorSearchConfiguration": {"numberOfResults": 3}})
+                             retrievalConfiguration=search)
        return "\n\n".join(r["content"]["text"] for r in results["retrievalResults"])
 
    model = BedrockModel(model_id="us.amazon.nova-2-lite-v1:0", region_name="us-east-1", temperature=0.2)

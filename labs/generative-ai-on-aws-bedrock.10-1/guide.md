@@ -2,7 +2,7 @@
 
 **Goal:** Make Bedrock usage visible: log every model call to CloudWatch Logs, route the help desk's calls through a tagged application inference profile so their cost can be traced, read the Bedrock metrics, and alarm on throttling.
 
-**Where and cost:** Your own AWS account, in the AWS console and AWS CloudShell in your browser, Region US East (N. Virginia) us-east-1. About 25 minutes. A few log entries, three model calls and one alarm cost cents; a standard CloudWatch alarm costs about 10 US cents a month if you keep it.
+**Where and cost:** Your own AWS account, in the AWS console and AWS CloudShell in your browser, Region US East (N. Virginia) us-east-1. About 25 minutes. A few log entries, three model calls and one alarm cost cents; a CloudWatch alarm has a small monthly charge while it exists (see the CloudWatch pricing page), so the final lab deletes it.
 
 ## Before you start
 
@@ -23,7 +23,7 @@ You need `converse_basic.py` from the Converse lab in your CloudShell home folde
    - **Logging destinations:** **CloudWatch Logs only**
    - **Log group name:** `/bedrock/ridgeway`
    - **Service access:** **Create and use a new role**
-4. Choose **Save settings**. From now on, every model call in this account and Region is logged, with its prompt and response. In a real company, decide first who may read these logs, because they can contain customer details.
+4. Choose **Save settings**. The console creates an IAM role for Bedrock to write the logs; note its name, because the final lab deletes it. From now on, every model call in this account and Region is logged, with its prompt and response. In a real company, decide first who may read these logs, because they can contain customer details.
 
 ## Step 2: Create a tagged application inference profile
 

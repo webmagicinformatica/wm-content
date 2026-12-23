@@ -50,7 +50,7 @@ Useful alarms:
 A throttle alarm from the CLI:
 
 ```bash
-aws cloudwatch put-metric-alarm --alarm-name ridgeway-bedrock-throttles \
+aws cloudwatch put-metric-alarm --alarm-name ridgeway-throttles \
   --namespace AWS/Bedrock --metric-name InvocationThrottles \
   --dimensions Name=ModelId,Value=us.amazon.nova-2-lite-v1:0 \
   --statistic Sum --period 300 --evaluation-periods 1 \

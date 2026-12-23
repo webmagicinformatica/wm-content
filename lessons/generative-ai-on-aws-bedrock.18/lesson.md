@@ -16,7 +16,7 @@ AgentCore then runs the agent loop, the compute, memory, identity and tracing fo
 
 Each session runs in its own **isolated microVM**, a small virtual machine with its own filesystem and shell. One customer's session can't see another's.
 
-Sessions are **stateful**. You continue a conversation by sending the same **session ID** again. A new session ID starts fresh. Use long, unique session IDs (check the documentation for the format rules), for example one per customer conversation.
+Sessions are **stateful**. You continue a conversation by sending the same **session ID** again. A new session ID starts fresh. Session IDs must be 33 to 100 characters, so use long, unique IDs such as a UUID, one per customer conversation.
 
 ## Tools the harness can use
 
@@ -42,20 +42,24 @@ The CLI is an npm package. It needs Node.js 20.12 or later, Python 3.10 or later
 ```bash
 npm install -g @aws/agentcore
 agentcore --version
-agentcore create --name RidgewayDesk
+agentcore create --name RidgewayDesk --template empty
+cd RidgewayDesk
+agentcore add harness --name desk \
+  --model '{"bedrockModelConfig":{"modelId":"us.amazon.nova-2-lite-v1:0"}}' \
+  --system-prompt "You are the Ridgeway Gear help desk agent."
 ```
 
-`agentcore create` starts a wizard that defaults to a harness project. You then set the model and system prompt in the project's configuration.
+`agentcore create` makes the project, and `agentcore add harness` adds a harness to it. The `--model` flag takes a small JSON object; the system prompt is written to `app/desk/system-prompt.md` and the rest of the harness to `app/desk/harness.yaml`, which you can edit and redeploy. Run `agentcore create` without flags and its wizard walks you through the same choices.
 
 ```bash
 agentcore deploy
 agentcore status
-agentcore invoke --harness RidgewayDesk \
+agentcore invoke --harness desk \
   --session-id ridgeway-asha-session-0000000000001 \
   --prompt "Hi, I'm Asha and my boot size is 43."
 ```
 
-The first `agentcore deploy` bootstraps AWS CDK in the account and takes a few minutes. `agentcore status` shows what is deployed. Other useful commands are `agentcore dev --mode browser` for local testing, `agentcore logs` and `agentcore traces`.
+The first `agentcore deploy` bootstraps AWS CDK in the account and takes a few minutes. `agentcore status` shows what is deployed. Other useful commands are `agentcore dev --mode browser` for local testing, and `agentcore logs harness --name desk` and `agentcore traces harness list --name desk` to see what happened on each call.
 
 To tear everything down, run both commands from the project folder:
 
@@ -74,16 +78,16 @@ There is **no separate charge for the harness**. You pay for the AgentCore capab
 
 ## Worked example: memory within a session
 
-1. Invoke `RidgewayDesk` with session ID A: "Hi, I'm Asha and my boot size is 43."
+1. Invoke `desk` with session ID A: "Hi, I'm Asha and my boot size is 43."
 2. Invoke again with session ID A: "What size boots do I wear?" The agent answers 43, because the session keeps its state.
-3. Invoke with a new session ID B and ask the same question. The agent doesn't know, because B is a fresh session.
+3. Invoke with a new session ID B and ask the same question. B starts with no conversation history.
 
-To remember a customer *across* sessions you add long-term memory, which comes with AgentCore Memory.
+Remembering a customer *across* sessions is the job of long-term memory. A new harness gets **managed memory** from AgentCore Memory by default: it extracts facts and preferences in the background and brings them back in later sessions, scoped by an **actor ID**. Your application passes a different `actorId` for each customer when it calls the InvokeHarness API, so one customer's facts never reach another.
 
 ## Try it
 
 1. In CloudShell, check `node --version` (20.12 or later), install the CLI and run `agentcore --version`.
-2. Run `agentcore create --name RidgewayDesk`, then set a Nova model and a help-desk system prompt in the configuration.
+2. Run `agentcore create --name RidgewayDesk --template empty`, then `agentcore add harness` with a Nova model and a help-desk system prompt.
 3. Run `agentcore deploy`, then `agentcore status`.
 4. Invoke twice with one session ID and once with another, and compare what the agent remembers.
 5. Clean up: `agentcore remove all --yes`, then `agentcore deploy --yes`.

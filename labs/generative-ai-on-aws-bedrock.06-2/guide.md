@@ -7,7 +7,7 @@
 ## Before you start
 
 - Continue in CloudShell from the previous lab. This lab doesn't need the Strands environment, so run `deactivate` if it is active.
-- The harness uses Nova 2 Lite, so you don't need the Anthropic use-case form. The CLI's default harness model is a Claude model, and you won't invoke it.
+- The harness uses Nova 2 Lite, so you don't need the Anthropic first-time-use form. The CLI's default harness model is a Claude model, so you set the model explicitly.
 
 ## Step 1: Install the AgentCore CLI
 
@@ -38,25 +38,23 @@
 
 ## Step 2: Create the project and the harness
 
-1. Create a harness project and move into it:
+1. Create an empty project and move into it:
 
    ```bash
    cd ~
-   agentcore create --name RidgewayDesk
+   agentcore create --name RidgewayDesk --template empty
    cd RidgewayDesk
    ```
 
-   This creates a project with a default harness, also called `RidgewayDesk`, which uses the CLI's default Claude model.
-
-2. Add a second harness that uses Nova 2 Lite and your help-desk instructions:
+2. Add a harness that uses Nova 2 Lite and your help-desk instructions. The `--model` flag takes a small JSON object:
 
    ```bash
    agentcore add harness --name desk \
-     --model-id us.amazon.nova-2-lite-v1:0 \
+     --model '{"bedrockModelConfig":{"modelId":"us.amazon.nova-2-lite-v1:0"}}' \
      --system-prompt "You are the Ridgeway Gear help desk agent. Be friendly and brief, at most 80 words. Remember customer details they share, such as their name and boot size, and use them later. Never invent order details."
    ```
 
-3. Look at the configuration: `cat agentcore/agentcore.json`. Under `harnesses` you should see both `RidgewayDesk` and `desk`. The harness is just this declaration of model, system prompt, tools and memory. AgentCore runs the agent loop, the compute and the memory for you.
+3. Look at the configuration: `cat app/desk/harness.yaml app/desk/system-prompt.md`. You should see the Nova 2 Lite model ID, a `memory` section with `managedMemoryConfiguration` (new harnesses get managed AgentCore Memory by default) and your instructions. `agentcore/agentcore.json` registers the harness. The harness is just this declaration of model, system prompt, tools and memory. AgentCore runs the agent loop, the compute and the memory for you.
 
 ## Step 3: Deploy
 
@@ -68,51 +66,55 @@
 
    The first deploy bootstraps AWS CDK in your account and takes a few minutes. Wait for it to finish without errors.
 
-2. Check the result with `agentcore status`. Both harnesses should show as deployed or ready.
+2. Check the result with `agentcore status`. The `desk` harness should show as deployed or ready.
+
+   If the first invoke in the next step says the model isn't available, check the model ID against the Nova 2 Lite model card in the Bedrock console, fix it in `app/desk/harness.yaml` and run `agentcore deploy` again.
 
 ## Step 4: Test memory within and across sessions
 
 A session ID must be at least 33 characters, so use a UUID.
 
-1. Start a session as one customer and tell the agent who you are:
+1. Start a session and tell the agent who you are:
 
    ```bash
    SESSION=$(uuidgen)
-   agentcore invoke --harness desk --session-id "$SESSION" --actor-id priya \
+   agentcore invoke --harness desk --session-id "$SESSION" \
      --prompt "Hi, I'm Priya. I wear size 7 boots and I'm planning a winter hike."
    ```
 
 2. Ask what it remembers, in the same session:
 
    ```bash
-   agentcore invoke --harness desk --session-id "$SESSION" --actor-id priya \
+   agentcore invoke --harness desk --session-id "$SESSION" \
      --prompt "Which boot size should you look for when you recommend boots to me?"
    ```
 
    The agent answers with size 7, because the session keeps the conversation.
 
-3. Start a new session as a different customer:
+3. Straight away, start a new session and ask again:
 
    ```bash
-   agentcore invoke --harness desk --session-id "$(uuidgen)" --actor-id sam \
+   agentcore invoke --harness desk --session-id "$(uuidgen)" \
      --prompt "What is my name and boot size?"
    ```
 
-   The agent doesn't know: the new session and new actor share nothing with Priya's. Harness memory is scoped to the actor, so a new session for `priya` can recall long-term facts about her once memory has stored them, while `sam` never sees them.
+   The new session starts with no conversation history, so the agent can't answer from the conversation. That is short-term memory: it belongs to one session.
 
-If `uuidgen` isn't found, use `SESSION=$(python3 -c 'import uuid; print(uuid.uuid4())')`. If the CLI rejects `--actor-id`, run the same steps without it: the new session still starts with no conversation history.
+4. Wait about five minutes and run the command in step 3 once more, with another new session ID. The agent may now know Priya's name and boot size. In the background, managed memory extracts long-term facts and preferences from conversations and brings them back in later sessions for the same **actor**. Your CLI calls don't pass an actor ID, so if the agent recalls Priya now, it is because these calls share one actor's long-term memory. A real application passes a different `actorId` for each customer when it calls the InvokeHarness API, so one customer's facts never reach another.
+
+If `uuidgen` isn't found, use `SESSION=$(python3 -c 'import uuid; print(uuid.uuid4())')`.
 
 ## Step 5: Find the trace in CloudWatch
 
 1. In the console, open **CloudWatch** in us-east-1.
 2. In the left menu, choose **GenAI Observability**, then the **Bedrock AgentCore** tab. If CloudWatch asks you to enable **Transaction Search**, choose **Enable** and run one more invoke; traces take a few minutes to appear.
 3. Open the `desk` harness, then one session, then one trace. Find the model call to Nova 2 Lite, its input and output tokens, and the latency of each step.
-4. From CloudShell you can also list recent traces with `agentcore traces runtime list` and read logs with `agentcore logs runtime`.
+4. From CloudShell you can also list recent traces with `agentcore traces harness list --name desk` and search logs with `agentcore logs harness --name desk --since 30m`.
 
 ## Check your work
 
 - `agentcore status` shows the deployed `desk` harness.
-- The same session remembered Priya's boot size, and Sam's new session did not.
+- The same session remembered Priya's boot size, and a new session started with no conversation history.
 - You found a trace with the model call, token counts and latency in CloudWatch.
 
 ## Clean up
@@ -124,4 +126,4 @@ agentcore remove all --yes
 agentcore deploy --yes
 ```
 
-Open **Amazon Bedrock AgentCore** in the console and check that no harness or runtime is left. Keep the CDK bootstrap stack for now; the final lab tells you when to delete it. Keep the knowledge base for the next sections.
+Open **Amazon Bedrock AgentCore** in the console and check that no harness or runtime is left. Deleting the harness also deletes its managed memory. Keep the CDK bootstrap stack for now; the final lab tells you when to delete it. Keep the knowledge base for the next sections.

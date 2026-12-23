@@ -6,7 +6,7 @@
 
 ## Before you start
 
-Continue with the `ridgeway-help` knowledge base from the previous lab. Copy its **Knowledge base ID** from **Amazon Bedrock > Knowledge Bases > ridgeway-help**.
+Continue with the `ridgeway-help` knowledge base from the previous lab. Copy its **Knowledge base ID** from its page, or list it in CloudShell with `aws bedrock-agent list-knowledge-bases --query 'knowledgeBaseSummaries[].[name,knowledgeBaseId]' --output text`.
 
 ## Step 1: Retrieve scored chunks
 
@@ -15,6 +15,8 @@ Continue with the `ridgeway-help` knowledge base from the previous lab. Copy its
    ```bash
    export KB_ID=AB12CD34EF
    ```
+
+   If you took the customer-managed path in the previous lab, also run `export KB_SEARCH=vectorSearchConfiguration`. A Managed Knowledge Base takes its search settings in `managedSearchConfiguration`, and a customer-managed one in `vectorSearchConfiguration`; the script reads which one to use.
 
 2. Create `kb_retrieve.py`:
 
@@ -25,10 +27,13 @@ Continue with the `ridgeway-help` knowledge base from the previous lab. Copy its
 
    client = boto3.client("bedrock-agent-runtime", region_name="us-east-1")
    question = "Can I return worn boots?"
-   config = {"vectorSearchConfiguration": {"numberOfResults": 4}}
+   search = {"numberOfResults": 4}
 
    if len(sys.argv) > 1 and sys.argv[1] == "--returns-only":
-       config["vectorSearchConfiguration"]["filter"] = {"equals": {"key": "category", "value": "returns"}}
+       search["filter"] = {"equals": {"key": "category", "value": "returns"}}
+
+   # managedSearchConfiguration for a Managed Knowledge Base, vectorSearchConfiguration for customer-managed
+   config = {os.environ.get("KB_SEARCH", "managedSearchConfiguration"): search}
 
    response = client.retrieve(knowledgeBaseId=os.environ["KB_ID"],
                               retrievalQuery={"text": question},
@@ -45,7 +50,7 @@ Continue with the `ridgeway-help` knowledge base from the previous lab. Copy its
 
 1. Run `python3 kb_retrieve.py --returns-only`.
 2. Now only chunks from `returns.txt` come back, because the filter keeps documents whose `category` metadata equals `returns`.
-3. If the filtered run returns nothing, the metadata wasn't applied: check that each file is named like `returns.txt.metadata.json`, then sync the data source again.
+3. If the filtered run returns nothing, the metadata wasn't applied: check that each file is named like `returns.txt.metadata.json` and sits next to its document, then sync the data source again. On the customer-managed path you can also rewrite the files in the short form `{"metadataAttributes": {"category": "returns"}}` and sync again.
 
 Filters also support `in`, `greaterThan` and combinations with `andAll` and `orAll`, for example to keep only documents updated after a given year.
 

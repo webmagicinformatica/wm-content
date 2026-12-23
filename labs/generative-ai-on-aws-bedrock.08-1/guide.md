@@ -80,7 +80,7 @@ You are signed in as your admin user in us-east-1. Use a new bucket for evaluati
 ## Step 5: Write a recommendation
 
 1. Open the Amazon Bedrock pricing page and find the input and output token prices of Nova Micro and Nova Lite in us-east-1.
-2. Write two lines, for example: `Nova Lite scored 0.1 higher on correctness for about 1.7 times the price. For policy answers, correctness matters most, so we use Nova Lite and recheck when prices change.` Use your own scores and prices.
+2. Write two lines, for example: `Nova Lite scored 0.1 higher on correctness for a higher price per token. For policy answers, correctness matters most, so we use Nova Lite and recheck when prices change.` Use your own scores and prices.
 
 ## Check your work
 

@@ -18,7 +18,7 @@ Agent(model=..., system_prompt=..., tools=[...])
 
 ## Install
 
-Strands runs anywhere Python and AWS credentials are available, including AWS CloudShell.
+Strands needs Python 3.10 or later and AWS credentials, and runs anywhere it has them, including AWS CloudShell (check `python3 --version` there first; the lab shows how to install a newer Python if needed).
 
 ```bash
 python3 -m venv .venv

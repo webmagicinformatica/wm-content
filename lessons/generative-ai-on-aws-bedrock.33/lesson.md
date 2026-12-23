@@ -42,7 +42,7 @@ def ask(messages):
     raise RuntimeError("All models are throttled; queue the request and try later.")
 
 reply = ask([{"role": "user", "content": [{"text": "Do you ship to Canada?"}]}])
-print(reply["output"]["message"]["content"][0]["text"])
+print("".join(b["text"] for b in reply["output"]["message"]["content"] if "text" in b))
 ```
 
 What it does:

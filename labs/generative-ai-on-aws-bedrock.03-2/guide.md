@@ -90,7 +90,7 @@ The model never runs your code. It returns a `toolUse` request with a `toolUseId
 
 ## Step 4: Add a second tool
 
-1. Below `get_order_status`, add:
+1. Add these lines after the `tool_config = {...}` block from step 1 (they extend `TOOLS` and `tool_config`, so they must come after both are defined):
 
    ```python
    POLICIES = {"footwear": "Unworn footwear can be returned within 30 days.",
@@ -109,7 +109,7 @@ The model never runs your code. It returns a `toolUse` request with a `toolUseId
    }})
    ```
 
-   Keep these lines above the `chat(...)` calls.
+   Keep them above the `system = ...` line and the `chat(...)` calls.
 
 2. Add a question that needs both tools: `chat("My order RG-1043 is a tent. Has it shipped, and can I return it if it doesn't fit my needs?")`.
 3. Run the script. You should see two `Calling` lines, possibly in one round trip, and one answer that combines the order status with the tents policy.
