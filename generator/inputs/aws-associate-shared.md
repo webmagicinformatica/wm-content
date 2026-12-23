@@ -52,8 +52,35 @@ Written course-neutral: no course name, no "in this course", no exam domain name
 | `aws-security.06` | Amazon Cognito: sign-in for web and mobile app users | 6 |
 | `aws-cost.01` | AWS cost management tools: Cost Explorer, Budgets, Cost and Usage Report and tags | 6 |
 
-Free numbers for other sessions: `aws-core.03+`, `aws-net.10+`, `aws-compute.06+`, `aws-storage.07+`, `aws-db.05+`,
-`aws-int.05+`, `aws-ops.05+` (for example Systems Manager or CloudWatch deep dives for SOA-C03), `aws-security.07+`,
+## Planned by CB22 (SOA-C03), written by the CB22 session
+
+Operations-depth lessons that build on the CB21 overviews above. Written course-neutral.
+
+| Key | Title | Minutes |
+|---|---|---|
+| `aws-ops.05` | Amazon CloudWatch metrics: namespaces, dimensions, resolution, custom metrics and metric math | 7 |
+| `aws-ops.06` | The CloudWatch agent: memory, disk and logs from EC2, Amazon ECS and Amazon EKS | 7 |
+| `aws-ops.07` | CloudWatch alarms: states, evaluation, missing data, composite alarms and actions | 8 |
+| `aws-ops.08` | CloudWatch Logs: log groups, retention, metric filters, subscriptions and Logs Insights | 8 |
+| `aws-ops.09` | CloudWatch dashboards, cross-account observability and Amazon SNS notifications | 7 |
+| `aws-ops.10` | Monitoring containers, serverless and AI workloads: Prometheus, Grafana, Application Signals and X-Ray | 7 |
+| `aws-ops.11` | Amazon EventBridge: event buses, rules, patterns, input transformers and troubleshooting | 8 |
+| `aws-ops.12` | AWS Systems Manager: managed nodes, Session Manager, Run Command and Parameter Store | 8 |
+| `aws-ops.13` | Systems Manager Automation runbooks: AWS-owned and custom, approvals and rate control | 7 |
+| `aws-ops.14` | Patch Manager, State Manager and maintenance windows | 7 |
+| `aws-ops.15` | AWS Backup: backup plans, vaults, cross-Region and cross-account copies and Vault Lock | 7 |
+| `aws-ops.16` | AWS CloudFormation for operators: change sets, drift, stack policies, rollback and errors | 8 |
+| `aws-ops.17` | CloudFormation StackSets and AWS RAM: deploying and sharing across accounts and Regions | 7 |
+| `aws-net.10` | Building a VPC: CIDR blocks, subnets, route tables, internet and NAT gateways, IPv6 | 8 |
+| `aws-net.11` | Private connectivity: gateway and interface endpoints, AWS PrivateLink and VPC peering | 8 |
+| `aws-net.12` | Transit Gateway, Site-to-Site VPN, Client VPN and Direct Connect | 8 |
+| `aws-net.13` | Amazon Route 53: hosted zones, records, alias, routing policies, health checks and query logging | 8 |
+| `aws-net.14` | Route 53 Resolver: inbound and outbound endpoints, forwarding rules and hybrid DNS | 6 |
+| `aws-net.15` | Amazon CloudFront: origins, behaviors, cache policies, invalidations and caching issues | 8 |
+| `aws-net.16` | VPC Flow Logs and VPC Reachability Analyzer | 7 |
+
+Free numbers for other sessions: `aws-core.03+`, `aws-net.17+`, `aws-compute.06+`, `aws-storage.07+`, `aws-db.05+`,
+`aws-int.05+`, `aws-ops.18+`, `aws-security.07+`,
 `aws-cost.02+`, and a new module such as `aws-dev` for developer topics (DVA-C03: SDKs, CodePipeline, X-Ray, SAM).
 
 ## Module `aws-dev` (owned by CB23, AWS Certified Developer – Associate)

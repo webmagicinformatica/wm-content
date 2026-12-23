@@ -1,0 +1,486 @@
+{
+  "course_slug": "aws-certified-sysops-administrator",
+  "course_url": "https://webmagicinformatica.com/courses/aws-certified-sysops-administrator",
+  "lesson_title": "VPC Flow Logs and VPC Reachability Analyzer",
+  "course_title": "AWS Certified CloudOps Engineer – Associate (SOA-C03) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "VPC Flow Logs and VPC Reachability Analyzer",
+    "description": "VPC Flow Logs record which connections were accepted or rejected, and VPC Reachability Analyzer shows whether a path can work. You will see how to read a flow log record, what flow logs never capture, how to tell a security group from a network ACL problem, and how to query logs and analyze a path.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/aws-certified-sysops-administrator\n\nBrand: WebMagic Informatica\n\n#AWS #VPC #Networking #WebMagicInformatica",
+    "tags": [
+      "VPC Flow Logs",
+      "VPC Reachability Analyzer",
+      "flow log REJECT network ACL",
+      "flow logs Athena",
+      "CloudWatch Logs Insights flow logs",
+      "Network Access Analyzer",
+      "VPC troubleshooting",
+      "Amazon VPC",
+      "AWS networking",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "aws-vpc-flow-logs-reachability-analyzer",
+    "title": "VPC Flow Logs and VPC Reachability Analyzer",
+    "subtitle": "See which connections were accepted or rejected, and prove whether a path can work",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "An application server can't reach its database. The developer says it's the network, and the network team says the database is down."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You need evidence, not opinions. Flow logs show what traffic actually happened, and Reachability Analyzer shows whether a path can work at all."
+      },
+      {
+        "id": "f1",
+        "scene": "flowlogs",
+        "emo": "calm",
+        "text": "A VPC flow log captures information about IP traffic to and from network interfaces. You can turn it on for a whole VPC, a subnet, or one interface.",
+        "say": "A V P C flow log captures information about I P traffic to and from network interfaces. You can turn it on for a whole V P C, a subnet, or one interface."
+      },
+      {
+        "id": "f2",
+        "scene": "flowlogs",
+        "emo": "calm",
+        "text": "Records go to CloudWatch Logs, S3 or Data Firehose, and they're grouped over ten minutes by default, or one minute if you choose.",
+        "say": "Records go to CloudWatch Logs, S 3 or Data Firehose, and they're grouped over ten minutes by default, or one minute if you choose."
+      },
+      {
+        "id": "f3",
+        "scene": "flowlogs",
+        "emo": "calm",
+        "text": "They hold metadata only: who talked to whom, on which ports, and whether it was accepted. Never the contents of the packets."
+      },
+      {
+        "id": "c1",
+        "scene": "record",
+        "emo": "calm",
+        "text": "Here's one record. After the version, account and interface come the source and destination addresses."
+      },
+      {
+        "id": "c2",
+        "scene": "record",
+        "emo": "calm",
+        "text": "Then the ports: a high ephemeral port on the client, and five four three two, PostgreSQL, on the server. Protocol six means TCP.",
+        "say": "Then the ports: a high ephemeral port on the client, and five four three two, PostgreSQL, on the server. Protocol six means T C P."
+      },
+      {
+        "id": "c3",
+        "scene": "record",
+        "emo": "calm",
+        "text": "Then packets, bytes, and the time window. And near the end, the field you'll read most: the action, ACCEPT or REJECT."
+      },
+      {
+        "id": "c4",
+        "scene": "record",
+        "emo": "calm",
+        "text": "A custom format can add more, such as the instance ID, TCP flags, and the original addresses behind a NAT gateway.",
+        "say": "A custom format can add more, such as the instance I D, T C P flags, and the original addresses behind a N A T gateway."
+      },
+      {
+        "id": "m1",
+        "scene": "missing",
+        "emo": "calm",
+        "text": "Some traffic never appears in flow logs. DNS queries to the Amazon-provided resolver are not recorded. Use Resolver query logging for those.",
+        "say": "Some traffic never appears in flow logs. D N S queries to the Amazon-provided resolver are not recorded. Use Resolver query logging for those."
+      },
+      {
+        "id": "m2",
+        "scene": "missing",
+        "emo": "calm",
+        "text": "Traffic to the instance metadata service, the Time Sync Service, and DHCP traffic are skipped too.",
+        "say": "Traffic to the instance metadata service, the Time Sync Service, and D H C P traffic are skipped too."
+      },
+      {
+        "id": "m3",
+        "scene": "missing",
+        "emo": "calm",
+        "text": "So remember: no record doesn't always mean no traffic."
+      },
+      {
+        "id": "s1",
+        "scene": "sgnacl",
+        "emo": "calm",
+        "text": "Flow logs also help you tell a security group problem from a network ACL problem.",
+        "say": "Flow logs also help you tell a security group problem from a network A C L problem."
+      },
+      {
+        "id": "s2",
+        "scene": "sgnacl",
+        "emo": "calm",
+        "text": "Security groups are stateful: if a request is allowed in, the response goes out automatically. Network ACLs are stateless and check both directions.",
+        "say": "Security groups are stateful: if a request is allowed in, the response goes out automatically. Network A C Ls are stateless and check both directions."
+      },
+      {
+        "id": "s3",
+        "scene": "sgnacl",
+        "emo": "calm",
+        "text": "So if the request was rejected, either one could be the cause. But if the request was accepted and the response rejected, it can only be a network ACL.",
+        "say": "So if the request was rejected, either one could be the cause. But if the request was accepted and the response rejected, it can only be a network A C L."
+      },
+      {
+        "id": "s4",
+        "scene": "sgnacl",
+        "emo": "calm",
+        "text": "That's usually a missing outbound rule for the ephemeral ports the response goes to."
+      },
+      {
+        "id": "q3",
+        "scene": "query",
+        "emo": "calm",
+        "text": "To find rejects quickly, use CloudWatch Logs Insights. Filter on the REJECT action and the server's address, then count by source and port."
+      },
+      {
+        "id": "q4",
+        "scene": "query",
+        "emo": "calm",
+        "text": "For flow logs in S3, use Athena. The console can generate the table for you, and then you query with SQL, for example the top talkers by bytes.",
+        "say": "For flow logs in S 3, use Athena. The console can generate the table for you, and then you query with sequel, for example the top talkers by bytes."
+      },
+      {
+        "id": "a1",
+        "scene": "ra",
+        "emo": "calm",
+        "text": "Now, Reachability Analyzer. It reads your configuration, without sending a single packet, and decides whether a path exists from a source to a destination."
+      },
+      {
+        "id": "a2",
+        "scene": "ra",
+        "emo": "calm",
+        "text": "You choose the source, the destination, the protocol and the port. For example, the app instance to the database on TCP five four three two.",
+        "say": "You choose the source, the destination, the protocol and the port. For example, the app instance to the database on T C P five four three two."
+      },
+      {
+        "id": "a3",
+        "scene": "ra",
+        "emo": "calm",
+        "text": "If the path works, it shows every hop. If not, it names the blocking component, such as a security group, a network ACL or a missing route, and explains why.",
+        "say": "If the path works, it shows every hop. If not, it names the blocking component, such as a security group, a network A C L or a missing route, and explains why."
+      },
+      {
+        "id": "a4",
+        "scene": "ra",
+        "emo": "calm",
+        "text": "Because it reads configuration, it works even with stopped instances, and it can prove a fix before you test it live. Each analysis has a small charge."
+      },
+      {
+        "id": "a5",
+        "scene": "ra",
+        "emo": "calm",
+        "text": "For broader audits, Network Access Analyzer reports every path that breaks a rule you define, such as no path from the internet to your databases."
+      },
+      {
+        "id": "x1",
+        "scene": "ra",
+        "emo": "calm",
+        "text": "Back to the database. The flow logs show REJECT records from the app server to port five four three two."
+      },
+      {
+        "id": "x2",
+        "scene": "ra",
+        "emo": "calm",
+        "text": "Reachability Analyzer says the database's security group has no inbound rule for that source. You add one, re-run the analysis, and the path is reachable."
+      },
+      {
+        "id": "x3",
+        "scene": "ra",
+        "emo": "calm",
+        "text": "Two tools, two kinds of evidence: the flow logs proved the traffic was rejected, and the analysis proved exactly which rule rejected it."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Flow logs show the inbound request to a server as ACCEPT, but the server's response as REJECT. What is blocking it?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "A network ACL. Security groups are stateful and always allow the response, so only a stateless network ACL can reject it.",
+        "say": "A network A C L. Security groups are stateful and always allow the response, so only a stateless network A C L can reject it."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So: flow logs record accepted and rejected connections, at VPC, subnet or interface level.",
+        "say": "So: flow logs record accepted and rejected connections, at V P C, subnet or interface level."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "They skip some traffic, such as DNS to the Amazon resolver and instance metadata.",
+        "say": "They skip some traffic, such as D N S to the Amazon resolver and instance metadata."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "An accepted request with a rejected response points to a network ACL.",
+        "say": "An accepted request with a rejected response points to a network A C L."
+      },
+      {
+        "id": "r4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And Reachability Analyzer names the blocking component, without sending traffic."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try turning on a flow log in a test VPC for a few minutes, and find one REJECT record. Then delete the flow log and its log group.",
+        "say": "Try turning on a flow log in a test V P C for a few minutes, and find one REJECT record. Then delete the flow log and its log group."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "flowlogs",
+        "template": "bullets",
+        "title": "VPC Flow Logs",
+        "items": [
+          "Levels: **VPC**, subnet, network interface",
+          "To **CloudWatch Logs**, S3 or Firehose",
+          "**Metadata** only, no contents"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "VPC",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "CloudWatch",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "metadata",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "record",
+        "template": "code",
+        "title": "Reading a flow log record",
+        "items": [
+          "Source and destination",
+          "Protocol **6** = TCP",
+          "**ACCEPT** or **REJECT**"
+        ],
+        "code": "2 123456789012 eni-0abc123example\n\n10.0.1.15 10.0.2.25 49152 5432 6\n\n10 840 1735000000 1735000060\n\nREJECT OK",
+        "language": "text",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "source",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "ports",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "packets",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "action",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "missing",
+        "template": "bullets",
+        "title": "What flow logs skip",
+        "items": [
+          "DNS to the **Amazon-provided resolver**",
+          "**Instance metadata** and Time Sync",
+          "**DHCP** traffic"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "DNS",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "metadata",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "DHCP",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "sgnacl",
+        "template": "compare",
+        "title": "Security group or network ACL",
+        "items": [
+          "Security group | Network ACL",
+          "Stateful | Stateless",
+          "Response always allowed | Response checked separately",
+          "Request REJECT: maybe | Response REJECT: always the NACL"
+        ],
+        "cues": [
+          {
+            "line": "s2",
+            "keyword": "stateful",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "stateless",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "accepted",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "query",
+        "template": "code",
+        "title": "Finding rejects",
+        "items": [
+          "**Logs Insights** for CloudWatch Logs",
+          "**Amazon Athena** for S3"
+        ],
+        "code": "fields @timestamp, srcAddr, dstAddr, dstPort, action\n| filter action = \"REJECT\"\n\n| stats count(*) as rejects by srcAddr, dstPort\n| sort rejects desc",
+        "language": "sql",
+        "cues": [
+          {
+            "line": "q3",
+            "keyword": "Filter",
+            "action": "show"
+          },
+          {
+            "line": "q4",
+            "keyword": "Athena",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "ra",
+        "template": "diagram",
+        "title": "VPC Reachability Analyzer",
+        "items": [
+          "App instance -> Security group",
+          "Security group -> Network ACL -> Route table",
+          "Route table -> Database instance: TCP 5432",
+          "Blocking component: explained"
+        ],
+        "cues": [
+          {
+            "line": "a2",
+            "keyword": "source",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "hop",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "blocking",
+            "action": "show"
+          },
+          {
+            "line": "a4",
+            "keyword": "configuration",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Flow logs show the inbound request as ACCEPT but the response as REJECT. What blocks it?",
+        "items": [
+          "The server's security group",
+          "A network ACL",
+          "The route table",
+          "The instance's firewall"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "network",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Flow logs: VPC, subnet or ENI",
+          "Some traffic is never logged",
+          "Rejected response means a NACL",
+          "Reachability Analyzer names the blocker"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "flow",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "skip",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "accepted",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "Reachability",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

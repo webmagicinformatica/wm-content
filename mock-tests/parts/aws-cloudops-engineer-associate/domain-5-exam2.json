@@ -1,0 +1,298 @@
+[
+  {
+    "objective": "5.1.1 security group references",
+    "type": "single",
+    "prompt": "A web tier and an application tier run in Auto Scaling groups whose instances change often. The application tier must accept port 8080 only from the web tier's instances, without updating IP addresses when instances are replaced. What should be configured?",
+    "options": [
+      "An inbound rule on the application tier's security group that allows port 8080 from the web tier's security group",
+      "An inbound rule on the application tier's security group that allows port 8080 from the VPC's whole CIDR block",
+      "A network ACL rule on the application subnets that allows port 8080 only from the web tier's current IP addresses",
+      "A Lambda function that updates the application security group with web instance IP addresses on every scale-out"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A security group rule can reference another security group as its source, so any instance in the web tier's group is allowed, whatever its IP address. Allowing the whole VPC is too broad, NACLs work on IP ranges and would need constant updates, and a Lambda function is custom work for something security groups already do.",
+    "references": [
+      {
+        "title": "Control traffic to your AWS resources using security groups",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "5.1.2 peering",
+    "type": "single",
+    "prompt": "VPC A is peered with VPC B, and VPC B is peered with VPC C. Instances in VPC A can't reach instances in VPC C, even though route tables in VPC B include routes to both. What explains this, and what is the fix?",
+    "options": [
+      "VPC peering isn't transitive; add a peering connection between A and C, or use a transit gateway",
+      "The peering connections need DNS resolution support turned on before any traffic can pass through VPC B",
+      "VPC B needs a NAT gateway so that it can forward traffic between the two peering connections",
+      "The security groups in VPC B must allow traffic between the CIDR ranges of VPC A and VPC C"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Peering connections don't support transitive routing, so traffic from A can't pass through B to C. A direct peering between A and C, or a transit gateway that acts as a hub, solves it. DNS settings, NAT gateways and security groups in B don't enable transit.",
+    "references": [
+      {
+        "title": "What is VPC peering?",
+        "url": "https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html"
+      },
+      {
+        "title": "What is Amazon VPC Transit Gateways?",
+        "url": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "5.1.2 interface endpoint",
+    "type": "single",
+    "prompt": "Instances in private subnets with no internet access must call the Systems Manager and Secrets Manager APIs. Security requires that this traffic stays on the AWS network. What should be created?",
+    "options": [
+      "Interface VPC endpoints for those services, with private DNS turned on",
+      "Gateway VPC endpoints for those services, added to the private route tables",
+      "A NAT gateway in each Availability Zone, with routes from the private subnets",
+      "A VPC peering connection to a shared services VPC that has internet access"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Interface endpoints (AWS PrivateLink) put network interfaces in the subnets, and private DNS makes the services' standard names resolve to them, so SDK calls work unchanged. Gateway endpoints exist only for S3 and DynamoDB, NAT gateways send traffic to public endpoints, and peering is not transitive to the internet.",
+    "references": [
+      {
+        "title": "Access an AWS service using an interface VPC endpoint",
+        "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html"
+      },
+      {
+        "title": "What is AWS PrivateLink?",
+        "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "5.1.3 Network Firewall",
+    "type": "multiple",
+    "prompt": "An operations engineer must audit an AWS Network Firewall in a single account to confirm it is inspecting all internet-bound traffic from the workload subnets. Which two checks are necessary? (Choose two.)",
+    "options": [
+      "The workload subnets' route tables send 0.0.0.0/0 to the firewall endpoint, not straight to the NAT gateway",
+      "The firewall's flow and alert logs are turned on and show traffic from the workload subnets",
+      "The firewall is associated with the internet-facing Application Load Balancer as a web ACL",
+      "Route 53 Resolver DNS Firewall is turned off, because it conflicts with Network Firewall rules",
+      "The workload instances' security groups reference the firewall's policy in their inbound rules"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Network Firewall inspects only traffic routed through its endpoints, so route tables must send traffic to the firewall endpoint, and its flow and alert logs confirm what it sees. Network Firewall isn't a WAF web ACL, DNS Firewall doesn't conflict with it, and security groups don't reference firewall policies.",
+    "references": [
+      {
+        "title": "What is AWS Network Firewall?",
+        "url": "https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "5.1.4 public IPv4",
+    "type": "multiple",
+    "prompt": "A company's VPC costs rose after AWS began charging for all public IPv4 addresses. Many instances in public subnets only need outbound internet access, and several Elastic IP addresses are allocated but not attached. Which two actions reduce the cost? (Choose two.)",
+    "options": [
+      "Release the Elastic IP addresses that aren't attached to anything",
+      "Move outbound-only instances to private subnets that use a shared NAT gateway",
+      "Turn on auto-assign public IPv4 on every subnet in the VPC",
+      "Create a second internet gateway for the VPC to share the addresses",
+      "Replace security groups with network ACLs on the public subnets"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Every public IPv4 address, including idle Elastic IPs, is charged per hour, so releasing unused ones and moving outbound-only instances behind a shared NAT gateway (or to IPv6) cuts the count. Auto-assign adds addresses, a VPC can have only one internet gateway, and filtering choices don't affect address charges.",
+    "references": [
+      {
+        "title": "Amazon VPC pricing",
+        "url": "https://aws.amazon.com/vpc/pricing/"
+      },
+      {
+        "title": "NAT gateways",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "5.2.2 query logging",
+    "type": "single",
+    "prompt": "A security team must record every DNS query that EC2 instances in a VPC make, including queries for internet domains, and keep the logs in CloudWatch Logs. What should be configured?",
+    "options": [
+      "Route 53 Resolver query logging for the VPC, with a CloudWatch Logs destination",
+      "Public DNS query logging on the company's public hosted zones in Route 53",
+      "VPC Flow Logs with a custom format that includes DNS fields, on every subnet in the VPC",
+      "CloudTrail data events for Route 53 on a trail in the account"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Resolver query logging records queries made by resources in the associated VPCs, for any domain, and sends them to CloudWatch Logs, S3 or Firehose. Public DNS query logging only records queries that reach your public hosted zones from resolvers on the internet, flow logs don't contain DNS names, and CloudTrail records API calls.",
+    "references": [
+      {
+        "title": "Resolver query logging",
+        "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-query-logs.html"
+      },
+      {
+        "title": "Public DNS query logging",
+        "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/query-logs.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "5.2.2 alias records",
+    "type": "single",
+    "prompt": "A company wants its zone apex, example.com, to point to an Application Load Balancer. A CNAME record at the apex is rejected. What should be created?",
+    "options": [
+      "A Route 53 alias A record at the apex that targets the load balancer",
+      "A CNAME record for www.example.com, with the apex left without records",
+      "An A record at the apex containing the load balancer's current IP addresses",
+      "An NS record at the apex that delegates the domain to the load balancer"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Alias records can be created at the zone apex and point to AWS resources such as load balancers and CloudFront distributions, following their changing IP addresses, with no charge for alias queries to AWS resources. CNAMEs aren't allowed at the apex, load balancer IPs change, and NS records delegate zones to name servers.",
+    "references": [
+      {
+        "title": "Choosing between alias and non-alias records",
+        "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "5.2.3 Origin access control",
+    "type": "single",
+    "prompt": "A static website is served from an S3 bucket through CloudFront. Security requires that the objects can be read only through CloudFront and not directly from the bucket's URL. What should be configured?",
+    "options": [
+      "Origin access control on the distribution, with a bucket policy that allows only that distribution",
+      "Static website hosting on the bucket, with an index document and an error document set",
+      "S3 Transfer Acceleration on the bucket, with the accelerate endpoint configured as the CloudFront origin",
+      "A signed URL for every object, generated by the application before each page is served"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Origin access control signs CloudFront's requests to S3, and a bucket policy that allows `cloudfront.amazonaws.com` with a condition on the distribution's ARN, plus Block Public Access, stops direct access. Website hosting endpoints are public, Transfer Acceleration is for uploads, and signed URLs restrict viewers rather than the origin.",
+    "references": [
+      {
+        "title": "Restrict access to an Amazon S3 origin",
+        "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "5.3.2 ELB access logs",
+    "type": "single",
+    "prompt": "Users report intermittent HTTP 504 errors from an Application Load Balancer. In the access logs, the failing entries show elb_status_code 504, target_status_code \"-\" and target_processing_time -1. What do these entries show?",
+    "options": [
+      "The load balancer sent the request to a target, but the target didn't respond before the idle timeout",
+      "The load balancer had no healthy targets registered, so it couldn't send the request to any target",
+      "The client closed the connection before the load balancer finished reading the full HTTP request",
+      "The AWS WAF web ACL on the load balancer blocked the request because it matched a rate-based rule"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A 504 from the ALB means the target didn't answer in time (for example, within the idle timeout); target_processing_time -1 and target_status_code \"-\" show no response came back. No healthy targets gives 503, a client that disconnects is logged with status 460, and a WAF block returns 403.",
+    "references": [
+      {
+        "title": "Access logs for your Application Load Balancer",
+        "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html"
+      },
+      {
+        "title": "Troubleshoot your Application Load Balancers",
+        "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "5.3.4 hybrid VPN",
+    "type": "single",
+    "prompt": "A Site-to-Site VPN connection shows both tunnels UP, but on-premises servers can't reach instances in the VPC. The VPN uses a virtual private gateway with static routing. What is the most likely cause?",
+    "options": [
+      "The VPC subnet route tables have no route to the on-premises range through the virtual private gateway, and route propagation is off",
+      "The customer gateway device needs a new public IP address, because tunnels can't stay up with the current one",
+      "The VPN connection needs a transit gateway, because virtual private gateways can't carry traffic to subnets",
+      "The VPC needs an internet gateway, because Site-to-Site VPN traffic enters the VPC through the internet gateway"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Tunnels being UP means IPsec is established; traffic still needs routes. Subnet route tables must send the on-premises CIDR to the virtual private gateway, by a static route or by turning on route propagation, and security groups and NACLs must allow the traffic. Gateway IPs, transit gateways and internet gateways aren't the issue.",
+    "references": [
+      {
+        "title": "What is AWS Site-to-Site VPN?",
+        "url": "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html"
+      },
+      {
+        "title": "Configure route tables",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "5.3.5 Internet Monitor",
+    "type": "single",
+    "prompt": "Users in several countries report slow responses from an application served through CloudFront and an Application Load Balancer. The operations team wants to see whether internet issues between users' networks and AWS are affecting performance, broken down by city and network provider. What should they use?",
+    "options": [
+      "Amazon CloudWatch Internet Monitor",
+      "Amazon CloudWatch Network Flow Monitor",
+      "VPC Reachability Analyzer",
+      "VPC Traffic Mirroring"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Internet Monitor uses AWS's view of internet traffic to measure availability and performance between your users' locations and networks (ASNs) and your application, and reports health events. Network Flow Monitor measures traffic between compute resources inside AWS, Reachability Analyzer checks configuration paths, and Traffic Mirroring copies packets.",
+    "references": [
+      {
+        "title": "Using Amazon CloudWatch Internet Monitor",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-InternetMonitor.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "5.3.1 transit gateway routing",
+    "type": "single",
+    "prompt": "Two VPCs are attached to a transit gateway that uses its default route table with association and propagation. Instances in VPC A can't reach VPC B. The transit gateway route table has routes to both VPCs. What else must be checked?",
+    "options": [
+      "Each VPC's subnet route tables need a route to the other VPC's CIDR with the transit gateway as target",
+      "The transit gateway needs a NAT gateway attachment before it can route traffic between VPC attachments",
+      "The two VPCs must also be peered directly, because transit gateways only carry on-premises traffic",
+      "The transit gateway attachments must be in public subnets that have a route to an internet gateway"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Transit gateway route tables decide where traffic goes once it reaches the transit gateway, but each VPC's subnet route tables must still send the other VPC's CIDR to the transit gateway (and security groups and NACLs must allow it). Transit gateways route between VPCs without NAT or peering, and attachments don't need public subnets.",
+    "references": [
+      {
+        "title": "What is Amazon VPC Transit Gateways?",
+        "url": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html"
+      },
+      {
+        "title": "Configure route tables",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html"
+      }
+    ],
+    "exam": 2
+  }
+]
