@@ -1,0 +1,116 @@
+{
+  "section": "VPC networking and connectivity",
+  "title": "VPC networking and connectivity: Section Quiz",
+  "questions": [
+    {
+      "question": "A new subnet's instances have public IPv4 addresses, but nothing on the internet can reach them and they cannot reach out. What is the subnet most likely missing?",
+      "options": [
+        "An egress-only internet gateway in the subnet's route table",
+        "A route for 0.0.0.0/0 to an attached internet gateway",
+        "A NAT gateway placed in the same subnet as the instances",
+        "A DHCP option set that points to AmazonProvidedDNS"
+      ],
+      "correct_index": 1,
+      "explanation": "A subnet is public when its route table sends 0.0.0.0/0 to an internet gateway, and its instances also need public or Elastic IP addresses. A NAT gateway only gives private subnets outbound access."
+    },
+    {
+      "question": "Private subnets in three Availability Zones all route to a single NAT gateway in the first zone. What is the main risk of this design?",
+      "options": [
+        "Security groups cannot reference a NAT gateway in another zone",
+        "The NAT gateway cannot handle traffic from more than one subnet",
+        "If that zone fails, the other zones lose internet access too",
+        "Instances in other zones need public IP addresses to use it"
+      ],
+      "correct_index": 2,
+      "explanation": "With one shared NAT gateway, losing its zone cuts off outbound access for every private subnet, and traffic from other zones pays cross-zone charges. One NAT gateway per zone, with each subnet using its own, avoids both."
+    },
+    {
+      "question": "Instances in a dual-stack private subnet must start IPv6 connections to the internet, but nothing on the internet may start connections to them over IPv6. What do you add?",
+      "options": [
+        "A NAT gateway with an IPv6 Elastic IP address",
+        "An egress-only internet gateway and a ::/0 route to it",
+        "A private NAT gateway for the subnet's IPv6 range",
+        "An internet gateway and a ::/0 route to it with no rules"
+      ],
+      "correct_index": 1,
+      "explanation": "An egress-only internet gateway allows outbound IPv6 connections and their replies while blocking connections started from outside. A route to a normal internet gateway would allow two-way IPv6 access."
+    },
+    {
+      "question": "A web server's security group allows inbound TCP 443 from anywhere. Clients connect, but the responses never arrive. The subnet's network ACL allows inbound 443. What is missing?",
+      "options": [
+        "An outbound network ACL rule for ephemeral ports",
+        "An outbound rule for port 443 in the security group",
+        "A route for the clients' range in the route table",
+        "An inbound security group rule for ephemeral ports"
+      ],
+      "correct_index": 0,
+      "explanation": "Network ACLs are stateless, so responses to the clients' ephemeral ports need their own outbound allow rule. Security groups are stateful and always allow the response to an allowed request."
+    },
+    {
+      "question": "Private subnets must reach Amazon S3 and AWS Systems Manager with no internet path. Which combination fits?",
+      "options": [
+        "A NAT gateway for S3 and a gateway endpoint for Systems Manager",
+        "A gateway endpoint for S3, interface endpoints for SSM",
+        "Interface endpoints only, for both S3 and Systems Manager",
+        "Gateway endpoints only, for both S3 and Systems Manager"
+      ],
+      "correct_index": 1,
+      "explanation": "Gateway endpoints exist only for S3 and DynamoDB, are free and work through route tables; Systems Manager needs interface endpoints (ssm, ssmmessages, ec2messages). S3 also supports interface endpoints, but the gateway endpoint is the free choice here."
+    },
+    {
+      "question": "VPC A is peered with VPC B, and VPC B is peered with VPC C. Instances in A cannot reach C, even though all route tables point to the peering connections. Why?",
+      "options": [
+        "Peering is not transitive, so B cannot pass it on",
+        "The security groups in VPC B block all forwarded traffic",
+        "VPCs A and C need an internet gateway for the second hop",
+        "Peering only works between VPCs in the same account"
+      ],
+      "correct_index": 0,
+      "explanation": "Peering connects exactly two VPCs and never forwards traffic onward, so A needs its own peering with C, or the VPCs move to a Transit Gateway. Security groups are not the reason traffic stops at B."
+    },
+    {
+      "question": "A new VPC is attached to a transit gateway. Other VPCs cannot reach it, although the new VPC can reach them. What should you check first in the transit gateway?",
+      "options": [
+        "Whether the new VPC propagates its routes to their tables",
+        "Whether the new attachment uses the default security group",
+        "Whether appliance mode is turned on for every attachment",
+        "Whether the transit gateway has an Elastic IP address"
+      ],
+      "correct_index": 0,
+      "explanation": "Propagation adds an attachment's CIDR to transit gateway route tables; if the new VPC does not propagate into the tables associated with the other attachments, they have no route to it. Appliance mode only matters for stateful appliances."
+    },
+    {
+      "question": "A Site-to-Site VPN shows one tunnel up and one down, and traffic still flows. What should you do?",
+      "options": [
+        "Nothing, because each connection is designed to use one tunnel",
+        "Delete the VPN and create one with a single tunnel instead",
+        "Configure the second tunnel on the customer gateway device",
+        "Switch the connection from BGP to static routing"
+      ],
+      "correct_index": 2,
+      "explanation": "Every Site-to-Site VPN connection has two tunnels to different AWS endpoints for redundancy, and maintenance can take one down. With only one configured, you lose the connection when that tunnel goes down."
+    },
+    {
+      "question": "A company wants DDoS cost protection and help from AWS experts during an attack on its CloudFront distribution. What does it need?",
+      "options": [
+        "A Network Firewall in front of the distribution's origin",
+        "An AWS WAF web ACL with only managed rule groups in Count",
+        "Nothing extra, because Shield Standard already includes both",
+        "A Shield Advanced subscription with the distribution added"
+      ],
+      "correct_index": 3,
+      "explanation": "Shield Standard is automatic and free but does not include the Shield Response Team or cost protection. Shield Advanced adds both, for resources added to it, and the response team needs a Business or Enterprise level support plan."
+    },
+    {
+      "question": "Private instances copy terabytes from Amazon S3 each night, and the NAT gateway's data processing charges are high. What is the most cost-effective fix?",
+      "options": [
+        "Add an interface endpoint for S3 in each Availability Zone",
+        "Move the instances to a public subnet with Elastic IPs",
+        "Add a second NAT gateway in another Availability Zone",
+        "Add an S3 gateway endpoint to the private route tables"
+      ],
+      "correct_index": 3,
+      "explanation": "An S3 gateway endpoint carries that traffic on a private route at no charge and takes it off the NAT gateway. An interface endpoint would work but adds hourly and per-gigabyte charges."
+    }
+  ]
+}

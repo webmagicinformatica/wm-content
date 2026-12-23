@@ -1,0 +1,116 @@
+{
+  "section": "Protecting data and acting on security findings",
+  "title": "Protecting data and acting on security findings: Section Quiz",
+  "questions": [
+    {
+      "question": "New EC2 instances must never be launched without a data-classification tag in any account of the organization. Which control blocks such launches?",
+      "options": [
+        "An Amazon Macie job that scans every account each day",
+        "An SCP denying ec2:RunInstances when the request lacks the tag",
+        "A tag policy that lists the four allowed classification values",
+        "An AWS Config required-tags rule in each member account"
+      ],
+      "correct_index": 1,
+      "explanation": "An SCP with a Null condition on aws:RequestTag/data-classification denies the launch itself. A Config rule only reports untagged resources after they exist, so it detects rather than prevents."
+    },
+    {
+      "question": "A compliance officer asks you to find credit card numbers and passport numbers stored anywhere in the company's data. Which data does Amazon Macie scan for this?",
+      "options": [
+        "Objects stored in Amazon S3 buckets",
+        "Objects in EBS snapshots and RDS database tables",
+        "Log events stored in CloudWatch Logs groups",
+        "Files stored on Amazon EFS and FSx file systems"
+      ],
+      "correct_index": 0,
+      "explanation": "Macie discovers sensitive data such as PII and credentials in Amazon S3 only. Data in databases, file systems or logs needs other tools."
+    },
+    {
+      "question": "An existing gp3 volume attached to a production instance is unencrypted. How do you end up with an encrypted volume holding the same data?",
+      "options": [
+        "Snapshot it, copy with encryption, then create a new volume",
+        "Turn on EBS encryption by default, which converts it overnight",
+        "Attach a KMS key to the volume from the EC2 console's actions",
+        "Modify the volume with Elastic Volumes and select encryption"
+      ],
+      "correct_index": 0,
+      "explanation": "Existing volumes cannot be encrypted in place: you create an encrypted copy of a snapshot and a new volume from it, then swap it in. Encryption by default only applies to new volumes."
+    },
+    {
+      "question": "A bucket uses SSE-KMS, and the KMS bill and request throttling grow as millions of objects are written. Which setting reduces the calls to AWS KMS?",
+      "options": [
+        "Enable automatic rotation on the KMS key",
+        "Switch the bucket's default encryption to DSSE-KMS",
+        "Request a higher KMS quota for each prefix",
+        "Turn on S3 Bucket Keys for the bucket"
+      ],
+      "correct_index": 3,
+      "explanation": "S3 Bucket Keys use a short-lived bucket-level key from KMS to create data keys, which cuts the number of KMS requests and their cost. DSSE-KMS adds a second layer of encryption and does not reduce calls."
+    },
+    {
+      "question": "A role in account B gets AccessDeniedException when it decrypts objects encrypted with a customer managed key in account A. Its IAM policy allows kms:Decrypt on the key. What is the most likely cause?",
+      "options": [
+        "The key is an AWS managed key that needs rotation first",
+        "The role in account B has no permissions boundary set",
+        "The key policy in account A does not allow account B",
+        "S3 Bucket Keys are turned off on the source bucket"
+      ],
+      "correct_index": 2,
+      "explanation": "Cross-account KMS use needs both sides: the key policy in the key's account must allow the other account, and that account's IAM policy must allow the actions. The IAM allow alone is not enough."
+    },
+    {
+      "question": "You requested an ACM certificate in eu-west-1 for a CloudFront distribution whose origin is also in eu-west-1, but the certificate cannot be selected. What do you do?",
+      "options": [
+        "Attach the certificate to the origin load balancer first",
+        "Request or import the certificate in us-east-1",
+        "Import the same certificate into the origin's Region",
+        "Use email validation instead of DNS validation for it"
+      ],
+      "correct_index": 1,
+      "explanation": "CloudFront only uses ACM certificates from US East (N. Virginia), whatever Region the origin is in. Changing validation or attaching it to the load balancer does not make it available to CloudFront."
+    },
+    {
+      "question": "A certificate from a third-party authority was imported into ACM and attached to a load balancer last year. What happens as its expiry date approaches?",
+      "options": [
+        "The load balancer switches to an ACM certificate itself",
+        "ACM renews it automatically through DNS validation",
+        "ACM does not renew it; you must import a new one",
+        "ACM emails the authority, which issues a replacement"
+      ],
+      "correct_index": 2,
+      "explanation": "ACM never renews imported certificates; you must import a replacement before expiry, ideally with an alarm on DaysToExpiry. Automatic renewal applies only to certificates ACM issued, such as DNS-validated ones."
+    },
+    {
+      "question": "Database credentials must rotate every 30 days with the least operational effort. Where should they be stored?",
+      "options": [
+        "AWS Secrets Manager with managed rotation turned on",
+        "An S3 object encrypted with a customer managed key",
+        "Lambda environment variables encrypted with AWS KMS",
+        "Parameter Store SecureString with an advanced tier"
+      ],
+      "correct_index": 0,
+      "explanation": "Secrets Manager rotates secrets on a schedule, with ready-made rotation for RDS and Aurora. Parameter Store SecureString is encrypted but has no built-in rotation."
+    },
+    {
+      "question": "Amazon Inspector reports a critical vulnerability in an operating system package on 40 EC2 instances tagged Patch=web. What is the most direct fix?",
+      "options": [
+        "Turn on agentless scanning for the affected instances",
+        "Add a suppression rule so the finding stops appearing",
+        "Restart the instances so Inspector rescans them sooner",
+        "Run Patch Manager's AWS-RunPatchBaseline on that tag"
+      ],
+      "correct_index": 3,
+      "explanation": "Patching the package with Patch Manager, or rolling out a patched AMI, fixes the vulnerability, and Inspector closes the finding when it rescans. A suppression rule only hides the finding."
+    },
+    {
+      "question": "The team wants a notification and an automatic patch run for every critical finding from Inspector, GuardDuty and Macie, managed from one place. Which design fits?",
+      "options": [
+        "A CloudTrail trail with a metric filter for each finding type",
+        "Security Hub for all findings, plus EventBridge rules on them",
+        "A Lambda function that polls each service's findings API every hour",
+        "An AWS Config conformance pack that covers all three services"
+      ],
+      "correct_index": 1,
+      "explanation": "Security Hub aggregates findings from these services, and EventBridge rules on those findings can notify through SNS and start Systems Manager Automation. Polling with custom code adds operational overhead for no benefit."
+    }
+  ]
+}
