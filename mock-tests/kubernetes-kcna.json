@@ -311,8 +311,8 @@
           "explanation": "Sync status compares the live cluster state with the desired state in Git; a manual `kubectl scale` makes them differ, so the Application is OutOfSync (and self-heal would revert it). Repository errors show as a comparison error, failing Pods affect health status rather than sync status, and a successful apply shows Synced.",
           "references": [
             {
-              "title": "Argo CD: sync options and status",
-              "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/"
+              "title": "Argo CD: diffing customization",
+              "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/diffing/"
             },
             {
               "title": "Argo CD core concepts",
@@ -467,7 +467,7 @@
           "prompt": "An app needs a feature flag file and a few environment settings that differ between environments and aren't sensitive. Where should they be stored?",
           "options": [
             "In a Secret, base64-encoded so the values stay private",
-            "In a ConfigMap, consumed as environment variables or a mounted file",
+            "In a ConfigMap kept separate from the image",
             "Inside the container image, rebuilt for each environment",
             "In annotations on the Deployment, read by the app at start"
           ],
@@ -1126,8 +1126,8 @@
           "explanation": "The measured share of successful requests is the indicator, the SLI. The internal 99.95% target is the SLO, the 99.9% promise in the contract is the SLA, and the error budget is the amount of failure the SLO allows (100% minus the SLO).",
           "references": [
             {
-              "title": "Prometheus: alerting practices",
-              "url": "https://prometheus.io/docs/practices/alerting/"
+              "title": "Google SRE book: service level objectives",
+              "url": "https://sre.google/sre-book/service-level-objectives/"
             }
           ]
         },
@@ -1324,7 +1324,7 @@
           "prompt": "A team wants every change to production to be a reviewed commit in Git. An agent inside the cluster should notice the new commit, apply it, and undo any manual `kubectl edit` changes that drift from Git. Which approach is this?",
           "options": [
             "A CI pipeline that runs `kubectl apply` after each merge",
-            "GitOps with a pull-based agent such as Argo CD or Flux",
+            "GitOps with an in-cluster agent such as Argo CD or Flux",
             "A nightly CronJob that exports live objects back into Git",
             "Helm releases upgraded by hand after each review"
           ],
@@ -1488,21 +1488,25 @@
         {
           "type": "single",
           "domain": "Cloud Native Architecture",
-          "prompt": "A platform team wants to replace the network plugin of its clusters with another product without changing how the kubelet sets up Pod networking. Which standard makes this possible?",
+          "prompt": "Why do open interfaces such as the CRI, CNI and CSI matter to the cloud native ecosystem?",
           "options": [
-            "The Container Runtime Interface (CRI)",
-            "The Container Network Interface (CNI)",
-            "The Container Storage Interface (CSI)",
-            "The OCI distribution specification"
+            "They remove the need for a container runtime",
+            "Vendors can swap implementations without changing Kubernetes",
+            "They make Kubernetes run only on certified hardware",
+            "They let the API server store its data outside etcd"
           ],
           "correct": [
             1
           ],
-          "explanation": "The kubelet calls network plugins through the Container Network Interface, so any CNI plugin (for example Cilium, Calico or Flannel) can provide Pod networking. CSI is the storage plugin interface, CRI connects the kubelet to container runtimes, and the OCI distribution specification covers how registries store and serve images.",
+          "explanation": "Standard interfaces separate Kubernetes from the products behind them: any conforming runtime (CRI), network plugin (CNI) or storage driver (CSI) can be plugged in, so vendors compete and users avoid lock-in without changes to Kubernetes itself. They don't tie Kubernetes to hardware, a runtime is still needed behind the CRI, and they have nothing to do with where the API server stores data.",
           "references": [
             {
               "title": "Network plugins",
               "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/"
+            },
+            {
+              "title": "Container Runtime Interface",
+              "url": "https://kubernetes.io/docs/concepts/architecture/cri/"
             }
           ]
         },
@@ -1635,7 +1639,7 @@
             },
             {
               "title": "Version skew policy",
-              "url": "https://kubernetes.io/docs/setup/release/version-skew-policy/"
+              "url": "https://kubernetes.io/releases/version-skew-policy/"
             }
           ]
         },
@@ -1667,19 +1671,19 @@
         {
           "type": "multiple",
           "domain": "Container Orchestration",
-          "prompt": "Which two settings does a StorageClass typically define? (Choose two.)",
+          "prompt": "Besides the provisioner, which two settings can a StorageClass define? (Choose two.)",
           "options": [
-            "The reclaim policy for volumes it creates",
+            "The volume binding mode",
             "The namespace that owns the claims",
             "The number of replicas of the Pod that uses the volume",
             "The container image used to format the disk",
-            "The provisioner that creates volumes"
+            "The reclaim policy for volumes it creates"
           ],
           "correct": [
             0,
             4
           ],
-          "explanation": "A StorageClass names its provisioner and parameters, and sets the reclaim policy (and binding mode and expansion) for the volumes it creates. Replica counts belong to workloads, formatting images aren't a StorageClass setting, and StorageClasses are cluster-scoped, so they don't own claims in a namespace.",
+          "explanation": "Alongside its provisioner and parameters, a StorageClass sets the reclaim policy for the volumes it creates and the volume binding mode (Immediate or WaitForFirstConsumer), and can allow volume expansion. Replica counts belong to workloads, formatting images aren't a StorageClass setting, and StorageClasses are cluster-scoped, so they don't own claims in a namespace.",
           "references": [
             {
               "title": "Storage Classes",
@@ -1737,21 +1741,21 @@
         {
           "type": "single",
           "domain": "Kubernetes Fundamentals",
-          "prompt": "A Pod sets requests equal to limits for both CPU and memory in every container. What QoS class does it get, and why does that matter?",
+          "prompt": "A namespace has a LimitRange with default CPU and memory requests and limits. A developer creates a Pod whose container sets no resources. What happens?",
           "options": [
-            "Guaranteed: it is among the last to be evicted under node pressure",
-            "BestEffort: it is scheduled first when nodes are busy",
-            "Burstable: it may use any idle CPU on the node without limits",
-            "Critical: it can preempt any other Pod on the node"
+            "Admission adds the LimitRange defaults to the container",
+            "The Pod runs as BestEffort with no limits at all",
+            "The Pod is rejected because it has no requests set",
+            "The scheduler sets requests from the node's average use"
           ],
           "correct": [
             0
           ],
-          "explanation": "Requests equal to limits for CPU and memory in all containers make a Pod Guaranteed, which is evicted last when a node runs short of resources. Burstable and BestEffort are lower classes, and preemption depends on PriorityClass, not QoS.",
+          "explanation": "The LimitRange admission controller fills in the namespace's default requests and limits for containers that don't set them, so the scheduler sees requests. Pods without resources are rejected only if a LimitRange or ResourceQuota requires values it cannot default; with defaults applied the Pod isn't BestEffort, and the scheduler never invents requests.",
           "references": [
             {
-              "title": "Pod quality of service classes",
-              "url": "https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/"
+              "title": "Limit Ranges",
+              "url": "https://kubernetes.io/docs/concepts/policy/limit-range/"
             }
           ]
         },
@@ -1813,8 +1817,12 @@
           "explanation": "Continuous delivery keeps every change ready to release and automates the path up to production, with a manual approval for the final step. Continuous deployment releases to production automatically with no approval, continuous integration alone stops at building and testing, and self-healing is a GitOps behaviour that corrects drift rather than an approval model.",
           "references": [
             {
-              "title": "OpenGitOps principles",
-              "url": "https://github.com/open-gitops/documents/blob/main/PRINCIPLES.md"
+              "title": "CNCF glossary: continuous delivery",
+              "url": "https://glossary.cncf.io/continuous-delivery/"
+            },
+            {
+              "title": "CNCF glossary: continuous deployment",
+              "url": "https://glossary.cncf.io/continuous-deployment/"
             }
           ]
         },
@@ -1842,17 +1850,17 @@
         {
           "type": "single",
           "domain": "Kubernetes Fundamentals",
-          "prompt": "An operator installs a CustomResourceDefinition named `certificates.example.com`. What does this add to the cluster?",
+          "prompt": "A team installs a CRD named `certificates.example.com` and creates Certificate objects, but nothing happens: no certificates are issued. What is missing?",
           "options": [
-            "A new built-in controller compiled into kube-controller-manager",
-            "A new node that runs certificate workloads",
-            "A new namespace reserved for certificate objects",
-            "A new resource type in the API that you can create and list with kubectl"
+            "A restart of kube-apiserver to load the type",
+            "A Service exposing the new type to the API server",
+            "A node label telling the scheduler where they run",
+            "A controller (operator) that watches Certificate objects"
           ],
           "correct": [
             3
           ],
-          "explanation": "A CRD extends the Kubernetes API with a new resource type, stored like built-in objects and usable with kubectl; a custom controller (operator) usually acts on it. It doesn't add nodes or namespaces, and it doesn't change the built-in controller manager.",
+          "explanation": "A CRD only adds a new resource type to the API: objects are stored but nothing acts on them. A custom controller, often called an operator, watches those objects and does the work, such as issuing certificates. CRDs need no Service, node labels or API server restart.",
           "references": [
             {
               "title": "Custom resources",
@@ -1968,21 +1976,25 @@
         {
           "type": "single",
           "domain": "Kubernetes Fundamentals",
-          "prompt": "A controller notices that a Pod it manages has a different label from the one in its template. In Kubernetes terms, what is the controller trying to do?",
+          "prompt": "A Deployment is deleted with the default cascading deletion. What happens to its ReplicaSets and their Pods?",
           "options": [
-            "Replace the API server's record with the node's",
-            "Move the observed state toward the desired state",
-            "Store the desired state directly in the kubelet",
-            "Schedule the Pod onto a different node"
+            "They stay in etcd and restart on the next apply",
+            "They are deleted too, because their owner references point to it",
+            "They keep running as orphans until a node restarts",
+            "They move to the default namespace for later reuse"
           ],
           "correct": [
             1
           ],
-          "explanation": "Controllers watch objects through the API server and act to make the current state match the declared desired state: the reconcile loop. They don't store state in the kubelet, scheduling is the scheduler's job, and the API server (backed by etcd) remains the source of truth.",
+          "explanation": "Each ReplicaSet has an owner reference to its Deployment, and each Pod to its ReplicaSet. With the default cascading deletion, the garbage collector deletes these dependents once the owner is gone. Orphaning happens only if you ask for it with `--cascade=orphan`; objects never move namespaces, and deleted objects are removed from etcd.",
           "references": [
             {
-              "title": "Controllers",
-              "url": "https://kubernetes.io/docs/concepts/architecture/controller/"
+              "title": "Garbage collection",
+              "url": "https://kubernetes.io/docs/concepts/architecture/garbage-collection/"
+            },
+            {
+              "title": "Owners and dependents",
+              "url": "https://kubernetes.io/docs/concepts/overview/working-with-objects/owners-dependents/"
             }
           ]
         },
@@ -2242,7 +2254,7 @@
           "correct": [
             1
           ],
-          "explanation": "kube-proxy runs on every node and programs iptables, IPVS or nftables rules for Services; some CNI plugins such as Cilium can replace it with eBPF. The scheduler places Pods, the controller manager runs controllers such as the EndpointSlice controller, and etcd stores cluster state.",
+          "explanation": "kube-proxy runs on every node and programs iptables or nftables rules for Services (IPVS mode is deprecated since v1.35); some CNI plugins such as Cilium can replace it with eBPF. The scheduler places Pods, the controller manager runs controllers such as the EndpointSlice controller, and etcd stores cluster state.",
           "references": [
             {
               "title": "kube-proxy",
@@ -2303,17 +2315,17 @@
         {
           "type": "single",
           "domain": "Kubernetes Fundamentals",
-          "prompt": "An application takes two minutes to load data at start-up. During that time it must not receive traffic, and the kubelet must not restart it for being slow. Which probes should the team configure?",
+          "prompt": "An application takes two minutes to load data at start-up. During that time it must not receive traffic. The team also wants a liveness probe to restart it if it hangs later, but the kubelet must not restart it for being slow at start-up. Which probes should the team configure?",
           "options": [
-            "Only a readiness probe with `initialDelaySeconds: 0`",
+            "A readiness probe and a liveness probe, with no startup probe",
             "A liveness probe with a very short timeout",
             "An exec liveness probe that always returns success",
-            "A startup probe plus a readiness probe"
+            "A startup probe, plus readiness and liveness probes"
           ],
           "correct": [
             3
           ],
-          "explanation": "A startup probe holds off liveness checks until the app has started, and a readiness probe keeps the Pod out of Service endpoints until it can serve. A short liveness timeout would restart the slow app, readiness alone doesn't protect against liveness restarts if one is set, and an always-passing liveness probe hides real failures.",
+          "explanation": "A startup probe holds off liveness checks until the app has started, a readiness probe keeps the Pod out of Service endpoints until it can serve, and the liveness probe then restarts it if it hangs. A short liveness timeout would restart the slow app, readiness and liveness without a startup probe would let liveness restart the app before it finishes loading, and an always-passing liveness probe hides real failures.",
           "references": [
             {
               "title": "Liveness, readiness and startup probes",
@@ -2433,25 +2445,21 @@
         {
           "type": "single",
           "domain": "Cloud Native Application Delivery",
-          "prompt": "A security team does not want CI systems to hold credentials that can change production clusters. Which delivery model addresses this?",
+          "prompt": "An auditor asks the team to show exactly what was declared for production last Tuesday and who approved it. Which OpenGitOps principle makes this easy?",
           "options": [
-            "Manual deployments by an administrator using cluster-admin rights",
-            "Pull-based GitOps, where an agent in each cluster fetches changes from Git",
-            "A CronJob in CI that exports the cluster state every hour",
-            "Push-based CD, where the CI pipeline runs `kubectl apply` with a cluster token"
+            "Clusters are rebuilt from scratch every night",
+            "Desired state is versioned and immutable, with full history",
+            "Configuration lives only in the live cluster objects",
+            "Software agents push changes to clusters from CI"
           ],
           "correct": [
             1
           ],
-          "explanation": "In pull-based GitOps the agent runs inside the cluster and pulls from Git, so the CI system only needs to write to Git or a registry, never to the cluster. Push-based CD requires cluster credentials in CI, manual cluster-admin work is riskier and untracked, and exporting state does not deploy anything.",
+          "explanation": "OpenGitOps requires the desired state to be stored in a way that is versioned and immutable with a complete history, so the commit log shows what was declared at any time and the reviews show who approved it. The principles say agents pull the desired state rather than CI pushing it, nightly rebuilds aren't a principle, and live objects alone keep no history.",
           "references": [
             {
               "title": "OpenGitOps principles",
               "url": "https://github.com/open-gitops/documents/blob/main/PRINCIPLES.md"
-            },
-            {
-              "title": "Flux documentation",
-              "url": "https://fluxcd.io/flux/"
             }
           ]
         },
@@ -2626,8 +2634,8 @@
           "explanation": "Burn-rate alerts compare how fast errors consume the error budget with the rate the SLO allows, so they react to sustained problems that threaten the objective and ignore harmless spikes. A per-minute error count is noisy, and node CPU or Pod restarts are causes or symptoms that do not measure user-facing reliability directly.",
           "references": [
             {
-              "title": "Prometheus: alerting practices",
-              "url": "https://prometheus.io/docs/practices/alerting/"
+              "title": "Google SRE workbook: alerting on SLOs",
+              "url": "https://sre.google/workbook/alerting-on-slos/"
             }
           ]
         },
@@ -2646,6 +2654,10 @@
           ],
           "explanation": "OpenCost allocates Kubernetes costs to namespaces, workloads and labels, supporting FinOps practices. Falco detects runtime threats, Harbor is a container registry and Linkerd is a service mesh.",
           "references": [
+            {
+              "title": "OpenCost documentation",
+              "url": "https://opencost.io/docs/"
+            },
             {
               "title": "CNCF projects",
               "url": "https://www.cncf.io/projects/"
@@ -2693,7 +2705,7 @@
           "references": [
             {
               "title": "CNCF Platforms white paper",
-              "url": "https://github.com/cncf/tag-app-delivery"
+              "url": "https://tag-app-delivery.cncf.io/whitepapers/platforms/"
             }
           ]
         },

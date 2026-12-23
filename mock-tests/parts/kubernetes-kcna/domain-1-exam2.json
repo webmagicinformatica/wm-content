@@ -165,17 +165,17 @@
     "exam": 2,
     "objective": "1.1 Kubernetes core concepts",
     "type": "single",
-    "prompt": "An operator installs a CustomResourceDefinition named `certificates.example.com`. What does this add to the cluster?",
+    "prompt": "A team installs a CRD named `certificates.example.com` and creates Certificate objects, but nothing happens: no certificates are issued. What is missing?",
     "options": [
-      "A new resource type in the API that you can create and list with kubectl",
-      "A new node that runs certificate workloads",
-      "A new namespace reserved for certificate objects",
-      "A new built-in controller compiled into kube-controller-manager"
+      "A controller (operator) that watches Certificate objects",
+      "A Service exposing the new type to the API server",
+      "A node label telling the scheduler where they run",
+      "A restart of kube-apiserver to load the type"
     ],
     "correct": [
       0
     ],
-    "explanation": "A CRD extends the Kubernetes API with a new resource type, stored like built-in objects and usable with kubectl; a custom controller (operator) usually acts on it. It doesn't add nodes or namespaces, and it doesn't change the built-in controller manager.",
+    "explanation": "A CRD only adds a new resource type to the API: objects are stored but nothing acts on them. A custom controller, often called an operator, watches those objects and does the work, such as issuing certificates. CRDs need no Service, node labels or API server restart.",
     "references": [
       {
         "title": "Custom resources",
@@ -187,17 +187,17 @@
     "exam": 2,
     "objective": "1.1 Kubernetes core concepts",
     "type": "single",
-    "prompt": "An application takes two minutes to load data at start-up. During that time it must not receive traffic, and the kubelet must not restart it for being slow. Which probes should the team configure?",
+    "prompt": "An application takes two minutes to load data at start-up. During that time it must not receive traffic. The team also wants a liveness probe to restart it if it hangs later, but the kubelet must not restart it for being slow at start-up. Which probes should the team configure?",
     "options": [
-      "A startup probe plus a readiness probe",
+      "A startup probe, plus readiness and liveness probes",
       "A liveness probe with a very short timeout",
-      "Only a readiness probe with `initialDelaySeconds: 0`",
+      "A readiness probe and a liveness probe, with no startup probe",
       "An exec liveness probe that always returns success"
     ],
     "correct": [
       0
     ],
-    "explanation": "A startup probe holds off liveness checks until the app has started, and a readiness probe keeps the Pod out of Service endpoints until it can serve. A short liveness timeout would restart the slow app, readiness alone doesn't protect against liveness restarts if one is set, and an always-passing liveness probe hides real failures.",
+    "explanation": "A startup probe holds off liveness checks until the app has started, a readiness probe keeps the Pod out of Service endpoints until it can serve, and the liveness probe then restarts it if it hangs. A short liveness timeout would restart the slow app, readiness and liveness without a startup probe would let liveness restart the app before it finishes loading, and an always-passing liveness probe hides real failures.",
     "references": [
       {
         "title": "Liveness, readiness and startup probes",
@@ -233,21 +233,25 @@
     "exam": 2,
     "objective": "1.1 Kubernetes core concepts",
     "type": "single",
-    "prompt": "A controller notices that a Pod it manages has a different label from the one in its template. In Kubernetes terms, what is the controller trying to do?",
+    "prompt": "A Deployment is deleted with the default cascading deletion. What happens to its ReplicaSets and their Pods?",
     "options": [
-      "Move the observed state toward the desired state",
-      "Store the desired state directly in the kubelet",
-      "Schedule the Pod onto a different node",
-      "Replace the API server's record with the node's"
+      "They are deleted too, because their owner references point to it",
+      "They keep running as orphans until a node restarts",
+      "They move to the default namespace for later reuse",
+      "They stay in etcd and restart on the next apply"
     ],
     "correct": [
       0
     ],
-    "explanation": "Controllers watch objects through the API server and act to make the current state match the declared desired state: the reconcile loop. They don't store state in the kubelet, scheduling is the scheduler's job, and the API server (backed by etcd) remains the source of truth.",
+    "explanation": "Each ReplicaSet has an owner reference to its Deployment, and each Pod to its ReplicaSet. With the default cascading deletion, the garbage collector deletes these dependents once the owner is gone. Orphaning happens only if you ask for it with `--cascade=orphan`; objects never move namespaces, and deleted objects are removed from etcd.",
     "references": [
       {
-        "title": "Controllers",
-        "url": "https://kubernetes.io/docs/concepts/architecture/controller/"
+        "title": "Garbage collection",
+        "url": "https://kubernetes.io/docs/concepts/architecture/garbage-collection/"
+      },
+      {
+        "title": "Owners and dependents",
+        "url": "https://kubernetes.io/docs/concepts/overview/working-with-objects/owners-dependents/"
       }
     ]
   },
@@ -317,7 +321,7 @@
       },
       {
         "title": "Version skew policy",
-        "url": "https://kubernetes.io/docs/setup/release/version-skew-policy/"
+        "url": "https://kubernetes.io/releases/version-skew-policy/"
       }
     ]
   },
@@ -413,21 +417,21 @@
     "exam": 2,
     "objective": "1.3 Scheduling",
     "type": "single",
-    "prompt": "A Pod sets requests equal to limits for both CPU and memory in every container. What QoS class does it get, and why does that matter?",
+    "prompt": "A namespace has a LimitRange with default CPU and memory requests and limits. A developer creates a Pod whose container sets no resources. What happens?",
     "options": [
-      "Guaranteed: it is among the last to be evicted under node pressure",
-      "Burstable: it may use any idle CPU on the node without limits",
-      "BestEffort: it is scheduled first when nodes are busy",
-      "Critical: it can preempt any other Pod on the node"
+      "Admission adds the LimitRange defaults to the container",
+      "The Pod is rejected because it has no requests set",
+      "The Pod runs as BestEffort with no limits at all",
+      "The scheduler sets requests from the node's average use"
     ],
     "correct": [
       0
     ],
-    "explanation": "Requests equal to limits for CPU and memory in all containers make a Pod Guaranteed, which is evicted last when a node runs short of resources. Burstable and BestEffort are lower classes, and preemption depends on PriorityClass, not QoS.",
+    "explanation": "The LimitRange admission controller fills in the namespace's default requests and limits for containers that don't set them, so the scheduler sees requests. Pods without resources are rejected only if a LimitRange or ResourceQuota requires values it cannot default; with defaults applied the Pod isn't BestEffort, and the scheduler never invents requests.",
     "references": [
       {
-        "title": "Pod quality of service classes",
-        "url": "https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/"
+        "title": "Limit Ranges",
+        "url": "https://kubernetes.io/docs/concepts/policy/limit-range/"
       }
     ]
   },
