@@ -62,7 +62,7 @@ If your Copilot plan includes Copilot cloud agent:
 
 If your plan doesn't include Copilot cloud agent:
 
-1. If you are an organization owner, open the organization's **Settings > Logs > Audit log** and filter with `actor:Copilot`. On a personal account, open **Settings > Security log** instead.
+1. If you are an organization owner, open the organization's **Settings > Archive > Logs > Audit log** and filter with `actor:Copilot`. On a personal account, open **Settings > Security log** instead.
 2. Note which events are recorded (for example, Copilot sessions or pull request actions) and the details each event lists. An empty result is also a valid finding.
 
 ## Check your work

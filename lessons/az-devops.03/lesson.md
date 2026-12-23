@@ -45,7 +45,7 @@ Permissions are set on many kinds of object, and most inherit from a parent:
 - **Organization** and **project**
 - **Repositories**: all repositories in the project, one repository, then each **branch**
 - **Pipelines**: all pipelines, folders, then each pipeline
-- **Environments** and **service connections**: role-based (for example Reader, User, Administrator)
+- **Environments** and **service connections**: role-based (for example User and Administrator)
 - **Area paths** and **iteration paths**: who can edit work items in each area, and who can plan iterations
 
 Assign permissions to groups, never to single users. Put **Microsoft Entra groups** inside Azure DevOps groups, so joining or leaving a team in Entra ID updates access everywhere.
@@ -75,7 +75,7 @@ A person's effective access is the highest role they get from any source. GitHub
 Asha's project has Contributors (all developers, from the Entra group `octo-devs`) and Contractors (an agency).
 
 1. Contributors: **Allow** Contribute on all repositories, inherited by `octo-app` and its branches.
-2. On the `main` branch, Contributors: **Not set** for Force push, so nobody can rewrite history.
+2. On the `main` branch, Contributors: **Not set** for Force push (the default), so developers can't rewrite its history.
 3. Contractors: **Deny** Contribute on the `payments` repository. A contractor who is also in Contributors can read it but can't push.
 4. Pipelines: job scope limited to the current project, and repository access protected.
 
@@ -83,7 +83,7 @@ Asha's project has Contributors (all developers, from the Entra group `octo-devs
 
 1. Open **Project settings > Permissions** and look at the members of Contributors and Readers.
 2. Open **Project settings > Repositories**, choose a repository, then **Security**. Select Contributors and read each permission and its state.
-3. Add a test group, set **Deny** on Contribute for one repository, add yourself, and use the permission view to see that Deny wins.
+3. Add a test group, set **Deny** on Contribute for one repository, and add a test user who is also in Contributors. Open that user in the repository's **Security** view to see that Deny wins. (Project Collection Administrators keep full control, so test with an ordinary user, not yourself.)
 4. Open **Project settings > Pipelines > Settings** and check both job scope and repository protection settings.
 5. Clean up: remove yourself from the test group and delete it.
 

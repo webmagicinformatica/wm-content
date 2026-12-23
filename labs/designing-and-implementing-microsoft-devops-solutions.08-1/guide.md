@@ -79,7 +79,7 @@ Replace the **Test** stage in `azure-pipelines.yml` with this one (keep Build an
         steps:
           - task: NodeTool@0
             inputs:
-              versionSpec: '20.x'
+              versionSpec: '22.x'
           - task: npmAuthenticate@0
             inputs:
               workingFile: .npmrc

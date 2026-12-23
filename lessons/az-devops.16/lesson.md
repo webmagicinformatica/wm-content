@@ -14,14 +14,14 @@ A **service connection** stores how Azure Pipelines signs in to an outside servi
 | **GitHub** | GitHub repositories |
 | **Generic** | Any service with a URL and a user name and password or token |
 
-There are more types, such as npm, NuGet and SSH. A connection belongs to one project, and you can share it with other projects that need the same access.
+A connection belongs to one project, and you can share it with other projects.
 
 ## How workload identity federation works
 
 **Workload identity federation** means Microsoft Entra ID trusts tokens that Azure DevOps signs, so no secret is stored anywhere.
 
 1. A job starts and runs a task that names an Azure Resource Manager service connection.
-2. Azure Pipelines creates a short-lived token. Its **issuer** identifies your Azure DevOps organization, and its **subject** names the organization, the project and the service connection, for example `sc://my-org/my-project/octo-app-prod`.
+2. Azure Pipelines gets a short-lived token for that service connection. Its **issuer** and **subject** identify the service connection. New connections use the Microsoft Entra issuer; the older Azure DevOps issuer is being retired. Copy both values from the connection's page.
 3. Microsoft Entra ID looks for a **federated credential** on an app registration or a managed identity. The token's issuer and subject must match what that credential expects.
 4. If they match, Microsoft Entra ID returns a short-lived access token, and the task calls Azure with it.
 
@@ -31,11 +31,9 @@ There is no secret to store, nothing to rotate and nothing useful to leak.
 
 - **Automatic**: Azure DevOps creates the app registration, the federated credential and a role assignment for you. You need rights to create app registrations in Microsoft Entra ID and to assign roles on the scope you choose.
 - **Manual**: when someone else manages identities. An administrator creates an app registration or a user-assigned managed identity, adds a federated credential with the issuer and subject that the new service connection shows, and assigns a role. You then finish the connection.
-- **Converting**: an existing Azure Resource Manager connection that uses a secret can be converted to federation from its page. For a limited time after converting you can revert if something breaks; check the current documentation for the details.
+- **Converting**: an existing Azure Resource Manager connection that uses a secret can be converted to federation with **Convert** on its page, if Azure DevOps created it automatically and only one project uses it. You can revert a converted connection to its secret within seven days.
 
 ## Securing a service connection
-
-A service connection is a key to your cloud, so treat it like one.
 
 - **Pipeline permissions**: leave **Grant access permission to all pipelines** off. Each pipeline then has to be authorised on its first run, and the connection's page lists the pipelines that use it.
 - **User permissions**: roles on the connection's **Security** page control who can use, manage or create connections.
@@ -107,4 +105,3 @@ In Microsoft Entra ID, the federated credential's subject names the repository a
 - **Service connection**: a stored, named way for Azure Pipelines to authenticate to an outside service.
 - **Workload identity federation**: trust between Microsoft Entra ID and an external token issuer, with no secret.
 - **Federated credential**: the issuer and subject an identity accepts tokens from.
-- **Personal access token (PAT)**: a scoped, expiring token that acts as a user.

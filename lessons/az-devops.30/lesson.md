@@ -61,7 +61,7 @@ stages:
           - script: echo "Deploy the application here"
 ```
 
-The `Database` stage deploys the DACPAC from the build artifact to Azure SQL, using the identity of the `sc-octo-app` service connection. The `production-db` environment carries the approval check. The `App` stage runs only after the database stage succeeds. The `SqlAzureDacpacDeployment@1` task runs on Windows agents. In GitHub Actions, the same step is `azure/sql-action` after `azure/login`, inside a job that uses a protected environment.
+The `Database` stage deploys the DACPAC from the build artifact (an artifact named `db`, published by an earlier build stage that isn't shown; a deployment job downloads it to `$(Pipeline.Workspace)/db`) to Azure SQL, using the identity of the `sc-octo-app` service connection. The `production-db` environment carries the approval check. The `App` stage runs only after the database stage succeeds. The `SqlAzureDacpacDeployment@1` task runs on Windows agents. In GitHub Actions, the same step is `azure/sql-action` after `azure/login`, inside a job that uses a protected environment.
 
 ## Expand and contract
 

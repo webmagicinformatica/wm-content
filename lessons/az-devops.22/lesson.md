@@ -12,7 +12,7 @@ Since 2025, Advanced Security for Azure DevOps comes as two products you can buy
 | Where it runs | Automatically in Azure Repos | Through tasks in Azure Pipelines |
 
 - Both are billed per **active committer**, to an Azure subscription you link. Check the current pricing page.
-- You turn them on per **repository**, per **project** or for the whole **organization**: in **Project settings > Repositories**, select a repository or the repositories list, and switch on each product under its settings. You can also have them turned on for new repositories automatically.
+- You turn them on per **repository** (**Project settings > Repos > Repositories**, select the repository, toggle the product, then **Begin billing**), per **project** (**Project settings > Repos**, **Settings** tab, **Enable all**) or for the whole **organization** (**Organization settings > Repositories**, **Enable all**). Project and organization settings can also turn them on automatically for new repositories or new projects.
 
 ## Secret protection
 
@@ -33,6 +33,8 @@ The **AdvancedSecurity-Dependency-Scanning@1** task finds the open-source packag
 3. **AdvancedSecurity-Codeql-Analyze@1** runs the queries and uploads the results.
 
 Both scanning tasks need Code Security turned on for the repository.
+
+This is the **advanced setup**. For a quicker start, Code Security also offers a **default setup**: CodeQL default setup detects the repository's languages and runs scheduled scans through Azure Pipelines with no YAML to write, and dependency scanning default setup adds the scanning task to pipelines that build the default branch. Move to the tasks when you need more control, such as custom build steps or scanning other branches.
 
 ## Alerts, dismissals and permissions
 

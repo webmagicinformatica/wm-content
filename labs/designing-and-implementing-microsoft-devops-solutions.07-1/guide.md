@@ -42,7 +42,7 @@ Work in your local clone of `az401-app` with the `package.json` from the pipelin
          - uses: actions/checkout@v4
          - uses: actions/setup-node@v4
            with:
-             node-version: '20'
+             node-version: '22'
          - run: npm install
          - run: npm run lint --if-present
          - run: npm test

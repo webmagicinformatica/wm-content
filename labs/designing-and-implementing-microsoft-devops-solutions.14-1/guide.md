@@ -7,7 +7,7 @@ Send telemetry from a small web app to Application Insights, explore it in the p
 ## Where and cost
 
 - Your Azure subscription: the Azure portal and Azure Cloud Shell (Bash).
-- About 30 minutes. A small lab stays within the free data allowance; the web app uses the Free (F1) tier. Delete everything at the end.
+- About 30 minutes. A small lab stays within the free data allowance, and the web app uses the Free (F1) tier. **The standard availability test is billed per test run** (check the current Azure Monitor pricing page); a few hours at a 5-minute frequency costs very little, but delete it at the end. If `NODE:22-lts` isn't offered, run `az webapp list-runtimes --os linux` and pick the newest Node LTS.
 
 ## Before you start
 
@@ -55,7 +55,7 @@ Use the resource group `rg-az401-labs`. If you still have the web app from the d
 
    ```bash
    npm pkg set scripts.start="node index.js"
-   az webapp up --name az401-mon-<your initials> --resource-group rg-az401-labs --runtime "NODE:20-lts" --sku F1
+   az webapp up --name az401-mon-<your initials> --resource-group rg-az401-labs --runtime "NODE:22-lts" --sku F1
    ```
 
 4. Add the connection string as an app setting:

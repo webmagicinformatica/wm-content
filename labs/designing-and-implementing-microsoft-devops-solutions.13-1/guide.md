@@ -29,12 +29,14 @@ You need admin rights on `az401-app`. Work from an up-to-date clone of `main`.
 
    ```bash
    git switch -c old-lodash
-   npm install lodash@4.17.15 --save
+   npm install lodash@4.17.15 --save --registry=https://registry.npmjs.org/
    git add package.json package-lock.json
    git commit -m "Add lodash 4.17.15 for the security lab"
    git push -u origin old-lodash
    gh pr create --fill
    ```
+
+   The `--registry` option skips the `az401-feed` entry in `.npmrc` from the packages lab, so your computer doesn't need to sign in to the feed. `gh pr create` needs the GitHub CLI; you can also open the pull request in the browser.
 
 2. On the pull request, open **Files changed** and select **Display the rich diff** on `package.json` (or `package-lock.json`). The dependency review shows lodash with its known vulnerabilities and severity.
 3. Merge the pull request (approve it with a second account if your ruleset needs one, or use **Merge without waiting for requirements** if you are an admin and the option is offered).

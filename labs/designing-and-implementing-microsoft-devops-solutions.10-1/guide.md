@@ -23,7 +23,7 @@ You need permission to create app registrations in Microsoft Entra ID and to ass
    - **Entity type:** **Branch**; **GitHub branch name:** `main`
    - **Name:** `az401-main`
 4. Select **Add**. Add a second credential the same way with **Entity type: Pull request** and name `az401-pr`, so pull request runs can sign in for what-if.
-5. Open **Resource groups > rg-az401-labs > Access control (IAM) > Add > Add role assignment**. Choose **Contributor**, then **Members > Select members**, search for `az401-github-deploy` and assign it.
+5. Open **Resource groups > rg-az401-labs > Access control (IAM) > Add > Add role assignment**. On the **Privileged administrator roles** tab, choose **Contributor**, then **Members > Select members**, search for `az401-github-deploy` and assign it.
 6. Note that **Certificates & secrets > Client secrets** stays empty.
 
 ## Add the repository variables

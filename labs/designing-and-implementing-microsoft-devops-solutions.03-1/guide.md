@@ -6,7 +6,7 @@ Document a release process in the Azure DevOps wiki with a Mermaid diagram, let 
 
 ## Where and cost
 
-- Your own computer (or a GitHub codespace) with Git, Node.js 20 or later and Visual Studio Code with GitHub Copilot, plus your Azure DevOps organization and GitHub account.
+- Your own computer (or a GitHub codespace) with Git, Node.js 22 or later and Visual Studio Code with GitHub Copilot, plus your Azure DevOps organization and GitHub account.
 - About 30 minutes. Copilot Free is enough; nothing here costs money.
 
 ## Before you start

@@ -46,7 +46,7 @@ A few days before the exam, more detail won't help much. What helps is knowing t
 | AI agents in CI | **GitHub Agentic Workflows**: Markdown compiled to `.lock.yml`, read-only by default, writes through safe outputs |
 | Packages | Azure Artifacts upstream sources; views `@Local`, `@Prerelease`, `@Release` |
 | Strategy | **Canary** for a traffic share, **blue-green** for a fast switch back, **rings** for user groups, **feature flags** to separate deploy from release |
-| Order and hotfixes | Database, then API, then front end; hotfix from the release tag through a short but gated pipeline, then merge back |
+| Order and hotfixes | Database, then API, then front end; hotfix upstream first (fix `main` by pull request, then cherry-pick into the release branch) and ship through a short but gated pipeline |
 | IaC and configuration | Bicep or Terraform with what-if or plan; App Configuration and Key Vault references |
 | Pipeline health | Analytics for pass rate and flaky tests; retention policies and leases |
 
@@ -68,7 +68,7 @@ A few days before the exam, more detail won't help much. What helps is knowing t
 
 - "no client secrets are stored" points to a service connection with **workload identity federation**.
 - "must use the approved template" points to `extends` plus a **required template** check on the production environment.
-- Wrong options to eliminate: a secret variable (still a stored secret), a variable group linked to Key Vault (still a stored credential), or an approval check alone (a person can't verify the template).
+- Wrong options to eliminate: a secret variable (still a stored secret), a variable group linked to Key Vault (it moves the app's secrets into a vault, but doesn't change how the service connection signs in), or an approval check alone (a person can't verify the template).
 
 ## Try it
 

@@ -19,7 +19,7 @@ Continue with `az401-app`, the pipeline from the earlier labs and the resource g
 1. In the Azure portal, select **Create a resource > Web App** and set:
    - **Resource group:** `rg-az401-labs`
    - **Name:** `az401-web-<your initials>` (must be unique)
-   - **Publish:** **Code**; **Runtime stack:** **Node 20 LTS**; **Operating System:** **Linux**
+   - **Publish:** **Code**; **Runtime stack:** **Node 22 LTS** (or the newest Node LTS the list offers); **Operating System:** **Linux**
    - **Pricing plan:** create a new plan, **Standard S1**
 2. Select **Review + create > Create**.
 3. Open the web app, go to **Deployment > Deployment slots > + Add slot**, name it `staging`, clone settings from the production slot, and select **Add**.
@@ -34,6 +34,10 @@ Continue with `az401-app`, the pipeline from the earlier labs and the resource g
 4. On the web app's **staging** slot, open **Settings > Identity**, turn **System assigned** to **On** and save. Do the same on the production slot.
 5. In the App Configuration store, open **Access control (IAM) > Add role assignment**, choose **App Configuration Data Reader** and add both managed identities.
 6. On both slots, open **Settings > Environment variables** and add `APPCONFIG_ENDPOINT` with the store's endpoint (from its **Overview**, for example `https://az401-config-ab.azconfig.io`).
+
+Leave **Deployment slot setting** unticked: both slots use the same store, so the value can move with a swap. A setting that must stay with one slot, such as a production database connection string, is marked as a deployment slot setting so a swap doesn't carry it across.
+
+A new role assignment can take a few minutes to take effect. If the app later fails to start with a 403 error from App Configuration, wait and restart the slot.
 
 ## Add code that reads the flag
 
@@ -58,11 +62,21 @@ Continue with `az401-app`, the pipeline from the earlier labs and the resource g
    const { load } = require('@azure/app-configuration-provider');
    const { FeatureManager, ConfigurationMapFeatureFlagProvider } = require('@microsoft/feature-management');
 
+   // The JavaScript library has no built-in percentage filter, so register one for the Microsoft.Percentage name.
+   class PercentageFilter {
+     name = 'Microsoft.Percentage';
+     evaluate(context) {
+       return Math.random() * 100 < Number(context.parameters.Value);
+     }
+   }
+
    async function main() {
      const settings = await load(process.env.APPCONFIG_ENDPOINT, new DefaultAzureCredential(), {
        featureFlagOptions: { enabled: true, refresh: { enabled: true, refreshIntervalInMs: 10000 } }
      });
-     const features = new FeatureManager(new ConfigurationMapFeatureFlagProvider(settings));
+     const features = new FeatureManager(new ConfigurationMapFeatureFlagProvider(settings), {
+       customFilters: [new PercentageFilter()]
+     });
      const app = express();
      app.get('/', async (req, res) => {
        await settings.refresh();
@@ -77,7 +91,7 @@ Continue with `az401-app`, the pipeline from the earlier labs and the resource g
 ## Create the service connection and deploy to staging
 
 1. In `az401-lab`, go to **Project settings > Service connections > New service connection > Azure Resource Manager**.
-2. Choose **Workload identity federation (automatic)**, scope **Subscription**, pick your subscription and the resource group `rg-az401-labs`. Name it `az401-azure` and save.
+2. Set **Identity type** to **App registration (automatic)** and **Credential** to **Workload identity federation**, scope **Subscription**, pick your subscription and the resource group `rg-az401-labs`. Name it `az401-azure` and save.
 3. Replace the **Deploy** stage in `azure-pipelines.yml`:
 
    ```yaml
@@ -91,6 +105,9 @@ Continue with `az401-app`, the pipeline from the earlier labs and the resource g
                deploy:
                  steps:
                    - checkout: self
+                   - task: npmAuthenticate@0
+                     inputs:
+                       workingFile: .npmrc
                    - script: npm install --omit=dev
                      displayName: 'Install production dependencies'
                    - task: AzureWebApp@1
@@ -104,7 +121,7 @@ Continue with `az401-app`, the pipeline from the earlier labs and the resource g
                        package: $(System.DefaultWorkingDirectory)
    ```
 
-   Replace `<your initials>` with your value. The `npmAuthenticate@0` step isn't needed here if your public packages are cached in the feed; if the install fails with an authentication error, add the same `npmAuthenticate@0` step before it.
+   Replace `<your initials>` with your value. The `npmAuthenticate@0` step is needed because the `.npmrc` from the packages lab sends `npm install` through `az401-feed`.
 4. Run the pipeline, approve **Deploy**, and select **Permit** if asked to allow the service connection.
 5. Browse `https://az401-web-<your initials>-staging.azurewebsites.net` (the slot's URL is on its **Overview**). Refresh several times: you see **Beta checkout** and **Classic checkout** in roughly equal numbers.
 

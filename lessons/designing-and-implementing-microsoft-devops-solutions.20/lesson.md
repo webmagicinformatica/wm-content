@@ -43,7 +43,7 @@ If the API health check fails, the `web` stage never starts. You can also add ch
 
 - **Drain before you update**: take an instance out of the load balancer, let open requests finish, update it, and put it back.
 - **Rolling deployments**: update a few instances at a time so the rest keep serving.
-- **Slot swap with warm-up**: deploy to a staging slot in Azure App Service; the swap warms up the new code before it takes production traffic, and you can set a custom warm-up path.
+- **Slot swap with warm-up**: deploy to a staging slot in Azure App Service; the swap warms up the new code before it takes production traffic, and you can set a custom warm-up path. Mark settings that belong to one slot, such as the production database connection string, as **deployment slot settings** so a swap doesn't carry them across.
 - **Backward-compatible database changes**: use expand and contract. First add the new column while the old one stays, deploy code that works with both, move the data, and remove the old column in a later release. Then the old and new code can run side by side during the rollout, and a rollback doesn't break on the schema.
 
 ## A hotfix path: upstream first

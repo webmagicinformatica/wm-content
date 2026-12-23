@@ -75,7 +75,7 @@ You need a data role yourself, such as Key Vault Secrets Officer, to run the sec
 
 ## Try it
 
-1. Run the commands above in a test resource group, with your own vault name (vault names are globally unique) and leave out `--enable-purge-protection` so you can clean up fully.
+1. Create a test resource group and a web app on a free plan, then run the commands above with your own names (set `DB_PASSWORD` to any test value first). Use your own vault name (vault names are globally unique) and leave out `--enable-purge-protection` so you can clean up fully.
 2. Open the web app's **Environment variables** page and check that the reference shows a green status.
 3. Update the secret, and look at its **Versions** list in the portal.
 4. Clean up: delete the resource group, then purge the soft-deleted vault from **Key vaults > Manage deleted vaults**.

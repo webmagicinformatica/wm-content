@@ -9,9 +9,9 @@ Defender for Cloud is Microsoft's cloud security posture and workload protection
 - **One inventory.** Connectors for **Azure DevOps**, **GitHub** and **GitLab** list your organizations, projects and repositories in one view, with their security coverage.
 - **Findings in one place.** Code, secret and dependency findings from GitHub Advanced Security and GitHub Advanced Security for Azure DevOps appear next to infrastructure-as-code (IaC) misconfigurations, grouped by severity.
 - **Posture recommendations.** Defender for Cloud checks how the DevOps platforms themselves are configured and recommends fixes, for example turning on secret scanning or adding branch protection.
-- **Code to cloud.** With the paid Defender CSPM plan, it can link a container image running in Azure back to the repository and pipeline that built it.
+- **Code to cloud.** With the paid Defender CSPM plan and the Microsoft Security DevOps extension (Azure DevOps) or action (GitHub) in the pipeline, it can link a container image running in Azure back to the repository and pipeline that built it.
 
-Defender for Cloud doesn't replace your scanners. GitHub Advanced Security still finds the exposed secret; Defender for Cloud collects that result, adds context and shows it beside your cloud findings.
+Defender for Cloud doesn't replace your scanners: it collects their results and adds context.
 
 ## How the connection works
 
@@ -44,19 +44,19 @@ Support is limited to Azure DevOps Services, GitHub Enterprise Cloud and GitLab 
 | DevOps inventory | Yes | Yes |
 | DevOps posture recommendations | Yes | Yes |
 | Code, secret, dependency and IaC findings | Yes | Yes |
-| Pull request annotations | No | Yes |
+| Pull request annotations (Azure DevOps, IaC findings) | No | Yes |
 | Code-to-cloud mapping | No | Yes |
 | Attack path analysis | No | Yes |
 
-The findings still have to come from a scanner: GitHub Advanced Security, GitHub Advanced Security for Azure DevOps, or Defender for Cloud's own scanning. Agentless code scanning, which needs no pipeline change, was still in preview at the time of writing. For Defender CSPM prices, check the current pricing page.
+The findings still have to come from a scanner: GitHub Advanced Security, GitHub Advanced Security for Azure DevOps, the Microsoft Security DevOps extension or action, or Defender for Cloud's agentless code scanning, which needs no pipeline change and is in preview; check its current status. For Defender CSPM prices, check the current pricing page.
 
 ## Worked example: code to cloud
 
-A team keeps an API in an Azure DevOps repository. Azure Pipelines builds a container image, pushes it to Azure Container Registry, and the image runs in Azure Kubernetes Service.
+A team keeps an API in an Azure DevOps repository. Azure Pipelines, with the Microsoft Security DevOps extension, builds a container image, pushes it to Azure Container Registry, and the image runs in Azure Kubernetes Service.
 
 With the Azure DevOps connector and Defender CSPM turned on, Defender for Cloud records which pipeline built which image. When it finds a critical vulnerability in the running container, the finding shows the repository behind it. An attack path can then show that the vulnerable container is exposed to the internet and can reach a database.
 
-The security team sees the risk in the posture view and sets priorities. The developer sees the same issue as an annotation on their next pull request and fixes it in the code, not in the running cluster. Security watches posture; developers fix in their pull requests.
+The security team sees the risk in the posture view and sets priorities. The developer sees which repository the finding traces back to and fixes it in the code, not in the running cluster. Infrastructure-as-code misconfigurations in that repository also appear as annotations on their pull requests. Security watches posture; developers fix in their pull requests.
 
 ## Try it
 
@@ -73,7 +73,7 @@ You need an Azure subscription and an Azure DevOps organization where you are a 
 
 - Connecting Azure DevOps needs Project Collection Administrator with Basic access, and third-party application access via OAuth turned on.
 - Connecting GitHub needs an organization owner to install the app.
-- Pull request annotations, code-to-cloud mapping and attack paths need the paid Defender CSPM plan; inventory, recommendations and findings work with foundational CSPM.
+- Pull request annotations (Azure DevOps, for IaC findings), code-to-cloud mapping and attack paths need the paid Defender CSPM plan; inventory, recommendations and findings work with foundational CSPM.
 - Exposed-secret and dependency findings come from GitHub Advanced Security or GitHub Advanced Security for Azure DevOps; Defender for Cloud shows them in one place.
 - Security Reader is enough to view DevOps findings.
 
