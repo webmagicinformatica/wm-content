@@ -90,7 +90,7 @@ spec:
 Test from a throwaway Pod:
 
 ```bash
-kubectl run dnstest --image=busybox:1.28 --rm -it --restart=Never -- nslookup kubernetes.default
+kubectl run dnstest --image=busybox:1.36 --rm -it --restart=Never -- nslookup kubernetes.default.svc.cluster.local
 ```
 
 A working cluster answers with the `kubernetes` Service's ClusterIP. If it times out, work through the usual causes:
@@ -113,7 +113,7 @@ The pattern tells you the layer: if even `kubernetes.default` fails, look at Cor
 ## Exam tips
 
 - The full form is `<service>.<namespace>.svc.cluster.local`; write it in full when a task asks for an exact name.
-- Use `busybox:1.28` for `nslookup`; some newer busybox builds give confusing output.
+- With busybox's `nslookup`, look up full names such as `kubernetes.default.svc.cluster.local`; its handling of short names and search domains is unreliable.
 - If names fail but IPs work, check CoreDNS Pods, the Corefile and NetworkPolicies on port 53, in that order.
 - The ConfigMap is `coredns`; the Service is `kube-dns`. Both are in `kube-system`.
 

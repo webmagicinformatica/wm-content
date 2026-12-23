@@ -150,7 +150,7 @@ The same applies to a route sending traffic to a Service in another namespace (`
 
 ## Other route kinds
 
-**GRPCRoute** is in the standard channel and matches gRPC services and methods. TCPRoute and UDPRoute are in the experimental channel, and other kinds such as TLSRoute have been moving to standard; check the Gateway API docs for their current status before you rely on them.
+**GRPCRoute** is in the standard channel and matches gRPC services and methods. TLSRoute joined the standard channel in Gateway API v1.5, and TCPRoute and UDPRoute in v1.6. Check which route kinds your implementation supports before you rely on them.
 
 ## Try it
 
