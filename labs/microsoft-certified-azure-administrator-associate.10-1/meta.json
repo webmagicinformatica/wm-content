@@ -1,0 +1,21 @@
+{
+  "key": "microsoft-certified-azure-administrator-associate.10-1",
+  "course": "microsoft-certified-azure-administrator-associate",
+  "title": "Lab: Create a VM with encryption at host, add a data disk and resize it",
+  "env": "console",
+  "where": "your own Azure subscription: the Azure portal and Azure Cloud Shell (Bash) in your browser",
+  "ui_share": "50%",
+  "minutes": 30,
+  "steps": [
+    "Register the feature once: az feature register --namespace Microsoft.Compute --name EncryptionAtHost, wait until az feature show reports Registered, then az provider register -n Microsoft.Compute.",
+    "Create a small Linux VM: az vm create -g rg-az104-labs -n vm-lab1 --image Ubuntu2404 --size Standard_B2s --admin-username azureuser --generate-ssh-keys --public-ip-address \"\" --encryption-at-host true.",
+    "Check it: az vm show -g rg-az104-labs -n vm-lab1 --query securityProfile.encryptionAtHost.",
+    "Add a 4 GiB Standard SSD data disk: az vm disk attach -g rg-az104-labs --vm-name vm-lab1 --name vm-lab1-data --new --size-gb 4 --sku StandardSSD_LRS.",
+    "List the sizes it can move to (az vm list-vm-resize-options -g rg-az104-labs -n vm-lab1 -o table | head) and resize to Standard_B2ms with az vm resize.",
+    "Use Run Command to see the new disk without SSH: az vm run-command invoke -g rg-az104-labs -n vm-lab1 --command-id RunShellScript --scripts \"lsblk\".",
+    "Deallocate the VM: az vm deallocate -g rg-az104-labs -n vm-lab1, and see its power state."
+  ],
+  "done_when": "encryptionAtHost is true, lsblk shows a 4G disk, the size is Standard_B2ms and the VM is deallocated.",
+  "cleanup": "Delete the VM and its disks and NIC: az vm delete -g rg-az104-labs -n vm-lab1 --yes, then az disk delete for the OS and data disks and az network nic/vnet/nsg delete for what az vm create made (or delete and recreate rg-az104-labs). A B2s VM costs a few cents an hour.",
+  "guide": "guide.md"
+}

@@ -1,0 +1,446 @@
+{
+  "course_slug": "aws-devops-engineer-professional-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/aws-devops-engineer-professional-exam-prep",
+  "lesson_title": "EC2 Auto Scaling in depth: target tracking, step, scheduled and predictive scaling, warm pools and lifecycle hooks",
+  "course_title": "AWS Certified DevOps Engineer – Professional (DOP-C02) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "EC2 Auto Scaling in depth: target tracking, step, scheduled and predictive scaling, warm pools and",
+    "description": "How to choose a scaling metric and policy for an EC2 Auto Scaling group, from target tracking to predictive scaling. It shows how lifecycle hooks and warm pools make instances start fast and stop cleanly, and how health checks and mixed instances policies keep the group healthy.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/aws-devops-engineer-professional-exam-prep\n\nBrand: WebMagic Informatica\n\n#AWS #DevOps #AutoScaling #WebMagicInformatica",
+    "tags": [
+      "EC2 Auto Scaling lifecycle hooks",
+      "warm pools Auto Scaling",
+      "target tracking scaling policy",
+      "predictive scaling",
+      "SQS backlog per instance",
+      "step scaling vs simple scaling",
+      "price-capacity-optimized Spot",
+      "ELB health checks Auto Scaling",
+      "AWS DevOps Engineer Professional",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "aws-devops.20",
+    "title": "EC2 Auto Scaling in depth: target tracking, step, scheduled and predictive scaling, warm pools and lifecycle hooks",
+    "subtitle": "Scale on the right metric, start fast, stop cleanly",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Every weekday morning your traffic triples. The group adds instances, but each one takes minutes to get ready, and users wait."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Here's how to make an Auto Scaling group scale on the right signal, start instances fast, and stop them cleanly."
+      },
+      {
+        "id": "m1",
+        "scene": "metric",
+        "emo": "calm",
+        "text": "Average CPU utilization works when the work is CPU-bound. More instances share the load, and the number drops."
+      },
+      {
+        "id": "m2",
+        "scene": "metric",
+        "emo": "calm",
+        "text": "For a web tier behind an Application Load Balancer, request count per target is often better: the requests each instance handles."
+      },
+      {
+        "id": "m3",
+        "scene": "metric",
+        "emo": "calm",
+        "text": "Queue workers need a custom metric: visible messages divided by running instances. Set the target to what one instance can clear in time."
+      },
+      {
+        "id": "m4",
+        "scene": "metric",
+        "emo": "calm",
+        "text": "The test is simple. A good metric rises with load and falls as instances are added. If it doesn't, the group scales at the wrong moments."
+      },
+      {
+        "id": "p1",
+        "scene": "policies",
+        "emo": "calm",
+        "text": "Target tracking is the default choice. Like a thermostat, it adds or removes capacity to hold the metric near the value you set."
+      },
+      {
+        "id": "p2",
+        "scene": "policies",
+        "emo": "calm",
+        "text": "Step scaling uses CloudWatch alarms and adds more capacity for a bigger breach. Simple scaling, one alarm and one adjustment with a cooldown, is the legacy form."
+      },
+      {
+        "id": "p3",
+        "scene": "policies",
+        "emo": "calm",
+        "text": "Scheduled actions change minimum, maximum or desired capacity at set times, for a sale or a daily pattern you already know."
+      },
+      {
+        "id": "p4",
+        "scene": "policies",
+        "emo": "calm",
+        "text": "Predictive scaling forecasts load from history and launches capacity before it's needed. Paired with target tracking, it covers what the forecast misses."
+      },
+      {
+        "id": "p6",
+        "scene": "policies",
+        "emo": "calm",
+        "text": "You can combine policies. A forecast launches capacity before nine o'clock, and target tracking handles any surprise on top of it."
+      },
+      {
+        "id": "p5",
+        "scene": "policies",
+        "emo": "calm",
+        "text": "Instance warm-up tells the group how long a new instance needs before its metrics count, so it doesn't keep adding instances while the first ones start."
+      },
+      {
+        "id": "g1",
+        "scene": "graph",
+        "emo": "calm",
+        "text": "Picture a load graph. As requests rise, the metric moves above its target, and target tracking scales out."
+      },
+      {
+        "id": "g2",
+        "scene": "graph",
+        "emo": "calm",
+        "text": "A launch lifecycle hook holds each new instance in Pending Wait while your automation installs software, before it takes any traffic.",
+        "cap": "A launch lifecycle hook holds each new instance in Pending:Wait while your automation installs software, before it takes any traffic."
+      },
+      {
+        "id": "g3",
+        "scene": "graph",
+        "emo": "calm",
+        "text": "With a warm pool, those slow first steps already happened. A stopped instance that was prepared earlier starts and joins the group far faster."
+      },
+      {
+        "id": "g4",
+        "scene": "graph",
+        "emo": "calm",
+        "text": "When the morning peak passes, the metric drops below its target and the group scales in. A termination hook holds each leaving instance in Terminating Wait so it can finish its jobs and copy its logs first.",
+        "cap": "When the morning peak passes, the metric drops below its target and the group scales in. A termination hook holds each leaving instance in Terminating:Wait so it can finish its jobs and copy its logs first."
+      },
+      {
+        "id": "g5",
+        "scene": "graph",
+        "emo": "calm",
+        "text": "That one change fixes the evening problem from the start: instances no longer disappear in the middle of their work."
+      },
+      {
+        "id": "k1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "First, a hook on the launch transition. It waits up to six hundred seconds, and if nobody answers, the default result abandons the instance.",
+        "cap": "First, a hook on the launch transition. It waits up to 600 seconds, and if nobody answers, the default result abandons the instance."
+      },
+      {
+        "id": "k2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "When the install finishes, your automation calls complete lifecycle action with continue, and the instance goes into service. A termination hook works the same way to drain work.",
+        "cap": "When the install finishes, your automation calls complete-lifecycle-action with CONTINUE, and the instance goes into service. A termination hook works the same way to drain work."
+      },
+      {
+        "id": "k3",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Last, a warm pool of stopped instances, with at least two kept ready. Stopped instances cost storage, but not instance hours."
+      },
+      {
+        "id": "h1",
+        "scene": "health",
+        "emo": "calm",
+        "text": "By default the group only uses EC2 status checks. Add ELB health checks, so an instance whose application fails is replaced too."
+      },
+      {
+        "id": "h5",
+        "scene": "health",
+        "emo": "calm",
+        "text": "Think of the two checks as two questions. Is the machine running, and is the application on it actually answering requests?"
+      },
+      {
+        "id": "h2",
+        "scene": "health",
+        "emo": "calm",
+        "text": "The health check grace period gives new instances time to start. Make it too short, and healthy instances get replaced in a loop."
+      },
+      {
+        "id": "h3",
+        "scene": "health",
+        "emo": "calm",
+        "text": "A mixed instances policy combines several instance types with On-Demand and Spot. The price capacity optimized strategy picks Spot pools with spare capacity at a low price.",
+        "cap": "A mixed instances policy combines several instance types with On-Demand and Spot. The price-capacity-optimized strategy picks Spot pools with spare capacity at a low price."
+      },
+      {
+        "id": "h4",
+        "scene": "health",
+        "emo": "calm",
+        "text": "Capacity Rebalancing launches a replacement when a Spot instance is at higher risk of interruption. When launches fail, the activity history names the cause: a quota, capacity, a missing AMI or a template error."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Queue workers scale on CPU, but jobs pile up while CPU stays low. What should the group scale on?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Queue backlog per instance, a custom metric of visible messages divided by running instances. It moves with the real work waiting."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, scale on a metric that moves with load, start with target tracking, and add predictive scaling for regular patterns."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Use lifecycle hooks to prepare and drain instances, and warm pools when slow start-up makes scale-out late."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Look at one of your groups and ask whether its metric really falls when you add an instance."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "EC2 Auto Scaling in depth",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "metric",
+        "template": "bullets",
+        "title": "Pick a metric that moves with load",
+        "items": [
+          "**CPU utilization** for CPU-bound work",
+          "**RequestCountPerTarget** for web tiers",
+          "**Backlog per instance** for queue workers",
+          "The metric must **fall** as you add instances"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "CPU",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "request",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "divided",
+            "action": "show"
+          },
+          {
+            "line": "m4",
+            "keyword": "falls",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "policies",
+        "template": "bullets",
+        "title": "Scaling policies",
+        "items": [
+          "**Target tracking**: hold a metric at a target",
+          "**Step scaling**: bigger breach, bigger step",
+          "**Scheduled**: known times and events",
+          "**Predictive**: forecast from history"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "thermostat",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "bigger",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "times",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "forecasts",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "graph",
+        "template": "diagram",
+        "title": "Capacity follows load",
+        "items": [
+          "Load rises -> Metric above target",
+          "Metric above target -> Scale out",
+          "Scale out -> Pending:Wait: lifecycle hook",
+          "Warm pool -> InService: faster than a cold launch"
+        ],
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "rise",
+            "action": "show"
+          },
+          {
+            "line": "g1",
+            "keyword": "scales",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "hook",
+            "action": "show"
+          },
+          {
+            "line": "g3",
+            "keyword": "pool",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "Hooks and a warm pool",
+        "items": [
+          "Notifications via **EventBridge** or **SNS**",
+          "Termination hooks drain work"
+        ],
+        "code": "aws autoscaling put-lifecycle-hook \\\n  --auto-scaling-group-name web-asg \\\n  --lifecycle-hook-name install-agent \\\n  --lifecycle-transition autoscaling:EC2_INSTANCE_LAUNCHING \\\n  --heartbeat-timeout 600 --default-result ABANDON\n\naws autoscaling complete-lifecycle-action \\\n  --auto-scaling-group-name web-asg \\\n  --lifecycle-hook-name install-agent \\\n  --instance-id i-0123456789abcdef0 \\\n  --lifecycle-action-result CONTINUE\n\naws autoscaling put-warm-pool \\\n  --auto-scaling-group-name web-asg --pool-state Stopped --min-size 2",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "launch",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "complete",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "warm",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "health",
+        "template": "bullets",
+        "title": "Health checks and mixed capacity",
+        "items": [
+          "Add **ELB health checks** to the group",
+          "Set a realistic **grace period**",
+          "**Price-capacity-optimized** Spot allocation",
+          "**Capacity Rebalancing** before interruption"
+        ],
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "ELB",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "grace",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "optimized",
+            "action": "show"
+          },
+          {
+            "line": "h4",
+            "keyword": "Rebalancing",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Queue workers scale on CPU, but jobs pile up while CPU stays low. What should the group scale on?",
+        "items": [
+          "Network bytes in per instance",
+          "Queue backlog per instance",
+          "A schedule every hour",
+          "Average memory utilization"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "backlog",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Scale on a metric that **moves with load**",
+          "**Target tracking** first, predictive for patterns",
+          "**Lifecycle hooks** for start-up and drain",
+          "**Warm pools** make scale-out fast"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "moves",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "target",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "hooks",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "pools",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

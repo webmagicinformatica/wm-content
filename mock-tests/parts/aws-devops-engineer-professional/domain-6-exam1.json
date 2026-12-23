@@ -1,0 +1,304 @@
+[
+  {
+    "exam": 1,
+    "objective": "6.1 Human access at scale",
+    "type": "single",
+    "prompt": "A company has 70 accounts and uses an external identity provider. Engineers need read-only access to all accounts and administrator access only to their team's development accounts, with no IAM users. Access must follow group membership in the identity provider. What should the DevOps engineer configure?",
+    "options": [
+      "An IAM user per engineer in a central account with roles to assume in each account",
+      "IAM Identity Center connected to the IdP, with group-based permission set assignments",
+      "SAML federation configured separately in each of the 70 accounts",
+      "A shared administrator role whose credentials are stored in Secrets Manager"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**IAM Identity Center** connects to the external identity provider (with SCIM for groups) and assigns **permission sets** to groups for chosen accounts, creating the roles in each account. Changing group membership in the IdP changes access.\n\n- IAM users are what the company wants to avoid.\n- Per-account SAML federation is 70 configurations to maintain.\n- Shared credentials remove accountability.",
+    "references": [
+      {
+        "title": "What is IAM Identity Center?",
+        "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html"
+      },
+      {
+        "title": "Permission sets",
+        "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetsconcept.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "6.1 Safe delegation",
+    "type": "single",
+    "prompt": "Developers need to create IAM roles for their Lambda functions without help from the security team. Security must make sure no developer can create a role with more permissions than an approved policy, or remove that limit later. What should the DevOps engineer implement?",
+    "options": [
+      "An SCP that denies `iam:CreateRole` in the developers' accounts",
+      "A required permissions boundary on every role they create",
+      "An IAM Access Analyzer policy check that runs every night",
+      "A session policy applied when developers sign in through Identity Center"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Developers' policy allows `iam:CreateRole` only with the condition `iam:PermissionsBoundary` set to the approved **permissions boundary**, and denies removing or changing the boundary. Roles they create can never exceed it.\n\n- Denying role creation blocks the work entirely.\n- A nightly check finds problems after the fact.\n- A session policy limits the developer's session but not the roles they create.",
+    "references": [
+      {
+        "title": "Permissions boundaries for IAM entities",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "6.1 Attribute-based access",
+    "type": "single",
+    "prompt": "Hundreds of project teams share a few AWS accounts. Each team must manage only the EC2 instances and Secrets Manager secrets tagged with its own `project` value, and new projects are created every week. The security team wants one policy that never needs updating. What should the DevOps engineer use?",
+    "options": [
+      "One customer managed policy per project, listing that project's resource ARNs",
+      "A policy with conditions matching `aws:ResourceTag/project` to `${aws:PrincipalTag/project}`",
+      "A separate AWS account for each project, created by Account Factory",
+      "A permissions boundary per project that lists its resources"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**ABAC** compares the principal's tag with the resource's tag, so one policy works for every project, including new ones. Teams also need to be prevented from changing the `project` tag on resources.\n\n- Per-project policies and boundaries must be updated constantly.\n- An account per project might be a good long-term design, but it isn't one policy in the shared accounts.",
+    "references": [
+      {
+        "title": "Define permissions based on attributes with ABAC authorization",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_attribute-based-access-control.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "6.1 Third-party access",
+    "type": "single",
+    "prompt": "A SaaS monitoring vendor needs read-only access to a company's CloudWatch metrics through an IAM role. Security worries that another customer of the vendor could trick the vendor into reading this company's data. What should the DevOps engineer add to the role's trust policy?",
+    "options": [
+      "A condition on `aws:SourceIp` with the company's office range",
+      "A condition requiring an `sts:ExternalId` that the vendor gives this company",
+      "A condition on `aws:MultiFactorAuthPresent`",
+      "A condition on `aws:PrincipalOrgID` for the company's organization"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "An **external ID** that is unique to this customer must be passed when the vendor assumes the role, which prevents the **confused deputy** problem.\n\n- The vendor calls from its own network, not the office range.\n- The vendor's systems don't sign in with MFA.\n- The vendor isn't in the company's organization.",
+    "references": [
+      {
+        "title": "Access to AWS accounts owned by third parties",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "6.1 Machine credentials",
+    "type": "single",
+    "prompt": "A database password used by 30 ECS services must change every 30 days without downtime and without anyone handling the new value. What should the DevOps engineer implement?",
+    "options": [
+      "A Parameter Store `SecureString` updated by an engineer each month",
+      "A Secrets Manager secret with automatic rotation, read at runtime",
+      "A KMS key with automatic rotation that encrypts the password",
+      "An environment variable in each task definition updated by the pipeline"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Secrets Manager rotation** changes the password in the database and the secret on a schedule (managed rotation or a rotation function), and services fetch the current value at runtime or through ECS secret injection on new tasks.\n\n- Manual updates mean people handle the secret.\n- KMS key rotation changes key material, not the password.\n- Environment variables in task definitions are visible and need redeployments.",
+    "references": [
+      {
+        "title": "Rotate AWS Secrets Manager secrets",
+        "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "6.2 Cross-account encryption",
+    "type": "single",
+    "prompt": "An application in account A writes objects to an S3 bucket in account B, encrypted with a customer managed KMS key that lives in account B. The writes fail with an access denied error from KMS, although the bucket policy allows account A's role. What should the DevOps engineer change?",
+    "options": [
+      "Switch the bucket to SSE-S3 and remove the KMS key",
+      "Allow the role in the key policy and in its own IAM policy",
+      "Create a replica of the key in account A with the same key ID",
+      "Add the role to the bucket's access control list with full control"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Cross-account use of a KMS key needs both the **key policy** in the key's account allowing the other account's principal, and an **IAM policy** in that account allowing the KMS actions (such as `kms:GenerateDataKey` and `kms:Decrypt`).\n\n- Dropping KMS may break the encryption requirement.\n- Multi-Region replica keys are in the same account, not another one.\n- Bucket ACLs don't give access to the key.",
+    "references": [
+      {
+        "title": "Allowing users in other accounts to use a KMS key",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying-external-accounts.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "6.2 Web protection",
+    "type": "single",
+    "prompt": "An API behind an Application Load Balancer is hit by credential-stuffing bursts from a changing set of IP addresses, each sending hundreds of login attempts a minute. The team wants to block such sources automatically without blocking normal users. What should the DevOps engineer configure?",
+    "options": [
+      "A security group rule that denies the attacking IP addresses",
+      "A WAF web ACL with a rate-based rule for the login path",
+      "A network ACL with deny rules for each country the attacks come from",
+      "An AWS Shield Advanced subscription without any WAF rules"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **rate-based rule** counts requests per IP address (or another key) and blocks those over the limit, and a scope-down statement can limit it to the login path. The AWS WAF bot control and account takeover prevention rule groups can add more protection.\n\n- Security groups only allow traffic; they can't deny specific addresses.\n- Network ACLs match IP ranges, not countries, have a small rule limit, and can't react to changing sources.\n- Shield Advanced focuses on DDoS; application-layer rules still come from WAF.",
+    "references": [
+      {
+        "title": "Using rate-based rule statements in AWS WAF",
+        "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "6.2 Network controls",
+    "type": "single",
+    "prompt": "Workloads in 20 VPCs must reach only a list of approved internet domains, all traffic must be inspected with intrusion prevention rules, and the rules must be managed centrally. Which approach fits?",
+    "options": [
+      "Security groups in each VPC with the approved domain names in the rules",
+      "Network Firewall in a central inspection VPC, with Firewall Manager",
+      "Network ACLs in every subnet with a rule per domain",
+      "An AWS WAF web ACL attached to each VPC's internet gateway"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Network Firewall** filters by domain and runs Suricata-compatible intrusion prevention rules. A central inspection VPC with a **transit gateway**, and **Firewall Manager** policies, apply it consistently.\n\n- Security groups and network ACLs work with IP addresses and ports, not domains.\n- AWS WAF protects web applications and can't attach to an internet gateway.",
+    "references": [
+      {
+        "title": "What is AWS Network Firewall?",
+        "url": "https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "6.2 Encryption in transit",
+    "type": "multiple",
+    "prompt": "Auditors found that some clients reach an S3 bucket over HTTP and that an internal API's load balancer accepts old TLS versions. The company must require modern encryption in transit for both. Which actions meet these requirements? (Choose two.)",
+    "options": [
+      "Add a bucket policy statement that denies requests when `aws:SecureTransport` is false",
+      "Set an HTTPS listener security policy on the load balancer that allows only TLS 1.2 or later",
+      "Turn on S3 default encryption with SSE-KMS for the bucket",
+      "Turn on S3 Object Lock in compliance mode for the bucket",
+      "Use an ACM certificate with a longer validity period on the load balancer"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "A **deny on `aws:SecureTransport` false** blocks plain HTTP requests to the bucket. The load balancer's **TLS security policy** controls which protocol versions and ciphers are accepted.\n\n- Default encryption protects data at rest.\n- Object Lock prevents deletion.\n- Certificate validity doesn't change the allowed TLS versions.",
+    "references": [
+      {
+        "title": "Security best practices for Amazon S3",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html"
+      },
+      {
+        "title": "Security policies for your Application Load Balancer",
+        "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "6.2 Security at scale",
+    "type": "single",
+    "prompt": "The security team wants the same security standards and controls turned on in every account and Region of the organization, with different settings for the sandbox OU, and new accounts covered automatically. They work from a delegated administrator account. What should they use?",
+    "options": [
+      "A Lambda function that enables standards in each account every night",
+      "Security Hub CSPM central configuration with policies associated to OUs",
+      "AWS Config conformance packs deployed from each account",
+      "An SCP that requires Security Hub to be turned on"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Central configuration** lets the delegated administrator create configuration policies (services, standards and controls) and associate them with the organization, OUs or accounts across Regions, and new accounts inherit them.\n\n- A nightly function is custom work.\n- Conformance packs deploy Config rules, not Security Hub standards.\n- SCPs can't turn services on.",
+    "references": [
+      {
+        "title": "Understanding central configuration in Security Hub CSPM",
+        "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/central-configuration-intro.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "6.3 Unused access",
+    "type": "single",
+    "prompt": "An audit requires the company to find IAM roles, access keys and permissions that haven't been used for 90 days across all accounts, and to review them every month. What should the DevOps engineer set up?",
+    "options": [
+      "Credential reports downloaded from each account every month",
+      "An IAM Access Analyzer unused access analyzer for the organization",
+      "CloudTrail Insights in every account",
+      "AWS Trusted Advisor checks in the management account"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "An **unused access analyzer** with the organization as its zone of trust reports unused roles, access keys, passwords and permissions, using a tracking period you choose.\n\n- Credential reports cover only users and must be collected per account.\n- CloudTrail Insights detects unusual call volumes, not unused access.\n- Trusted Advisor has limited IAM checks.",
+    "references": [
+      {
+        "title": "Findings for external and unused access",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-findings.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "6.3 Responding to exposed keys",
+    "type": "multiple",
+    "prompt": "AWS notifies a company that an IAM user's access key was published in a public code repository. The DevOps engineer must contain the risk quickly and find out what the key was used for. Which actions should come first? (Choose two.)",
+    "options": [
+      "Deactivate the exposed access key",
+      "Review CloudTrail events made with the key to find and undo unauthorized activity",
+      "Delete the public repository before taking any action in AWS",
+      "Wait for the AWS quarantine policy to remove the risk automatically",
+      "Turn on GuardDuty in the account to stop the key from working"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "**Deactivate** the key at once to stop further use, then use **CloudTrail** (event history, or Athena over the trail's logs) to see what it did and clean up anything created, such as instances or users. Then rotate to a new credential, ideally a role instead of a key.\n\n- Removing the repository doesn't stop copies already taken.\n- AWS may attach a quarantine policy, but it limits only some actions; you must still act.\n- GuardDuty detects activity but doesn't disable keys.",
+    "references": [
+      {
+        "title": "What to do if you inadvertently expose an AWS access key",
+        "url": "https://aws.amazon.com/blogs/security/what-to-do-if-you-inadvertently-expose-an-aws-access-key/"
+      },
+      {
+        "title": "Manage access keys for IAM users",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "6.3 Threat detection at scale",
+    "type": "single",
+    "prompt": "GuardDuty must run in every account and Region of an organization, including new accounts, and its findings must reach one security account that starts automated responses. What should the DevOps engineer configure?",
+    "options": [
+      "A GuardDuty delegated administrator with auto-enable, and EventBridge rules in that account",
+      "GuardDuty turned on by each account owner, with findings emailed to security",
+      "A CloudFormation StackSet that creates a detector in each account each month",
+      "AWS Config rules that check whether GuardDuty is turned on"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **delegated administrator** manages GuardDuty for the organization in each Region, **auto-enable** covers new accounts, and member findings appear in the administrator account, where **EventBridge** rules start responses.\n\n- Relying on account owners leaves gaps.\n- StackSets can create detectors but don't make the central administrator relationship.\n- Config rules only report.",
+    "references": [
+      {
+        "title": "Managing GuardDuty accounts with AWS Organizations",
+        "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_organizations.html"
+      }
+    ]
+  }
+]

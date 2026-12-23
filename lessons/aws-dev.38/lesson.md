@@ -7,7 +7,7 @@ A team builds their app three times: once for test, once for staging and once fo
 - A **pipeline** is a series of **stages** (Source, Build, Test, Deploy-Staging, Approve, Deploy-Prod).
 - Each stage holds one or more **actions**, which can run in sequence or in parallel.
 - Actions pass **artifacts** to each other through an **Amazon S3 artifact store** (encrypted with KMS). The Build action's output artifact becomes the Deploy action's input.
-- A stage runs one execution at a time; **execution modes** on V2 pipelines decide what happens when a new change arrives: **superseded** (newer replaces older), **queued** (one by one), or **parallel**.
+- By default a stage runs one execution at a time; **execution modes** on V2 pipelines decide what happens when a new change arrives: **superseded** (newer replaces older), **queued** (one by one), or **parallel**.
 
 **Pipeline type V2** adds **variables** (values passed between actions or supplied at start), and **triggers** with filters.
 

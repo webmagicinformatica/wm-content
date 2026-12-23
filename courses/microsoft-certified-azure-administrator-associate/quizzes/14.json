@@ -1,0 +1,116 @@
+{
+  "section": "Secure access to virtual networks: NSGs, Bastion and endpoints",
+  "title": "Secure access to virtual networks: NSGs, Bastion and endpoints: Section Quiz",
+  "questions": [
+    {
+      "question": "An NSG has rule 300 allowing TCP 443 from Internet and rule 200 denying all inbound from Internet. What happens to an HTTPS request from the internet?",
+      "options": [
+        "It is denied only if a default rule also denies it",
+        "It is allowed, because allow rules win over deny",
+        "It is allowed, because 443 is the more specific match",
+        "It is denied, because rule 200 matches first"
+      ],
+      "correct_index": 3,
+      "explanation": "Rules are checked from the lowest priority number up and the first match wins, so rule 200 denies the request. Specific ports or allow actions do not change that order."
+    },
+    {
+      "question": "You create a new NSG with no custom rules and associate it with a subnet. Which traffic is allowed?",
+      "options": [
+        "Inbound from the internet on ports 80 and 443 only",
+        "VNet and probe traffic in; VNet and internet out",
+        "Nothing at all until you add an allow rule",
+        "All inbound and outbound traffic until you add rules"
+      ],
+      "correct_index": 1,
+      "explanation": "The default rules allow VNet and Azure load balancer traffic in, deny everything else in, and allow VNet and internet traffic out. They can be overridden by lower-numbered rules but not deleted."
+    },
+    {
+      "question": "A subnet NSG allows inbound TCP 443 from Internet, and the VM's NIC NSG has no rule for it. Does an inbound HTTPS request reach the VM?",
+      "options": [
+        "No, because outbound rules are checked first",
+        "Yes, because the subnet NSG is the only one checked",
+        "No, because the NIC NSG's DenyAllInBound blocks it",
+        "Yes, because NSGs are stateful and remember the subnet"
+      ],
+      "correct_index": 2,
+      "explanation": "Inbound traffic is checked by the subnet NSG first and then the NIC NSG, and both must allow it, so the NIC NSG's default DenyAllInBound stops it. Statefulness only covers return traffic for an allowed connection."
+    },
+    {
+      "question": "Web servers must reach database servers on TCP 1433, and new web servers will be added often. How should you write the NSG rule?",
+      "options": [
+        "Allow all ports from VirtualNetwork to the database",
+        "Allow 1433 from the Internet service tag",
+        "Allow 1433 from each web server's IP address",
+        "Allow 1433 from asg-web to asg-db"
+      ],
+      "correct_index": 3,
+      "explanation": "Application security groups group NICs by role, so new web servers just join asg-web and the rule covers them. Listing IP addresses needs a rule change for every new server."
+    },
+    {
+      "question": "A VM has both a subnet NSG and a NIC NSG with many rules and service tags. You want one view of the rules that actually apply to it. What should you open?",
+      "options": [
+        "The Bastion session list for the VM",
+        "Effective security rules on the NIC",
+        "The NSG's activity log in the portal",
+        "The route table on the VM's subnet"
+      ],
+      "correct_index": 1,
+      "explanation": "Effective security rules on the NIC combine the subnet and NIC NSGs and expand service tags and ASGs. A route table shows routing, not security rules."
+    },
+    {
+      "question": "You deploy Azure Bastion into a hub network and the deployment fails on the subnet. What does Bastion require?",
+      "options": [
+        "A subnet named BastionSubnet, sized /29 or larger",
+        "A subnet named GatewaySubnet, sized /27 or larger",
+        "A subnet named AzureBastionSubnet, /26 or larger",
+        "Any subnet name, as long as it is /24 or larger"
+      ],
+      "correct_index": 2,
+      "explanation": "Bastion needs a subnet named exactly AzureBastionSubnet, sized /26 or larger. GatewaySubnet is the fixed name for VPN and ExpressRoute gateways."
+    },
+    {
+      "question": "Admins want to connect through Bastion with az network bastion ssh from their own laptops. Bastion is on the Basic SKU. What is needed?",
+      "options": [
+        "Upgrade to Standard and enable native client",
+        "Downgrade Bastion to Developer for CLI access",
+        "Move Bastion into the same spoke as the VMs",
+        "Add a public IP with port 22 open on each VM"
+      ],
+      "correct_index": 0,
+      "explanation": "The native client needs the Standard or Premium SKU with native client support turned on, and a SKU can be upgraded. The Developer SKU is portal-only, and opening port 22 defeats the purpose of Bastion."
+    },
+    {
+      "question": "Finance users on premises must reach a storage account over the company VPN, and public access will then be disabled. What should you use?",
+      "options": [
+        "An IP rule for the on-premises private range",
+        "A private endpoint for the storage account",
+        "A service endpoint on the gateway subnet",
+        "A service endpoint policy on the app subnet"
+      ],
+      "correct_index": 1,
+      "explanation": "A private endpoint gives the account a private IP that peered networks and on-premises clients over VPN or ExpressRoute can use, and public access can then be disabled. Service endpoints only work for traffic that starts inside the subnet."
+    },
+    {
+      "question": "You create a private endpoint for a storage account's blob sub-resource. Which private DNS zone should be linked to the VNet so the normal name resolves to the private IP?",
+      "options": [
+        "privatelink.blob.core.windows.net",
+        "blob.privatelink.core.windows.net",
+        "private.blob.core.windows.net",
+        "privatelink.storage.core.windows.net"
+      ],
+      "correct_index": 0,
+      "explanation": "The blob name gets a CNAME to the privatelink name, and a private DNS zone privatelink.blob.core.windows.net linked to the VNet holds the A record with the private IP. Each sub-resource has its own privatelink zone name, so the blob zone must be exactly that one."
+    },
+    {
+      "question": "A subnet has a Microsoft.Storage service endpoint, and security worries that it could copy data to any storage account, including an attacker's. What limits it to your accounts?",
+      "options": [
+        "A service endpoint policy on the subnet",
+        "Disabling public access on your own account",
+        "A virtual network rule on your own account",
+        "An NSG rule allowing the Storage service tag"
+      ],
+      "correct_index": 0,
+      "explanation": "A service endpoint policy, attached to the subnet, lists the specific storage accounts it may reach, which helps stop data being copied out. A virtual network rule on your account controls who reaches your account, not where the subnet can send data."
+    }
+  ]
+}

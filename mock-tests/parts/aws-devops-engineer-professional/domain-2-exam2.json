@@ -1,0 +1,320 @@
+[
+  {
+    "exam": 2,
+    "objective": "2.1 Custom resources",
+    "type": "single",
+    "prompt": "A stack uses a Lambda-backed custom resource to register a DNS record with a third-party provider. During a stack deletion the function threw an exception, and the stack has been stuck in DELETE_IN_PROGRESS for 50 minutes. What change prevents this in future?",
+    "options": [
+      "Increase the function's memory and timeout to the maximum values",
+      "Make the handler always send SUCCESS or FAILED to the response URL",
+      "Add a `DependsOn` attribute from the custom resource to the Lambda function",
+      "Replace the custom resource with a CloudFormation macro"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "CloudFormation waits for the function to send a response to the **pre-signed response URL**. If the code fails before responding, the stack waits until the custom resource times out. Handling every error and always responding (or using the `cfn-response` module or a framework that does this) prevents the hang.\n\n- More memory or time doesn't help when the code throws an error.\n- `DependsOn` controls ordering only.\n- Macros transform templates during processing; they can't call an external API when resources are deleted.",
+    "references": [
+      {
+        "title": "Lambda-backed custom resources",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/template-custom-resources-lambda.html"
+      },
+      {
+        "title": "Custom resources",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/template-custom-resources.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.1 Sharing values between stacks",
+    "type": "single",
+    "prompt": "A network team's stack exports VPC and subnet IDs, and 40 application stacks import them. The network team now needs to replace a subnet, but CloudFormation refuses to update the export. The teams want to keep deploying independently in future. What should the DevOps engineer recommend?",
+    "options": [
+      "Delete all 40 application stacks, update the network stack, then recreate them",
+      "Publish the values to Parameter Store and read them as SSM parameter types",
+      "Merge the application stacks into the network stack as nested stacks",
+      "Turn off termination protection on the network stack before updating"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "An export can't change while it is imported, which couples the stacks tightly. Writing values to **Parameter Store** and using SSM parameter types (or dynamic references) lets the network stack change values, and application stacks pick up the new value on their next update.\n\n- Deleting and recreating 40 stacks causes outages.\n- Nesting everything under one stack removes team independence.\n- Termination protection doesn't affect exports.",
+    "references": [
+      {
+        "title": "Get exported outputs from a deployed CloudFormation stack",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-exports.html"
+      },
+      {
+        "title": "Specify existing resources at runtime with CloudFormation-supplied parameter types",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-supplied-parameter-types.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.1 Rolling updates of Auto Scaling groups",
+    "type": "single",
+    "prompt": "A stack manages an Auto Scaling group of 10 instances. When the launch template changes, the team wants instances replaced two at a time, never fewer than eight in service, and CloudFormation should wait until each new instance signals that it's configured. Which attribute settings achieve this?",
+    "options": [
+      "`CreationPolicy` with `MinSuccessfulInstancesPercent` 80 and a 15-minute timeout",
+      "`AutoScalingRollingUpdate` with batch size 2, minimum 8 in service and signals",
+      "`UpdateReplacePolicy` set to `Retain` on the launch template and the group",
+      "`DeletionPolicy` set to `Snapshot` on the group, with a pause time of 5 minutes"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The **AutoScalingRollingUpdate** policy controls batch size, minimum instances in service, pause time and waiting for signals from new instances (sent with cfn-signal).\n\n- A CreationPolicy applies when the group is created, not on updates (though it's used together with signals).\n- `UpdateReplacePolicy` and `DeletionPolicy` decide what happens to replaced or deleted resources, not how updates roll out.",
+    "references": [
+      {
+        "title": "UpdatePolicy attribute",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-attribute-updatepolicy.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.1 Continuous delivery for CDK apps",
+    "type": "single",
+    "prompt": "A team deploys a CDK app to test and production accounts. When they add a new stage or stack to the app, they currently have to update the pipeline by hand first. They want the pipeline to update itself from the same code. What should they use?",
+    "options": [
+      "A CodePipeline V2 pipeline defined in the console with one action per stack",
+      "CDK Pipelines, whose self-mutation step updates the pipeline",
+      "AWS SAM pipelines with a separate template for each stack",
+      "A CodeBuild project that runs `cdk deploy --all` in every account"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**CDK Pipelines** defines the pipeline in the CDK app. Its self-mutation step deploys changes to the pipeline itself before deploying the application stages.\n\n- A console pipeline must be changed by hand.\n- SAM pipelines are for SAM templates and don't self-mutate from a CDK app.\n- A single CodeBuild project deploying everything has no stages, approvals or self-update.",
+    "references": [
+      {
+        "title": "Continuous integration and delivery (CI/CD) using CDK Pipelines",
+        "url": "https://docs.aws.amazon.com/cdk/v2/guide/cdk-pipeline.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.2 Organization-wide stacks",
+    "type": "single",
+    "prompt": "A baseline stack (an IAM role, a CloudTrail data event selector and an SNS topic) must exist in every account in two OUs, in two Regions, including accounts moved into the OUs later. When an account leaves an OU, its baseline must be removed. What should the DevOps engineer configure?",
+    "options": [
+      "A self-managed StackSet with a list of account IDs updated every week",
+      "A service-managed StackSet on the OUs with automatic deployment",
+      "A pipeline with one CloudFormation deploy action per account and Region",
+      "An AWS Config conformance pack with remediation that creates the resources"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **service-managed StackSet** targets OUs through AWS Organizations. With **automatic deployment**, it creates stack instances when accounts join the OUs and can delete them when accounts leave.\n\n- Self-managed StackSets need account lists and roles maintained by hand.\n- One action per account doesn't scale and misses new accounts.\n- Conformance packs deploy Config rules, not general baseline resources.",
+    "references": [
+      {
+        "title": "Enable or disable automatic deployments for StackSets in AWS Organizations",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-orgs-manage-auto-deployment.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.2 Customizations for Control Tower",
+    "type": "single",
+    "prompt": "A company uses AWS Control Tower and writes its baseline as CloudFormation templates plus several SCPs. It wants these applied to OUs through a pipeline when the configuration changes and automatically whenever Control Tower creates an account. What should it deploy?",
+    "options": [
+      "Account Factory for Terraform with global customizations",
+      "Customizations for AWS Control Tower with a manifest",
+      "An AWS Config aggregator with conformance packs for each OU",
+      "A Systems Manager Automation runbook for each of the OUs"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**CfCT** reads a manifest that lists CloudFormation templates (deployed as StackSets) and SCPs (attached to OUs). Its pipeline runs when the configuration changes and on Control Tower lifecycle events.\n\n- AFT uses Terraform, not CloudFormation.\n- Config aggregators collect compliance data; they don't deploy baselines.\n- Automation runbooks would be custom orchestration.",
+    "references": [
+      {
+        "title": "Customizations for AWS Control Tower",
+        "url": "https://docs.aws.amazon.com/controltower/latest/userguide/cfct-overview.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.2 Account creation without Control Tower",
+    "type": "single",
+    "prompt": "A company creates accounts with the AWS Organizations `CreateAccount` API from a script in the management account. Right after the call, the script tries to deploy resources into the new account and fails because the account doesn't exist yet. How should the script be changed?",
+    "options": [
+      "Retry `CreateAccount` until it returns the new account ID",
+      "Poll `DescribeCreateAccountStatus`, then assume the access role",
+      "Wait for the welcome email to the account's root address, then continue",
+      "Call `InviteAccountToOrganization` for the new account"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "`CreateAccount` is **asynchronous**: it returns a request ID, and `DescribeCreateAccountStatus` shows when creation has succeeded and the account ID. The new account has an **OrganizationAccountAccessRole** that the management account can assume to configure it.\n\n- Retrying `CreateAccount` creates more accounts.\n- Waiting for email isn't automatable.\n- Inviting is for existing accounts that aren't in the organization.",
+    "references": [
+      {
+        "title": "Creating a member account in an organization",
+        "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_create.html"
+      },
+      {
+        "title": "Accessing a member account that has a management account access role",
+        "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_accounts_access-cross-account-role.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.2 Delegated administration",
+    "type": "multiple",
+    "prompt": "A security team runs GuardDuty, Security Hub and IAM Access Analyzer for an organization of 300 accounts. Today they work in the management account, which auditors flagged as a risk. They want to manage these services for all accounts, including new ones, without using the management account day to day. Which actions should the DevOps engineer take? (Choose two.)",
+    "options": [
+      "Register the security tooling account as delegated administrator for each service",
+      "Turn on automatic enablement for new member accounts in each service's delegated administrator",
+      "Create IAM users for the security team in every member account",
+      "Move the security services' findings to the management account's S3 bucket",
+      "Attach an SCP that allows the security team to assume any role"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "A **delegated administrator** account manages a service for the whole organization, keeping daily work out of the management account. **Auto-enable** settings turn GuardDuty and Security Hub CSPM on in new member accounts, and Access Analyzer's organization analyzer covers new accounts automatically.\n\n- IAM users in every account are hard to manage and use long-lived credentials.\n- Sending findings to the management account brings the work back there.\n- SCPs don't grant permissions.",
+    "references": [
+      {
+        "title": "AWS services that you can use with AWS Organizations",
+        "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_services_list.html"
+      },
+      {
+        "title": "Managing GuardDuty accounts with AWS Organizations",
+        "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_organizations.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.3 Fleet inventory",
+    "type": "single",
+    "prompt": "After a vulnerability announcement, a security team must find, within an hour, every instance across 50 accounts and three Regions that has a specific version of an OpenSSL package installed. Instances are Systems Manager managed nodes. What setup makes this possible?",
+    "options": [
+      "Run Command in each account and Region that prints the package version to the console",
+      "Inventory with a Resource Data Sync to one S3 bucket, queried with Amazon Athena",
+      "AWS Config advanced queries in each account for the package name",
+      "CloudTrail Lake queries for `InstallPackage` events"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Inventory** collects installed applications from managed nodes, and **Resource Data Sync** sends it from many accounts and Regions to one S3 bucket, where Athena can query every node at once.\n\n- Running commands account by account is slow and leaves no central record.\n- AWS Config doesn't record packages inside operating systems by default in a queryable cross-account way for this.\n- Package installs inside instances aren't CloudTrail API events.",
+    "references": [
+      {
+        "title": "AWS Systems Manager Inventory",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-inventory.html"
+      },
+      {
+        "title": "Configuring Resource Data Sync for Inventory",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/inventory-create-resource-data-sync.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.3 Safe fleet changes",
+    "type": "single",
+    "prompt": "A script that changes kernel parameters must run on 3,000 instances. If more than 2% of instances fail, the rollout must stop so the team can investigate, and no more than 10% of instances may run it at the same time. How should the DevOps engineer run it?",
+    "options": [
+      "With EC2 user data that runs on the next reboot of each instance",
+      "With Run Command at 10% concurrency and a 2% error threshold",
+      "With a Lambda function that loops over all instances and connects by SSH",
+      "With AWS Config remediation applied to every instance at the same time"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Run Command (and State Manager and Automation) support **rate controls**: concurrency limits how many targets run at once, and the error threshold stops sending the command to new targets after too many failures.\n\n- User data only runs at launch by default and has no rollout controls.\n- SSH loops are custom, slow and need network access and keys.\n- Config remediation isn't a rollout tool for operating system changes.",
+    "references": [
+      {
+        "title": "Using rate controls",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/send-commands-velocity.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.3 Runtime configuration",
+    "type": "single",
+    "prompt": "An application on ECS reads a JSON configuration with rate limits for each customer tier. Changes are frequent and must not need a redeploy. A bad change once broke the service, so changes must be validated against a schema, rolled out gradually and rolled back automatically if errors rise. What should the DevOps engineer use?",
+    "options": [
+      "An S3 object that tasks read at startup, with versioning turned on",
+      "AppConfig with a JSON Schema validator, linear strategy and alarm",
+      "Environment variables in the task definition, updated by the release pipeline",
+      "A Parameter Store parameter checked by a Lambda function every hour for errors"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**AppConfig** validates configuration with JSON Schema or Lambda validators, rolls it out with a deployment strategy, and rolls back automatically when a monitored alarm fires. The AppConfig Agent sidecar fetches and caches it.\n\n- Reading S3 at startup needs a restart and has no validation or rollback.\n- Task definition changes need a redeploy.\n- A Lambda check every hour is custom and slow.",
+    "references": [
+      {
+        "title": "What is AWS AppConfig?",
+        "url": "https://docs.aws.amazon.com/appconfig/latest/userguide/what-is-appconfig.html"
+      },
+      {
+        "title": "About validators",
+        "url": "https://docs.aws.amazon.com/appconfig/latest/userguide/appconfig-creating-configuration-and-profile-validators.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.3 Runbook automation",
+    "type": "single",
+    "prompt": "When an EC2 instance's root volume is more than 90% full, operations wants an automated response: take a snapshot, run a cleanup script on the instance and record the result. They prefer AWS-managed building blocks and no custom servers. What should the DevOps engineer use?",
+    "options": [
+      "An alarm that starts an Automation runbook through EventBridge",
+      "A cron job on a management EC2 instance that checks disk use over SSH hourly",
+      "An AWS Config custom rule that evaluates the instance's disk usage",
+      "A Step Functions Express workflow started by CloudTrail"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "An alarm on the CloudWatch agent's disk metric can, through an **EventBridge** rule, start an **Automation runbook** that snapshots the volume and uses Run Command to clean up, with every step recorded.\n\n- A cron instance is a custom server to maintain.\n- AWS Config doesn't see disk usage inside the instance.\n- CloudTrail doesn't record disk usage, so it can't start the workflow.",
+    "references": [
+      {
+        "title": "AWS Systems Manager Automation",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-automation.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.1 Serverless templates",
+    "type": "multiple",
+    "prompt": "A team writes Lambda functions with API Gateway in AWS SAM. They want short templates, local testing of functions, and gradual traffic shifting on each deployment. Which statements about AWS SAM are correct? (Choose two.)",
+    "options": [
+      "The `AWS::Serverless-2016-10-31` transform expands SAM resources into CloudFormation resources",
+      "`sam local invoke` runs a function locally in a container that resembles the Lambda environment",
+      "SAM templates are deployed by a separate SAM service instead of CloudFormation",
+      "SAM can only deploy functions written in Python and Node.js",
+      "Gradual deployments in SAM need a separate Step Functions workflow"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "SAM templates use a **transform** that CloudFormation expands into standard resources, and the **SAM CLI** can invoke functions locally in containers. `DeploymentPreference` adds CodeDeploy traffic shifting.\n\n- SAM deploys through CloudFormation.\n- SAM supports every Lambda runtime and container images.\n- Gradual deployments use CodeDeploy, configured in the template.",
+    "references": [
+      {
+        "title": "What is the AWS Serverless Application Model (AWS SAM)?",
+        "url": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html"
+      },
+      {
+        "title": "Introduction to testing with sam local invoke",
+        "url": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/using-sam-cli-local-invoke.html"
+      }
+    ]
+  }
+]

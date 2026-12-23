@@ -1,0 +1,430 @@
+[
+  {
+    "exam": 1,
+    "objective": "1.1 CI/CD pipeline triggers",
+    "type": "single",
+    "prompt": "A company keeps several microservices in one GitHub repository connected to AWS CodePipeline through AWS CodeConnections. Each service has its own V2 pipeline. Today every push to `main` starts all pipelines, even when only one service's folder changed, which wastes build minutes. What should a DevOps engineer do with the least operational overhead?",
+    "options": [
+      "Add a Lambda function to each pipeline's first stage that stops the execution when no files in its folder changed",
+      "Configure each pipeline's trigger with a push filter on the `main` branch and a file path filter for its service folder",
+      "Replace the CodeConnections source with an S3 source and upload each service folder to its own bucket from GitHub Actions",
+      "Set each pipeline to the PARALLEL execution mode so that the unneeded executions finish faster"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "CodePipeline V2 triggers for Git sources accept **branch** and **file path** filters, so a pipeline only starts when files under its folder change on `main`.\n\n- A Lambda function that stops executions is custom code to maintain, and the pipeline still starts and bills for each run.\n- Moving to S3 sources adds a second CI system and more moving parts.\n- The execution mode controls how overlapping runs behave; it doesn't prevent unwanted runs.",
+    "references": [
+      {
+        "title": "Filter triggers on code push or pull requests",
+        "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/pipelines-filter.html"
+      },
+      {
+        "title": "Pipeline types",
+        "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/pipeline-types.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 Execution modes",
+    "type": "single",
+    "prompt": "A team deploys a monolithic application with a V2 pipeline. Developers merge many small changes during the day. Each deployment takes 25 minutes, and the team only cares that the latest commit reaches production; intermediate commits waiting to deploy don't need to be released. Which execution mode should the pipeline use?",
+    "options": [
+      "QUEUED, so every commit is deployed in the order it arrived",
+      "PARALLEL, so every commit deploys at the same time on its own",
+      "SUPERSEDED, so a newer execution replaces one that is waiting",
+      "QUEUED with a manual approval in front of the deploy stage"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "In **SUPERSEDED** mode, a newer execution can overtake and replace an older one waiting to enter a stage, so only the latest change gets deployed when commits arrive faster than deployments finish.\n\n- QUEUED deploys every commit one by one, which the team doesn't need and which builds a long backlog.\n- PARALLEL runs executions independently, so several deployments of the same application could overlap.\n- Adding a manual approval doesn't stop older commits from being released one by one.",
+    "references": [
+      {
+        "title": "Set or change the pipeline execution mode",
+        "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/execution-modes.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 Cross-account artifacts",
+    "type": "single",
+    "prompt": "A pipeline in a tools account builds an application and deploys it with AWS CloudFormation into a production account. The deploy action fails with an access denied error when CloudFormation tries to read the artifact. The artifact bucket uses SSE-KMS with the AWS managed key `aws/s3`. The cross-account role and bucket policy already grant S3 access. What should the DevOps engineer do?",
+    "options": [
+      "Add the production account's root principal to the bucket's ACL with full control permissions",
+      "Use a customer managed KMS key that the production roles are allowed to use",
+      "Turn on S3 Cross-Region Replication from the artifact bucket to a bucket in the production account",
+      "Disable encryption on the artifact bucket so that the production account can read artifacts"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The AWS managed key `aws/s3` can't be shared with other accounts, so the production account can't decrypt the artifacts. A **customer managed key** whose key policy lets the cross-account and CloudFormation roles use it fixes the error.\n\n- Bucket ACLs don't give access to the KMS key.\n- Replication copies objects but doesn't solve the decryption problem and adds cost.\n- Turning off encryption weakens security and breaks most compliance requirements.",
+    "references": [
+      {
+        "title": "Create a pipeline in CodePipeline that uses resources from another AWS account",
+        "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/pipelines-create-cross-account.html"
+      },
+      {
+        "title": "AWS managed keys",
+        "url": "https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 Secrets in builds",
+    "type": "single",
+    "prompt": "A CodeBuild project needs a third-party API token during the build to download a licensed dependency. Security requires that the token is never stored in the project's plain-text environment variables or in the source repository, and that it can be rotated centrally. What should the DevOps engineer do?",
+    "options": [
+      "Store the token in the buildspec file and restrict access to the repository with branch protection",
+      "Store the token as a plain-text environment variable and encrypt the CodeBuild project with KMS",
+      "Store it in Secrets Manager and reference it in the buildspec `env` section",
+      "Pass the token as a pipeline variable that a developer enters when starting each execution"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "The buildspec `env` section can reference **Secrets Manager** secrets (or Parameter Store parameters), and CodeBuild fetches the value at build time using the project's service role. The secret can be rotated in one place.\n\n- A token in the buildspec lives in the repository.\n- A plain-text environment variable is visible to anyone who can read the project configuration.\n- Manual entry at each run is error-prone and exposes the token to people.",
+    "references": [
+      {
+        "title": "Build specification reference for CodeBuild",
+        "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/build-spec-ref.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 OIDC for external CI",
+    "type": "multiple",
+    "prompt": "A team runs its builds in GitHub Actions and deploys to AWS. An audit found long-lived IAM user access keys stored as repository secrets. The team must remove the keys and allow only the `main` branch of one repository to deploy. Which actions should the DevOps engineer take? (Choose two.)",
+    "options": [
+      "Create an IAM OIDC identity provider for GitHub's token endpoint in the AWS account",
+      "Create a role whose trust policy allows `sts:AssumeRoleWithWebIdentity` with conditions on the `sub` claim for the repository and branch",
+      "Rotate the IAM user's access keys every 30 days with a scheduled Lambda function",
+      "Create an IAM Identity Center permission set and assign it to the GitHub organization",
+      "Store the access keys in Secrets Manager and fetch them at the start of each workflow"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "With an **OIDC identity provider**, GitHub Actions gets a short-lived token and exchanges it for temporary credentials by assuming a role. The role's trust policy uses the `sub` (and `aud`) claims to limit which repository and branch can assume it.\n\n- Rotating keys still leaves long-lived keys in use.\n- Identity Center permission sets are for people signing in, not CI systems.\n- Fetching keys from Secrets Manager still needs credentials to fetch them, and the keys remain long-lived.",
+    "references": [
+      {
+        "title": "Create an OpenID Connect (OIDC) identity provider in IAM",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html"
+      },
+      {
+        "title": "Create a role for OpenID Connect federation",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-idp_oidc.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 Pipeline variables",
+    "type": "single",
+    "prompt": "A build stage calculates a container image tag from the commit and a timestamp. A later CloudFormation deploy action must pass that exact tag as a stack parameter. The team wants to avoid writing extra files or calling extra services. What should the DevOps engineer do?",
+    "options": [
+      "Write the tag to an SSM parameter in the build and read the parameter with a Lambda action before deploying",
+      "Export the tag from the buildspec and reference it through the build action's namespace",
+      "Put the tag in the S3 object metadata of the build artifact and read the metadata with the CloudFormation action",
+      "Compute the tag again inside the CloudFormation template with an intrinsic function at deployment time"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Variables listed under `exported-variables` in the buildspec become output variables of the CodeBuild action. A later action references them as `#{Namespace.VARIABLE}`, for example in parameter overrides.\n\n- Writing to Parameter Store and adding a Lambda action means extra services and code.\n- The CloudFormation action doesn't read S3 object metadata.\n- CloudFormation intrinsic functions can't recompute a tag from the commit and build time.",
+    "references": [
+      {
+        "title": "Variables reference",
+        "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/reference-variables.html"
+      },
+      {
+        "title": "Build specification reference for CodeBuild",
+        "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/build-spec-ref.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.2 Test reports",
+    "type": "single",
+    "prompt": "A Java team wants each CodeBuild run to show which unit tests failed and how line coverage changes over time, without building a dashboard. Tests produce JUnit XML and JaCoCo XML files. What should the DevOps engineer configure?",
+    "options": [
+      "A CloudWatch Logs metric filter that counts failed tests in the build logs and plots the count",
+      "A buildspec `reports` section with JUnit test and JaCoCo coverage report groups",
+      "An S3 artifact upload of the XML files with an Athena table and a Quick Sight analysis on top",
+      "An EventBridge rule on build state changes that sends the XML files to an SNS topic"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The buildspec `reports` section sends test results and coverage to **report groups**, which show failed cases, pass rates and coverage trends across builds in the console.\n\n- A metric filter only counts lines, without test detail or coverage.\n- Athena and Quick Sight work but are a dashboard to build and maintain.\n- EventBridge and SNS don't parse or display test results.",
+    "references": [
+      {
+        "title": "Working with test reporting in AWS CodeBuild",
+        "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/test-reporting.html"
+      },
+      {
+        "title": "Code coverage reports",
+        "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/code-coverage-report.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.2 Quality gates",
+    "type": "single",
+    "prompt": "A team must stop its pipeline when code coverage falls below 80%. The coverage tool writes a summary file in the build phase. Which approach blocks the pipeline with the least effort?",
+    "options": [
+      "Add a manual approval after the build so a reviewer can check the coverage report each time",
+      "Add a build command that exits non-zero when coverage is below 80%",
+      "Add a CloudWatch alarm on the coverage report group that cancels the running pipeline execution",
+      "Add an AWS Config rule that checks the CodeBuild project for a coverage threshold setting"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A non-zero exit code fails the build phase, so the CodeBuild action fails and the pipeline stops. Many coverage tools have a built-in threshold option that does exactly this.\n\n- A manual approval depends on people and slows every release.\n- Report groups don't have a built-in alarm that cancels executions.\n- AWS Config evaluates resource configuration, not build results.",
+    "references": [
+      {
+        "title": "Build phase transitions",
+        "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/view-build-details.html"
+      },
+      {
+        "title": "Working with test reporting in AWS CodeBuild",
+        "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/test-reporting.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.2 Synthetic monitoring in pipelines",
+    "type": "single",
+    "prompt": "After each production deployment, a team wants to check every five minutes that customers can sign in and add an item to the cart through the website, and to roll back the deployment if this user journey starts failing. What should the DevOps engineer configure?",
+    "options": [
+      "An Application Load Balancer health check on the sign-in path with a short interval",
+      "A Synthetics canary for the journey, with its success alarm used as a rollback alarm",
+      "A Route 53 health check against the home page that triggers DNS failover to a static site",
+      "An AWS X-Ray sampling rule that records 100% of the sign-in requests for a day"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **Synthetics canary** runs a scripted browser journey on a schedule and publishes success and duration metrics. An alarm on the success metric can be listed in CodeDeploy (or as a CodePipeline stage condition) to trigger rollback.\n\n- A load balancer health check only tests one URL on each target, not a user journey.\n- A Route 53 health check on the home page doesn't test sign-in or the cart, and doesn't roll back.\n- X-Ray records traces but doesn't test anything or roll back.",
+    "references": [
+      {
+        "title": "Using synthetic monitoring",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries.html"
+      },
+      {
+        "title": "Redeploy and roll back a deployment with CodeDeploy",
+        "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployments-rollback-and-redeploy.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.2 Security scanning",
+    "type": "single",
+    "prompt": "A company builds container images in CodePipeline and pushes them to Amazon ECR. Security wants vulnerabilities in both operating system packages and application language packages found on push, and images rescanned automatically when new CVEs are published. What should the DevOps engineer do?",
+    "options": [
+      "Keep ECR basic scanning on push and run a nightly CodeBuild job that rescans every image again",
+      "Turn on Amazon ECR enhanced scanning with continuous scanning, which uses Amazon Inspector",
+      "Turn on Amazon GuardDuty Runtime Monitoring for the ECS clusters that run the images",
+      "Use Amazon Macie to scan the image layers stored behind the ECR repositories"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Enhanced scanning** uses Amazon Inspector to find vulnerabilities in operating system and programming language packages, and continuous scanning rescans images when new vulnerabilities are published.\n\n- Basic scanning focuses on operating system packages and needs extra jobs to rescan.\n- GuardDuty Runtime Monitoring detects threats at runtime, not package vulnerabilities.\n- Macie looks for sensitive data in S3, not vulnerabilities.",
+    "references": [
+      {
+        "title": "Scan images for software vulnerabilities in Amazon ECR",
+        "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html"
+      },
+      {
+        "title": "Scanning Amazon ECR container images with Amazon Inspector",
+        "url": "https://docs.aws.amazon.com/inspector/latest/user/scanning-ecr.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.3 Artifact repositories",
+    "type": "single",
+    "prompt": "Developers in several accounts install npm packages from the public registry during builds. Security wants all builds to use a single private endpoint, to keep a copy of every public package that is used, and to block any public package whose name matches an internal package. What should the DevOps engineer set up?",
+    "options": [
+      "An S3 bucket with a mirror of the public npm registry that a nightly job keeps up to date",
+      "A CodeArtifact upstream with an npmjs external connection, plus package origin controls",
+      "An ECR pull through cache rule that points to the public npm registry for all accounts",
+      "A NAT gateway in each build VPC with a network firewall rule allowing the npm registry"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **CodeArtifact** repository with an external connection fetches and caches public packages, and other repositories use it as an upstream, so builds use one endpoint. **Package origin controls** block upstream versions of internal package names, which prevents dependency substitution.\n\n- Mirroring the whole registry to S3 is large, slow and custom.\n- ECR pull through cache is for container images, not npm packages.\n- A firewall rule allows access but doesn't cache packages or stop substitution.",
+    "references": [
+      {
+        "title": "Connect a CodeArtifact repository to a public repository",
+        "url": "https://docs.aws.amazon.com/codeartifact/latest/ug/external-connection.html"
+      },
+      {
+        "title": "Editing package origin controls",
+        "url": "https://docs.aws.amazon.com/codeartifact/latest/ug/package-origin-controls.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.3 Image distribution",
+    "type": "single",
+    "prompt": "A company builds a hardened AMI every week with EC2 Image Builder in a shared services account. The AMI must be copied to three Regions and shared with every account in the Workloads OU, and workload teams must always find the latest AMI ID without asking. What should the DevOps engineer configure?",
+    "options": [
+      "A distribution configuration for the Regions and the OU that also writes an SSM parameter",
+      "An image recipe that lists the three Regions and the OU, with the AMI ID emailed to teams",
+      "An infrastructure configuration that builds the AMI once in each of the three Regions",
+      "A Lambda function that copies the AMI to each Region and account after the pipeline finishes"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The Image Builder **distribution configuration** copies the output AMI to Regions and shares it with accounts, organizations or OUs, and can write the new AMI ID to a Systems Manager parameter that launch templates reference.\n\n- Recipes define the parent image and components, not distribution.\n- The infrastructure configuration defines the build instance; building three times wastes effort and can produce different images.\n- A custom Lambda function duplicates a built-in feature.",
+    "references": [
+      {
+        "title": "Manage EC2 Image Builder distribution settings",
+        "url": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/manage-distribution-settings.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.3 Container image tags",
+    "type": "single",
+    "prompt": "A team deploys containers by tag, such as `payments:1.4.2`. During an incident they found that someone had pushed a different image with the same tag, so two tasks ran different code. What should the DevOps engineer do to prevent this?",
+    "options": [
+      "Add a lifecycle policy that keeps only the last ten images in the repository",
+      "Turn on tag immutability for the repository",
+      "Turn on enhanced scanning for the repository",
+      "Turn on cross-Region replication for the repository"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "With **tag immutability**, pushing an image with an existing tag fails, so a tag always points to the same image digest.\n\n- Lifecycle policies expire old images but don't stop a tag from being overwritten.\n- Scanning finds vulnerabilities; it doesn't protect tags.\n- Replication copies images to other Regions and doesn't affect tag changes.",
+    "references": [
+      {
+        "title": "Preventing image tags from being overwritten in Amazon ECR",
+        "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.4 Lambda deployments",
+    "type": "single",
+    "prompt": "A team deploys a Lambda function behind an API with AWS SAM. They want new versions to receive 10% of traffic for 10 minutes before all traffic moves, and to roll back automatically if the function's error alarm fires or a pre-traffic test fails. What should they configure?",
+    "options": [
+      "`DeploymentPreference` with `Canary10Percent10Minutes`, alarms and a `PreTraffic` hook",
+      "A weighted Route 53 record that sends 10% of traffic to a second API with the new version",
+      "Provisioned concurrency on the new version and a CloudWatch alarm that sends an email",
+      "An API Gateway stage variable that points to the new version after a manual test"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "SAM's `DeploymentPreference` uses CodeDeploy to shift traffic between Lambda alias versions with a canary configuration, rolls back on the listed alarms, and runs `PreTraffic` and `PostTraffic` hook functions.\n\n- A second API with weighted DNS is more infrastructure, and DNS caching makes the split unreliable.\n- Provisioned concurrency and an email don't shift traffic or roll back.\n- Stage variables switch all traffic at once and need manual steps.",
+    "references": [
+      {
+        "title": "Deploying serverless applications gradually with AWS SAM",
+        "url": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/automating-updates-to-serverless-apps.html"
+      },
+      {
+        "title": "Deployment configurations in CodeDeploy",
+        "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.4 ECS deployments",
+    "type": "multiple",
+    "prompt": "A company runs a customer-facing service on Amazon ECS with Fargate behind an Application Load Balancer. The team wants new task definitions to take a small share of production traffic first, roll back automatically if a CloudWatch alarm fires, and avoid running a separate CodeDeploy application. Which configuration choices meet these requirements? (Choose two.)",
+    "options": [
+      "Use the ECS deployment controller with the canary deployment strategy and a bake time",
+      "Attach the CloudWatch alarm to the service's deployment configuration with rollback enabled",
+      "Set the service's deployment controller to `CODE_DEPLOY` and create an AppSpec file",
+      "Set minimum healthy percent to 0 so that new tasks can start faster",
+      "Use the `EXTERNAL` deployment controller with a third-party tool"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "ECS supports **native blue/green, linear and canary** deployments with the ECS deployment controller. A canary shifts a share of traffic first, waits for the bake time, and **deployment alarms** with rollback return the service to the previous revision.\n\n- `CODE_DEPLOY` requires a CodeDeploy application and deployment group, which the team wants to avoid.\n- A minimum healthy percent of 0 can stop all old tasks before new ones are ready.\n- The `EXTERNAL` controller hands deployments to another tool.",
+    "references": [
+      {
+        "title": "Amazon ECS canary deployments",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/canary-deployment.html"
+      },
+      {
+        "title": "How the Amazon ECS deployment circuit breaker detects failures",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.4 EC2 deployments",
+    "type": "single",
+    "prompt": "A web application runs on an Auto Scaling group of 12 instances. A new AMI must be rolled out during business hours with at least 90% of capacity always serving traffic, and the update must stop and roll back automatically if new instances fail health checks. What should the DevOps engineer do?",
+    "options": [
+      "Update the launch template and terminate all instances so the group launches new ones",
+      "Start an instance refresh with a minimum healthy percentage of 90 and automatic rollback enabled",
+      "Use CodeDeploy in-place deployment with the AllAtOnce configuration to install the AMI",
+      "Detach half of the instances, update the launch template and attach new instances by hand"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Instance refresh** replaces instances in batches while keeping the minimum healthy percentage, waits for health checks, and with **auto rollback** returns to the previous launch template version if the refresh fails.\n\n- Terminating everything causes an outage.\n- CodeDeploy deploys application revisions, not AMIs, and AllAtOnce has no capacity guarantee.\n- Manual detaching is slow and error-prone.",
+    "references": [
+      {
+        "title": "Use an instance refresh to update instances in an Auto Scaling group",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-instance-refresh.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.4 Deployment strategy choice",
+    "type": "multiple",
+    "prompt": "An Elastic Beanstalk environment runs a web application on 8 instances. Releases must keep full capacity during the update, and if the new version fails health checks the team wants the fastest, cleanest rollback without touching the instances that serve the current version. Which deployment options meet these requirements? (Choose two.)",
+    "options": [
+      "Immutable deployments",
+      "Blue/green deployment by cloning the environment and swapping environment URLs",
+      "Rolling deployments with a batch size of 25%",
+      "All at once deployments with enhanced health reporting",
+      "Rolling with additional batch deployments"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "**Immutable** deployments launch the new version on fresh instances in a temporary Auto Scaling group, and **blue/green with a CNAME swap** runs the new version in a separate environment. In both cases the current instances aren't modified, so rollback is quick.\n\n- Rolling reduces capacity and updates existing instances in place.\n- All at once causes downtime and updates every instance.\n- Rolling with additional batch keeps capacity but still updates the existing instances in place, so a rollback means another deployment.",
+    "references": [
+      {
+        "title": "Deployment policies and settings",
+        "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html"
+      },
+      {
+        "title": "Blue/Green deployments with Elastic Beanstalk",
+        "url": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.CNAMESwap.html"
+      }
+    ]
+  }
+]

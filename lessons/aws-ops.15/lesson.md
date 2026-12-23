@@ -49,7 +49,7 @@ A **backup vault** is a container for recovery points.
 - **Governance mode**: users with the right IAM permissions can still change or remove the lock. Good for testing a policy.
 - **Compliance mode**: after a **grace time** (at least 72 hours) the lock becomes **immutable**. Nobody, including the root user and AWS, can delete recovery points before their retention ends or remove the lock.
 
-A **logically air-gapped vault** is locked in compliance mode, isolated from your account's own keys, and can be **shared through AWS RAM** with a recovery account, so you can restore even if the source account is compromised.
+A **logically air-gapped vault** is locked in compliance mode, kept separate from your account's own resources, and can be **shared through AWS RAM** with a recovery account, so you can restore even if the source account is compromised.
 
 ## Restore testing and audit
 

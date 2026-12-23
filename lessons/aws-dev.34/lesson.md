@@ -71,7 +71,7 @@ template.hasResourceProperties('AWS::DynamoDB::GlobalTable', {
 
 ## Worked example
 
-A team writes a stack with a table, a function and a grant. A unit test asserts point-in-time recovery is on. In the pipeline, `cdk synth` runs the tests, `cdk diff` is posted on the pull request so reviewers see the exact resource changes, and `cdk deploy` runs after approval.
+A team writes a stack with a table, a function and a grant. A unit test asserts point-in-time recovery is on. In the pipeline, a build step runs the tests (for example `npm test`) and `cdk synth` produces the templates, `cdk diff` is posted on the pull request so reviewers see the exact resource changes, and `cdk deploy` runs after approval.
 
 ## Try it
 

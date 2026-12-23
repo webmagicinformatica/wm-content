@@ -1,0 +1,236 @@
+[
+  {
+    "exam": 2,
+    "objective": "5.1 Reacting to API calls",
+    "type": "single",
+    "prompt": "Security wants an immediate notification whenever anyone in the account calls `StopLogging` or `DeleteTrail` on CloudTrail, or deletes a VPC flow log. A trail already records management events. What is the simplest solution?",
+    "options": [
+      "A daily Athena query over the trail's S3 bucket that emails results",
+      "An EventBridge rule matching those API calls from CloudTrail, targeting an SNS topic",
+      "An AWS Config periodic rule that checks the trail every 24 hours",
+      "A CloudWatch agent on an EC2 instance that tails the trail's log files"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Management events recorded by CloudTrail are delivered to EventBridge as \"AWS API Call via CloudTrail\" events. A rule that matches the event names can notify through SNS within moments.\n\n- A daily query is too slow.\n- A periodic Config rule checks state, not who made each call, and only once a day.\n- Tailing files on an instance is custom and adds infrastructure.",
+    "references": [
+      {
+        "title": "Events from AWS services delivered via CloudTrail",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-service-event-cloudtrail.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.1 Reprocessing events",
+    "type": "single",
+    "prompt": "A bug in a consumer Lambda function corrupted the processing of all order events received on an EventBridge custom bus during the last six hours. The bug is fixed. The team needs to process those events again without asking the producers to resend them. What should have been in place, and what should they do now?",
+    "options": [
+      "Event bus logging to CloudWatch Logs, then a script that reads the logs",
+      "An archive on the bus, then a replay of the six-hour window to the fixed rule",
+      "A dead-letter queue on the rule, then a redrive from the queue",
+      "A second bus in another Region, then a cross-Region copy"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "An EventBridge **archive** keeps events that match its pattern, and a **replay** sends events from a chosen time window back to the bus's rules.\n\n- A logging script is custom and error-prone.\n- A DLQ only holds events that couldn't be delivered; these were delivered and processed wrongly.\n- Cross-Region copies don't reprocess events on their own.",
+    "references": [
+      {
+        "title": "Archiving and replaying events in Amazon EventBridge",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-archive.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.2 Orchestrated response",
+    "type": "single",
+    "prompt": "When GuardDuty reports a high severity finding for an EC2 instance, the response must isolate the instance with a quarantine security group, snapshot its volumes, notify the team, and retry failed steps. Every step must be visible later for audit. What should the DevOps engineer build?",
+    "options": [
+      "A single Lambda function that does every step in sequence",
+      "An EventBridge rule starting a Step Functions workflow with retries",
+      "A CloudWatch alarm on the GuardDuty finding count that sends an email",
+      "An AWS Config rule that marks the instance as noncompliant"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Step Functions** runs each step with its own retry and catch settings and keeps a full execution history for audit. An **EventBridge** rule on GuardDuty findings filtered by severity starts it.\n\n- One Lambda function is harder to retry step by step, and its history is only in logs.\n- An alarm on a count doesn't act on the instance.\n- A Config rule only reports.",
+    "references": [
+      {
+        "title": "Processing GuardDuty findings with Amazon EventBridge",
+        "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_eventbridge.html"
+      },
+      {
+        "title": "Handling errors in Step Functions workflows",
+        "url": "https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.2 Remediation reliability",
+    "type": "single",
+    "prompt": "An AWS Config rule with automatic remediation turns on default encryption for EBS in each account. Sometimes the Automation runbook fails because of API throttling, and the resource stays noncompliant until someone notices. What should the DevOps engineer change?",
+    "options": [
+      "Switch the rule from change-triggered to periodic",
+      "Set the remediation's retry attempts and the retry window",
+      "Replace remediation with a weekly manual review",
+      "Add an SCP that denies creating unencrypted volumes"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Config remediation settings include **maximum automatic attempts** and a **retry period**, so a temporary failure is retried automatically.\n\n- Making the rule periodic doesn't change how remediation retries.\n- Weekly reviews are slow.\n- An SCP can prevent new unencrypted volumes, but it doesn't fix this remediation's reliability or existing resources.",
+    "references": [
+      {
+        "title": "Setting up auto remediation for AWS Config",
+        "url": "https://docs.aws.amazon.com/config/latest/developerguide/remediation.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.1 Storage events",
+    "type": "single",
+    "prompt": "When files arrive in an S3 bucket, three teams want to react: one starts a Step Functions workflow for `.csv` files, one copies images to another account, and one logs every object. The team wants content-based filtering by suffix and multiple targets without writing routing code. What should the DevOps engineer configure?",
+    "options": [
+      "Three S3 event notifications to the same Lambda function, which routes the events",
+      "Send the bucket's events to EventBridge, with a rule per team",
+      "An S3 Replication rule for each team's destination bucket",
+      "An SQS queue that all three teams poll for new objects"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "With **Amazon EventBridge** turned on for a bucket, every object event goes to EventBridge, where rules filter on key suffix and other fields and send to many target types.\n\n- A routing Lambda function is the code the team wants to avoid.\n- Replication copies objects but doesn't start workflows or logging.\n- One shared queue delivers each message to only one consumer.",
+    "references": [
+      {
+        "title": "Using EventBridge with Amazon S3",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventBridge.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.3 Build failures",
+    "type": "single",
+    "prompt": "After a security team removed the NAT gateway from a VPC, CodeBuild projects that run in its private subnets fail in the DOWNLOAD_SOURCE phase with a timeout. The source is in S3, and builds must not reach the internet. What should the DevOps engineer do?",
+    "options": [
+      "Move the projects out of the VPC configuration entirely",
+      "Add an S3 gateway endpoint and the needed interface endpoints",
+      "Add public subnets to the projects' VPC configuration",
+      "Increase the projects' build and queued timeouts"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Without a NAT gateway, CodeBuild in a VPC needs **VPC endpoints** to reach AWS services: an S3 gateway endpoint for the source, and interface endpoints for services such as CloudWatch Logs, ECR or Secrets Manager.\n\n- Leaving the VPC loses access to private resources the builds need.\n- CodeBuild can't use public IP addresses, so public subnets don't help.\n- A longer timeout only delays the failure.",
+    "references": [
+      {
+        "title": "Use AWS CodeBuild with Amazon Virtual Private Cloud",
+        "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/vpc-support.html"
+      },
+      {
+        "title": "Gateway endpoints for Amazon S3",
+        "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.3 Image pull failures",
+    "type": "single",
+    "prompt": "Fargate tasks in private subnets with no NAT gateway fail with `CannotPullContainerError` when pulling from a private ECR repository in the same account. The task execution role has the `AmazonECSTaskExecutionRolePolicy` managed policy. What is missing?",
+    "options": [
+      "A repository policy that allows the ECS service principal",
+      "Interface endpoints for ECR API and Docker, plus an S3 gateway endpoint",
+      "An increase in the task's ephemeral storage",
+      "Tag immutability on the ECR repository"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Pulling from ECR needs the `com.amazonaws.<region>.ecr.api` and `ecr.dkr` **interface endpoints** and an **S3 gateway endpoint**, because image layers are stored in S3. A CloudWatch Logs endpoint is also needed if tasks send logs.\n\n- In the same account, the execution role's permissions are enough without a repository policy.\n- Ephemeral storage and tag immutability don't affect connectivity.",
+    "references": [
+      {
+        "title": "Amazon ECR interface VPC endpoints (AWS PrivateLink)",
+        "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/vpc-endpoints.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.3 Kubernetes scheduling",
+    "type": "single",
+    "prompt": "After a deployment on Amazon EKS, new pods stay in Pending. `kubectl describe pod` shows the event `0/6 nodes are available: 6 Insufficient memory`. The cluster uses managed node groups with the Cluster Autoscaler, which isn't adding nodes. What is the most likely cause?",
+    "options": [
+      "The pods' container images are too large to pull",
+      "The node group has reached its maximum size",
+      "The service account is missing its IAM role",
+      "The readiness probe on the containers is failing"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The scheduler can't place pods because of memory. The Cluster Autoscaler adds nodes only up to the node group's **maximum size**, so if the group is at its maximum, pods stay Pending.\n\n- Image pull problems happen after scheduling, with different events.\n- IAM roles for service accounts affect API calls, not scheduling.\n- A failing readiness probe affects running pods, not Pending ones.",
+    "references": [
+      {
+        "title": "Scale cluster compute with Karpenter and Cluster Autoscaler",
+        "url": "https://docs.aws.amazon.com/eks/latest/userguide/autoscaling.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.3 Root cause analysis",
+    "type": "single",
+    "prompt": "An alarm on API error rates fires at 03:00. The on-call engineer wants help correlating metrics, logs, traces and recent deployments to find a likely root cause quickly, using AWS-native tools. What should the engineer use?",
+    "options": [
+      "AWS Trusted Advisor checks for the account",
+      "A CloudWatch investigation from the alarm",
+      "AWS Config conformance pack compliance results",
+      "AWS Cost Explorer cost anomaly detection"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**CloudWatch investigations** gathers related telemetry and changes, such as deployments, and suggests hypotheses for the root cause, starting from an alarm.\n\n- Trusted Advisor checks best practices, not incidents.\n- Conformance packs show configuration compliance.\n- Cost anomaly detection is about spending.",
+    "references": [
+      {
+        "title": "CloudWatch investigations",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Investigations.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.3 Failed scaling",
+    "type": "multiple",
+    "prompt": "An Auto Scaling group stopped launching instances after a team switched the launch template to use encrypted EBS volumes with a customer managed KMS key. The activity history shows `Client.InternalError: Client error on launch`. Which actions should the DevOps engineer take to fix it? (Choose two.)",
+    "options": [
+      "Allow the Auto Scaling service-linked role to use the KMS key in the key policy",
+      "Create a grant or key policy statement that lets the service-linked role create grants for EC2",
+      "Turn off EBS encryption by default in the Region",
+      "Increase the group's maximum size so more launches are attempted",
+      "Change the launch template to use the AWS managed `aws/ebs` key in another account"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "To launch instances with volumes encrypted by a **customer managed key**, the Auto Scaling **service-linked role** needs permission to use the key, including `kms:CreateGrant`, through the key policy or a grant.\n\n- Turning off encryption weakens security.\n- More launch attempts fail the same way.\n- An AWS managed key from another account can't be used.",
+    "references": [
+      {
+        "title": "Required AWS KMS key policy for use with encrypted volumes",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/key-policy-requirements-EBS-encryption.html"
+      },
+      {
+        "title": "Troubleshoot Amazon EC2 Auto Scaling: EC2 instance launch failures",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ts-as-instancelaunchfailure.html"
+      }
+    ]
+  }
+]

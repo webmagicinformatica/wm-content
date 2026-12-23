@@ -41,7 +41,7 @@ A budget alert is a smoke alarm, not a sprinkler. It tells you about the fire. Y
 
 ## Free trials end
 
-Many security services start with a free trial and then bill automatically. Amazon GuardDuty has a 30-day free trial and Amazon Inspector a 15-day trial, and AWS Security Hub and Amazon Macie also offer trials. If you forget a detector running in several Regions, the trial ends and charges start. Every lab in this series says what it costs and ends with clean-up steps. Follow them.
+Many security services start with a free trial and then bill automatically. Amazon GuardDuty has a 30-day free trial and Amazon Inspector a 15-day trial, and AWS Security Hub and Amazon Macie also offer trials. If you forget a detector running in several Regions, the trial ends and charges start. Good labs say what they cost and end with clean-up steps. Follow them every time.
 
 ## One Region for every lab
 
@@ -71,7 +71,7 @@ The first command returns his account ID, a user ID and an ARN. The ARN ends in 
 3. Open **CloudShell** and run `aws sts get-caller-identity`. Check the ARN.
 4. Open **Billing and Cost Management > Budgets** and look at the **Create budget** options without saving.
 
-Nothing is created, so there is nothing to clean up. The lab that follows sets up MFA and the budget for real.
+Nothing is created, so there is nothing to clean up. To set up MFA and the budget for real, follow the same steps in your own account.
 
 ## Exam tips
 
