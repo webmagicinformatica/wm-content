@@ -1,0 +1,350 @@
+[
+  {
+    "exam": 1,
+    "objective": "4.1.1 Permission errors",
+    "type": "single",
+    "prompt": "A Lambda function that writes to a DynamoDB table fails with `AccessDeniedException ... is not authorized to perform: dynamodb:PutItem`. The developer can write to the table from their own CLI session. What should they fix?",
+    "options": [
+      "Add `dynamodb:PutItem` on the table to the function's execution role",
+      "Add a resource-based policy to the function that allows DynamoDB",
+      "Give the developer's own IAM user more DynamoDB permissions",
+      "Turn on DynamoDB Streams so that Lambda gets write access"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The function runs with its **execution role**, not the developer's credentials, so the role needs `dynamodb:PutItem` on the table ARN. A resource policy on the function controls who may invoke it. The developer's permissions are irrelevant to the function. Streams don't grant write access.",
+    "references": [
+      {
+        "title": "Defining Lambda function permissions with an execution role",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1.2 Reading metrics",
+    "type": "single",
+    "prompt": "During a promotion, clients of an API backed by Lambda receive many HTTP 429 and 502 responses. The function's `Throttles` metric is high, and `ConcurrentExecutions` is flat at 100. What is the most likely cause?",
+    "options": [
+      "The function's reserved concurrency is set to 100",
+      "The function's memory is too low for the work",
+      "The API Gateway cache is turned off",
+      "The function's timeout is longer than 29 seconds"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A flat `ConcurrentExecutions` with rising `Throttles` means the function hit a **concurrency limit**, here a reserved concurrency of 100. Low memory would show up as long durations or errors, not throttles. Caching affects backend load but doesn't cause throttles at a fixed level. A long timeout causes 504s, not throttling.",
+    "references": [
+      {
+        "title": "Types of metrics for Lambda functions",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html"
+      },
+      {
+        "title": "Lambda function scaling and concurrency",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1.3 Querying logs",
+    "type": "single",
+    "prompt": "A Lambda function logs JSON lines with `level`, `orderId` and `errorType` fields. The developer needs the five most common error types in the last hour. Which CloudWatch Logs Insights query fits?",
+    "options": [
+      "`filter level = \"ERROR\" | stats count(*) as n by errorType | sort n desc | limit 5`",
+      "`fields @timestamp, @message, errorType | sort @timestamp desc | limit 5`",
+      "`stats count(*) by bin(1h) | filter errorType = \"ERROR\" | sort errorType | limit 5`",
+      "`filter orderId = \"5\" | fields errorType | sort errorType asc`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The query filters error lines, **counts them by `errorType`**, sorts by the count and keeps the top five. The second returns the latest five messages. The third counts everything by hour and filters on the wrong field. The fourth looks for one order.",
+    "references": [
+      {
+        "title": "CloudWatch Logs Insights query syntax",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax.html"
+      },
+      {
+        "title": "Analyzing log data with CloudWatch Logs Insights",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AnalyzingLogData.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1.4 Failed stack deployments",
+    "type": "single",
+    "prompt": "A CloudFormation stack update fails and rolls back. The Events tab shows dozens of failures, most saying \"Resource creation cancelled\". How should the developer find the root cause?",
+    "options": [
+      "Read the newest event in the list, which shows the final failure",
+      "Find the earliest failed event and read its status reason",
+      "Run drift detection and compare it to the template",
+      "Delete the stack and deploy it again from scratch"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "When one resource fails, CloudFormation **cancels** the others, so the cause is in the **first failed event's status reason**, read from the oldest event. The last event is usually the rollback. Drift detection compares live resources to the stack. Deleting the stack loses the evidence and may delete data.",
+    "references": [
+      {
+        "title": "Troubleshooting CloudFormation",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/troubleshooting.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1.5 AI-assisted troubleshooting",
+    "type": "single",
+    "prompt": "An AI assistant reviews a stack trace from a Lambda function and suggests that the error is caused by a missing IAM permission, and proposes a policy change. What should the developer do next?",
+    "options": [
+      "Apply the proposed policy at once in production",
+      "Check the suggestion against the logs and error, then test the fix",
+      "Grant administrator access so that the error cannot recur",
+      "Ignore the suggestion because AI tools are never accurate"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "AI suggestions speed up diagnosis, but the developer should **verify** them against evidence such as the error message, CloudTrail and logs, then apply a least-privilege fix and test it, ideally outside production first. Applying it blindly, granting admin access or dismissing the tool outright are all poor practice.",
+    "references": [
+      {
+        "title": "Security best practices in IAM",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2.1 Structured logging",
+    "type": "single",
+    "prompt": "A team searches Lambda logs by order ID, but log lines are free text such as \"processing order 123 for customer abc\", and queries are slow and unreliable. What should the developer change?",
+    "options": [
+      "Log JSON objects with fields such as `level`, `requestId` and `orderId`",
+      "Log every line twice so that searches are more likely to match",
+      "Turn off logging and rely only on CloudWatch metrics",
+      "Write logs to a local file in /tmp instead of standard output"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Structured JSON logs** turn each value into a field that CloudWatch Logs Insights can filter and aggregate directly. Lambda's JSON log format and Powertools make this easy. Duplicate lines add cost. Metrics can't show individual orders. Files in /tmp are lost with the environment.",
+    "references": [
+      {
+        "title": "Configuring advanced logging controls for Lambda functions",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/monitoring-cloudwatchlogs-advanced.html"
+      },
+      {
+        "title": "Analyzing log data with CloudWatch Logs Insights",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AnalyzingLogData.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2.2 Custom metrics",
+    "type": "single",
+    "prompt": "A high-traffic Lambda function must publish an `OrderValue` metric for every order. Calling `PutMetricData` on each invocation adds latency and sometimes gets throttled. What should the developer do?",
+    "options": [
+      "Write the metric in embedded metric format in the function's logs",
+      "Call `PutMetricData` from a second function for each order",
+      "Store each value in DynamoDB and graph the table",
+      "Use a metric filter that counts every line in the log group"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The **embedded metric format** puts metrics in structured log lines, and CloudWatch extracts them asynchronously with no extra API call in the request path. A second function still calls the API. DynamoDB isn't a metrics store. A metric filter can count lines or extract a value, but EMF is the intended way to emit custom metrics with dimensions from code.",
+    "references": [
+      {
+        "title": "Embedding metrics within logs",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2.3 Quota alerts",
+    "type": "single",
+    "prompt": "An application has run into its account's Lambda concurrent executions quota twice, causing throttling. The team wants an email when usage reaches 80% of the quota. What should they set up?",
+    "options": [
+      "A CloudWatch alarm on the quota usage metric in Service Quotas",
+      "A daily Lambda function that reads the bill and sends an email alert",
+      "An AWS Budgets alert on Lambda spend at 80% of last month",
+      "An EventBridge rule that runs whenever a function is created"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Service Quotas** shows usage for supported quotas and can create a **CloudWatch alarm** at a percentage of the quota, notifying through SNS. Billing and budget data lag and measure cost, not concurrency. A rule on function creation doesn't track usage.",
+    "references": [
+      {
+        "title": "Service Quotas and Amazon CloudWatch alarms",
+        "url": "https://docs.aws.amazon.com/servicequotas/latest/userguide/configure-cloudwatch.html"
+      },
+      {
+        "title": "Using Amazon CloudWatch alarms",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2.4 Searchable trace data",
+    "type": "single",
+    "prompt": "A team wants to find traces for requests from customers on the `premium` tier and filter them in the trace console. The tier is known in the function's code. How should it be recorded?",
+    "options": [
+      "As an annotation on the segment or span",
+      "As metadata on the segment or span",
+      "In the name of the function's log group",
+      "As a tag on the Lambda function itself"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Annotations** are indexed key-value pairs that can be used in filter expressions, so traces can be searched by tier. Metadata is stored with the trace but isn't indexed. Log group names and function tags are fixed per function, not per request.",
+    "references": [
+      {
+        "title": "Add annotations and metadata to segments with the X-Ray SDK",
+        "url": "https://docs.aws.amazon.com/xray/latest/devguide/xray-sdk-python-segment.html"
+      },
+      {
+        "title": "What is AWS X-Ray?",
+        "url": "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2.5 Health checks",
+    "type": "single",
+    "prompt": "An Application Load Balancer sends traffic to ECS tasks as soon as they start, but the app needs 40 seconds to load its cache, so the first requests fail. What should the developer do?",
+    "options": [
+      "A readiness health check path plus a grace period",
+      "Turn off health checks on the target group entirely",
+      "Raise the load balancer's idle timeout to 120 s",
+      "Add more tasks so that each one gets less traffic"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **readiness** endpoint that returns success only once the cache is loaded, plus a **health check grace period** on the service, keeps traffic away until the task is ready. Turning off health checks sends traffic to broken tasks. The idle timeout controls idle connections. More tasks don't stop new ones from receiving traffic early.",
+    "references": [
+      {
+        "title": "Health checks for Application Load Balancer target groups",
+        "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html"
+      },
+      {
+        "title": "Determine Amazon ECS task health using container health checks",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/healthcheck.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.3.1 Cold starts",
+    "type": "single",
+    "prompt": "A latency-sensitive API on Lambda has p99 latency spikes caused by cold starts when traffic rises each morning at 9:00. Average traffic is predictable. What should the developer use?",
+    "options": [
+      "Provisioned concurrency, scheduled to rise before 9:00",
+      "Reserved concurrency set to the peak number of requests",
+      "A longer function timeout to absorb initialization time",
+      "A smaller deployment package with no other changes made"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Provisioned concurrency** keeps initialized environments ready, and Application Auto Scaling can **schedule** it to rise before the morning peak. Reserved concurrency caps and reserves capacity but doesn't pre-initialize. A longer timeout doesn't reduce latency. A smaller package helps a little but doesn't remove cold starts.",
+    "references": [
+      {
+        "title": "Configuring provisioned concurrency for a function",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.3.2 Right-sizing memory",
+    "type": "single",
+    "prompt": "A team wants to find the Lambda memory setting that gives the best balance of cost and speed for a function, using measurements rather than guesses. What should they do?",
+    "options": [
+      "Test several memory sizes and compare duration and cost",
+      "Always choose the maximum memory size for every function",
+      "Always choose the minimum memory size to save money",
+      "Set memory equal to the deployment package size"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Because CPU scales with memory, the cheapest setting is often not the smallest. **Measuring** duration and cost at several sizes (for example with AWS Lambda Power Tuning or Compute Optimizer recommendations) finds the best point. Fixed rules like always maximum or minimum ignore the workload. Package size isn't related to memory needs.",
+    "references": [
+      {
+        "title": "Configuring Lambda function memory",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html"
+      },
+      {
+        "title": "What is AWS Compute Optimizer?",
+        "url": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.3.3 Messaging efficiency",
+    "type": "multiple",
+    "prompt": "A producer sends 2,000 small messages per second to an SQS standard queue, one `SendMessage` call each. A Lambda consumer processes them one at a time. The team wants to cut request costs and invocations. Which changes should the developer make? (Choose two.)",
+    "options": [
+      "Send messages with `SendMessageBatch` in groups of up to 10",
+      "Raise the event source mapping's batch size and add a batching window",
+      "Switch the queue to FIFO so messages arrive in order",
+      "Set a delivery delay of 15 minutes on the queue",
+      "Lower the consumer function's memory to its minimum"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "**`SendMessageBatch`** sends up to 10 messages per request, cutting request costs. A larger **batch size** with a **batching window** lets each invocation process many messages. FIFO adds ordering, not efficiency, and has lower throughput limits. A delay postpones delivery. Lower memory doesn't reduce the number of invocations.",
+    "references": [
+      {
+        "title": "Using Lambda with Amazon SQS",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html"
+      },
+      {
+        "title": "SendMessageBatch",
+        "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_SendMessageBatch.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.3.5 Finding a bottleneck",
+    "type": "multiple",
+    "prompt": "An API's p95 latency doubled after a release. The API calls a Lambda function, which calls DynamoDB and a partner API. The team wants to see which downstream call got slower. Which actions help most? (Choose two.)",
+    "options": [
+      "Instrument the function so traces show each downstream call",
+      "Compare the latency of each subsegment or span in the traces",
+      "Increase the API Gateway throttling limits",
+      "Add a dead-letter queue to the function",
+      "Increase the function's reserved concurrency"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "**Tracing** with instrumentation (for example ADOT) records each downstream call as a subsegment or span, so the team can **compare their latencies** and see which one slowed down. Throttling limits, dead-letter queues and reserved concurrency don't show where time is spent.",
+    "references": [
+      {
+        "title": "Visualize Lambda function invocations using AWS X-Ray",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-xray.html"
+      },
+      {
+        "title": "AWS Distro for OpenTelemetry",
+        "url": "https://aws.amazon.com/otel/"
+      }
+    ]
+  }
+]

@@ -1,0 +1,494 @@
+[
+  {
+    "exam": 2,
+    "objective": "1.1.1 Fan-out with filtering",
+    "type": "single",
+    "prompt": "An inventory service publishes stock-change messages. A pricing service needs every message, and a reorder service needs only messages where `quantity` is below 10. Each service must be able to fall behind without losing messages. What should the developer build?",
+    "options": [
+      "One SQS queue that both services poll, with the reorder service ignoring messages it doesn't need",
+      "An SNS topic with an SQS queue per service, and a filter policy on the reorder subscription",
+      "An SNS topic with an HTTPS endpoint per service and no queues in between",
+      "A Kinesis stream with a single shard read by both services in turn"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**SNS fan-out to SQS** gives each service its own durable queue, so a slow consumer doesn't lose messages, and a **subscription filter policy** sends only low-quantity messages to the reorder queue. With one shared queue, each message goes to only one consumer. HTTPS endpoints have no buffer if a service is down for a long time. A single-shard stream works but makes each service process and skip all records itself.",
+    "references": [
+      {
+        "title": "Fanout Amazon SNS notifications to Amazon SQS queues",
+        "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html"
+      },
+      {
+        "title": "Amazon SNS message filtering",
+        "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-message-filtering.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1.2 Choosing an orchestration type",
+    "type": "single",
+    "prompt": "A payment workflow calls three services in order, waits up to two days for a manual fraud review, and must keep an auditable history of every run. Which AWS Step Functions setup fits?",
+    "options": [
+      "An Express workflow started asynchronously",
+      "A Standard workflow using a task token for the review",
+      "An Express workflow started synchronously",
+      "A Standard workflow that polls the reviewer every second"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Standard workflows** can run for up to a year, keep a full execution history and support the **wait for task token** pattern, which pauses until the reviewer's system calls back. Express workflows run for at most five minutes. Polling every second adds cost and state transitions for no benefit.",
+    "references": [
+      {
+        "title": "Choosing workflow type in Step Functions",
+        "url": "https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html"
+      },
+      {
+        "title": "Wait for a callback with a task token",
+        "url": "https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1.3 Error handling in workflows",
+    "type": "single",
+    "prompt": "A Step Functions task calls a partner API that sometimes returns throttling errors for a few seconds. When it fails for other reasons, the workflow must send the error to a notification step instead of failing. How should the developer configure the task?",
+    "options": [
+      "A `Retry` for the throttling error with backoff, and a `Catch` that goes to the notification step",
+      "A `Catch` for every error that loops straight back to the same task",
+      "A `Wait` state of five minutes placed in front of every call to the API",
+      "A `Parallel` state that calls the API twice and keeps the faster answer"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`Retry` with `IntervalSeconds`, `BackoffRate` and `MaxAttempts` handles brief throttling. A `Catch` then routes errors that remain to a fallback state. Looping back from a `Catch` has no backoff and can run forever. A fixed long wait slows every run. Calling twice adds load to an API that's already throttling.",
+    "references": [
+      {
+        "title": "Handling errors in Step Functions workflows",
+        "url": "https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1.3 Idempotency",
+    "type": "single",
+    "prompt": "A Lambda function processes payment events from an SQS standard queue. Occasionally the same message is delivered twice and a customer is charged twice. What should the developer do?",
+    "options": [
+      "Switch the function to use a larger memory size",
+      "Record each payment ID with a conditional write and skip IDs already seen",
+      "Lower the queue's message retention period",
+      "Set the function's reserved concurrency to 1"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "SQS standard queues deliver **at least once**, so the consumer must be **idempotent**. A DynamoDB conditional write (`attribute_not_exists`) on the payment ID lets the function skip duplicates. More memory or a single concurrent instance doesn't stop redelivery. Shorter retention just deletes unprocessed messages sooner.",
+    "references": [
+      {
+        "title": "Amazon SQS at-least-once delivery",
+        "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html"
+      },
+      {
+        "title": "DynamoDB condition expressions",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Expressions.ConditionExpressions.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1.4 Mapping templates",
+    "type": "single",
+    "prompt": "A legacy SOAP-style backend expects XML, but mobile clients send JSON to a REST API in API Gateway. The team wants API Gateway to convert the JSON request into the XML the backend needs, without new compute. What should the developer use?",
+    "options": [
+      "A Lambda proxy integration that forwards the body unchanged",
+      "A mapping template on the integration request using VTL",
+      "An HTTP API with a parameter mapping on the route",
+      "A gateway response with a custom body template"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "REST API **mapping templates** (written in VTL) transform the request body for a non-proxy integration, so API Gateway can build the XML itself. A proxy integration passes the body through unchanged. HTTP API parameter mapping can change headers, query strings and paths, but not transform the body. Gateway responses shape errors that API Gateway returns.",
+    "references": [
+      {
+        "title": "Mapping templates for REST APIs",
+        "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/models-mappings.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1.4 Choosing an API type",
+    "type": "single",
+    "prompt": "A team is building a new public API backed by Lambda. It needs JWT authorization from an OpenID Connect provider and low cost. It doesn't need API keys, request validation or caching. Which option fits best?",
+    "options": [
+      "A REST API with a Lambda authorizer",
+      "An HTTP API with a JWT authorizer",
+      "A WebSocket API with a `$connect` route",
+      "A REST API with a usage plan and API keys"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**HTTP APIs** cost less than REST APIs and have a built-in **JWT authorizer** for OIDC and OAuth 2.0 providers. REST APIs add features this team doesn't need, such as usage plans, request validation and caching. A WebSocket API is for two-way, long-lived connections.",
+    "references": [
+      {
+        "title": "Choose between REST APIs and HTTP APIs",
+        "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-vs-rest.html"
+      },
+      {
+        "title": "Control access to HTTP APIs with JWT authorizers",
+        "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-jwt-authorizer.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1.5 Credentials in code",
+    "type": "single",
+    "prompt": "A developer's Python code runs on an EC2 instance and currently reads an access key and secret key from a config file in the repository. The security team wants no long-term keys in code or on disk. What should the developer do?",
+    "options": [
+      "Move the keys into environment variables set in the instance's user data",
+      "Attach an IAM role to the instance and let the SDK's default credential chain use it",
+      "Encrypt the config file with a password stored in the same repository",
+      "Create a new IAM user per instance and rotate its keys every 90 days"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "An **instance profile role** gives the instance temporary credentials, and the SDK's **default credential provider chain** finds them automatically, so no keys appear in code. User data and environment variables still hold long-term keys. A password stored next to the file protects nothing. IAM users per instance still mean long-term keys to manage.",
+    "references": [
+      {
+        "title": "Credential providers in AWS SDKs and Tools",
+        "url": "https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html"
+      },
+      {
+        "title": "IAM roles for Amazon EC2",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1.6 Streaming delivery",
+    "type": "single",
+    "prompt": "A team needs clickstream events delivered to Amazon S3 as compressed files, grouped by date, for later analysis. They don't need to process records themselves and want the least code. What should they use?",
+    "options": [
+      "An Amazon Data Firehose stream with S3 as the destination",
+      "A Kinesis data stream with a custom consumer on EC2",
+      "An SQS queue with a Lambda function writing each event to S3",
+      "Amazon S3 Transfer Acceleration on the destination bucket"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Amazon Data Firehose** buffers records, compresses them, can partition by date and delivers to S3 with no consumer code. A Kinesis data stream needs a consumer. SQS with Lambda writing one object per event creates huge numbers of small files and code to maintain. Transfer Acceleration speeds uploads but doesn't collect a stream.",
+    "references": [
+      {
+        "title": "Amazon Data Firehose Developer Guide",
+        "url": "https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1.7 Serialization with DynamoDB",
+    "type": "single",
+    "prompt": "A developer uses the low-level DynamoDB client in boto3 and gets values back such as `{\"price\": {\"N\": \"19.99\"}}`. They want to work with plain Python types in the application. What should they do?",
+    "options": [
+      "Store all numbers as strings so no type information is needed",
+      "Use the boto3 resource `Table` interface or a type deserializer",
+      "Call `Scan` instead of `GetItem` to receive plain values",
+      "Set `ReturnValues` to `ALL_NEW` on every request"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The low-level client uses DynamoDB's **typed JSON format**. The `Table` resource (or `TypeDeserializer`) converts to and from native Python types, with numbers as `Decimal`. Storing numbers as strings breaks numeric sorting and comparisons. `Scan` returns the same format. `ReturnValues` controls which attributes a write returns, not their format.",
+    "references": [
+      {
+        "title": "Boto3 DynamoDB guide",
+        "url": "https://docs.aws.amazon.com/boto3/latest/guide/dynamodb.html"
+      },
+      {
+        "title": "Supported data types in DynamoDB",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.NamingRulesDataTypes.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1.8 Scheduled events",
+    "type": "single",
+    "prompt": "An application must send a reminder exactly 48 hours after each customer signs up. There are thousands of sign-ups per day. The team wants no polling and no servers. What should the developer use?",
+    "options": [
+      "One EventBridge rule per customer, deleted manually after it runs",
+      "A one-time EventBridge Scheduler schedule per sign-up that targets a Lambda function",
+      "A cron job on an EC2 instance that queries new sign-ups every minute",
+      "An SQS delay queue with the delay set to 48 hours"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**EventBridge Scheduler** supports large numbers of one-time schedules and can delete them automatically after they run. Rules aren't meant to be created per customer and have lower quotas. A cron job on EC2 needs a server and polling. SQS delay queues allow at most 15 minutes of delay.",
+    "references": [
+      {
+        "title": "Amazon EventBridge Scheduler",
+        "url": "https://docs.aws.amazon.com/scheduler/latest/UserGuide/what-is-scheduler.html"
+      },
+      {
+        "title": "Amazon SQS delay queues",
+        "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-delay-queues.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1.8 Queue behaviour",
+    "type": "multiple",
+    "prompt": "A Lambda function reads from an SQS standard queue. Its timeout is 2 minutes, and the queue's visibility timeout is 30 seconds. Messages are often processed twice, and the team pays for many empty `ReceiveMessage` calls from another, EC2-based consumer. Which changes should the developer make? (Choose two.)",
+    "options": [
+      "Set the queue's visibility timeout to at least six times the function timeout",
+      "Set `ReceiveMessageWaitTimeSeconds` on the queue to enable long polling",
+      "Convert the standard queue to a FIFO queue in place",
+      "Lower the function timeout to 10 seconds",
+      "Set the queue's delivery delay to 15 minutes"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "If the visibility timeout is shorter than processing time, messages reappear and are processed again. AWS recommends at least **six times the function timeout** for Lambda. **Long polling** waits for messages to arrive and cuts empty responses. A queue can't be converted to FIFO in place. A 10-second timeout may break processing. A delivery delay just postpones every message.",
+    "references": [
+      {
+        "title": "Amazon SQS visibility timeout",
+        "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html"
+      },
+      {
+        "title": "Amazon SQS short and long polling",
+        "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-short-and-long-polling.html"
+      },
+      {
+        "title": "Using Lambda with Amazon SQS",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1.9 Spec-driven development",
+    "type": "single",
+    "prompt": "A team uses Kiro to build a new feature. They want the requirements, design and task list written down and reviewed before any code is generated, so that the code can be traced back to the requirements. Which Kiro feature fits?",
+    "options": [
+      "Agent hooks that run when a file is saved",
+      "Specs",
+      "Steering files",
+      "Autocomplete suggestions in the editor"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Kiro **specs** turn a prompt into requirements, a design and a list of tasks that the team reviews before implementation. Hooks automate actions on events such as saving a file. Steering files give persistent project rules and context. Autocomplete suggests code as you type.",
+    "references": [
+      {
+        "title": "Kiro specs",
+        "url": "https://kiro.dev/docs/specs/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1.10 Tool use",
+    "type": "single",
+    "prompt": "An app uses the Converse API with Amazon Bedrock. The model must look up live order status from the company's API instead of guessing. How should the developer implement this?",
+    "options": [
+      "Put the full order database in the system prompt",
+      "Define a tool, run it when the model asks, then send the result back",
+      "Raise the temperature so the model explores more answers",
+      "Fine-tune the model nightly on the latest order data"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "With **tool use**, the developer describes a tool in `toolConfig`. When the model returns a `toolUse` request, the app calls its own API and returns a `toolResult`, and the model answers from real data. A database in the prompt is costly and stale. Temperature affects randomness, not access to data. Nightly fine-tuning can't give live status.",
+    "references": [
+      {
+        "title": "Use a tool to complete an Amazon Bedrock model response",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.2.2 Memory and CPU",
+    "type": "single",
+    "prompt": "A CPU-bound Lambda function that resizes images runs for 9 seconds with 512 MB of memory. It uses little memory. How can the developer make it faster?",
+    "options": [
+      "Increase the memory setting, which also increases CPU",
+      "Increase the timeout setting to 30 seconds",
+      "Add the image library as a Lambda layer",
+      "Set the function's reserved concurrency higher"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Lambda allocates **CPU in proportion to memory**, so a CPU-bound function often runs faster, and sometimes costs no more, with a higher memory setting. A longer timeout doesn't speed it up. Layers change how code is packaged, not its speed. Reserved concurrency affects how many copies run, not how fast each one is.",
+    "references": [
+      {
+        "title": "Configuring Lambda function memory",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.2.2 Protecting a downstream database",
+    "type": "single",
+    "prompt": "A Lambda function writes to a relational database that can handle at most 50 connections. During traffic spikes, the function scales out and the database runs out of connections. What should the developer configure on the function?",
+    "options": [
+      "Provisioned concurrency of 50",
+      "Reserved concurrency of 50",
+      "A timeout of 50 seconds",
+      "An ephemeral storage size of 50 GB"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Reserved concurrency** caps how many instances of the function run at once, which protects the database. Extra requests are throttled. Provisioned concurrency keeps instances initialized but doesn't cap scaling above that number. Timeout and ephemeral storage don't limit concurrency. RDS Proxy is also a good fit for pooling connections.",
+    "references": [
+      {
+        "title": "Lambda function scaling and concurrency",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html"
+      },
+      {
+        "title": "Using Amazon RDS Proxy with Lambda",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-rds.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.2.2 Layers and extensions",
+    "type": "single",
+    "prompt": "Five Lambda functions share the same set of Python utility libraries. The team wants to update the libraries in one place and keep each function's deployment package small. What should the developer use?",
+    "options": [
+      "A Lambda extension that downloads the libraries at runtime",
+      "A Lambda layer that contains the libraries",
+      "An environment variable with the libraries' source code",
+      "A separate function that the others call for each utility"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **layer** packages shared libraries once, and each function references a layer version. Extensions are for tools that run alongside the function, such as monitoring agents. Environment variables are limited to 4 KB. Calling another function for each utility adds latency and cost.",
+    "references": [
+      {
+        "title": "Managing Lambda dependencies with layers",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.2.4 Kinesis consumer errors",
+    "type": "single",
+    "prompt": "A Lambda function reads from a Kinesis data stream. One malformed record makes the function fail, and the shard stops making progress while the same batch is retried. What should the developer configure on the event source mapping?",
+    "options": [
+      "A larger batch size so the bad record is diluted",
+      "Bisect on error, a maximum retry count and an on-failure destination",
+      "A shorter retention period on the stream",
+      "A dead-letter queue on the SQS queue the function reads"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "For stream sources, **bisect batch on function error** splits the batch to isolate the bad record, **maximum retry attempts** limits retries, and an **on-failure destination** keeps a record of what was skipped. A larger batch makes the problem worse. Shorter retention loses data. There's no SQS queue in this setup.",
+    "references": [
+      {
+        "title": "Using Lambda with Kinesis Data Streams",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html"
+      },
+      {
+        "title": "Lambda event source mappings",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.3.2 Large uploads",
+    "type": "single",
+    "prompt": "A web app lets users upload videos of up to 4 GB directly from browsers to Amazon S3. Uploads often fail on slow connections and restart from the beginning. What should the developer use?",
+    "options": [
+      "A single `PutObject` request with a longer timeout",
+      "Multipart upload, retrying only the parts that fail",
+      "S3 Lifecycle rules on the bucket for incomplete objects",
+      "An API Gateway endpoint that proxies the upload"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Multipart upload** splits a file into parts that upload independently, so only a failed part is retried, and parts can upload in parallel. A single PUT has to restart from scratch. Lifecycle rules can clean up incomplete multipart uploads but don't help an upload succeed. API Gateway has a 10 MB payload limit.",
+    "references": [
+      {
+        "title": "Uploading and copying objects using multipart upload",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.3.3 Cache strategy",
+    "type": "single",
+    "prompt": "A product catalogue in Amazon RDS is read far more than it is written. The team adds Amazon ElastiCache and wants only items that are actually requested to be cached, accepting a slower first read. Which strategy fits?",
+    "options": [
+      "Write-through caching",
+      "Lazy loading (cache-aside)",
+      "Reading only from a read replica",
+      "Caching every item when the app starts"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "With **lazy loading**, the app reads the cache first and, on a miss, reads the database and stores the result, so only requested items are cached. Write-through writes every update to the cache, including items nobody reads. A read replica isn't a cache. Loading everything at start-up caches items that may never be read.",
+    "references": [
+      {
+        "title": "Caching strategies for Amazon ElastiCache",
+        "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.3.4 Partition keys and access",
+    "type": "multiple",
+    "prompt": "A DynamoDB table for a ticketing app uses `eventDate` as its partition key. On popular dates, writes are throttled even though the table's total capacity isn't used up. A nightly report also reads the whole table with a single-threaded `Scan` that takes hours. Which changes should the developer make? (Choose two.)",
+    "options": [
+      "Use a high-cardinality partition key, such as the ticket ID",
+      "Use a parallel scan with several segments for the nightly report",
+      "Change the table to use strongly consistent reads",
+      "Add a local secondary index on `eventDate`",
+      "Use `eventDate` as the sort key of a new LSI and keep the same partition key"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Throttling on popular dates is a **hot partition**: a **high-cardinality key** spreads writes across partitions. A **parallel scan** splits the table into segments read at the same time, so the report finishes faster. Strongly consistent reads cost more and don't fix hot writes. An LSI keeps the same partition key, so it doesn't spread the load, and it can only be added when the table is created.",
+    "references": [
+      {
+        "title": "Best practices for designing and using partition keys effectively",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html"
+      },
+      {
+        "title": "Scanning tables in DynamoDB",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Scan.html"
+      }
+    ]
+  }
+]
