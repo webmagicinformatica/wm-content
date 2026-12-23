@@ -1,0 +1,469 @@
+{
+  "course_slug": "cka-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cka-exam-prep",
+  "lesson_title": "Services under the hood: EndpointSlices, kube-proxy modes and ExternalName Services",
+  "course_title": "CKA: Certified Kubernetes Administrator Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Services under the hood: EndpointSlices, kube-proxy modes and ExternalName Services",
+    "description": "How a Kubernetes Service's virtual IP reaches real Pods: EndpointSlices list the ready Pods, and kube-proxy turns them into packet rules on every node in iptables or nftables mode. You will also see externalTrafficPolicy, session affinity, ExternalName and LoadBalancer Services, and how to debug a Service with no endpoints.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cka-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #Networking #WebMagicInformatica",
+    "tags": [
+      "Kubernetes EndpointSlice",
+      "kube-proxy modes",
+      "kube-proxy nftables",
+      "ExternalName Service",
+      "externalTrafficPolicy Local",
+      "Service with no endpoints",
+      "Kubernetes Services",
+      "Kubernetes networking",
+      "Kubernetes administration",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-admin-14",
+    "title": "Services under the hood: EndpointSlices, kube-proxy modes and ExternalName Services",
+    "subtitle": "How a virtual IP reaches real Pods on every node",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You create a Service, call its IP from a Pod, and nothing answers. The Pods are running. So what's missing?"
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "To answer that, you need to see how a Service's virtual IP becomes a real Pod IP, on every node."
+      },
+      {
+        "id": "c1",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "A ClusterIP is a virtual address. No interface on any node owns it, so nothing would answer it on its own."
+      },
+      {
+        "id": "c2",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "It works because every node has packet rules that rewrite that address to the IP of a real Pod."
+      },
+      {
+        "id": "c3",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "Those rules come from two things: the Service itself, and its EndpointSlices, the list of Pods behind it."
+      },
+      {
+        "id": "c4",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "Think of the Service as a phone number that never changes, and the EndpointSlices as the list of desks that can answer it right now."
+      },
+      {
+        "id": "s1",
+        "scene": "slices",
+        "emo": "calm",
+        "text": "When a Service has a selector, a controller finds the matching Pods and writes their IPs and ports into EndpointSlices."
+      },
+      {
+        "id": "s2",
+        "scene": "slices",
+        "emo": "calm",
+        "text": "Only Pods that pass their readiness checks are marked ready, so a Pod that isn't ready gets no new traffic."
+      },
+      {
+        "id": "s2b",
+        "scene": "slices",
+        "emo": "calm",
+        "text": "Each slice carries a label with its Service's name, which is how you find it. A large Service can have several slices."
+      },
+      {
+        "id": "s3",
+        "scene": "slices",
+        "emo": "calm",
+        "text": "A Service without a selector gets no slices. You write them yourself, for example to point at a database outside the cluster."
+      },
+      {
+        "id": "s4",
+        "scene": "slices",
+        "emo": "calm",
+        "text": "The older Endpoints API is deprecated, so read and write EndpointSlices instead."
+      },
+      {
+        "id": "p1",
+        "scene": "proxy",
+        "emo": "calm",
+        "text": "Now the rules. kube-proxy runs on every node, as a DaemonSet on kubeadm clusters."
+      },
+      {
+        "id": "p2",
+        "scene": "proxy",
+        "emo": "calm",
+        "text": "It watches Services and EndpointSlices and writes packet rules into the kernel, so any node can reach any Service."
+      },
+      {
+        "id": "p3",
+        "scene": "proxy",
+        "emo": "calm",
+        "text": "It has modes. iptables is the default. nftables has been stable since version one point thirty three, and scales better.",
+        "cap": "It has modes. iptables is the default. nftables has been stable since v1.33, and scales better."
+      },
+      {
+        "id": "p4",
+        "scene": "proxy",
+        "emo": "calm",
+        "text": "IPVS mode is deprecated in version one point thirty seven, so don't choose it for new clusters. The mode is set in the kube-proxy ConfigMap.",
+        "cap": "IPVS mode is deprecated in v1.37, so don't choose it for new clusters. The mode is set in the kube-proxy ConfigMap."
+      },
+      {
+        "id": "p5",
+        "scene": "proxy",
+        "emo": "calm",
+        "text": "ClusterIPs come from the Service CIDR, set on the API server. NodePorts use thirty thousand to thirty two thousand seven hundred sixty seven by default.",
+        "cap": "ClusterIPs come from the Service CIDR, set on the API server. NodePorts use 30000 to 32767 by default."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's how to look. kubectl get svc shows the ClusterIP and the port."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Then list the EndpointSlices with the service name label. You should see the IPs of the ready Pods."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "And grep the kube-proxy ConfigMap for the mode. An empty value means the default, iptables."
+      },
+      {
+        "id": "e4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "If the endpoints column is empty, compare the selector with the Pod labels, then check the Pods are Ready."
+      },
+      {
+        "id": "e5",
+        "scene": "example",
+        "emo": "calm",
+        "text": "If endpoints are listed but connections still fail, compare the Service's target port with the port the container really listens on.",
+        "cap": "If endpoints are listed but connections still fail, compare the Service's targetPort with the port the container really listens on."
+      },
+      {
+        "id": "e6",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Still stuck? Check that the kube-proxy Pods are running, and read their logs in the kube-system namespace."
+      },
+      {
+        "id": "x1",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "NodePort and LoadBalancer traffic also has a policy. With Cluster, the default, any node accepts it and may forward it to another node."
+      },
+      {
+        "id": "x2",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "With Local, a node only uses its own Pods. The client's source IP is kept, but a node with no matching Pod drops the traffic."
+      },
+      {
+        "id": "x3",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "Separately, session affinity set to ClientIP keeps one client on the same Pod.",
+        "cap": "Separately, sessionAffinity set to ClientIP keeps one client on the same Pod."
+      },
+      {
+        "id": "k1",
+        "scene": "kinds",
+        "emo": "calm",
+        "text": "Two more Service types. An ExternalName Service is only a DNS alias. It returns a CNAME, with no ClusterIP and no proxying."
+      },
+      {
+        "id": "k2",
+        "scene": "kinds",
+        "emo": "calm",
+        "text": "A LoadBalancer Service needs something outside Kubernetes. A cloud provides one, and on bare metal you use a tool such as MetalLB. Without one, the external IP stays pending."
+      },
+      {
+        "id": "k3",
+        "scene": "kinds",
+        "emo": "calm",
+        "text": "A LoadBalancer Service also gets a NodePort by default, and the outside load balancer sends its traffic to that port on the nodes."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A Service's EndpointSlice lists no endpoints, but its three Pods are running. What's the most likely cause?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The selector doesn't match the Pod labels, or the Pods aren't Ready. kube-proxy can only route to Pods the slice lists."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, a ClusterIP is virtual, and EndpointSlices list the ready Pods behind it."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "kube-proxy turns both into rules on every node, with iptables by default and nftables as the newer choice."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "ExternalName is only a DNS alias, and LoadBalancer needs a cloud or a tool such as MetalLB."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "When a Service doesn't answer, check its EndpointSlices first. An empty list tells you where to look."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Services under the hood",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "concept",
+        "template": "bullets",
+        "title": "A Service is a virtual IP",
+        "items": [
+          "The **ClusterIP** belongs to no interface",
+          "Node **rules** rewrite it to a Pod IP",
+          "Built from the Service and its **EndpointSlices**"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "virtual",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "rewrite",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "EndpointSlices",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "slices",
+        "template": "bullets",
+        "title": "EndpointSlices",
+        "items": [
+          "A **selector** fills them automatically",
+          "Only **ready** Pods get traffic",
+          "No selector: you write the slices",
+          "The Endpoints API is **deprecated**"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "selector",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "readiness",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "without",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "deprecated",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "proxy",
+        "template": "diagram",
+        "title": "From Service to rules",
+        "items": [
+          "Service + EndpointSlices -> kube-proxy: watch",
+          "kube-proxy -> Node rules: iptables or nftables",
+          "Node rules -> Pod IP"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "rules",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "modes",
+            "action": "show"
+          },
+          {
+            "line": "p5",
+            "keyword": "Service",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "Inspect a Service",
+        "items": [
+          "Empty list: check **labels** and readiness",
+          "Empty mode: **iptables**"
+        ],
+        "code": "kubectl get svc web\nNAME   TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE\nweb    ClusterIP   10.96.120.15   <none>        80/TCP    5m\n\nkubectl get endpointslices -l kubernetes.io/service-name=web\nNAME        ADDRESSTYPE   PORTS   ENDPOINTS                             AGE\nweb-7x2kq   IPv4          80      10.244.1.10,10.244.2.20,10.244.2.21   5m\n\nkubectl -n kube-system get configmap kube-proxy -o yaml | grep mode\n    mode: \"\"",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "ClusterIP",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "label",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "grep",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "policy",
+        "template": "compare",
+        "title": "externalTrafficPolicy",
+        "items": [
+          "Cluster | Local",
+          "Any node, may cross nodes | Only Pods on this node",
+          "Source IP replaced | Source IP kept",
+          "The default | Nodes without Pods drop it"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "default",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "source",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "drops",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "kinds",
+        "template": "bullets",
+        "title": "Two more Service types",
+        "items": [
+          "**ExternalName**: a DNS alias only",
+          "**LoadBalancer**: a cloud or **MetalLB**"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "ExternalName",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "LoadBalancer",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "The EndpointSlice is empty but three Pods are running. Most likely cause?",
+        "items": [
+          "kube-proxy uses the wrong mode",
+          "The selector doesn't match the Pod labels",
+          "The Service CIDR is full",
+          "The NodePort is out of range"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "selector",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**EndpointSlices** list the ready Pods",
+          "**kube-proxy** writes rules on every node",
+          "**ExternalName** is an alias; **LoadBalancer** needs a provider"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "EndpointSlices",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "kube-proxy",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "alias",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,468 @@
+{
+  "course_slug": "cka-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cka-exam-prep",
+  "lesson_title": "StorageClasses in depth: provisioners, the default class, volumeBindingMode and expansion",
+  "course_title": "CKA: Certified Kubernetes Administrator Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "StorageClasses in depth: provisioners, the default class, volumeBindingMode and expansion",
+    "description": "What a Kubernetes StorageClass holds: a provisioner, its parameters, a reclaim policy, a binding mode and whether volumes can grow. You will see how the default class works, why WaitForFirstConsumer creates volumes where the Pod runs, how to expand a claim, and how to read a Pending claim's events.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cka-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #Storage #WebMagicInformatica",
+    "tags": [
+      "Kubernetes StorageClass",
+      "default StorageClass",
+      "WaitForFirstConsumer",
+      "volumeBindingMode",
+      "expand PVC",
+      "PVC Pending",
+      "dynamic provisioning",
+      "Kubernetes storage",
+      "Kubernetes administration",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-admin-18",
+    "title": "StorageClasses in depth: provisioners, the default class, volumeBindingMode and expansion",
+    "subtitle": "How claims turn into volumes, and what to check when they don't",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A developer creates a claim for storage, and it sits in Pending for ten minutes. Nobody is going to make that disk by hand."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Dynamic provisioning should make it appear on its own. When it doesn't, the answer is almost always in the StorageClass. Let's open one up."
+      },
+      {
+        "id": "c1",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "A StorageClass is a recipe for volumes. A claim that names the class gets a new persistent volume, made to that recipe."
+      },
+      {
+        "id": "c2",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "The provisioner field names the driver that creates the volumes. It's usually a CSI driver, such as the one for Amazon EBS disks."
+      },
+      {
+        "id": "c3",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "In a lab, it's often rancher dot io slash local path, which creates folders on the node's own disk.",
+        "cap": "In a lab, it's often rancher.io/local-path, which creates folders on the node's own disk."
+      },
+      {
+        "id": "c4",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "Parameters are settings for that driver, such as a disk type. And the provisioner must actually be installed. A name in a class does nothing on its own."
+      },
+      {
+        "id": "c5",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "Classes are cluster-wide objects, not tied to a namespace, so every team in the cluster chooses from the same list."
+      },
+      {
+        "id": "y1",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "Here's a full class. Provisioner and parameters choose the driver and the disk type."
+      },
+      {
+        "id": "y2",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "Reclaim policy Delete is the default for dynamic volumes. Deleting the claim deletes the disk, and the data with it.",
+        "cap": "reclaimPolicy Delete is the default for dynamic volumes. Deleting the claim deletes the disk, and the data with it."
+      },
+      {
+        "id": "y3",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "The binding mode says when the volume is created, and allowVolumeExpansion says whether claims may grow later."
+      },
+      {
+        "id": "y4",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "Notice that this class waits for the first consumer, and allows expansion. Both choices come up again in a moment."
+      },
+      {
+        "id": "d1",
+        "scene": "default",
+        "emo": "calm",
+        "text": "Next, the default class. One class can carry the annotation is default class set to true, and kubectl get storageclass shows it marked as default.",
+        "cap": "Next, the default class. One class can carry the annotation storageclass.kubernetes.io/is-default-class: \"true\", and kubectl get storageclass shows it marked as default."
+      },
+      {
+        "id": "d2",
+        "scene": "default",
+        "emo": "calm",
+        "text": "A claim that leaves out the storage class name gets that default."
+      },
+      {
+        "id": "d3",
+        "scene": "default",
+        "emo": "calm",
+        "text": "But a claim that sets the class name to an empty string asks for no class at all. It only binds to a volume someone created by hand.",
+        "cap": "But a claim that sets storageClassName to an empty string asks for no class at all. It only binds to a volume someone created by hand."
+      },
+      {
+        "id": "d4",
+        "scene": "default",
+        "emo": "calm",
+        "text": "Keep only one default. To change it, set the annotation to false on the old class before setting it to true on the new one."
+      },
+      {
+        "id": "b1",
+        "scene": "binding",
+        "emo": "calm",
+        "text": "Now timing. With Immediate, the default binding mode, the volume is created as soon as the claim exists."
+      },
+      {
+        "id": "b2",
+        "scene": "binding",
+        "emo": "calm",
+        "text": "That sounds helpful, but the provisioner doesn't yet know where the Pod will run. The disk can land in a zone or on a node the Pod can't reach."
+      },
+      {
+        "id": "b3",
+        "scene": "binding",
+        "emo": "calm",
+        "text": "With WaitForFirstConsumer, provisioning waits until a Pod using the claim is scheduled. Then the volume is created right where that Pod runs."
+      },
+      {
+        "id": "b4",
+        "scene": "binding",
+        "emo": "calm",
+        "text": "Until then, the claim stays Pending, and its events say it's waiting for the first consumer. That's normal, not a fault."
+      },
+      {
+        "id": "x1",
+        "scene": "expand",
+        "emo": "calm",
+        "text": "Volumes can also grow. If the class allows expansion, raise the storage request on the claim, with kubectl edit or kubectl patch."
+      },
+      {
+        "id": "x2",
+        "scene": "expand",
+        "emo": "calm",
+        "text": "The driver must support it, and claims only grow, never shrink. Most CSI drivers resize the file system while the Pod keeps running."
+      },
+      {
+        "id": "x3",
+        "scene": "expand",
+        "emo": "calm",
+        "text": "Watch progress with kubectl describe on the claim. Its conditions and events show when the resize has finished."
+      },
+      {
+        "id": "p1",
+        "scene": "pending",
+        "emo": "calm",
+        "text": "So, back to that stuck claim. Describe it and read the events. There are three usual answers."
+      },
+      {
+        "id": "p2",
+        "scene": "pending",
+        "emo": "calm",
+        "text": "No storage class is set, and there's no default. Either mark a default class, or name a class in the claim."
+      },
+      {
+        "id": "p3",
+        "scene": "pending",
+        "emo": "calm",
+        "text": "Or the claim is waiting for the external provisioner for a long time. The driver isn't installed or isn't running. Check kubectl get csidrivers and its Pods."
+      },
+      {
+        "id": "p4",
+        "scene": "pending",
+        "emo": "calm",
+        "text": "Or it's waiting for the first consumer. Create the Pod that uses it, and the claim binds once that Pod is scheduled."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A claim names a class with WaitForFirstConsumer, and no Pod uses it yet. It shows Pending. What should you do?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Nothing is wrong. Create the Pod that mounts the claim. The volume is provisioned when that Pod is scheduled."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, a StorageClass names a provisioner and its parameters, and the driver must be installed."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "The default class serves claims with no class name, while an empty string asks for no class at all."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "WaitForFirstConsumer creates the volume where the Pod lands, and allowVolumeExpansion lets claims grow."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next time a claim is Pending, describe it first. Its events almost always name the cause."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "StorageClasses in depth",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "concept",
+        "template": "bullets",
+        "title": "A recipe for volumes",
+        "items": [
+          "A claim names a **class**, gets a new PV",
+          "**provisioner**: the driver",
+          "Lab: `rancher.io/local-path`",
+          "The driver must be **installed**"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "recipe",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "provisioner",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "lab",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "installed",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "yaml",
+        "template": "code",
+        "title": "A StorageClass",
+        "items": [
+          "**Delete**: the disk goes with the claim",
+          "Binding mode: **when** it's created"
+        ],
+        "code": "apiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: fast\nprovisioner: ebs.csi.aws.com\nparameters:\n  type: gp3\n\nreclaimPolicy: Delete\n\nvolumeBindingMode: WaitForFirstConsumer\nallowVolumeExpansion: true",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "y1",
+            "keyword": "Provisioner",
+            "action": "show"
+          },
+          {
+            "line": "y2",
+            "keyword": "Delete",
+            "action": "show"
+          },
+          {
+            "line": "y3",
+            "keyword": "binding",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "default",
+        "template": "bullets",
+        "title": "The default class",
+        "items": [
+          "Annotation **is-default-class**",
+          "No class name: gets the **default**",
+          "`storageClassName: \"\"`: **no class**",
+          "Keep only **one** default"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "annotation",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "default",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "empty",
+            "action": "show"
+          },
+          {
+            "line": "d4",
+            "keyword": "Keep",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "binding",
+        "template": "compare",
+        "title": "volumeBindingMode",
+        "items": [
+          "Immediate | WaitForFirstConsumer",
+          "Created with the claim | Created when the Pod is scheduled",
+          "May land in the wrong zone | Lands where the Pod runs",
+          "The default | Pending until a Pod exists"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "Immediate",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "zone",
+            "action": "show"
+          },
+          {
+            "line": "b4",
+            "keyword": "Pending",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "expand",
+        "template": "bullets",
+        "title": "Expanding a claim",
+        "items": [
+          "Class needs **allowVolumeExpansion**",
+          "Raise the claim's **request**",
+          "Grow only, **never shrink**"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "allows",
+            "action": "show"
+          },
+          {
+            "line": "x1",
+            "keyword": "raise",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "shrink",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "pending",
+        "template": "diagram",
+        "title": "Why a claim is Pending",
+        "items": [
+          "Pending claim -> No default class: name one",
+          "Pending claim -> Provisioner missing: install it",
+          "Pending claim -> Waiting for consumer: create the Pod"
+        ],
+        "cues": [
+          {
+            "line": "p2",
+            "keyword": "default",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "provisioner",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "consumer",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A WaitForFirstConsumer claim with no Pod is Pending. What should you do?",
+        "items": [
+          "Switch the class to Immediate",
+          "Create the Pod that uses the claim",
+          "Delete and recreate the claim",
+          "Create a PV by hand"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Create",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "A class names a **provisioner**",
+          "The **default** serves claims with no class",
+          "**WaitForFirstConsumer** and **expansion**"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "names",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "default",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "WaitForFirstConsumer",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

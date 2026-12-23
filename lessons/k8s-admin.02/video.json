@@ -1,0 +1,447 @@
+{
+  "course_slug": "cka-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cka-exam-prep",
+  "lesson_title": "Preparing nodes for kubeadm: containerd, cgroup v2, kernel modules, sysctls and swap",
+  "course_title": "CKA: Certified Kubernetes Administrator Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Preparing nodes for kubeadm: containerd, cgroup v2, kernel modules, sysctls and swap",
+    "description": "How to prepare a Linux node for kubeadm so its preflight checks pass: kernel modules, IP forwarding, containerd with the systemd cgroup driver, cgroup v2 and swap. You will see why a mismatched cgroup driver causes unstable Pods and how to verify each setting.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cka-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #kubeadm #containerd #WebMagicInformatica",
+    "tags": [
+      "kubeadm preflight errors",
+      "containerd SystemdCgroup",
+      "Kubernetes cgroup v2",
+      "br_netfilter ip_forward",
+      "kubeadm swap",
+      "prepare node for Kubernetes",
+      "Kubernetes installation",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-admin-02-preparing-nodes",
+    "title": "Preparing nodes for kubeadm: containerd, cgroup v2, kernel modules, sysctls and swap",
+    "subtitle": "Get every node ready before kubeadm runs",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "text": "You run kubeadm init on a brand new server, and a few seconds later it stops with a list of preflight errors.",
+        "emo": "warm"
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "text": "kubeadm checks the node before it changes anything. Here's how to prepare a node so those checks pass the first time.",
+        "emo": "warm"
+      },
+      {
+        "id": "b1",
+        "scene": "basics",
+        "text": "Start with the basics. A control plane node needs at least two CPUs and two gigabytes of memory.",
+        "cap": "Start with the basics. A control plane node needs at least 2 CPUs and 2 GB of memory.",
+        "emo": "calm"
+      },
+      {
+        "id": "b2",
+        "scene": "basics",
+        "text": "Every node needs a unique hostname, MAC address and product UUID. Cloned virtual machines sometimes share them, and the cluster gets confused.",
+        "say": "Every node needs a unique hostname, Mac address and product U U I D. Cloned virtual machines sometimes share them, and the cluster gets confused.",
+        "emo": "calm"
+      },
+      {
+        "id": "b3",
+        "scene": "basics",
+        "text": "And the nodes must reach each other on the right ports: the API server on 6443, etcd, the kubelet, and the NodePort range on the workers.",
+        "say": "And the nodes must reach each other on the right ports: the A P I server on sixty four forty three, et see dee, the kubelet, and the node port range on the workers.",
+        "emo": "calm"
+      },
+      {
+        "id": "k1",
+        "scene": "kernel",
+        "text": "Next, the kernel. Container runtimes use the overlay module for image layers.",
+        "emo": "calm"
+      },
+      {
+        "id": "k2",
+        "scene": "kernel",
+        "text": "Many network plugins also need br netfilter, so traffic between Pods on a bridge passes through the host's packet filter.",
+        "cap": "Many network plugins also need br_netfilter, so traffic between Pods on a bridge passes through the host's packet filter.",
+        "say": "Many network plugins also need B R net filter, so traffic between Pods on a bridge passes through the host's packet filter.",
+        "emo": "calm"
+      },
+      {
+        "id": "k3",
+        "scene": "kernel",
+        "text": "Load both with modprobe, and list them in a file under modules load d, so they load again after every reboot.",
+        "cap": "Load both with modprobe, and list them in a file under /etc/modules-load.d/, so they load again after every reboot.",
+        "say": "Load both with mod probe, and list them in a file under modules load dee, so they load again after every reboot.",
+        "emo": "calm"
+      },
+      {
+        "id": "k4",
+        "scene": "kernel",
+        "text": "Then the sysctls. Pods on different nodes talk through the node, so IP forwarding must be on. Put it in a file under sysctl d, with the two bridge settings, and apply with sysctl system.",
+        "cap": "Then the sysctls. Pods on different nodes talk through the node, so IP forwarding must be on. Put it in /etc/sysctl.d/ with the two bridge settings, and apply with sysctl --system.",
+        "emo": "calm"
+      },
+      {
+        "id": "r1",
+        "scene": "runtime",
+        "text": "Now the container runtime. The kubelet never starts containers itself. It asks a runtime through the Container Runtime Interface, and containerd is the most common one.",
+        "emo": "calm"
+      },
+      {
+        "id": "r2",
+        "scene": "runtime",
+        "text": "Install containerd, then generate its full default configuration into config dot toml.",
+        "cap": "Install containerd, then generate its full default configuration into /etc/containerd/config.toml.",
+        "emo": "calm"
+      },
+      {
+        "id": "r3",
+        "scene": "runtime",
+        "text": "One setting in that file matters more than any other: the cgroup driver.",
+        "emo": "calm"
+      },
+      {
+        "id": "c1",
+        "scene": "cgroup",
+        "text": "Cgroups are how Linux limits the CPU and memory of a process. Both the kubelet and the runtime manage them, so they must agree on how.",
+        "emo": "calm"
+      },
+      {
+        "id": "c2",
+        "scene": "cgroup",
+        "text": "On a systemd distribution like Ubuntu, both use the systemd driver. kubeadm already sets the kubelet to systemd, so you switch containerd to match.",
+        "say": "On a system dee distribution like Ubuntu, both use the system dee driver. cube admin already sets the kubelet to system dee, so you switch containerd to match.",
+        "emo": "calm"
+      },
+      {
+        "id": "c3",
+        "scene": "cgroup",
+        "text": "Change SystemdCgroup from false to true in config dot toml, check it with grep, and restart containerd.",
+        "cap": "Change SystemdCgroup from false to true in config.toml, check it with grep, and restart containerd.",
+        "say": "Change system dee C group from false to true in config dot toml, check it with grep, and restart containerd.",
+        "emo": "calm"
+      },
+      {
+        "id": "c4",
+        "scene": "cgroup",
+        "text": "If the drivers disagree, the node may join, but Pods restart for no clear reason. It's one of the hardest faults to spot later.",
+        "emo": "calm"
+      },
+      {
+        "id": "v1",
+        "scene": "v2",
+        "text": "Current Kubernetes also expects cgroup version two. Since version one thirty five, the kubelet refuses to start on a cgroup v1 node unless you override it.",
+        "cap": "Current Kubernetes also expects cgroup v2. Since v1.35, the kubelet refuses to start on a cgroup v1 node unless you override it.",
+        "say": "Current Kubernetes also expects C group version two. Since version one point thirty five, the kubelet refuses to start on a C group version one node unless you override it.",
+        "emo": "calm"
+      },
+      {
+        "id": "v2",
+        "scene": "v2",
+        "text": "Check with stat on the cgroup folder. The answer cgroup2fs means version two. Ubuntu twenty two and later use it by default.",
+        "cap": "Check with stat -fc %T /sys/fs/cgroup. The answer cgroup2fs means v2. Ubuntu 22.04 and later use it by default.",
+        "say": "Check with stat on the C group folder. The answer C group two F S means version two. Ubuntu twenty two oh four and later use it by default.",
+        "emo": "calm"
+      },
+      {
+        "id": "s1",
+        "scene": "v2",
+        "text": "Last, swap. By default the kubelet won't start while swap is on, and the preflight check fails. On a practice node, turn it off with swapoff, and comment it out of fstab.",
+        "cap": "Last, swap. By default the kubelet won't start while swap is on, and the preflight check fails. On a practice node, turn it off with swapoff -a, and comment it out of /etc/fstab.",
+        "say": "Last, swap. By default the kubelet won't start while swap is on, and the preflight check fails. On a practice node, turn it off with swap off, and comment it out of F S tab.",
+        "emo": "calm"
+      },
+      {
+        "id": "e1",
+        "scene": "check",
+        "text": "Here's the whole checklist on one node. Modules loaded and persistent. Forwarding on.",
+        "emo": "calm"
+      },
+      {
+        "id": "e2",
+        "scene": "check",
+        "text": "containerd running with SystemdCgroup set to true. cgroup v2. Swap off.",
+        "say": "containerd running with system dee C group set to true. C group version two. Swap off.",
+        "emo": "calm"
+      },
+      {
+        "id": "e3",
+        "scene": "check",
+        "text": "Then crictl info against the containerd socket proves the runtime answers. And kubeadm's own preflight is the final check.",
+        "emo": "calm"
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "text": "Quick question. A node joined the cluster, but its Pods keep restarting for no clear reason. containerd's config still says SystemdCgroup false. What's wrong?",
+        "say": "Quick question. A node joined the cluster, but its Pods keep restarting for no clear reason. containerd's config still says system dee C group false. What's wrong?",
+        "emo": "warm"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "text": "The cgroup drivers don't match. The kubelet uses systemd while containerd uses cgroupfs. Set SystemdCgroup to true and restart containerd.",
+        "say": "The C group drivers don't match. The kubelet uses system dee while containerd uses C group F S. Set system dee C group to true and restart containerd.",
+        "emo": "warm"
+      },
+      {
+        "id": "x1",
+        "scene": "recap",
+        "text": "So, load overlay and br netfilter, and turn on IP forwarding, persistently.",
+        "cap": "So, load overlay and br_netfilter, and turn on IP forwarding, persistently.",
+        "say": "So, load overlay and B R net filter, and turn on I P forwarding, persistently.",
+        "emo": "calm"
+      },
+      {
+        "id": "x2",
+        "scene": "recap",
+        "text": "Install containerd with the systemd cgroup driver, so it matches the kubelet.",
+        "say": "Install containerd with the system dee C group driver, so it matches the kubelet.",
+        "emo": "calm"
+      },
+      {
+        "id": "x3",
+        "scene": "recap",
+        "text": "Make sure the node uses cgroup v2 and has swap off, then let preflight confirm it.",
+        "say": "Make sure the node uses C group version two and has swap off, then let preflight confirm it.",
+        "emo": "calm"
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "text": "Prepare one node by hand, then turn the steps into a script you can run on every node.",
+        "emo": "warm"
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Preparing nodes for kubeadm",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "basics",
+        "template": "bullets",
+        "title": "The basics",
+        "items": [
+          "**2 CPUs** and **2 GB** on the control plane",
+          "Unique hostname, MAC and product_uuid",
+          "Ports open: **6443**, etcd, kubelet, NodePorts"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "CPUs",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "unique",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "ports",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "kernel",
+        "template": "code",
+        "title": "Modules and sysctls",
+        "language": "bash",
+        "items": [
+          "Persistent: **modules-load.d**",
+          "Persistent: **sysctl.d**"
+        ],
+        "code": "printf 'overlay\\nbr_netfilter\\n' | sudo tee /etc/modules-load.d/k8s.conf\nsudo modprobe overlay && sudo modprobe br_netfilter\n\ncat <<EOF | sudo tee /etc/sysctl.d/k8s.conf\nnet.ipv4.ip_forward = 1\nnet.bridge.bridge-nf-call-iptables = 1\nnet.bridge.bridge-nf-call-ip6tables = 1\nEOF\nsudo sysctl --system",
+        "cues": [
+          {
+            "line": "k3",
+            "keyword": "Load",
+            "action": "show"
+          },
+          {
+            "line": "k4",
+            "keyword": "sysctls",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "runtime",
+        "template": "diagram",
+        "title": "The kubelet asks a runtime",
+        "items": [
+          "kubelet -> containerd: CRI",
+          "containerd -> config.toml",
+          "containerd -> Containers"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "Interface",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "generate",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "setting",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "cgroup",
+        "template": "code",
+        "title": "Match the cgroup driver",
+        "language": "bash",
+        "items": [
+          "kubelet: **systemd**",
+          "containerd: **SystemdCgroup = true**"
+        ],
+        "code": "sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' \\\n  /etc/containerd/config.toml\ngrep SystemdCgroup /etc/containerd/config.toml\n\nsudo systemctl restart containerd",
+        "cues": [
+          {
+            "line": "c3",
+            "keyword": "Change",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "restart",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "v2",
+        "template": "bullets",
+        "title": "cgroup v2 and swap",
+        "items": [
+          "Kubelet expects **cgroup v2**",
+          "`stat -fc %T /sys/fs/cgroup` → cgroup2fs",
+          "**Swap off** now and in /etc/fstab"
+        ],
+        "cues": [
+          {
+            "line": "v1",
+            "keyword": "expects",
+            "action": "show"
+          },
+          {
+            "line": "v2",
+            "keyword": "stat",
+            "action": "show"
+          },
+          {
+            "line": "s1",
+            "keyword": "swap",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "check",
+        "template": "bullets",
+        "title": "Node checklist",
+        "items": [
+          "Modules and forwarding",
+          "containerd with **systemd** cgroups",
+          "cgroup v2, swap off",
+          "**crictl info** answers"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "Modules",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "running",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "Swap",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "crictl",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Pods keep restarting and containerd has SystemdCgroup = false. What's wrong?",
+        "items": [
+          "Swap is still turned on",
+          "The cgroup drivers don't match",
+          "br_netfilter is not loaded",
+          "The node has too little memory"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "drivers",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Modules and **IP forwarding**, persistent",
+          "containerd with the **systemd** driver",
+          "**cgroup v2**, swap off, then preflight"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "overlay",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "containerd",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "preflight",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

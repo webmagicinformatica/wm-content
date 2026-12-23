@@ -1,0 +1,472 @@
+{
+  "course_slug": "cka-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cka-exam-prep",
+  "lesson_title": "Troubleshooting cluster networking: kube-proxy, the CNI plugin, CoreDNS and NetworkPolicies",
+  "course_title": "CKA: Certified Kubernetes Administrator Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Troubleshooting cluster networking: kube-proxy, the CNI plugin, CoreDNS and NetworkPolicies",
+    "description": "A step-by-step way to find why Pods or Services can't talk in Kubernetes: test Pod IPs, Service IPs and Service names in order, and let the first failure point to the CNI plugin, kube-proxy and EndpointSlices, or CoreDNS. You will also see how NetworkPolicies, including a missing DNS rule, block traffic.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cka-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #Networking #Troubleshooting #WebMagicInformatica",
+    "tags": [
+      "Kubernetes network troubleshooting",
+      "Service IP not working",
+      "targetPort",
+      "kube-proxy logs",
+      "CoreDNS not resolving",
+      "NetworkPolicy allow DNS",
+      "CNI plugin troubleshooting",
+      "Kubernetes networking",
+      "Kubernetes administration",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-admin-24",
+    "title": "Troubleshooting cluster networking: kube-proxy, the CNI plugin, CoreDNS and NetworkPolicies",
+    "subtitle": "Test each layer in order, and let the first failure name the cause",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "The frontend can't reach the API. That could be the Pod network, the Service, DNS, or a NetworkPolicy doing its job a little too well."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Guessing wastes time. A short set of tests, run in order, tells you which layer is broken. Let's build that set."
+      },
+      {
+        "id": "l1",
+        "scene": "layers",
+        "emo": "calm",
+        "text": "There are four layers, and each depends on the one below. At the bottom, Pod to Pod by IP, which is the CNI plugin's job."
+      },
+      {
+        "id": "l2",
+        "scene": "layers",
+        "emo": "calm",
+        "text": "Next, Pod to Service IP, which needs kube-proxy and the Service's EndpointSlices."
+      },
+      {
+        "id": "l3",
+        "scene": "layers",
+        "emo": "calm",
+        "text": "Then Pod to Service name, which needs CoreDNS."
+      },
+      {
+        "id": "l4",
+        "scene": "layers",
+        "emo": "calm",
+        "text": "And across all of them, NetworkPolicies can block traffic, even when everything else is correct. So test from the bottom up."
+      },
+      {
+        "id": "g1",
+        "scene": "grid",
+        "emo": "calm",
+        "text": "Start a throwaway busybox Pod in the same namespace as the client app, and open a shell in it."
+      },
+      {
+        "id": "g2",
+        "scene": "grid",
+        "emo": "calm",
+        "text": "First, call a backend Pod directly by its IP and container port with wget. Then call the Service's IP and Service port."
+      },
+      {
+        "id": "g3",
+        "scene": "grid",
+        "emo": "calm",
+        "text": "Then look up the Service's full name with nslookup. Run the same three tests from a Pod in another namespace too."
+      },
+      {
+        "id": "g4",
+        "scene": "grid",
+        "emo": "calm",
+        "text": "Write each result in a small grid. The first failing row is the broken layer, and a failure from only one namespace usually means a policy."
+      },
+      {
+        "id": "g5",
+        "scene": "grid",
+        "emo": "calm",
+        "text": "Use the container's port for the Pod IP test, and the Service's port for the Service IP test. Mixing them up gives false failures."
+      },
+      {
+        "id": "c1",
+        "scene": "map",
+        "emo": "calm",
+        "text": "If Pod IPs fail, check the CNI plugin. Are its Pods running on every node? Is its configuration in the CNI net dot d folder?",
+        "cap": "If Pod IPs fail, check the CNI plugin. Are its Pods running on every node? Is its configuration in /etc/cni/net.d?"
+      },
+      {
+        "id": "c2",
+        "scene": "map",
+        "emo": "calm",
+        "text": "Does the Pod range overlap the node network? And if it only fails across nodes, check the routes, tunnels and firewalls between them."
+      },
+      {
+        "id": "m2",
+        "scene": "map",
+        "emo": "calm",
+        "text": "If the Pod IP works but the Service IP fails, the problem is in the Service layer: its endpoints, its ports, or kube-proxy."
+      },
+      {
+        "id": "d1",
+        "scene": "map",
+        "emo": "calm",
+        "text": "If IPs work but names don't, it's DNS. Check the CoreDNS Pods, the kube-dns Service's endpoints, and any recent change to the Corefile."
+      },
+      {
+        "id": "m4",
+        "scene": "map",
+        "emo": "calm",
+        "text": "And if a test fails from one namespace but works from another, a NetworkPolicy is the likely cause."
+      },
+      {
+        "id": "p1",
+        "scene": "proxy",
+        "emo": "calm",
+        "text": "Let's look closer at the Service layer. Does it have endpoints? An empty EndpointSlice means a selector mismatch or Pods that aren't Ready."
+      },
+      {
+        "id": "p2",
+        "scene": "proxy",
+        "emo": "calm",
+        "text": "Then the ports. The Service's port is what clients call, and the target port must be the port the container really listens on.",
+        "cap": "Then the ports. The Service's port is what clients call, and targetPort must be the port the container really listens on."
+      },
+      {
+        "id": "p3",
+        "scene": "proxy",
+        "emo": "calm",
+        "text": "A wrong target port leaves the endpoints in place, but every connection fails. It's an easy mistake to miss.",
+        "cap": "A wrong targetPort leaves the endpoints in place, but every connection fails. It's an easy mistake to miss."
+      },
+      {
+        "id": "p4",
+        "scene": "proxy",
+        "emo": "calm",
+        "text": "Finally, kube-proxy. Check its Pods and logs in kube-system, and its ConfigMap for the mode."
+      },
+      {
+        "id": "n1",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "And if every piece looks right but traffic is still blocked, list the NetworkPolicies in the namespace."
+      },
+      {
+        "id": "n2",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "Policies add up. Once any egress policy selects a Pod, only what some policy allows can leave it."
+      },
+      {
+        "id": "n3",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "So a default deny on egress also blocks DNS. Allow UDP and TCP port fifty three to the CoreDNS Pods in kube-system.",
+        "cap": "So a default deny on egress also blocks DNS. Allow UDP and TCP port 53 to the CoreDNS Pods in kube-system."
+      },
+      {
+        "id": "n4",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "And remember, policies only work if the CNI plugin enforces them. Most common plugins do."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's a worked example. From a Pod in the shop namespace, the Pod IP works, and the Service IP works too."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "But the Service name times out. From a Pod in another namespace, the same lookup works, so CoreDNS itself is fine."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Listing the policies in shop shows a default deny on egress. Add a rule allowing DNS, run the grid again, and every test passes."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A Service has endpoints, and calling a Pod IP works, but calling the Service IP fails. What do you compare first?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The Service's target port against the container's real port. With a wrong target port, endpoints exist but connections fail.",
+        "cap": "The Service's targetPort against the container's real port. With a wrong targetPort, endpoints exist but connections fail."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, test in order: Pod IP, Service IP, then Service name, from inside and outside the namespace."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Pod IP failures point to the CNI plugin, Service IP failures to endpoints, ports and kube-proxy, and name failures to CoreDNS."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "If the layers look healthy, check NetworkPolicies, and always allow DNS on port fifty three.",
+        "cap": "If the layers look healthy, check NetworkPolicies, and always allow DNS on port 53."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Keep the three test commands written down somewhere handy. Running them in order turns guessing into a short checklist."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Troubleshooting cluster networking",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "layers",
+        "template": "bullets",
+        "title": "Four layers, bottom up",
+        "items": [
+          "**Pod IP**: the CNI plugin",
+          "**Service IP**: kube-proxy and EndpointSlices",
+          "**Service name**: CoreDNS",
+          "**NetworkPolicies** across all three"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "bottom",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "Service",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "name",
+            "action": "show"
+          },
+          {
+            "line": "l4",
+            "keyword": "NetworkPolicies",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "grid",
+        "template": "code",
+        "title": "The test grid",
+        "items": [
+          "First failing row: the **broken layer**",
+          "Repeat from **another namespace**"
+        ],
+        "code": "kubectl run nettest -n shop --rm -it --image=busybox:1.28 --restart=Never -- sh\n\nwget -qO- -T 2 http://10.244.2.20:8080     # Pod IP\nwget -qO- -T 2 http://10.96.120.15:80      # Service IP\n\nnslookup api.shop.svc.cluster.local        # Service name",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "throwaway",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "directly",
+            "action": "show"
+          },
+          {
+            "line": "g3",
+            "keyword": "nslookup",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "map",
+        "template": "diagram",
+        "title": "Which failure points where",
+        "items": [
+          "Pod IP fails -> CNI plugin",
+          "Service IP fails -> EndpointSlices and kube-proxy",
+          "Service name fails -> CoreDNS",
+          "Only one namespace fails -> NetworkPolicy"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "CNI",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "Service",
+            "action": "show"
+          },
+          {
+            "line": "d1",
+            "keyword": "DNS",
+            "action": "show"
+          },
+          {
+            "line": "m4",
+            "keyword": "NetworkPolicy",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "proxy",
+        "template": "bullets",
+        "title": "Service IP fails",
+        "items": [
+          "Empty **EndpointSlice**: selector or readiness",
+          "**port** versus **targetPort**",
+          "**kube-proxy** Pods, logs, ConfigMap"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "endpoints",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "ports",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "kube-proxy",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "policy",
+        "template": "code",
+        "title": "Allow DNS under default deny",
+        "items": [
+          "Policies **add up**",
+          "No DNS rule: **every name** fails"
+        ],
+        "code": "spec:\n  podSelector: {}\n  policyTypes: [\"Egress\"]\n  egress:\n  - to:\n    - namespaceSelector:\n        matchLabels:\n          kubernetes.io/metadata.name: kube-system\n      podSelector:\n        matchLabels:\n          k8s-app: kube-dns\n\n    ports:\n    - protocol: UDP\n      port: 53\n    - protocol: TCP\n      port: 53",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "n2",
+            "keyword": "Policies",
+            "action": "show"
+          },
+          {
+            "line": "n3",
+            "keyword": "UDP",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "compare",
+        "title": "Worked example",
+        "items": [
+          "From shop | From default",
+          "Pod IP: ok | Service name: ok",
+          "Service IP: ok | So CoreDNS is fine",
+          "Service name: times out | Cause: egress policy in shop"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "works",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "another",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "default",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Endpoints exist and Pod IPs work, but the Service IP fails. What do you compare first?",
+        "items": [
+          "CoreDNS logs and the Corefile",
+          "targetPort and the container port",
+          "The node's Pod CIDR",
+          "The NetworkPolicy's DNS rule"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "target",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Test **Pod IP**, **Service IP**, **name**, in order",
+          "Each failure points to **one layer**",
+          "Check policies; **allow DNS**"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "order",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "failures",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "NetworkPolicies",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

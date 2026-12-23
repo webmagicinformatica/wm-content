@@ -1,0 +1,433 @@
+{
+  "course_slug": "cka-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cka-exam-prep",
+  "lesson_title": "Installing a CNI plugin and joining worker nodes with kubeadm join",
+  "course_title": "CKA: Certified Kubernetes Administrator Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Installing a CNI plugin and joining worker nodes with kubeadm join",
+    "description": "Why a new kubeadm control plane is NotReady until a CNI plugin is installed, how to choose between Calico, Cilium and Flannel, and how to install Calico with its Helm chart. It then explains each part of the kubeadm join command and how to print a fresh one when the bootstrap token has expired.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cka-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #kubeadm #CKA #WebMagicInformatica",
+    "tags": [
+      "kubeadm join worker node",
+      "node NotReady after kubeadm init",
+      "install Calico Helm",
+      "Kubernetes CNI plugin",
+      "kubeadm token create print-join-command",
+      "Calico vs Cilium vs Flannel",
+      "Kubernetes installation",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-admin-05-cni-and-join",
+    "title": "Installing a CNI plugin and joining worker nodes with kubeadm join",
+    "subtitle": "From NotReady to a working multi-node cluster",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "text": "kubeadm init finished without an error. But the node says NotReady, and the CoreDNS Pods won't leave Pending.",
+        "emo": "warm"
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "text": "Nothing is broken. The cluster has no Pod network yet. Let's add one, and then join the worker nodes.",
+        "emo": "warm"
+      },
+      {
+        "id": "w1",
+        "scene": "why",
+        "text": "Kubernetes defines the network model: every Pod gets its own IP address, and can reach every other Pod. But it doesn't build that network itself.",
+        "emo": "calm"
+      },
+      {
+        "id": "w2",
+        "scene": "why",
+        "text": "A CNI plugin does. When a Pod starts, the container runtime calls the plugin, which gives the Pod an address and wires it to the node and to other nodes.",
+        "emo": "calm"
+      },
+      {
+        "id": "w3",
+        "scene": "why",
+        "text": "Until a plugin writes its configuration into the CNI folder on the node, the kubelet reports the network as not ready. So the node stays NotReady.",
+        "cap": "Until a plugin writes its configuration into /etc/cni/net.d on the node, the kubelet reports the network as not ready. So the node stays NotReady.",
+        "emo": "calm"
+      },
+      {
+        "id": "c1",
+        "scene": "choose",
+        "text": "There are several plugins to choose from. Calico offers routed or overlay networking and full NetworkPolicy support.",
+        "emo": "calm"
+      },
+      {
+        "id": "c2",
+        "scene": "choose",
+        "text": "Cilium uses an eBPF data plane, adds its own layer seven policies, and can even replace kube-proxy.",
+        "say": "Cilium uses an E B P F data plane, adds its own layer seven policies, and can even replace kube-proxy.",
+        "emo": "calm"
+      },
+      {
+        "id": "c3",
+        "scene": "choose",
+        "text": "Flannel is a simple overlay, but on its own it doesn't enforce NetworkPolicies, which most clusters need.",
+        "emo": "calm"
+      },
+      {
+        "id": "c4",
+        "scene": "choose",
+        "text": "Whichever you choose, its Pod range must match the CIDR you gave kubeadm init.",
+        "say": "Whichever you choose, its Pod range must match the cider you gave cube admin init.",
+        "emo": "calm"
+      },
+      {
+        "id": "i1",
+        "scene": "install",
+        "text": "Here's Calico, installed with its Helm chart. On Ubuntu you can add Helm with snap, then add Calico's chart repository.",
+        "emo": "calm"
+      },
+      {
+        "id": "i2",
+        "scene": "install",
+        "text": "Install the tigera operator chart into its own namespace. The operator then creates Calico's Pods in the calico system namespace.",
+        "say": "Install the tigera operator chart into its own namespace. The operator then creates Calico's Pods in the calico system namespace.",
+        "emo": "calm"
+      },
+      {
+        "id": "i3",
+        "scene": "install",
+        "text": "Watch them start. When the calico node Pod is running, the node turns Ready, and CoreDNS starts right after.",
+        "emo": "calm"
+      },
+      {
+        "id": "j1",
+        "scene": "join",
+        "text": "Now the workers. At the end of its output, kubeadm init printed a join command, and it has three parts.",
+        "emo": "calm"
+      },
+      {
+        "id": "j2",
+        "scene": "join",
+        "text": "First, the API server endpoint the worker connects to. Second, a bootstrap token, which lets the new kubelet sign in once and ask for its own certificate.",
+        "emo": "calm"
+      },
+      {
+        "id": "j3",
+        "scene": "join",
+        "text": "Third, the hash of the cluster's CA certificate. The worker checks it, so it only trusts the real control plane.",
+        "say": "Third, the hash of the cluster's C A certificate. The worker checks it, so it only trusts the real control plane.",
+        "emo": "calm"
+      },
+      {
+        "id": "j4",
+        "scene": "join",
+        "text": "Run it with sudo on each prepared worker. Its kubelet starts, registers the node, and the network plugin's Pod starts there too.",
+        "emo": "calm"
+      },
+      {
+        "id": "k1",
+        "scene": "tokens",
+        "text": "One catch: bootstrap tokens expire after twenty four hours by default. Join a worker next week, and the old command fails.",
+        "cap": "One catch: bootstrap tokens expire after 24 hours by default. Join a worker next week, and the old command fails.",
+        "emo": "calm"
+      },
+      {
+        "id": "k2",
+        "scene": "tokens",
+        "text": "On the control plane, kubeadm token create with print join command makes a new token and prints a complete, working command.",
+        "cap": "On the control plane, kubeadm token create --print-join-command makes a new token and prints a complete, working command.",
+        "emo": "calm"
+      },
+      {
+        "id": "v1",
+        "scene": "check",
+        "text": "Then check with kubectl get nodes, wide. Every node should be Ready, with a kube-proxy Pod and a calico node Pod on each.",
+        "cap": "Then check with kubectl get nodes -o wide. Every node should be Ready, with a kube-proxy Pod and a calico-node Pod on each.",
+        "emo": "calm"
+      },
+      {
+        "id": "v2",
+        "scene": "check",
+        "text": "Workers show none under roles. You can add a worker role label, but it's only cosmetic. Scheduling doesn't depend on it.",
+        "emo": "calm"
+      },
+      {
+        "id": "v3",
+        "scene": "check",
+        "text": "A quick test proves it: a three replica nginx Deployment should spread its Pods across the workers, each with an address from the Pod range.",
+        "emo": "calm"
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "text": "Quick question. You lost the output of kubeadm init, and its token has expired anyway. How do you join a new worker?",
+        "say": "Quick question. You lost the output of cube admin init, and its token has expired anyway. How do you join a new worker?",
+        "emo": "warm"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "text": "Run kubeadm token create with print join command on the control plane, then run the printed command on the worker with sudo.",
+        "cap": "Run kubeadm token create --print-join-command on the control plane, then run the printed command on the worker with sudo.",
+        "emo": "warm"
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "text": "So, NotReady after init just means there's no CNI plugin yet.",
+        "emo": "calm"
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "text": "Pick a plugin that matches your Pod CIDR and enforces NetworkPolicies, then install it.",
+        "say": "Pick a plugin that matches your Pod cider and enforces NetworkPolicies, then install it.",
+        "emo": "calm"
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "text": "Join workers with the endpoint, a token and the CA hash, and print a fresh command when the token expires.",
+        "say": "Join workers with the endpoint, a token and the C A hash, and print a fresh command when the token expires.",
+        "emo": "calm"
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "text": "Next time you build a cluster, time yourself from init to three Ready nodes. It gets faster every round.",
+        "emo": "warm"
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "A CNI plugin, then the workers",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "why",
+        "template": "bullets",
+        "title": "Why the node is NotReady",
+        "items": [
+          "Kubernetes defines the **network model**",
+          "A **CNI plugin** builds it",
+          "No config in **/etc/cni/net.d** → NotReady"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "defines",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "plugin",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "configuration",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "choose",
+        "template": "bullets",
+        "title": "Choosing a plugin",
+        "items": [
+          "**Calico**: routed or overlay, NetworkPolicy",
+          "**Cilium**: eBPF, can replace kube-proxy",
+          "**Flannel**: simple, no policy enforcement",
+          "Pod range must match the **Pod CIDR**"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "Calico",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "Cilium",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "Flannel",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "match",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "install",
+        "template": "code",
+        "title": "Install Calico with Helm",
+        "language": "bash",
+        "items": [
+          "Pods appear in **calico-system**",
+          "Node turns **Ready**"
+        ],
+        "code": "sudo snap install helm --classic\nhelm repo add projectcalico https://docs.tigera.io/calico/charts\n\nhelm install calico projectcalico/tigera-operator \\\n  --namespace tigera-operator --create-namespace\n\nkubectl get pods -n calico-system -w\nkubectl get nodes",
+        "cues": [
+          {
+            "line": "i1",
+            "keyword": "snap",
+            "action": "show"
+          },
+          {
+            "line": "i2",
+            "keyword": "operator",
+            "action": "show"
+          },
+          {
+            "line": "i3",
+            "keyword": "Watch",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "join",
+        "template": "code",
+        "title": "The join command",
+        "language": "bash",
+        "items": [
+          "**Endpoint**, **token**, **CA hash**",
+          "Run on the worker with sudo"
+        ],
+        "code": "sudo kubeadm join cp1:6443 \\\n  --token abcdef.0123456789abcdef \\\n  --discovery-token-ca-cert-hash sha256:<hash of the cluster CA>\n\nkubectl get nodes -o wide",
+        "cues": [
+          {
+            "line": "j2",
+            "keyword": "endpoint",
+            "action": "show"
+          },
+          {
+            "line": "j3",
+            "keyword": "hash",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "tokens",
+        "template": "bullets",
+        "title": "Tokens expire",
+        "items": [
+          "Default lifetime: **24 hours**",
+          "`kubeadm token create --print-join-command`"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "expire",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "create",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "check",
+        "template": "diagram",
+        "title": "A working cluster",
+        "items": [
+          "cp1 -> w1: Ready",
+          "cp1 -> w2: Ready",
+          "nginx Deployment -> w1",
+          "nginx Deployment -> w2"
+        ],
+        "cues": [
+          {
+            "line": "v1",
+            "keyword": "Ready",
+            "action": "show"
+          },
+          {
+            "line": "v2",
+            "keyword": "Workers",
+            "action": "show"
+          },
+          {
+            "line": "v3",
+            "keyword": "spread",
+            "action": "show"
+          },
+          {
+            "line": "v3",
+            "keyword": "address",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "The init output is lost and the token expired. How do you join a worker?",
+        "items": [
+          "Run kubeadm init again on the worker",
+          "kubeadm token create --print-join-command",
+          "Copy admin.conf to the worker",
+          "Restart the kubelet on the control plane"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "token",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "NotReady = **no CNI plugin** yet",
+          "Match the **Pod CIDR**, enforce policies",
+          "Join: **endpoint**, **token**, **CA hash**"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "NotReady",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Pick",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "Join",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,424 @@
+{
+  "course_slug": "cka-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cka-exam-prep",
+  "lesson_title": "Static Pods and the kubelet: the manifests directory, kubelet configuration and mirror Pods",
+  "course_title": "CKA: Certified Kubernetes Administrator Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Static Pods and the kubelet: the manifests directory, kubelet configuration and mirror Pods",
+    "description": "How static Pods work: the kubelet runs Pod manifests from its staticPodPath on one node, without the scheduler, and shows them as read-only mirror Pods. You will see why the kubeadm control plane runs this way, how to create, change and remove a static Pod, and where the kubelet's own configuration lives.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cka-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #kubelet #CKA #WebMagicInformatica",
+    "tags": [
+      "Kubernetes static Pods",
+      "staticPodPath kubelet",
+      "mirror Pod",
+      "etc kubernetes manifests",
+      "kubelet config.yaml",
+      "kubeadm control plane static Pods",
+      "Kubernetes administration",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-admin-07-static-pods",
+    "title": "Static Pods and the kubelet: the manifests directory, kubelet configuration and mirror Pods",
+    "subtitle": "Pods that live in a folder, and the agent that runs them",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "text": "You delete a Pod with kubectl, and a few seconds later it's back with the same name. There's no Deployment behind it, and no ReplicaSet.",
+        "emo": "warm"
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "text": "It's a static Pod, run by the kubelet from a file on disk. And on a kubeadm cluster, the whole control plane runs this way.",
+        "emo": "warm"
+      },
+      {
+        "id": "w1",
+        "scene": "what",
+        "text": "Normally, the API server stores a Pod, the scheduler picks a node, and that node's kubelet runs it.",
+        "emo": "calm"
+      },
+      {
+        "id": "w2",
+        "scene": "what",
+        "text": "A static Pod skips all of that. The kubelet watches a folder on its own node and runs every Pod manifest it finds there.",
+        "emo": "calm"
+      },
+      {
+        "id": "w3",
+        "scene": "what",
+        "text": "It does this even when the API server is down. That's exactly how a control plane can start before there's any API server to schedule it.",
+        "emo": "calm"
+      },
+      {
+        "id": "w4",
+        "scene": "what",
+        "text": "The folder is the kubelet's static Pod path. kubeadm sets it to the manifests folder under etc kubernetes, on every node.",
+        "cap": "The folder is the kubelet's staticPodPath. kubeadm sets it to /etc/kubernetes/manifests, on every node.",
+        "emo": "calm"
+      },
+      {
+        "id": "w5",
+        "scene": "what",
+        "text": "You can confirm that path yourself. Grep for static Pod path in the kubelet configuration file, and it prints the folder this node watches.",
+        "cap": "You can confirm that path yourself. Grep for staticPodPath in /var/lib/kubelet/config.yaml, and it prints the folder this node watches.",
+        "emo": "calm"
+      },
+      {
+        "id": "m1",
+        "scene": "mirror",
+        "text": "So you can see static Pods with kubectl, the kubelet creates a mirror Pod in the API server. Its name is the Pod's name plus the node name.",
+        "emo": "calm"
+      },
+      {
+        "id": "m2",
+        "scene": "mirror",
+        "text": "You can read a mirror Pod's status and its logs. But deleting it only removes the mirror for a moment. The kubelet simply creates it again.",
+        "emo": "calm"
+      },
+      {
+        "id": "m3",
+        "scene": "mirror",
+        "text": "The only way to change or stop a static Pod is to change or remove its file on the node.",
+        "emo": "calm"
+      },
+      {
+        "id": "c1",
+        "scene": "cp",
+        "text": "On a control plane node, that folder holds four files: etcd, the API server, the controller manager and the scheduler.",
+        "emo": "calm"
+      },
+      {
+        "id": "c2",
+        "scene": "cp",
+        "text": "To change a component's flag, you edit its file, and the kubelet recreates that Pod with the new setting.",
+        "emo": "calm"
+      },
+      {
+        "id": "c3",
+        "scene": "cp",
+        "text": "A typo stops the component, so copy the file before you edit it. And keep the copy outside the folder, because the kubelet tries to run every file it finds there.",
+        "emo": "calm"
+      },
+      {
+        "id": "c4",
+        "scene": "cp",
+        "text": "If a component disappears after your edit, kubectl may stop answering. Go to the node instead, and use crictl ps and crictl logs to see why the container failed.",
+        "emo": "calm"
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "text": "Here's one you create yourself. On a worker, write a small Pod manifest for nginx into the manifests folder.",
+        "emo": "calm"
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "text": "Within seconds, kubectl get pods shows static web, followed by the worker's name.",
+        "cap": "Within seconds, kubectl get pods shows static-web-w1, the Pod's name plus the worker's name.",
+        "emo": "calm"
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "text": "Change the image in the file, and the kubelet replaces the Pod. Remove the file, and the Pod is gone.",
+        "emo": "calm"
+      },
+      {
+        "id": "e5",
+        "scene": "example",
+        "text": "A quick way to write that file is to generate it. Run kubectl run with dry run client and output yaml, then save the result into the folder on the node.",
+        "emo": "calm"
+      },
+      {
+        "id": "e4",
+        "scene": "example",
+        "text": "There are limits. Static Pods can't use Secrets, ConfigMaps or service accounts, and the kubelet always enforces that now. No controller manages them, so there are no replicas or rolling updates.",
+        "emo": "calm"
+      },
+      {
+        "id": "k1",
+        "scene": "kubelet",
+        "text": "Now the kubelet itself. It's a systemd service on every node, and its settings come from three places.",
+        "say": "Now the kubelet itself. It's a system dee service on every node, and its settings come from three places.",
+        "emo": "calm"
+      },
+      {
+        "id": "k2",
+        "scene": "kubelet",
+        "text": "The main one is config dot yaml in var lib kubelet. It holds the static Pod path, the cgroup driver, the cluster DNS address and much more.",
+        "cap": "The main one is /var/lib/kubelet/config.yaml. It holds the staticPodPath, the cgroup driver, the cluster DNS address and much more.",
+        "emo": "calm"
+      },
+      {
+        "id": "k3",
+        "scene": "kubelet",
+        "text": "Next to it, kubeadm flags dot env holds extra flags for this node. And the systemd drop-in decides how the service starts. systemctl cat kubelet shows it.",
+        "cap": "Next to it, kubeadm-flags.env holds extra flags for this node. And the systemd drop-in decides how the service starts. systemctl cat kubelet shows it.",
+        "say": "Next to it, kubeadm flags dot env holds extra flags for this node. And the system dee drop-in decides how the service starts. systemctl cat kubelet shows it.",
+        "emo": "calm"
+      },
+      {
+        "id": "k4",
+        "scene": "kubelet",
+        "text": "After a change, run daemon reload, restart the kubelet, and check its status and its log with journalctl.",
+        "emo": "calm"
+      },
+      {
+        "id": "k5",
+        "scene": "kubelet",
+        "text": "If the kubelet won't start, its log almost always says why: a wrong path, a bad setting in config dot yaml, or swap turned on.",
+        "cap": "If the kubelet won't start, its log almost always says why: a wrong path, a bad setting in config.yaml, or swap turned on.",
+        "emo": "calm"
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "text": "Quick question. A Pod named static web w1 keeps coming back after you delete it with kubectl. How do you remove it for good?",
+        "cap": "Quick question. A Pod named static-web-w1 keeps coming back after you delete it with kubectl. How do you remove it for good?",
+        "emo": "warm"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "text": "Remove its manifest file from the static Pod path on node w1. The mirror Pod in the API server can't be deleted for good.",
+        "cap": "Remove its manifest file from the staticPodPath on node w1. The mirror Pod in the API server can't be deleted for good.",
+        "emo": "warm"
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "text": "So, the kubelet runs static Pods from files in its static Pod path, without the scheduler.",
+        "cap": "So, the kubelet runs static Pods from files in its staticPodPath, without the scheduler.",
+        "emo": "calm"
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "text": "kubectl only sees read-only mirror Pods, named after the node.",
+        "emo": "calm"
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "text": "The kubelet's settings live in config dot yaml, and a restart applies them.",
+        "cap": "The kubelet's settings live in /var/lib/kubelet/config.yaml, and a restart applies them.",
+        "emo": "calm"
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "text": "Open the manifests folder on your control plane node and read the API server's file once. You'll edit it sooner than you think.",
+        "emo": "warm"
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Static Pods and the kubelet",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "what",
+        "template": "compare",
+        "title": "Normal Pod or static Pod",
+        "items": [
+          "Normal Pod | Static Pod",
+          "Stored by the API server | A file on the node",
+          "Placed by the scheduler | Runs on that node only",
+          "Needs the API server | Runs even if it's down"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "scheduler",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "watches",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "down",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "mirror",
+        "template": "diagram",
+        "title": "Mirror Pods",
+        "items": [
+          "Manifest file -> kubelet",
+          "kubelet -> Static Pod: runs",
+          "kubelet -> API server: mirror Pod"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "kubectl",
+            "action": "show"
+          },
+          {
+            "line": "m1",
+            "keyword": "mirror",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "deleting",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "cp",
+        "template": "bullets",
+        "title": "The control plane is static Pods",
+        "items": [
+          "**etcd**, **API server**, **controller manager**, **scheduler**",
+          "Edit the file → component **restarts**",
+          "**Back up** outside the folder first"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "four",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "edit",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "copy",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "Create a static Pod",
+        "language": "yaml",
+        "items": [
+          "Name in kubectl: **static-web-w1**",
+          "No Secrets, ConfigMaps or service accounts"
+        ],
+        "code": "# on w1: /etc/kubernetes/manifests/static-web.yaml\napiVersion: v1\nkind: Pod\nmetadata:\n  name: static-web\nspec:\n  containers:\n  - name: web\n    image: nginx:1.27",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "manifest",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "image",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "kubelet",
+        "template": "bullets",
+        "title": "Where the kubelet's settings live",
+        "items": [
+          "**/var/lib/kubelet/config.yaml**",
+          "**kubeadm-flags.env** for this node",
+          "The **systemd drop-in**",
+          "daemon-reload, **restart**, check"
+        ],
+        "cues": [
+          {
+            "line": "k2",
+            "keyword": "main",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "flags",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "drop-in",
+            "action": "show"
+          },
+          {
+            "line": "k4",
+            "keyword": "restart",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "static-web-w1 comes back every time you delete it. How do you remove it?",
+        "items": [
+          "kubectl delete with --force",
+          "Remove its file from staticPodPath on w1",
+          "Delete its ReplicaSet",
+          "Drain node w1"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Remove",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "The kubelet runs files in **staticPodPath**",
+          "kubectl sees **mirror Pods**",
+          "Settings in **config.yaml**, then restart"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "runs",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "mirror",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "settings",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

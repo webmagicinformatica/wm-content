@@ -1,0 +1,459 @@
+{
+  "course_slug": "cka-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cka-exam-prep",
+  "lesson_title": "A highly available control plane: stacked or external etcd, a load-balanced endpoint and joining control plane nodes",
+  "course_title": "CKA: Certified Kubernetes Administrator Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "A highly available control plane: stacked or external etcd, a load-balanced endpoint and joining",
+    "description": "How to design a highly available Kubernetes control plane with kubeadm: stacked versus external etcd, why etcd quorum needs three or five members, setting a load-balanced control plane endpoint, joining control plane nodes with --upload-certs and a certificate key, and leader election with Lease objects.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cka-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #etcd #CKA #WebMagicInformatica",
+    "tags": [
+      "Kubernetes high availability",
+      "kubeadm HA control plane",
+      "stacked etcd",
+      "external etcd",
+      "etcd quorum",
+      "control-plane-endpoint",
+      "kubeadm join control-plane",
+      "leader election Lease",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-admin-11-ha-control-plane",
+    "title": "A highly available control plane: stacked or external etcd, a load-balanced endpoint and joining control plane nodes",
+    "subtitle": "Three nodes, one endpoint, a majority that holds",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "text": "A cluster with one control plane node works well, until that node stops. Then nothing can change.",
+        "emo": "warm"
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "text": "Let's build a control plane that shrugs off a failed node: three nodes, one endpoint, and a majority that holds.",
+        "emo": "warm"
+      },
+      {
+        "id": "w1",
+        "scene": "why",
+        "text": "When a single control plane node fails, running Pods keep going, because the workers' kubelets carry on.",
+        "emo": "calm"
+      },
+      {
+        "id": "w2",
+        "scene": "why",
+        "text": "But there are no new Deployments, no scheduling, and no rescheduling when a worker fails. kubectl simply stops answering.",
+        "emo": "calm"
+      },
+      {
+        "id": "w3",
+        "scene": "why",
+        "text": "A highly available control plane runs on three or more nodes, so losing one is an inconvenience, not an outage.",
+        "emo": "calm"
+      },
+      {
+        "id": "s1",
+        "scene": "shapes",
+        "text": "There are two shapes. In stacked etcd, each control plane node also runs an etcd member. kubeadm sets this up by default.",
+        "emo": "calm"
+      },
+      {
+        "id": "s2",
+        "scene": "shapes",
+        "text": "With external etcd, the data store runs on its own machines. That's more machines, but a failed node no longer takes an API server and an etcd member down together.",
+        "emo": "calm"
+      },
+      {
+        "id": "s3",
+        "scene": "shapes",
+        "text": "Stacked is simpler and cheaper, and it's what most kubeadm clusters use. External is for when you want the two failures kept apart.",
+        "emo": "calm"
+      },
+      {
+        "id": "s4",
+        "scene": "shapes",
+        "text": "Either way, you need at least three etcd members spread across machines. The reason is a single word, and it matters more than anything else in this lesson.",
+        "emo": "calm"
+      },
+      {
+        "id": "q1",
+        "scene": "quorum",
+        "text": "Now the key idea: quorum. etcd only accepts a write when a majority of its members agree.",
+        "emo": "calm"
+      },
+      {
+        "id": "q2",
+        "scene": "quorum",
+        "text": "With three members, the majority is two, so you can lose one. With five, the majority is three, so you can lose two.",
+        "emo": "calm"
+      },
+      {
+        "id": "q3",
+        "scene": "quorum",
+        "text": "And two members are no better than one. Lose either, and there's no majority. That's why clusters use odd numbers.",
+        "emo": "calm"
+      },
+      {
+        "id": "q4",
+        "scene": "quorum",
+        "text": "If quorum is lost, etcd stops taking writes, and the API server can't change anything until enough members come back.",
+        "emo": "calm"
+      },
+      {
+        "id": "h1",
+        "scene": "quorum",
+        "text": "You can check the members yourself with etcdctl, using the etcd CA and certificates. Member list shows each member, and endpoint health checks every one.",
+        "emo": "calm"
+      },
+      {
+        "id": "e1",
+        "scene": "endpoint",
+        "text": "Next, clients need one address that works whichever node is down. That's the control plane endpoint.",
+        "emo": "calm"
+      },
+      {
+        "id": "e2",
+        "scene": "endpoint",
+        "text": "It's a load balancer in front of port six four four three on every control plane node, or a virtual IP that moves between nodes, with kube vip or keepalived.",
+        "cap": "It's a load balancer in front of port 6443 on every control plane node, or a virtual IP that moves between nodes, with kube-vip or keepalived.",
+        "emo": "calm"
+      },
+      {
+        "id": "e3",
+        "scene": "endpoint",
+        "text": "You set it at kubeadm init, because it's written into every certificate and kubeconfig. Adding one later means new certificates, so decide early.",
+        "emo": "calm"
+      },
+      {
+        "id": "e4",
+        "scene": "endpoint",
+        "text": "In a lab, a small HAProxy virtual machine is enough. In the cloud, use the provider's own load balancer, with a health check on each API server.",
+        "emo": "calm"
+      },
+      {
+        "id": "j1",
+        "scene": "join",
+        "text": "Add upload certs to kubeadm init. It stores the control plane certificates, encrypted, in a Secret for two hours.",
+        "cap": "Add --upload-certs to kubeadm init. It stores the control plane certificates, encrypted, in a Secret for two hours.",
+        "emo": "calm"
+      },
+      {
+        "id": "j2",
+        "scene": "join",
+        "text": "Then the join command for control plane nodes adds two flags: control plane, and the certificate key.",
+        "emo": "calm"
+      },
+      {
+        "id": "j3",
+        "scene": "join",
+        "text": "The new node downloads the certificates, starts its own API server, controller manager and scheduler, and adds an etcd member.",
+        "emo": "calm"
+      },
+      {
+        "id": "j4",
+        "scene": "join",
+        "text": "If the two hours have passed, upload the certificates again with the upload certs phase, and print a fresh join command.",
+        "emo": "calm"
+      },
+      {
+        "id": "l1",
+        "scene": "leader",
+        "text": "Every API server is active at once behind the load balancer. The scheduler and controller manager are different, because two of them acting together would fight.",
+        "emo": "calm"
+      },
+      {
+        "id": "l2",
+        "scene": "leader",
+        "text": "So they use leader election. One instance holds a Lease and does the work, and the others wait their turn.",
+        "emo": "calm"
+      },
+      {
+        "id": "l3",
+        "scene": "leader",
+        "text": "kubectl get lease in kube system shows the holder. If its node fails, another instance takes over within seconds.",
+        "cap": "kubectl get lease in kube-system shows the holder. If its node fails, another instance takes over within seconds.",
+        "emo": "calm"
+      },
+      {
+        "id": "l4",
+        "scene": "leader",
+        "text": "This is also why a failed scheduler on one node rarely matters. Another copy is already running, simply waiting for the Lease.",
+        "emo": "calm"
+      },
+      {
+        "id": "k1",
+        "scene": "quiz",
+        "text": "Quick question. Your stacked control plane has three nodes, and two of them fail. Can you still create a Deployment?",
+        "emo": "warm"
+      },
+      {
+        "id": "k2",
+        "scene": "quiz",
+        "text": "No. One etcd member out of three isn't a majority, so etcd refuses writes. Running Pods keep going, but nothing can change.",
+        "emo": "warm"
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "text": "So, stacked etcd is the simple default. External etcd keeps the failures apart.",
+        "emo": "calm"
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "text": "Use three or five members, because etcd needs a majority to write.",
+        "emo": "calm"
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "text": "Set the control plane endpoint at init, join with control plane and a certificate key, and check the Lease holders.",
+        "emo": "calm"
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "text": "Sketch a three-node layout for your own cluster, and work out what happens when each node fails.",
+        "emo": "warm"
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "A highly available control plane",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "why",
+        "template": "bullets",
+        "title": "One control plane node fails",
+        "items": [
+          "Running Pods **keep going**",
+          "No changes, **no scheduling**",
+          "HA: **three or more** nodes"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "running Pods",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "scheduling",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "three",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "shapes",
+        "template": "compare",
+        "title": "Stacked or external etcd",
+        "items": [
+          "Stacked | External",
+          "etcd on each control plane node | etcd on its own machines",
+          "3 machines | 6 machines",
+          "kubeadm default | Built first, then linked",
+          "Node loss hits both | Failures kept apart"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "stacked",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "external",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "simpler",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quorum",
+        "template": "diagram",
+        "title": "Quorum: a majority must agree",
+        "items": [
+          "3 members -> Majority 2: lose 1",
+          "5 members -> Majority 3: lose 2",
+          "2 members -> Majority 2: lose 0"
+        ],
+        "cues": [
+          {
+            "line": "q1",
+            "keyword": "majority",
+            "action": "show"
+          },
+          {
+            "line": "q2",
+            "keyword": "three members",
+            "action": "show"
+          },
+          {
+            "line": "q2",
+            "keyword": "five",
+            "action": "show"
+          },
+          {
+            "line": "q3",
+            "keyword": "two members",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "endpoint",
+        "template": "diagram",
+        "title": "One stable endpoint",
+        "items": [
+          "kubectl -> Load balancer: 6443",
+          "Load balancer -> cp1",
+          "Load balancer -> cp2",
+          "Load balancer -> cp3"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "one address",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "load balancer",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "kubeadm init",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "join",
+        "template": "code",
+        "title": "Join a control plane node",
+        "language": "bash",
+        "code": "sudo kubeadm join k8s-api.lab.internal:6443 \\\n  --token <token> \\\n  --discovery-token-ca-cert-hash sha256:<hash> \\\n  --control-plane \\\n  --certificate-key <key>",
+        "items": [
+          "Certificates kept **two hours**"
+        ],
+        "cues": [
+          {
+            "line": "j1",
+            "keyword": "upload",
+            "action": "show"
+          },
+          {
+            "line": "j2",
+            "keyword": "two flags",
+            "action": "show"
+          },
+          {
+            "line": "j4",
+            "keyword": "two hours",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "leader",
+        "template": "bullets",
+        "title": "Leader election",
+        "items": [
+          "API servers: **all active**",
+          "Scheduler, controller manager: **one leader**",
+          "**kubectl get lease** in kube-system"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "active",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "leader",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "lease",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Two of three stacked control plane nodes fail. Can you create a Deployment?",
+        "items": [
+          "Yes, the last API server still works",
+          "No, etcd has lost its majority",
+          "Yes, after the scheduler fails over",
+          "Only from the remaining node itself"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "k2",
+            "keyword": "majority",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**Stacked** default, **external** apart",
+          "**Three or five** etcd members",
+          "Endpoint at init, **Leases** for leaders"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "stacked",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "three or five",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "endpoint",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
