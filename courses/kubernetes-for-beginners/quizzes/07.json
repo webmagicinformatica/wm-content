@@ -1,0 +1,116 @@
+{
+  "section": "Scheduling, scaling and disruptions",
+  "title": "Scheduling, scaling and disruptions: Section Quiz",
+  "questions": [
+    {
+      "question": "How does the scheduler choose a node for a new Pod?",
+      "options": [
+        "It places the Pod on the same node as the Deployment's first Pod every time",
+        "It asks every kubelet to bid for the Pod and gives it to the first one that answers",
+        "It filters out nodes that can't run it, scores the rest, binds to the best",
+        "It picks the node with the fewest Pods, without other checks"
+      ],
+      "correct_index": 2,
+      "explanation": "Filtering removes nodes that fail hard requirements such as free resources, selectors and taints; scoring ranks the rest by preferences. If no node passes filtering, the Pod stays Pending."
+    },
+    {
+      "question": "A Pod is Pending with the event `0/3 nodes are available: 1 node(s) had untolerated taint, 2 Insufficient cpu`. What does it tell you?",
+      "options": [
+        "One node is tainted and the other two lack the CPU the Pod requests",
+        "The Pod was preempted by a higher-priority Pod on all three nodes",
+        "The image can't be pulled on any of the three nodes in the cluster",
+        "The kubelet on each of the three nodes has stopped reporting its status"
+      ],
+      "correct_index": 0,
+      "explanation": "A FailedScheduling event counts every node and gives the reason each one was filtered out. Here, lower the CPU request, add capacity or tolerate the taint, depending on what you intend."
+    },
+    {
+      "question": "A Pod should run on `ssd` nodes if possible, but still start elsewhere when none has room. Which rule fits?",
+      "options": [
+        "Required node affinity for `disktype=ssd`",
+        "A NoSchedule taint on every non-`ssd` node",
+        "Preferred node affinity for `disktype=ssd`",
+        "`nodeSelector: {disktype: ssd}`"
+      ],
+      "correct_index": 2,
+      "explanation": "Preferred node affinity only adds score, so the Pod can still land on another node. A nodeSelector or required affinity is a hard rule that leaves the Pod Pending when no matching node fits."
+    },
+    {
+      "question": "You want an API's replicas balanced evenly across three zones, with at most one more Pod in any zone. Which feature fits best?",
+      "options": [
+        "A topology spread constraint with `maxSkew: 1` on the zone key",
+        "A PriorityClass that gives the API more weight in each zone",
+        "Required Pod anti-affinity on the zone label for every one of the replicas",
+        "A nodeSelector that lists all three zones for the Deployment"
+      ],
+      "correct_index": 0,
+      "explanation": "Topology spread constraints limit the difference in Pod counts between zones, which keeps replicas balanced as you scale. Required anti-affinity allows only one replica per zone, so a fourth replica would stay Pending."
+    },
+    {
+      "question": "You taint a node `dedicated=gpu:NoSchedule` and add a matching toleration to your ML workload. What does this guarantee?",
+      "options": [
+        "All Pods already running on the node are evicted at once",
+        "The ML Pods may run there, but nothing forces them onto that node",
+        "The ML Pods always run on that node and nowhere else in the cluster",
+        "No Pod without the toleration can ever run on any other node"
+      ],
+      "correct_index": 1,
+      "explanation": "A taint keeps other new Pods off the node and a toleration only allows the ML Pods onto it. To make them go there, add node affinity for a label on that node too; NoSchedule doesn't evict running Pods."
+    },
+    {
+      "question": "A node is full and a Pod from a high-value PriorityClass is created. What can the scheduler do?",
+      "options": [
+        "Raise the node's CPU and memory capacity for a short time",
+        "Evict lower-priority Pods on a node so the new Pod fits",
+        "Move running Pods to another cluster to free up space",
+        "Add a new node to the cluster for the high-priority Pod"
+      ],
+      "correct_index": 1,
+      "explanation": "With preemption, the scheduler evicts lower-priority Pods from a node to make room; their controllers create replacements, which wait as Pending. Adding nodes is the job of a node autoscaler, not the scheduler."
+    },
+    {
+      "question": "An HPA targets 50% CPU utilisation. Four replicas average 100% of their CPU request. How many replicas does the HPA want?",
+      "options": [
+        "2, because utilisation is above target",
+        "4, because the HPA only scales after an hour",
+        "6, because it adds 50% at a time",
+        "8, from ceil(4 × 100 / 50)"
+      ],
+      "correct_index": 3,
+      "explanation": "Desired replicas are ceil(current replicas × current value / target value), so 4 × 100 / 50 gives 8, within the HPA's maximum. CPU utilisation is measured against requests, so Pods without CPU requests can't be scaled on it."
+    },
+    {
+      "question": "Your web tier is slow because each Pod's requests are too small, and the cluster sometimes has no room for more Pods. Which tools address which problem?",
+      "options": [
+        "The VPA recommends or sets better requests; a node autoscaler adds nodes",
+        "The HPA fixes the request sizes, and the VPA adds nodes when the cluster is full",
+        "The HPA adds nodes, and the VPA scales the number of replicas for each Deployment",
+        "The Cluster Autoscaler resizes Pods, and Karpenter adds more replicas to Deployments"
+      ],
+      "correct_index": 0,
+      "explanation": "The VPA works on Pod size, the HPA on the number of replicas, and the Cluster Autoscaler or Karpenter on the number of nodes. They solve different problems and are often combined, with care not to have the HPA and VPA act on the same metric."
+    },
+    {
+      "question": "An API Deployment has 3 replicas and a PodDisruptionBudget with `minAvailable: 2`. You drain a node that runs two of them. What happens?",
+      "options": [
+        "The drain fails at once and leaves the node cordoned, with both Pods still on it",
+        "The budget raises the replica count to 4 for the duration of the drain",
+        "Both Pods are deleted at once, and the budget only logs a warning",
+        "One is evicted; the second waits until a replacement is ready elsewhere"
+      ],
+      "correct_index": 3,
+      "explanation": "Drains use the Eviction API, which refuses an eviction that would leave fewer than two available Pods; kubectl drain retries until the replacement is ready. A PDB protects only against voluntary disruptions such as drains."
+    },
+    {
+      "question": "A Pod is deleted during a rollout. Which sequence lets it finish in-flight requests cleanly?",
+      "options": [
+        "SIGTERM only after the grace period ends, then the preStop hook, then removal from endpoints",
+        "Removal from endpoints and preStop, then SIGTERM, then SIGKILL after the grace period",
+        "SIGKILL at once, then removal from endpoints, then the preStop hook",
+        "The preStop hook only runs if the Pod is first scaled to zero by the HPA"
+      ],
+      "correct_index": 1,
+      "explanation": "The terminating Pod is taken out of endpoints while its preStop hook runs, then the container gets SIGTERM, and SIGKILL only if it is still running when the grace period ends. A short preStop pause gives load balancers time to stop sending traffic."
+    }
+  ]
+}

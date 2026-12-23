@@ -1,0 +1,449 @@
+{
+  "course_slug": "kubernetes-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/kubernetes-for-beginners",
+  "lesson_title": "DNS and service discovery with CoreDNS",
+  "course_title": "Kubernetes: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "DNS and service discovery with CoreDNS | Kubernetes: Zero to Pro",
+    "description": "CoreDNS gives every Service a DNS name of the form service.namespace.svc.cluster.local, and a Pod's search list lets short names work inside its own namespace. You will see what headless Services and StatefulSet Pods return, how resolv.conf and ndots shape lookups, and how to debug name resolution from inside the cluster.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/kubernetes-for-beginners\n\nBrand: WebMagic Informatica\n\n#Kubernetes #Networking #WebMagicInformatica",
+    "tags": [
+      "Kubernetes DNS",
+      "CoreDNS",
+      "Kubernetes service discovery",
+      "resolv.conf ndots",
+      "headless Service DNS",
+      "kube-dns Service",
+      "Kubernetes networking",
+      "Kubernetes for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-core-dns-coredns",
+    "title": "DNS and service discovery with CoreDNS",
+    "subtitle": "How Pods find Services by name, and how to debug it",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your web Pod calls a Service named api, and it works. Move the same code to another namespace, and the call fails, though the Service is still running."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Nothing is wrong with the Service. It's how cluster DNS builds and searches names, and once you see it, the fix takes a minute."
+      },
+      {
+        "id": "c1",
+        "scene": "core",
+        "emo": "calm",
+        "text": "CoreDNS is the cluster's DNS server. It runs as a Deployment in the kube-system namespace.",
+        "say": "core D N S is the cluster's D N S server. It runs as a Deployment in the cube system namespace."
+      },
+      {
+        "id": "c2",
+        "scene": "core",
+        "emo": "calm",
+        "text": "Its Service is still called kube-dns, for compatibility. The older kube-dns software itself is deprecated, and CoreDNS is the default.",
+        "say": "Its Service is still called cube D N S, for compatibility. The older cube D N S software itself is deprecated, and core D N S is the default."
+      },
+      {
+        "id": "c3",
+        "scene": "core",
+        "emo": "calm",
+        "text": "CoreDNS watches Services through the API, so a new Service has a name within moments of being created.",
+        "say": "core D N S watches Services through the A P I, so a new Service has a name within moments of being created."
+      },
+      {
+        "id": "c3b",
+        "scene": "core",
+        "emo": "calm",
+        "text": "If CoreDNS is down, almost every app in the cluster notices, because most connections start with a name lookup.",
+        "say": "If core D N S is down, almost every app in the cluster notices, because most connections start with a name lookup."
+      },
+      {
+        "id": "c4",
+        "scene": "core",
+        "emo": "calm",
+        "text": "And names outside the cluster, such as example dot com, are forwarded to an upstream resolver.",
+        "cap": "And names outside the cluster, such as example.com, are forwarded to an upstream resolver."
+      },
+      {
+        "id": "c5",
+        "scene": "core",
+        "emo": "calm",
+        "text": "Think of it as the cluster's phone book. Within your own office, a first name is enough. To reach another office, you add the office name."
+      },
+      {
+        "id": "n1",
+        "scene": "names",
+        "emo": "calm",
+        "text": "Every Service gets a full name. Take a Service called api, in a namespace called shop."
+      },
+      {
+        "id": "n2",
+        "scene": "names",
+        "emo": "calm",
+        "text": "Its name is api dot shop dot svc dot cluster dot local. That's the Service, its namespace, the word svc, and the cluster domain.",
+        "cap": "Its name is api.shop.svc.cluster.local. That's the Service, its namespace, the word svc, and the cluster domain."
+      },
+      {
+        "id": "n3",
+        "scene": "names",
+        "emo": "calm",
+        "text": "For a normal Service, the answer is its virtual IP. For a headless Service, you get one record for each ready Pod, and the cluster domain is usually cluster dot local.",
+        "cap": "For a normal Service, the answer is its virtual IP. For a headless Service, you get one record for each ready Pod, and the cluster domain is usually cluster.local."
+      },
+      {
+        "id": "n4",
+        "scene": "names",
+        "emo": "calm",
+        "text": "StatefulSet Pods behind a headless Service get names of their own, such as d b zero dot d b dot shop, and so on.",
+        "cap": "StatefulSet Pods behind a headless Service get names of their own, such as db-0.db.shop, and so on."
+      },
+      {
+        "id": "n4b",
+        "scene": "names",
+        "emo": "calm",
+        "text": "That's how members of a database cluster find each other: by stable names, rather than by changing addresses."
+      },
+      {
+        "id": "n5",
+        "scene": "names",
+        "emo": "calm",
+        "text": "And named ports get SRV records, which return the port number as well as the name.",
+        "say": "And named ports get S R V records, which return the port number as well as the name."
+      },
+      {
+        "id": "n6",
+        "scene": "names",
+        "emo": "calm",
+        "text": "So the full name always works, from any namespace. The short forms are conveniences built on top of it."
+      },
+      {
+        "id": "r1",
+        "scene": "resolv",
+        "emo": "calm",
+        "text": "So why does plain api work? Look at resolv.conf inside a Pod. The nameserver is the virtual IP of the kube-dns Service.",
+        "say": "So why does plain api work? Look at resolve dot conf inside a Pod. The nameserver is the virtual I P of the cube D N S Service."
+      },
+      {
+        "id": "r2",
+        "scene": "resolv",
+        "emo": "calm",
+        "text": "The search line lists domains to try after a short name. From a Pod in shop, api is tried as api dot shop dot svc dot cluster dot local first.",
+        "cap": "The search line lists domains to try after a short name. From a Pod in shop, api is tried as api.shop.svc.cluster.local first."
+      },
+      {
+        "id": "r3",
+        "scene": "resolv",
+        "emo": "calm",
+        "text": "From another namespace, that first try fails. So across namespaces, write api dot shop, and the next search domain completes it.",
+        "cap": "From another namespace, that first try fails. So across namespaces, write api.shop, and the next search domain completes it."
+      },
+      {
+        "id": "r4",
+        "scene": "resolv",
+        "emo": "calm",
+        "text": "The ndots five option means a name with fewer than five dots tries the search list first. It makes short names work, but an outside name tries several cluster names before the real one.",
+        "cap": "The ndots:5 option means a name with fewer than five dots tries the search list first. It makes short names work, but an outside name tries several cluster names before the real one.",
+        "say": "The N dots five option means a name with fewer than five dots tries the search list first. It makes short names work, but an outside name tries several cluster names before the real one."
+      },
+      {
+        "id": "r5",
+        "scene": "resolv",
+        "emo": "calm",
+        "text": "For a busy app, end outside names with a dot, or lower ndots through the Pod's DNS config. The DNS policy, cluster first by default, decides where all this comes from.",
+        "cap": "For a busy app, end outside names with a dot, or lower ndots through the Pod's dnsConfig. The dnsPolicy, ClusterFirst by default, decides where all this comes from.",
+        "say": "For a busy app, end outside names with a dot, or lower N dots through the Pod's D N S config. The D N S policy, cluster first by default, decides where all this comes from."
+      },
+      {
+        "id": "r6",
+        "scene": "resolv",
+        "emo": "calm",
+        "text": "You can read this file in any Pod with kubectl exec and cat. The nameserver address differs from cluster to cluster."
+      },
+      {
+        "id": "g1",
+        "scene": "debug",
+        "emo": "calm",
+        "text": "When a name doesn't resolve, ask from inside the cluster. Run a throwaway Pod with nslookup, and try the full name and the short one.",
+        "say": "When a name doesn't resolve, ask from inside the cluster. Run a throwaway Pod with N S lookup, and try the full name and the short one."
+      },
+      {
+        "id": "g2",
+        "scene": "debug",
+        "emo": "calm",
+        "text": "Next, check the Service exists in the namespace you think it does. That's the most common cause of all."
+      },
+      {
+        "id": "g2b",
+        "scene": "debug",
+        "emo": "calm",
+        "text": "kubectl get service, with the namespace flag, answers that in one command."
+      },
+      {
+        "id": "g3",
+        "scene": "debug",
+        "emo": "calm",
+        "text": "Then check that the CoreDNS Pods are running, and read their logs.",
+        "say": "Then check that the core D N S Pods are running, and read their logs."
+      },
+      {
+        "id": "g4",
+        "scene": "debug",
+        "emo": "calm",
+        "text": "And if the name resolves but the connection fails, it isn't DNS. Look at the Service's endpoints instead."
+      },
+      {
+        "id": "g5",
+        "scene": "debug",
+        "emo": "calm",
+        "text": "One more thing: Pods also get environment variables for Services, but only for those that existed when the Pod started. Use DNS for discovery."
+      },
+      {
+        "id": "g6",
+        "scene": "debug",
+        "emo": "calm",
+        "text": "Those variables never update, so a Service created later simply isn't there."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A Pod in the web namespace can't resolve api, but api dot shop works. Why?",
+        "cap": "Quick question. A Pod in the web namespace can't resolve api, but api.shop works. Why?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The api Service lives in the shop namespace. A short name only searches the caller's own namespace first, and CoreDNS is clearly working.",
+        "say": "The api Service lives in the shop namespace. A short name only searches the caller's own namespace first, and core D N S is clearly working."
+      },
+      {
+        "id": "z1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, CoreDNS is the cluster's DNS server, behind the kube-dns Service.",
+        "say": "So, core D N S is the cluster's D N S server, behind the cube D N S Service."
+      },
+      {
+        "id": "z2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Every Service is service dot namespace dot svc dot cluster dot local.",
+        "cap": "Every Service is service.namespace.svc.cluster.local."
+      },
+      {
+        "id": "z3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Short names work inside the same namespace, thanks to the search list. Across namespaces, add the namespace."
+      },
+      {
+        "id": "z4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And to debug, ask from inside the cluster, and check the Service is where you think."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next time a name won't resolve, read the Pod's resolv.conf first. It usually tells you why.",
+        "say": "Next time a name won't resolve, read the Pod's resolve dot conf first. It usually tells you why."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "DNS and service discovery with CoreDNS",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "core",
+        "template": "bullets",
+        "title": "CoreDNS: the cluster's phone book",
+        "items": [
+          "**CoreDNS** runs in `kube-system`",
+          "Behind the **kube-dns** Service",
+          "Watches **Services** through the API",
+          "Forwards **outside names** upstream"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "CoreDNS",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "Service",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "watches",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "outside",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "names",
+        "template": "diagram",
+        "title": "Anatomy of a Service name",
+        "items": [
+          "api -> shop: namespace",
+          "shop -> svc: Services",
+          "svc -> cluster.local: cluster domain"
+        ],
+        "cues": [
+          {
+            "line": "n2",
+            "keyword": "api",
+            "action": "show"
+          },
+          {
+            "line": "n3",
+            "keyword": "Service",
+            "action": "show"
+          },
+          {
+            "line": "n3",
+            "keyword": "cluster",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "resolv",
+        "template": "code",
+        "title": "Inside a Pod: resolv.conf",
+        "items": [
+          "Short names try the **search** list",
+          "**ndots:5**: short names first"
+        ],
+        "code": "nameserver 10.96.0.10\n\nsearch shop.svc.cluster.local svc.cluster.local cluster.local\n\noptions ndots:5",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "nameserver",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "search",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "dots",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "debug",
+        "template": "code",
+        "title": "Debugging name resolution",
+        "items": [
+          "Full name works, short fails: **other namespace**",
+          "Name resolves, no connection: **not DNS**"
+        ],
+        "code": "kubectl run dns-test --rm -it --restart=Never \\\n  --image=busybox:1.37 -- nslookup api.shop.svc.cluster.local\n\nkubectl get service api -n shop\n\nkubectl get pods -n kube-system -l k8s-app=kube-dns\nkubectl logs -n kube-system -l k8s-app=kube-dns",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "throwaway",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "exists",
+            "action": "show"
+          },
+          {
+            "line": "g3",
+            "keyword": "CoreDNS",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A Pod in namespace web can't resolve api, but api.shop works. Why?",
+        "items": [
+          "CoreDNS is not running",
+          "The api Service lives in namespace shop",
+          "The Service has no endpoints",
+          "ndots is set too low"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Service",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**CoreDNS** answers behind the kube-dns Service",
+          "Names: service.namespace.svc.cluster.local",
+          "**Short names** work in the same namespace",
+          "Debug from **inside** the cluster"
+        ],
+        "cues": [
+          {
+            "line": "z1",
+            "keyword": "CoreDNS",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "namespace",
+            "action": "show"
+          },
+          {
+            "line": "z3",
+            "keyword": "short",
+            "action": "show"
+          },
+          {
+            "line": "z4",
+            "keyword": "inside",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
