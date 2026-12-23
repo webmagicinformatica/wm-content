@@ -1,0 +1,116 @@
+{
+  "section": "Security: the 4Cs, access control and Pod security",
+  "title": "Security: the 4Cs, access control and Pod security: Section Quiz",
+  "questions": [
+    {
+      "question": "A team writes flawless application code, but its nodes sit in a cloud account with wide-open firewall rules. What does the 4Cs model say about this?",
+      "options": [
+        "Each layer can only be as safe as the layer around it",
+        "The Code layer is secure, so the cluster as a whole is secure",
+        "The Container layer replaces the need for Cloud controls",
+        "Cloud security is the provider's job, so the risk is acceptable"
+      ],
+      "correct_index": 0,
+      "explanation": "The 4Cs are Cloud, Cluster, Container and Code, each inside the one around it, so an open cloud account undermines everything within it. Good code does not protect against an attacker who reaches the nodes."
+    },
+    {
+      "question": "A kubectl apply request is valid, comes from a known user and is allowed by RBAC, but a policy still rejects it. In what order did the API server's checks run?",
+      "options": [
+        "Authentication, then admission control, then authorization, then storage in etcd",
+        "Admission control, then authentication, then authorization, then storage in etcd",
+        "Authorization, then authentication, then admission control, then storage in etcd",
+        "Authentication, then authorization, then admission control, then storage in etcd"
+      ],
+      "correct_index": 3,
+      "explanation": "The API server first checks who you are, then whether you are allowed, then runs admission control before writing to etcd. A policy rejection after RBAC allowed the request comes from admission."
+    },
+    {
+      "question": "A new engineer asks you to run kubectl create user so she can sign in to the cluster. What should you explain?",
+      "options": [
+        "Users are created automatically the first time someone runs kubectl against the cluster",
+        "Users are stored as Secrets in kube-system and must be created by an admin",
+        "Users are created with kubectl create serviceaccount, which is the same thing",
+        "Kubernetes has no User objects; people come from certificates, tokens or OIDC"
+      ],
+      "correct_index": 3,
+      "explanation": "People are managed outside the cluster; the API server only reads a user name and groups from the credential. Service accounts are real objects, but they are identities for workloads, not for people."
+    },
+    {
+      "question": "A Pod calls the Kubernetes API. Where does its identity come from in current Kubernetes?",
+      "options": [
+        "A long-lived token Secret created automatically for its service account",
+        "The kubeconfig file of the user who created the Pod",
+        "A short-lived, Pod-bound service account token from the kubelet",
+        "The node's kubelet client certificate, shared by every Pod on the node"
+      ],
+      "correct_index": 2,
+      "explanation": "Each Pod runs as a service account, default unless serviceAccountName is set, and the kubelet projects a short-lived token bound to that Pod and refreshes it. Long-lived token Secrets have not been created automatically since v1.24."
+    },
+    {
+      "question": "You want to reuse one set of read-only rules in ten namespaces, granting it to a different team in each. Which objects fit best?",
+      "options": [
+        "One ClusterRole, granted by one ClusterRoleBinding to all teams",
+        "One ClusterRole, granted by a RoleBinding in each namespace",
+        "One Role, granted by a ClusterRoleBinding in each namespace",
+        "Ten ClusterRoles, granted by one ClusterRoleBinding"
+      ],
+      "correct_index": 1,
+      "explanation": "A RoleBinding can point to a ClusterRole and still grants only inside its own namespace, so the rules are written once. A ClusterRoleBinding would give every team the rules in every namespace."
+    },
+    {
+      "question": "A pipeline's identity, the service account deployer in namespace app, is about to run a cleanup step. How do you confirm in advance that it is allowed to delete Deployments there?",
+      "options": [
+        "kubectl auth can-i delete deployments -n app --as system:serviceaccount:app:deployer",
+        "kubectl auth whoami -n app --as system:serviceaccount:app:deployer",
+        "kubectl get rolebindings -n app --as deployer",
+        "kubectl auth can-i delete deployments -n app --as system:serviceaccount:default:deployer"
+      ],
+      "correct_index": 0,
+      "explanation": "kubectl auth can-i checks whether a verb on a resource is allowed, and --as asks on behalf of another identity, written as system:serviceaccount:<namespace>:<name>, so the service account's own namespace, app, must appear in it. auth whoami only shows who you are, not what you may do."
+    },
+    {
+      "question": "A webhook adds a sidecar container to new Pods, and Pod Security Admission then checks each Pod. Which statement about the two admission phases is right?",
+      "options": [
+        "Both phases run at the same time, and the first to reply wins",
+        "Mutating admission runs first, so the added sidecar is validated too",
+        "Validating admission runs first, then mutating, so the sidecar is never checked",
+        "Mutating admission also runs on get and list requests"
+      ],
+      "correct_index": 1,
+      "explanation": "Mutating admission changes objects first, then the object is checked against its schema, then validating admission, such as PodSecurity, accepts or rejects it. Reads such as get and list skip admission entirely."
+    },
+    {
+      "question": "A namespace for ordinary application Pods should reject privileged containers, host networking, Pods that run as root and Pods that allow privilege escalation. Which namespace label does that?",
+      "options": [
+        "pod-security.kubernetes.io/warn: restricted",
+        "pod-security.kubernetes.io/enforce: privileged",
+        "pod-security.kubernetes.io/enforce: restricted",
+        "pod-security.kubernetes.io/enforce: baseline"
+      ],
+      "correct_index": 2,
+      "explanation": "Restricted adds hardening such as running as non-root and no privilege escalation on top of baseline, and enforce rejects Pods that break it. Baseline blocks privileged containers and host namespaces but does not require non-root."
+    },
+    {
+      "question": "A developer sees cGFzc3dvcmQ= in a Secret and says the password is safe because it is encrypted. Why is that wrong?",
+      "options": [
+        "Base64 values are hashed, so the API server cannot read them either",
+        "Base64 is an encoding, so anyone who can read the Secret can decode it",
+        "The value is encrypted, but the key is stored in the same Secret",
+        "Secrets are encrypted only when they are mounted as environment variables"
+      ],
+      "correct_index": 1,
+      "explanation": "Base64 is an encoding, not encryption; protection comes from RBAC, encryption at rest in etcd and external secret stores. Without encryption at rest, Secrets are stored in etcd unencrypted."
+    },
+    {
+      "question": "A new CVE is announced in a library, and you also need proof that the images you run are the ones your pipeline built. What gives you each?",
+      "options": [
+        "An SBOM to find affected images, and a signature to verify each image",
+        "A NetworkPolicy to find affected images, and RBAC to verify each image",
+        "A CVE scan for the proof, and an image signature for the component list",
+        "An image tag to find affected images, and an SBOM to verify each image"
+      ],
+      "correct_index": 0,
+      "explanation": "An SBOM lists the components and versions in an artifact, so you can search for the affected library, and a signature over the image digest, for example with cosign, proves who built it and that it has not changed. An SBOM alone does not prove where an image came from."
+    }
+  ]
+}

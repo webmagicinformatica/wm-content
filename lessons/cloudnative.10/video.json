@@ -1,0 +1,524 @@
+{
+  "course_slug": "kcna-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/kcna-exam-prep",
+  "lesson_title": "Telemetry on Kubernetes: Prometheus, OpenTelemetry, Fluent Bit and where signals go",
+  "course_title": "KCNA: Kubernetes and Cloud Native Associate Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Telemetry on Kubernetes: Prometheus, OpenTelemetry, Fluent Bit and where signals go",
+    "description": "Follow metrics, logs and traces out of a Kubernetes cluster and see which tool handles each: metrics-server and Prometheus for metrics, a Fluent Bit or Fluentd DaemonSet for logs, and the OpenTelemetry Collector for traces. You will also learn why metrics-server is not a monitoring system and why Kubernetes events need exporting.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/kcna-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #Observability #Prometheus #WebMagicInformatica",
+    "tags": [
+      "Kubernetes telemetry",
+      "metrics-server vs Prometheus",
+      "kube-state-metrics node exporter",
+      "Prometheus ServiceMonitor",
+      "Fluent Bit DaemonSet logging",
+      "OpenTelemetry Collector Kubernetes",
+      "Jaeger tracing",
+      "Kubernetes logging architecture",
+      "Kubernetes observability",
+      "cloud native observability",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "cloudnative-telemetry-on-kubernetes",
+    "title": "Telemetry on Kubernetes: Prometheus, OpenTelemetry, Fluent Bit and where signals go",
+    "subtitle": "How metrics, logs and traces leave a cluster, and which tool carries each",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A Pod in your cluster gets slow, then restarts. You want the graph, the error message and the path of the failing request. Where does each one come from?"
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Let's follow the signals, metrics, logs and traces, out of a Kubernetes cluster, and see which tool carries each one."
+      },
+      {
+        "id": "s1",
+        "scene": "signals",
+        "emo": "calm",
+        "text": "Each kind of telemetry travels its own path out of the cluster."
+      },
+      {
+        "id": "s2",
+        "scene": "signals",
+        "emo": "calm",
+        "text": "Metrics are numbers over time, and Prometheus usually pulls them from the cluster."
+      },
+      {
+        "id": "s3",
+        "scene": "signals",
+        "emo": "calm",
+        "text": "Logs are records of what happened, and an agent such as Fluent Bit carries them to a log store."
+      },
+      {
+        "id": "s4",
+        "scene": "signals",
+        "emo": "calm",
+        "text": "Traces follow one request across services, and usually pass through the OpenTelemetry Collector."
+      },
+      {
+        "id": "s5",
+        "scene": "signals",
+        "emo": "calm",
+        "text": "And Kubernetes events, the messages you see when you describe an object, are kept for about an hour by default, so export them if you need history."
+      },
+      {
+        "id": "m1",
+        "scene": "metrics",
+        "emo": "calm",
+        "text": "There are two metrics paths. The first is metrics-server, which collects current CPU and memory use from each kubelet and serves it through the Metrics API."
+      },
+      {
+        "id": "m2",
+        "scene": "metrics",
+        "emo": "calm",
+        "text": "That's what kubectl top and the Horizontal Pod Autoscaler read. It keeps no history, so it isn't a monitoring system.",
+        "say": "That's what cube control top and the Horizontal Pod Autoscaler read. It keeps no history, so it isn't a monitoring system."
+      },
+      {
+        "id": "m3",
+        "scene": "metrics",
+        "emo": "calm",
+        "text": "For monitoring, Prometheus scrapes metrics endpoints over HTTP, starting with your own applications."
+      },
+      {
+        "id": "m4",
+        "scene": "metrics",
+        "emo": "calm",
+        "text": "It also scrapes kube-state-metrics, which turns the state of Kubernetes objects into metrics, such as how many replicas a Deployment wants and has.",
+        "say": "It also scrapes cube state metrics, which turns the state of Kubernetes objects into metrics, such as how many replicas a Deployment wants and has."
+      },
+      {
+        "id": "m5",
+        "scene": "metrics",
+        "emo": "calm",
+        "text": "Node exporter reports the health of each node: CPU, memory, disk and network. And Grafana draws dashboards from all of it."
+      },
+      {
+        "id": "m6",
+        "scene": "metrics",
+        "emo": "calm",
+        "text": "If you run the Prometheus Operator, you don't edit scrape settings by hand. A ServiceMonitor or PodMonitor resource tells Prometheus what to scrape.",
+        "say": "If you run the Prometheus Operator, you don't edit scrape settings by hand. A service monitor or pod monitor resource tells Prometheus what to scrape."
+      },
+      {
+        "id": "c1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's a ServiceMonitor. It's a custom resource from the Prometheus Operator, and it lives in your app's namespace.",
+        "say": "Here's a service monitor. It's a custom resource from the Prometheus Operator, and it lives in your app's namespace."
+      },
+      {
+        "id": "c2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "The selector picks every Service with the label app equals octo app.",
+        "cap": "The selector picks every Service with the label app=octo-app."
+      },
+      {
+        "id": "c3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "And the endpoint entry says to scrape the port named metrics, on the metrics path, every thirty seconds. The Operator turns this into Prometheus settings.",
+        "cap": "And the endpoint entry says to scrape the port named metrics, on the /metrics path, every 30 seconds. The Operator turns this into Prometheus settings."
+      },
+      {
+        "id": "l1",
+        "scene": "logs",
+        "emo": "calm",
+        "text": "Logs start simply. A container writes to standard output and standard error, and doesn't manage log files itself."
+      },
+      {
+        "id": "l2",
+        "scene": "logs",
+        "emo": "calm",
+        "text": "The container runtime stores that output in files on the node, and kubectl logs reads them from there.",
+        "say": "The container runtime stores that output in files on the node, and cube control logs reads them from there."
+      },
+      {
+        "id": "l3",
+        "scene": "logs",
+        "emo": "calm",
+        "text": "But those files live and die with the node. So you run a log agent, such as Fluent Bit or Fluentd, as a DaemonSet, with one copy on every node.",
+        "say": "But those files live and die with the node. So you run a log agent, such as Fluent Bit or fluent D, as a daemon set, with one copy on every node."
+      },
+      {
+        "id": "l4",
+        "scene": "logs",
+        "emo": "calm",
+        "text": "The agent reads the files, adds Kubernetes labels, and ships the logs to a backend such as Loki or Elasticsearch, where you can search them."
+      },
+      {
+        "id": "l5",
+        "scene": "logs",
+        "emo": "calm",
+        "text": "Fluentd is a CNCF graduated project, and Fluent Bit is its lightweight sub-project. Loki comes from Grafana Labs and isn't a CNCF project.",
+        "say": "fluent D is a C N C F graduated project, and Fluent Bit is its lightweight sub-project. Loki comes from Grafana Labs and isn't a C N C F project."
+      },
+      {
+        "id": "x1",
+        "scene": "traces",
+        "emo": "calm",
+        "text": "Traces need the application's help. You instrument it with OpenTelemetry, a CNCF graduated project, and it sends spans over OTLP to a Collector.",
+        "say": "Traces need the application's help. You instrument it with OpenTelemetry, a C N C F graduated project, and it sends spans over O T L P to a Collector."
+      },
+      {
+        "id": "x2",
+        "scene": "traces",
+        "emo": "calm",
+        "text": "The Collector exports them to a trace store, such as Jaeger, a CNCF graduated project, or Grafana Tempo, or a vendor's service.",
+        "say": "The Collector exports them to a trace store, such as Jaeger, a C N C F graduated project, or Grafana Tempo, or a vendor's service."
+      },
+      {
+        "id": "x3",
+        "scene": "traces",
+        "emo": "calm",
+        "text": "The Collector isn't only for traces. Its pipelines of receivers, processors and exporters can carry metrics and logs too."
+      },
+      {
+        "id": "x4",
+        "scene": "traces",
+        "emo": "calm",
+        "text": "A common setup runs it as a DaemonSet agent on each node, plus a central gateway that batches and routes data for the whole cluster.",
+        "say": "A common setup runs it as a daemon set agent on each node, plus a central gateway that batches and routes data for the whole cluster."
+      },
+      {
+        "id": "v1",
+        "scene": "versus",
+        "emo": "calm",
+        "text": "Learners often mix up two of these tools. metrics-server holds only current CPU and memory, and keeps no history."
+      },
+      {
+        "id": "v2",
+        "scene": "versus",
+        "emo": "calm",
+        "text": "Prometheus stores time series for any metric you expose, so you can graph last week and alert on trends."
+      },
+      {
+        "id": "v3",
+        "scene": "versus",
+        "emo": "calm",
+        "text": "So kubectl top and the autoscaler read metrics-server, while dashboards and alerts read Prometheus. Most clusters run both.",
+        "say": "So cube control top and the autoscaler read metrics-server, while dashboards and alerts read Prometheus. Most clusters run both."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. A node fails and is replaced, and the Pods that ran on it are gone. Where can you still read their logs?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "It's B, the log backend. The files on the node were lost with it, so only the logs an agent had already shipped survive."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "metrics-server feeds kubectl top and autoscaling, with no history.",
+        "say": "metrics-server feeds cube control top and autoscaling, with no history."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Prometheus scrapes your apps, kube-state-metrics and node exporter, and Grafana shows the results.",
+        "say": "Prometheus scrapes your apps, cube state metrics and node exporter, and Grafana shows the results."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Logs go to standard output, land on the node, and need an agent like Fluent Bit to survive."
+      },
+      {
+        "id": "r4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Traces travel over OTLP to the OpenTelemetry Collector, then on to Jaeger, Tempo or a vendor.",
+        "say": "Traces travel over O T L P to the OpenTelemetry Collector, then on to Jaeger, Tempo or a vendor."
+      },
+      {
+        "id": "z1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next time you look at a cluster, find where each signal goes. Anything that stays only on the node is at risk."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Telemetry on Kubernetes: Prometheus, OpenTelemetry, Fluent Bit and where signals go",
+        "items": [
+          "How metrics, logs and traces leave a cluster, and which tool carries each"
+        ],
+        "cues": []
+      },
+      {
+        "id": "signals",
+        "template": "bullets",
+        "title": "Each signal has its own path",
+        "items": [
+          "**Metrics** scraped by **Prometheus**",
+          "**Logs** shipped by **Fluent Bit**",
+          "**Traces** through the **OpenTelemetry Collector**",
+          "**Events**: kept about an hour"
+        ],
+        "cues": [
+          {
+            "line": "s2",
+            "keyword": "Metrics",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "Logs",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "Traces",
+            "action": "show"
+          },
+          {
+            "line": "s5",
+            "keyword": "events",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "metrics",
+        "template": "diagram",
+        "title": "Metrics: two different jobs",
+        "items": [
+          "metrics-server -> Metrics API: kubectl top, HPA",
+          "Your app -> Prometheus: scrape",
+          "kube-state-metrics -> Prometheus: object state",
+          "node exporter -> Prometheus: node health",
+          "Prometheus -> Grafana: dashboards"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "first",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "scrapes",
+            "action": "show"
+          },
+          {
+            "line": "m4",
+            "keyword": "state",
+            "action": "show"
+          },
+          {
+            "line": "m5",
+            "keyword": "Node",
+            "action": "show"
+          },
+          {
+            "line": "m5",
+            "keyword": "Grafana",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "A ServiceMonitor",
+        "items": [
+          "Picks **Services** by label",
+          "Scrapes the named **port**"
+        ],
+        "code": "apiVersion: monitoring.coreos.com/v1\nkind: ServiceMonitor\nmetadata:\n  name: octo-app\n  namespace: octo\n\nspec:\n  selector:\n    matchLabels:\n      app: octo-app\n\n  endpoints:\n  - port: metrics\n    path: /metrics\n    interval: 30s",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "ServiceMonitor",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "selector",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "endpoint",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "logs",
+        "template": "diagram",
+        "title": "Logs: from stdout to a store",
+        "items": [
+          "Container -> stdout and stderr",
+          "stdout and stderr -> Node log files: runtime",
+          "Node log files -> Fluent Bit DaemonSet",
+          "Fluent Bit DaemonSet -> Loki or Elasticsearch"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "writes",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "stores",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "agent",
+            "action": "show"
+          },
+          {
+            "line": "l4",
+            "keyword": "ships",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "traces",
+        "template": "diagram",
+        "title": "Traces and the Collector",
+        "items": [
+          "App and OpenTelemetry SDK -> Collector: OTLP",
+          "Collector -> Jaeger",
+          "Collector -> Grafana Tempo",
+          "Collector -> Vendor backend"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "sends",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "Jaeger",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "Tempo",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "vendor",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "versus",
+        "template": "compare",
+        "title": "metrics-server vs Prometheus",
+        "items": [
+          "metrics-server | Prometheus",
+          "Current CPU and memory | Any metric you expose",
+          "Keeps no history | Stores time series",
+          "Feeds kubectl top and HPA | Feeds dashboards and alerts"
+        ],
+        "cues": [
+          {
+            "line": "v1",
+            "keyword": "current",
+            "action": "show"
+          },
+          {
+            "line": "v2",
+            "keyword": "stores",
+            "action": "show"
+          },
+          {
+            "line": "v3",
+            "keyword": "dashboards",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A node fails and its Pods are gone. Where can you still read their logs?",
+        "items": [
+          "kubectl logs with the previous flag",
+          "The backend a log agent shipped them to",
+          "The Metrics API from metrics-server",
+          "The Kubernetes events for those Pods"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "backend",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**metrics-server**: kubectl top and HPA, no history",
+          "**Prometheus** scrapes apps and exporters",
+          "Logs: stdout, node files, a **DaemonSet** agent",
+          "Traces: **OTLP** to the Collector, then a backend"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "feeds",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Prometheus",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "Logs",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "Traces",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

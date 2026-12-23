@@ -1,0 +1,248 @@
+[
+  {
+    "exam": 1,
+    "objective": "3.1 Application delivery",
+    "type": "single",
+    "prompt": "A team wants every change to production to be a reviewed commit in Git. An agent inside the cluster should notice the new commit, apply it, and undo any manual `kubectl edit` changes that drift from Git. Which approach is this?",
+    "options": [
+      "GitOps with an in-cluster agent such as Argo CD or Flux",
+      "A CI pipeline that runs `kubectl apply` after each merge",
+      "A nightly CronJob that exports live objects back into Git",
+      "Helm releases upgraded by hand after each review"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "GitOps keeps the desired state in Git and uses an agent in the cluster that pulls changes and continuously reconciles, which also reverts drift. A CI job running `kubectl apply` is push-based and does not correct later manual edits, exporting live objects into Git reverses the source of truth, and manual Helm upgrades are neither automatic nor continuously reconciled.",
+    "references": [
+      {
+        "title": "OpenGitOps principles",
+        "url": "https://github.com/open-gitops/documents/blob/main/PRINCIPLES.md"
+      },
+      {
+        "title": "Argo CD documentation",
+        "url": "https://argo-cd.readthedocs.io/en/stable/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Application delivery",
+    "type": "single",
+    "prompt": "A Deployment runs version 1.4 of an app. After `kubectl set image` rolls out version 1.5, error rates jump. What is the quickest way to return to the previous version?",
+    "options": [
+      "Run `kubectl rollout undo deployment/<name>`",
+      "Delete the Deployment and create it again from an old manifest",
+      "Scale the Deployment to zero replicas and back up again",
+      "Run `kubectl rollout pause deployment/<name>`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`kubectl rollout undo` rolls the Deployment back to the previous revision kept in its ReplicaSet history. Deleting and recreating causes downtime, scaling to zero and back keeps the new image, and pausing a rollout only stops further changes without reverting the ones already made.",
+    "references": [
+      {
+        "title": "Deployments",
+        "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Application delivery",
+    "type": "single",
+    "prompt": "A team ships the same application to dev, staging and production. The manifests should stay plain YAML, and each environment only changes a few values such as replica count and image tag, with no templating language. Which tool fits?",
+    "options": [
+      "Kustomize with a base and one overlay per environment",
+      "Helm with a separate chart per environment",
+      "Argo Workflows with a workflow per environment",
+      "A Job that rewrites manifests with sed before each deploy"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Kustomize patches plain YAML: a shared base plus an overlay per environment, with no templates, and it is built into kubectl (`kubectl apply -k`). Helm uses Go templates and one chart with different values files rather than a chart per environment, Argo Workflows runs workflows rather than customising manifests, and sed scripts are fragile and not declarative.",
+    "references": [
+      {
+        "title": "Declarative management with Kustomize",
+        "url": "https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Application delivery",
+    "type": "single",
+    "prompt": "A company installs a third-party database on Kubernetes and needs to upgrade it later, roll back a bad upgrade and override settings such as storage size. What should they use?",
+    "options": [
+      "A Helm chart installed as a release with their own values",
+      "A raw manifest copied from the vendor's website",
+      "A Kubernetes Job that runs the vendor's install script",
+      "A ConfigMap containing the vendor's manifests"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Helm packages an application as a chart, installs it as a release, lets users override settings with values and keeps a release history for upgrades and rollbacks (`helm upgrade`, `helm rollback`). A copied manifest has no versioned release or easy overrides, an install script in a Job hides what was changed, and a ConfigMap only stores data.",
+    "references": [
+      {
+        "title": "Helm: using Helm",
+        "url": "https://helm.sh/docs/intro/using_helm/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Application delivery",
+    "type": "single",
+    "prompt": "A new version should first receive 5% of real user traffic. If error rates stay low, traffic should rise step by step to 100%; if they rise, it should go back automatically. Which approach is this?",
+    "options": [
+      "A canary release with progressive delivery, for example with Argo Rollouts or Flagger",
+      "A blue-green deployment that switches all traffic at once",
+      "A Recreate strategy on the Deployment",
+      "A rolling update with maxUnavailable set to zero"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Canary releases send a small share of traffic to the new version and increase it in steps; progressive delivery tools such as Argo Rollouts and Flagger automate the steps and roll back on bad metrics. Blue-green switches all traffic at once, Recreate stops all old Pods first, and a rolling update replaces Pods by count without measuring traffic or analysing metrics.",
+    "references": [
+      {
+        "title": "Argo Rollouts",
+        "url": "https://argo-rollouts.readthedocs.io/en/stable/"
+      },
+      {
+        "title": "Flagger",
+        "url": "https://fluxcd.io/flagger/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Application delivery",
+    "type": "multiple",
+    "prompt": "Which two practices make deployments traceable and easy to roll back in a CI/CD pipeline for Kubernetes? (Choose two.)",
+    "options": [
+      "Tag each image with the commit SHA or a version number",
+      "Keep the manifests that describe each release in version control",
+      "Always deploy the `latest` tag so clusters get the newest build",
+      "Build images directly on the production nodes",
+      "Edit live objects with `kubectl edit` after each deployment"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Immutable tags such as the commit SHA tie each running image to a known build, and manifests in Git record exactly what each release contained, so rolling back means redeploying a known version. `latest` changes over time and hides which build is running, building on production nodes is neither reproducible nor secure, and manual edits leave no reviewed record.",
+    "references": [
+      {
+        "title": "Images",
+        "url": "https://kubernetes.io/docs/concepts/containers/images/"
+      },
+      {
+        "title": "OpenGitOps principles",
+        "url": "https://github.com/open-gitops/documents/blob/main/PRINCIPLES.md"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Debugging",
+    "type": "single",
+    "prompt": "After a deployment, `kubectl get pods` shows the new Pods in `ImagePullBackOff`. What is the most likely cause?",
+    "options": [
+      "The image name or tag is wrong, or the registry needs credentials the Pod doesn't have",
+      "The container's liveness probe is failing after start-up",
+      "The Pod's memory limit is lower than the application needs",
+      "No node has enough CPU left to schedule the Pod"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`ImagePullBackOff` means the kubelet cannot pull the image: typically a typo in the name or tag, a missing tag, or a private registry without an `imagePullSecret`. A failing liveness probe restarts a running container (CrashLoopBackOff), a low memory limit causes OOMKilled, and lack of CPU keeps a Pod Pending before any pull happens.",
+    "references": [
+      {
+        "title": "Images",
+        "url": "https://kubernetes.io/docs/concepts/containers/images/"
+      },
+      {
+        "title": "Debug Pods",
+        "url": "https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Debugging",
+    "type": "single",
+    "prompt": "A Pod restarts every few seconds and shows `CrashLoopBackOff`. The current container has no useful logs because it was just restarted. Which command shows what the crashed container printed?",
+    "options": [
+      "`kubectl logs <pod> --previous`",
+      "`kubectl describe node <node>`",
+      "`kubectl get events --all-namespaces`",
+      "`kubectl top pod <pod>`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`kubectl logs --previous` returns the logs of the previous, terminated instance of the container, which usually contains the error that made it exit. Node descriptions and cluster events show scheduling and lifecycle information rather than the application's output, and `kubectl top` shows current resource use.",
+    "references": [
+      {
+        "title": "Debug running Pods",
+        "url": "https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Debugging",
+    "type": "single",
+    "prompt": "A container image is distroless and has no shell, so `kubectl exec` cannot open one. The team needs to inspect the running Pod's processes and network. What should they do?",
+    "options": [
+      "Use `kubectl debug` to add an ephemeral debug container to the Pod",
+      "Rebuild the image with a shell and redeploy it to production",
+      "Use `kubectl port-forward` to open a shell into the container",
+      "Restart the Pod with `restartPolicy: Never` and attach to it"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`kubectl debug` adds an ephemeral container with debugging tools to a running Pod, which can share the Pod's network and, with `--target`, the process namespace of a container. Rebuilding images just to debug changes what runs in production, port-forward only forwards network ports and gives no shell, and changing the restart policy does not add tools.",
+    "references": [
+      {
+        "title": "Ephemeral containers",
+        "url": "https://kubernetes.io/docs/concepts/workloads/pods/ephemeral-containers/"
+      },
+      {
+        "title": "Debug running Pods",
+        "url": "https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Debugging",
+    "type": "single",
+    "prompt": "An Argo CD Application shows `OutOfSync` although nobody has pushed new commits. Someone recently changed the replica count with `kubectl scale`. What does the status mean?",
+    "options": [
+      "The live state in the cluster differs from the desired state in Git",
+      "The Git repository can no longer be reached by Argo CD",
+      "The Application's health checks report that Pods are failing",
+      "Argo CD has finished applying the latest commit successfully"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Sync status compares the live cluster state with the desired state in Git; a manual `kubectl scale` makes them differ, so the Application is OutOfSync (and self-heal would revert it). Repository errors show as a comparison error, failing Pods affect health status rather than sync status, and a successful apply shows Synced.",
+    "references": [
+      {
+        "title": "Argo CD: diffing customization",
+        "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/diffing/"
+      },
+      {
+        "title": "Argo CD core concepts",
+        "url": "https://argo-cd.readthedocs.io/en/stable/core_concepts/"
+      }
+    ]
+  }
+]

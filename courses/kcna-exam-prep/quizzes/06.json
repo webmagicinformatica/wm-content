@@ -1,0 +1,116 @@
+{
+  "section": "Networking: Services, DNS, Ingress and the mesh",
+  "title": "Networking: Services, DNS, Ingress and the mesh: Section Quiz",
+  "questions": [
+    {
+      "question": "A Pod on node A connects to a Pod on node B using the second Pod's own IP address. What does the Kubernetes network model require here?",
+      "options": [
+        "The Pods reach each other directly, with no NAT between them",
+        "Node A translates the address to node B's IP before sending it",
+        "The call must go through a Service, because Pod IPs are not routable",
+        "The call works only if both Pods are in the same namespace"
+      ],
+      "correct_index": 0,
+      "explanation": "Every Pod gets its own cluster-unique IP, and Pods must reach all other Pods on any node without NAT. Namespaces do not limit connectivity; only NetworkPolicies decide who may talk to whom."
+    },
+    {
+      "question": "A new node joins the cluster, but Pods scheduled there never get an IP address. Which component is most likely missing or broken on that node?",
+      "options": [
+        "CoreDNS, which hands out Pod IP addresses through DHCP",
+        "The kube-scheduler, which chooses the Pod's IP range",
+        "kube-proxy, which creates each new Pod's network namespace",
+        "The CNI plugin, which sets up the Pod's interface and IP"
+      ],
+      "correct_index": 3,
+      "explanation": "When a Pod starts, the runtime calls a CNI plugin to create its interface, assign an IP and set up routes. kube-proxy programs Service rules; it does not give Pods their addresses."
+    },
+    {
+      "question": "A database must be reachable only by other Pods in the cluster, never from outside. Which Service type fits?",
+      "options": [
+        "NodePort",
+        "ClusterIP",
+        "LoadBalancer",
+        "ExternalName"
+      ],
+      "correct_index": 1,
+      "explanation": "ClusterIP, the default type, gives a virtual IP reachable only inside the cluster. NodePort opens the same port on every node, which exposes the Service outside the cluster."
+    },
+    {
+      "question": "A Pod in namespace web calls http://api and gets \"bad address\", although a Service called api runs in namespace shop. Which name should the caller use?",
+      "options": [
+        "api.cluster.local",
+        "api.shop",
+        "shop.api.cluster.local",
+        "api.web.svc.cluster.local"
+      ],
+      "correct_index": 1,
+      "explanation": "A short name is tried with the caller's own namespace first, so from web, api becomes api.web.svc.cluster.local. Adding the namespace, api.shop, lets the search list complete it to api.shop.svc.cluster.local."
+    },
+    {
+      "question": "A request is sent to a Service's virtual IP, and it reaches one healthy Pod. What made that happen on the sending node?",
+      "options": [
+        "kube-proxy programmed kernel rules that rewrite the address",
+        "The kubelet copies each packet to every Pod behind the Service",
+        "CoreDNS forwarded the packet to a Pod it picked at random",
+        "The Service object runs a small proxy process in its namespace"
+      ],
+      "correct_index": 0,
+      "explanation": "kube-proxy runs on every node, watches Services and EndpointSlices and programs kernel rules, usually iptables or nftables, that rewrite the virtual IP to a ready Pod. CoreDNS only resolves the name to the virtual IP; it does not carry traffic."
+    },
+    {
+      "question": "You apply an Ingress for shop.example.com, the API server accepts it, but kubectl get ingress shows no address and no traffic arrives. What is the most likely reason?",
+      "options": [
+        "Ingress was removed from Kubernetes together with Ingress NGINX",
+        "Ingress objects are only served after a control plane restart",
+        "The Ingress needs a LoadBalancer Service for each host first",
+        "No Ingress controller in the cluster handles this Ingress"
+      ],
+      "correct_index": 3,
+      "explanation": "An Ingress is only a description; an Ingress controller watches it and does the routing, and Kubernetes does not ship one. The Ingress API is still stable; it is the Ingress NGINX controller that was retired."
+    },
+    {
+      "question": "A platform team runs one shared entry point, and app teams want to publish their own routes without editing one shared file. How does the Gateway API split this?",
+      "options": [
+        "The platform team owns one Ingress, and app teams add annotations to it",
+        "The platform team owns the Gateway; app teams own their HTTPRoutes",
+        "Each team creates its own GatewayClass and shares one HTTPRoute",
+        "App teams own the GatewayClass; the platform team owns each HTTPRoute"
+      ],
+      "correct_index": 1,
+      "explanation": "Gateway API is role-oriented: a GatewayClass names the controller, the platform team's Gateway defines listeners, and app teams attach HTTPRoutes with parentRefs. GatewayClass is cluster-wide and usually owned by the infrastructure provider, not app teams."
+    },
+    {
+      "question": "You apply a default-deny ingress NetworkPolicy in a namespace, but Pods can still reach each other. What is the most likely cause?",
+      "options": [
+        "The policy needs a ClusterRole before kube-proxy will apply it",
+        "Default deny needs a separate deny rule for each Pod label",
+        "The cluster's CNI plugin does not enforce NetworkPolicies",
+        "NetworkPolicies only apply to traffic from outside the cluster"
+      ],
+      "correct_index": 2,
+      "explanation": "NetworkPolicies are enforced by the CNI plugin, and a plugin without support accepts the objects and ignores them. They do cover Pod-to-Pod traffic inside the cluster, so the policy itself is not the problem."
+    },
+    {
+      "question": "A security team wants every call between twenty services encrypted and authenticated, plus retries and request metrics, without code changes. What does a service mesh add here?",
+      "options": [
+        "Default-deny NetworkPolicies enforced at the node level",
+        "Automatic scaling of each service based on request rate",
+        "mTLS, traffic management and telemetry handled by proxies",
+        "A replacement for Services, so Pods are called by IP address"
+      ],
+      "correct_index": 2,
+      "explanation": "A mesh's data plane of proxies gives mutual TLS, retries, timeouts, traffic splits and golden-signal metrics without changing application code. It does not replace Services or autoscale workloads."
+    },
+    {
+      "question": "A team adopts Istio but cannot afford an extra proxy container in every Pod. Which mesh mode fits, and how does it work?",
+      "options": [
+        "Ambient mode: a ztunnel on each node, plus optional waypoint proxies",
+        "Ambient mode: one Envoy sidecar per namespace that carries all its traffic",
+        "Sidecar mode: an Envoy proxy in each Pod, shared by all the Pods on a node",
+        "Sidecar mode: linkerd2-proxy in each Pod, which uses no CPU or memory"
+      ],
+      "correct_index": 0,
+      "explanation": "Istio ambient mode removes sidecars: a ztunnel on each node handles mTLS and layer 4, and optional Envoy-based waypoint proxies add layer-7 features. Sidecar mode always adds one proxy container per Pod, which costs CPU and memory."
+    }
+  ]
+}

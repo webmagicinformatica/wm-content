@@ -1,0 +1,116 @@
+{
+  "section": "Troubleshooting and debugging",
+  "title": "Troubleshooting and debugging: Section Quiz",
+  "questions": [
+    {
+      "question": "A new Pod has been Pending for ten minutes, and kubectl describe shows a FailedScheduling event. What does this usually mean?",
+      "options": [
+        "The Pod's readiness probe has failed three times in a row",
+        "The node could not pull the image from the private registry",
+        "No node passed the scheduler's filters for this Pod",
+        "The container starts and then exits again straight away"
+      ],
+      "correct_index": 2,
+      "explanation": "Pending with FailedScheduling means the scheduler could not place the Pod, for example because of insufficient CPU or memory for its requests, untolerated taints or affinity no node matches. A failed image pull shows as ErrImagePull or ImagePullBackOff instead."
+    },
+    {
+      "question": "A Deployment's Pods show ImagePullBackOff right after you changed the image to registry.example.com/team/api:1.4.3. Which cause is the most likely?",
+      "options": [
+        "The Service selector no longer matches the new Pod labels",
+        "The Pod's memory limit is too low for the new, larger image",
+        "The node has a taint that the new Pods do not tolerate yet",
+        "The tag is wrong, or the registry needs imagePullSecrets"
+      ],
+      "correct_index": 3,
+      "explanation": "ImagePullBackOff means the node could not pull the image, almost always because of a wrong name or tag, missing registry credentials or rate limits. A low memory limit causes OOMKilled after the container starts, not a pull failure."
+    },
+    {
+      "question": "A Pod is in CrashLoopBackOff, and kubectl logs shows only a few start-up lines from the current attempt. How do you see why the last run crashed?",
+      "options": [
+        "kubectl logs <pod> --previous",
+        "kubectl get pod <pod> -o wide",
+        "kubectl exec <pod> -- cat /var/log/app.log",
+        "kubectl logs <pod> --follow"
+      ],
+      "correct_index": 0,
+      "explanation": "--previous shows the output of the container run that crashed, which often names the cause. exec needs a running container, and the crashing one keeps restarting, so it rarely helps."
+    },
+    {
+      "question": "An API's RESTARTS count keeps climbing. In kubectl describe pod, the previous run ended with reason OOMKilled and exit code 137. What is the right fix?",
+      "options": [
+        "Raise the memory limit, or fix the memory use",
+        "Raise the CPU limit, since the container was throttled",
+        "Change the image pull policy to Always",
+        "Add a readiness probe so the Pod gets less traffic"
+      ],
+      "correct_index": 0,
+      "explanation": "OOMKilled with exit code 137 means the container went over its memory limit and the kernel killed it. Going over a CPU limit only throttles a container; it does not kill it."
+    },
+    {
+      "question": "You need to find out quickly why a Pod is not starting. Where in kubectl describe pod do you look first for a record of scheduling, image pulls, probe failures and back-offs?",
+      "options": [
+        "The Labels section near the top",
+        "The Annotations section",
+        "The Events section at the bottom",
+        "The Conditions section in the middle"
+      ],
+      "correct_index": 2,
+      "explanation": "Events record what happened to the object, such as scheduled, pulled, started, probe failed and back-off, and appear at the bottom of describe. Labels and annotations are metadata and tell you nothing about failures."
+    },
+    {
+      "question": "kubectl exec -it web -- sh fails because the Pod's container, app, runs a distroless image with no shell. How can you inspect the running app without changing its image?",
+      "options": [
+        "Run kubectl exec with --image=busybox to swap the container image",
+        "Rebuild the image with a shell and wait for the next rollout",
+        "Delete the Pod so that the kubelet restarts it with a debug shell",
+        "Add an ephemeral container with kubectl debug and --target=app"
+      ],
+      "correct_index": 3,
+      "explanation": "kubectl debug -it pod/web --image=busybox:1.37 --target=app adds an ephemeral container with its own tools in the app container's process namespace, and the original Pod is not restarted. kubectl exec can only run what the image already contains."
+    },
+    {
+      "question": "A Service called api shows no addresses in its EndpointSlice, although the API Pods are Running and Ready. What should you check next?",
+      "options": [
+        "Whether the Pods have CPU limits set",
+        "Whether the Service's selector matches the Pod labels",
+        "Whether the Service type is LoadBalancer instead of ClusterIP",
+        "Whether CoreDNS is running in kube-system"
+      ],
+      "correct_index": 1,
+      "explanation": "An EndpointSlice with no addresses means no Pod is both matching and Ready, and these Pods are Ready, so the selector likely does not match their labels. DNS problems stop a name from resolving but do not empty the endpoints."
+    },
+    {
+      "question": "A Pod in namespace web cannot reach a Service in namespace shop by name. Which test checks name resolution from inside the cluster?",
+      "options": [
+        "Run kubectl get svc -A and compare all the ClusterIPs by hand",
+        "Run nslookup for the full name from a temporary busybox Pod",
+        "Run kubectl describe node and read the node's DNS settings",
+        "Run nslookup api.shop.svc.cluster.local on your own laptop"
+      ],
+      "correct_index": 1,
+      "explanation": "A throwaway Pod, for example kubectl run tmp --rm -it --image=busybox:1.37 --restart=Never -- nslookup api.shop.svc.cluster.local, uses the cluster's DNS just like the app. Your laptop uses its own resolver, which does not know cluster names."
+    },
+    {
+      "question": "The Service api fails, and you want to know whether the fault is in the Service or in the app itself. What does kubectl port-forward pod/<name> 8080:8080 tell you?",
+      "options": [
+        "Whether CoreDNS can resolve the Service name",
+        "Whether the Pod answers directly, skipping the Service",
+        "Whether the Service's ClusterIP is reachable from your laptop",
+        "Whether the NodePort is open on every node"
+      ],
+      "correct_index": 1,
+      "explanation": "Port-forwarding to a Pod skips the Service entirely, so if the Pod answers but the Service does not, the fault is in the Service's selector or ports. If neither answers, look at the app."
+    },
+    {
+      "question": "A colleague is about to raise memory, change the image tag and restart everything to fix a failing Deployment. Which order of checks should come first?",
+      "options": [
+        "get, then describe and its events, then logs, then dependencies",
+        "Check DNS, then NetworkPolicies, then logs, then get pods",
+        "Edit the live Deployment, then logs, then describe, then events",
+        "kubectl delete the Pods, then logs, then describe, then get"
+      ],
+      "correct_index": 0,
+      "explanation": "Start with the symptom in get, read describe and its Events, then the logs (with --previous after a restart), and only then check dependencies such as Services, DNS and volumes. Deleting or editing first destroys evidence and fixes nothing in the manifest."
+    }
+  ]
+}

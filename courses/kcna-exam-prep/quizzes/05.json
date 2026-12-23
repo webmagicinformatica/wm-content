@@ -1,0 +1,116 @@
+{
+  "section": "Configuration, resources and scheduling",
+  "title": "Configuration, resources and scheduling: Section Quiz",
+  "questions": [
+    {
+      "question": "An API needs a log level that differs per environment and a database password. How should you store the two values?",
+      "options": [
+        "Log level in a ConfigMap, password in a Secret limited by RBAC",
+        "Both in the container image, built once for each environment",
+        "Both in one ConfigMap, because Secrets are only for TLS certificates",
+        "The log level in a Secret and the password in a ConfigMap annotation"
+      ],
+      "correct_index": 0,
+      "explanation": "ConfigMaps hold non-secret settings and Secrets hold sensitive data such as passwords, so the same image runs everywhere. Baking either value into the image breaks the build-once idea and exposes the password to anyone who can pull it."
+    },
+    {
+      "question": "A node's dashboard shows plenty of free memory, yet the scheduler says no node can fit a new Pod. Which explanation fits best?",
+      "options": [
+        "The node is already full of requests, which the scheduler reserves",
+        "The kubelet has throttled the node's memory until load drops",
+        "The scheduler places Pods by actual use, which the dashboard shows wrongly",
+        "The new Pod's memory limit is set higher than its memory request"
+      ],
+      "correct_index": 0,
+      "explanation": "The scheduler places Pods by the sum of their requests, which are reservations, not measured use, so an idle node can still be full. Limits are enforced by the kernel on the node and are not what the scheduler checks."
+    },
+    {
+      "question": "A Pod has two containers. One sets CPU and memory requests equal to its limits; the other sets only a memory request. Which QoS class does the Pod get?",
+      "options": [
+        "Burstable",
+        "Guaranteed",
+        "BestEffort",
+        "Critical"
+      ],
+      "correct_index": 0,
+      "explanation": "Guaranteed needs every container to have CPU and memory requests equal to limits, and BestEffort needs no requests or limits at all, so this Pod is Burstable. There is no QoS class called Critical."
+    },
+    {
+      "question": "During a short database outage, every Pod of an API restarted twice, which made the outage longer. Which probe setup most likely caused this?",
+      "options": [
+        "A readiness probe that checks the database connection",
+        "A liveness probe that checks the database connection",
+        "A readiness probe on a cheap /healthz endpoint",
+        "A startup probe with a high failureThreshold"
+      ],
+      "correct_index": 1,
+      "explanation": "A failing liveness probe makes the kubelet restart the container, so a liveness check on the database restarts every Pod at once. A failing readiness probe only removes the Pod from Service endpoints, which is the right reaction to a missing dependency."
+    },
+    {
+      "question": "Three nodes are left after the scheduler rules out nodes that lack memory or have taints the Pod does not tolerate. What happens next?",
+      "options": [
+        "The kubelets on the three nodes vote on which one starts the Pod",
+        "The scheduler scores them and binds the Pod to the best one",
+        "The Pod stays Pending until only one node is left",
+        "The Pod is started on all three nodes and the slowest copies are removed"
+      ],
+      "correct_index": 1,
+      "explanation": "Scheduling has two phases: filtering removes nodes that cannot run the Pod, and scoring ranks the rest, for example to spread replicas or balance resources. The Pod is then bound to the highest-scoring node."
+    },
+    {
+      "question": "A Pod must run only in zone-a or zone-b, and should prefer nodes labelled disktype=ssd if any are free. What can express both rules?",
+      "options": [
+        "Pod anti-affinity with topologyKey set to the zone label",
+        "A nodeSelector with both labels, since it supports weights",
+        "A toleration for each zone, and a nodeSelector for the disktype",
+        "Node affinity: required In for zones, preferred for disktype"
+      ],
+      "correct_index": 3,
+      "explanation": "Node affinity supports operators such as In and has both required (hard) and preferred (weighted) rules. A nodeSelector only lists labels that must all match, so it cannot express \"either zone\" or a soft preference."
+    },
+    {
+      "question": "Two expensive GPU nodes keep filling up with ordinary web Pods. How do you keep the web Pods off and make sure the training job runs only there?",
+      "options": [
+        "Give the training job a toleration only, since it attracts the Pod to the node",
+        "Taint the web Pods so that they repel the GPU nodes",
+        "Add a nodeSelector to every web Deployment that excludes GPU nodes",
+        "Taint the GPU nodes, and give the training job a toleration plus node affinity"
+      ],
+      "correct_index": 3,
+      "explanation": "A taint repels Pods that do not tolerate it, but a toleration only allows a Pod onto the node and does not attract it there, so node affinity is also needed. Taints are set on nodes, not on Pods."
+    },
+    {
+      "question": "At peak load, nodes have no free capacity. A checkout Pod whose PriorityClass value is far higher than the running batch Pods cannot be placed. How can the scheduler make room for it?",
+      "options": [
+        "Add a new node to the cluster, because priority controls node autoscaling",
+        "Lower the batch Pods' requests so that both fit on the node",
+        "Evict lower-priority Pods from a node so the higher-priority Pod fits",
+        "Nothing; Pods are always scheduled in the order they were created"
+      ],
+      "correct_index": 2,
+      "explanation": "With preemption, the scheduler evicts lower-priority Pods so a higher-priority Pod can fit; their controllers then create replacements that wait as Pending. Adding nodes is the job of a node autoscaler such as Cluster Autoscaler or Karpenter."
+    },
+    {
+      "question": "An API gets three times more traffic at lunchtime, and when Pods are added they sometimes stay Pending because nodes are full. Which pair of autoscalers addresses both problems?",
+      "options": [
+        "VPA for the traffic, and HPA for the full nodes",
+        "HPA for the traffic, and a node autoscaler for the nodes",
+        "HPA for both, since it adds Pods and nodes at the same time",
+        "A node autoscaler for the traffic, and VPA for the full nodes"
+      ],
+      "correct_index": 1,
+      "explanation": "The HPA changes the number of replicas to follow load, and a node autoscaler such as Cluster Autoscaler or Karpenter adds nodes for Pending Pods. The VPA sizes Pods' requests; it does not add replicas or nodes."
+    },
+    {
+      "question": "You run kubectl top pods and get \"Metrics API not available\", and a new HPA shows no current CPU value. What is the most likely cause?",
+      "options": [
+        "The Pods have CPU limits, which hide their usage from the kubelet",
+        "Prometheus is not installed, and kubectl top reads from Prometheus",
+        "metrics-server is missing or broken, so the Metrics API is empty",
+        "The HPA was created with --cpu=70% instead of a manifest"
+      ],
+      "correct_index": 2,
+      "explanation": "kubectl top and the HPA's CPU metric read the Metrics API, which metrics-server serves from kubelet data. Prometheus is a separate monitoring system that these commands do not use."
+    }
+  ]
+}

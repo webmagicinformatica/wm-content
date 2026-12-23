@@ -1,0 +1,116 @@
+{
+  "section": "Storage for stateful applications",
+  "title": "Storage for stateful applications: Section Quiz",
+  "questions": [
+    {
+      "question": "An app writes a cache to /tmp/cache inside its container, with no volume mounted. The container crashes and restarts. What happens to the cache?",
+      "options": [
+        "It is kept, because the Pod itself was not deleted or moved",
+        "It is moved to the node's disk until the Pod is deleted",
+        "It is kept, because the kubelet snapshots it before each restart",
+        "It is lost, because the writable layer goes with the container"
+      ],
+      "correct_index": 3,
+      "explanation": "A container's own filesystem is discarded when the container restarts, so data that must survive belongs in a volume. A volume belongs to the Pod and survives container restarts, but files written outside one do not."
+    },
+    {
+      "question": "A Pod runs an app and a helper that compresses the app's temporary files. Both need the same folder, and the files are disposable once the Pod goes away. Which volume type fits, and why not the other common choice?",
+      "options": [
+        "hostPath, because it is deleted with the Pod and is safe for apps",
+        "emptyDir, because it lives with the Pod; hostPath ties the Pod to a node",
+        "hostPath, because only it can be mounted by two containers at once",
+        "emptyDir, because it lasts as long as the Node and is shared by all Pods"
+      ],
+      "correct_index": 1,
+      "explanation": "An emptyDir is created with the Pod and deleted with it, and every container in the Pod can mount it. hostPath exposes a directory of the node itself, which is risky and meant for node agents, not app data."
+    },
+    {
+      "question": "A developer's Pod spec mounts a PersistentVolume by name and gets rejected. How should the Pod get its storage instead?",
+      "options": [
+        "Mount the CSI driver as a volume, which hands out disks to Pods",
+        "Mount the StorageClass directly, which creates a disk for each container",
+        "Mount a PersistentVolumeClaim, which binds to a matching volume",
+        "Mount a ConfigMap that points to the volume's disk ID"
+      ],
+      "correct_index": 2,
+      "explanation": "A Pod mounts a PVC, the app's request for storage, and Kubernetes binds it one-to-one to a PV. A Pod never mounts a PV or a StorageClass directly."
+    },
+    {
+      "question": "A cluster admin creates PersistentVolumes by hand for each team, and teams often wait days for a new disk. What would remove the wait?",
+      "options": [
+        "Dynamic provisioning, where a StorageClass creates a PV per claim",
+        "Static provisioning, with a larger pool of hand-made volumes",
+        "Switching every claim to ReadWriteMany so volumes can be shared",
+        "Setting the Retain reclaim policy so old volumes are reused automatically"
+      ],
+      "correct_index": 0,
+      "explanation": "With dynamic provisioning, a claim names a StorageClass, or the default one, and its provisioner creates a new disk and PV and binds it. Hand-made volumes are static provisioning, which is what causes the wait."
+    },
+    {
+      "question": "A StorageClass names the provisioner ebs.csi.aws.com, a disk type in parameters, reclaimPolicy: Retain and volumeBindingMode: WaitForFirstConsumer. What does a StorageClass define?",
+      "options": [
+        "Which Pods are allowed to mount which PersistentVolumeClaims",
+        "A kind of storage: the driver that creates it and its settings",
+        "One existing disk that every claim in the namespace must share",
+        "The amount of storage each Pod in the cluster may request"
+      ],
+      "correct_index": 1,
+      "explanation": "A StorageClass describes a kind of storage: the provisioner, driver parameters, reclaim policy and binding mode. It does not point at one shared disk; each claim that names it gets its own volume."
+    },
+    {
+      "question": "A photo site runs web Pods spread across five nodes, and every Pod must save uploads into one shared folder. Which access mode should the PersistentVolumeClaim request?",
+      "options": [
+        "ReadWriteOnce",
+        "ReadWriteMany",
+        "ReadOnlyMany",
+        "ReadWriteOncePod"
+      ],
+      "correct_index": 1,
+      "explanation": "ReadWriteMany allows read-write mounts from many nodes and needs shared file storage such as NFS. ReadWriteOnce allows only one node at a time, and ReadWriteOncePod only one Pod in the whole cluster."
+    },
+    {
+      "question": "Someone deletes the PVC of a dynamically provisioned volume whose class uses the default reclaim policy. What happens to the data?",
+      "options": [
+        "The data is copied to a VolumeSnapshot before deletion",
+        "The PV is bound to the next claim, data included",
+        "The PV stays as Released and the data is kept for an admin",
+        "The PV and its disk are deleted, so the data is gone"
+      ],
+      "correct_index": 3,
+      "explanation": "Delete is the default for dynamically provisioned volumes, so the PV and the disk behind it are removed. Retain is the policy that keeps the PV as Released with its data; choose it for data you cannot afford to lose."
+    },
+    {
+      "question": "Your cluster's provisioner is ebs.csi.aws.com and you move to another cloud with a different storage system. What does the Container Storage Interface make possible?",
+      "options": [
+        "Data moves between clouds automatically when you change the driver name",
+        "Every storage system supports ReadWriteMany once it has a CSI driver",
+        "Any storage system can plug in through its own CSI driver",
+        "Kubernetes ships one CSI driver that talks to every cloud's disks"
+      ],
+      "correct_index": 2,
+      "explanation": "CSI is the standard plugin model for storage: each vendor ships a driver, and the StorageClass names it as the provisioner, with no change to Kubernetes itself. Access modes still depend on what the storage can do, so a block-disk driver will not give ReadWriteMany."
+    },
+    {
+      "question": "A StatefulSet named db with three replicas uses a volumeClaimTemplate called data. What storage does it create?",
+      "options": [
+        "A claim per Pod, data-db-0 to data-db-2, each following its ordinal",
+        "One shared claim called data, mounted by all three Pods",
+        "Three emptyDir volumes that are copied between Pods at start-up",
+        "A claim per Pod, data-db-0 to data-db-2, deleted when a Pod restarts"
+      ],
+      "correct_index": 0,
+      "explanation": "volumeClaimTemplates create one PVC per Pod, named <template>-<pod>, and the claim follows the ordinal even to another node. By default the claims are kept when Pods are deleted or the set is scaled down."
+    },
+    {
+      "question": "You apply a PVC whose StorageClass uses WaitForFirstConsumer, and kubectl get pvc shows Pending. What should you conclude?",
+      "options": [
+        "The claim is waiting for a Pod to use it, which is expected",
+        "The claim has failed and must be deleted and created again",
+        "The cluster has no CSI driver, so no claim can ever bind",
+        "The claim asked for too much space and needs to be made smaller"
+      ],
+      "correct_index": 0,
+      "explanation": "With WaitForFirstConsumer, the disk is created only once a Pod using the claim is scheduled, in that Pod's zone, so Pending is normal until then. If the claim stays Pending after a Pod uses it, check kubectl describe pvc for a missing class or an unsupported access mode."
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "section": "Workloads: Pods, Deployments and friends",
+  "title": "Workloads: Pods, Deployments and friends: Section Quiz",
+  "questions": [
+    {
+      "question": "An app container and a small log helper must share one IP address, reach each other on localhost and always land on the same node. Why does Kubernetes deploy them as one Pod rather than as two separate containers?",
+      "options": [
+        "A Pod is the only object that can pull images from a private registry",
+        "A Pod lets the scheduler place each container on a different node",
+        "A Pod gives each container its own IP address so they cannot clash",
+        "A Pod is scheduled as one unit and shares one network namespace"
+      ],
+      "correct_index": 3,
+      "explanation": "Kubernetes schedules, starts and stops Pods, not bare containers, and the containers in a Pod share one network namespace and can share volumes. They share one IP address, not one each."
+    },
+    {
+      "question": "A Pod must run a database migration once before the app starts, and also ship the app's log file for as long as it runs. Both helpers go in initContainers. How should you declare them?",
+      "options": [
+        "The migration with restartPolicy: Always; the log shipper as a plain init container",
+        "The migration as a plain init container; the log shipper with restartPolicy: Always",
+        "Both as extra app containers that start at the same time as the app",
+        "Both as init containers with restartPolicy: Always, so neither of them ever stops"
+      ],
+      "correct_index": 1,
+      "explanation": "Init containers run to completion before the app starts, which suits a migration. A native sidecar is declared in initContainers with restartPolicy: Always, so it starts first, keeps running beside the app and stops after it."
+    },
+    {
+      "question": "A Deployment's Pod shows STATUS CrashLoopBackOff with a rising RESTARTS count. What is the Pod's phase most likely to be, and why does it keep restarting?",
+      "options": [
+        "Failed, because the Deployment's restart policy is OnFailure",
+        "Succeeded, because each run exits before it is restarted",
+        "Pending, because the scheduler keeps moving it to new nodes",
+        "Running, as the Always policy restarts it with a back-off"
+      ],
+      "correct_index": 3,
+      "explanation": "A Pod that crashes and restarts is usually still in the Running phase; the kubelet restarts the container under the default Always policy, waiting longer each time up to five minutes. Failed means all containers stopped and will not restart."
+    },
+    {
+      "question": "You change the image of a Deployment. What happens to its ReplicaSets?",
+      "options": [
+        "The old ReplicaSet is deleted at once and a new one is created in its place",
+        "A new ReplicaSet scales up while the old one scales down and stays",
+        "The existing ReplicaSet edits its Pods in place with the new image",
+        "The Deployment stops using ReplicaSets and manages the new Pods directly"
+      ],
+      "correct_index": 1,
+      "explanation": "A Deployment keeps one ReplicaSet per version of its Pod template and moves Pods from the old one to the new one. The old ReplicaSet stays, scaled to zero, which is what makes a rollback possible."
+    },
+    {
+      "question": "A new release of the web Deployment fails in production and you want the previous version back now. Which command does that?",
+      "options": [
+        "kubectl rollout pause deployment/web",
+        "kubectl rollout undo deployment/web",
+        "kubectl rollout restart deployment/web",
+        "kubectl scale deployment/web --replicas=0"
+      ],
+      "correct_index": 1,
+      "explanation": "rollout undo scales the previous ReplicaSet back up and the current one down, as a new rollout. rollout restart only replaces the Pods with the same, still broken, spec."
+    },
+    {
+      "question": "Every node in a cluster needs exactly one log collector, including nodes added next month. Which workload fits best?",
+      "options": [
+        "A DaemonSet that adds a Pod when a node joins",
+        "A Deployment with one replica per node today",
+        "A StatefulSet with an ordinal for each node",
+        "A CronJob that runs the collector every minute"
+      ],
+      "correct_index": 0,
+      "explanation": "A DaemonSet runs one Pod on every eligible node and adds one automatically when a node joins. A Deployment has a fixed replica count, and the scheduler could put two on one node and none on another."
+    },
+    {
+      "question": "A team needs a report built every night at 02:30, and separately a one-off data migration before a release. Which pair of objects fits?",
+      "options": [
+        "A DaemonSet for the report, a Job for the migration",
+        "A Deployment for the report, a Job for the migration",
+        "A CronJob for the report, a Job for the migration",
+        "A Job for the report, a CronJob for the migration"
+      ],
+      "correct_index": 2,
+      "explanation": "A CronJob creates a Job on a cron schedule, which suits recurring work, and a Job runs Pods until they complete, which suits a one-off task. A Deployment would restart the report the moment it finished."
+    },
+    {
+      "question": "In a three-replica database StatefulSet named db, the Pod db-1 is deleted. What does the StatefulSet guarantee that a Deployment would not?",
+      "options": [
+        "The replacement is again called db-1 and reattaches to the same claim",
+        "The replacement gets a random name but keeps the same IP address",
+        "The replacement starts on the same node, so it can reuse the local disk",
+        "The replacement is created only after db-2 has been deleted first"
+      ],
+      "correct_index": 0,
+      "explanation": "StatefulSet Pods have stable ordinal names, stable DNS names through a headless Service and their own PersistentVolumeClaim that follows the ordinal, even to another node. Deployment Pods get random names and no per-Pod storage."
+    },
+    {
+      "question": "You need to run a stateless REST API with five copies, update it with no downtime and roll back easily. Which workload should you choose?",
+      "options": [
+        "A Deployment",
+        "A bare Pod",
+        "A DaemonSet",
+        "A StatefulSet"
+      ],
+      "correct_index": 0,
+      "explanation": "A Deployment is the standard choice for stateless apps: it keeps a replica count, rolls out updates gradually and keeps old ReplicaSets for rollback. A StatefulSet adds stable names and storage that a stateless API does not need."
+    },
+    {
+      "question": "A worker node stops responding. It runs one Pod from a Deployment and one bare Pod you created by hand. What happens to them?",
+      "options": [
+        "Both Pods are lost until the node comes back online again",
+        "The kubelet restarts both Pods on another node at once",
+        "The Deployment's Pod is replaced; the bare Pod is not",
+        "Both Pods are recreated on healthy nodes after the timeout"
+      ],
+      "correct_index": 2,
+      "explanation": "After the node timeout, its Pods are evicted and the ReplicaSet behind the Deployment creates a replacement elsewhere. Nothing owns the bare Pod, so it is not recreated anywhere."
+    }
+  ]
+}
