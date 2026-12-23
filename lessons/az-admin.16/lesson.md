@@ -56,20 +56,21 @@ az storage share snapshot --account-name stfiles --name projects
 
 The studio creates a storage account and a **Hot** share named `projects` for SMB, and a small **SSD** share for the render team who need low latency. The **Connect** script maps drive **P:** on every PC. Soft delete is set to **14 days**, and **Azure Backup** takes daily snapshots kept for 30 days. When a designer deletes a folder, they right-click the parent folder, open **Previous Versions**, and copy it back themselves.
 
-## Common mistakes
+## Try it
 
-- Using **Cool** for a busy team share: the transaction costs outweigh the cheaper storage.
-- Expecting share **soft delete** to bring back a single deleted file.
-- Blaming permissions when port **445** is blocked by the network.
-- Choosing HDD when the workload needs **NFS**, which needs SSD (Premium).
+1. Create a resource group and a storage account: `az group create -n <rg> -l <region>`, then `az storage account create -n <account> -g <rg> -l <region> --sku Standard_LRS --kind StorageV2`.
+2. Create a share: `az storage share-rm create -g <rg> --storage-account <account> -n projects --quota 10`.
+3. Upload a file: `az storage file upload --account-name <account> --share-name projects --source ./notes.txt`.
+4. Take a snapshot: `az storage share snapshot --account-name <account> --name projects`, then open the share's **Snapshots** page in the portal and browse the file inside it.
+5. Clean up: delete the share with its snapshots, `az storage share-rm delete -g <rg> --storage-account <account> -n projects --include snapshots --yes`, then `az group delete -n <rg> --yes`.
 
 ## Exam tips
 
-- **NFS** shares need **SSD (Premium)** file shares.
-- Up to **200** snapshots per share; they're read-only and incremental.
+- **NFS** shares need **SSD (Premium)** file shares; an HDD share can't offer NFS.
+- Up to **200** snapshots per share, read-only and incremental. "Restore one file from yesterday": a **share snapshot** or **Azure Backup**, because share soft delete brings back only whole shares.
 - "Recover a deleted share": **soft delete** for file shares.
-- "Restore one file from yesterday": a **share snapshot** or **Azure Backup**.
-- Mount problems from on premises: check **port 445**.
+- Mount problems from on premises: check **port 445** before you blame permissions.
+- **Cool** is an online archive; on a busy team share its transaction costs outweigh the cheaper storage.
 
 ## Key terms
 

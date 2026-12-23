@@ -64,20 +64,13 @@ az storage account blob-service-properties update -n stdata -g rg-data \
 4. In **Versions**, select the first version and choose **Make current version**. Download it and check the original content.
 5. Clean up: delete the test container; with container soft delete on, it stays recoverable for the retention period and is then removed.
 
-## Common mistakes
-
-- Turning protection on **after** the accident: nothing is recoverable from before it was enabled.
-- Forgetting that **container** deletion needs container soft delete, not blob soft delete.
-- Keeping versions forever and wondering why the bill grew.
-- Expecting point-in-time restore to work on premium page blobs or Data Lake accounts.
-
 ## Exam tips
 
-- "Recover a deleted container": **container soft delete**.
-- "Recover an overwritten blob automatically": **versioning**.
-- Point-in-time restore needs **versioning + change feed + soft delete**.
+- "Recover a deleted container": **container soft delete**; blob soft delete doesn't cover a whole container.
+- "Recover an overwritten blob automatically": **versioning**, paired with a lifecycle rule that deletes old versions so the bill doesn't keep growing.
+- Point-in-time restore needs **versioning + change feed + soft delete**, and doesn't work on premium page blobs or accounts with a hierarchical namespace.
 - "Nobody, not even admins, may change files for seven years": **immutable storage** with time-based retention.
-- Protect the account itself with a **resource lock**.
+- Protect the account itself with a **resource lock**, and turn protection on before you need it: nothing from before it was enabled can be recovered.
 
 ## Key terms
 

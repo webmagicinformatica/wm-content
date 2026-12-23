@@ -89,13 +89,6 @@ The team rewrites its client environment as `main.bicep` plus a `webapp.bicep` m
 4. Deploy again with `sku=Standard_GRS`, which the `@allowed` list accepts, then try `sku=Premium_LRS` and see validation reject it before anything is deployed.
 5. Clean up: delete the resource group.
 
-## Common mistakes
-
-- **Writing `dependsOn` everywhere.** Symbolic name references already create the dependency; extra entries only add clutter.
-- **Forgetting `@secure()` on passwords.** Without it, the value can appear in deployment history.
-- **Confusing the symbolic name with the Azure name.** `st` is only used inside the file; the `name` property is what appears in Azure.
-- **Redeploying a shared resource to read it.** Use `existing` instead, so the file can't change something another team owns.
-
 ## Bicep or ARM JSON?
 
 Both deploy through Resource Manager and give the same result. New work is usually written in Bicep because it's shorter and easier to review. You still need to **read** ARM JSON, because exported templates, many quickstart samples and older pipelines use it, and the exam shows both.
@@ -103,9 +96,9 @@ Both deploy through Resource Manager and give the same result. New work is usual
 ## Exam tips
 
 - Bicep **compiles to ARM JSON**; anything ARM can deploy, Bicep can.
-- Symbolic names create **implicit dependencies**.
-- `@secure()` marks a secret parameter.
-- `existing` refers to a resource without deploying it.
+- Symbolic names create **implicit dependencies**, so extra `dependsOn` entries only add clutter. The symbolic name is used only inside the file; the `name` property is what appears in Azure.
+- `@secure()` marks a secret parameter; without it, the value can appear in deployment history.
+- `existing` refers to a resource without deploying it, so the file can't change something another team owns.
 - Know how to read a module call and its `params`.
 
 ## Key terms

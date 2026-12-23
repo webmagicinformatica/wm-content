@@ -69,19 +69,12 @@ The admin exports the resource group as a template, decompiles it to `main.bicep
 4. On the resource group, open **Automation > Export template** and compare the export with your file.
 5. Clean up: delete what you deployed.
 
-## Common mistakes
-
-- Running **complete** mode against a group with resources that aren't in the template.
-- Deploying a subscription-scope file with `az deployment group create`.
-- Treating an exported template as finished code without reviewing it.
-- Skipping **what-if** because "it's only one setting".
-
 ## Exam tips
 
-- **Incremental** is the default and keeps other resources; **complete** deletes resources not in the template.
-- Creating resource groups needs a **subscription**-scope deployment.
-- **what-if** previews changes; read delete lines carefully.
-- **Export template** works on a resource group or resource; some types can't be exported.
+- **Incremental** is the default and keeps other resources; **complete** deletes resources not in the template, so never run it against a group holding resources the template doesn't list.
+- Creating resource groups needs a **subscription**-scope deployment (`az deployment sub create`, not `az deployment group create`).
+- **what-if** previews changes; run it even for "only one setting", and read delete lines carefully.
+- **Export template** works on a resource group or resource; some types can't be exported, and the result needs review before reuse.
 - `az bicep decompile` turns JSON into Bicep.
 
 ## Key terms

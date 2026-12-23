@@ -43,6 +43,13 @@ A user signs in to a domain-joined PC, opens `\\stfiles.file.core.windows.net\fi
 
 A company has on-premises AD synced with Microsoft Entra Connect and laptops joined to Microsoft Entra ID that often work from home. Mounting the share should not need a VPN to a domain controller, so the admin picks **Microsoft Entra Kerberos**, grants the finance group **Storage File Data SMB Share Contributor** on the `finance` share, and keeps the existing folder ACLs that were copied from the old server.
 
+## Try it
+
+1. In the portal, open a storage account that has a file share, go to **Data storage > File shares**, and read the **Identity-based access** setting: whether it is configured, and with which source.
+2. Open the share, choose **Access control (IAM) > Add > Add role assignment**, and assign **Storage File Data SMB Share Reader** to a test group.
+3. Confirm it: `az role assignment list --scope <share-resource-id> --output table`, where the share's ID ends in `/fileServices/default/fileshares/<share>`.
+4. Clean up: `az role assignment delete --assignee <group-object-id> --role "Storage File Data SMB Share Reader" --scope <share-resource-id>`.
+
 ## Exam tips
 
 - Hybrid users, clients joined to Microsoft Entra ID, no domain controller line of sight: **Microsoft Entra Kerberos**.

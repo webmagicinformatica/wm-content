@@ -65,6 +65,13 @@ Same method as before: find the **deciding requirement**, cross out options that
 - Metrics, logs, diagnostic settings, KQL, alerts and action groups, Insights, Network Watcher.
 - Vaults, policies, restore options, Site Recovery.
 
+## Try it
+
+1. Close the notes and re-answer the six scenarios and the backup questions from memory. For each, write down the deciding requirement and your answer.
+2. Compare with the answers above, and mark any you missed or got right for the wrong reason.
+3. For each miss, revisit the lesson on that topic (VM sizes, availability, App Service slots, peering, NSGs, alerts, backup or Site Recovery) and redo its lab or Try it steps.
+4. Go through the three checklists and explain each item aloud in one sentence. Anything you can't explain goes on your review list before the practice exams.
+
 ## Exam tips
 
 - "Datacenter failure" means **zones**; "rack or update failure" means **sets**.

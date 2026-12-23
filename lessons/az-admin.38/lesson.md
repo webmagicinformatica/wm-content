@@ -53,20 +53,20 @@ The admin creates a private endpoint **pe-blob** in **snet-pe** for the account'
 
 ## Try it
 
-Run `nslookup <account>.blob.core.windows.net` from a VM in the linked network, then from your own computer. Compare the answers.
-
-## Common mistakes
-
-- Creating the private endpoint but no private DNS zone, so the name still resolves to the public IP.
-- Expecting a service endpoint to work from on premises.
-- Enabling a service endpoint but forgetting the virtual network rule on the service.
-- Leaving public access on after the private endpoint works.
+1. Create a resource group and a network: `az group create -n rg-pe-lab -l <region>`, then `az network vnet create -g rg-pe-lab -n vnet-lab --address-prefixes 10.30.0.0/16 --subnet-name snet-pe --subnet-prefixes 10.30.2.0/24`.
+2. Create a storage account: `az storage account create -g rg-pe-lab -n <account> --sku Standard_LRS`.
+3. Create the endpoint: `az network private-endpoint create -g rg-pe-lab -n pe-blob --vnet-name vnet-lab --subnet snet-pe --private-connection-resource-id $(az storage account show -g rg-pe-lab -n <account> --query id -o tsv) --group-id blob --connection-name pe-blob-conn`.
+4. Add DNS: `az network private-dns zone create -g rg-pe-lab -n privatelink.blob.core.windows.net`, `az network private-dns link vnet create -g rg-pe-lab -z privatelink.blob.core.windows.net -n link-lab -v vnet-lab -e false`, and `az network private-endpoint dns-zone-group create -g rg-pe-lab --endpoint-name pe-blob -n default --private-dns-zone privatelink.blob.core.windows.net --zone-name blob`.
+5. Create a test VM with no public IP: `az vm create -g rg-pe-lab -n vm-lab --image Ubuntu2204 --vnet-name vnet-lab --subnet snet-pe --admin-username azureuser --generate-ssh-keys --public-ip-address "" --nsg-rule NONE`.
+6. Resolve the name inside the network, `az vm run-command invoke -g rg-pe-lab -n vm-lab --command-id RunShellScript --scripts "getent hosts <account>.blob.core.windows.net"`, then run `nslookup <account>.blob.core.windows.net` on your own computer. Compare the private and public answers.
+7. Clean up: `az group delete -n rg-pe-lab --yes`.
 
 ## Exam tips
 
-- On-premises access: **private endpoint**.
-- Limit a subnet to certain storage accounts: **service endpoint policy**.
-- Blob private endpoint zone: **privatelink.blob.core.windows.net**.
+- On-premises access: **private endpoint**. Service endpoints only help traffic that starts inside the subnet.
+- A private endpoint needs its private DNS zone, **privatelink.blob.core.windows.net** for blob, linked to the virtual network; without it the name still resolves to the public IP.
+- A service endpoint also needs a **virtual network rule** on the service. To limit a subnet to certain storage accounts, add a **service endpoint policy**.
+- Once the private endpoint works, **disable public network access** on the resource.
 
 ## Key terms
 

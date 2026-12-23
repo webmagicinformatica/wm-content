@@ -60,21 +60,19 @@ The admin adds a diagnostic setting to the storage account's **blob** service, s
 
 ## Try it
 
-Open Metrics explorer for a VM, chart **Percentage CPU** with **max** at 1-minute granularity, then switch to **avg** and compare.
-
-## Common mistakes
-
-- Expecting resource logs without a diagnostic setting.
-- Looking for in-guest data without the Azure Monitor Agent.
-- Reading an average when the question is about spikes.
-- Relying on the 90-day activity log for an audit that needs a year of history: export it to a workspace or storage.
-- Sending verbose debug logs to an Analytics table when the cheaper Basic plan would hold them.
+1. Create a resource group for the exercise: `az group create -n rg-mon-lab -l <region>`.
+2. Create a small VM: `az vm create -g rg-mon-lab -n vm-lab --image Ubuntu2204 --size Standard_B1s --admin-username azureuser --generate-ssh-keys --nsg-rule NONE`.
+3. Create two minutes of CPU load: `az vm run-command invoke -g rg-mon-lab -n vm-lab --command-id RunShellScript --scripts "timeout 120 yes > /dev/null"`.
+4. Open **Metrics** on the VM, chart **Percentage CPU** with **Max** at 1-minute granularity over the last 30 minutes, then switch to **Avg** and compare the peak.
+5. Open the resource group's **Activity log** and find the event that created the VM.
+6. Clean up: `az group delete -n rg-mon-lab --yes`.
 
 ## Exam tips
 
-- Who deleted a resource: **activity log**.
-- Archive cheaply: **storage account**. Stream to a SIEM: **event hub**. Query: **workspace**.
+- Who deleted a resource: **activity log**, kept 90 days; export it to a workspace or storage when an audit needs longer.
+- Resource logs exist only with a **diagnostic setting**. Archive cheaply: **storage account**. Stream to a SIEM: **event hub**. Query: **workspace**.
 - Guest data: **Azure Monitor Agent** with **data collection rules**.
+- Spikes need the **max** aggregation, not the average, and high-volume debug logs belong in the cheaper **Basic** table plan.
 
 ## Key terms
 

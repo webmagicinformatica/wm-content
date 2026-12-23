@@ -43,20 +43,22 @@ How to read latency: if **end-to-end latency is high but server latency is low**
 
 For the slow reporting app, the admin opens **VM insights**: CPU is fine, but **available memory** dips near zero every evening when reports run. **Map** shows the VM talking to a storage account and a SQL server, with no failed connections. **Storage insights** shows end-to-end latency rising with server latency flat, which fits a busy client rather than a slow account. Resizing the VM to one with more memory fixes the problem.
 
-## Common mistakes
+## Try it
 
-- Expecting **Map** without the dependency agent.
-- Looking for VM **memory** in platform metrics instead of VM insights or the agent's data.
-- Blaming storage for high end-to-end latency when server latency is low.
-- Building dashboards from scratch when an Insights workbook already answers the question.
+1. Create a resource group and a workspace: `az group create -n rg-vmi-lab -l <region>`, then `az monitor log-analytics workspace create -g rg-vmi-lab -n law-vmi`.
+2. Create a small VM: `az vm create -g rg-vmi-lab -n vm-lab --image Ubuntu2204 --size Standard_B1s --admin-username azureuser --generate-ssh-keys --nsg-rule NONE`.
+3. In the portal, open the VM's **Insights** page, choose **Enable**, pick **law-vmi**, and turn on processes and dependencies (Map), so the dependency agent is installed too.
+4. After 15 to 20 minutes, open the **Performance** tab and read CPU and available memory.
+5. Open the **Map** tab, select the VM, and read its processes and their connections.
+6. Clean up: `az group delete -n rg-vmi-lab --yes`, and delete any data collection rule the wizard created in another resource group (**Monitor > Data Collection Rules**).
 
 ## Exam tips
 
-- VM insights needs the **Azure Monitor Agent**, a **data collection rule** and a **Log Analytics workspace**; Map also needs the **dependency agent**.
+- VM insights needs the **Azure Monitor Agent**, a **data collection rule** and a **Log Analytics workspace**; Map also needs the **dependency agent**, and stays empty without it.
 - Enable VM insights at scale with **Azure Policy**.
-- Storage latency: end-to-end high, server low means a **client or network** issue.
-- Network topology and health in one view: **Network insights**.
-- Customise Insights through **workbooks**.
+- VM memory comes from VM insights' guest counters, not from platform metrics.
+- Storage latency: end-to-end high, server low means a **client or network** issue, not slow storage.
+- Network topology and health in one view: **Network insights**. Customise Insights through **workbooks** before building dashboards from scratch.
 
 ## Key terms
 

@@ -59,19 +59,18 @@ The admin creates a **Standard public** load balancer with frontend IP 203.0.113
 
 ## Try it
 
-Stop the web service on one backend VM and watch the **Health Probe Status** metric drop.
-
-## Common mistakes
-
-- Forgetting the NSG rule: Standard is closed by default.
-- Probing a port the app doesn't listen on.
-- Using a load balancer for path-based routing.
-- Adding VMs from two different virtual networks to one backend pool.
-- Pairing a Standard load balancer with anything but a Standard public IP: SKUs must match, and Basic public IPs are retired too.
+1. Create a resource group and a network: `az group create -n rg-lb-lab -l <region>`, then `az network vnet create -g rg-lb-lab -n vnet-lab --address-prefixes 10.0.0.0/16 --subnet-name snet-web --subnet-prefixes 10.0.1.0/24`.
+2. Create the load balancer, probe and rule: `az network lb create -g rg-lb-lab -n lb-lab --sku Standard --public-ip-address pip-lb --frontend-ip-name fe --backend-pool-name pool`, `az network lb probe create -g rg-lb-lab --lb-name lb-lab -n http-probe --protocol Http --port 80 --path /`, and `az network lb rule create -g rg-lb-lab --lb-name lb-lab -n http --protocol Tcp --frontend-port 80 --backend-port 80 --frontend-ip-name fe --backend-pool-name pool --probe-name http-probe`.
+3. Allow web traffic: `az network nsg create -g rg-lb-lab -n nsg-web`, then `az network nsg rule create -g rg-lb-lab --nsg-name nsg-web -n allow-http --priority 100 --access Allow --protocol Tcp --source-address-prefixes Internet --destination-port-ranges 80`.
+4. Create two web VMs and add them to the pool: `for i in 1 2; do az vm create -g rg-lb-lab -n vm$i --image Ubuntu2204 --vnet-name vnet-lab --subnet snet-web --nsg nsg-web --nsg-rule NONE --admin-username azureuser --generate-ssh-keys; az vm run-command invoke -g rg-lb-lab -n vm$i --command-id RunShellScript --scripts "sudo apt-get update && sudo apt-get install -y nginx"; az network nic ip-config address-pool add -g rg-lb-lab --nic-name vm${i}VMNic --ip-config-name ipconfigvm$i --lb-name lb-lab --address-pool pool; done`.
+5. Browse to the frontend address from `az network public-ip show -g rg-lb-lab -n pip-lb --query ipAddress -o tsv`.
+6. Stop the web service on one VM, `az vm run-command invoke -g rg-lb-lab -n vm1 --command-id RunShellScript --scripts "sudo systemctl stop nginx"`, then open the load balancer's **Metrics**, choose **Health Probe Status**, and watch it drop while the site still loads from vm2.
+7. Clean up: `az group delete -n rg-lb-lab --yes`.
 
 ## Exam tips
 
-- Layer 4, Standard only. Layer 7: Application Gateway.
+- Layer 4, Standard only, closed by default: an **NSG** must allow client traffic. Layer 7 path routing: **Application Gateway**.
+- Probe a port the app really listens on. Backends must share one virtual network, and a Standard load balancer needs a Standard public IP.
 - Same client to same VM: **session persistence**.
 - Reach one VM's port through the frontend: **inbound NAT rule**.
 - All ports on an internal load balancer: **HA ports**.

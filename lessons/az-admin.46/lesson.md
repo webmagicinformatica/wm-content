@@ -44,20 +44,21 @@ For the app VM that can't reach port 1433:
 4. **Connection troubleshoot** again: reachable.
 5. They add a **Connection Monitor** test from the app VMs to the database every 30 seconds, with an alert if checks fail.
 
-## Common mistakes
+## Try it
 
-- Using IP flow verify to test whether an application is listening; it only checks NSG rules, so use connection troubleshoot for the real path.
-- Expecting packet capture without the Network Watcher agent extension.
-- Creating new NSG flow logs; use virtual network flow logs.
-- Deleting NetworkWatcherRG, which turns off Network Watcher in those regions.
+1. Create a resource group for the exercise: `az group create -n rg-nwatch-lab -l <region>`.
+2. Create a lab VM whose NSG has no inbound rules: `az vm create -g rg-nwatch-lab -n vm-lab --image Ubuntu2204 --admin-username azureuser --generate-ssh-keys --nsg-rule NONE`, and note its private IP from `az vm list-ip-addresses -g rg-nwatch-lab -n vm-lab -o table`.
+3. Run **IP flow verify** for inbound SSH: `az network watcher test-ip-flow -g rg-nwatch-lab --vm vm-lab --direction Inbound --protocol TCP --local <private-ip>:22 --remote 203.0.113.7:50000`. Note the result and the rule it names.
+4. Run **Next hop** to a public address: `az network watcher show-next-hop -g rg-nwatch-lab --vm vm-lab --source-ip <private-ip> --dest-ip 8.8.8.8`, and read the next hop type and route table.
+5. Clean up: delete the VM and everything created with it, `az group delete -n rg-nwatch-lab --yes`.
 
 ## Exam tips
 
-- "Which NSG rule blocks this traffic?": **IP flow verify**.
+- "Which NSG rule blocks this traffic?": **IP flow verify**. It checks only NSG rules, not whether the application is listening.
 - "Where is this packet routed?": **next hop**.
 - "Test the connection end to end with hops": **connection troubleshoot**.
-- "Monitor latency and loss continuously, with alerts": **Connection Monitor**.
-- Flow logs today: **virtual network flow logs**, analysed with **traffic analytics**.
+- "Monitor latency and loss continuously, with alerts": **Connection Monitor**. Packet capture needs the **Network Watcher agent** extension.
+- Flow logs today: **virtual network flow logs** (no new NSG flow logs), analysed with **traffic analytics**. Don't delete NetworkWatcherRG, or Network Watcher turns off in those regions.
 
 ## Key terms
 

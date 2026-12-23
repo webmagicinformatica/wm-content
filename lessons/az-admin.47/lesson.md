@@ -51,20 +51,21 @@ The **Business Continuity Center** (formerly **Backup center**) shows vaults, po
 
 The admin creates a **Recovery Services vault** in **West Europe** with **GRS** and **cross region restore**, before any backup. A VM policy runs at **22:00 daily**, keeps **30 daily** and **12 monthly** points. The finance share joins the same vault with a file share policy. For the managed disks they create a **Backup vault** in the same region. Finally, the security team sets up a **Resource Guard** so nobody can quietly turn off soft delete.
 
-## Common mistakes
+## Try it
 
-- Running the first backup, then trying to change redundancy to GRS.
-- Looking for disks or blobs in a Recovery Services vault.
-- Creating one vault for VMs in several regions.
-- Assuming deleted backups are gone at once: soft delete keeps them, and they still appear as soft-deleted items.
+1. Create a resource group for the exercise: `az group create -n rg-backup-lab -l <region>`.
+2. Create a Recovery Services vault: `az backup vault create -g rg-backup-lab -n rsv-lab -l <region>`.
+3. Before any backup, set storage redundancy to LRS: `az backup vault backup-properties set -g rg-backup-lab -n rsv-lab --backup-storage-redundancy LocallyRedundant`, and check it with `az backup vault backup-properties show -g rg-backup-lab -n rsv-lab`.
+4. In the portal, open the vault's **Properties** and confirm the redundancy, then look at **Security settings** to see soft delete.
+5. Clean up: `az backup vault delete -g rg-backup-lab -n rsv-lab --yes`, then `az group delete -n rg-backup-lab --yes`.
 
 ## Exam tips
 
-- VMs, SQL in VMs, Azure Files, MARS: **Recovery Services vault**.
-- Blobs, disks, PostgreSQL, AKS: **Backup vault**.
-- Redundancy is fixed after the first backup.
+- VMs, SQL in VMs, Azure Files, MARS: **Recovery Services vault**. Blobs, disks, PostgreSQL, AKS: **Backup vault**; you won't find disks or blobs in a Recovery Services vault.
+- Redundancy is fixed after the first backup, so set it before you protect anything.
 - Restore in the secondary region whenever you want: **cross region restore** on a GRS vault.
-- Vault and protected resources in the **same region**.
+- Vault and protected resources in the **same region**; VMs in several regions need a vault in each.
+- Deleted backups aren't gone at once: **soft delete** keeps them as soft-deleted items, for 14 days by default.
 
 ## Key terms
 

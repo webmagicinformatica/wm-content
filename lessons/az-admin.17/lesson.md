@@ -83,20 +83,13 @@ The team adds a parameter `appName`, a `Microsoft.Web/serverfarms` resource for 
 3. Add a new parameter, for example `accessTier` with `allowedValues` of `Hot` and `Cool`, use it in the resource's `properties`, save, and see the portal show it as a drop-down.
 4. Choose **Review + create** to see validation run, then cancel if you don't want the account. If you do deploy it, delete the resource group afterwards.
 
-## Common mistakes
-
-- **Hard-coding names and regions.** Use parameters and `resourceGroup().location`, or the template only works once.
-- **Secrets in parameter files.** Anyone who can read the repository can read them; use Key Vault references.
-- **Missing `dependsOn`.** Resource Manager deploys resources in parallel where it can, so a missing dependency causes errors that come and go between runs.
-- **Old `apiVersion` values.** Newer properties aren't available on older API versions; check the version when a property seems to be ignored.
-
 ## Exam tips
 
-- Know the sections and what each holds; **outputs** return values, **variables** are internal.
-- **`dependsOn`** controls deployment order.
-- Secrets: `securestring` parameters with **Key Vault references**.
+- Know the sections: **outputs** return values, **variables** are internal. Use parameters and `resourceGroup().location` instead of hard-coding names and regions, or the template only works once.
+- **`dependsOn`** controls deployment order; Resource Manager deploys in parallel where it can, so a missing dependency causes errors that come and go.
+- Secrets: `securestring` parameters with **Key Vault references**, never values in a parameter file.
 - `uniqueString()` helps make **globally unique** names.
-- Templates are **idempotent**: redeploying doesn't duplicate resources.
+- Templates are **idempotent**: redeploying doesn't duplicate resources. If a property seems ignored, check the `apiVersion`, because older versions lack newer properties.
 
 ## Key terms
 

@@ -56,24 +56,22 @@ The help desk's site fails. **Health probe status** shows all backends at 0%. On
 
 ## Try it
 
-Run **IP flow verify** for a VM on a port you know is closed, and note which rule it names. Then run **next hop** to 8.8.8.8 and read the next hop type.
+1. Create a resource group for the exercise: `az group create -n rg-nw-lab -l <region>`.
+2. Create a VM whose NSG has no inbound rules: `az vm create -g rg-nw-lab -n vm-lab --image Ubuntu2204 --admin-username azureuser --generate-ssh-keys --nsg-rule NONE`, and note its private IP from `az vm list-ip-addresses -g rg-nw-lab -n vm-lab -o table`.
+3. Run **IP flow verify** for a closed port: `az network watcher test-ip-flow -g rg-nw-lab --vm vm-lab --direction Inbound --protocol TCP --local <private-ip>:22 --remote 203.0.113.7:50000`, and note which rule it names.
+4. Run **next hop** to a public address: `az network watcher show-next-hop -g rg-nw-lab --vm vm-lab --source-ip <private-ip> --dest-ip 8.8.8.8`, and read the next hop type.
+5. Clean up: `az group delete -n rg-nw-lab --yes`.
 
 ## Working in order
 
 The order matters because each step rules out a layer. Healthy probes prove the app, the VM's firewall and the probe path all work. A clean IP flow verify proves the NSGs. A correct next hop proves the routing. Only then is DNS or the client worth chasing. Write down what you checked and what you found, so the next person doesn't repeat it.
 
-## Common mistakes
-
-- Changing several things at once, so you can't tell what fixed it.
-- Testing an internal load balancer from one of its own backends.
-- Checking only the NIC NSG.
-
 ## Exam tips
 
-- Which NSG rule blocks it: **IP flow verify**.
+- Which NSG rule blocks it: **IP flow verify**. Check the subnet NSG as well as the NIC NSG.
 - Which route is used: **next hop** or **effective routes**.
-- End-to-end reachability: **connection troubleshoot**.
-- Probes need the **AzureLoadBalancer** tag allowed.
+- End-to-end reachability: **connection troubleshoot**. Change one thing at a time, so you know what fixed it.
+- Probes need the **AzureLoadBalancer** tag allowed, and an internal load balancer can't be tested from one of its own backends (no hairpin).
 
 ## Key terms
 

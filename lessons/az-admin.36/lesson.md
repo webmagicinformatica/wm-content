@@ -54,7 +54,7 @@ An **application security group (ASG)** groups VMs' NICs by role, such as **asg-
 
 ## Effective security rules
 
-To see what really applies to a VM, open the NIC's **Effective security rules** in the portal, or run `az network nic list-effective-nsg`. It combines the subnet and NIC NSGs and expands service tags and ASGs.
+To see what really applies to a VM, open the NIC's **Effective security rules** in the portal, or run `az network nic list-effective-nsg`. It combines the subnet and NIC NSGs and expands service tags and ASGs. Effective security rules show only for a running VM, because they are read from the active network interface.
 
 **IP flow verify** in Network Watcher tests one packet (source, destination, port, protocol) and tells you whether it's allowed and **which rule** decided.
 
@@ -64,20 +64,17 @@ A subnet NSG has rule 200 allowing TCP 443 from Internet to asg-web. The NIC NSG
 
 ## Try it
 
-Create an NSG, add a rule at priority 200, then run `az network nsg rule list --include-default -o table` and find the three default inbound rules.
-
-## Common mistakes
-
-- Forgetting a second NSG on the subnet or NIC.
-- Expecting a higher priority number to win. Lower numbers win.
-- Adding outbound rules for return traffic: NSGs are stateful.
-- Blocking the **AzureLoadBalancer** tag, so health probes fail.
+1. Create a resource group for the exercise: `az group create -n rg-nsg-lab -l <region>`.
+2. Create an NSG: `az network nsg create -g rg-nsg-lab -n nsg-lab`.
+3. Add a rule at priority 200: `az network nsg rule create -g rg-nsg-lab --nsg-name nsg-lab -n allow-https --priority 200 --direction Inbound --access Allow --protocol Tcp --source-address-prefixes Internet --destination-port-ranges 443`.
+4. List the rules with the defaults: `az network nsg rule list -g rg-nsg-lab --nsg-name nsg-lab --include-default -o table`, and find the three default inbound rules below yours.
+5. Clean up: `az group delete -n rg-nsg-lab --yes`.
 
 ## Exam tips
 
-- Lowest number first, first match wins, range 100 to 4096.
-- Inbound: subnet then NIC. Outbound: NIC then subnet.
-- Defaults can be overridden, not deleted.
+- Lowest number first, first match wins, range 100 to 4096. A higher number never beats a lower one.
+- Inbound: subnet then NIC. Outbound: NIC then subnet. When traffic is blocked, look for a forgotten second NSG on the subnet or NIC.
+- Defaults can be overridden, not deleted. NSGs are stateful, so return traffic needs no outbound rule, and blocking the **AzureLoadBalancer** tag makes health probes fail.
 - "Which rule blocks this?" points to **IP flow verify** or **effective security rules**.
 
 ## Key terms

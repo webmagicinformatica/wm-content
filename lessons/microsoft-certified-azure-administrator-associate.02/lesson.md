@@ -57,6 +57,13 @@ Exam questions rarely ask "what is a resource lock?". They describe a situation 
 - Keys, SAS types, stored access policies, firewall and virtual network rules; identity-based access for Azure Files.
 - Tiers, lifecycle, soft delete, versioning, snapshots, file share protection.
 
+## Try it
+
+1. Close the notes and re-answer the six scenarios from memory. For each, write down the deciding requirement and your answer.
+2. Compare with the answers above, and mark any you missed or got right for the wrong reason.
+3. For each miss, revisit the lesson on that topic (dynamic groups, guest access, Azure Policy, locks, SAS, storage firewalls) and redo its lab or Try it steps.
+4. Go through both checklists and explain each item aloud in one sentence. Anything you can't explain goes on your review list.
+
 ## Exam tips
 
 - Underline the **requirement words**: automatically, only, without, least privilege, existing.

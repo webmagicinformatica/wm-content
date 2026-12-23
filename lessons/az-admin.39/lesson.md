@@ -6,7 +6,7 @@ A company moves its website to Azure and wants to manage contoso.com in the same
 
 A **public DNS zone** holds a domain's records on Azure's name servers. Azure DNS is **not a registrar**: you still buy the domain from a registrar. When you create the zone, Azure assigns **four name servers**, such as `ns1-01.azure-dns.com`, `ns2-01.azure-dns.net`, `ns3-01.azure-dns.org` and `ns4-01.azure-dns.info`.
 
-To **delegate** the domain, set those four **NS records** at the **registrar**. Until you do, the internet still asks the old name servers. For a subdomain such as **shop.contoso.com**, create a child zone and add NS records for it **in the parent zone** instead.
+To **delegate** the domain, set those four **NS records** at the **registrar**. Until you do, the internet still asks the old name servers. After you change them, resolvers can keep caching the old delegation for up to a day or two, depending on the record TTL, so make the switch well before you need it. For a subdomain such as **shop.contoso.com**, create a child zone and add NS records for it **in the parent zone** instead.
 
 ## Record sets
 
@@ -59,20 +59,18 @@ The admin creates the public zone **contoso.com**, adds an **A** record for www,
 
 ## Try it
 
-Create a public zone for a test name you don't own, add an A record for www, then query it with `nslookup www.<zone> <first name server>`. You get an answer even though nothing on the internet is delegated to Azure: you asked the authoritative server directly.
-
-## Common mistakes
-
-- Forgetting to update NS records at the registrar.
-- Trying a CNAME at the apex instead of an alias record.
-- Linking two auto-registration zones to one network.
-- Expecting private zone names to resolve from the internet.
+1. Create a resource group for the exercise: `az group create -n rg-dns-lab -l <region>`.
+2. Create a public zone for a test name you don't own: `az network dns zone create -g rg-dns-lab -n <test-zone>`.
+3. Add an A record for www: `az network dns record-set a add-record -g rg-dns-lab -z <test-zone> -n www -a 203.0.113.10`.
+4. List the zone's name servers with `az network dns zone show -g rg-dns-lab -n <test-zone> --query nameServers`, then run `nslookup www.<test-zone> <first name server>`. You get an answer even though nothing on the internet is delegated to Azure: you asked the authoritative server directly.
+5. Clean up: `az group delete -n rg-dns-lab --yes`, which deletes the zone and its records.
 
 ## Exam tips
 
-- Delegate: copy the **four** name servers to the registrar.
-- Apex pointing at an Azure resource: **alias record**.
-- Automatic VM records: **auto-registration** on the link.
+- Delegate: copy the **four** name servers to the registrar; until you do, the internet keeps asking the old name servers.
+- Apex pointing at an Azure resource: **alias record**, because a CNAME isn't allowed at the apex.
+- Automatic VM records: **auto-registration** on the link, with only one auto-registration zone per virtual network.
+- Private zone names resolve only inside linked virtual networks, never from the internet.
 
 ## Key terms
 

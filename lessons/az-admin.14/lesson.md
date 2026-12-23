@@ -66,20 +66,13 @@ az storage blob set-tier --account-name <name> -c data -n f1.txt --tier Archive 
 az storage account management-policy create -g <rg> --account-name <name> --policy @policy.json
 ```
 
-## Common mistakes
-
-- **Archiving data you still read.** Every read needs a rehydration that can take hours, and moving it back early triggers the early deletion charge.
-- **Expecting a lifecycle rule to act at once.** It runs about once a day and a new policy can take a day to start.
-- **Using "last accessed" without tracking.** The rule can't count days since last access until tracking is enabled, and only reads after that point count.
-- **Making a container public to share one file.** Prefer a short-lived SAS; anonymous access stays off at the account level by default for a reason.
-
 ## Exam tips
 
-- Minimum days: Cool **30**, Cold **90**, Archive **180**.
-- Archive is **offline**; reading needs **rehydration** (standard up to 15 hours).
-- "Move blobs not read for 60 days" needs **last access time tracking**.
-- Lifecycle rules filter by **prefix** or **blob index tags**.
-- A new policy can take **24 hours** to run.
+- Minimum days: Cool **30**, Cold **90**, Archive **180**; leaving a tier early brings an **early deletion charge**.
+- Archive is **offline**; reading needs **rehydration** (standard up to 15 hours), so don't archive data you still read.
+- "Move blobs not read for 60 days" needs **last access time tracking**, and only reads after it is turned on count.
+- Lifecycle rules filter by **prefix** or **blob index tags**, run about once a day, and a new policy can take **24 hours** to start.
+- To share one file, use a short-lived **SAS** rather than making a container public.
 
 ## Key terms
 

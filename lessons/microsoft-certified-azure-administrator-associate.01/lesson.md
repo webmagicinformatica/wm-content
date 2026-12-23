@@ -60,6 +60,13 @@ Only minor wording changes; the five areas and weights stayed the same. What mat
 3. Take the first practice exam, list your weak areas, review them, then take the second.
 4. Book the exam when you score well above the pass mark on both practice exams.
 
+## Try it
+
+1. Open the official **AZ-104 study guide** on Microsoft Learn, read the skills measured, and tick the ones you already know.
+2. Take the free **Practice Assessment** for AZ-104 on Microsoft Learn once, before you start studying, and note your weakest skill area.
+3. Open the **exam sandbox** and try each question type, especially hot area, drag and drop, and a question series.
+4. Book the exam, or write down a target date, a few weeks after you expect to finish the course and both practice exams.
+
 ## Exam tips
 
 - Answer every question; there's no penalty for guessing.

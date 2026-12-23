@@ -57,6 +57,16 @@ Ahead of a known event, select **Shut down machines before beginning failover**:
 
 The shop enables replication of its three VMs from West Europe to North Europe, with a vault and a virtual network in North Europe. A recovery plan starts the database first, then the app server, then the web server, and runs a script to update DNS. Every quarter, a **test failover** into an isolated network proves the plan works. When West Europe has a long outage, the admin fails over to the **latest processed** point, **commits**, and **re-protects**. A week later they **fail back**.
 
+## Try it
+
+1. Create a resource group in a source region: `az group create -n rg-asr-lab -l <source-region>`.
+2. Create a small lab VM: `az vm create -g rg-asr-lab -n vm-lab --image Ubuntu2204 --size Standard_B1s --admin-username azureuser --generate-ssh-keys --nsg-rule NONE`.
+3. On the VM's **Disaster recovery** page, choose a second region as the target, let Site Recovery create the vault, target resource group, network and cache storage account, and start replication. Wait until the item shows **Protected**.
+4. In the vault's **Replicated items**, select the VM and run **Test failover** to the **latest processed** point, into a virtual network in the target region that is isolated from production. Check that the test VM starts.
+5. Choose **Cleanup test failover** to remove the test VM.
+6. Choose **Disable replication** on the replicated item.
+7. Clean up: `az group delete -n rg-asr-lab --yes`, then delete the resource groups Site Recovery created in the target region (vault, network and target resources) with `az group delete -n <target-resource-group> --yes`.
+
 ## Exam tips
 
 - Regional outage, minutes to recover: **Site Recovery**. Deleted file: **Backup**.

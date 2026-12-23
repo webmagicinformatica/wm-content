@@ -80,23 +80,23 @@ The admin opens Logs in the workspace and builds the heartbeat query line by lin
 
 ## Try it
 
-Run `Heartbeat | summarize count() by bin(TimeGenerated, 1h), Computer | render timechart` and look for gaps.
+1. Create a resource group and a workspace: `az group create -n rg-kql-lab -l <region>`, then `az monitor log-analytics workspace create -g rg-kql-lab -n law-lab`.
+2. Create a small VM: `az vm create -g rg-kql-lab -n vm-lab --image Ubuntu2204 --size Standard_B1s --admin-username azureuser --generate-ssh-keys --nsg-rule NONE`.
+3. In the portal, open the VM's **Insights** page, choose **Enable**, and pick **law-lab**. This installs the Azure Monitor Agent and a data collection rule.
+4. After about 15 minutes, open **Logs** in the workspace and run `Heartbeat | summarize count() by bin(TimeGenerated, 1h), Computer | render timechart`.
+5. Stop the VM with `az vm deallocate -g rg-kql-lab -n vm-lab`, wait 15 minutes, and run the missing machines query above: the VM appears.
+6. Clean up: `az group delete -n rg-kql-lab --yes`, and delete any data collection rule the Insights wizard created in another resource group (**Monitor > Data Collection Rules**).
 
 ## Building a query safely
 
 Write one line, run it, and look at the result before adding the next. The **schema** pane lists every table and column, and `take 10` on a new table shows what its rows look like. When a query is slow, check that the time filter comes first and that you're not using `contains` where `has` would do.
 
-## Common mistakes
-
-- Forgetting the time filter and scanning weeks of data.
-- Using `take` when you need the highest values: use `top`.
-- Expecting `==` to ignore case.
-
 ## Exam tips
 
-- Group and count: **summarize ... by**. Time buckets: **bin()**.
+- Group and count: **summarize ... by**. Time buckets: **bin()**. Filter on time first, so a query doesn't scan weeks of data.
 - Charts: **render timechart**.
 - Missing VMs: **Heartbeat** with **max(TimeGenerated)**.
+- Highest values need **top**, not `take`; `==` is case-sensitive, and `=~` ignores case.
 
 ## Key terms
 

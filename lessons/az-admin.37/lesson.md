@@ -29,7 +29,7 @@ You can **upgrade** a SKU (Developer to Basic, Basic to Standard, Standard to Pr
 
 ## Native client
 
-With the **Standard** or **Premium** SKU and native client support turned on, admins connect from their own machine using the Azure CLI:
+With the **Standard** or **Premium** SKU and native client support turned on, admins connect from their own machine using the Azure CLI. Native client support is **off by default**: turn it on in the Bastion's **Configuration** page, which offers it on the Standard or Premium SKU.
 
 - `az network bastion ssh` opens SSH, with a key or Microsoft Entra ID sign-in.
 - `az network bastion rdp` opens the Windows Remote Desktop client.
@@ -54,23 +54,19 @@ A company has a hub network with two spokes. The admin creates **AzureBastionSub
 
 ## Try it
 
-Deploy a VM with no public IP, then connect with the **Developer** SKU from the VM's Connect page. Note that only one session at a time is allowed.
-
-## Common mistakes
-
-- Naming the subnet anything other than **AzureBastionSubnet**, or making it smaller than /26.
-- Expecting the native client on Basic.
-- Expecting the Developer SKU to reach peered networks.
-- Adding an NSG to the Bastion subnet without the required rules.
-- Leaving target VM NSGs closed to the Bastion subnet.
-- Planning to downgrade later.
+1. Create a resource group for the exercise: `az group create -n rg-bastion-lab -l <region>`.
+2. Create a VM with no public IP: `az vm create -g rg-bastion-lab -n vm-lab --image Ubuntu2204 --admin-username azureuser --authentication-type password --admin-password <password> --public-ip-address "" --nsg-rule NONE`.
+3. In the portal, open the VM, choose **Connect > Connect via Bastion**, deploy the **Developer** SKU, and sign in with the user name and password.
+4. Try to open a second session at the same time and note that only one is allowed.
+5. Clean up: `az group delete -n rg-bastion-lab --yes`, then check with `az network bastion list -o table` that no Bastion is left.
 
 ## Exam tips
 
-- Subnet name and size: **AzureBastionSubnet**, **/26** or larger.
-- Native client, shareable links, IP-based connection, host scaling: **Standard** or higher.
+- Subnet name and size: **AzureBastionSubnet**, **/26** or larger; any other name or a smaller range fails.
+- Native client, shareable links, IP-based connection, host scaling: **Standard** or higher, not Basic. The Developer SKU reaches only its own virtual network, not peered ones.
 - Session recording and private-only: **Premium**.
-- Upgrade yes, downgrade no.
+- An NSG on AzureBastionSubnet needs the required rules, and the target VMs' NSGs must allow RDP or SSH from the Bastion subnet's range.
+- Upgrade yes, downgrade no: plan the SKU before you deploy.
 
 ## Key terms
 
