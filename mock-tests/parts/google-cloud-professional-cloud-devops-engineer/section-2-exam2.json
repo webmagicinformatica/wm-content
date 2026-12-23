@@ -1,0 +1,362 @@
+[
+  {
+    "exam": 2,
+    "objective": "2.1 CI/CD of infrastructure",
+    "type": "multiple",
+    "prompt": "A platform team keeps its Terraform configuration for shared Google Cloud infrastructure in a Git repository, with state in a Cloud Storage backend. It wants reviewers to see the exact planned changes on each pull request, and it wants changes applied only after a reviewed pull request is merged, never from engineers' machines. Which two actions should you take? (Choose two.)",
+    "options": [
+      "Create a Cloud Build pull request trigger that runs `terraform plan` and makes the plan output available to reviewers.",
+      "Create a Cloud Build push trigger on the main branch that runs `terraform apply` with a dedicated service account.",
+      "Create a Cloud Build pull request trigger that runs `terraform apply` so that reviewers can inspect the real resources.",
+      "Grant every engineer the Owner role so that they can run `terraform apply` locally once the pull request is merged.",
+      "Commit the Terraform state file next to the configuration so that reviewers can see it change in each pull request."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "A GitOps flow for infrastructure runs **`terraform plan` on pull requests** so reviewers see the proposed changes, and **`terraform apply` only on pushes to the main branch**, using a dedicated service account so that engineers do not need broad permissions.\n\n- Applying on the pull request changes real infrastructure before review.\n- Local applies with Owner bypass the pipeline and give engineers excessive permissions.\n- The state already lives in a Cloud Storage backend; committing it to Git risks exposing sensitive values and breaks locking.",
+    "references": [
+      {
+        "title": "Managing infrastructure as code with Terraform, Cloud Build, and GitOps",
+        "url": "https://cloud.google.com/docs/terraform/resource-management/managing-infrastructure-as-code"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.1 Artifact management with Artifact Registry",
+    "type": "single",
+    "prompt": "A company's Docker repository in Artifact Registry has grown to several terabytes because CI pushes an image for every commit. The team wants to delete image versions older than 90 days automatically, but always keep the 10 most recent versions of each image, and it wants to see what would be deleted before anything is removed. What should you do?",
+    "options": [
+      "Add an Object Lifecycle Management rule to the repository that deletes objects older than 90 days.",
+      "Configure cleanup policies with a delete condition and a keep-most-recent rule, and run them in dry run first.",
+      "Enable immutable tags on the repository so that CI cannot push more than one image for each tag.",
+      "Write a Cloud Scheduler job that lists all versions and deletes those older than 90 days every night."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Artifact Registry **cleanup policies** delete versions that match a condition, such as age, while **keep** policies, such as keeping the most recent versions, take precedence. **Dry run** mode shows what would be deleted without deleting anything.\n\n- Object Lifecycle Management is a Cloud Storage feature, not an Artifact Registry setting.\n- Immutable tags prevent tags from being moved but do not reduce the number of versions stored.\n- A scheduled script is custom code to maintain, and the simple age rule would also delete the 10 most recent versions of images that change rarely.",
+    "references": [
+      {
+        "title": "Configure cleanup policies",
+        "url": "https://cloud.google.com/artifact-registry/docs/repositories/cleanup-policy"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.1 CI/CD pipeline triggers",
+    "type": "single",
+    "prompt": "A company keeps 15 microservices in one Git repository, each in its own directory under `services/`. Every push currently runs all 15 Cloud Build pipelines, which wastes time and build capacity. Each service's pipeline should run only when files in that service's directory change. What should you do?",
+    "options": [
+      "Set the included files filter on each service's trigger to that service's directory, such as `services/payments/**`.",
+      "Split the repository into 15 repositories so that each trigger is connected to exactly one of the services.",
+      "Add a first step to each build that compares the commit with the previous one and exits when nothing has changed.",
+      "Use a single trigger that runs one build with 15 parallel steps so that all of the services build faster together."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Cloud Build triggers support **included files** (and ignored files) filters with glob patterns. A trigger whose included files is `services/payments/**` starts only when a commit changes a file under that path.\n\n- Splitting the repository is a large migration that the requirement does not need.\n- An early-exit step still starts every build and consumes build capacity.\n- Parallel steps make builds faster but still build every service on every push.",
+    "references": [
+      {
+        "title": "Create and manage build triggers",
+        "url": "https://cloud.google.com/build/docs/automating-builds/create-manage-triggers"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.1 Configuring deployment processes",
+    "type": "single",
+    "prompt": "A team's Cloud Deploy pipeline has the targets `dev`, `staging` and `prod`. Today an engineer promotes each release from `dev` to `staging` by hand. The team wants a release promoted to `staging` automatically, but only after its rollout to `dev` has succeeded, while production stays a manual, approved step. What should you do?",
+    "options": [
+      "Combine `dev` and `staging` into a multi-target so that every release is deployed to both of them at the same time.",
+      "Create a Cloud Deploy automation with a promote release rule that promotes releases from `dev` to the next target.",
+      "Set `requireApproval: false` on the `staging` target so that Cloud Deploy promotes releases to it automatically.",
+      "Change the CI build to create each release with `--to-target=staging` so that it skips the `dev` target entirely."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A Cloud Deploy **automation** with a **promote release rule** waits for a successful rollout to the source target and then promotes the release to the next target in the progression. Production keeps its approval requirement.\n\n- A multi-target deploys to `dev` and `staging` in parallel, so `staging` does not wait for `dev` to succeed.\n- `requireApproval` only controls whether rollouts need approval; it does not promote releases.\n- Deploying straight to `staging` removes the `dev` check that the team wants to keep.",
+    "references": [
+      {
+        "title": "Automate your deployment",
+        "url": "https://cloud.google.com/deploy/docs/automation"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.2 Auditing and tracking deployments",
+    "type": "single",
+    "prompt": "During an incident, an SRE finds that the production Cloud Run service runs the image `us-docker.pkg.dev/my-project/apps/api@sha256:...`. The SRE must find which source commit and which Cloud Build build produced this exact image. The images are built by Cloud Build and pushed with the build's `images` field. What should you do?",
+    "options": [
+      "Search the Cloud Build history for builds that finished shortly before the Cloud Run revision was created.",
+      "View the build provenance for that image digest in Artifact Registry, which records the source and the build.",
+      "Check the Cloud Run audit logs, which record the source commit of every image that is deployed.",
+      "Pull the image and run `docker history` to read the commit SHA from the layers of the container image."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Cloud Build generates **build provenance** for images it pushes through the `images` field. The provenance is stored as metadata for the image digest and records the build, its source location and the commit, so it answers the question for that exact image.\n\n- Matching builds by time is guesswork, especially with several builds per hour.\n- Cloud Run audit logs record the deployment and the image reference, not the source commit that the image was built from.\n- Image layer history shows the Dockerfile commands, not the source commit or the build ID.",
+    "references": [
+      {
+        "title": "Generate and validate build provenance",
+        "url": "https://cloud.google.com/build/docs/securing-builds/generate-validate-build-provenance"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.2 Deployment strategies",
+    "type": "multiple",
+    "prompt": "A company runs a stateless web tier on a regional managed instance group of 12 VMs that is always close to full utilization. It needs to roll out a new instance template automatically, without ever dropping below 12 serving VMs during the update. Which two settings should you use for the rolling update? (Choose two.)",
+    "options": [
+      "Set the maximum unavailable instances to 0.",
+      "Set the maximum surge to at least 1 instance.",
+      "Set the update type to opportunistic.",
+      "Set the replacement method to recreate.",
+      "Set the maximum unavailable instances to 12."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "With **maximum unavailable set to 0**, the managed instance group never takes a serving VM out before a replacement is ready, and a **maximum surge of at least 1** lets it create new VMs above the target size to replace the old ones. Together they keep full capacity during a proactive rolling update.\n\n- An opportunistic update applies the new template only when VMs are recreated for other reasons, so the rollout is not automatic.\n- The recreate replacement method keeps instance names and requires no surge, so VMs are taken down before they are replaced.\n- Maximum unavailable of 12 allows every VM to be down at once.",
+    "references": [
+      {
+        "title": "Automatically apply VM configuration updates in a MIG",
+        "url": "https://cloud.google.com/compute/docs/instance-groups/rolling-out-updates-to-managed-instance-groups"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.2 Feature flags",
+    "type": "single",
+    "prompt": "A product team practices trunk-based development and deploys `main` to production several times a day. A new checkout flow is still being built, and the team wants to enable it first for employees and then for selected customer groups, and to switch it off within seconds without deploying or changing traffic routing. What should you do?",
+    "options": [
+      "Develop the checkout flow on a long-lived branch and merge it into `main` only when it is completely finished.",
+      "Put the checkout flow behind a feature flag that is evaluated at runtime and targeted by user segment.",
+      "Deploy the checkout flow as a canary revision and route 5 percent of the production traffic to it.",
+      "Run the checkout flow as a separate blue environment and switch the load balancer to it when it is ready."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A **feature flag** separates deployment from release: the code ships with every deployment, but it is enabled at runtime for chosen user segments, and turning the flag off disables it without a deployment or a routing change.\n\n- A long-lived branch goes against trunk-based development and makes the final merge risky.\n- A canary splits traffic by percentage of requests, not by user segment, and disabling it means changing routing.\n- Blue/green switches all traffic between environments, so it cannot target employees or customer groups.",
+    "references": [
+      {
+        "title": "Application deployment and testing strategies",
+        "url": "https://cloud.google.com/architecture/application-deployment-and-testing-strategies"
+      },
+      {
+        "title": "DORA capabilities: trunk-based development",
+        "url": "https://dora.dev/capabilities/trunk-based-development/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.2 Deployment strategies for ML",
+    "type": "single",
+    "prompt": "A retailer serves a recommendation model from an Agent Platform online prediction endpoint. The ML team has trained a new model version and wants 10 percent of live prediction requests to go to it while it compares latency, error rate and click-through rate against the current model. Clients must keep calling the same endpoint. What should you do?",
+    "options": [
+      "Deploy the new model to a second endpoint and ask 10 percent of the client applications to switch to its URL.",
+      "Deploy the new model to the same endpoint and set the traffic split to 90 percent current and 10 percent new.",
+      "Replace the current model on the endpoint with the new model and roll back if click-through rate goes down.",
+      "Run the new model in batch prediction on yesterday's requests and compare its predictions with the current model."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "An endpoint can have several models deployed with a **traffic split**, so a canary of 10 percent goes to the new model while clients keep using the same endpoint. The team then compares the success metrics from the endpoint's telemetry and its business data before moving more traffic.\n\n- A second endpoint requires client changes, and the split depends on which clients switch, not on a controlled percentage.\n- Replacing the model sends all traffic to an unproven version.\n- Batch prediction on old requests is an offline evaluation and cannot measure live latency or click-through rate.",
+    "references": [
+      {
+        "title": "Deploy a model to an endpoint",
+        "url": "https://cloud.google.com/vertex-ai/docs/general/deployment"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.3 Short-lived credentials",
+    "type": "single",
+    "prompt": "SREs at a logistics company sometimes need to run maintenance scripts with a privileged service account. Today they download a key for that service account. The security team wants no keys, no standing privileged roles for the SREs, and audit logs that show which SRE acted each time. What should you do?",
+    "options": [
+      "Grant the SREs the privileged roles directly and remove the service account so that only user identities are used.",
+      "Grant the SREs the Service Account Token Creator role on the account, and have them run scripts by impersonating it.",
+      "Create one key for the service account per SRE and delete each key at the end of the SRE's on-call shift.",
+      "Store the service account key in Secret Manager and grant the SREs the Secret Accessor role on that one secret."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Service account impersonation** issues **short-lived credentials** for the service account to principals with the Service Account Token Creator role on it, for example with `--impersonate-service-account`. No key exists, the SREs hold no privileged roles themselves, and audit logs record the SRE who impersonated the account.\n\n- Granting the roles directly gives the SREs standing privileges, which the security team rejects.\n- Per-SRE keys are still long-lived keys for the length of the shift and must be handled as files.\n- Keeping the key in Secret Manager still uses a key, and actions appear as the service account without the SRE's identity.",
+    "references": [
+      {
+        "title": "Service account impersonation",
+        "url": "https://cloud.google.com/iam/docs/service-account-impersonation"
+      },
+      {
+        "title": "Create short-lived credentials for a service account",
+        "url": "https://cloud.google.com/iam/docs/create-short-lived-credentials-direct"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.3 Configuration management",
+    "type": "single",
+    "prompt": "An application reads a YAML configuration with service endpoints, feature settings and a database password. Today each environment's configuration is copied into the container image at build time, so any change requires a rebuild. The team wants versioned configuration per environment outside the image, with the password kept as a secret. What should you do?",
+    "options": [
+      "Keep the full configuration, including the password, in a Kubernetes ConfigMap for each environment in Git.",
+      "Store each environment's configuration in Parameter Manager and reference the password from Secret Manager.",
+      "Store each environment's configuration in a Cloud Storage bucket as a YAML file that includes the password.",
+      "Build one image per environment with its configuration baked in and tag each image with the environment name."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Parameter Manager** is an extension of Secret Manager for versioned configuration parameters, for example per environment. A parameter can **reference a secret** in Secret Manager, so the non-sensitive settings and the password are managed together while the password stays a secret.\n\n- A ConfigMap in Git stores the password in plain text in source control.\n- A YAML file in Cloud Storage also keeps the password in plain text, readable by anyone with bucket access.\n- Images per environment keep configuration in the build, so every change still needs a rebuild.",
+    "references": [
+      {
+        "title": "Parameter Manager overview",
+        "url": "https://cloud.google.com/secret-manager/parameter-manager/docs/overview"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.3 Certificate management",
+    "type": "single",
+    "prompt": "A media company is moving 40 customer-facing domains from another hosting provider to a global external Application Load Balancer. It wants Google-managed TLS certificates, including wildcard certificates, and the certificates must be active before the DNS records are switched to the new load balancer, so that there is no downtime. What should you do?",
+    "options": [
+      "Use Certificate Manager with load balancer authorization, which issues certificates once traffic reaches the load balancer.",
+      "Use Certificate Manager with DNS authorization by adding the CNAME records it provides to each domain's DNS zone.",
+      "Generate self-signed certificates for the domains and upload them as self-managed certificates to the load balancer.",
+      "Store the existing certificates and private keys in Secret Manager and have the load balancer read them at startup."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Certificate Manager DNS authorization** proves domain control through a CNAME record, so Google-managed certificates, including wildcard certificates, can be issued before the domains point to the new load balancer.\n\n- Load balancer authorization requires the domain to already resolve to the load balancer, which means downtime during the switch, and it does not support wildcards.\n- Self-signed certificates are not trusted by browsers.\n- A load balancer does not read certificates from Secret Manager.",
+    "references": [
+      {
+        "title": "Domain authorization",
+        "url": "https://cloud.google.com/certificate-manager/docs/domain-authorization"
+      },
+      {
+        "title": "Manage DNS authorizations",
+        "url": "https://cloud.google.com/certificate-manager/docs/dns-authorizations"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.3 Runtime secret injection on GKE",
+    "type": "multiple",
+    "prompt": "A team runs a service on GKE Autopilot that needs an API key stored in Secret Manager. The team does not want to copy the key into Kubernetes Secret objects or into the image, and only this service's Pods may read the key. Which two actions should you take? (Choose two.)",
+    "options": [
+      "Enable the Secret Manager add-on for GKE and mount the secret into the Pods as a volume.",
+      "Grant the Secret Accessor role on the secret to the service's Kubernetes service account principal.",
+      "Grant the Secret Accessor role on the secret to the service account used by the cluster's nodes.",
+      "Create a Kubernetes Secret from the key with `kubectl` and commit the manifest to the repository.",
+      "Copy the key into the image at build time from Secret Manager with a Cloud Build secret variable."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "The **Secret Manager add-on for GKE** mounts secrets from Secret Manager into Pods as files, without creating Kubernetes Secret objects. With **Workload Identity Federation for GKE**, granting Secret Accessor to the service's **Kubernetes service account** principal limits access to Pods that use that account.\n\n- Granting the role to the node service account lets every Pod on those nodes read the key.\n- A Kubernetes Secret committed to Git stores the key in source control and creates the object the team wants to avoid.\n- Copying the key into the image at build time bakes the secret into the artifact.",
+    "references": [
+      {
+        "title": "Use Secret Manager add-on with GKE",
+        "url": "https://cloud.google.com/secret-manager/docs/secret-manager-managed-csi-component"
+      },
+      {
+        "title": "About Workload Identity Federation for GKE",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/concepts/workload-identity"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.4 SLSA framework",
+    "type": "single",
+    "prompt": "A software vendor's customers now require SLSA Build Level 3 for its container images. Today a build step runs a script that writes a provenance JSON file next to each image. An assessor points out that anyone who can edit the build configuration could change that file. What should you do?",
+    "options": [
+      "Sign every Git commit with a personal GPG key so that the source of each build can be traced to an engineer.",
+      "Use the provenance that Cloud Build itself generates and signs, and verify it before images are deployed.",
+      "Scan each image with Artifact Analysis and attach the vulnerability report to the image as provenance.",
+      "Store the generated provenance file in a separate Cloud Storage bucket that only the build can write to."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "SLSA Build Level 3 requires provenance that the **build platform** generates and that the tenant's build steps cannot forge. **Cloud Build** generates signed provenance that supports SLSA Build Level 3, and verifying it before deployment checks that it is genuine.\n\n- Signed commits are a source-integrity control and do not make the build provenance trustworthy.\n- A vulnerability report describes known vulnerabilities, not how the artifact was built.\n- A separate bucket protects the file after it is written, but the build steps still write it and can forge its contents.",
+    "references": [
+      {
+        "title": "SLSA security levels",
+        "url": "https://slsa.dev/spec/v1.0/levels"
+      },
+      {
+        "title": "Generate and validate build provenance",
+        "url": "https://cloud.google.com/build/docs/securing-builds/generate-validate-build-provenance"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.4 Artifact Analysis and vulnerability scanning",
+    "type": "single",
+    "prompt": "Automatic scanning is enabled on a company's Artifact Registry repositories. The security team wants its incident system to receive an event whenever Artifact Analysis records a new vulnerability for an image that is already stored, for example when a new CVE affects an older image. What should you do?",
+    "options": [
+      "Rebuild and push every image each night so that a fresh scan runs and the team can compare the new results.",
+      "Subscribe the incident system to the Pub/Sub topic where Artifact Analysis publishes new occurrences.",
+      "Add an On-Demand Scanning step to every Cloud Build pipeline and send its results to the incident system.",
+      "Enable Data Access audit logs for Artifact Registry and create a log-based alert on image pull requests."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Artifact Analysis publishes **notifications to Pub/Sub** when it creates or updates notes and occurrences, including vulnerability occurrences found for images that are already stored. A subscription delivers these events to the incident system.\n\n- Nightly rebuilds change the images and waste build time instead of using the existing scan results.\n- On-Demand Scanning runs only when a build runs, so it misses new CVEs in images that are not rebuilt.\n- Audit logs of image pulls say nothing about new vulnerabilities.",
+    "references": [
+      {
+        "title": "Pub/Sub notifications",
+        "url": "https://cloud.google.com/artifact-analysis/docs/pub-sub-notifications"
+      },
+      {
+        "title": "Container scanning overview",
+        "url": "https://cloud.google.com/artifact-analysis/docs/container-scanning-overview"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.4 Binary Authorization rollout",
+    "type": "single",
+    "prompt": "A company plans to enforce a Binary Authorization policy that requires attestations on its 20 production GKE clusters. It is not sure that every running workload, including third-party images, is attested, and it must not block any deployment while it finds out. What should you do first?",
+    "options": [
+      "Enforce the policy on one production cluster and fix any workloads that fail on that cluster during the first week.",
+      "Enable the policy in dry-run mode and review the audit log entries for deployments that would have been blocked.",
+      "Add every image in use to the policy's exempt list so that the policy can be enforced without blocking anything.",
+      "Disable Binary Authorization on the clusters and run a weekly script that lists images without attestations."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "In **dry-run mode**, Binary Authorization allows every deployment but logs the ones that would have violated the policy to Cloud Audit Logs. The team can find unattested images, fix them, and then switch to enforcement.\n\n- Enforcing on one production cluster blocks its deployments, which the company must avoid.\n- Exempting every image defeats the purpose of the policy and gives no information.\n- A weekly script duplicates what dry run already reports and is not tied to the policy being tested.",
+    "references": [
+      {
+        "title": "Enable dry run",
+        "url": "https://cloud.google.com/binary-authorization/docs/enabling-dry-run"
+      }
+    ]
+  }
+]

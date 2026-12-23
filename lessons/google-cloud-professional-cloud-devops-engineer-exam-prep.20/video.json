@@ -1,0 +1,473 @@
+{
+  "course_slug": "google-cloud-professional-cloud-devops-engineer-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/google-cloud-professional-cloud-devops-engineer-exam-prep",
+  "lesson_title": "Build-time vs runtime secrets, and short-lived credentials",
+  "course_title": "Google Cloud Professional Cloud DevOps Engineer Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Build-time vs runtime secrets, and short-lived credentials",
+    "description": "Learn when a secret should reach your code at build time and when at runtime, and why secrets must never be baked into container images. You will see Cloud Build availableSecrets, Cloud Run secrets as environment variables or volumes, the Secret Manager add-on for GKE, and how short-lived tokens from impersonation and Workload Identity Federation replace service account keys.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/google-cloud-professional-cloud-devops-engineer-exam-prep\n\nBrand: WebMagic Informatica\n\n#GoogleCloud #DevOps #SecretManager #WebMagicInformatica",
+    "tags": [
+      "build-time vs runtime secrets",
+      "Cloud Build availableSecrets",
+      "Cloud Run secrets",
+      "Secret Manager add-on for GKE",
+      "Secrets Store CSI driver",
+      "short-lived credentials",
+      "Workload Identity Federation",
+      "Professional Cloud DevOps Engineer",
+      "Google Cloud DevOps",
+      "Google Cloud",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "gcp-devops-build-vs-runtime-secrets",
+    "title": "Build-time vs runtime secrets, and short-lived credentials",
+    "subtitle": "When your code gets the secret matters",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A team stores an API key in Secret Manager. Then the Dockerfile copies it into the image just for the build, and forty people can pull that image."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "The secret was managed well and leaked anyway. What matters is not only where a secret lives, but when it's handed to your code."
+      },
+      {
+        "id": "m1",
+        "scene": "moments",
+        "emo": "calm",
+        "text": "There are two moments to inject a secret. At build time, while Cloud Build runs a step. Or at runtime, when the service starts or reads it."
+      },
+      {
+        "id": "m2",
+        "scene": "moments",
+        "emo": "calm",
+        "text": "At build time, the build's service account reads it. At runtime, the service reads it with its own identity."
+      },
+      {
+        "id": "m3",
+        "scene": "moments",
+        "emo": "calm",
+        "text": "Build time suits private package registries and integration test keys. Runtime suits database passwords and API keys the app calls with."
+      },
+      {
+        "id": "m4",
+        "scene": "moments",
+        "emo": "calm",
+        "text": "The rule to remember: a build may use a secret, but it must never store it in what the build produces."
+      },
+      {
+        "id": "b1",
+        "scene": "build",
+        "emo": "calm",
+        "text": "In Cloud Build, the available secrets field lists the Secret Manager versions a build may read, and a variable name for each.",
+        "cap": "In Cloud Build, the availableSecrets field lists the Secret Manager versions a build may read, and a variable name for each."
+      },
+      {
+        "id": "b2",
+        "scene": "build",
+        "emo": "calm",
+        "text": "Then secret env on a step passes that variable to that one step only. Here, the integration tests read the key from the environment.",
+        "cap": "Then secretEnv on a step passes that variable to that one step only. Here, the integration tests read the key from the environment."
+      },
+      {
+        "id": "b3",
+        "scene": "build",
+        "emo": "calm",
+        "text": "Two details. Inside args, write two dollar signs before the name, because one dollar sign means a substitution. And the build's service account needs the secret accessor role."
+      },
+      {
+        "id": "k1",
+        "scene": "risks",
+        "emo": "calm",
+        "text": "Now the risks of baking secrets in. A value passed as a docker build argument shows up in the image history."
+      },
+      {
+        "id": "k2",
+        "scene": "risks",
+        "emo": "calm",
+        "text": "A file copied into an image stays in its layer, even if a later step deletes it, and anyone who can pull the image can read every layer."
+      },
+      {
+        "id": "k3",
+        "scene": "risks",
+        "emo": "calm",
+        "text": "Every environment also gets the same baked value, so production can't have its own secret. And a build log that prints a secret keeps it."
+      },
+      {
+        "id": "r1",
+        "scene": "runtime",
+        "emo": "calm",
+        "text": "On Cloud Run, there are two ways to expose a secret at runtime. As an environment variable, the value is read once, when the instance starts."
+      },
+      {
+        "id": "r2",
+        "scene": "runtime",
+        "emo": "calm",
+        "text": "So pin a version number. With latest, instances that started at different times could hold different values."
+      },
+      {
+        "id": "r3",
+        "scene": "runtime",
+        "emo": "calm",
+        "text": "As a mounted volume, the value is fetched each time the file is read, so latest works well, and a new version appears on the next read."
+      },
+      {
+        "id": "r4",
+        "scene": "runtime",
+        "emo": "calm",
+        "text": "That is how you rotate without a redeploy: add a new version while the old credential still works, let readers pick it up, then disable the old version."
+      },
+      {
+        "id": "g1",
+        "scene": "gke",
+        "emo": "calm",
+        "text": "On GKE, the Secret Manager add-on mounts secrets into Pods as files. It's a managed version of the open source Secrets Store CSI driver.",
+        "say": "On G K E, the Secret Manager add-on mounts secrets into Pods as files. It's a managed version of the open source Secrets Store C S I driver."
+      },
+      {
+        "id": "g2",
+        "scene": "gke",
+        "emo": "calm",
+        "text": "You describe the secrets in a Secret Provider Class and mount it as a volume in the Pod.",
+        "cap": "You describe the secrets in a SecretProviderClass and mount it as a volume in the Pod."
+      },
+      {
+        "id": "g3",
+        "scene": "gke",
+        "emo": "calm",
+        "text": "The Pod reads the secret as its Kubernetes service account, through Workload Identity Federation for GKE, so that principal needs the accessor role.",
+        "say": "The Pod reads the secret as its Kubernetes service account, through Workload Identity Federation for G K E, so that principal needs the accessor role."
+      },
+      {
+        "id": "s1",
+        "scene": "short",
+        "emo": "calm",
+        "text": "The most dangerous secret is a long-lived cloud credential. A downloaded service account key works until someone deletes it, for anyone who copies it."
+      },
+      {
+        "id": "s2",
+        "scene": "short",
+        "emo": "calm",
+        "text": "Services on Cloud Run, GKE and Compute Engine get tokens from the metadata server. They expire after about an hour and refresh themselves.",
+        "say": "Services on Cloud Run, G K E and Compute Engine get tokens from the metadata server. They expire after about an hour and refresh themselves."
+      },
+      {
+        "id": "s3",
+        "scene": "short",
+        "emo": "calm",
+        "text": "Impersonation gives a person or a pipeline a token for a service account. It lasts one hour by default, and longer only if an organization policy allows it."
+      },
+      {
+        "id": "s4",
+        "scene": "short",
+        "emo": "calm",
+        "text": "And Workload Identity Federation lets an external system, such as GitHub Actions, exchange its own signed token for a short-lived Google credential. No key is stored."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A Cloud Run service reads a database password from an environment variable set to latest. You add a new version. When is it used?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Only by instances that start later, because environment variables are read at startup. Pin the version, or mount the secret as a volume to follow latest."
+      },
+      {
+        "id": "c1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, build-time secrets come from available secrets and secret env, and must never end up inside the artifact.",
+        "cap": "So, build-time secrets come from availableSecrets and secretEnv, and must never end up inside the artifact."
+      },
+      {
+        "id": "c2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "At runtime, Cloud Run reads secrets as the service identity. Pin versions for environment variables, and use volumes to follow latest."
+      },
+      {
+        "id": "c3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "GKE mounts secrets with the Secret Manager add-on and Workload Identity Federation for GKE.",
+        "say": "G K E mounts secrets with the Secret Manager add-on and Workload Identity Federation for G K E."
+      },
+      {
+        "id": "c4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And short-lived tokens, from impersonation or federation, replace service account keys."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at how pipelines reach the cloud with OIDC instead of stored keys.",
+        "say": "Next, we'll look at how pipelines reach the cloud with O I D C instead of stored keys."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Build-time vs runtime secrets, and short-lived credentials",
+        "items": [
+          "When your code gets the secret matters"
+        ],
+        "cues": []
+      },
+      {
+        "id": "moments",
+        "template": "compare",
+        "title": "Two moments to inject a secret",
+        "items": [
+          "Build time | Runtime",
+          "While a Cloud Build step runs | When the service reads it",
+          "Build service account | Service's own identity",
+          "Package registries, test keys | Database passwords, API keys",
+          "Never stored in the artifact | Read with tight IAM"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "runtime",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "identity",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "registries",
+            "action": "show"
+          },
+          {
+            "line": "m4",
+            "keyword": "store",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "build",
+        "template": "code",
+        "title": "Build-time secrets in Cloud Build",
+        "items": [
+          "Use **$$VAR** in args",
+          "Build service account needs **secretAccessor**"
+        ],
+        "code": "steps:\n  - name: python:3.12-slim\n    entrypoint: bash\n    args: [\"-c\", \"pip install -r requirements-test.txt && pytest tests/integration\"]\n    secretEnv: [\"API_KEY\"]\n\navailableSecrets:\n  secretManager:\n    - versionName: projects/$PROJECT_ID/secrets/test-api-key/versions/latest\n      env: API_KEY",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "lists",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "step",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "risks",
+        "template": "bullets",
+        "title": "Don't bake secrets in",
+        "items": [
+          "**Build args** show in image history",
+          "Copied files stay in **layers**",
+          "Anyone who can **pull** can read them",
+          "One baked value for **every environment**"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "argument",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "layer",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "pull",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "environment",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "runtime",
+        "template": "compare",
+        "title": "Cloud Run: variable or volume",
+        "items": [
+          "Environment variable | Mounted volume",
+          "Read once at startup | Read on every file read",
+          "Pin a version number | **latest** works well",
+          "New value: new instances | New value: next read"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "once",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "pin",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "fetched",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "gke",
+        "template": "diagram",
+        "title": "Google Kubernetes Engine (GKE): Secret Manager add-on",
+        "items": [
+          "Pod -> Secrets Store CSI driver: volume",
+          "Secrets Store CSI driver -> Secret Manager: Pod's identity",
+          "Workload Identity Federation -> Secret Manager: secretAccessor"
+        ],
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "add-on",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "volume",
+            "action": "show"
+          },
+          {
+            "line": "g3",
+            "keyword": "Workload",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "short",
+        "template": "bullets",
+        "title": "Short-lived credentials",
+        "items": [
+          "Keys work until **deleted**",
+          "**Metadata server** tokens refresh themselves",
+          "**Impersonation**: one hour by default",
+          "**Workload Identity Federation**: no stored key"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "downloaded",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "metadata",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "Impersonation",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "Federation",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A Cloud Run env var uses secret version latest. You add a new version. When is it used?",
+        "items": [
+          "Immediately, on the next request",
+          "Only by instances that start later",
+          "Never, until you rebuild the image",
+          "After the secret's rotation period ends"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Only",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Cloud Build: **availableSecrets**, never in the artifact",
+          "Cloud Run: **pin** env vars, volumes follow latest",
+          "Google Kubernetes Engine (GKE): **Secret Manager add-on**",
+          "**Short-lived tokens** replace keys"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "build-time",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "runtime",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "GKE",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "short-lived",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: OIDC instead of keys in pipelines"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}

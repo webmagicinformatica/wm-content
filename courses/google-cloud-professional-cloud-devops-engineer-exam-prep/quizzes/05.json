@@ -1,0 +1,116 @@
+{
+  "section": "Continuous integration with Cloud Build and Artifact Registry",
+  "title": "Continuous integration with Cloud Build and Artifact Registry: Section Quiz",
+  "questions": [
+    {
+      "question": "A company runs 40 GKE clusters across Google Cloud and another cloud. It wants Git to be the single record of what runs in each cluster, with manual changes corrected automatically and no external system holding cluster credentials. Which approach fits best?",
+      "options": [
+        "Cloud Deploy pushing releases to each cluster as a target",
+        "A GitOps agent such as Argo CD or Flux in each cluster",
+        "A Cloud Build trigger that runs kubectl apply on every merge",
+        "A scheduled Cloud Run job that compares clusters with Git"
+      ],
+      "correct_index": 1,
+      "explanation": "A pull-based GitOps agent runs inside each cluster, pulls the desired state from Git and corrects drift, so nothing outside holds cluster credentials. Cloud Deploy is push-based: it suits approvals and promotion but needs credentials to each target and fixes drift only at the next deploy."
+    },
+    {
+      "question": "A build config tags images with `$SHORT_SHA` and also uses `${_REGION}` in the image path. Which statement about these two values is correct?",
+      "options": [
+        "`_REGION` is built in because it starts with an underscore",
+        "Both must be defined in the config's substitutions block",
+        "`$SHORT_SHA` is built in for triggers; `_REGION` is user-defined",
+        "Both are filled in automatically by Cloud Build for every build"
+      ],
+      "correct_index": 2,
+      "explanation": "Built-in substitutions such as `$SHORT_SHA` are filled in by Cloud Build, and the commit ones only when a trigger builds from a repository. Names starting with an underscore are user-defined, with defaults in the config or values from the trigger; the underscore marks them as yours, not as built in."
+    },
+    {
+      "question": "Your team wants an image built and published only when someone creates a release tag such as `v2.3.0` in GitHub, not on every commit. Which trigger event should you use?",
+      "options": [
+        "Push new tag with a pattern matching `v*`",
+        "A Pub/Sub message from the repository",
+        "Pull request against the main branch",
+        "Push to a branch with the pattern `^main$`"
+      ],
+      "correct_index": 0,
+      "explanation": "A tag trigger fires when a matching tag is pushed, which is exactly a release event. A branch push trigger would build on every merge to main, not only on releases."
+    },
+    {
+      "question": "Several pipelines share one project. Each currently runs as the default build service account, which has broad project roles. What should you do to apply least privilege?",
+      "options": [
+        "Remove all roles from the default account and grant Viewer",
+        "Give each pipeline its own service account with only its roles",
+        "Run builds as a senior developer's own user account instead",
+        "Add a deny policy for Owner on the default account"
+      ],
+      "correct_index": 1,
+      "explanation": "A user-specified service account per pipeline limits each build to the roles it needs, such as Artifact Registry Writer on one repository and Logs Writer. Stripping the shared default account to Viewer would break the pipelines that do need to push or deploy."
+    },
+    {
+      "question": "Developers' Python builds fail when PyPI is slow, and the security team wants one package URL that serves both internal packages and public ones, with internal names taking precedence. What should you configure in Artifact Registry?",
+      "options": [
+        "A virtual repository over a standard repository and a PyPI remote repository",
+        "A standard repository with a copy of every public package",
+        "Two standard repositories, one for internal and one for public packages",
+        "A remote repository for PyPI only, used directly by every build"
+      ],
+      "correct_index": 0,
+      "explanation": "A remote repository caches PyPI, and a virtual repository gives one endpoint over it and the standard repository, searched in priority order so internal packages win. A remote repository alone fixes speed but serves no internal packages."
+    },
+    {
+      "question": "A cleanup policy will delete old image versions in a repository. Production must never lose the exact image it is running, and a rollback must return to the same bytes. What practice supports this?",
+      "options": [
+        "Disable vulnerability scanning on deployed images",
+        "Deploy using the `latest` tag and keep it updated",
+        "Create a new repository for each release and delete old ones",
+        "Deploy by digest and keep recent versions"
+      ],
+      "correct_index": 3,
+      "explanation": "A digest identifies exactly one image, and a keep rule protects recent versions from deletion because keep wins over delete. A tag such as `latest` can move to another image, so it doesn't tell you which bytes are running."
+    },
+    {
+      "question": "Release builds must deploy to a GKE cluster that has only a private control plane endpoint, and the security team forbids public IP addresses on build workers. Where should these builds run?",
+      "options": [
+        "In a private pool peered with the VPC, no public egress",
+        "In the default pool behind a VPC firewall rule for the cluster",
+        "On a developer workstation with a VPN connection to the VPC",
+        "In the default pool with a larger machine type"
+      ],
+      "correct_index": 0,
+      "explanation": "A private pool's workers are peered with your VPC network, so they reach private endpoints, and public egress can be turned off. The default pool runs on the public internet, so a bigger machine doesn't help it reach a private endpoint."
+    },
+    {
+      "question": "Your public repository's pull request trigger starts builds automatically. An outsider could edit `cloudbuild.yaml` in a fork to print secrets. Which change protects the trigger?",
+      "options": [
+        "Increase the build timeout so that reviews can finish first",
+        "Make the trigger run on push to main as well",
+        "Move the build config file to a different folder",
+        "Require a `/gcbrun` comment or an approval first"
+      ],
+      "correct_index": 3,
+      "explanation": "Comment control or required approval stops untrusted pull request code from running until a trusted person has looked at it; a low-privilege account for these builds adds more protection. Moving the config file changes nothing, because the pull request can edit any file in the repository."
+    },
+    {
+      "question": "A team wants a failing unit test to stop a Cloud Build pipeline before any image reaches Artifact Registry. How should the build config be arranged?",
+      "options": [
+        "Run the tests in a separate nightly build on main",
+        "Put a test step first and push via `images`",
+        "Run the tests in a step after the images are pushed",
+        "Mark the test step with `allowFailure: true`"
+      ],
+      "correct_index": 1,
+      "explanation": "Steps run in order, and a non-zero exit code from the test step stops the build, so the build step never runs and `images` are never pushed. Allowing the test to fail would let the pipeline continue and turn the gate into an advisory check."
+    },
+    {
+      "question": "A training pipeline in Vertex AI Pipelines produces a new model each week. The team must never deploy a model that performs worse than the one in production. Where should this check sit?",
+      "options": [
+        "In the data validation step before training starts",
+        "In a weekly manual review of the endpoint's logs",
+        "In an evaluation step before the model is registered and deployed",
+        "In an alert that fires after the model has been deployed"
+      ],
+      "correct_index": 2,
+      "explanation": "An evaluation gate compares the new model's metrics on held-out data with a threshold and with the production model, and stops the pipeline before registration and deployment. Data validation checks the input data, not how well the trained model performs."
+    }
+  ]
+}

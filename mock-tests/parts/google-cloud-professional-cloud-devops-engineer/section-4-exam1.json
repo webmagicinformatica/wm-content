@@ -1,0 +1,292 @@
+[
+  {
+    "exam": 1,
+    "objective": "4.1 Collecting logs and metrics",
+    "type": "single",
+    "prompt": "A company runs nginx on 40 Compute Engine VMs. In Cloud Monitoring, the team can see CPU utilization for the VMs but not memory utilization, and the nginx access logs do not appear in Cloud Logging. You need both, with the least custom work. What should you do?",
+    "options": [
+      "Enable VPC Flow Logs on the subnet and build log-based metrics for memory and access counts from them.",
+      "Install the Ops Agent on the VMs and configure its nginx integration to collect access logs and metrics.",
+      "Enable Data Access audit logs for Compute Engine so that requests served by the VMs are recorded.",
+      "Write a cron job on each VM that reads `/proc/meminfo` and the nginx log files and calls the Logging API."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Without an agent, Cloud Monitoring receives only hypervisor-level metrics such as CPU, not guest metrics such as memory, and application logs are not collected. The Ops Agent collects guest metrics and logs, and its third-party nginx integration collects nginx access and error logs and metrics with configuration only.\n\n- VPC Flow Logs record network flows, not memory usage or HTTP request details.\n- Data Access audit logs record calls to Google Cloud APIs, not traffic served by software on the VMs.\n- Custom scripts would work but are the most effort to build and maintain on 40 VMs.",
+    "references": [
+      {
+        "title": "Ops Agent overview",
+        "url": "https://cloud.google.com/stackdriver/docs/solutions/agents/ops-agent"
+      },
+      {
+        "title": "Ops Agent: nginx integration",
+        "url": "https://cloud.google.com/stackdriver/docs/solutions/agents/ops-agent/third-party/nginx"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1 Cloud Audit Logs",
+    "type": "multiple",
+    "prompt": "A healthcare company stores reports in a Cloud Storage bucket. Auditors require a record of every user who reads objects in the bucket and of every change to the bucket's IAM policy. The project uses the default audit logging configuration. Which two statements are true? (Choose two.)",
+    "options": [
+      "Changes to the bucket's IAM policy are already recorded in Admin Activity audit logs, which are always on.",
+      "Reads of objects are already recorded in Admin Activity audit logs, so no configuration change is needed.",
+      "Data Access audit logs for Cloud Storage must be enabled to record who reads objects in the bucket.",
+      "System Event audit logs must be enabled on the bucket to record who changed the bucket's IAM policy.",
+      "Access Transparency logs must be enabled to record which of the company's users read the objects."
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "Admin Activity audit logs record calls that change configuration or metadata, such as setting an IAM policy; they are always written and cannot be turned off. Data Access audit logs, which record reads of user data, are off by default (except for BigQuery) and must be enabled for Cloud Storage, here at least for data reads.\n\n- Admin Activity logs do not record reads of object data.\n- System Event logs record actions taken by Google systems, not by users, and are not something you enable.\n- Access Transparency records actions by Google personnel, not by the company's own users.",
+    "references": [
+      {
+        "title": "Cloud Audit Logs overview",
+        "url": "https://cloud.google.com/logging/docs/audit"
+      },
+      {
+        "title": "Enable Data Access audit logs",
+        "url": "https://cloud.google.com/logging/docs/audit/configure-data-access"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1 Optimizing logs",
+    "type": "multiple",
+    "prompt": "A media company's Cloud Logging bill has grown sharply. Most of the volume is load balancer request logs for health-check probes and very high-volume `INFO` application logs from a GKE service. The SRE team must keep all `WARNING` and higher entries and wants a representative sample of `INFO` entries for debugging. Which two actions should you take? (Choose two.)",
+    "options": [
+      "Shorten the retention period of the `_Default` log bucket so that fewer log entries are stored.",
+      "Add an exclusion filter to the `_Default` sink that matches the health-check request logs.",
+      "Change the `_Required` sink so that it routes the high-volume `INFO` application logs instead.",
+      "Add an exclusion filter to the `_Default` sink that uses `sample()` to drop most `INFO` entries.",
+      "Disable Admin Activity audit logs for the GKE cluster to remove the largest source of log volume."
+    ],
+    "correct": [
+      1,
+      3
+    ],
+    "explanation": "Most Cloud Logging cost comes from the volume of logs ingested into log buckets. An exclusion filter on the `_Default` sink stops matching entries from being stored, and an exclusion filter that uses the `sample()` function drops a percentage of matching entries, so a representative sample of `INFO` logs remains while `WARNING` and higher are untouched.\n\n- Shortening retention does not reduce the volume that is ingested.\n- The `_Required` sink cannot be modified; it routes only audit and similar required logs.\n- Admin Activity audit logs cannot be disabled, and they are not the source of this volume.",
+    "references": [
+      {
+        "title": "Routing and storage overview",
+        "url": "https://cloud.google.com/logging/docs/routing/overview"
+      },
+      {
+        "title": "Logging query language: the sample function",
+        "url": "https://cloud.google.com/logging/docs/view/logging-query-language"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1 Log-based metrics",
+    "type": "single",
+    "prompt": "A Cloud Run service writes one structured JSON log entry per request that includes a numeric field `jsonPayload.latency_ms`. The team wants a chart of the 50th, 95th and 99th percentile of this value in Cloud Monitoring, and it cannot change the application this month. What should you do?",
+    "options": [
+      "Create a counter log-based metric that counts the log entries with a `latency_ms` field in them.",
+      "Create a log-based alerting policy that notifies the team whenever `latency_ms` exceeds a threshold.",
+      "Create a distribution log-based metric that extracts `jsonPayload.latency_ms` from each entry.",
+      "Route the log entries to BigQuery and run a scheduled query that computes the percentiles daily."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "A distribution log-based metric extracts a numeric value from each matching log entry and records it as a distribution, so Metrics Explorer and dashboards can show percentiles such as p50, p95 and p99 without application changes.\n\n- A counter metric counts entries; it does not keep the values needed for percentiles.\n- A log-based alert notifies on individual matching entries; it does not produce a metric to chart.\n- A daily BigQuery query is not a near real-time metric and adds a pipeline to maintain.",
+    "references": [
+      {
+        "title": "Distribution metrics",
+        "url": "https://cloud.google.com/logging/docs/logs-based-metrics/distribution-metrics"
+      },
+      {
+        "title": "Log-based metrics overview",
+        "url": "https://cloud.google.com/logging/docs/logs-based-metrics"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Exporting and retaining logs",
+    "type": "single",
+    "prompt": "A financial services company has 300 projects under one organization. Regulations require it to keep all Cloud Audit Logs from every project, including projects created in the future, for seven years. The logs are rarely read, and the company wants the lowest storage cost and the least administration. What should you do?",
+    "options": [
+      "Create an aggregated sink at the organization that includes child resources and routes audit logs to Cloud Storage.",
+      "Create a sink in each project that routes its audit logs to a BigQuery dataset in a central logging project.",
+      "Increase the retention period of the `_Required` log bucket in every project to seven years.",
+      "Create an aggregated sink at the organization that routes audit logs to a Pub/Sub topic for long-term storage."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "An aggregated sink at the organization with child resources included captures logs from all current and future projects in one place. Cloud Storage, with a retention policy and a cold storage class, is the cheapest destination for logs that are rarely read but must be kept for years.\n\n- Per-project sinks must be created for every new project, and BigQuery is a more expensive choice for rarely queried archives.\n- The retention period of the `_Required` bucket cannot be changed, and per-project settings do not cover the requirement centrally.\n- Pub/Sub is a messaging service for streaming to other systems, not a long-term store.",
+    "references": [
+      {
+        "title": "Aggregated sinks overview",
+        "url": "https://cloud.google.com/logging/docs/export/aggregated_sinks"
+      },
+      {
+        "title": "Route logs to supported destinations",
+        "url": "https://cloud.google.com/logging/docs/export/configure_export_v2"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Handling sensitive data",
+    "type": "single",
+    "prompt": "An insurance company routes application logs to BigQuery so that analysts can study claim processing. Some log messages contain email addresses and policyholder phone numbers. The analysts need the rest of each log entry, but they must never see these values. What should you do?",
+    "options": [
+      "Add exclusion filters to the sink so that log entries that contain email addresses or phone numbers are dropped.",
+      "Route the logs through Pub/Sub to a Dataflow pipeline that de-identifies them with Sensitive Data Protection.",
+      "Encrypt the BigQuery dataset with customer-managed encryption keys that only the security team can manage.",
+      "Create a log view that hides the log entries containing personal data from the analysts' group in Logging."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Sensitive Data Protection can detect values such as email addresses and phone numbers and de-identify them by masking or tokenizing. Streaming the logs through Pub/Sub to a Dataflow pipeline that calls it removes the values while keeping the rest of each entry for analysis in BigQuery.\n\n- Exclusion filters drop whole entries, so the analysts lose the data they need.\n- Customer-managed keys protect data at rest; anyone with read access still sees the values in clear text.\n- A log view controls which entries a group can see in a log bucket; it does not redact fields, and it does not apply to the data in BigQuery.",
+    "references": [
+      {
+        "title": "De-identifying sensitive data",
+        "url": "https://cloud.google.com/sensitive-data-protection/docs/deidentify-sensitive-data"
+      },
+      {
+        "title": "Route logs to supported destinations",
+        "url": "https://cloud.google.com/logging/docs/export/configure_export_v2"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Distributed traces",
+    "type": "single",
+    "prompt": "A Go service on Cloud Run is instrumented with OpenTelemetry and sends traces to Cloud Trace. It writes JSON logs to stdout, and the trace ID appears only inside the `message` text. When engineers open a trace in Cloud Trace, none of the related log entries are shown with it. What should you change?",
+    "options": [
+      "Write the trace ID into a custom field named `trace_id` inside the `labels` object of each log entry.",
+      "Create a separate log name for each trace ID so that Logs Explorer can group entries by trace ID.",
+      "Add the trace ID to the `httpRequest` field of each entry and leave the `message` text unchanged.",
+      "Set `logging.googleapis.com/trace` to `projects/PROJECT_ID/traces/TRACE_ID` and add the span ID field."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "Cloud Logging links a structured log entry to a trace when its special JSON fields are set: `logging.googleapis.com/trace` with the full trace resource name, and `logging.googleapis.com/spanId`. The entries then appear with the trace in Cloud Trace and can be filtered by trace in Logs Explorer.\n\n- A custom label is stored, but Logging does not use it to correlate entries with traces.\n- A log name per trace would create huge numbers of logs and still would not link them to the trace.\n- The `httpRequest` field describes the HTTP request; it has no trace field that drives the correlation.",
+    "references": [
+      {
+        "title": "Structured logging",
+        "url": "https://cloud.google.com/logging/docs/structured-logging"
+      },
+      {
+        "title": "Link log entries with traces",
+        "url": "https://cloud.google.com/trace/docs/trace-log-integration"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.3 Third-party alerting tools",
+    "type": "single",
+    "prompt": "A company uses a self-hosted incident management tool that accepts alerts as JSON over an HTTPS `POST` request with basic authentication. It is not one of Cloud Monitoring's built-in integrations. The team wants Cloud Monitoring alerting policies to open incidents in this tool and does not want to write or run any code. What should you do?",
+    "options": [
+      "Create a webhook notification channel with the tool's URL and attach it to the alerting policies.",
+      "Create a Pub/Sub notification channel and deploy a Cloud Run function that forwards each alert.",
+      "Create an email notification channel and configure the tool to parse incidents from email messages.",
+      "Create a log sink that routes alerting incidents to the tool's URL whenever a policy opens an incident."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A webhook notification channel sends each incident as a JSON payload to an HTTPS endpoint and supports basic authentication, so it can integrate a tool that has no built-in channel without any code.\n\n- A Pub/Sub channel needs a subscriber, and writing and running the forwarding function is the code the team wants to avoid.\n- Email is not the JSON-over-HTTPS interface the tool accepts, and parsing email is fragile.\n- Log sinks route log entries to Google Cloud destinations; they cannot call arbitrary HTTPS URLs.",
+    "references": [
+      {
+        "title": "Notification channels",
+        "url": "https://cloud.google.com/monitoring/support/notification-options"
+      },
+      {
+        "title": "Alerting overview",
+        "url": "https://cloud.google.com/monitoring/alerts"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.3 Alerting policies and playbooks",
+    "type": "single",
+    "prompt": "An on-call rotation for a payments platform receives alerts with only a policy name and a metric value. New engineers lose time finding the right runbook and the affected instance. You want each notification to include the runbook link and the name of the affected resource, with no extra tools. What should you do?",
+    "options": [
+      "Create a dashboard for each alerting policy and add the runbook link as a text widget on it.",
+      "Add the runbook link to the alerting policy's display name so that it appears in every notification.",
+      "Add Markdown documentation with the runbook link and label variables such as `${resource.label.instance_id}`.",
+      "Add a label with the runbook URL to every monitored resource so that it is copied into notifications."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "An alerting policy's documentation is sent with each notification. It supports Markdown and variables that are replaced with values from the incident, such as resource and metric labels, so a notification can include the runbook link and the name of the affected resource.\n\n- A dashboard helps investigation, but engineers still have to find it; the notification itself stays bare.\n- A display name has no room for structured guidance and cannot include the affected resource.\n- Resource labels are not copied into notifications automatically, and labelling every resource adds work.",
+    "references": [
+      {
+        "title": "Use Markdown and variables in documentation",
+        "url": "https://cloud.google.com/monitoring/alerts/doc-variables"
+      },
+      {
+        "title": "Alerting overview",
+        "url": "https://cloud.google.com/monitoring/alerts"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.4 Observability issues",
+    "type": "single",
+    "prompt": "A team created a log sink in project `app-prod` that routes error logs to a Cloud Storage bucket in project `log-archive`. The sink shows no configuration errors, the filter matches recent entries in Logs Explorer, but after a day the bucket is still empty. What is the most likely cause?",
+    "options": [
+      "Data Access audit logs are not enabled for Cloud Storage in the `log-archive` project.",
+      "The sink's writer identity has not been granted permission to create objects in the bucket.",
+      "The `_Default` sink in `app-prod` excludes the error logs before the new sink can route them.",
+      "The bucket must be in the same project as the sink for Cloud Logging to write log files to it."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Each sink writes with its own writer identity, a service account. When the destination is in another project, you must grant that identity permission on the destination, for a bucket a role such as Storage Object Creator; until then, logs cannot be written.\n\n- Data Access audit logs record reads of data; they do not control whether a sink can write.\n- Each sink applies its own filters independently, so an exclusion on the `_Default` sink does not affect another sink.\n- Sinks can route to destinations in other projects; this is a common pattern for central log storage.",
+    "references": [
+      {
+        "title": "Route logs to supported destinations",
+        "url": "https://cloud.google.com/logging/docs/export/configure_export_v2"
+      },
+      {
+        "title": "Routing and storage overview",
+        "url": "https://cloud.google.com/logging/docs/routing/overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.4 CI/CD pipeline issues",
+    "type": "single",
+    "prompt": "A Cloud Build pipeline in project `ci-builds` builds a container image and pushes it to an Artifact Registry repository in project `shared-artifacts`. The build step succeeds, but the push step fails with a permission denied error. The build uses a user-specified service account. What should you do?",
+    "options": [
+      "Grant the Cloud Build service agent the Artifact Registry Reader role on the repository.",
+      "Grant your own user account the Artifact Registry Administrator role in `shared-artifacts`.",
+      "Grant the build's service account the Artifact Registry Writer role on the target repository.",
+      "Move the Artifact Registry repository into the `ci-builds` project so that no grant is needed."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "A build runs with the permissions of its build service account. To push images to a repository in another project, that service account needs a role that allows uploads, such as Artifact Registry Writer, granted on the repository or its project.\n\n- The Reader role only allows pulls, and the build does not push as the service agent.\n- The person who starts the build is not the identity that pushes the image, and an administrator role would also break least privilege.\n- Moving the repository changes the architecture; a user-specified service account would still need permission.",
+    "references": [
+      {
+        "title": "Artifact Registry access control",
+        "url": "https://cloud.google.com/artifact-registry/docs/access-control"
+      },
+      {
+        "title": "Configure access for the Cloud Build service account",
+        "url": "https://cloud.google.com/build/docs/securing-builds/configure-access-to-resources"
+      }
+    ]
+  }
+]

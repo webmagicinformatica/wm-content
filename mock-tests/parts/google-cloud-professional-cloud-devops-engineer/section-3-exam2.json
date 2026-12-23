@@ -1,0 +1,238 @@
+[
+  {
+    "exam": 2,
+    "objective": "3.1 Latency SLIs",
+    "type": "single",
+    "prompt": "A travel booking site alerts on the mean response time of its search API, which stays near 250 ms. Customer surveys show that a sizeable minority of searches feel very slow, and traces confirm that some requests take several seconds. The team wants a latency SLO that reflects these users. Which SLI should the team use?",
+    "options": [
+      "The proportion of valid search requests that the load balancer serves within 400 ms.",
+      "The mean response time of all search requests, measured over five-minute windows.",
+      "The median response time of search requests, reported once per hour for each region.",
+      "The single slowest search request seen in each one-minute window at the load balancer."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Latency is skewed: a good mean or median can hide a long tail of slow requests. An SLI that counts the proportion of requests served within a threshold captures every slow user, and it turns into a clean SLO such as \"99% of searches within 400 ms\".\n\n- The mean is pulled down by the many fast requests, which is exactly why it hides the slow minority today.\n- The median, by definition, ignores the slowest half of requests.\n- The single slowest request is dominated by outliers and gives a noisy signal that cannot be expressed as a proportion of good events.",
+    "references": [
+      {
+        "title": "SRE book: Service Level Objectives",
+        "url": "https://sre.google/sre-book/service-level-objectives/"
+      },
+      {
+        "title": "SRE book: Monitoring distributed systems",
+        "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.1 Error budgets and burn rate",
+    "type": "single",
+    "prompt": "A team has a 99.9% availability SLO over 30 days in Cloud Monitoring. Their current alert fires when the error rate goes above 0.1% for one minute, which pages the on-call engineer many times a week for brief blips. A slow, steady error increase last month used up most of the error budget without paging anyone. What should you do?",
+    "options": [
+      "Alert when the remaining error budget for the 30-day window reaches zero, and page the on-call engineer then.",
+      "Raise the error-rate threshold to 1% for five minutes so that brief blips no longer page anyone.",
+      "Create a fast-burn alert on a short lookback that pages, and a slow-burn alert on a long lookback that opens a ticket.",
+      "Replace the error-rate alert with an alert on high CPU utilization across all of the service's instances."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Burn-rate alerting measures how fast the error budget is being consumed. A high burn rate over a short lookback catches serious outages quickly and pages; a low burn rate over a long lookback catches gradual degradation before the budget is gone and can go to a ticket queue. Together they reduce noise and close the gap that let last month's slow burn go unnoticed.\n\n- Alerting only when the budget reaches zero is too late; the SLO has already been missed.\n- A higher fixed threshold reduces pages but would still miss the slow, steady increase.\n- CPU utilization is a cause-based signal that does not track user-facing errors.",
+    "references": [
+      {
+        "title": "Alerting on your burn rate",
+        "url": "https://cloud.google.com/stackdriver/docs/solutions/slo-monitoring/alerting-on-budget-burn-rate"
+      },
+      {
+        "title": "SRE workbook: Alerting on SLOs",
+        "url": "https://sre.google/workbook/alerting-on-slos/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.1 SLOs in Cloud Monitoring",
+    "type": "single",
+    "prompt": "A retailer runs about 30 microservices on a single GKE cluster with Cloud Service Mesh. The SRE team wants an availability and a latency SLO for each service, with error-budget tracking in Cloud Monitoring, and it cannot change application code this quarter. What should you do?",
+    "options": [
+      "Add OpenTelemetry instrumentation to each service and build SLOs on the custom metrics it writes.",
+      "Create SLOs on the services that Cloud Monitoring detects from Cloud Service Mesh, using mesh request metrics.",
+      "Create an uptime check for each service's endpoint and use the check results as the SLI for every SLO.",
+      "Create a log-based metric from each container's logs and define a custom service for every metric."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Cloud Monitoring automatically detects Cloud Service Mesh services, and the mesh proxies already report request counts, response codes and latencies without code changes. You can create availability and latency SLOs on those services and track their error budgets directly.\n\n- OpenTelemetry instrumentation requires changes to every service, which the team cannot make this quarter.\n- Uptime checks measure synthetic probes from outside, not the success and latency of real user requests.\n- Log-based metrics and hand-built custom services for 30 services is far more work, and they depend on each service logging the right fields.",
+    "references": [
+      {
+        "title": "Microservices in Cloud Monitoring",
+        "url": "https://cloud.google.com/stackdriver/docs/solutions/slo-monitoring/microservices"
+      },
+      {
+        "title": "Introduction to SLO monitoring",
+        "url": "https://cloud.google.com/stackdriver/docs/solutions/slo-monitoring"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.2 Autoscaling on Cloud Run",
+    "type": "single",
+    "prompt": "A chat API runs on Cloud Run and scales to zero overnight. The first users each morning, and users during sudden bursts, see responses of several seconds while new instances start and load a large model file; once warm, responses take under 200 ms. The team accepts a small extra cost to fix this. What should you do?",
+    "options": [
+      "Set the maximum concurrent requests per instance to 1 so that each request gets its own instance.",
+      "Raise the maximum number of instances so that more instances are allowed during traffic bursts.",
+      "Switch the service to instance-based billing so that CPU stays allocated to idle instances.",
+      "Set a minimum number of instances so that warm instances are always ready to serve requests."
+    ],
+    "correct": [
+      3
+    ],
+    "explanation": "The slow responses are cold starts. Minimum instances keep a number of instances running and initialized, so the first requests of the day and the start of a burst are served by warm instances; this costs extra for the idle instances, which the team accepts.\n\n- Concurrency of 1 forces Cloud Run to start an instance for every concurrent request, which causes more cold starts.\n- A higher maximum allows more instances but each new one still starts cold.\n- Instance-based billing keeps CPU allocated to running instances, but it does not keep instances running when the service has scaled to zero.",
+    "references": [
+      {
+        "title": "Set minimum instances for services",
+        "url": "https://cloud.google.com/run/docs/configuring/min-instances"
+      },
+      {
+        "title": "About instance autoscaling in Cloud Run",
+        "url": "https://cloud.google.com/run/docs/about-instance-autoscaling"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.2 Autoscaling on GKE",
+    "type": "single",
+    "prompt": "An e-commerce company runs a GKE Standard cluster with a fixed-size node pool. The Horizontal Pod Autoscaler on the storefront Deployment scales out during promotions, but many new Pods stay in `Pending` with the event `Insufficient cpu`, and latency rises. You need the cluster to keep up with the HPA automatically. What should you do?",
+    "options": [
+      "Enable the cluster autoscaler on the node pool so that nodes are added when Pods cannot be scheduled.",
+      "Add a Vertical Pod Autoscaler to the Deployment so that each Pod receives more CPU during promotions.",
+      "Raise the HPA's maximum replica count so that more storefront Pods can be created during promotions.",
+      "Remove the CPU requests from the storefront Pods so that the scheduler can place them on any node."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Pods are `Pending` because the nodes have no free CPU. The cluster autoscaler adds nodes to a node pool when Pods cannot be scheduled and removes them when they are underused, so it works with the HPA, which only changes the number of Pods.\n\n- The VPA changes Pod resource requests; larger Pods are even harder to place on full nodes.\n- A higher HPA maximum creates more Pods that also stay `Pending`.\n- Removing CPU requests hides the shortage from the scheduler, overloads nodes and breaks CPU-based HPA scaling, which is calculated against requests.",
+    "references": [
+      {
+        "title": "About GKE cluster autoscaling",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler"
+      },
+      {
+        "title": "Horizontal Pod autoscaling",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.2 Capacity planning",
+    "type": "single",
+    "prompt": "A research team needs 16 GPUs in one region for a training job that runs for about four days. The job can start any time in the next week but must not be interrupted once it starts. Attempts to create the VMs on demand often fail because GPUs are not available, and the team has no reservations. What should you do?",
+    "options": [
+      "Run the job on Spot VMs and retry the creation request until all 16 GPUs are available.",
+      "Purchase a one-year committed use discount for 16 GPUs in that region before starting the job.",
+      "Request the GPUs through Dynamic Workload Scheduler in flex-start mode and start when they are provisioned.",
+      "Request a higher GPU quota for the region and then create the VMs one at a time as GPUs appear."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Dynamic Workload Scheduler's flex-start mode suits short jobs (up to seven days) that can wait for capacity: a request for a group of VMs is fulfilled when all the requested GPUs are available, and flex-start VMs are not preempted while they run.\n\n- Spot VMs can be preempted at any time, which breaks the requirement that the job is not interrupted.\n- A committed use discount is a billing commitment, not a capacity guarantee.\n- Quota only limits usage; more quota does not make GPUs available, and creating VMs one at a time can leave the job waiting with a partial set.",
+    "references": [
+      {
+        "title": "Compute Engine provisioning models",
+        "url": "https://cloud.google.com/compute/docs/instances/provisioning-models"
+      },
+      {
+        "title": "About flex-start provisioning mode in GKE",
+        "url": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dws"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.2 Feedback loops",
+    "type": "multiple",
+    "prompt": "An online bank's platform team has had several incidents with similar causes this quarter, and its DORA metrics show a rising change failure rate. The head of engineering wants the team's incident and delivery data to drive continuous improvement instead of being filed away. Which two practices should the team adopt? (Choose two.)",
+    "options": [
+      "Record in each postmortem the engineer whose change caused the incident, so that the same person is coached.",
+      "Assign every postmortem action item an owner and a priority, and review its progress until it is completed.",
+      "Raise every service's SLO target by one nine each quarter so that teams are pushed to improve reliability.",
+      "Hold postmortems only for incidents that breach a customer SLA, to keep the review workload manageable.",
+      "Review DORA metrics regularly with the team and choose pipeline improvements that target the weakest one."
+    ],
+    "correct": [
+      1,
+      4
+    ],
+    "explanation": "Feedback loops turn what the team learns into change. Postmortem action items with owners and tracked completion stop the same causes from recurring, and regular reviews of DORA metrics such as change failure rate and recovery time point improvement work at the delivery process where it is weakest.\n\n- Naming and blaming individuals discourages honest reporting; postmortems should be blameless and focus on systems and processes.\n- Raising SLO targets on a schedule ignores what users need and consumes error budget that funds change.\n- Limiting postmortems to SLA breaches loses the lessons from smaller incidents and near misses, which is where repeated causes show up first.",
+    "references": [
+      {
+        "title": "SRE book: Postmortem culture",
+        "url": "https://sre.google/sre-book/postmortem-culture/"
+      },
+      {
+        "title": "DORA's software delivery metrics",
+        "url": "https://dora.dev/guides/dora-metrics/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.3 Rollback strategies",
+    "type": "single",
+    "prompt": "A company deploys a GKE application with Cloud Deploy. Ten minutes after release `rel-42` reached the `prod` target, the error rate tripled. The previous release, `rel-41`, ran without problems for two weeks, and the cause of the errors is not yet known. You need to restore service quickly and keep the deployment history in Cloud Deploy. What should you do?",
+    "options": [
+      "Fix the defect in the source code, create release `rel-43` and promote it through every target.",
+      "Roll back the `prod` target in Cloud Deploy so that it redeploys the last successful release.",
+      "Run `kubectl apply` with the manifests from `rel-41` directly against the production cluster.",
+      "Scale the production Deployment to zero replicas until the development team finds the defect."
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Cloud Deploy can roll back a target, creating a new rollout of an earlier release (by default the last successful one). This restores the known good version quickly and keeps the action recorded in the delivery pipeline's history.\n\n- Rolling forward with a fix takes time while users keep seeing errors, and the cause is not yet known.\n- Applying manifests with `kubectl` bypasses Cloud Deploy, so the pipeline's record no longer matches what is running.\n- Scaling to zero replaces a partial outage with a full one.",
+    "references": [
+      {
+        "title": "Roll back a target",
+        "url": "https://docs.cloud.google.com/deploy/docs/roll-back"
+      },
+      {
+        "title": "SRE workbook: Canarying releases",
+        "url": "https://sre.google/workbook/canarying-releases/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.3 Rollback strategies",
+    "type": "single",
+    "prompt": "A food delivery app shipped a new recommendation feature in yesterday's release, behind a feature flag that is turned on for all users. The release also included several unrelated fixes. Today, requests to the recommendations panel time out and slow down the whole home screen. You need to mitigate the impact without removing the other fixes. What should you do?",
+    "options": [
+      "Roll back the whole release to the previous version and redeploy the other fixes afterwards.",
+      "Add instances to the service so that the slow recommendation requests have more capacity.",
+      "Turn off the feature flag for the recommendation feature, and keep the rest of the release running.",
+      "Shift half of the traffic to the previous version so that only some users see the slow home screen."
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Feature flags separate deployment from release: turning the flag off disables only the faulty feature, immediately and without a new deployment, while the unrelated fixes stay in production.\n\n- Rolling back the whole release also removes the fixes, which the requirement rules out.\n- More capacity does not fix requests that time out because of the feature itself.\n- Splitting traffic leaves half of the users affected and also removes the fixes for the other half.",
+    "references": [
+      {
+        "title": "SRE workbook: Canarying releases",
+        "url": "https://sre.google/workbook/canarying-releases/"
+      },
+      {
+        "title": "SRE book: Reliable product launches at scale",
+        "url": "https://sre.google/sre-book/reliable-product-launches/"
+      }
+    ]
+  }
+]
