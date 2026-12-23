@@ -198,6 +198,16 @@ owner first. Pull requests and merges never replace.
 A dry run's lesson ids were rolled back: never store them. If a real import answers 524 (the site took over
 100 s), it may still have finished: check the course before running it again.
 
+### Product logos in videos
+
+The renderer shows the real, official logo of a product (from its library of 430 files in
+`assets/logos/`, wm-lms P10-45) on title cards, bullets that start with or bold a product, and diagram and compare
+nodes. Nothing is drawn. When writing a `video.json`, name products exactly ("Amazon S3", "Cloud Run"), one product
+per diagram node. `"icon": "<key>"` on a scene or the job, or `[icon:<key>]` in an item, picks a logo by hand;
+`"none"` turns one off. Keys are in the renderer's `assets/logos/index.json`; an unknown key fails `validate-jobs`, so
+`tools/validate.py --renderer` catches it. Quiz, code and recap scenes get no logo. The full rules are in the
+renderer's `docs/script-guide.md` ("Product logos"), which the generator prompt already includes.
+
 ## Send video scripts to the renderer
 
 `.github/workflows/renderer-sync.yml` (**Sync to renderer**, wm-lms P10-13) turns each lesson's `video.json` and
