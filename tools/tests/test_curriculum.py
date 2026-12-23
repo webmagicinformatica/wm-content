@@ -307,6 +307,13 @@ class JobTests(unittest.TestCase):
         for want in ("exclamation", "in this course", "exact lesson title", "notes are"):
             self.assertIn(want, errs)
 
+    def test_banned_phrases_allow_pub_sub_words(self):
+        # "subscriber" and "subscribe the queue" are normal Amazon SNS words; only the YouTube ask is banned (CB23)
+        for ok in ("Each subscriber gets a copy.", "Subscribe the queue to the topic."):
+            self.assertIsNone(jobfile.BANNED_PHRASES.search(ok))
+        for bad in ("Don't forget to subscribe.", "Subscribe to the channel."):
+            self.assertIsNotNone(jobfile.BANNED_PHRASES.search(bad))
+
     def test_youtube_limits(self):
         long_title = "A " * 60
         self.assertLessEqual(len(jobfile.youtube_title(long_title.strip(), "Course")), 100)

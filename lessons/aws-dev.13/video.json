@@ -1,0 +1,454 @@
+{
+  "course_slug": "aws-certified-developer-associate",
+  "course_url": "https://webmagicinformatica.com/courses/aws-certified-developer-associate",
+  "lesson_title": "Amazon SQS for developers: standard and FIFO queues, visibility timeout, long polling and DLQs",
+  "course_title": "AWS Certified Developer – Associate (DVA-C03) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Amazon SQS for developers: standard and FIFO queues, visibility timeout, long polling and DLQs",
+    "description": "Learn how Amazon SQS messages move from send to receive to delete, and why the visibility timeout decides whether work runs twice. See standard vs FIFO queues, long polling, message size and retention limits, the extended client library, and dead-letter queues with redrive.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/aws-certified-developer-associate\n\nBrand: WebMagic Informatica\n\n#AWS #AmazonSQS #Serverless #WebMagicInformatica",
+    "tags": [
+      "Amazon SQS visibility timeout",
+      "SQS FIFO vs standard queue",
+      "SQS long polling",
+      "SQS dead-letter queue redrive",
+      "SQS maxReceiveCount",
+      "SQS extended client library",
+      "SQS receipt handle",
+      "AWS messaging",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "aws-dev.13",
+    "title": "Amazon SQS for developers: standard and FIFO queues, visibility timeout, long polling and DLQs",
+    "subtitle": "The message lifecycle and the settings that control it",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "An order is processed twice, and the customer is charged twice. Another order fails, comes back, and fails again, forever."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Both are classic queue bugs, and both come from one thing: not knowing a message's lifecycle. Let's walk through it."
+      },
+      {
+        "id": "k1",
+        "scene": "kinds",
+        "emo": "calm",
+        "text": "Amazon SQS has two queue types. Standard queues offer nearly unlimited throughput, with at-least-once delivery and best-effort order.",
+        "say": "Amazon S Q S has two queue types. Standard queues offer nearly unlimited throughput, with at-least-once delivery and best-effort order."
+      },
+      {
+        "id": "k2",
+        "scene": "kinds",
+        "emo": "calm",
+        "text": "At least once means a message can occasionally arrive twice. So consumers of a standard queue should be idempotent, safe to run twice."
+      },
+      {
+        "id": "k3",
+        "scene": "kinds",
+        "emo": "calm",
+        "text": "FIFO queues keep strict order within a message group, and remove duplicates using a deduplication ID. Their names end in dot fifo.",
+        "cap": "FIFO queues keep strict order within a message group, and remove duplicates using a deduplication ID. Their names end in .fifo.",
+        "say": "Fie-foe queues keep strict order within a message group, and remove duplicates using a deduplication I D. Their names end in dot fie-foe."
+      },
+      {
+        "id": "l1",
+        "scene": "life",
+        "emo": "calm",
+        "text": "Here's the lifecycle. A producer sends a message. A consumer receives it, and the message becomes invisible to everyone else."
+      },
+      {
+        "id": "l2",
+        "scene": "life",
+        "emo": "calm",
+        "text": "The consumer does its work, then deletes the message using the receipt handle it got from the receive."
+      },
+      {
+        "id": "l3",
+        "scene": "life",
+        "emo": "calm",
+        "text": "If the delete doesn't happen before the visibility timeout runs out, the message becomes visible again, and another consumer can pick it up."
+      },
+      {
+        "id": "l4",
+        "scene": "life",
+        "emo": "calm",
+        "text": "So the queue never deletes a message just because someone received it. Your code has to delete it."
+      },
+      {
+        "id": "v1",
+        "scene": "vis",
+        "emo": "calm",
+        "text": "The visibility timeout defaults to thirty seconds. Set it longer than your processing time, or a slow job will be picked up a second time."
+      },
+      {
+        "id": "v2",
+        "scene": "vis",
+        "emo": "calm",
+        "text": "For a long job, the consumer can extend it with change message visibility. With AWS Lambda reading the queue, use at least six times the function timeout.",
+        "say": "For a long job, the consumer can extend it with change message visibility. With A W S Lambda reading the queue, use at least six times the function timeout."
+      },
+      {
+        "id": "v3",
+        "scene": "vis",
+        "emo": "calm",
+        "text": "Think of a library book on loan. Nobody else can borrow it until it's returned, or until the loan period runs out."
+      },
+      {
+        "id": "p1",
+        "scene": "polling",
+        "emo": "calm",
+        "text": "Next, polling. A short poll returns at once, often empty, and you pay for every empty answer."
+      },
+      {
+        "id": "p2",
+        "scene": "polling",
+        "emo": "calm",
+        "text": "Long polling waits up to twenty seconds for a message to arrive. Set wait time seconds, and you get fewer empty responses and lower cost."
+      },
+      {
+        "id": "p3",
+        "scene": "polling",
+        "emo": "calm",
+        "text": "Two limits to know: messages are kept for up to fourteen days, and each one is at most two hundred and fifty-six kilobytes.",
+        "cap": "Two limits to know: messages are kept for up to 14 days, and each one is at most 256 KB."
+      },
+      {
+        "id": "p4",
+        "scene": "polling",
+        "emo": "calm",
+        "text": "For bigger payloads, store the data in Amazon S3 and send a pointer. The extended client library does that for you.",
+        "say": "For bigger payloads, store the data in Amazon S three and send a pointer. The extended client library does that for you."
+      },
+      {
+        "id": "c1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Here's a consumer in Python. It receives up to ten messages with a twenty second long poll."
+      },
+      {
+        "id": "c2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "For each message, it parses the JSON body and processes the order.",
+        "say": "For each message, it parses the Jason body and processes the order."
+      },
+      {
+        "id": "c3",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Only after that succeeds does it delete the message with its receipt handle. If processing throws an error, the message simply comes back later."
+      },
+      {
+        "id": "d1",
+        "scene": "dlq",
+        "emo": "calm",
+        "text": "But what about a message that fails every single time? A poison message like that would loop forever."
+      },
+      {
+        "id": "d2",
+        "scene": "dlq",
+        "emo": "calm",
+        "text": "A redrive policy fixes it. After a set number of receives, called the max receive count, the queue moves the message to a dead-letter queue."
+      },
+      {
+        "id": "d3",
+        "scene": "dlq",
+        "emo": "calm",
+        "text": "There you can inspect it, fix the bug, and redrive the messages back to the source queue. A FIFO queue needs a FIFO dead-letter queue.",
+        "say": "There you can inspect it, fix the bug, and redrive the messages back to the source queue. A fie-foe queue needs a fie-foe dead-letter queue."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Jobs take about two minutes, the visibility timeout is thirty seconds, and orders are processed twice. What's the fix?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Raise the visibility timeout above the processing time. Right now each message reappears while it's still being worked on."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, standard queues are at least once and fast. FIFO queues are ordered and deduplicated.",
+        "say": "So, standard queues are at least once and fast. Fie-foe queues are ordered and deduplicated."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Receive, process, then delete, all within the visibility timeout."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Use long polling to cut empty receives, and a dead-letter queue to catch poison messages."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Remember: when you see duplicates, check the visibility timeout before anything else."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Amazon SQS for developers: standard and FIFO queues, visibility timeout, long polling and DLQs",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "kinds",
+        "template": "compare",
+        "title": "Standard vs FIFO",
+        "items": [
+          "Standard queue | FIFO queue",
+          "Nearly unlimited throughput | High, per message group",
+          "At least once | Deduplicated",
+          "Best-effort order | Order per group"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "Standard",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "twice",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "FIFO",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "life",
+        "template": "diagram",
+        "title": "A message's lifecycle",
+        "items": [
+          "Producer -> Queue: SendMessage",
+          "Queue -> Consumer: ReceiveMessage, now invisible",
+          "Consumer -> Queue: DeleteMessage with receipt handle",
+          "Queue -> Queue: visible again if not deleted"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "sends",
+            "action": "show"
+          },
+          {
+            "line": "l1",
+            "keyword": "receives",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "deletes",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "visible",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "vis",
+        "template": "bullets",
+        "title": "Visibility timeout",
+        "items": [
+          "Default **30 seconds**",
+          "Longer than **processing time**",
+          "Extend with **ChangeMessageVisibility**",
+          "Lambda source: **6x** the function timeout"
+        ],
+        "cues": [
+          {
+            "line": "v1",
+            "keyword": "defaults",
+            "action": "show"
+          },
+          {
+            "line": "v1",
+            "keyword": "longer",
+            "action": "show"
+          },
+          {
+            "line": "v2",
+            "keyword": "extend",
+            "action": "show"
+          },
+          {
+            "line": "v2",
+            "keyword": "Lambda",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "polling",
+        "template": "bullets",
+        "title": "Polling and limits",
+        "items": [
+          "**Long polling**: wait up to 20 s",
+          "Retention up to **14 days**",
+          "Messages up to **256 KB**",
+          "Bigger: **Amazon S3** pointer"
+        ],
+        "cues": [
+          {
+            "line": "p2",
+            "keyword": "Long",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "fourteen",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "kilobytes",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "pointer",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "A safe consumer",
+        "items": [
+          "Delete only **after** success"
+        ],
+        "code": "resp = sqs.receive_message(QueueUrl=url,\n    MaxNumberOfMessages=10, WaitTimeSeconds=20)\n\nfor msg in resp.get(\"Messages\", []):\n    process(json.loads(msg[\"Body\"]))\n\n    sqs.delete_message(QueueUrl=url,\n        ReceiptHandle=msg[\"ReceiptHandle\"])",
+        "language": "python",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "receives",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "parses",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "delete",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "dlq",
+        "template": "diagram",
+        "title": "Dead-letter queues",
+        "items": [
+          "Queue -> Consumer: fails again",
+          "Queue -> Dead-letter queue: after maxReceiveCount",
+          "Dead-letter queue -> Queue: redrive after the fix"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "fails",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "moves",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "redrive",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Jobs take two minutes, the visibility timeout is 30 seconds, and orders run twice. What's the fix?",
+        "items": [
+          "Switch to short polling",
+          "Raise the visibility timeout",
+          "Lower the retention period",
+          "Turn on long polling"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Raise",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Standard: **at least once**; FIFO: **ordered**",
+          "Receive, process, **delete**",
+          "**Long polling** and **DLQs**"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "standard",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "delete",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "polling",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          ""
+        ],
+        "cues": []
+      }
+    ]
+  }
+}

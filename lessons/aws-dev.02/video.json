@@ -1,0 +1,499 @@
+{
+  "course_slug": "aws-certified-developer-associate",
+  "course_url": "https://webmagicinformatica.com/courses/aws-certified-developer-associate",
+  "lesson_title": "Calling AWS APIs well: pagination, waiters, errors, retries with backoff and serialization",
+  "course_title": "AWS Certified Developer – Associate (DVA-C03) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Calling AWS APIs well: pagination, waiters, errors, retries with backoff and serialization",
+    "description": "Learn how to call AWS APIs from SDK code that holds up in production. See how paginators and waiters work, which errors to retry, how exponential backoff with jitter and idempotent writes make retries safe, and how to serialize JSON, base64 and DynamoDB typed values.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/aws-certified-developer-associate\n\nBrand: WebMagic Informatica\n\n#AWS #boto3 #Serverless #WebMagicInformatica",
+    "tags": [
+      "AWS SDK pagination",
+      "boto3 paginator",
+      "boto3 waiter",
+      "exponential backoff with jitter",
+      "AWS SDK retry mode standard adaptive",
+      "ThrottlingException retry",
+      "idempotent API calls",
+      "DynamoDB TypeSerializer",
+      "AWS developer basics",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "aws-dev.02",
+    "title": "Calling AWS APIs well: pagination, waiters, errors, retries with backoff and serialization",
+    "subtitle": "Pages, waiters, retries and data formats done right",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A script counts the objects in a bucket and always says one thousand. Another job gets throttled, retries instantly, and makes the throttling worse.",
+        "cap": "A script counts the objects in a bucket and always says 1,000. Another job gets throttled, retries instantly, and makes the throttling worse."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Neither is a bug in AWS. Both come from calling the APIs the naive way. Here are the habits that fix them.",
+        "say": "Neither is a bug in A W S. Both come from calling the A P Is the naive way. Here are the habits that fix them."
+      },
+      {
+        "id": "p1",
+        "scene": "pages",
+        "emo": "calm",
+        "text": "List and query operations return results in pages. Amazon S3 returns at most a thousand keys per list call.",
+        "cap": "List and query operations return results in pages. Amazon S3 returns at most 1,000 keys per list call."
+      },
+      {
+        "id": "p2",
+        "scene": "pages",
+        "emo": "calm",
+        "text": "Each response carries a marker for the next page, such as a next token or a last evaluated key. Ignore it, and your code silently misses data."
+      },
+      {
+        "id": "p3",
+        "scene": "pages",
+        "emo": "calm",
+        "text": "An SDK paginator follows those markers for you, so a simple loop sees every page.",
+        "say": "An S D K paginator follows those markers for you, so a simple loop sees every page."
+      },
+      {
+        "id": "p3b",
+        "scene": "pages",
+        "emo": "calm",
+        "text": "DynamoDB is the same. A query or a scan stops after one megabyte of data, and hands you a last evaluated key to continue from."
+      },
+      {
+        "id": "p4",
+        "scene": "pages",
+        "emo": "calm",
+        "text": "Waiters solve a related problem. They poll until a resource is ready, like a bucket that exists or a table that's active."
+      },
+      {
+        "id": "p5",
+        "scene": "pages",
+        "emo": "calm",
+        "text": "A waiter has sensible delays and a limit on attempts built in, so it replaces the hand-written loop with a sleep inside it."
+      },
+      {
+        "id": "e1",
+        "scene": "errors",
+        "emo": "calm",
+        "text": "Next, errors. Client errors, like access denied or a validation error, mean the request itself is wrong. Retrying won't help."
+      },
+      {
+        "id": "e2",
+        "scene": "errors",
+        "emo": "calm",
+        "text": "Throttling and server errors are different. A throttling exception or a service unavailable error is often temporary, so a retry can succeed."
+      },
+      {
+        "id": "e3",
+        "scene": "errors",
+        "emo": "calm",
+        "text": "In Python, both arrive as a client error, and you read the error code to decide what to do."
+      },
+      {
+        "id": "b1",
+        "scene": "backoff",
+        "emo": "calm",
+        "text": "The SDKs already retry the temporary ones. You pick a retry mode, such as standard or adaptive, and a maximum number of attempts.",
+        "say": "The S D Ks already retry the temporary ones. You pick a retry mode, such as standard or adaptive, and a maximum number of attempts."
+      },
+      {
+        "id": "b2",
+        "scene": "backoff",
+        "emo": "calm",
+        "text": "Exponential backoff doubles the wait after each failure, up to a cap. That gives the service room to recover."
+      },
+      {
+        "id": "b3",
+        "scene": "backoff",
+        "emo": "calm",
+        "text": "Jitter adds randomness to each wait. Without it, thousands of clients that failed together all retry together, in waves."
+      },
+      {
+        "id": "b4",
+        "scene": "backoff",
+        "emo": "calm",
+        "text": "It's like a crowd leaving a stadium through staggered exits, instead of everyone rushing the same gate at the same second."
+      },
+      {
+        "id": "c1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Here's what that looks like in boto3. You build a config with the standard retry mode and five attempts.",
+        "say": "Here's what that looks like in boto three. You build a config with the standard retry mode and five attempts."
+      },
+      {
+        "id": "c2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "You also set short connect and read timeouts, so a slow dependency can't hold your code forever."
+      },
+      {
+        "id": "c3",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Then you pass the config when you create the client. Every call on that client now retries with backoff and jitter."
+      },
+      {
+        "id": "c4",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Picture a nightly job that copies orders from a queue into DynamoDB. With this client, a burst of throttling slows the job down instead of failing it."
+      },
+      {
+        "id": "i1",
+        "scene": "idem",
+        "emo": "calm",
+        "text": "Retries bring one risk. If a write succeeded but the response was lost, a retry could do it twice."
+      },
+      {
+        "id": "i2",
+        "scene": "idem",
+        "emo": "calm",
+        "text": "So make writes idempotent, meaning safe to repeat. Use a client token where the API offers one, or a conditional write that refuses a duplicate."
+      },
+      {
+        "id": "i3",
+        "scene": "idem",
+        "emo": "calm",
+        "text": "And plan for graceful degradation: when a dependency keeps failing, serve a cached value or queue the work, instead of failing everything."
+      },
+      {
+        "id": "i4",
+        "scene": "idem",
+        "emo": "calm",
+        "text": "In the nightly job, each order is written with a condition that the order ID doesn't exist yet. If a retry finds it already there, the job treats that as done, not as an error."
+      },
+      {
+        "id": "s1",
+        "scene": "serial",
+        "emo": "calm",
+        "text": "Last, serialization. Your code and AWS exchange text, so you convert in both directions.",
+        "say": "Last, serialization. Your code and A W S exchange text, so you convert in both directions."
+      },
+      {
+        "id": "s2",
+        "scene": "serial",
+        "emo": "calm",
+        "text": "Most bodies and events are JSON. Write dates as ISO 8601 strings, and put binary data in base64, the way Kinesis records arrive.",
+        "say": "Most bodies and events are Jason. Write dates as I S O eight six oh one strings, and put binary data in base sixty-four, the way Kinesis records arrive."
+      },
+      {
+        "id": "s3",
+        "scene": "serial",
+        "emo": "calm",
+        "text": "DynamoDB's low-level API uses typed values, like N for a number. A type serializer, or the table resource, converts them for you."
+      },
+      {
+        "id": "s4",
+        "scene": "serial",
+        "emo": "calm",
+        "text": "One more detail: numbers come back from DynamoDB as decimals, not floats, so convert them before doing maths or returning JSON."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A call fails with access denied. Should your code retry it with exponential backoff?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "No. Access denied is a client error, so the request will fail the same way every time. Fix the permissions instead."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, use paginators for lists and queries, and waiters instead of sleep loops."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Retry throttling and server errors with exponential backoff and jitter, never client errors."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Make writes idempotent, and serialize carefully: JSON, base64 for binary, and typed DynamoDB values.",
+        "say": "Make writes idempotent, and serialize carefully: Jason, base sixty-four for binary, and typed DynamoDB values."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Remember: if a result stops at exactly a thousand items, look for the next page marker first.",
+        "cap": "Remember: if a result stops at exactly 1,000 items, look for the next page marker first."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Calling AWS APIs well: pagination, waiters, errors, retries with backoff and serialization",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "pages",
+        "template": "bullets",
+        "title": "Pages and waiters",
+        "items": [
+          "Results come in **pages**",
+          "A marker points to the **next** page",
+          "**Paginators** follow the markers",
+          "**Waiters** poll until ready"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "pages",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "marker",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "paginator",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "Waiters",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "errors",
+        "template": "compare",
+        "title": "Which errors to retry",
+        "items": [
+          "Don't retry | Retry with backoff",
+          "AccessDenied | ThrottlingException",
+          "ValidationException | ServiceUnavailable",
+          "Fix the request | Often temporary"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "Client",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "Throttling",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "decide",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "backoff",
+        "template": "diagram",
+        "title": "Backoff with jitter",
+        "items": [
+          "Call -> Throttled",
+          "Throttled -> Wait about 100 ms",
+          "Wait about 100 ms -> Retry",
+          "Retry -> Wait about 200 ms: plus jitter"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "retry",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "doubles",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "Jitter",
+            "action": "show"
+          },
+          {
+            "line": "b4",
+            "keyword": "staggered",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "Retry settings in boto3",
+        "items": [
+          "**standard**: backoff with jitter",
+          "Timeouts stop slow calls"
+        ],
+        "code": "import boto3\nfrom botocore.config import Config\n\ncfg = Config(\n    retries={\"mode\": \"standard\", \"max_attempts\": 5},\n    connect_timeout=2, read_timeout=5)\n\nddb = boto3.client(\"dynamodb\", config=cfg)",
+        "language": "python",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "standard",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "timeouts",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "client",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "idem",
+        "template": "bullets",
+        "title": "Safe retries",
+        "items": [
+          "Lost responses cause **duplicates**",
+          "Make writes **idempotent**",
+          "Use **client tokens** or conditions",
+          "Degrade **gracefully**"
+        ],
+        "cues": [
+          {
+            "line": "i1",
+            "keyword": "twice",
+            "action": "show"
+          },
+          {
+            "line": "i2",
+            "keyword": "idempotent",
+            "action": "show"
+          },
+          {
+            "line": "i2",
+            "keyword": "token",
+            "action": "show"
+          },
+          {
+            "line": "i3",
+            "keyword": "graceful",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "serial",
+        "template": "bullets",
+        "title": "Serializing data",
+        "items": [
+          "**JSON** bodies and events",
+          "Dates as **ISO 8601**",
+          "Binary as **base64**",
+          "DynamoDB **typed** values"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "serialization",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "dates",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "binary",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "typed",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A call fails with AccessDenied. Should your code retry it with exponential backoff?",
+        "items": [
+          "Yes, with jitter added",
+          "No, fix the permissions instead",
+          "Yes, but only once",
+          "Yes, in adaptive retry mode"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "client",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**Paginators** and **waiters**",
+          "Retry throttling with **backoff and jitter**",
+          "Make writes **idempotent**",
+          "Serialize carefully"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "paginators",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Retry",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "idempotent",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "serialize",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          ""
+        ],
+        "cues": []
+      }
+    ]
+  }
+}
