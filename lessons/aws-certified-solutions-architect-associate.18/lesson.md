@@ -62,7 +62,7 @@ Click events go to a Kinesis data stream (on-demand mode, partition key = user I
 
 ## Exam tips
 
-- SAA-C03 questions about "real-time processing", "multiple consumers" or "replay" point to Kinesis Data Streams.
+- Scenario questions about "real-time processing", "multiple consumers" or "replay" point to Kinesis Data Streams.
 - "Load streaming data into S3, Redshift or OpenSearch with minimal operational overhead" points to Amazon Data Firehose.
 - "Convert to Parquet or ORC before storing in S3" points to Firehose format conversion.
 - "Existing Apache Kafka" points to Amazon MSK; "no capacity to manage" adds MSK Serverless.

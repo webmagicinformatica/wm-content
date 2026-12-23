@@ -64,7 +64,7 @@ Amazon EMR runs open source big data frameworks: Apache Spark, Hadoop, Hive, Pre
 
 ## Exam tips
 
-- SAA-C03 questions about "data warehouse", "complex analytical SQL over large datasets" or "OLAP" point to Redshift.
+- Scenario questions about "data warehouse", "complex analytical SQL over large datasets" or "OLAP" point to Redshift.
 - "Query S3 data from Redshift without loading it" points to Redshift Spectrum.
 - "Existing Hadoop or Spark jobs" points to EMR; "serverless ETL with least overhead" points to Glue.
 - "Cost-effective EMR processing" points to Spot Instances for task nodes.

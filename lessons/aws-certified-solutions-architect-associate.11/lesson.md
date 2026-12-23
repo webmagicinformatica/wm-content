@@ -62,7 +62,7 @@ Asynchronous systems are harder to follow, because one request touches many serv
 
 ## Exam tips
 
-- SAA-C03 questions that say "decouple" or "loosely coupled" usually want SQS, SNS or EventBridge between components.
+- Scenario questions that say "decouple" or "loosely coupled" usually want SQS, SNS or EventBridge between components.
 - "A spike of requests overwhelms the back end" points to queue-based load levelling with SQS.
 - "Process files as soon as they are uploaded to S3" points to S3 event notifications with Lambda or SQS.
 - "Several services each need the same event" points to SNS fan-out or EventBridge rules.

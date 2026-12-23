@@ -60,7 +60,7 @@ A relational design that is limited by write volume is often a signal to conside
 
 ## Exam tips
 
-- SAA-C03 questions mentioning a "social graph" or "relationships between entities" point to Neptune.
+- Scenario questions mentioning a "social graph" or "relationships between entities" point to Neptune.
 - "MongoDB-compatible" points to DocumentDB; "Cassandra" to Keyspaces.
 - "IoT sensor data" or "time series" points to Timestream.
 - "Data warehouse", "complex analytical queries" or "OLAP" points to Redshift, never to RDS.

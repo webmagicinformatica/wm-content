@@ -72,7 +72,7 @@ Runs on premises (VM or hardware appliance) and gives local applications access 
 
 ## Exam tips
 
-- SAA-C03 questions give data size and bandwidth: calculate the time first; if it misses the deadline, choose offline transfer.
+- Scenario questions give data size and bandwidth: calculate the time first; if it misses the deadline, choose offline transfer.
 - "Migrate or regularly sync NFS or SMB file shares to S3, EFS or FSx" points to DataSync.
 - "Partners must keep using SFTP" points to AWS Transfer Family.
 - "On-premises applications need local access to data stored in S3" points to S3 File Gateway; "replace physical tape" points to Tape Gateway.
