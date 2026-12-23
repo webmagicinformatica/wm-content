@@ -99,7 +99,7 @@ systemctl show -p CPUQuotaPerSecUSec -p MemoryMax report.service
 
 ## History with sar
 
-`top` shows only now. The `sysstat` package records history: install it and turn its collection on (on Ubuntu check `/etc/default/sysstat`, then run `systemctl enable --now sysstat`). Later, `sar -u` shows CPU use, `sar -r` memory and `sar -q` the load, for each interval of the day.
+`top` shows only now. The `sysstat` package records history: install it and turn its collection on with `sudo systemctl enable --now sysstat sysstat-collect.timer` (the timer takes a sample every ten minutes). Later, `sar -u` shows CPU use, `sar -r` memory and `sar -q` the load, for each interval of the day.
 
 ## Worked example
 

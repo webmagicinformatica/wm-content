@@ -33,7 +33,7 @@ alice       hard    nproc     100
 *           soft    core      0
 ```
 
-- **domain**: a user name, `@group` for every member of a group (primary or supplementary), or `*` for all users. The `*` wildcard does not apply to root; name `root` explicitly if needed.
+- **domain**: a user name, `@group` for every member of a group (primary or supplementary), or `*` for all users. On Debian and Ubuntu, `*` and `@group` lines do not apply to root, so name `root` explicitly if needed; on the RHEL family they do.
 - **type**: `soft`, `hard`, or `-` for both.
 - **item**: what is limited.
 - **value**: a number, or `unlimited`.
@@ -99,7 +99,7 @@ EOF
 su - alice -c 'ulimit -u; ulimit -Sn'
 ```
 
-The test prints `50` and `2048`. `ulimit -u` shows the soft value, and pam_limits lowers the soft limit to the hard one when the hard limit is lower, so the hard `nproc` of 50 shows up there too.
+The test prints `50` and `2048`. `ulimit -u` shows the soft value, and pam_limits lowers the soft limit to the hard one when the hard limit is lower, so the hard `nproc` of 50 shows up there too. If a value does not show up, check that the file name ends in `.conf`, that `id alice` lists the group, and that the soft value is not above the hard limit, which pam_limits would lower it to.
 
 ## Try it
 

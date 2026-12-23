@@ -578,7 +578,7 @@ S.append({
             "Keep the drop-in or remove it and restart SSH; the next labs use port 22."),
         LAB("Lab: Filter, redirect and NAT with nftables", 5, 15,
             ["On node2, write /etc/nftables.conf with an inet filter table that allows established traffic, ssh, ICMP and tcp port 8080, and drops other input.",
-             "Add a nat table that redirects tcp port 80 to 8080.",
+             "Add a nat table that sends tcp port 80 to the web container (dnat to its fixed address; redirect to :8080 only for a rootless one).",
              "Load it, enable the nftables service and check nft list ruleset.",
              "From node1, check that curl http://node2 reaches the container on 8080 and that port 9000 is blocked."],
             "nft list ruleset on node2 shows both tables after a reboot, curl http://node2 answers and nc -zv node2 9000 fails.",

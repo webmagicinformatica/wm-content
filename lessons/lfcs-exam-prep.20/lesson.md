@@ -122,7 +122,7 @@ ip -br a show ens3
 
 ## Exam tips
 
-- A task that says "persistent" is graded after a reboot. Use Netplan or `nmcli con mod`, not `ip addr add`.
+- A task that says "persistent" is graded on the end state, which may be checked after a reboot. Use Netplan or `nmcli con mod`, not `ip addr add`.
 - On Netplan, run `netplan try` (or at least `netplan generate`) before `netplan apply`, and fix file permissions to 600.
 - With `nmcli`, remember `ipv4.method manual` and `nmcli con up`; without them the profile changes but the interface does not.
 - Verify both families: `ip -br a`, `ip route`, `ip -6 route` and a `ping -6`.

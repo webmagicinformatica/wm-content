@@ -87,10 +87,10 @@ You remount `/` read-write, copy the right UUID from `blkid`, add `nofail`, run 
 
 On a test VM, with a practice disk you can lose (a loop device is enough):
 
-1. `sudo truncate -s 200M /root/try.img`, then `sudo losetup -f --show /root/try.img` (it prints a device such as `/dev/loop3`).
+1. `sudo truncate -s 200M /root/try.img`, then `sudo losetup -f --show /root/try.img`. It prints a device such as `/dev/loop3`; the steps below use that name, so replace it with yours.
 2. `sudo mkfs.ext4 /dev/loop3` and `sudo e2fsck -fn /dev/loop3`: no errors.
 3. `sudo mkdir /mnt/try` and add `/dev/loop3 /mnt/try ext4 defaults,nofail 0 0` to `/etc/fstab`; run `sudo systemctl daemon-reload`, `sudo findmnt --verify` and `sudo mount -a`.
-4. Change the device to `/dev/loop99`, run `sudo findmnt --verify` again and read the error.
+4. Change the device to `/dev/loop99` and run `sudo findmnt --verify` again. It reports `[W] unreachable source`: only a warning, because `nofail` tells the boot it can do without this mount. Without `nofail` the same line is an `[E]` error.
 5. Clean up: `sudo umount /mnt/try`, remove the line, `sudo systemctl daemon-reload`, `sudo losetup -d /dev/loop3`, `sudo rm /root/try.img`.
 
 ## Exam tips

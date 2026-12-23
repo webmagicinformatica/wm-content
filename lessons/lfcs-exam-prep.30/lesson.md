@@ -91,7 +91,7 @@ Take the layers down from the top:
 3. `sudo vgremove vgdata`, once it has no LVs.
 4. `sudo pvremove /dev/loop4 /dev/loop5p1`.
 
-Running them out of order fails with a clear message, for example `vgremove` asks to remove each LV first, and `pvremove` refuses a PV that still belongs to a VG.
+Out of order, LVM stops you or asks first: `lvremove` and `vgremove` refuse a volume whose filesystem is still mounted, `vgremove` on a group that still holds volumes asks you to confirm removing each of them, and `pvremove` refuses a PV that still belongs to a VG.
 
 ## Worked example
 

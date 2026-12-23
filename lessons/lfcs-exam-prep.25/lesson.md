@@ -125,7 +125,7 @@ sudo systemctl enable nftables
 sudo nft list ruleset
 ```
 
-From node1, `curl http://node2` now reaches the service on 8080, and a connection to any other port times out.
+From node1, `curl http://node2` now reaches the service on 8080, and a connection to any other port times out. One exception: if the service on 8080 is a rootful container that Podman publishes with its own DNAT rule, a redirect to 8080 never reaches it, because a connection gets only one destination NAT. Then send port 80 straight to the container's address with `dnat`, as the lab does.
 
 ## Try it
 

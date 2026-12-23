@@ -45,7 +45,7 @@ The first command for most LVM tasks is a look, not a change: `lsblk`, then `pvs
 | Find files | `find / -user alice -size +1M` | `> /root/list.txt` as asked | `cat` the file |
 | Service problem | `systemctl status`, `journalctl -u NAME -b` | fix, `enable --now` | `is-active`, `is-enabled` |
 | Slow system | `uptime`, `top`, `ps aux --sort=-%cpu` | a drop-in with `CPUQuota=` or `MemoryMax=` | `systemctl show -p CPUQuotaPerSecUSec NAME` |
-| Disk full | `df -h`, `df -i`, `du -xh --max-depth=1 / | sort -h` | remove or rotate the cause | `df -h` |
+| Disk full | `df -h`, `df -i`, `du -xh --max-depth=1 /`, sorted with `sort -h` | remove or rotate the cause | `df -h` |
 | Deleted but open | `lsof +L1` | restart the process | `df -h` |
 | Service constraints | `systemctl cat NAME`, `ss -tulpn` | config, firewall and SELinux together | a test request |
 | Certificate | `openssl req -x509 -newkey rsa:2048 -nodes -keyout KEY -out CRT -days 365 -subj ... -addext subjectAltName=...` | key at mode 600 | `openssl x509 -in CRT -noout -text` |

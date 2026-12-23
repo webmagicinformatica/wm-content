@@ -1,0 +1,116 @@
+{
+  "section": "Storage: partitions, filesystems, LVM and swap",
+  "title": "Storage: partitions, filesystems, LVM and swap: Section Quiz",
+  "questions": [
+    {
+      "question": "You must create six partitions on a new 4 TB data disk. Which partition table should you choose?",
+      "options": [
+        "MBR, because it supports any disk size",
+        "MBR with all six as primary partitions",
+        "No table: partitions can be made without one",
+        "GPT, because it allows 128 partitions and large disks"
+      ],
+      "correct_index": 3,
+      "explanation": "GPT allows 128 partitions by default and disks far beyond 2 TiB. MBR is limited to four primary partitions and about 2 TiB with 512-byte sectors, so it can't hold six primaries or address the whole disk."
+    },
+    {
+      "question": "You wrote a new partition table with fdisk, but lsblk does not show the new partition yet. What should you run first?",
+      "options": [
+        "partprobe on the disk",
+        "mkfs on the whole disk",
+        "systemctl daemon-reload",
+        "losetup -d on the disk"
+      ],
+      "correct_index": 0,
+      "explanation": "partprobe asks the kernel to read the partition table again, so the new partition appears without a reboot. daemon-reload only makes systemd re-read unit files and fstab; it does not change the kernel's view of the disk."
+    },
+    {
+      "question": "In the fstab line `UUID=5b1f... /data xfs noatime,nofail 0 0`, what does the last field control?",
+      "options": [
+        "The order in which fsck checks filesystems at boot",
+        "How many days to keep a backup of the filesystem",
+        "The order in which filesystems are mounted",
+        "Whether users may mount the filesystem"
+      ],
+      "correct_index": 0,
+      "explanation": "The sixth field is the fsck pass number: 1 for the root filesystem, 2 for others, 0 to skip, which suits XFS because it checks itself at mount time. Mount order is not set by this field; the fifth field is the old dump flag."
+    },
+    {
+      "question": "You added a line for a new disk to /etc/fstab. What is the safest way to test it before a reboot?",
+      "options": [
+        "Reboot and check whether the server comes back",
+        "Run findmnt --verify, then systemctl daemon-reload and mount -a",
+        "Run blkid and compare the UUIDs by eye",
+        "Run fsck on every filesystem listed in fstab"
+      ],
+      "correct_index": 1,
+      "explanation": "findmnt --verify checks every fstab line, and mount -a mounts what is not yet mounted, so errors show up now instead of at boot. Rebooting to test can leave the server in emergency mode, which is a serious problem on a machine without a console."
+    },
+    {
+      "question": "A logical volume under an XFS filesystem mounted on /srv was made bigger, but df -h still shows the old size. Which command fixes it?",
+      "options": [
+        "xfs_growfs /srv",
+        "tune2fs -l on the device",
+        "xfs_admin -L srv on the device",
+        "resize2fs /srv"
+      ],
+      "correct_index": 0,
+      "explanation": "xfs_growfs grows a mounted XFS filesystem and takes the mount point. resize2fs is the tool for ext4 and takes the device, so it doesn't apply here."
+    },
+    {
+      "question": "In which order do you build LVM storage from new disks?",
+      "options": [
+        "lvcreate, then vgcreate, then pvcreate",
+        "vgcreate, then pvcreate, then lvcreate",
+        "pvcreate, then vgcreate, then lvcreate",
+        "pvcreate, then lvcreate, then vgcreate"
+      ],
+      "correct_index": 2,
+      "explanation": "Disks become physical volumes, physical volumes are pooled into a volume group, and logical volumes are cut from the group. A volume group can't be created from disks that are not yet physical volumes, and a logical volume needs a group."
+    },
+    {
+      "question": "What does the -r option add to `lvextend -L +1G -r /dev/vgdata/lvweb`?",
+      "options": [
+        "It restarts the services that use the volume",
+        "It reserves the space without using it yet",
+        "It reduces the volume if the disk is full",
+        "It resizes the filesystem after growing the volume"
+      ],
+      "correct_index": 3,
+      "explanation": "-r (--resizefs) runs the right resize tool, resize2fs or xfs_growfs, after the volume grows, so df shows the new size. Without it, only the volume grows and the filesystem keeps its old size."
+    },
+    {
+      "question": "A task asks you to shrink an XFS logical volume from 2 GB to 1 GB. What is the correct approach?",
+      "options": [
+        "Run xfs_growfs with a smaller size",
+        "Back up the data, recreate a smaller filesystem, restore",
+        "Run resize2fs with a smaller size, then lvreduce",
+        "Unmount it and run lvreduce -r -L 1G"
+      ],
+      "correct_index": 1,
+      "explanation": "XFS can grow but cannot be shrunk at all, so the only way is to back up, make a new, smaller filesystem and restore. lvreduce -r works for ext4, which can shrink while unmounted, but not for XFS."
+    },
+    {
+      "question": "You take a 200 MB LVM snapshot of a busy 5 GB volume and leave it for a week. Later lvs shows the snapshot's Data% at 100. What does that mean?",
+      "options": [
+        "The snapshot holds a full copy of the volume",
+        "The snapshot filled up and is no longer valid",
+        "The origin volume has run out of space",
+        "The snapshot is complete and ready to merge"
+      ],
+      "correct_index": 1,
+      "explanation": "A snapshot stores the old copies of blocks that change on the origin; when that space reaches 100%, the snapshot becomes invalid and useless. The origin is not affected, and a snapshot never holds a full copy unless it is sized for one."
+    },
+    {
+      "question": "You created /swapfile with fallocate, chmod 600, mkswap and swapon, and swapon --show lists it. What makes it survive a reboot?",
+      "options": [
+        "Setting vm.swappiness in /etc/sysctl.d",
+        "Running mkswap again with the -p option",
+        "A line `/swapfile none swap defaults 0 0` in /etc/fstab",
+        "Running swapon -a once more"
+      ],
+      "correct_index": 2,
+      "explanation": "swapon only lasts until the next reboot; the fstab line makes it permanent, and swapon -a then tests that line. vm.swappiness only changes how eagerly the kernel swaps, not which swap areas exist."
+    }
+  ]
+}

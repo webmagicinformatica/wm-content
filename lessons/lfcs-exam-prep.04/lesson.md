@@ -67,7 +67,7 @@ find /usr/share/doc -iname '*example*' | head
 zless /usr/share/doc/<package>/README.gz
 ```
 
-What you find depends on the package and the distribution: Ubuntu compresses many of these files with gzip, so read them with `zless` or `zcat`. Look here for services such as chrony, nftables and SSSD, where a working sample file is quicker to adapt than writing one from scratch. Some packages ship samples elsewhere under `/usr/share`, such as `/usr/share/nftables` on some systems.
+What you find depends on the package and the distribution: Ubuntu compresses many of these files with gzip, so read them with `zless` or `zcat`. Look here for services such as chrony, nftables and SSSD, where a working sample file is quicker to adapt than writing one from scratch. Some packages keep samples elsewhere under `/usr/share`, so `find /usr/share -iname '*example*'` is worth a try too.
 
 On a minimized Ubuntu image, man pages and documentation may be stripped out. If `man` tells you the system has been minimized, `sudo unminimize` restores them.
 
@@ -102,7 +102,7 @@ The search lands on the text about step values: `*/15` in the minute field means
 
 ## Try it
 
-1. Run `man -f passwd` and note the two sections.
+1. Run `man -f passwd` and note the sections: `1` for the command and `5` for the file (OpenSSL may add `1ssl`).
 2. Open `man 5 fstab`, search `/nofail`, and read the definition. Press `q`.
 3. Run `apropos "logical volume"`. If it says "nothing appropriate", run `sudo mandb` and try again.
 4. Run `ls /usr/share/doc | wc -l` to see how many packages left documents.

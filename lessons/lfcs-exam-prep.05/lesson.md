@@ -28,7 +28,7 @@ On Debian and Ubuntu, `adduser` is a friendly, interactive wrapper: it creates t
 
 ```text
 /etc/passwd   maria:x:2001:1500:Maria Lopez:/home/maria:/bin/bash
-/etc/shadow   maria:<hash>:20444:0:99999:7:::21183
+/etc/shadow   maria:<hash>:20444:0:99999:7::21183:
 /etc/group    devops:x:3000:alice,maria
 /etc/gshadow  devops:!::alice,maria
 ```

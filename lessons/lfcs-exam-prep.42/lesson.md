@@ -33,9 +33,9 @@ Changing a service's port means changing three things together:
 |---|---|---|
 | Application config | `listen 8081;` in the nginx site | `listen 8081;` in `/etc/nginx/nginx.conf` or `conf.d` |
 | Firewall | `sudo ufw allow 8081/tcp` (if ufw is active) | `sudo firewall-cmd --permanent --add-port=8081/tcp`, then `--reload` |
-| Security policy | usually nothing for AppArmor | `sudo semanage port -a -t http_port_t -p tcp 8081` |
+| Security policy | usually nothing for AppArmor | `sudo semanage port -a -t http_port_t -p tcp PORT` |
 
-If `semanage` reports that the port is already defined, it belongs to another type: use `-m` instead of `-a` to change it.
+Check the port first with `semanage port -l | grep -w PORT`. If it already has a type, `-a` fails with "already defined": use `-m` instead of `-a` to change it. Port 8081 is such a case, because the policy already labels it `transproxy_port_t`.
 
 ## Files: ownership and permissions
 
@@ -89,7 +89,7 @@ On Ubuntu, **AppArmor** confines programs that have a profile. `sudo aa-status` 
 
 ## Worked example
 
-On rocky1, nginx must listen on port 8081. You add `listen 8081;`, and `nginx -t` passes, but the restart fails. `journalctl -u nginx -e` shows "Permission denied" on binding the port, and `ausearch -m AVC -ts recent` shows a denial for port 8081. `semanage port -a -t http_port_t -p tcp 8081` fixes the policy, `firewall-cmd --permanent --add-port=8081/tcp` and `firewall-cmd --reload` open the firewall, and after a restart `curl -I http://rocky1:8081` returns `200 OK`.
+On rocky1, nginx must listen on port 8081. You add `listen 8081;`, and `nginx -t` passes, but the restart fails. `journalctl -u nginx -e` shows "Permission denied" on binding the port, and `ausearch -m AVC -ts recent` shows a denial for port 8081. `semanage port -l | grep -w 8081` shows that 8081 is already labelled `transproxy_port_t`, so `semanage port -m -t http_port_t -p tcp 8081` fixes the policy, `firewall-cmd --permanent --add-port=8081/tcp` and `firewall-cmd --reload` open the firewall, and after a restart `curl -I http://rocky1:8081` returns `200 OK`.
 
 ## Try it
 
