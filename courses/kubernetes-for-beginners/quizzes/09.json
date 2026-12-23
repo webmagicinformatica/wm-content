@@ -1,0 +1,116 @@
+{
+  "section": "Packaging and delivery: Helm, Kustomize and GitOps",
+  "title": "Packaging and delivery: Helm, Kustomize and GitOps: Section Quiz",
+  "questions": [
+    {
+      "question": "In Helm, what is a release?",
+      "options": [
+        "A tagged version of the chart's templates stored in a Git branch",
+        "One installed instance of a chart, with its own name and revisions",
+        "A packaged chart file that has been uploaded to a chart repository",
+        "The values file that a team keeps for each of its environments"
+      ],
+      "correct_index": 1,
+      "explanation": "A chart is the package, values customise it, and a release is one installation of it, tracked through revisions. The same chart can be installed many times as different releases."
+    },
+    {
+      "question": "How do you install a chart that is published to an OCI registry rather than a classic chart repository?",
+      "options": [
+        "Turn the registry into a chart repository by uploading an index file to it",
+        "Install it directly from its `oci://` URL with a pinned `--version`",
+        "Run `helm repo add` with the registry URL, then `helm repo update` before installing",
+        "Download the image with `docker pull`, then run `helm install` on the tarball"
+      ],
+      "correct_index": 1,
+      "explanation": "Charts in OCI registries are referenced directly with an `oci://` URL, with no `helm repo add`. Classic repositories are added by name first and then installed as `repo/chart`."
+    },
+    {
+      "question": "A deployment job should install a release the first time and upgrade it afterwards. After a bad upgrade you want the previous version. Which commands fit?",
+      "options": [
+        "`helm template | kubectl apply` each time, then `kubectl rollout undo` everywhere",
+        "`helm install --replace` each time, then `helm uninstall` and install again",
+        "`helm upgrade --install` each time, then `helm history` and `helm rollback`",
+        "`helm upgrade --force` each time, then `helm get values` to restore it"
+      ],
+      "correct_index": 2,
+      "explanation": "`helm upgrade --install` creates the release if it is missing and upgrades it otherwise. `helm history` lists revisions and `helm rollback` installs an earlier one as a new revision."
+    },
+    {
+      "question": "Why do teams pin a chart's version (`--version 1.4.0`) when installing third-party charts?",
+      "options": [
+        "Pinning lets the chart ignore the values you pass to it",
+        "Pinned charts render faster, because Helm caches their templates locally",
+        "So the same chart installs every time and upgrades are deliberate",
+        "Helm refuses any install without a pinned version in its recent releases"
+      ],
+      "correct_index": 2,
+      "explanation": "Without a pinned version, a new chart release can change what gets installed the next time the job runs. Pinning makes installs repeatable and turns upgrades into reviewed changes."
+    },
+    {
+      "question": "In Kustomize, how do `dev` and `prod` differ from the base?",
+      "options": [
+        "Overlays are Helm charts that Kustomize renders before applying the base",
+        "Each overlay points to the base and adds only its own changes",
+        "The base holds templates with placeholders, and overlays fill in values",
+        "Each is a full copy of every manifest, edited by hand for its environment"
+      ],
+      "correct_index": 1,
+      "explanation": "Kustomize works on plain YAML: overlays reference a base and layer changes on top with patches, image overrides, replica counts and other transformers. It has no template language."
+    },
+    {
+      "question": "You use a `configMapGenerator`, change one of its values and apply the overlay. What happens to the Pods that use the ConfigMap?",
+      "options": [
+        "Nothing, because changes to a ConfigMap never reach any running Pods",
+        "The existing ConfigMap is updated in place, and the Pods all restart at once",
+        "Kustomize deletes the old Pods first and then creates the ConfigMap again",
+        "A new ConfigMap with a new hash suffix is made, and new Pods roll out"
+      ],
+      "correct_index": 3,
+      "explanation": "The generator puts a hash of the content in the name and updates every reference, so the Pod template changes and a rolling update starts. This is why generators are a simple way to roll out config changes."
+    },
+    {
+      "question": "A team packages one in-house app for three environments and wants to keep plain YAML without a template language. Another team publishes an app for many outside users with dozens of options. Which tools fit?",
+      "options": [
+        "Helm for the in-house app, and Kustomize for the app published to outsiders",
+        "Kustomize for both, because Helm charts can't be shared with others",
+        "Neither, because both cases need a separate tool for each environment",
+        "Kustomize for the in-house app, a Helm chart for the published one"
+      ],
+      "correct_index": 3,
+      "explanation": "Kustomize suits a few environments of your own app in plain YAML, and Helm suits packaging an app with many options and versioned releases for others. Many teams combine them."
+    },
+    {
+      "question": "Which statement matches the GitOps principles?",
+      "options": [
+        "Desired state is declarative, versioned, pulled and continuously reconciled",
+        "A CI pipeline pushes every commit to the cluster with admin credentials kept in CI",
+        "Git stores only the application code, while cluster settings live in the cluster",
+        "Engineers apply changes by hand and record them in Git afterwards"
+      ],
+      "correct_index": 0,
+      "explanation": "GitOps keeps declarative desired state in a versioned store such as Git, and software agents pull it and reconcile the cluster continuously. Manual changes and push-only pipelines don't meet those principles."
+    },
+    {
+      "question": "What is a security advantage of pull-based GitOps over a CI pipeline that pushes to the cluster?",
+      "options": [
+        "The in-cluster agent fetches changes, so CI holds no cluster credentials",
+        "Pull-based tools encrypt every manifest that they find in the Git repository",
+        "Push-based pipelines can't deploy to more than one cluster at the same time",
+        "Pull-based tools never need any access to the Git repository at all"
+      ],
+      "correct_index": 0,
+      "explanation": "With pull, an agent inside the cluster reads from Git and applies changes itself, so no outside system holds cluster credentials. The agent still needs read access to the repository."
+    },
+    {
+      "question": "Someone scales a Deployment by hand in a cluster managed by a GitOps agent. What usually happens?",
+      "options": [
+        "The agent sees the drift from Git and reverts it, if self-healing is on",
+        "The agent stops syncing that Deployment until someone deletes and recreates it",
+        "Nothing happens; GitOps agents only ever act when a new commit arrives in Git",
+        "The hand change becomes the new desired state and is written to Git"
+      ],
+      "correct_index": 0,
+      "explanation": "Continuous reconciliation compares the cluster with Git and can undo manual changes, which are drift. Durable changes go through a commit, so they are reviewed and recorded."
+    }
+  ]
+}

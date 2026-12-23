@@ -1,0 +1,116 @@
+{
+  "section": "Operating in production",
+  "title": "Operating in production: Section Quiz",
+  "questions": [
+    {
+      "question": "A Pod restarted at 03:00. Which source tells you what Kubernetes did, which tells you what the app printed, and which shows its CPU over the night?",
+      "options": [
+        "Logs for Kubernetes actions, events for app output, kubectl describe for CPU history",
+        "kubectl top for Kubernetes actions, metrics for app output, events for CPU history",
+        "Metrics for the cluster's actions, events for the app's output, logs for its CPU history",
+        "Events for cluster actions, container logs for app output, metrics for CPU"
+      ],
+      "correct_index": 3,
+      "explanation": "Events record what the cluster did, such as kills and restarts, and expire after a while; logs are what the app wrote; metrics are numbers over time. `kubectl top` only shows current usage, not history."
+    },
+    {
+      "question": "What is the difference between metrics-server and kube-state-metrics?",
+      "options": [
+        "metrics-server: current CPU and memory; kube-state-metrics: object state as metrics",
+        "metrics-server stores months of history, while kube-state-metrics shows only the last minute",
+        "They are two names for exactly the same component in different Kubernetes distributions",
+        "kube-state-metrics replaces the API server; metrics-server replaces etcd"
+      ],
+      "correct_index": 0,
+      "explanation": "metrics-server serves the resource Metrics API used by `kubectl top` and the HPA, with no history. kube-state-metrics turns object state, such as restarts or desired replicas, into metrics that Prometheus scrapes and stores."
+    },
+    {
+      "question": "Which order of steps does the troubleshooting method follow?",
+      "options": [
+        "Read the logs, restart the Pod, and read the events only if it fails again",
+        "get, describe and events, then logs (with --previous), then dependencies",
+        "Delete the Pod, then the Deployment, and only then look at the logs that remain",
+        "Check the node first, then the cluster version, then the app"
+      ],
+      "correct_index": 1,
+      "explanation": "Start with what the cluster reports (`get`, `describe`, events), then the app's own output (`logs`, `--previous`), and finally what the Pod depends on: Services, DNS, NetworkPolicies and config. Restarting first destroys evidence."
+    },
+    {
+      "question": "Which pairing of status and likely cause is correct?",
+      "options": [
+        "Pending: the app exits with an error a moment after its container starts",
+        "CrashLoopBackOff: no node in the cluster has enough CPU for the Pod's request",
+        "Pending: the image tag doesn't exist in the registry that the Pod uses",
+        "ImagePullBackOff: wrong image name or tag, or missing pull credentials"
+      ],
+      "correct_index": 3,
+      "explanation": "Pull failures show as ErrImagePull and ImagePullBackOff, scheduling problems as Pending, and a container that keeps exiting as CrashLoopBackOff. The status points you to the right evidence."
+    },
+    {
+      "question": "A new Pod shows `CreateContainerConfigError`. What is the most likely cause?",
+      "options": [
+        "The image was built for a different CPU architecture than the node",
+        "It references a missing ConfigMap or Secret, or a missing key in one",
+        "The container's memory limit is lower than its memory request",
+        "The node ran out of disk space while it was pulling the container image"
+      ],
+      "correct_index": 1,
+      "explanation": "The kubelet can't build the container's configuration, most often because a referenced ConfigMap, Secret or key is missing. `kubectl describe pod` names the missing object or key."
+    },
+    {
+      "question": "A running Pod's image has no shell or tools, and you need to inspect its network. What do you use?",
+      "options": [
+        "`kubectl logs --previous`, which also opens a shell in the last container that ran",
+        "`kubectl cp` to copy a shell binary into the container's root filesystem",
+        "`kubectl debug` with an ephemeral tools container targeting the app",
+        "`kubectl exec` with `sh`, after restarting the Pod with a special debug flag"
+      ],
+      "correct_index": 2,
+      "explanation": "`kubectl debug` adds an ephemeral container, such as busybox, to the running Pod without restarting it; `--target` shares the app container's process namespace. In a restricted namespace, use a matching profile such as `--profile=restricted`."
+    },
+    {
+      "question": "What is the difference between a CustomResourceDefinition and an operator?",
+      "options": [
+        "A CRD adds a new API type; an operator is a controller acting on it",
+        "They are exactly the same thing, known under two different names",
+        "An operator adds a new API type; a CRD is the program that runs it",
+        "A CRD is a kind of Helm chart, and an operator is the Helm release it creates"
+      ],
+      "correct_index": 0,
+      "explanation": "A CRD only teaches the API server to store and validate a new kind of object. An operator pairs CRDs with a controller that reconciles them, for example to run and back up a database."
+    },
+    {
+      "question": "You are upgrading a cluster from v1.37 to v1.38. Which order is correct?",
+      "options": [
+        "Upgrade all kubelets to v1.38 first, then the control plane",
+        "Upgrade the control plane first, then the nodes, one minor version at a time",
+        "Upgrade nodes and control plane at random, since version skew doesn't matter",
+        "Upgrade the control plane straight from v1.37 to the newest available release"
+      ],
+      "correct_index": 1,
+      "explanation": "Kubelets may be older than the API server but never newer, so the control plane goes first and nodes follow. Control planes move one minor version at a time."
+    },
+    {
+      "question": "How can you find manifests that use APIs removed in the next release before you upgrade?",
+      "options": [
+        "The release notes, kubectl warnings, API server metrics and a scanner",
+        "Run `kubectl version`, which lists every deprecated API that is still in use",
+        "Delete every object older than one year, as their APIs are probably removed",
+        "Wait for the upgrade to finish and then see which objects have disappeared"
+      ],
+      "correct_index": 0,
+      "explanation": "Release notes and the Deprecated API Migration Guide list removals, kubectl prints a `Warning:` when you use a deprecated API, and the API server counts deprecated requests in its metrics. Scanning tools check manifests and Helm releases before they reach the cluster."
+    },
+    {
+      "question": "Which item belongs on a production readiness checklist for a web API on Kubernetes?",
+      "options": [
+        "One single replica, so that its logs are easier to find in one place",
+        "Running as root, so that the app can fix its own files in production when needed",
+        "Several replicas with a PodDisruptionBudget, probes, requests and limits",
+        "Secrets committed to Git, so that every environment uses exactly the same ones"
+      ],
+      "correct_index": 2,
+      "explanation": "Several replicas with a PodDisruptionBudget, probes, and requests and limits keep the API available through failures, rollouts and drains. Running as root and Secrets in Git are the risks the checklist is meant to catch."
+    }
+  ]
+}

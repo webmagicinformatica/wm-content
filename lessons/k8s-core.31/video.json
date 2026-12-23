@@ -1,0 +1,555 @@
+{
+  "course_slug": "kubernetes-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/kubernetes-for-beginners",
+  "lesson_title": "Observing workloads: events, logs, the Metrics API and Prometheus",
+  "course_title": "Kubernetes: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Observing workloads: events, logs, the Metrics API and Prometheus | Kubernetes: Zero to Pro",
+    "description": "Kubernetes gives you three signals: events, logs and metrics. You will learn how to read events and logs with kubectl, what metrics-server and the Metrics API provide, how Prometheus, kube-state-metrics, Grafana and Alertmanager fit together, and which signals to watch first.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/kubernetes-for-beginners\n\nBrand: WebMagic Informatica\n\n#Kubernetes #Observability #DevOps #WebMagicInformatica",
+    "tags": [
+      "kubectl events",
+      "kubectl logs previous",
+      "metrics-server",
+      "kube-state-metrics",
+      "Prometheus Kubernetes monitoring",
+      "Grafana",
+      "Kubernetes observability",
+      "Kubernetes for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-core-observing-workloads",
+    "title": "Observing workloads: events, logs, the Metrics API and Prometheus",
+    "subtitle": "Events, logs and metrics: what each tells you, and the usual monitoring stack",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A user says the app was slow for ten minutes this morning. Now it looks fine. Was a Pod restarted? Did the autoscaler hit its maximum?"
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You can only answer if the cluster recorded what happened. Kubernetes gives you three kinds of signal, and each answers a different question."
+      },
+      {
+        "id": "s1",
+        "scene": "lenses",
+        "emo": "calm",
+        "text": "Think of a building's security office. Events are the incident log book: what Kubernetes did to your objects."
+      },
+      {
+        "id": "s2",
+        "scene": "lenses",
+        "emo": "calm",
+        "text": "Logs are the CCTV footage: what your app itself said while it ran."
+      },
+      {
+        "id": "s3",
+        "scene": "lenses",
+        "emo": "calm",
+        "text": "And metrics are the gauges on the dashboard: how much memory, how many requests, how fast."
+      },
+      {
+        "id": "s4",
+        "scene": "lenses",
+        "emo": "calm",
+        "text": "Each one answers a different question, so when something goes wrong, you usually need all three."
+      },
+      {
+        "id": "e1",
+        "scene": "events",
+        "emo": "calm",
+        "text": "Events are short records: scheduled, image pulled, container killed, probe failed. kubectl events, with the for flag, shows them for one object.",
+        "cap": "Events are short records: scheduled, image pulled, container killed, probe failed. kubectl events --for shows them for one object."
+      },
+      {
+        "id": "e2",
+        "scene": "events",
+        "emo": "calm",
+        "text": "Filter by type to see only warnings, across all namespaces."
+      },
+      {
+        "id": "e3",
+        "scene": "events",
+        "emo": "calm",
+        "text": "And add the watch flag to see new ones as they happen. The bottom of kubectl describe shows the same records.",
+        "cap": "And add -w to see new ones as they happen. The bottom of kubectl describe shows the same records."
+      },
+      {
+        "id": "e4",
+        "scene": "events",
+        "emo": "calm",
+        "text": "One catch: events expire, after an hour by default. Look soon, or collect them somewhere that keeps history."
+      },
+      {
+        "id": "e5",
+        "scene": "events",
+        "emo": "calm",
+        "text": "Read the warnings first: failed scheduling, back-off, failed probes and killed containers."
+      },
+      {
+        "id": "g0",
+        "scene": "logs",
+        "emo": "calm",
+        "text": "Containers should write their logs to standard output and standard error. The kubelet keeps recent log files on the node, and rotates them.",
+        "say": "Containers should write their logs to standard output and standard error. The cube-let keeps recent log files on the node, and rotates them."
+      },
+      {
+        "id": "g1",
+        "scene": "logs",
+        "emo": "calm",
+        "text": "kubectl logs with a label selector reads from every matching Pod. Add a prefix to see which Pod said what, and since for the last ten minutes.",
+        "cap": "kubectl logs with a label selector reads from every matching Pod. Add --prefix to see which Pod said what, and --since for the last ten minutes."
+      },
+      {
+        "id": "g2",
+        "scene": "logs",
+        "emo": "calm",
+        "text": "After a crash, the new container's log starts empty. The previous flag shows the log of the container that crashed, which is usually where the error is.",
+        "cap": "After a crash, the new container's log starts empty. The --previous flag shows the log of the container that crashed, which is usually where the error is."
+      },
+      {
+        "id": "g3",
+        "scene": "logs",
+        "emo": "calm",
+        "text": "And follow streams new lines as they arrive.",
+        "cap": "And -f follows new lines as they arrive."
+      },
+      {
+        "id": "g4",
+        "scene": "logs",
+        "emo": "calm",
+        "text": "For history, and logs from Pods that no longer exist, a node agent ships every log to a central store such as Loki or your cloud's logging service."
+      },
+      {
+        "id": "g5",
+        "scene": "logs",
+        "emo": "calm",
+        "text": "If your app writes logs to files inside the container instead, neither kubectl logs nor the agent can see them."
+      },
+      {
+        "id": "m1",
+        "scene": "two",
+        "emo": "calm",
+        "text": "metrics-server collects current CPU and memory from each kubelet, and serves the Metrics API. kubectl top and the HorizontalPodAutoscaler use it.",
+        "say": "metrics server collects current C P U and memory from each cube-let, and serves the Metrics A P I. cube control top and the HorizontalPodAutoscaler use it."
+      },
+      {
+        "id": "m2",
+        "scene": "two",
+        "emo": "calm",
+        "text": "kube-state-metrics is different. It reports the state of objects: desired and available replicas, restarts, Pod phases."
+      },
+      {
+        "id": "m3",
+        "scene": "two",
+        "emo": "calm",
+        "text": "metrics-server keeps only the latest values, so it has no history and no alerts. For history, you need a monitoring system.",
+        "say": "metrics server keeps only the latest values, so it has no history and no alerts. For history, you need a monitoring system."
+      },
+      {
+        "id": "m4",
+        "scene": "two",
+        "emo": "calm",
+        "text": "The names are close, so remember it this way: one measures use right now, the other describes what objects look like."
+      },
+      {
+        "id": "p0",
+        "scene": "stack",
+        "emo": "calm",
+        "text": "Most clusters use Prometheus. It scrapes, or pulls, metrics over HTTP from metrics endpoints, and stores them as time series."
+      },
+      {
+        "id": "p1",
+        "scene": "stack",
+        "emo": "calm",
+        "text": "Your app exposes its own metrics: requests, errors and latency."
+      },
+      {
+        "id": "p2",
+        "scene": "stack",
+        "emo": "calm",
+        "text": "The kubelet, with its built-in c advisor, exposes container CPU, memory and throttling.",
+        "cap": "The kubelet, with its built-in cAdvisor, exposes container CPU, memory and throttling.",
+        "say": "The cube-let, with its built-in c advisor, exposes container C P U, memory and throttling."
+      },
+      {
+        "id": "p3",
+        "scene": "stack",
+        "emo": "calm",
+        "text": "And kube-state-metrics adds the state of every object.",
+        "say": "And cube state metrics adds the state of every object."
+      },
+      {
+        "id": "p4",
+        "scene": "stack",
+        "emo": "calm",
+        "text": "Grafana draws dashboards from that data."
+      },
+      {
+        "id": "p5",
+        "scene": "stack",
+        "emo": "calm",
+        "text": "And Alertmanager sends the alerts that Prometheus rules fire to chat, email or paging tools. The Prometheus Operator manages it all, with ServiceMonitors that say what to scrape."
+      },
+      {
+        "id": "p6",
+        "scene": "stack",
+        "emo": "calm",
+        "text": "A ServiceMonitor picks Services by their labels, and names the port to scrape and how often."
+      },
+      {
+        "id": "w1",
+        "scene": "watch",
+        "emo": "calm",
+        "text": "So what should you watch first? Container restarts, and out of memory kills."
+      },
+      {
+        "id": "w2",
+        "scene": "watch",
+        "emo": "calm",
+        "text": "Pods stuck in Pending, which means missing capacity or a rule that can't be met."
+      },
+      {
+        "id": "w3",
+        "scene": "watch",
+        "emo": "calm",
+        "text": "CPU throttling, which means limits are too low."
+      },
+      {
+        "id": "w4",
+        "scene": "watch",
+        "emo": "calm",
+        "text": "An autoscaler stuck at its maximum, and volumes close to full."
+      },
+      {
+        "id": "w5",
+        "scene": "watch",
+        "emo": "calm",
+        "text": "And for every service, RED: the rate of requests, the errors, and the duration. Alert on what users feel."
+      },
+      {
+        "id": "w6",
+        "scene": "watch",
+        "emo": "calm",
+        "text": "When one request crosses several services, traces show where the time went. OpenTelemetry is the open standard for producing them. And for a web view of the cluster, Headlamp is now the recommended UI."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Where would you find how many restarts a Deployment's Pods have had over the past day?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "kube-state-metrics, scraped by Prometheus. It reports restart counts, and Prometheus keeps the history. Events would have expired, and metrics-server only knows CPU and memory right now.",
+        "say": "Cube state metrics, scraped by Prometheus. It reports restart counts, and Prometheus keeps the history. Events would have expired, and metrics server only knows C P U and memory right now."
+      },
+      {
+        "id": "z1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, events tell you what Kubernetes did, and they expire after about an hour."
+      },
+      {
+        "id": "z2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Logs tell you what your app said. After a crash, read the previous container's log."
+      },
+      {
+        "id": "z3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "metrics-server shows CPU and memory right now.",
+        "say": "metrics server shows C P U and memory right now."
+      },
+      {
+        "id": "z4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And Prometheus, with kube-state-metrics and Grafana, gives you history, dashboards and alerts.",
+        "say": "And Prometheus, with cube state metrics and Grafana, gives you history, dashboards and alerts."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "When something breaks, check all three signals: the events, the logs, and the metrics."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Observing workloads: events, logs, the Metrics API and Prometheus",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "lenses",
+        "template": "bullets",
+        "title": "Three signals",
+        "items": [
+          "**Events**: what Kubernetes did",
+          "**Logs**: what your app said",
+          "**Metrics**: how much, how fast"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "events",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "logs",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "metrics",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "events",
+        "template": "code",
+        "title": "Events",
+        "items": [
+          "Expire after **an hour** by default",
+          "Also at the end of **describe**"
+        ],
+        "code": "kubectl events --for pod/web-7d9c6b5f4-x2klm\n\nkubectl events --types=Warning -A\n\nkubectl events -w",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "for",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "warnings",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "watch",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "logs",
+        "template": "code",
+        "title": "Logs",
+        "items": [
+          "Write to **stdout** and **stderr**",
+          "**--previous**: the crashed container"
+        ],
+        "code": "kubectl logs -l app=web --prefix --since=10m\n\nkubectl logs web-7d9c6b5f4-x2klm --previous\n\nkubectl logs -f deploy/web",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "selector",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "previous",
+            "action": "show"
+          },
+          {
+            "line": "g3",
+            "keyword": "follow",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "two",
+        "template": "compare",
+        "title": "Two similar names",
+        "items": [
+          "metrics-server | kube-state-metrics",
+          "CPU and memory right now | What objects look like",
+          "Feeds kubectl top and the HPA | Replicas, restarts, phases",
+          "Latest values only | Scraped into Prometheus"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "current",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "state",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "history",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "stack",
+        "template": "diagram",
+        "title": "The Prometheus stack",
+        "items": [
+          "Your app /metrics -> Prometheus: scrape",
+          "Kubelet and cAdvisor -> Prometheus",
+          "kube-state-metrics -> Prometheus",
+          "Prometheus -> Grafana: dashboards",
+          "Prometheus -> Alertmanager: alerts"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "app",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "kubelet",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "kube-state-metrics",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "Grafana",
+            "action": "show"
+          },
+          {
+            "line": "p5",
+            "keyword": "Alertmanager",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "watch",
+        "template": "bullets",
+        "title": "What to watch first",
+        "items": [
+          "**Restarts** and OOM kills",
+          "**Pending** Pods",
+          "CPU **throttling**",
+          "**HPA** at max, volume usage",
+          "**RED**: rate, errors, duration",
+          "**OpenTelemetry** traces"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "restarts",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "pending",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "throttling",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "maximum",
+            "action": "show"
+          },
+          {
+            "line": "w5",
+            "keyword": "RED",
+            "action": "show"
+          },
+          {
+            "line": "w6",
+            "keyword": "traces",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Which component would tell you how many restarts a Deployment's Pods have had over the past day?",
+        "items": [
+          "metrics-server through kubectl top",
+          "kube-state-metrics scraped by Prometheus",
+          "kubectl events for the Deployment",
+          "The kubelet's container log files"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "kube-state-metrics",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**Events**: what happened, for about an hour",
+          "**Logs**: stdout, and **--previous** after a crash",
+          "**metrics-server**: CPU and memory now",
+          "**Prometheus**: history, dashboards, alerts"
+        ],
+        "cues": [
+          {
+            "line": "z1",
+            "keyword": "events",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "logs",
+            "action": "show"
+          },
+          {
+            "line": "z3",
+            "keyword": "now",
+            "action": "show"
+          },
+          {
+            "line": "z4",
+            "keyword": "Prometheus",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

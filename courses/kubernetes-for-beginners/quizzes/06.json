@@ -1,0 +1,116 @@
+{
+  "section": "Configuration and storage",
+  "title": "Configuration and storage: Section Quiz",
+  "questions": [
+    {
+      "question": "Why do teams keep settings such as a database host outside the container image?",
+      "options": [
+        "One image can run in dev, test and production with different settings",
+        "Images can't contain text files with settings in them",
+        "Settings stored in the image make every container start more slowly",
+        "Kubernetes refuses to start any image that was built with its settings inside it"
+      ],
+      "correct_index": 0,
+      "explanation": "Keeping configuration out of the image means you build once and promote the same, tested image through every environment. Only the ConfigMaps and Secrets differ."
+    },
+    {
+      "question": "Your app needs a TLS certificate and key, and pull credentials for a private registry. How should you store them?",
+      "options": [
+        "In plain environment variables written straight into the Deployment's manifest",
+        "In Secrets of the `kubernetes.io/tls` and `dockerconfigjson` types",
+        "In an emptyDir volume that each Pod fills from a script when it starts",
+        "In a ConfigMap, with the values base64-encoded first"
+      ],
+      "correct_index": 1,
+      "explanation": "Sensitive data belongs in Secrets, which have typed forms for TLS pairs and registry credentials, can be limited with RBAC and encrypted at rest. ConfigMaps are for non-sensitive settings."
+    },
+    {
+      "question": "A colleague says the database password is safe in Git because it is base64-encoded in the Secret manifest. What is wrong with this?",
+      "options": [
+        "base64 is an encoding that anyone can reverse with `base64 -d`",
+        "base64 is safe, but only in private repositories with branch protection",
+        "Nothing; base64 is a strong form of encryption that needs a key",
+        "base64 values expire after a day, so the Secret stops working later"
+      ],
+      "correct_index": 0,
+      "explanation": "base64 only changes the format; decoding it needs no key. Keep plaintext and base64 Secrets out of Git and use encryption at rest, RBAC and tools such as sealed secrets or an external secrets manager."
+    },
+    {
+      "question": "You change a value in a ConfigMap. The app reads one setting from an environment variable and another from a mounted file. What happens?",
+      "options": [
+        "The file updates after a short delay; the variable keeps its old value",
+        "Neither changes until the ConfigMap is deleted and created again",
+        "Both change at once, because the kubelet restarts the Pod for you",
+        "The environment variable updates at once, while the mounted file needs a Pod restart"
+      ],
+      "correct_index": 0,
+      "explanation": "Mounted ConfigMap files are refreshed by the kubelet eventually (except with `subPath`), but environment variables are set only when a container starts. Nothing restarts the Pod automatically."
+    },
+    {
+      "question": "After changing a ConfigMap, you want every API Pod to pick up the new values in a controlled way. What do you do?",
+      "options": [
+        "Delete the ConfigMap, then create it again with the same name",
+        "Edit each running Pod's environment with `kubectl edit pod` one by one",
+        "Scale the Deployment down to zero replicas and wait for the HPA to bring it back up",
+        "Run `kubectl rollout restart deployment/api`, or change a template checksum"
+      ],
+      "correct_index": 3,
+      "explanation": "A restart or a changed annotation in the Pod template triggers a normal rolling update, so new Pods read the new values without downtime. Running Pods' environment can't be edited."
+    },
+    {
+      "question": "Two containers in one Pod need a shared scratch folder that disappears when the Pod is deleted. Which volume type fits?",
+      "options": [
+        "An image volume",
+        "A PersistentVolumeClaim",
+        "hostPath",
+        "emptyDir"
+      ],
+      "correct_index": 3,
+      "explanation": "An emptyDir is created empty when the Pod starts, is shared by its containers and is deleted with the Pod. hostPath exposes the node's own files and is a security risk for ordinary apps."
+    },
+    {
+      "question": "How do a PersistentVolume, a PersistentVolumeClaim and a StorageClass relate?",
+      "options": [
+        "A PVC is a disk on one node, and a StorageClass copies it to other nodes",
+        "A PVC asks for storage, its StorageClass says how to create it, a PV is what's bound",
+        "A PV requests storage, a PVC provisions it, and a StorageClass mounts it",
+        "A StorageClass is the disk itself, a PVC is a backup of it, and a PV is one of its snapshots"
+      ],
+      "correct_index": 1,
+      "explanation": "An app asks for storage with a PVC; the PVC's StorageClass tells a provisioner how to create a matching PV; the PV is then bound to the claim. Pods mount the claim, never the PV directly."
+    },
+    {
+      "question": "A volume holds data you can't afford to lose if someone deletes its claim by mistake. Which reclaim policy should its StorageClass use?",
+      "options": [
+        "Delete",
+        "Recycle",
+        "Retain",
+        "WaitForFirstConsumer"
+      ],
+      "correct_index": 2,
+      "explanation": "With Retain, deleting the claim leaves the PV and its disk in place, marked Released, for an admin to deal with. Delete, the default for dynamic provisioning, removes the disk and the data."
+    },
+    {
+      "question": "Why do cloud StorageClasses often use `volumeBindingMode: WaitForFirstConsumer`?",
+      "options": [
+        "It keeps the claim's data after the Pod has been deleted",
+        "The disk is created in the zone where the Pod gets scheduled",
+        "It lets several Pods on different nodes write to the same disk",
+        "It makes every disk faster by caching writes on the node"
+      ],
+      "correct_index": 1,
+      "explanation": "Cloud disks are zonal, so creating the disk only after the Pod is scheduled puts both in the same zone. With immediate binding, a disk could end up in a zone the Pod can't use."
+    },
+    {
+      "question": "A new PVC has been Pending for ten minutes and no Pod uses it yet. Its StorageClass uses WaitForFirstConsumer. What does this mean?",
+      "options": [
+        "The cluster has run out of storage and needs more disks added",
+        "The claim's access mode is wrong and must be changed to RWX",
+        "It's normal: the claim binds when a Pod that uses it is scheduled",
+        "The provisioner has failed, so the claim must be deleted and created again"
+      ],
+      "correct_index": 2,
+      "explanation": "With WaitForFirstConsumer, a claim stays Pending until a Pod using it is scheduled, which is expected. Other causes of Pending, such as a missing StorageClass, show up as events in `kubectl describe pvc`."
+    }
+  ]
+}

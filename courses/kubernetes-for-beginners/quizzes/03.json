@@ -1,0 +1,116 @@
+{
+  "section": "Pods: running containers in Kubernetes",
+  "title": "Pods: running containers in Kubernetes: Section Quiz",
+  "questions": [
+    {
+      "question": "Two containers run in the same Pod. Which of these do they share?",
+      "options": [
+        "One root filesystem, so files written by one appear in the other",
+        "One process ID, so a signal sent to one reaches both of them",
+        "One image, because a Pod may only use a single container image",
+        "One network namespace, so they reach each other on `localhost`"
+      ],
+      "correct_index": 3,
+      "explanation": "Containers in a Pod share the network namespace (one IP address and port space) and can share volumes, but each has its own filesystem from its own image. Files are shared only through a volume both mount."
+    },
+    {
+      "question": "Why do teams run their apps through a controller such as a Deployment instead of creating bare Pods?",
+      "options": [
+        "Controllers make the containers start faster than bare Pods do",
+        "A bare Pod that is deleted or loses its node is not replaced",
+        "Bare Pods can only run in the `default` namespace of a cluster",
+        "Bare Pods can't be given CPU and memory requests or limits"
+      ],
+      "correct_index": 1,
+      "explanation": "Pods are ephemeral: nothing recreates a bare Pod when it is deleted, evicted or its node fails. A controller keeps the desired number of Pods running and replaces them from its template."
+    },
+    {
+      "question": "You want a log shipper that starts before the app, runs beside it for the Pod's whole life and stops after it. How do you declare it?",
+      "options": [
+        "As a separate Deployment that uses the same labels as the app",
+        "As an entry in `initContainers` with `restartPolicy: Always`",
+        "As a second entry under `containers`, listed before the app container",
+        "As an ordinary init container that runs a long `sleep` command"
+      ],
+      "correct_index": 1,
+      "explanation": "A native sidecar is an init container with `restartPolicy: Always`: it starts in init order, keeps running and is stopped after the app containers. An ordinary init container must finish before the app starts."
+    },
+    {
+      "question": "`kubectl get pod` shows the Pod's phase as `Running`, but the app doesn't answer. What does `Running` actually tell you?",
+      "options": [
+        "It is on a node and at least one container is running or restarting",
+        "Every container in the Pod has passed its readiness probe and gets traffic",
+        "The image was pulled, but no container has started yet",
+        "The Pod has finished all of its work and is now waiting to be deleted"
+      ],
+      "correct_index": 0,
+      "explanation": "The phase is a summary: `Running` means the Pod is bound to a node and at least one container is running, starting or restarting. Container states and the `Ready` condition give the detail you need."
+    },
+    {
+      "question": "A Pod shows `CrashLoopBackOff`. What is happening, and what do you check first?",
+      "options": [
+        "The container keeps exiting and restarts are delayed; read `kubectl logs --previous`",
+        "The node is out of disk space; check `kubectl top nodes` for its current usage",
+        "The Pod can't be scheduled on any node; read the scheduler events with `kubectl describe pod`",
+        "The image can't be pulled; check the image name and the registry credentials"
+      ],
+      "correct_index": 0,
+      "explanation": "CrashLoopBackOff means the container starts and exits repeatedly, with a growing delay between restarts, so the previous container's logs and the exit code usually show the cause. Pull problems show as ImagePullBackOff instead."
+    },
+    {
+      "question": "A Pod with a `preStop` hook is deleted. In which order do things happen?",
+      "options": [
+        "SIGKILL, then the preStop hook, then SIGTERM",
+        "SIGTERM, then the preStop hook, then the grace period starts",
+        "The preStop hook, then SIGTERM, then SIGKILL if still running",
+        "The grace period ends, then SIGTERM, then the preStop hook runs"
+      ],
+      "correct_index": 2,
+      "explanation": "The preStop hook runs first, then each container gets SIGTERM, and SIGKILL follows only if it is still running when the grace period ends. The grace period counts from the start of deletion, so a long hook uses part of it."
+    },
+    {
+      "question": "Your API's readiness probe starts failing because its database is briefly unreachable. What does Kubernetes do?",
+      "options": [
+        "Pauses the liveness probe until the database is reachable again and the app recovers",
+        "Removes the Pod from the Service's endpoints until it passes",
+        "Deletes the Pod and schedules a replacement",
+        "Restarts the container straight away"
+      ],
+      "correct_index": 1,
+      "explanation": "A failing readiness probe only stops traffic: the Pod is taken out of the Service's endpoints and keeps running. A failing liveness probe is what restarts the container."
+    },
+    {
+      "question": "A slow-starting Java service keeps being restarted before it finishes booting, even though it would start fine. What is the usual fix?",
+      "options": [
+        "Make the liveness probe check the database that the service depends on as well",
+        "Set `restartPolicy: Never` so the container is left alone while booting",
+        "Add a startup probe that gives it enough time before liveness checks begin",
+        "Remove all probes so Kubernetes never restarts the container"
+      ],
+      "correct_index": 2,
+      "explanation": "A startup probe holds back the liveness and readiness probes until the app has started, so a long boot isn't mistaken for a hang. Making liveness depend on the database is a common mistake that restarts healthy containers."
+    },
+    {
+      "question": "A container has a CPU limit of 500m and a memory limit of 256Mi. What happens when it tries to use more of each?",
+      "options": [
+        "CPU is throttled, and going over the memory limit gets it OOM-killed",
+        "CPU over the limit kills the container, and extra memory is swapped out to the disk",
+        "Both are throttled until usage falls back under the limit",
+        "The scheduler moves the Pod to a larger node with spare capacity"
+      ],
+      "correct_index": 0,
+      "explanation": "CPU is compressible, so the container is slowed down at its limit. Memory isn't: a container that goes over its memory limit is killed with OOMKilled and restarted."
+    },
+    {
+      "question": "Every container in a Pod has CPU and memory requests equal to its limits. Which QoS class does the Pod get, and what does that mean under memory pressure?",
+      "options": [
+        "Burstable; it can use spare memory without any limit",
+        "BestEffort; it is evicted first when the node runs short",
+        "Guaranteed; it can never be evicted or OOM-killed",
+        "Guaranteed; it is among the last to be evicted"
+      ],
+      "correct_index": 3,
+      "explanation": "Requests equal to limits for every container gives the Guaranteed class, which is evicted last; BestEffort Pods, with no requests or limits, go first. A Guaranteed container can still be OOM-killed if it exceeds its own limit."
+    }
+  ]
+}
