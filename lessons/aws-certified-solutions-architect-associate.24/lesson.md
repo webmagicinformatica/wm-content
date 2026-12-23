@@ -62,7 +62,7 @@ Forty m-family instances averaging 15% CPU:
 
 ## Exam tips
 
-- SAA-C03 questions about "interruptible", "can be restarted" or "fault-tolerant batch" point to Spot Instances.
+- Scenario questions about "interruptible", "can be restarted" or "fault-tolerant batch" point to Spot Instances.
 - "Steady usage for one or three years" points to Savings Plans or Reserved Instances; "flexibility across instance families, Regions and Lambda" points to Compute Savings Plans.
 - "Development environments idle at night" points to scheduled scaling or stopping instances.
 - "Spiky or infrequent traffic" points to Lambda or Fargate; "steady, high utilization" points to EC2 with commitments.

@@ -61,7 +61,7 @@ Before: one instance, one NAT gateway, a single-AZ RDS database. After:
 
 ## Exam tips
 
-- SAA-C03 questions that say "highly available" almost always need resources in at least two AZs; one AZ is never the answer.
+- Scenario questions that say "highly available" almost always need resources in at least two AZs; one AZ is never the answer.
 - "A single NAT gateway" in a scenario is usually the single point of failure to fix with one NAT gateway per AZ.
 - "Cannot modify the application" points to wrapping it: load balancer, Auto Scaling group with min 1 max 1, RDS Multi-AZ, Route 53 failover.
 - "Decouple" or "prevent failures from affecting other components" points to SQS.

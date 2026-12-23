@@ -1,6 +1,6 @@
 # CloudFront vs Global Accelerator, and designing global applications
 
-Both **Amazon CloudFront** and **AWS Global Accelerator** bring users onto the AWS global network at an edge location near them. They solve different problems, and SAA-C03 questions often ask you to choose between them. The short version: CloudFront is about **caching HTTP content**; Global Accelerator is about **getting any TCP or UDP traffic to the right Region quickly, through fixed IP addresses**.
+Both **Amazon CloudFront** and **AWS Global Accelerator** bring users onto the AWS global network at an edge location near them. They solve different problems, and Scenario questions often ask you to choose between them. The short version: CloudFront is about **caching HTTP content**; Global Accelerator is about **getting any TCP or UDP traffic to the right Region quickly, through fixed IP addresses**.
 
 ## Amazon CloudFront
 
@@ -74,7 +74,7 @@ A game studio has players worldwide:
 
 ## Exam tips
 
-- SAA-C03: "UDP", "non-HTTP", "gaming", "VoIP" or "IoT" with global users points to **Global Accelerator**.
+- In scenario questions: "UDP", "non-HTTP", "gaming", "VoIP" or "IoT" with global users points to **Global Accelerator**.
 - "Static IP addresses that customers can allow-list" for a global application points to **Global Accelerator**.
 - "Cache static content close to users" or "reduce load on the origin" points to **CloudFront**.
 - "Fast Regional failover without depending on DNS TTLs" points to **Global Accelerator**.

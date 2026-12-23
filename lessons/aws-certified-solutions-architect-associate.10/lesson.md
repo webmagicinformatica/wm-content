@@ -1,6 +1,6 @@
 # Choosing compute: EC2, containers or serverless
 
-An SAA-C03 question describes a workload in a few sentences and offers EC2, containers, AWS Lambda and AWS Batch as answers. All of them could run the code; only one fits the requirements best. Four questions about the workload usually decide it.
+A scenario question describes a workload in a few sentences and offers EC2, containers, AWS Lambda and AWS Batch as answers. All of them could run the code; only one fits the requirements best. Four questions about the workload usually decide it.
 
 ## Four questions to ask
 
@@ -62,7 +62,7 @@ A media company has four workloads:
 
 ## Exam tips
 
-- On SAA-C03, "least operational overhead" usually beats a slightly cheaper self-managed option.
+- In scenario questions, "least operational overhead" usually beats a slightly cheaper self-managed option.
 - Any task longer than 15 minutes rules out Lambda.
 - "Batch processing at scale with Spot" points to AWS Batch.
 - "Deploy a web app quickly without managing infrastructure details" often points to Elastic Beanstalk.
