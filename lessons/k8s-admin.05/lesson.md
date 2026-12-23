@@ -6,7 +6,7 @@ Right after `kubeadm init`, the control plane node reports `NotReady` and the Co
 
 Kubernetes defines the network model (every Pod gets its own IP and can reach every other Pod) but doesn't implement it. A **CNI plugin** does. When the kubelet starts a Pod, the container runtime calls the plugin, which gives the Pod an address from the Pod network range and connects it to the node and to other nodes.
 
-Until a plugin is installed and its configuration file appears in `/etc/cni/net.d`, the kubelet reports the node's network as not ready, so the node stays `NotReady` and Pods other than the static control plane Pods can't start.
+Until a plugin is installed and its configuration file appears in `/etc/cni/net.d`, the kubelet reports the node's network as not ready, so the node stays `NotReady` and Pods that need the Pod network, such as CoreDNS and your applications, can't start.
 
 ## Choosing a plugin
 
@@ -61,7 +61,7 @@ Run it with `sudo` on each prepared worker (runtime, modules, sysctls and packag
 Bootstrap tokens last 24 hours by default. If you add a worker later, or lose the output, create a new token and print a complete join command on the control plane:
 
 ```bash
-kubeadm token list
+sudo kubeadm token list
 sudo kubeadm token create --print-join-command
 ```
 
@@ -79,7 +79,7 @@ All nodes should be `Ready`, with one `kube-proxy` and one `calico-node` Pod on 
 
 1. On a fresh control plane, run `kubectl get nodes` and note `NotReady`.
 2. Install Calico with Helm and watch the `calico-system` Pods and the node status.
-3. Print a join command with `kubeadm token create --print-join-command`.
+3. Print a join command with `sudo kubeadm token create --print-join-command`.
 4. Run it on each worker, then check `kubectl get nodes -o wide`.
 5. Run a three-replica nginx Deployment and see its Pods spread over the workers.
 6. Clean up: delete the test Deployment; keep the cluster.
@@ -87,7 +87,7 @@ All nodes should be `Ready`, with one `kube-proxy` and one `calico-node` Pod on 
 ## Exam tips
 
 - A node that is `NotReady` right after joining often just needs its CNI Pod to start; check `kubectl get pods -A -o wide` for that node.
-- `kubeadm token create --print-join-command` is the quickest way to a working join command.
+- `sudo kubeadm token create --print-join-command` is the quickest way to a working join command.
 - Run `kubeadm join` on the worker, not on the control plane, and with `sudo`.
 - If Pods get addresses outside the expected range, compare the plugin's IP pool with the `podSubnet` in the `kubeadm-config` ConfigMap.
 

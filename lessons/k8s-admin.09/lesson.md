@@ -23,7 +23,7 @@ On a kubeadm cluster, etcd runs as a static Pod on each control plane node. Its 
 | `--data-dir` | where the data lives | `/var/lib/etcd` |
 
 ```bash
-sudo grep -E 'listen-client-urls|trusted-ca-file|cert-file|key-file|data-dir' /etc/kubernetes/manifests/etcd.yaml
+sudo grep -E -- '--(listen-client-urls|trusted-ca-file|cert-file|key-file|data-dir)=' /etc/kubernetes/manifests/etcd.yaml
 ```
 
 etcd only accepts clients with a certificate signed by its own CA, so all three TLS flags are required.
@@ -31,6 +31,7 @@ etcd only accepts clients with a certificate signed by its own CA, so all three 
 ## Take a snapshot
 
 ```bash
+sudo mkdir -p /opt/backup
 sudo etcdctl --endpoints=https://127.0.0.1:2379 \
   --cacert=/etc/kubernetes/pki/etcd/ca.crt \
   --cert=/etc/kubernetes/pki/etcd/server.crt \
@@ -48,7 +49,7 @@ The table shows a hash, the revision, the number of keys and the size. If `etcdc
 
 ## Restore a snapshot
 
-Restoring is done with `etcdutl snapshot restore`. The older `etcdctl snapshot restore` is deprecated. The restore writes a brand new data directory; it never touches the running one.
+Restoring is done with `etcdutl snapshot restore`. The old `etcdctl snapshot restore` and `etcdctl snapshot status` were removed in etcd 3.6, the version current Kubernetes runs. The restore writes a brand new data directory; it never touches the running one.
 
 ```bash
 sudo etcdutl snapshot restore /opt/backup/etcd-snap.db --data-dir /var/lib/etcd-restore
@@ -77,7 +78,7 @@ On a managed service you don't reach etcd at all: the provider runs it and backs
 ## Try it
 
 1. On a kubeadm control plane node, create a namespace `before-backup`.
-2. Read the etcd flags from `/etc/kubernetes/manifests/etcd.yaml` and save a snapshot to `/opt/backup/etcd-snap.db`.
+2. Read the etcd flags from `/etc/kubernetes/manifests/etcd.yaml` and save a snapshot to `/opt/backup/etcd-snap.db` (create the folder first).
 3. Check it with `etcdutl snapshot status`.
 4. Create a namespace `after-backup`, then restore the snapshot into `/var/lib/etcd-restore` and change the `etcd-data` hostPath.
 5. When the API server answers, run `kubectl get ns`: `before-backup` is there and `after-backup` is not.

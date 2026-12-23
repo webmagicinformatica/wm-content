@@ -11,7 +11,7 @@ Together these two domains are 40% of the exam, and most of their tasks are shor
 Doc pages: **Installing kubeadm**, **Creating a cluster with kubeadm**, **Upgrading kubeadm clusters** (search "kubeadm upgrade").
 
 ```bash
-sudo kubeadm init --pod-network-cidr 192.168.0.0/16
+sudo kubeadm init --pod-network-cidr 10.244.0.0/16
 kubeadm token create --print-join-command      # on the control plane
 sudo kubeadm upgrade plan
 sudo kubeadm upgrade apply v1.37.1             # first control plane node

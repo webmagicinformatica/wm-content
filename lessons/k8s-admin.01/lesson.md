@@ -35,12 +35,15 @@ multipass launch 24.04 --name w2  --cpus 2 --memory 2G --disk 20G
 multipass list
 ```
 
-`multipass list` shows each VM's state and IPv4 address. The VMs share a private network, so they can reach each other by IP. Add the names to `/etc/hosts` on every VM so you can use `cp1`, `w1` and `w2` instead of addresses (use your own IPs):
+`multipass list` shows each VM's state and IPv4 address. The VMs share a private network, so they can reach each other by IP. Add the names to `/etc/hosts` on every VM so you can use `cp1`, `w1` and `w2` instead of addresses (use your own IPs). Multipass VMs rebuild `/etc/hosts` from a cloud-init template at every boot, so first tell cloud-init to leave the file alone, or your lines vanish after a restart:
 
-```text
+```bash
+echo 'manage_etc_hosts: false' | sudo tee /etc/cloud/cloud.cfg.d/99-keep-hosts.cfg
+sudo tee -a /etc/hosts <<'EOF'
 192.168.64.10 cp1
 192.168.64.11 w1
 192.168.64.12 w2
+EOF
 ```
 
 Open a shell with `multipass shell cp1`. Stop all VMs when you finish with `multipass stop --all`, and start them again with `multipass start --all`.
@@ -61,13 +64,16 @@ kind (Kubernetes in Docker) runs a whole cluster as containers on one machine. I
 A practice cluster is meant to be broken. When a VM is beyond repair, delete it and start again:
 
 ```bash
+kubectl delete node w2
 multipass delete w2 && multipass purge
 multipass launch 24.04 --name w2 --cpus 2 --memory 2G --disk 20G
 ```
 
+The new VM is blank and may get a new address: update `/etc/hosts` on every VM, prepare the node again and join it to the cluster.
+
 ## A habit for every task
 
-Each task, in a lab or in an exam, follows the same routine: note the host and the kubectl context, do the task, verify the result with `kubectl get` or a test request, and clean up what the task doesn't need.
+Each task, in a lab or in an exam, follows the same routine: note the host (and the kubectl context, if the task names one), do the task, verify the result with `kubectl get` or a test request, and clean up what the task doesn't need.
 
 ## Try it
 

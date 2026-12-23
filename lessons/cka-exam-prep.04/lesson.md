@@ -1,25 +1,24 @@
-# Working CKA tasks: contexts, time, the docs and checking your answers
+# Working CKA tasks: hosts, time, the docs and checking your answers
 
 Most people who fail the CKA know enough Kubernetes to pass. They lose points to the clock, to the wrong cluster, or to a task they thought was done but wasn't. This lesson gives you one routine to run for every task, so the mechanics take care of themselves and your attention goes to the Kubernetes.
 
 ## The routine
 
-1. **Connect.** Copy the `ssh` command from the task, then the `kubectl config use-context` command. Every time, even when the task seems to use the same cluster as the last one.
+1. **Connect.** Copy the `ssh` command from the task's infobox and run it from the base system. Every time, even when the task seems to use the same cluster as the last one.
 2. **Read the whole task.** Note the namespace, the exact names, any output file path, and what exactly must exist at the end.
 3. **Build.** Imperative command, generated YAML, or a docs example.
 4. **Verify.** `get`, `describe`, and a real test.
-5. **Exit.** Back to the base host, ready for the next task.
+5. **Exit.** Back to the base system, ready for the next task.
 
-## Connect: host and context
+## Connect: the task's host
 
-Each task begins with something like:
+Each task begins with an infobox like this; kubectl is already configured on that host, with the `k` alias and completion:
 
 ```bash
 ssh cka-node-1
-kubectl config use-context cka-node-1
 ```
 
-Use the copy buttons or select and paste; typing a host name by hand invites typos. If you need root on the node, `sudo -i`. When you're done, `exit` until you're back on the base host. A perfect answer on the wrong cluster scores nothing, and that's the most common way to lose a task you knew how to do.
+Use the copy buttons or select and paste; typing a host name by hand invites typos. If you need root on the node, `sudo -i`. When you're done, `exit` until you're back on the base system; nested ssh isn't supported, so always connect to the next host from base. A perfect answer on the wrong cluster scores nothing, and that's the most common way to lose a task you knew how to do.
 
 ## Read the task like a grader
 

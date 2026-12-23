@@ -28,7 +28,7 @@ Each task carries its own weight, shown next to it. A task is graded by checking
 | Workloads and Scheduling | **15%** |
 | Storage | **10%** |
 
-Troubleshooting is the largest by far: broken nodes, failing Pods, a control plane component that won't start, a Service with no endpoints. Cluster Architecture covers kubeadm installs and upgrades, etcd backup and restore, RBAC, Helm, Kustomize and CRDs. Services and Networking now includes the **Gateway API** alongside Ingress and Network Policies.
+Troubleshooting is the largest by far: broken nodes, failing Pods, a control plane component that won't start, a Service with no endpoints. Cluster Architecture covers kubeadm installs and upgrades, the cluster's lifecycle (etcd backup and restore belongs here), a highly available control plane, RBAC, Helm, Kustomize, CRDs and operators. Services and Networking now includes the **Gateway API** alongside Ingress and Network Policies.
 
 ## What you may use
 
@@ -42,14 +42,15 @@ You can't bring bookmarks or notes. Knowing how to find a page quickly with the 
 
 ## How each task starts
 
-Every task names a host and a kubectl context, and gives you the commands:
+Every task opens with an infobox that gives you an `ssh` command to the host for that task. kubectl is already set up there, with the `k` alias and completion:
 
 ```bash
 ssh cka-node-1
-kubectl config use-context cka-node-1
+# do the task, then check it
+exit
 ```
 
-You do the work there, check it, and `exit` back to the base host before the next task. If a task needs root on a node, use `sudo -i`. Forgetting to switch context is the most common way to lose points: you do the task perfectly, on the wrong cluster.
+You do the work there, check it, and `exit` back to the base system before the next task. Nested ssh isn't supported, so always go back to base before connecting to the next host. If a task needs root, use `sudo -i`. Skipping the ssh command is the most common way to lose points: you do the task perfectly, on the wrong cluster.
 
 ## How this course maps to the exam
 
@@ -74,5 +75,5 @@ You'll build your own three-node practice cluster on your computer with Multipas
 ## Key terms
 
 - **Performance-based exam**: graded on the state of real systems, not on chosen answers.
-- **Context**: a kubectl setting that names a cluster, a user and a default namespace.
+- **Base system**: the machine your exam terminal opens on; you ssh from it to each task's host.
 - **Domain**: one of the five weighted areas of the exam curriculum.

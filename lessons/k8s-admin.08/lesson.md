@@ -7,7 +7,7 @@ Kubernetes ships a new minor version about three times a year, and each one is s
 - **One minor version at a time.** From v1.36 you go to v1.37, never straight to v1.38. Patch versions within a minor (v1.37.0 to v1.37.2) can be skipped freely.
 - **Control plane first, then workers.** The kubelet may be older than the API server (up to three minor versions), but never newer.
 - **Read the release notes first.** Look for removed APIs and deprecated flags that your manifests or Helm charts still use.
-- **Back up etcd** before you start (see the etcd lesson). An upgrade rarely fails, but you want a way back.
+- **Back up etcd** before you start, with an etcd snapshot. An upgrade rarely fails, but you want a way back.
 
 ## Step 1: the package repository
 

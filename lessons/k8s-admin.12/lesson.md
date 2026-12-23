@@ -53,10 +53,12 @@ The `PodSecurity` plug-in enforces those levels per namespace, using labels:
 ```bash
 kubectl label namespace team-a \
   pod-security.kubernetes.io/enforce=restricted \
-  pod-security.kubernetes.io/enforce-version=latest \
+  pod-security.kubernetes.io/enforce-version=v1.37 \
   pod-security.kubernetes.io/warn=restricted \
   pod-security.kubernetes.io/audit=restricted
 ```
+
+`enforce-version` pins the rules of one Kubernetes release, so an upgrade doesn't tighten them under running workloads; `latest` (the default) follows each upgrade.
 
 There are three modes, and you can use different levels for each:
 
@@ -71,7 +73,7 @@ A common rollout is `warn=restricted` and `audit=restricted` first, while `enfor
 A bare Pod that breaks the enforce level fails immediately:
 
 ```text
-Error from server (Forbidden): pods "web" is forbidden: violates PodSecurity "restricted:latest": allowPrivilegeEscalation != false ...
+Error from server (Forbidden): pods "web" is forbidden: violates PodSecurity "restricted:v1.37": allowPrivilegeEscalation != false ...
 ```
 
 A **Deployment** is different. The Deployment and its ReplicaSet are admitted, because they aren't Pods. The ReplicaSet controller then tries to create Pods, and those are refused. `kubectl get deploy` shows 0/3 ready, and the reason is in the ReplicaSet's events: `kubectl describe rs`. With `warn` set, `kubectl apply` of the Deployment prints the warning up front.

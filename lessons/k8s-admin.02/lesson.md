@@ -13,6 +13,7 @@ You run `kubeadm init` on a fresh Ubuntu server and it stops after a few seconds
 | 6443 | kube-apiserver | control plane |
 | 2379-2380 | etcd | control plane |
 | 10250 | kubelet API | all |
+| 10256 | kube-proxy health | all |
 | 10257 | kube-controller-manager | control plane |
 | 10259 | kube-scheduler | control plane |
 | 30000-32767 | NodePort Services | workers (and any node serving them) |
@@ -46,27 +47,44 @@ sysctl net.ipv4.ip_forward
 
 The last command should print `net.ipv4.ip_forward = 1`. Files in `/etc/sysctl.d/` make the settings survive a reboot.
 
-## The container runtime: containerd
+## The container runtime: containerd 2
 
-The kubelet starts containers through the Container Runtime Interface (CRI). containerd is the most common runtime. Install it from your distribution or Docker's package repository, then generate its full configuration file:
+The kubelet starts containers through the Container Runtime Interface (CRI). containerd is the most common runtime. **Kubernetes v1.36 and later need containerd 2**: the containerd project's support table lists 2.3 or later for v1.36 and v1.37, and containerd 1.7 is end of life. The `containerd` package in Ubuntu 24.04's own repository is still the 1.7 line, so install the official release binaries instead, as containerd's getting-started guide describes. Check the containerd and runc release pages on GitHub for the latest versions and set them first:
 
 ```bash
-sudo apt-get update && sudo apt-get install -y containerd
+CONTAINERD_VERSION=2.3.8
+RUNC_VERSION=1.6.1
+ARCH=$(dpkg --print-architecture)
+curl -LO "https://github.com/containerd/containerd/releases/download/v${CONTAINERD_VERSION}/containerd-${CONTAINERD_VERSION}-linux-${ARCH}.tar.gz"
+sudo tar Cxzf /usr/local "containerd-${CONTAINERD_VERSION}-linux-${ARCH}.tar.gz"
+sudo mkdir -p /usr/local/lib/systemd/system
+sudo curl -L -o /usr/local/lib/systemd/system/containerd.service \
+  https://raw.githubusercontent.com/containerd/containerd/main/containerd.service
+curl -L -o runc "https://github.com/opencontainers/runc/releases/download/v${RUNC_VERSION}/runc.${ARCH}"
+sudo install -m 755 runc /usr/local/sbin/runc
+```
+
+Then generate containerd's full configuration file, which the next step edits:
+
+```bash
 sudo mkdir -p /etc/containerd
 containerd config default | sudo tee /etc/containerd/config.toml > /dev/null
 ```
 
-## The cgroup driver: systemd on both sides
+You don't need the separate CNI plugins download for this course: the network plugin you install later puts its own binaries in `/opt/cni/bin`.
 
-Cgroups are how Linux limits a process's CPU and memory. On a systemd-based distribution, both the kubelet and the runtime must use the **systemd** cgroup driver; if they disagree, Pods become unstable. kubeadm configures the kubelet for systemd by default, so set containerd to match:
+## The cgroup driver: systemd
+
+Cgroups are how Linux limits a process's CPU and memory. On a systemd-based distribution with cgroup v2, the recommended cgroup driver is **systemd**, so that only one manager owns the cgroup tree. Since v1.34 the kubelet doesn't need its own setting for this: it **asks the runtime** through the CRI which driver to use, which is one reason containerd 2 is required. So the setting that matters is containerd's. In containerd 2 it sits under `[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runc.options]`:
 
 ```bash
 sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
-grep SystemdCgroup /etc/containerd/config.toml
-sudo systemctl restart containerd
+grep -n SystemdCgroup /etc/containerd/config.toml
+sudo systemctl daemon-reload
+sudo systemctl enable --now containerd
 ```
 
-`grep` should show `SystemdCgroup = true` under the runc options.
+`grep` should show `SystemdCgroup = true`. If it prints nothing, add the line `SystemdCgroup = true` under that `runc.options` section yourself, then restart containerd.
 
 ## cgroup v2
 
@@ -80,7 +98,7 @@ stat -fc %T /sys/fs/cgroup
 
 ## Swap
 
-By default the kubelet will not start while swap is on, and kubeadm's preflight check fails. Swap can be supported, but it needs extra kubelet configuration. On a practice cluster the simple path is to turn it off now and at boot:
+By default the kubelet will not start while swap is on (`failSwapOn` is true). kubeadm's preflight only warns about swap, so `kubeadm init` then times out waiting for the kubelet. Swap can be supported, but it needs extra kubelet configuration. On a practice cluster the simple path is to turn it off now and at boot:
 
 ```bash
 sudo swapoff -a
@@ -93,10 +111,11 @@ The `Swap:` line of `free -h` should show 0.
 ## Verify
 
 ```bash
-sudo crictl --runtime-endpoint unix:///run/containerd/containerd.sock info | head
+systemctl is-active containerd
+sudo ctr version
 ```
 
-`crictl info` printing the runtime's status means the kubelet will be able to reach it. The final check is `kubeadm init` itself: its preflight phase reports anything still missing.
+`active`, and a `Server` version from `ctr`, mean containerd is running and answering on its socket. `ctr` ships with containerd; `crictl` comes later with the Kubernetes packages (`cri-tools`), and then `sudo crictl info` confirms the kubelet's view of the runtime. The final check is `kubeadm init` itself: its preflight phase reports anything still missing.
 
 ## Try it
 
@@ -104,7 +123,7 @@ sudo crictl --runtime-endpoint unix:///run/containerd/containerd.sock info | hea
 2. Set the three sysctls and apply them with `sysctl --system`.
 3. Install containerd, generate `config.toml`, set `SystemdCgroup = true` and restart it.
 4. Confirm cgroup v2 with `stat -fc %T /sys/fs/cgroup` and turn swap off.
-5. Run `crictl info` against the containerd socket.
+5. Check containerd with `systemctl is-active containerd` and `sudo ctr version`.
 6. Clean up: nothing to remove; keep the node prepared for installing Kubernetes.
 
 ## Exam tips

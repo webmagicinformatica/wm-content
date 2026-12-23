@@ -36,7 +36,7 @@ You set it at the very start, because it's written into every certificate and ku
 sudo kubeadm init \
   --control-plane-endpoint "k8s-api.lab.internal:6443" \
   --upload-certs \
-  --pod-network-cidr 192.168.0.0/16
+  --pod-network-cidr 10.244.0.0/16
 ```
 
 Adding an endpoint to a single-node cluster later means regenerating certificates, so decide early.
@@ -57,7 +57,7 @@ The new node downloads the certificates, starts its own API server, controller m
 
 ```bash
 sudo kubeadm init phase upload-certs --upload-certs
-kubeadm token create --print-join-command
+sudo kubeadm token create --print-join-command --certificate-key <key>
 ```
 
 ## Leader election
@@ -68,7 +68,7 @@ API servers are all active together behind the load balancer. The **controller m
 kubectl -n kube-system get lease kube-scheduler kube-controller-manager
 ```
 
-The HOLDER column names the Pod in charge. If its node fails, another instance takes the Lease within seconds.
+HOLDER shows the instance in charge: its node's hostname plus an ID. If its node fails, another instance takes the Lease within seconds.
 
 ## Checking etcd health
 
@@ -85,7 +85,7 @@ Swap `member list` for `endpoint health --cluster` to check every member. All th
 
 ## Try it
 
-On the course's three-VM cluster you have one control plane node, so build HA on paper: draw the three-node layout, mark which node holds each Lease, and work out how many etcd members you can lose with three and with five. If you have the memory for three more VMs, build a stacked HA cluster behind HAProxy.
+On a practice cluster with one control plane node, build HA on paper: draw the three-node layout, mark which node holds each Lease, and work out how many etcd members you can lose with three and with five. If you have the memory for three more VMs, build a stacked HA cluster behind HAProxy.
 
 ## Key terms
 

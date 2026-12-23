@@ -20,7 +20,7 @@ At the end it prints how to set up `kubectl` and a `kubeadm join` command for wo
 
 ```bash
 sudo kubeadm init \
-  --pod-network-cidr=192.168.0.0/16 \
+  --pod-network-cidr=10.244.0.0/16 \
   --apiserver-advertise-address=192.168.64.10 \
   --kubernetes-version=v1.37.1
 ```
@@ -45,7 +45,7 @@ kind: ClusterConfiguration
 kubernetesVersion: v1.37.1
 controlPlaneEndpoint: cp1:6443
 networking:
-  podSubnet: 192.168.0.0/16
+  podSubnet: 10.244.0.0/16
   serviceSubnet: 10.96.0.0/12
 ```
 
@@ -94,7 +94,7 @@ If `init` fails or you used the wrong settings, `sudo kubeadm reset` undoes it (
 ## Try it
 
 1. On a prepared control plane VM, print the defaults with `kubeadm config print init-defaults`.
-2. Write a short configuration file with your node IP, a version and `podSubnet: 192.168.0.0/16`.
+2. Write a short configuration file with your node IP, a version and `podSubnet: 10.244.0.0/16`.
 3. Run `sudo kubeadm init --config` with it, and read the output.
 4. Copy `admin.conf` to `~/.kube/config` and run `kubectl get nodes` and `kubectl get pods -n kube-system`.
 5. List `/etc/kubernetes/manifests` and `/etc/kubernetes/pki`.
@@ -102,7 +102,7 @@ If `init` fails or you used the wrong settings, `sudo kubeadm reset` undoes it (
 
 ## Exam tips
 
-- Copy the `kubeadm join` command from the output into a file; if it's lost, `kubeadm token create --print-join-command` makes a new one.
+- Copy the `kubeadm join` command from the output into a file; if it's lost, `sudo kubeadm token create --print-join-command` makes a new one.
 - A changed API server flag goes into `/etc/kubernetes/manifests/kube-apiserver.yaml`, not into a running Pod.
 - `--pod-network-cidr` must match the network plugin's configuration, or Pods won't get working addresses.
 - `NotReady` straight after `init` means no CNI plugin yet, not a broken control plane.

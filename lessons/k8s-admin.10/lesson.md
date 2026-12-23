@@ -17,7 +17,7 @@ On a control plane node, the public key infrastructure (PKI) is in `/etc/kuberne
 | `etcd/ca.crt` | **etcd's own CA**, separate from the cluster CA |
 | `etcd/server.crt`, `etcd/peer.crt`, `etcd/healthcheck-client.crt` | etcd's serving, peer and health-check certificates |
 
-Some client certificates don't live in `pki` at all. They're embedded, base64-encoded, inside kubeconfig files in `/etc/kubernetes`: `admin.conf`, `super-admin.conf`, `controller-manager.conf`, `scheduler.conf` and `kubelet.conf`.
+Some client certificates don't live in `pki` at all. They're embedded, base64-encoded, inside kubeconfig files in `/etc/kubernetes`: `admin.conf`, `super-admin.conf`, `controller-manager.conf` and `scheduler.conf`. `kubelet.conf` instead points at `/var/lib/kubelet/pki/kubelet-client-current.pem`, which the kubelet rotates itself.
 
 ## Checking expiry
 
