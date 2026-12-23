@@ -79,9 +79,9 @@ Operations-depth lessons that build on the CB21 overviews above. Written course-
 | `aws-net.15` | Amazon CloudFront: origins, behaviors, cache policies, invalidations and caching issues | 8 |
 | `aws-net.16` | VPC Flow Logs and VPC Reachability Analyzer | 7 |
 
-Free numbers for other sessions: `aws-core.03+`, `aws-net.17+`, `aws-compute.06+`, `aws-storage.07+`, `aws-db.05+`,
-`aws-int.05+`, `aws-ops.18+`, `aws-security.07+`, `aws-arch.26+`,
-`aws-cost.02+`, and a new module such as `aws-dev` for developer topics (DVA-C03: SDKs, CodePipeline, X-Ray, SAM).
+Free numbers for other sessions (after CB29's keys below): `aws-core.15+`, `aws-net.17+`, `aws-compute.07+`,
+`aws-storage.08+`, `aws-db.06+`, `aws-int.05+`, `aws-ops.20+`, `aws-security.12+`, `aws-iam.08+`, `aws-apps.03+`,
+`aws-arch.26+`, `aws-cost.05+`, and a new module such as `aws-dev` for developer topics (DVA-C03: SDKs, CodePipeline, X-Ray, SAM).
 
 ## Module `aws-dev` (owned by CB23, AWS Certified Developer – Associate)
 
@@ -215,3 +215,40 @@ serverless, automated recovery) instead of writing those topics again. Free numb
 | `aws-arch.23` | Chaos engineering and ransomware protection: AWS Fault Injection Service, Object Lock and snapshot lock | 7 |
 | `aws-arch.24` | Service-level objectives and user experience: CloudWatch Application Signals, Synthetics and RUM | 7 |
 | `aws-arch.25` | Safe operational automation: circuit breakers, bulkheads, backoff, load shedding and quotas | 7 |
+
+## Planned by CB29 (Cloud Practitioner CLF-C02), written by the CB29 session
+
+Foundational lessons for the AWS Certified Cloud Practitioner course, written course-neutral (no course name, no exam
+framing in the script) so any AWS course can open with them. Module `aws-apps` is new (business, end-user, developer,
+frontend and IoT services at overview depth).
+
+| Key | Title | Minutes |
+|---|---|---|
+| `aws-core.03` | What cloud computing is: on-demand resources, pay-as-you-go and the six advantages of the cloud | 6 |
+| `aws-core.04` | Cloud models: IaaS, PaaS and SaaS, and cloud, hybrid and on-premises deployments | 6 |
+| `aws-core.05` | High availability, scalability, elasticity and agility on AWS | 6 |
+| `aws-core.06` | Designing for the cloud: design for failure, loose coupling, automation and managed services | 6 |
+| `aws-core.07` | The AWS Cloud Adoption Framework (AWS CAF): perspectives, capabilities and business outcomes | 6 |
+| `aws-core.08` | Migrating to AWS: the 7 Rs and the AWS migration services | 7 |
+| `aws-core.09` | Cloud economics: fixed vs variable costs, total cost of ownership, licensing and rightsizing | 7 |
+| `aws-core.10` | Ways to work with AWS: the console, the CLI, SDKs, APIs and infrastructure as code | 6 |
+| `aws-core.11` | Using multiple Availability Zones and Regions: resilience, disaster recovery, latency and data sovereignty | 6 |
+| `aws-core.12` | AWS Support plans: Basic, Business Support+, Enterprise and Unified Operations | 6 |
+| `aws-core.13` | Finding answers on AWS: documentation, whitepapers, Prescriptive Guidance, Knowledge Center and re:Post | 5 |
+| `aws-core.14` | AWS Partners and AWS Marketplace: ISVs, system integrators and AWS Professional Services | 5 |
+| `aws-security.07` | The AWS shared responsibility model: security of the cloud, security in the cloud, and how the line moves | 6 |
+| `aws-security.08` | Compliance on AWS: AWS Artifact, compliance programs and data residency | 6 |
+| `aws-security.09` | Governance and auditing on AWS: CloudTrail, AWS Config, CloudWatch and access reports | 6 |
+| `aws-security.10` | AWS security services at a glance: GuardDuty, Inspector, Macie, Detective and Security Hub | 6 |
+| `aws-security.11` | Security help on AWS: Trusted Advisor checks, AWS Marketplace products, security resources and abuse reports | 5 |
+| `aws-iam.07` | Protecting the root user and credentials: root-only tasks, MFA, access keys and password policies | 6 |
+| `aws-compute.06` | Simpler ways to run applications: Amazon Lightsail, AWS Elastic Beanstalk and AWS Batch | 6 |
+| `aws-db.05` | Choosing a database on AWS: self-managed or managed, relational, NoSQL, graph and in-memory | 7 |
+| `aws-storage.07` | Hybrid storage and instance store: AWS Storage Gateway, EC2 instance store and AWS Elastic Disaster Recovery | 6 |
+| `aws-apps.01` | Business applications and end-user computing: Amazon Connect, Amazon SES, WorkSpaces and AppStream 2.0 | 6 |
+| `aws-apps.02` | Developer tools, frontend and IoT: CodeBuild, CodePipeline, X-Ray, AWS Amplify and AWS IoT Core | 6 |
+| `aws-ops.18` | Managing and governing AWS at scale: Systems Manager, Control Tower, Service Catalog, License Manager and Service Quotas | 6 |
+| `aws-ops.19` | AWS Trusted Advisor and AWS Health: best-practice checks, events and the Health API | 6 |
+| `aws-cost.02` | Beyond On-Demand: Dedicated Hosts, Dedicated Instances, Capacity Reservations and Reserved Instance flexibility | 6 |
+| `aws-cost.03` | Data transfer and storage pricing: what is free, what is charged, and storage tiers | 6 |
+| `aws-cost.04` | Estimating and paying for AWS: Pricing Calculator, the Free Tier, the Billing console and consolidated billing | 6 |
