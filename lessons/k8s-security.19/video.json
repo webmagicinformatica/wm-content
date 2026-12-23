@@ -1,0 +1,430 @@
+{
+  "course_slug": "cks-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cks-exam-prep",
+  "lesson_title": "Minimizing the host OS footprint: packages, services, ports and users",
+  "course_title": "CKS: Certified Kubernetes Security Specialist Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Minimizing the host OS footprint: packages, services, ports and users",
+    "description": "A Kubernetes node should run the kubelet, a container runtime and very little else. You will understand why every extra package, service, open port and account is attack surface, how to find each of them with systemctl, apt, ss and getent, how to remove or disable them safely, and where container-optimised operating systems fit.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cks-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #Linux #CloudSecurity #WebMagicInformatica",
+    "tags": [
+      "minimize host OS footprint",
+      "Kubernetes node hardening",
+      "reduce attack surface Linux",
+      "systemctl disable",
+      "ss -tlnp",
+      "apt purge",
+      "container optimized OS",
+      "Kubernetes security",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-security-19",
+    "title": "Minimizing the host OS footprint: packages, services, ports and users",
+    "subtitle": "Everything installed on a node is something an attacker can use, so keep only what Kubernetes needs",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "An attacker escapes a container onto a node, and finds a full toolkit waiting. Compilers, network scanners, an old FTP server, and a forgotten user account."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "None of it was needed to run pods, and all of it made the next step easier. Let's shrink a node down to what Kubernetes actually needs."
+      },
+      {
+        "id": "n1",
+        "scene": "needs",
+        "emo": "calm",
+        "text": "A node's job is narrow. It needs the kubelet, a container runtime such as containerd, the network plugin's components, and a way for administrators to log in.",
+        "say": "A node's job is narrow. It needs the cube-let, a container runtime such as containerd, the network plugin's components, and a way for administrators to log in."
+      },
+      {
+        "id": "n2",
+        "scene": "needs",
+        "emo": "calm",
+        "text": "It doesn't need web, FTP or print servers, compilers, or network scanning tools. Those are left over from general-purpose server images."
+      },
+      {
+        "id": "n3",
+        "scene": "needs",
+        "emo": "calm",
+        "text": "And it needs named accounts for real people, not shared accounts, or accounts nobody remembers creating."
+      },
+      {
+        "id": "n4",
+        "scene": "needs",
+        "emo": "calm",
+        "text": "Everything beyond the narrow list is attack surface. Removing it is cheaper and more reliable than watching it forever."
+      },
+      {
+        "id": "s1",
+        "scene": "services",
+        "emo": "calm",
+        "text": "Start with running services. systemctl list units, filtered to running services, shows everything that's active right now."
+      },
+      {
+        "id": "s2",
+        "scene": "services",
+        "emo": "calm",
+        "text": "For anything unfamiliar, systemctl status tells you what it is and which unit file started it."
+      },
+      {
+        "id": "s3",
+        "scene": "services",
+        "emo": "calm",
+        "text": "To remove one from service, disable it with the now option. That stops it immediately and keeps it from starting after a reboot. Masking stops anything else from starting it too."
+      },
+      {
+        "id": "s4",
+        "scene": "services",
+        "emo": "calm",
+        "text": "Leave the kubelet, containerd, systemd's own services, SSH and networking alone, unless a task tells you otherwise.",
+        "say": "Leave the cube-let, containerd, systemd's own services, SSH and networking alone, unless a task tells you otherwise."
+      },
+      {
+        "id": "p1",
+        "scene": "packages",
+        "emo": "calm",
+        "text": "Then packages. apt purge removes a package and its configuration files, and autoremove clears what it pulled in. dpkg with the S option tells you which package owns a file."
+      },
+      {
+        "id": "p2",
+        "scene": "packages",
+        "emo": "calm",
+        "text": "Next, ports. ss with the t l n p options lists every listener and its process. Each one should be explainable, the kubelet, the API server, etcd, the network plugin, and SSH.",
+        "cap": "Next, ports. ss -tlnp lists every listener and its process. Each one should be explainable, the kubelet, the API server, etcd, the network plugin, and SSH.",
+        "say": "Next, ports. ss with the t l n p options lists every listener and its process. Each one should be explainable, the cube-let, the API server, et see dee, the network plugin, and SSH."
+      },
+      {
+        "id": "p3",
+        "scene": "packages",
+        "emo": "calm",
+        "text": "Then users. getent passwd lists accounts, and you're looking for the ones with a real login shell."
+      },
+      {
+        "id": "p4",
+        "scene": "packages",
+        "emo": "calm",
+        "text": "Remove accounts nobody needs with userdel. Lock the ones you must keep and give them the nologin shell."
+      },
+      {
+        "id": "p5",
+        "scene": "packages",
+        "emo": "calm",
+        "text": "And unused kernel modules for rare protocols, such as DCCP and SCTP, can be blocked with a modprobe configuration file, so nothing can load them."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's a typical case. On a worker, ss shows something listening on port twenty-one, owned by a process called vsftpd. Nothing in the cluster uses FTP.",
+        "cap": "Here's a typical case. On a worker, ss shows something listening on port 21, owned by a process called vsftpd. Nothing in the cluster uses FTP."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Disable the service with the now option, then purge the package."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Check again and the port is gone. Then make sure the node is still ready and its pods are still running."
+      },
+      {
+        "id": "e4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Find, stop, remove, verify. The same four steps work for almost anything you find on a node."
+      },
+      {
+        "id": "e5",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Nodes drift over time, so repeat these checks regularly. Better still, build nodes from a minimal image and replace them, rather than fixing running ones by hand."
+      },
+      {
+        "id": "o1",
+        "scene": "cos",
+        "emo": "calm",
+        "text": "Some operating systems are built only to run containers. Bottlerocket, Flatcar Container Linux and Talos Linux are three examples."
+      },
+      {
+        "id": "o2",
+        "scene": "cos",
+        "emo": "calm",
+        "text": "They ship a minimal and often read-only root filesystem, with no package manager and few or no interactive logins. Most of this clean-up is done before you start."
+      },
+      {
+        "id": "o3",
+        "scene": "cos",
+        "emo": "calm",
+        "text": "Whatever you run, don't install debugging tools on nodes just in case. A debug container, started with kubectl debug, gives you tools only while you need them.",
+        "say": "Whatever you run, don't install debugging tools on nodes just in case. A debug container, started with cube control debug, gives you tools only while you need them."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. You must stop an unneeded service now, and after every reboot. Which command does both?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "systemctl disable with the now option. Stop alone ends it until the next boot, and disable alone only affects future boots.",
+        "cap": "systemctl disable --now. Stop alone ends it until the next boot, and disable alone only affects future boots."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "A node needs the kubelet, a runtime, the network plugin and a way in. Disable other services, and purge their packages.",
+        "say": "A node needs the cube-let, a runtime, the network plugin and a way in. Disable other services, and purge their packages."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Explain every listening port, remove forgotten accounts, and consider a container-optimised operating system that starts minimal."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it on a test node. Run ss, and make sure you can name the reason for every port that's listening."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "needs",
+        "template": "compare",
+        "title": "What a node needs, and what it doesn't",
+        "items": [
+          "Needs | Doesn't need",
+          "kubelet and containerd | Web, FTP and print servers",
+          "CNI components and SSH | Compilers and scanners",
+          "Named admin accounts | Shared or forgotten accounts"
+        ],
+        "cues": [
+          {
+            "line": "n1",
+            "keyword": "kubelet",
+            "action": "show"
+          },
+          {
+            "line": "n2",
+            "keyword": "Compilers",
+            "action": "show"
+          },
+          {
+            "line": "n3",
+            "keyword": "accounts",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "services",
+        "template": "code",
+        "title": "Services",
+        "items": [
+          "`disable --now`: stop now and at boot",
+          "Leave kubelet, containerd and sshd alone"
+        ],
+        "code": "systemctl list-units --type=service --state=running\n\nsystemctl status vsftpd\n\nsystemctl disable --now vsftpd\nsystemctl mask vsftpd",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "running",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "status",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "disable",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "packages",
+        "template": "bullets",
+        "title": "Packages, ports and users",
+        "items": [
+          "`apt purge` and `apt autoremove`",
+          "`ss -tlnp`: every listener explained",
+          "`getent passwd`: who has a login shell",
+          "`userdel` or lock with `nologin`"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "purge",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "ports",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "users",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "Remove",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "Removing a forgotten FTP server",
+        "items": [
+          "Find, stop, remove, verify"
+        ],
+        "code": "ss -tlnp | grep :21\n# LISTEN 0 32  *:21  users:((\"vsftpd\",pid=901))\n\nsystemctl disable --now vsftpd\napt purge -y vsftpd\n\nss -tlnp | grep :21          # nothing\nkubectl get nodes",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "worker",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "Disable",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "Check",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "cos",
+        "template": "bullets",
+        "title": "Or start small",
+        "items": [
+          "**Bottlerocket**",
+          "**Flatcar Container Linux**",
+          "**Talos Linux**",
+          "Minimal, often read-only, no package manager"
+        ],
+        "cues": [
+          {
+            "line": "o1",
+            "keyword": "Bottlerocket",
+            "action": "show"
+          },
+          {
+            "line": "o1",
+            "keyword": "Flatcar",
+            "action": "show"
+          },
+          {
+            "line": "o1",
+            "keyword": "Talos",
+            "action": "show"
+          },
+          {
+            "line": "o2",
+            "keyword": "minimal",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "You must stop an unneeded service now and after every reboot. Which command does both?",
+        "items": [
+          "systemctl disable --now",
+          "systemctl stop",
+          "systemctl restart",
+          "systemctl status"
+        ],
+        "answer": "A",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "disable",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "A node needs kubelet, runtime, CNI and SSH",
+          "Disable services with --now, purge packages",
+          "Explain every listening port",
+          "No shared or forgotten accounts",
+          "Container-optimised OSes start minimal"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "needs",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "Disable",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "port",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "accounts",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "operating",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
