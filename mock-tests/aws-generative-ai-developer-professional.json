@@ -2121,13 +2121,13 @@
             "Create an archive on the event bus that keeps the events, and replay last week's events to the rule after the prompt is fixed.",
             "Change the ERP system to call the Lambda function directly and synchronously, and have it retry the call when it gets an error.",
             "Have the Lambda function poll the ERP database every minute for delayed orders, instead of reacting to events from the bus.",
-            "Create an Amazon SNS topic for the events and subscribe each consumer to it, because SNS retains published messages for a week."
+            "Create an Amazon SNS standard topic for the events and subscribe each consumer, because standard topics keep messages for replay."
           ],
           "correct": [
             0,
             1
           ],
-          "explanation": "EventBridge keeps producers and consumers loosely coupled. A target retry policy with a dead-letter queue keeps events that could not be delivered, and an archive stores events so they can be replayed to the bus after a fix.\n- **Direct synchronous calls** couple the ERP to the function and to every other consumer, which breaks the loose coupling.\n- **Polling the ERP database** adds load and latency and gives up the event-driven design.\n- **Amazon SNS** does not retain messages for later replay; a message that is not delivered is not kept for a week.",
+          "explanation": "EventBridge keeps producers and consumers loosely coupled. A target retry policy with a dead-letter queue keeps events that could not be delivered, and an archive stores events so they can be replayed to the bus after a fix.\n- **Direct synchronous calls** couple the ERP to the function and to every other consumer, which breaks the loose coupling.\n- **Polling the ERP database** adds load and latency and gives up the event-driven design.\n- **An SNS standard topic** does not keep messages for later replay (only FIFO topics offer message archiving), and moving off the event bus would not add the replay the team needs.",
           "references": [
             {
               "title": "Archiving and replaying events in Amazon EventBridge",
@@ -2189,7 +2189,7 @@
         {
           "type": "single",
           "domain": "Operational Efficiency and Optimization for GenAI Applications",
-          "prompt": "A contract-review service sends long documents to a Claude model on Amazon Bedrock. Before each request, the service must decide whether the document fits in the context window with room for the answer, or must be split first, and it must show the user an estimated cost before they confirm. Character-count estimates have been wrong by up to 30%. What should the developer use?",
+          "prompt": "A contract-review service sends long documents to an Amazon Bedrock model that supports token counting. Before each request, the service must decide whether the document fits in the context window with room for the answer, or must be split first, and it must show the user an estimated cost before they confirm. Character-count estimates have been wrong by up to 30%. What should the developer use?",
           "options": [
             "A fixed rule of four characters per token for every model, adjusted each month using the average error seen in the bills.",
             "The `CountTokens` API with the same model and request body, which returns the input token count that inference would use.",
@@ -2199,7 +2199,7 @@
           "correct": [
             1
           ],
-          "explanation": "The `CountTokens` API returns the token count that the same input would use with the chosen model, because tokenization is model-specific, and it does not incur charges. The service can use the count to decide on splitting and to estimate cost before the user confirms.\n- **A one-token Converse call** still bills all the input tokens and adds a full round trip for every document.\n- **A fixed characters-per-token rule** is exactly the kind of estimate that has been inaccurate, and it differs between models.\n- **The `InputTokenCount` metric** reports aggregate usage after requests have run; it cannot predict a new document's count.",
+          "explanation": "The `CountTokens` API returns the token count that the same input would use with the chosen model, because tokenization is model-specific, and it does not incur charges. (Check the model card: some Claude models offered only through cross-Region inference count tokens through Anthropic's `count_tokens` API on the `bedrock-mantle` endpoint instead.) The service can use the count to decide on splitting and to estimate cost before the user confirms.\n- **A one-token Converse call** still bills all the input tokens and adds a full round trip for every document.\n- **A fixed characters-per-token rule** is exactly the kind of estimate that has been inaccurate, and it differs between models.\n- **The `InputTokenCount` metric** reports aggregate usage after requests have run; it cannot predict a new document's count.",
           "references": [
             {
               "title": "Monitor your token usage by counting tokens before running inference",
