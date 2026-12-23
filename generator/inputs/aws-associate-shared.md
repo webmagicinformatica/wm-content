@@ -82,3 +82,58 @@ Operations-depth lessons that build on the CB21 overviews above. Written course-
 Free numbers for other sessions: `aws-core.03+`, `aws-net.17+`, `aws-compute.06+`, `aws-storage.07+`, `aws-db.05+`,
 `aws-int.05+`, `aws-ops.18+`, `aws-security.07+`,
 `aws-cost.02+`, and a new module such as `aws-dev` for developer topics (DVA-C03: SDKs, CodePipeline, X-Ray, SAM).
+
+## Module `aws-dev` (owned by CB23, AWS Certified Developer – Associate)
+
+Developer lessons, written for DVA-C03 and reusable by any AWS course. They go deeper than the matching `aws-int`, `aws-db`
+and `aws-security` lessons; courses that need the architect's overview should use those instead.
+
+| Key | Title |
+|---|---|
+| `aws-dev.01` | The AWS CLI and SDKs: credentials, profiles, Regions and the credential provider chain |
+| `aws-dev.02` | Calling AWS APIs well: pagination, waiters, errors, retries with backoff and serialization |
+| `aws-dev.03` | Loose coupling on AWS: synchronous vs asynchronous and event-driven patterns |
+| `aws-dev.04` | AWS Lambda: handlers, events, context and the execution environment |
+| `aws-dev.05` | Configuring Lambda: memory, timeout, environment variables, layers and extensions |
+| `aws-dev.06` | Invoking Lambda: synchronous, asynchronous and event source mappings |
+| `aws-dev.07` | Lambda errors and retries: destinations, dead-letter queues and partial batch failures |
+| `aws-dev.08` | Lambda in a VPC: reaching private resources safely |
+| `aws-dev.09` | Lambda concurrency and performance: scaling, reserved and provisioned concurrency, and memory tuning |
+| `aws-dev.10` | Amazon API Gateway: REST, HTTP and WebSocket APIs and integration types |
+| `aws-dev.11` | API Gateway requests and responses: validation, mapping templates, proxy integration and errors |
+| `aws-dev.12` | API Gateway stages, deployments, custom domains, throttling and usage plans |
+| `aws-dev.13` | Amazon SQS for developers: standard and FIFO queues, visibility timeout, long polling and DLQs |
+| `aws-dev.14` | Amazon SNS for developers: topics, fan-out and message filtering |
+| `aws-dev.15` | Amazon EventBridge for developers: event buses, rules, patterns, Pipes and Scheduler |
+| `aws-dev.16` | AWS Step Functions for developers: state machines, error handling and Standard vs Express |
+| `aws-dev.17` | Streaming data for developers: Amazon Kinesis Data Streams and Amazon Data Firehose |
+| `aws-dev.18` | Amazon DynamoDB for developers: tables, keys, items and capacity |
+| `aws-dev.19` | DynamoDB queries: Query vs Scan, read consistency and secondary indexes |
+| `aws-dev.20` | DynamoDB features for applications: conditions, transactions, TTL, Streams and DAX |
+| `aws-dev.21` | Amazon S3 for developers: SDK uploads, multipart, event notifications and lifecycle |
+| `aws-dev.22` | Choosing a data store and a caching strategy: DynamoDB, RDS and Aurora, S3 and ElastiCache |
+| `aws-dev.23` | Securing APIs: IAM, Amazon Cognito and Lambda authorizers in API Gateway |
+| `aws-dev.24` | Presigned URLs and signed URLs: time-limited access with Amazon S3 and Amazon CloudFront |
+| `aws-dev.25` | Encryption in application code: KMS APIs, data keys, client-side and server-side encryption |
+| `aws-dev.26` | Certificates and keys for developers: ACM, AWS Private CA, TLS and SSH key pairs |
+| `aws-dev.27` | Securing AI agents and AI logs: tool permissions, session isolation, human approval and redaction |
+| `aws-dev.28` | AI-assisted development with Kiro: specs, steering, hooks, code review and security scanning |
+| `aws-dev.29` | AI tools across testing, deployment and troubleshooting on AWS |
+| `aws-dev.30` | Packaging Lambda functions: .zip archives, container images, layers and dependencies |
+| `aws-dev.31` | Container images for deployment: Dockerfiles, Amazon ECR, tags, scanning and lifecycle policies |
+| `aws-dev.32` | Environment configuration: Parameter Store, Secrets Manager, AWS AppConfig and Lambda aliases |
+| `aws-dev.33` | AWS SAM: templates, sam build, sam local, sam sync and sam deploy |
+| `aws-dev.34` | AWS CDK for developers: constructs, synth, diff, deploy and testing infrastructure |
+| `aws-dev.35` | Testing serverless applications: test events, mocks, integration tests and test environments |
+| `aws-dev.36` | AWS CloudFormation for developers: templates, parameters, outputs, change sets and rollback |
+| `aws-dev.37` | AWS CodeBuild and AWS CodeArtifact: buildspec, phases, artifacts, caching and packages |
+| `aws-dev.38` | AWS CodePipeline: sources, stages, actions, approvals and multi-environment releases |
+| `aws-dev.39` | AWS CodeDeploy: AppSpec, lifecycle hooks, deployment configurations and rollback |
+| `aws-dev.40` | Deploying containers: Amazon ECS task definitions and services, AWS Fargate and Amazon EKS |
+| `aws-dev.41` | AWS Elastic Beanstalk and AWS Amplify: managed deployments, environments and branches |
+| `aws-dev.42` | Logging for developers: structured logs, CloudWatch Logs and Logs Insights queries |
+| `aws-dev.43` | Custom metrics and alarms: CloudWatch metrics, embedded metric format and notifications |
+| `aws-dev.44` | Tracing distributed applications: AWS X-Ray, OpenTelemetry and CloudWatch Application Signals |
+| `aws-dev.45` | Troubleshooting AWS applications: errors, throttling, timeouts, permissions and failed deployments |
+| `aws-dev.46` | Optimizing applications: concurrency, compute sizing, connection pooling and messaging |
+| `aws-dev.47` | Caching for performance: Amazon CloudFront, API Gateway caching, ElastiCache and DAX |
