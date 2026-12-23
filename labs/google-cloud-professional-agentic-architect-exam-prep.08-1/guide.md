@@ -29,7 +29,7 @@ The last command should print your project id, the region, the folder name, the 
 
 ## Deploy with `adk deploy cloud_run`
 
-4. Run the deployment. `--app_name` must match the agent folder name, because the API uses it in its paths.
+4. Run the deployment. `--app_name` must match the agent folder name, because the API uses it in its paths. `--region` is where the Cloud Run service runs. `--env GOOGLE_CLOUD_LOCATION=global` sets where the agent sends its Gemini calls: without it, the command sets that variable to the service's region, `us-central1`, where current Gemini Flash models are not offered.
 
 ```bash
 adk deploy cloud_run \
@@ -37,8 +37,11 @@ adk deploy cloud_run \
   --region=$REGION \
   --service_name=$SERVICE_NAME \
   --app_name=$AGENT_DIR \
+  --env GOOGLE_CLOUD_LOCATION=global \
   ./$AGENT_DIR
 ```
+
+The command may print a yellow line saying it ignores `GOOGLE_CLOUD_LOCATION` in `.env` because `--region` was passed. That is expected: the `--env` flag sets the location for the deployed agent.
 
 5. Answer the prompts as they appear:
    - If you are asked to enable APIs such as Cloud Run Admin, Cloud Build or Artifact Registry, answer `y`.
@@ -47,6 +50,8 @@ adk deploy cloud_run \
 6. Wait for the build and deploy to finish. The output ends with a **Service URL** that ends in `run.app`.
 
 If the build fails with a permission error, read the message and check the Cloud Run "deploy from source" documentation for the roles the build service account needs.
+
+If `adk deploy cloud_run --help` does not list `--env`, upgrade ADK with `pip install --upgrade google-adk`. As a fallback, set the variable after the deploy: `gcloud run services update $SERVICE_NAME --region=$REGION --update-env-vars=GOOGLE_CLOUD_LOCATION=global`.
 
 ## Run the service as the agent's identity
 
@@ -100,6 +105,7 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/
 
    - The first call returns a JSON session object with `"id": "session_1"`.
    - The second call returns a JSON list of events: a `functionCall` to `get_ticket_status`, its `functionResponse`, and a final event whose `text` gives the ticket's status.
+   - If the second call returns an error that mentions `NOT_FOUND` or a model that was not found, check that the model is offered at the location the service uses: `gcloud run services describe $SERVICE_NAME --region=$REGION --format=yaml | grep -A1 GOOGLE_CLOUD_LOCATION` should show `global`.
 
 14. Now send the same request without a token:
 

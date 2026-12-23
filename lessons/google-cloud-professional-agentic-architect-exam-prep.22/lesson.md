@@ -63,7 +63,7 @@ This `agent.py` runs two classifiers in parallel, then a drafter. Replace the mo
 ```python
 from google.adk.agents import LlmAgent, ParallelAgent, SequentialAgent
 
-MODEL = "gemini-2.5-flash"  # replace with a current Gemini model name
+MODEL = "gemini-3.8-flash"  # replace with a current Gemini model name
 
 urgency = LlmAgent(
     name="urgency",
@@ -97,7 +97,7 @@ A refine loop looks like this:
 from google.adk.agents import LlmAgent, LoopAgent
 from google.adk.tools.tool_context import ToolContext
 
-MODEL = "gemini-2.5-flash"  # replace with a current Gemini model name
+MODEL = "gemini-3.8-flash"  # replace with a current Gemini model name
 
 def exit_loop(tool_context: ToolContext) -> dict:
     """Call this only when the draft meets every rule."""
@@ -131,11 +131,11 @@ This uses your lab project with the Vertex AI API enabled. The only cost is a fe
    python3 -m venv .venv && source .venv/bin/activate && pip install google-adk
    ```
 3. Create a folder named `triage`. Inside it, add `__init__.py` containing `from . import agent`, and `agent.py` containing the triage pipeline above.
-4. In the same folder, add a `.env` file (use a region where your model is available; check the current documentation):
+4. In the same folder, add a `.env` file. `global` is the location where current Gemini Flash models are offered; if you see `NOT_FOUND`, check the model page for the locations it supports:
    ```bash
    GOOGLE_GENAI_USE_VERTEXAI=TRUE
    GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID
-   GOOGLE_CLOUD_LOCATION=us-central1
+   GOOGLE_CLOUD_LOCATION=global
    ```
 5. From the folder that contains `triage`, run `adk web --port 8000` and open **Web preview > Change port** (port `8000`, then **Change and Preview**). Select `triage` and paste a ticket such as "I was charged twice this month."
 6. Check the events: `urgency` and `area` run first, then `drafter`. The state view shows both keys.

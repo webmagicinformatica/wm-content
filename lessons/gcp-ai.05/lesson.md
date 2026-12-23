@@ -16,6 +16,7 @@ This matters for agents because agents act. A hijacked chatbot says something wr
 | Sensitive data | Card numbers, identity numbers and similar data, using Sensitive Data Protection |
 | Malicious URLs | Links to known harmful sites inside the text |
 | Responsible AI (harmful content) | Hate speech, harassment, sexually explicit and dangerous content |
+| Child sexual abuse material (CSAM) | Content related to child sexual abuse. On by default at high confidence in floor settings, and in templates where the region supports it. You change it through the API, not the console |
 
 ## Templates and confidence levels
 
@@ -41,8 +42,8 @@ The response check matters even when the prompt was clean. A model can repeat se
 ## Where screening runs
 
 - **In code.** Call the API from your agent. In an agent framework such as the Agent Development Kit, a callback before and after each model call is a natural place.
-- **At the gateway.** Apply screening at a gateway such as Agent Gateway, so many agents share one policy and no team has to rebuild it.
-- **On MCP traffic.** Screen tool calls and tool results that pass between an agent and its Model Context Protocol servers.
+- **At the gateway.** Apply screening at a gateway such as Agent Gateway, so many agents share one policy and no team has to rebuild it. The Agent Gateway integration uses a Model Armor template.
+- **On MCP traffic.** Screen tool calls and tool results that pass between an agent and its Model Context Protocol servers. For Google and Google Cloud MCP servers, this integration uses Model Armor floor settings rather than a template.
 
 The last point is important because of **indirect prompt injection**: instructions hidden in a web page, a document or a tool result, not in what the user typed. Screen retrieved text and tool output, not only the user's message. The list of built-in integrations changes, so check the current documentation.
 
@@ -79,8 +80,15 @@ The reply contains a `sanitizationResult` whose `filterMatchState` is `MATCH_FOU
 
 Model Armor usage may be billed; check the current pricing page before you start.
 
-1. In the Google Cloud console, open your test project and enable the API: `gcloud services enable modelarmor.googleapis.com`.
-2. Search for **Model Armor** in the console search bar and choose **Create template**. Template ID: `support-screen`. Region: a region where Model Armor is available (check the documentation). Turn on prompt injection and jailbreak detection, malicious URL detection, basic sensitive data protection and the harmful content filters, each at medium and above.
+1. In Cloud Shell, with your test project selected, set the two variables the commands below use and enable the API. Use a region where Model Armor is available (check the documentation):
+
+```bash
+export PROJECT_ID=$(gcloud config get-value project)
+export LOCATION=us-central1
+gcloud services enable modelarmor.googleapis.com
+```
+
+2. Search for **Model Armor** in the console search bar and choose **Create template**. Template ID: `support-screen`. Region: the same region as `$LOCATION`. Turn on prompt injection and jailbreak detection, malicious URL detection, basic sensitive data protection and the harmful content filters, each at medium and above.
 3. As a fallback, create the same template from Cloud Shell:
 
 ```bash

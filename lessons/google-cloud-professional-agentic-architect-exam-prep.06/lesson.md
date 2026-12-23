@@ -108,7 +108,7 @@ gcloud storage buckets create gs://$BUCKET --location=us-central1
 gcloud storage cp error.png gs://$BUCKET/
 ```
 
-3. Set `MODEL` to a current Gemini model ID from Model Garden (model names change, so check the list), then write the request:
+3. Set `MODEL` to a current Gemini model ID from Model Garden, for example `gemini-3.8-flash` (model names change, so check the list), then write the request:
 
 ```bash
 export MODEL="gemini-model-id-from-model-garden"
@@ -135,11 +135,11 @@ EOF
 curl -s -X POST \
   -H "Authorization: Bearer $(gcloud auth print-access-token)" \
   -H "Content-Type: application/json" \
-  "https://us-central1-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/us-central1/publishers/google/models/${MODEL}:generateContent" \
+  "https://aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/global/publishers/google/models/${MODEL}:generateContent" \
   -d @request.json
 ```
 
-5. In the response, find `candidates[0].content.parts[0].text`. It should hold a JSON string with your three fields.
+5. In the response, find `candidates[0].content.parts[0].text`. It should hold a JSON string with your three fields. If you see `NOT_FOUND`, check the model ID and that the model is offered at the `global` location.
 6. Clean up: `gcloud storage rm --recursive gs://$BUCKET`, then `rm request.json error.png`.
 
 ## Exam tips

@@ -20,6 +20,7 @@ adk deploy cloud_run \
   --project=agent-lab-ab \
   --region=us-central1 \
   --service_name=support-agent \
+  --env GOOGLE_CLOUD_LOCATION=global \
   ./support_desk
 ```
 
@@ -29,6 +30,8 @@ What it does, in order:
 2. Builds a container image with Cloud Build.
 3. Stores the image in Artifact Registry.
 4. Deploys a Cloud Run service from the image, with environment variables that point the agent at Gemini on Agent Platform.
+
+`--region` is where the Cloud Run service runs. By default the command also sets `GOOGLE_CLOUD_LOCATION`, the location the agent sends model calls to, to that same region. Current Gemini Flash models are offered at the `global` location rather than in `us-central1`, so `--env GOOGLE_CLOUD_LOCATION=global` keeps the service in `us-central1` and sends model calls to `global`. If the deployed agent returns `NOT_FOUND` for the model, check that the model is offered at the location in `GOOGLE_CLOUD_LOCATION`.
 
 A `--with_ui` option adds the development web page. Leave it off for production. Flags change between ADK versions, so check `adk deploy cloud_run --help` before you rely on one.
 
@@ -52,13 +55,17 @@ from support_desk.agent import root_agent
 
 vertexai.init(project="agent-lab-ab", location="us-central1", staging_bucket="gs://agent-lab-ab-staging")
 app = agent_engines.AdkApp(agent=root_agent)
-remote = agent_engines.create(agent_engine=app, requirements=["google-cloud-aiplatform[adk,agent_engines]"])
+remote = agent_engines.create(
+    agent_engine=app,
+    requirements=["google-cloud-aiplatform[adk,agent_engines]"],
+    env_vars={"GOOGLE_CLOUD_LOCATION": "global"},  # model calls go to the global endpoint
+)
 
 for event in remote.stream_query(user_id="u1", message="Status of ticket T-1001?"):
     print(event)
 ```
 
-You wrap the agent in an ADK app, create the remote agent, then stream a query with a user id and a message. The events come back much as they do in the web UI. ADK also has an `adk deploy agent_engine` command. The SDK module and the command may still use the older name, Agent Engine, and the API is changing, so check the current documentation for the exact calls and options.
+You wrap the agent in an ADK app, create the remote agent, then stream a query with a user id and a message. The agent runs in `us-central1`. Agent Runtime sets `GOOGLE_CLOUD_LOCATION` to the deployment region by default, and `env_vars` overrides it so the model calls go to `global`. The events come back much as they do in the web UI. ADK also has an `adk deploy agent_engine` command. The SDK module and the command may still use the older name, Agent Engine, and the API is changing, so check the current documentation for the exact calls and options.
 
 There is no anonymous endpoint: callers need IAM permission on Agent Platform in your project.
 

@@ -98,7 +98,7 @@ jobs:
         env:
           GOOGLE_GENAI_USE_VERTEXAI: "TRUE"
           GOOGLE_CLOUD_PROJECT: ${{ vars.GCP_PROJECT }}
-          GOOGLE_CLOUD_LOCATION: ${{ vars.GCP_REGION }}
+          GOOGLE_CLOUD_LOCATION: global  # where current Gemini Flash models are offered
 ```
 
 Finally, add the `eval` job as a required status check in a branch ruleset (Settings > Rules > Rulesets). Action major versions change over time, so check each action's page for the current one.

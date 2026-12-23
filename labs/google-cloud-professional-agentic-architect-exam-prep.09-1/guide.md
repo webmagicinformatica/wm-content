@@ -7,7 +7,7 @@
 **Before you start:**
 
 - Continue in the support-desk agent folder from the earlier ADK labs, with its virtual environment active.
-- This guide uses `us-central1` as the region. If you chose a different region, use it instead.
+- This guide uses `us-central1` as the Model Armor region. If you chose a different region, use it instead. The agent's Gemini calls keep using `GOOGLE_CLOUD_LOCATION=global` from its `.env` file; only the Model Armor template and endpoint are regional.
 - Model Armor is a newer product. If a console label below differs from what you see, check the current Model Armor documentation.
 
 ## Enable Model Armor and create a template
@@ -182,6 +182,8 @@ root_agent = Agent(
 5. In Cloud Shell, read the `Model Armor flagged a prompt` line for each case:
    - For the card prompt, the `sdp` result should show `MATCH_FOUND`.
    - For the injection, the `pi_and_jailbreak` result should show `MATCH_FOUND`.
+
+Here the agent runs in Cloud Shell with your own credentials, and as a project Owner you can already call Model Armor. If you deploy this agent to Cloud Run, grant its service account the **Model Armor User** role (`roles/modelarmor.user`), which allows the sanitize calls, and add `google-cloud-modelarmor` to the agent's `requirements.txt`.
 
 The basic sensitive data setting detects data but does not mask it, so this agent refuses. To mask the data instead, use the advanced setting with a Sensitive Data Protection de-identify template. Check the current documentation for how to set that up.
 

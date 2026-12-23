@@ -9,7 +9,7 @@ An agent receives two kinds of text:
 - **System instruction**: the standing brief you write once. It applies to every turn of the conversation.
 - **User prompt**: the single request that arrives now, such as one customer ticket.
 
-Put the rules in the system instruction, not in each request. Then every turn starts from the same brief, even when the user's message changes. The same split appears in Agent Platform (Vertex AI) Studio, in Workflow Builder in Gemini Enterprise and in CX Agent Studio, so the skill carries across all three.
+Put the rules in the system instruction, not in each request. Then every turn starts from the same brief, even when the user's message changes. The same split appears in Agent Studio (formerly Vertex AI Studio), in Workflow Builder in Gemini Enterprise and in CX Agent Studio, so the skill carries across all three.
 
 A good system instruction has five parts:
 
@@ -100,7 +100,7 @@ Keep the version that follows every rule on every input. A template that has onl
 
 ## Try it
 
-1. Open Agent Platform (Vertex AI) Studio in your lab project and create a new prompt. Check the current documentation if the menu names differ.
+1. Open Agent Studio in your lab project and create a new prompt. Check the current documentation if the menu names differ.
 2. Paste the system instruction from the worked example into the system instructions field.
 3. Add the two few-shot examples.
 4. Write the template with a `{{ticket}}` variable, using the variable syntax your console shows.

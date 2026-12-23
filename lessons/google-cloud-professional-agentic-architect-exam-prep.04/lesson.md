@@ -10,7 +10,7 @@ Gemini Enterprise is where employees use AI agents at work. It gives people a ch
 - **Over company data.** Connectors bring in sources such as documents, tickets and other business systems, so agents can search them.
 - **With each user's permissions.** Results respect the user's own access. If you can't open a document yourself, the agent shouldn't show it to you either.
 
-**Licensing note:** Gemini Enterprise is a paid edition. Editions, features and trials change, so check the current editions and the official pricing page before you plan a project around it. If you don't have access, you can practise the same ideas with prompts in Agent Platform Studio and grounding in Agent Search.
+**Licensing note:** Gemini Enterprise is a paid edition. Editions, features and trials change, so check the current editions and the official pricing page before you plan a project around it. If you don't have access, you can practise the same ideas with prompts in Agent Studio and grounding in Agent Search.
 
 ## How Workflow Builder works
 
