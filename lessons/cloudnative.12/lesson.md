@@ -34,8 +34,8 @@ Projects move up through a TOC vote; the criteria are published by the TOC.
 
 | Level | Examples |
 |---|---|
-| Graduated | Kubernetes, Prometheus, Envoy, CoreDNS, containerd, etcd, Helm, Argo, Flux, Istio, Linkerd, Cilium, Jaeger, Fluentd, Harbor, Falco, Knative, KEDA, OpenTelemetry |
-| Incubating | OpenCost, Backstage |
+| Graduated | Kubernetes, Prometheus, Envoy, CoreDNS, containerd, etcd, Helm, Argo, Flux, Istio, Linkerd, Cilium, Jaeger, Fluentd, Harbor, Falco, Knative, KEDA, Kyverno, OpenTelemetry |
+| Incubating | OpenCost, Backstage, Cloud Native Buildpacks |
 | Archived | Service Mesh Interface (SMI) |
 
 Levels change as projects move, so check the CNCF projects page (cncf.io/projects) for the current list before you rely on a level.
