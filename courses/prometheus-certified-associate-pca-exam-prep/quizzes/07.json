@@ -1,0 +1,116 @@
+{
+  "section": "PromQL: histograms, timestamps and recording rules",
+  "title": "PromQL: histograms, timestamps and recording rules: Section Quiz",
+  "questions": [
+    {
+      "question": "You want the 95th percentile request latency across all instances of a service from the classic histogram http_request_duration_seconds. Which query is correct?",
+      "options": [
+        "histogram_quantile(0.95, rate(sum by (le) (http_request_duration_seconds_bucket)[5m:]))",
+        "histogram_quantile(0.95, sum by (le) (http_request_duration_seconds_bucket))",
+        "histogram_quantile(95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))",
+        "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))"
+      ],
+      "correct_index": 3,
+      "explanation": "Take the rate of each bucket counter first, sum by le across instances, then pass a quantile between 0 and 1. Summing before rate hides counter resets, and 95 instead of 0.95 returns +Inf."
+    },
+    {
+      "question": "A colleague runs histogram_quantile(0.9, sum by (handler) (rate(http_request_duration_seconds_bucket[5m]))) and gets an empty result. What is the cause?",
+      "options": [
+        "histogram_quantile only accepts one series at a time",
+        "The 5m range is shorter than the scrape interval",
+        "The sum removed the le label the function needs",
+        "The handler label cannot be used with histograms"
+      ],
+      "correct_index": 2,
+      "explanation": "histogram_quantile needs the le label to know each bucket's upper bound; sum by (handler) aggregates it away. Use sum by (le, handler). The range window is not the problem here."
+    },
+    {
+      "question": "Which query returns the average request duration over the last 5 minutes from a histogram or a summary named http_request_duration_seconds?",
+      "options": [
+        "rate(http_request_duration_seconds_sum[5m]) / rate(http_request_duration_seconds_count[5m])",
+        "avg_over_time(http_request_duration_seconds_sum[5m])",
+        "avg(rate(http_request_duration_seconds_bucket[5m]))",
+        "rate(http_request_duration_seconds_count[5m]) / rate(http_request_duration_seconds_sum[5m])"
+      ],
+      "correct_index": 0,
+      "explanation": "The average is the total observed time divided by the number of observations, both as rates: _sum over _count. Dividing _count by _sum gives the inverse, requests per second of latency, which is not an average duration."
+    },
+    {
+      "question": "Three instances expose a summary with quantile=\"0.99\" values of 0.2, 0.3 and 1.4 seconds. What does avg() of these three series give you?",
+      "options": [
+        "The 99th percentile of the busiest instance",
+        "A number with no valid statistical meaning",
+        "The exact service-wide 99th percentile",
+        "A slight underestimate of the service-wide p99"
+      ],
+      "correct_index": 1,
+      "explanation": "Summary quantiles are calculated in each client and cannot be aggregated; averaging them ignores how much traffic each instance served. It is not a slight underestimate: it can be far off in either direction."
+    },
+    {
+      "question": "When does the Prometheus guidance say a summary is a reasonable choice over a histogram?",
+      "options": [
+        "When you want to choose new quantiles later, at query time",
+        "When one process needs an accurate quantile and no aggregation",
+        "When you will aggregate latency across many instances of a service",
+        "When you need to reduce the work done in the client per observation"
+      ],
+      "correct_index": 1,
+      "explanation": "Only when aggregation isn't needed should you consider a summary, for example for an accurate, known quantile from one process. Summaries make each observation more expensive in the client, and their quantiles are fixed at instrumentation time."
+    },
+    {
+      "question": "Which query shows how many minutes each Prometheus process has been running?",
+      "options": [
+        "(process_start_time_seconds - time()) / 60",
+        "rate(process_start_time_seconds[1m]) * 60",
+        "timestamp(process_start_time_seconds) / 60",
+        "(time() - process_start_time_seconds) / 60"
+      ],
+      "correct_index": 3,
+      "explanation": "process_start_time_seconds holds a Unix timestamp, and time() is the evaluation time, so their difference is the uptime in seconds. timestamp() returns when the sample was scraped, not when the process started."
+    },
+    {
+      "question": "A nightly backup job pushes backup_last_success_timestamp_seconds after each successful run. Which expression fires when no backup has succeeded for more than 26 hours?",
+      "options": [
+        "time() - backup_last_success_timestamp_seconds > 26 * 3600",
+        "rate(backup_last_success_timestamp_seconds[26h]) == 0",
+        "backup_last_success_timestamp_seconds > 26 * 3600",
+        "absent(backup_last_success_timestamp_seconds) > 26 * 3600"
+      ],
+      "correct_index": 0,
+      "explanation": "Subtracting the last success timestamp from time() gives its age in seconds, which keeps growing if the job fails or never runs. Comparing the raw timestamp with 93,600 is always true, because a Unix timestamp is a very large number."
+    },
+    {
+      "question": "A recording rule computes sum by (job) (rate(http_requests_total[5m])). Which name follows the level:metric:operations convention?",
+      "options": [
+        "job:http_requests:rate5m",
+        "rate5m:http_requests:job",
+        "http_requests_total:job:rate5m",
+        "job:http_requests_total:sum_rate"
+      ],
+      "correct_index": 0,
+      "explanation": "The level is the labels kept (job), the metric drops _total after rate(), and the operations list what was applied (rate5m). Keeping _total is a common near miss."
+    },
+    {
+      "question": "A rule group has interval: 30s and two recording rules; the second rule's expression uses the series recorded by the first. How are they evaluated?",
+      "options": [
+        "In order, but only after a configuration reload",
+        "Once every evaluation_interval, ignoring the group interval",
+        "In order, with the same evaluation time, every 30 seconds",
+        "In parallel, so the second may read an old value"
+      ],
+      "correct_index": 2,
+      "explanation": "Rules within a group run sequentially at the group's interval with the same evaluation time, so a later rule can build on an earlier one. Separate groups run independently, which is why dependent rules belong in one group."
+    },
+    {
+      "question": "The series of http_requests_total have the labels job, instance and code. What labels does sum without (instance) (rate(http_requests_total[5m])) return?",
+      "options": [
+        "No labels at all",
+        "job and code",
+        "instance only",
+        "job, code and __name__"
+      ],
+      "correct_index": 1,
+      "explanation": "without removes only the listed label, so job and code remain, and rate() has already dropped the metric name. sum by (instance) would have kept only instance."
+    }
+  ]
+}

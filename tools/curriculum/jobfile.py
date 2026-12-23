@@ -151,7 +151,7 @@ def style_problems(job: dict, notes_md: str, lesson_title: str) -> list[str]:
     if words > 1200:
         errs.append(f"narration is {words} words; keep it under 1,100")
     for name, text in (("narration", spoken), ("screen text", screen), ("YouTube text", json.dumps(job["youtube"])), ("notes", _strip_code(notes_md))):
-        if "!" in re.sub(r"!=|!\[", "", text):
+        if "!" in re.sub(r"!=|!~|!\[", "", text):
             errs.append(f"{name}: no exclamation marks")
         m = BANNED_PHRASES.search(text)
         if m and name != "YouTube text":
@@ -175,6 +175,6 @@ def lab_problems(md: str, title: str) -> list[str]:
         errs.append("the lab needs a Clean up part")
     if not re.search(r"(?im)check your work", md):
         errs.append("the lab needs a Check your work part")
-    if "!" in re.sub(r"!=|!\[", "", _strip_code(md)):
+    if "!" in re.sub(r"!=|!~|!\[", "", _strip_code(md)):
         errs.append("no exclamation marks")
     return errs

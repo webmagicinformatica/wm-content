@@ -47,7 +47,7 @@ Without enforcement, a repository admin can still change the settings in their o
 
 Some choices don't belong to any one configuration. They sit on the **Global settings** page and apply across the whole organization. Examples:
 
-- **Push protection bypass**: name the roles or teams who review bypass requests, instead of letting every developer bypass on their own.
+- **Push protection bypass**: who may bypass, and who reviews bypass requests, is now set inside a custom configuration under **Bypass privileges** (for example, specific roles or teams), not on this page. Check the current documentation.
 - **A custom link in the block message**: point developers to your internal guidance on handling secrets.
 - **Dependabot and code scanning options**, such as whether Copilot Autofix is offered.
 
@@ -107,7 +107,7 @@ Use a free organization and a public repository, so nothing uses a licence.
 - The GitHub-recommended configuration can be applied but not edited. Build a custom configuration when you need different settings.
 - "Admins must not be able to turn it off" points to enforcement. "Repositories created later" points to the default for new repositories.
 - A repository has only one configuration attached at a time.
-- Organization-wide choices, such as who reviews push protection bypass requests and the block-message link, live in global settings, not in a configuration.
+- Organization-wide choices, such as the block-message link, live in global settings; who may bypass push protection is set in a custom configuration's Bypass privileges.
 - For private and internal repositories, read the licence estimate in the apply dialog before you confirm.
 
 ## Key terms

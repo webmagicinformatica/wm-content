@@ -1,0 +1,116 @@
+{
+  "section": "PromQL: aggregation and operators",
+  "title": "PromQL: aggregation and operators: Section Quiz",
+  "questions": [
+    {
+      "question": "`rate(http_requests_total[5m])` returns series with the labels job, instance, path and code. You want one series per job and path, and you want any label added later (such as region) to survive. Which expression fits best?",
+      "options": [
+        "sum without (instance, code) (rate(http_requests_total[5m]))",
+        "sum by (job, path) (rate(http_requests_total[5m]))",
+        "sum(rate(http_requests_total[5m])) without (job, path)",
+        "sum by (instance, code) (rate(http_requests_total[5m]))"
+      ],
+      "correct_index": 0,
+      "explanation": "`without` removes only the listed labels and keeps all others, so a new region label would survive. `by (job, path)` gives the same result today but silently drops any label added later."
+    },
+    {
+      "question": "You run `topk(3, rate(http_requests_total[5m]))`. What does the result contain?",
+      "options": [
+        "Three series that keep only the job label",
+        "The three highest values with every label removed",
+        "One series with the sum of the three highest rates",
+        "The three original series with the highest values and all their labels"
+      ],
+      "correct_index": 3,
+      "explanation": "`topk` selects series rather than building new ones, so the original series come back with all their labels. Other aggregations such as `sum` create new series and drop labels."
+    },
+    {
+      "question": "A gauge `queue_length` has one series per instance. What does `max_over_time(queue_length[1h])` return?",
+      "options": [
+        "One series per instance with the value of the newest sample only",
+        "One series with the highest value of any instance in the last hour",
+        "One series per instance, each with the highest value it had in the last hour",
+        "One series with the highest value across all instances right now"
+      ],
+      "correct_index": 2,
+      "explanation": "The `_over_time` functions reduce each series separately across the time range, so the number of series stays the same. Combining instances needs an aggregation over dimensions such as `max by (job)`."
+    },
+    {
+      "question": "You want the highest 5-minute request rate of each series in the last hour, checked every minute. Which query is valid, and what should you consider if a dashboard runs it often?",
+      "options": [
+        "`rate(max_over_time(x[1h:1m])[5m])`; it is cheap, so no change is needed",
+        "`max_over_time(rate(x[5m])[1h:1m])`; record the inner rate with a recording rule",
+        "`max(rate(x[5m]))[1h:1m]`; add a longer scrape interval to reduce cost",
+        "`max_over_time(rate(x[5m])[1h])`; it is cheap, so no change is needed"
+      ],
+      "correct_index": 1,
+      "explanation": "A subquery is written `expr[range:resolution]`, and it runs the inner query at every step, so a recording rule is cheaper for queries used often. Without the colon, `[1h]` after a function call is not a valid range selector."
+    },
+    {
+      "question": "Five targets are up and two are down. How many series do `up == 0` and `up == bool 0` return?",
+      "options": [
+        "Seven series, and two series",
+        "Two series, and seven series",
+        "Five series, and seven series",
+        "Two series, and two series"
+      ],
+      "correct_index": 1,
+      "explanation": "A comparison filters by default, so `up == 0` keeps only the two down targets. With `bool`, every series is returned with 1 or 0, so all seven come back."
+    },
+    {
+      "question": "You divide `node_memory_MemAvailable_bytes` by `node_memory_MemTotal_bytes`. Both come from the same exporters with the same labels. How does Prometheus pair the series, and what happens to the metric name?",
+      "options": [
+        "Series with exactly the same labels pair up, and the metric name is dropped",
+        "Every left series pairs with every right series, and the name is dropped",
+        "Series pair by position in the result list, and the left metric name is kept",
+        "Series pair on the instance label only, and the right metric name is kept"
+      ],
+      "correct_index": 0,
+      "explanation": "Default one-to-one matching pairs series whose label sets are identical, ignoring the metric name, and arithmetic drops the metric name from the result. Pairing on a subset of labels needs `on` or `ignoring`."
+    },
+    {
+      "question": "The left side has labels path and status (several series per path); the right side has only path. Which expression divides them correctly?",
+      "options": [
+        "`left / on(status) group_right right`",
+        "`left / ignoring(status) group_left right`",
+        "`left / on(path, status) right`",
+        "`left / ignoring(path) right`"
+      ],
+      "correct_index": 1,
+      "explanation": "`ignoring(status)` leaves path as the matching label, and `group_left` allows many left series to pair with one right series. Without a group modifier, Prometheus reports that many-to-one matching must be explicit."
+    },
+    {
+      "question": "Series set a has instances x and y; series set b has instances y and z. All other labels match. Which instances does `a unless b` return?",
+      "options": [
+        "x, y and z",
+        "x and z",
+        "Only y",
+        "Only x"
+      ],
+      "correct_index": 3,
+      "explanation": "`unless` keeps series of a that have no match in b, so only x remains. `a and b` would return y, and `a or b` would return x, y and z."
+    },
+    {
+      "question": "An alert uses `job_success == 0`. The job stops running and stops reporting the metric. What happens, and what fixes it?",
+      "options": [
+        "The alert stays silent; add `or absent(job_success)`",
+        "The alert fires, because a missing metric counts as 0",
+        "The alert fires once and then resolves after 5 minutes",
+        "The alert stays silent; add `or job_success == bool 0`"
+      ],
+      "correct_index": 0,
+      "explanation": "A comparison on a series that does not exist returns nothing, so the alert never fires. `absent(job_success)` returns 1 when no series exist; adding `bool` still needs an existing series to compare."
+    },
+    {
+      "question": "How does Prometheus evaluate `a + b * c > d or e`?",
+      "options": [
+        "`a + (b * (c > d)) or e`",
+        "`((a + b) * c > d) or e`",
+        "`((a + (b * c)) > d) or e`",
+        "`(a + (b * c)) > (d or e)`"
+      ],
+      "correct_index": 2,
+      "explanation": "Multiplication binds tighter than addition, additions come before comparisons, and `or` has the lowest precedence of all. Reading left to right without precedence gives the tempting but wrong `(a + b) * c`."
+    }
+  ]
+}

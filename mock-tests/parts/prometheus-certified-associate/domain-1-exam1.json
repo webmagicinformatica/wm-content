@@ -1,0 +1,288 @@
+[
+  {
+    "exam": 1,
+    "objective": "1.1 Metrics: the USE method",
+    "type": "single",
+    "prompt": "A platform team runs a fleet of Linux hosts for several product teams. They want a short, repeatable checklist that they can apply to every physical resource on a host (CPUs, memory, disks and network interfaces) to find bottlenecks quickly during an incident. Which approach should they adopt?",
+    "options": [
+      "The USE method: utilization, saturation and errors for each resource",
+      "The RED method: request rate, errors and duration for each resource",
+      "An availability SLI per resource, measured as successful scrapes over total scrapes",
+      "A distributed trace per resource, with one span for each kernel subsystem involved"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The **USE method** is designed for resources: for every resource you check its **utilization** (how busy it is), **saturation** (how much extra work is queued) and **errors**, which makes it a good checklist for CPUs, memory, disks and network interfaces.\n\n- The RED method (rate, errors, duration) is aimed at request-driven services such as HTTP APIs, not at hardware resources, which do not have a request duration.\n- An availability SLI built from successful scrapes measures whether the monitoring system can reach the host, not whether a disk or CPU is the bottleneck.\n- Distributed tracing follows a request across services; it does not model kernel subsystems or resource saturation.",
+    "references": [
+      {
+        "title": "Instrumentation best practices",
+        "url": "https://prometheus.io/docs/practices/instrumentation/"
+      },
+      {
+        "title": "Monitoring distributed systems (Google SRE book)",
+        "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.2 Logs and events vs metrics",
+    "type": "single",
+    "prompt": "An online shop has about two million registered customers. Support engineers ask the developers to add a `customer_id` label to the `http_requests_total` counter so they can see exactly which requests a complaining customer made and what errors they received. What should the developers recommend instead?",
+    "options": [
+      "Keep the counter as it is and write a structured log event per request that includes the customer ID",
+      "Keep the label but lower the scrape interval so that each customer's series is collected more often",
+      "Keep the label but move the counter to a Pushgateway so the main Prometheus server stores fewer series",
+      "Keep the label but convert the counter into a summary so that each customer gets precomputed quantiles"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Every distinct label value creates a new time series, so a label with millions of possible values (an unbounded, high-cardinality value such as a customer ID) would explode memory and storage in Prometheus. Per-request details about one customer are **events**, which belong in **logs** (or traces), where each record can carry arbitrary high-cardinality fields.\n\n- Changing the scrape interval does not reduce the number of series; it only increases how many samples are stored.\n- A Pushgateway does not reduce cardinality: Prometheus still scrapes and stores every pushed series.\n- A summary per customer creates even more series (quantiles, `_sum` and `_count` for every customer).",
+    "references": [
+      {
+        "title": "Metric and label naming",
+        "url": "https://prometheus.io/docs/practices/naming/"
+      },
+      {
+        "title": "Instrumentation best practices",
+        "url": "https://prometheus.io/docs/practices/instrumentation/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.2 Logs: structure and correlation",
+    "type": "multiple",
+    "prompt": "A team runs twelve microservices. Their logs are free-text lines in different formats, and during incidents engineers spend a long time searching logs and matching them to slow requests seen in traces. Which two changes make the logs most useful for troubleshooting? (Choose two.)",
+    "options": [
+      "Emit logs in a structured format, such as JSON with consistent field names",
+      "Include the trace ID and span ID of the current request in every log record",
+      "Log every request at debug level in production and keep the logs indefinitely",
+      "Store the log lines in Prometheus as label values on an `app_log_lines` metric",
+      "Write each service's logs to a local file that is rotated and deleted every hour"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "**Structured logs** (key-value fields such as JSON) can be filtered and aggregated reliably by a log system, unlike free-text lines in different formats. Adding the **trace ID and span ID** to each record lets engineers jump from a slow trace straight to the matching log lines, which is how logs and traces are correlated.\n\n- Logging everything at debug level and keeping it forever raises cost and noise without making records easier to find; levels and retention should be chosen deliberately.\n- Prometheus is a metrics database; storing log lines as label values creates a new series per line and is not a log store.\n- Deleting local files every hour removes the evidence engineers need and does not help them search across services.",
+    "references": [
+      {
+        "title": "Logs (OpenTelemetry concepts)",
+        "url": "https://opentelemetry.io/docs/concepts/signals/logs/"
+      },
+      {
+        "title": "Observability primer (OpenTelemetry)",
+        "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.3 Tracing: context propagation",
+    "type": "single",
+    "prompt": "A checkout request passes through an API gateway, an order service, a payment service and an inventory service. Each service is instrumented with OpenTelemetry and exports spans, but the tracing backend shows four separate one-span traces instead of one trace with four spans. What is the most likely cause?",
+    "options": [
+      "The services do not propagate the trace context in outgoing request headers",
+      "The services run on hosts whose clocks are not synchronised with each other by NTP",
+      "The services report different values for the `service.name` resource attribute",
+      "The services are scraped by Prometheus jobs that have different `job` label values"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Spans from different services are joined into one trace by **context propagation**: the caller sends the trace ID and its own span ID (for example in the W3C `traceparent` header), and the callee creates its span as a child in the same trace. If the context is not propagated, each service starts a new trace with a new trace ID.\n\n- Clock skew can make span timings look odd, but it does not split spans into separate traces.\n- Different `service.name` values are expected; each service should have its own name within the same trace.\n- Prometheus `job` labels belong to metrics scraping and have no effect on how a tracing backend groups spans.",
+    "references": [
+      {
+        "title": "Context propagation (OpenTelemetry)",
+        "url": "https://opentelemetry.io/docs/concepts/context-propagation/"
+      },
+      {
+        "title": "Traces (OpenTelemetry)",
+        "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.3 Tracing: linking metrics to traces",
+    "type": "single",
+    "prompt": "An SRE team sees a spike in the 99th percentile of request latency on a Grafana panel backed by a Prometheus histogram. They want to click on the spike and open an example trace of a slow request, without making the metric's cardinality grow. What should they use?",
+    "options": [
+      "Exemplars that attach a trace ID to individual histogram observations",
+      "A `trace_id` label on the histogram so each request gets its own series",
+      "A recording rule that stores the slowest trace ID as a separate gauge",
+      "A Pushgateway that receives a sample with the trace ID for each request"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Exemplars** let an instrumented application attach a reference, typically a trace ID, to a sample such as a histogram bucket observation. Prometheus can store them (with exemplar storage enabled) and Grafana can show them on a panel as links to the trace, without creating new series.\n\n- A `trace_id` label creates a new series for every request, which is exactly the cardinality explosion the team wants to avoid.\n- Recording rules evaluate PromQL over existing series; they cannot produce trace IDs that were never recorded in the data.\n- The Pushgateway is meant for batch jobs; pushing a sample per request with its trace ID would again create unbounded series.",
+    "references": [
+      {
+        "title": "Feature flags: exemplar storage",
+        "url": "https://prometheus.io/docs/prometheus/latest/feature_flags/"
+      },
+      {
+        "title": "Introduction to exemplars (Grafana)",
+        "url": "https://grafana.com/docs/grafana/latest/fundamentals/exemplars/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.4 Pull model: target health",
+    "type": "single",
+    "prompt": "A team is moving from a push-based monitoring agent to Prometheus. Their old system raised no warning when a server crashed, because a silent server simply stopped sending data. How does Prometheus's pull model help them detect a crashed target?",
+    "options": [
+      "Each scrape writes an `up` series for the target, which is 0 when it fails",
+      "Each target sends a heartbeat to Prometheus, which alerts when one goes missing",
+      "Each scrape stores the last sample again with a stale marker set to the value 0",
+      "Each target pushes an `up` metric that the Pushgateway keeps for five minutes"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Because Prometheus initiates every scrape, it knows when a target cannot be reached. For every scrape it writes the synthetic series `up{job=\"...\", instance=\"...\"}` with value **1** if the scrape succeeded and **0** if it failed, so an alert on `up == 0` detects a crashed target.\n\n- In the pull model targets do not send heartbeats to Prometheus; Prometheus contacts them.\n- Stale markers end a series when it disappears; they are not a value of 0 and they do not repeat the last sample.\n- The Pushgateway never expires pushed metrics on its own and is not how Prometheus monitors target health.",
+    "references": [
+      {
+        "title": "Jobs and instances",
+        "url": "https://prometheus.io/docs/concepts/jobs_instances/"
+      },
+      {
+        "title": "FAQ: why do you pull rather than push?",
+        "url": "https://prometheus.io/docs/introduction/faq/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.4 Push: batch jobs and the Pushgateway",
+    "type": "single",
+    "prompt": "Each run of a short-lived batch job, launched as a Kubernetes Job, pushes its metrics to a Pushgateway with the grouping key `job=\"report-builder\"` and `instance` set to the pod name. After a few weeks the Pushgateway holds hundreds of groups and alerts keep seeing results from runs long gone. What should the team change?",
+    "options": [
+      "Lower the Pushgateway scrape interval so old groups are dropped sooner",
+      "Push with a grouping key that leaves out the pod name, so each run replaces the previous result",
+      "Set `honor_labels: false` on the Pushgateway scrape job so old groups are ignored",
+      "Add `--persistence.interval=1h` to the Pushgateway so groups expire after an hour"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The Pushgateway never forgets pushed groups on its own; they stay until they are replaced or deleted. For a service-level batch job the grouping key should not contain machine- or pod-specific labels, so every run overwrites the same group and only the latest result is exposed.\n\n- The scrape interval does not affect what the Pushgateway keeps.\n- `honor_labels` only decides how label conflicts are resolved; it does not remove groups.\n- `--persistence.interval` controls how often state is written to disk, not expiry.",
+    "references": [
+      {
+        "title": "When to use the Pushgateway",
+        "url": "https://prometheus.io/docs/practices/pushing/"
+      },
+      {
+        "title": "Instrumentation: batch jobs",
+        "url": "https://prometheus.io/docs/practices/instrumentation/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.5 Service discovery: dynamic targets",
+    "type": "single",
+    "prompt": "A company runs its services on Kubernetes. Pods are rescheduled several times a day and get new IP addresses each time, and the autoscaler adds and removes replicas under load. The team wants Prometheus to scrape every replica without anyone editing the configuration. What should they configure?",
+    "options": [
+      "A `kubernetes_sd_configs` block with the `pod` role in the scrape job",
+      "A `static_configs` block listing the pod IPs, updated after each deploy",
+      "A Pushgateway to which every pod pushes its metrics on a fixed schedule",
+      "A federation job that pulls the pod metrics from the Kubernetes API server"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Kubernetes service discovery** watches the Kubernetes API and keeps the target list current as pods appear, move and disappear; the `pod` role discovers each pod (and its container ports) as a target, with metadata labels that relabeling can use.\n\n- Static configuration must be edited by hand and goes out of date every time a pod moves or scales.\n- Pushing from every long-running pod to a Pushgateway loses per-instance health monitoring through `up` and keeps series of dead pods until they are deleted.\n- Federation scrapes another Prometheus server's `/federate` endpoint; the Kubernetes API server does not serve the application metrics of pods.",
+    "references": [
+      {
+        "title": "Configuration: kubernetes_sd_config",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/configuration/"
+      },
+      {
+        "title": "Jobs and instances",
+        "url": "https://prometheus.io/docs/concepts/jobs_instances/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.5 Service discovery: custom sources",
+    "type": "multiple",
+    "prompt": "An organisation keeps the list of its virtual machines in an in-house inventory database that Prometheus has no built-in integration for. Machines are added and removed every day. The team wants Prometheus to pick up the changes automatically, without restarting or reloading Prometheus. Which two mechanisms can they use? (Choose two.)",
+    "options": [
+      "`file_sd_configs` reading a JSON or YAML file that a script regenerates from the inventory",
+      "`http_sd_configs` polling an HTTP endpoint that returns the targets from the inventory",
+      "`static_configs` in `prometheus.yml` that a script rewrites from the inventory each hour",
+      "`metric_relabel_configs` that add and remove targets based on the inventory contents",
+      "`remote_write` sending the inventory to Prometheus so that it creates targets on arrival"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Prometheus offers two generic discovery mechanisms for sources it does not support natively. With **file-based discovery** it watches the listed files and applies changes as soon as they are written. With **HTTP-based discovery** it fetches a JSON target list from an endpoint at a refresh interval. Neither needs a reload.\n\n- Rewriting `static_configs` changes the main configuration file, which only takes effect after a reload or restart.\n- `metric_relabel_configs` act on scraped samples after the scrape; they cannot create targets.\n- `remote_write` sends samples from Prometheus to another system; it is not a way to give Prometheus a target list.",
+    "references": [
+      {
+        "title": "Use file-based service discovery to discover scrape targets",
+        "url": "https://prometheus.io/docs/guides/file-sd/"
+      },
+      {
+        "title": "Writing HTTP service discovery",
+        "url": "https://prometheus.io/docs/prometheus/latest/http_sd/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.6 SLOs and error budgets",
+    "type": "single",
+    "prompt": "A product team agrees an availability SLO of 99.9% for its API, measured over a rolling 30-day window as the share of minutes in which the API is available. The team wants to know how much unavailability it can accept in that window before it stops releasing risky features. What is its error budget?",
+    "options": [
+      "About 43 minutes",
+      "About 4.3 minutes",
+      "About 7.2 hours",
+      "About 43 hours"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The **error budget** is the allowed unreliability: 100% minus the SLO, applied to the window. A 30-day window has 30 x 24 x 60 = 43,200 minutes, and 0.1% of that is **43.2 minutes**.\n\n- About 4.3 minutes would correspond to a 99.99% SLO over the same window.\n- About 7.2 hours would correspond to a 99% SLO over 30 days.\n- About 43 hours confuses 0.1% of the window in minutes with hours; it is 60 times too large.",
+    "references": [
+      {
+        "title": "Embracing risk: error budgets (Google SRE book)",
+        "url": "https://sre.google/sre-book/embracing-risk/"
+      },
+      {
+        "title": "Implementing SLOs (Google SRE workbook)",
+        "url": "https://sre.google/workbook/implementing-slos/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.6 SLAs vs SLOs",
+    "type": "single",
+    "prompt": "A SaaS company signs contracts that refund customers 10% of their monthly fee if monthly availability falls below 99.5%. The engineering team sets its own availability target at 99.9% and alerts on it. Why is it good practice for the internal target to be stricter than the contractual one?",
+    "options": [
+      "It leaves a margin to detect and fix problems before the SLA is breached",
+      "It makes the SLA legally binding only if the SLO is reported to customers",
+      "It lets the team measure the SLI less often than the contract requires",
+      "It removes the need for an error budget because the target is higher"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The **SLA** is an agreement with customers that has consequences, here a refund, when it is missed. The **SLO** is the internal target the team runs the service against. Making the SLO stricter than the SLA gives a safety margin: the team notices that it is burning budget and reacts while the service is still within the contract.\n\n- The legal force of an SLA comes from the contract, not from publishing the internal SLO.\n- A stricter target does not reduce how often the SLI must be measured; both are evaluated from the same measurements.\n- Every SLO below 100% has an error budget; a higher target only makes the budget smaller.",
+    "references": [
+      {
+        "title": "Service level objectives (Google SRE book)",
+        "url": "https://sre.google/sre-book/service-level-objectives/"
+      }
+    ]
+  }
+]

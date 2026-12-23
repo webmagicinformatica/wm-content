@@ -1,0 +1,406 @@
+[
+  {
+    "exam": 1,
+    "objective": "3.1 Selecting data: regex matchers",
+    "type": "single",
+    "prompt": "A team runs two versions of a checkout service, labelled `service=\"checkout\"` and `service=\"checkout-v2\"`. The query `http_requests_total{service=~\"checkout\"}` returns only the `checkout` series, although `http_requests_total{service=\"checkout-v2\"}` returns data at the same moment. What is the most likely cause?",
+    "options": [
+      "Regex matchers are fully anchored, so the pattern must match the whole label value.",
+      "The hyphen is a special regex character, so values containing it must be escaped.",
+      "A regex matcher returns one label value unless alternatives are joined with `|`.",
+      "Regex matchers only apply to target labels, not to labels added by relabelling."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "PromQL regex matchers are fully anchored: `service=~\"checkout\"` is treated as `^checkout$`, so it matches only the exact value `checkout`. A pattern such as `checkout.*` or `checkout|checkout-v2` would select both versions. A hyphen outside a character class has no special meaning, so no escaping is needed. A regex matcher can match any number of values without `|`, and matchers work on all stored labels, regardless of whether they came from the target or from relabelling.",
+    "references": [
+      {
+        "title": "Querying basics",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/basics/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Selecting data: empty label values",
+    "type": "multiple",
+    "prompt": "A platform team stores ownership in a `team` label, but some series of `kube_deployment_labels` have no `team` label at all. They need a query that returns only the series where `team` is set to some value. Which two selectors meet this requirement? (Choose two.)",
+    "options": [
+      "`kube_deployment_labels{team!=\"\"}`",
+      "`kube_deployment_labels{team=~\".+\"}`",
+      "`kube_deployment_labels{team=~\".*\"}`",
+      "`kube_deployment_labels{team=\"\"}`",
+      "`kube_deployment_labels{team!~\".+\"}`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "In PromQL a missing label and a label with an empty value are the same thing. `team!=\"\"` and `team=~\".+\"` both keep only series whose `team` label has at least one character, so they return exactly the owned series.\n\n- `team=~\".*\"` also matches the empty string, so it returns every series, owned or not.\n- `team=\"\"` and `team!~\".+\"` do the opposite of what is needed: they return only the series without a `team` label.",
+    "references": [
+      {
+        "title": "Querying basics",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/basics/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Selecting data: offset modifier",
+    "type": "single",
+    "prompt": "An e-commerce team wants a panel that compares the current request rate with the rate at the same time one week earlier, as a ratio. The counter is `http_requests_total` and both sides should use a 5-minute window. Which query should they use?",
+    "options": [
+      "`rate(http_requests_total[5m]) / rate(http_requests_total[5m] offset 1w)`",
+      "`rate(http_requests_total[5m]) / rate(http_requests_total[5m]) offset 1w`",
+      "`rate(http_requests_total[5m]) / rate(http_requests_total[5m] offset -1w)`",
+      "`rate(http_requests_total[5m]) / rate(http_requests_total[1w])`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The `offset` modifier shifts the selection back in time and must follow the selector immediately, so `rate(http_requests_total[5m] offset 1w)` is the 5-minute rate from one week ago. Placing `offset 1w` after the closing parenthesis of `rate()` is a syntax error. A negative offset such as `-1w` looks one week into the future, which has no data for a current panel. A `[1w]` range gives the average rate over the whole past week, not the rate at the same time last week.",
+    "references": [
+      {
+        "title": "Querying basics",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/basics/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Rates: aggregate after rate",
+    "type": "single",
+    "prompt": "An API runs as many pods that restart several times a day. The team needs the per-second request rate for each `job`, based on the counter `http_requests_total`, without spikes when a pod restarts. Which query should they use?",
+    "options": [
+      "`sum by (job) (rate(http_requests_total[5m]))`",
+      "`rate(sum by (job) (http_requests_total)[5m:])`",
+      "`sum by (job) (increase(http_requests_total[5m]))`",
+      "`sum by (job) (deriv(http_requests_total[5m]))`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`rate()` must see the raw counter of each series so it can detect and correct counter resets; summing the per-series rates afterwards is safe. Summing the counters first and then taking the rate of the sum hides which series reset: a restarting pod makes the sum drop, `rate()` treats that drop as a reset of the summed series, and the graph spikes. `increase()` over 5 minutes gives the number of requests in the window, not a per-second rate. `deriv()` is meant for gauges and does not handle counter resets.",
+    "references": [
+      {
+        "title": "Query functions",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/"
+      },
+      {
+        "title": "Recording rules best practices",
+        "url": "https://prometheus.io/docs/practices/rules/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Rates: rate versus irate",
+    "type": "single",
+    "prompt": "An alerting rule uses `irate(payment_errors_total[5m]) > 10` with `for: 10m`. During incidents where errors stay high, the alert keeps resetting to pending or resolving and re-firing, because single scrape intervals with few errors drop the value below the threshold. Scrapes happen every 15 seconds. What should they change in the expression?",
+    "options": [
+      "Replace `irate()` with `rate()` so the whole 5-minute window is used.",
+      "Widen the `irate()` range to `[1h]` so more samples are considered.",
+      "Replace `irate()` with `deriv()` so the trend is fitted by regression.",
+      "Replace `irate()` with `idelta()` so the counter resets are ignored."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`irate()` uses only the last two samples in the range, so it jumps with every short-term change and resets the `for` timer whenever one interval dips below the threshold; the documentation recommends it for graphing volatile counters, not for alerting. `rate()` averages the increase over the whole window, which smooths short bursts. Widening the `irate()` range changes nothing about this, because it still uses only the last two samples. `deriv()` and `idelta()` are meant for gauges and do not handle counter resets correctly.",
+    "references": [
+      {
+        "title": "Query functions",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/"
+      },
+      {
+        "title": "Alerting rules",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Derivatives: predict_linear",
+    "type": "single",
+    "prompt": "An operations team wants an alert when the root filesystem of a node is on course to run out of space within 4 hours, judged from the trend of the last 6 hours. The gauge is `node_filesystem_avail_bytes`. Which expression should they use?",
+    "options": [
+      "`predict_linear(node_filesystem_avail_bytes{mountpoint=\"/\"}[6h], 4 * 3600) < 0`",
+      "`predict_linear(node_filesystem_avail_bytes{mountpoint=\"/\"}[6h], 4) < 0`",
+      "`delta(node_filesystem_avail_bytes{mountpoint=\"/\"}[4h]) < 0`",
+      "`rate(node_filesystem_avail_bytes{mountpoint=\"/\"}[6h]) * 4 * 3600 < 0`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`predict_linear(v, t)` fits a linear regression to the samples in the range and predicts the value `t` seconds from now, so `4 * 3600` with a `[6h]` range answers the question. Passing `4` predicts only 4 seconds ahead. `delta()` over 4 hours only says that free space went down in the past, not that it will reach zero. `rate()` is for counters: it treats every drop in free space as a counter reset and never returns a negative value, so the comparison would not fire.",
+    "references": [
+      {
+        "title": "Query functions",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Aggregating over time: averages",
+    "type": "multiple",
+    "prompt": "A team stores the current queue length of each worker in the gauge `queue_depth`. For capacity planning they need, for each series, the average value over the last hour. Which two queries return this result? (Choose two.)",
+    "options": [
+      "`avg_over_time(queue_depth[1h])`",
+      "`sum_over_time(queue_depth[1h]) / count_over_time(queue_depth[1h])`",
+      "`avg(queue_depth[1h])`",
+      "`avg by (instance) (queue_depth offset 1h)`",
+      "`rate(queue_depth[1h])`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "The `_over_time` functions aggregate each series over the samples in a range. `avg_over_time()` returns the mean of the samples, and dividing `sum_over_time()` by `count_over_time()` over the same range computes the same mean for each series.\n\n- `avg()` is an aggregation operator over dimensions and only accepts an instant vector, so passing a range vector is an error.\n- `queue_depth offset 1h` is one sample from an hour ago, not an average over the hour.\n- `rate()` is a counter function and returns a per-second increase, not an average level.",
+    "references": [
+      {
+        "title": "Query functions",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Aggregating over time: subqueries",
+    "type": "single",
+    "prompt": "A team wants to know, for each series, the highest 5-minute request rate reached during the last hour, evaluated every minute. The counter is `http_requests_total`. Which query should they use?",
+    "options": [
+      "`max_over_time(rate(http_requests_total[5m])[1h:1m])`",
+      "`max_over_time(rate(http_requests_total[5m])[1h])`",
+      "`rate(max_over_time(http_requests_total[1h])[5m:1m])`",
+      "`max(rate(http_requests_total[1h]))`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A subquery `<expr>[<range>:<resolution>]` evaluates an instant expression at each step over a range and returns a range vector, which `max_over_time()` can then aggregate; here it gives the peak 5-minute rate in the last hour, sampled every minute. A range in square brackets without the colon is only allowed directly after a vector selector, so `rate(...)[1h]` is a parse error. Taking the rate of `max_over_time()` of a counter measures how fast the hourly maximum moves, not the peak rate. `max(rate(...[1h]))` returns the highest one-hour average rate across series, not the peak over time.",
+    "references": [
+      {
+        "title": "Querying basics",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/basics/"
+      },
+      {
+        "title": "Query functions",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.4 Aggregating over dimensions: without",
+    "type": "single",
+    "prompt": "The counter `http_requests_total` carries the labels `job`, `instance`, `pod`, `method` and `code`, and developers often add new labels to it. A recording rule must sum the request rate across instances and pods while keeping every other label, including labels added later. Which expression should it use?",
+    "options": [
+      "`sum without (instance, pod) (rate(http_requests_total[5m]))`",
+      "`sum by (instance, pod) (rate(http_requests_total[5m]))`",
+      "`sum by (job, method, code) (rate(http_requests_total[5m]))`",
+      "`max without (instance, pod) (rate(http_requests_total[5m]))`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`without` removes only the listed labels and keeps all the others, so new labels are carried into the result automatically. `by (instance, pod)` does the opposite: it keeps only those two labels and sums everything else away. `by (job, method, code)` gives the right result today but silently drops any label added later, which breaks the stated requirement. `max` returns the busiest instance's rate rather than the total across instances.",
+    "references": [
+      {
+        "title": "Operators",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/operators/"
+      },
+      {
+        "title": "Recording rules best practices",
+        "url": "https://prometheus.io/docs/practices/rules/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.4 Aggregating over dimensions: topk in graphs",
+    "type": "single",
+    "prompt": "A dashboard graphs `topk(5, sum by (pod) (rate(container_cpu_usage_seconds_total[5m])))` over the last 24 hours. The engineer expected five lines, but the graph shows 14 different pods. What explains this?",
+    "options": [
+      "`topk` is evaluated at each step of the range query, so the top five can change.",
+      "`topk` returns five series for each value of the `pod` label in the inner `sum`.",
+      "`topk` ignores its parameter in range queries and returns every series it gets.",
+      "`topk` keeps series for five minutes after they leave the top five, due to lookback."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A range query evaluates the expression independently at every step. At each step `topk(5, ...)` returns the five largest series at that moment, but which pods are in the top five changes during the day, so the union over 24 hours contains more than five pods. The `by (pod)` clause belongs to the inner `sum` and does not make `topk` return five per pod. The parameter `5` is respected at every step, and the lookback delta concerns finding samples for a selector, not keeping `topk` results.",
+    "references": [
+      {
+        "title": "Operators",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/operators/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.4 Aggregating over dimensions: counting down targets",
+    "type": "multiple",
+    "prompt": "An SRE wants a table that shows, for each `job`, how many of its scrape targets are currently down, based on the `up` metric. Jobs with no down targets may either show 0 or be left out. Which two queries meet this requirement? (Choose two.)",
+    "options": [
+      "`count by (job) (up == 0)`",
+      "`sum by (job) (up == bool 0)`",
+      "`sum by (job) (up == 0)`",
+      "`count by (job) (up)`",
+      "`min by (job) (up)`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "`up == 0` filters the vector to the down targets, and `count by (job)` counts them; jobs with none are left out. `up == bool 0` returns 1 for each down target and 0 for each healthy one, so summing it by `job` also gives the number of down targets, with 0 for healthy jobs.\n\n- `sum by (job) (up == 0)` adds up the values of the filtered samples, which are all 0, so it always shows 0.\n- `count by (job) (up)` counts every target, healthy or not.\n- `min by (job) (up)` only shows whether at least one target is down, not how many.",
+    "references": [
+      {
+        "title": "Operators",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/operators/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.5 Vector matching: group_left",
+    "type": "single",
+    "prompt": "A recording rule produces `job_code:http_errors:rate5m` with the labels `job` and `code`, where each job has several codes such as 500 and 503. Another rule produces `job:http_requests:rate5m` with only the `job` label. The team needs, for each job and code, the share of requests that failed with that code. Which expression should they use?",
+    "options": [
+      "`job_code:http_errors:rate5m / ignoring(code) group_left job:http_requests:rate5m`",
+      "`job_code:http_errors:rate5m / ignoring(code) group_right job:http_requests:rate5m`",
+      "`job_code:http_errors:rate5m / ignoring(code) job:http_requests:rate5m`",
+      "`job_code:http_errors:rate5m / job:http_requests:rate5m`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The left side has several series per job (one per code) and the right side has one, so this is many-to-one matching. `ignoring(code)` makes the label sets comparable and `group_left` declares that the left side is the \"many\" side, so each error series is divided by its job's total. `group_right` declares the wrong side as \"many\", and without any group modifier the query fails because several left series match the same right series. Without `ignoring(code)` the label sets never match exactly, so the plain division returns an empty result.",
+    "references": [
+      {
+        "title": "Operators",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/operators/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.5 Vector matching: joining info metrics",
+    "type": "single",
+    "prompt": "A team has `instance:node_cpu_utilisation:rate5m` with the labels `instance` and `job`. The info metric `node_uname_info` has the value 1 and the labels `instance`, `job`, `nodename`, `release` and others. The team wants the CPU utilisation series with a `nodename` label added and the values unchanged. Which expression should they use?",
+    "options": [
+      "`instance:node_cpu_utilisation:rate5m * on(instance) group_left(nodename) node_uname_info`",
+      "`instance:node_cpu_utilisation:rate5m + on(instance) group_left(nodename) node_uname_info`",
+      "`instance:node_cpu_utilisation:rate5m * on(nodename) group_left(instance) node_uname_info`",
+      "`instance:node_cpu_utilisation:rate5m * ignoring(nodename) node_uname_info`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Multiplying by an info metric whose value is 1 keeps the values unchanged. `on(instance)` matches each CPU series with the info series of the same instance, and `group_left(nodename)` copies the `nodename` label from the info side into the result. Adding the info metric instead of multiplying raises every value by 1. Matching `on(nodename)` fails because the CPU series have no `nodename` label. `ignoring(nodename)` still compares all other labels, and `release` and the other info labels do not exist on the left, so nothing matches.",
+    "references": [
+      {
+        "title": "Operators",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/operators/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.5 Set operators and missing data: absent",
+    "type": "single",
+    "prompt": "A billing service is scraped as `job=\"billing\"`. After a service discovery mistake, its targets disappeared from Prometheus entirely and no alert fired. The team needs an expression that returns a result when no `up` series for this job exists at all. Which expression should they use?",
+    "options": [
+      "`absent(up{job=\"billing\"})`",
+      "`up{job=\"billing\"} == 0`",
+      "`count(up{job=\"billing\"}) == 0`",
+      "`sum(up{job=\"billing\"}) < 1`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`absent()` returns a one-element vector with the value 1 when its argument has no series, and nothing otherwise; here the result carries the label `job=\"billing\"` taken from the equality matcher. `up{job=\"billing\"} == 0` needs existing series with the value 0, which is the case for a failed scrape but not for targets that are gone. Aggregating an empty vector with `count()` or `sum()` returns an empty result rather than 0, so the comparisons in the other two expressions never return anything when the series are missing.",
+    "references": [
+      {
+        "title": "Query functions",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.5 Binary operators: bool modifier",
+    "type": "single",
+    "prompt": "A status panel must show 1 for each broker whose `queue_depth` is above 100 and 0 for each broker that is at or below 100, so that every broker always appears. Which query should the team use?",
+    "options": [
+      "`queue_depth > bool 100`",
+      "`queue_depth > 100`",
+      "`bool(queue_depth > 100)`",
+      "`(queue_depth > 100) / queue_depth`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "With the `bool` modifier a comparison returns 0 or 1 for every series instead of filtering, so all brokers appear with 1 or 0. Without `bool`, `queue_depth > 100` drops the brokers at or below 100 and keeps the original values of the others. PromQL has no `bool()` function; `bool` is a modifier written after the comparison operator. Dividing the filtered result by `queue_depth` gives 1 for the brokers above 100 but still leaves out the others instead of showing 0.",
+    "references": [
+      {
+        "title": "Operators",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/operators/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.6 Histograms: quantiles across instances",
+    "type": "single",
+    "prompt": "A service exposes the classic histogram `http_request_duration_seconds` from many instances. The team needs the 95th percentile of request latency over the last 5 minutes for each `job`, computed across all instances of that job. Which query should they use?",
+    "options": [
+      "`histogram_quantile(0.95, sum by (job, le) (rate(http_request_duration_seconds_bucket[5m])))`",
+      "`histogram_quantile(0.95, sum by (job) (rate(http_request_duration_seconds_bucket[5m])))`",
+      "`avg by (job) (histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])))`",
+      "`histogram_quantile(0.95, sum by (job, le) (http_request_duration_seconds_bucket))`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "For a classic histogram, `histogram_quantile()` needs the per-bucket rates with the `le` label kept, so you sum the bucket rates by the labels you want to keep plus `le`. Dropping `le` in the `sum` merges all buckets into one series, and the function can no longer compute a quantile. Averaging per-instance percentiles does not give the percentile of all requests, because quantiles cannot be averaged meaningfully. Leaving out `rate()` uses the cumulative counts since each process started, not the last 5 minutes.",
+    "references": [
+      {
+        "title": "Query functions",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/"
+      },
+      {
+        "title": "Histograms and summaries",
+        "url": "https://prometheus.io/docs/practices/histograms/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.7 Timestamp metrics: time since an event",
+    "type": "single",
+    "prompt": "A nightly backup job pushes `backup_last_success_timestamp_seconds`, the Unix time of its last successful run, to a Pushgateway that Prometheus scrapes every 30 seconds. The team wants an alert when no backup has succeeded for more than 26 hours. Which expression should they use?",
+    "options": [
+      "`time() - backup_last_success_timestamp_seconds > 26 * 3600`",
+      "`time() - timestamp(backup_last_success_timestamp_seconds) > 26 * 3600`",
+      "`time() - backup_last_success_timestamp_seconds < 26 * 3600`",
+      "`backup_last_success_timestamp_seconds > 26 * 3600`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The metric's value is the time of the last success, so subtracting it from `time()` (the evaluation time) gives the seconds since that success, and `> 26 * 3600` fires after 26 hours. `timestamp()` returns the time the sample was scraped; because the Pushgateway is scraped every 30 seconds, that age stays near zero and the alert never fires. The `<` version fires while backups are recent, which is the opposite of the goal. Comparing the raw Unix time with a duration in seconds is always true, so it would fire constantly.",
+    "references": [
+      {
+        "title": "Query functions",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/"
+      },
+      {
+        "title": "When to use the Pushgateway",
+        "url": "https://prometheus.io/docs/practices/pushing/"
+      }
+    ]
+  }
+]
