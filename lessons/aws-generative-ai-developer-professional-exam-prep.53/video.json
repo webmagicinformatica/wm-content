@@ -1,0 +1,478 @@
+{
+  "course_slug": "aws-generative-ai-developer-professional-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/aws-generative-ai-developer-professional-exam-prep",
+  "lesson_title": "Troubleshooting content handling: context overflow, truncation and chunking",
+  "course_title": "AWS Certified Generative AI Developer - Professional (AIP-C01) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Troubleshooting content handling: context overflow, truncation and chunking",
+    "description": "Long inputs fail in three ways: a ValidationException for too many input tokens, an answer cut off at max_tokens, or a silent gap where the end of a document is ignored. You will learn to tell them apart, count tokens per part of the prompt, and fix them with trimming, dynamic chunking, map-reduce, retrieval and better prompt placement.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/aws-generative-ai-developer-professional-exam-prep\n\nBrand: WebMagic Informatica\n\n#AmazonBedrock #Troubleshooting #AWSCertification #WebMagicInformatica",
+    "tags": [
+      "context window overflow",
+      "too many input tokens",
+      "stopReason max_tokens",
+      "map-reduce summarisation",
+      "dynamic chunking",
+      "CloudWatch Logs Insights",
+      "LLM troubleshooting",
+      "AIP-C01",
+      "Amazon Bedrock",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "aip-c01-troubleshooting-content",
+    "title": "Troubleshooting content handling: context overflow, truncation and chunking",
+    "subtitle": "Context overflow, cut-off answers and silent truncation",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A legal team asks a model for every penalty clause in an 80-page contract. The answer lists four clauses, all from the first half."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "The expensive clause near the end is missing, and nothing raised an error. Here's how to diagnose and fix content handling problems."
+      },
+      {
+        "id": "s1",
+        "scene": "symptoms",
+        "emo": "calm",
+        "text": "There are three symptoms, and each has a different cause. First, a validation exception saying the input is too long or has too many tokens."
+      },
+      {
+        "id": "s2",
+        "scene": "symptoms",
+        "emo": "calm",
+        "text": "That means the request is bigger than the model's context window."
+      },
+      {
+        "id": "s3",
+        "scene": "symptoms",
+        "emo": "calm",
+        "text": "Second, the answer stops mid-sentence, and the stop reason is max tokens. The output hit the limit you set."
+      },
+      {
+        "id": "s4",
+        "scene": "symptoms",
+        "emo": "calm",
+        "text": "Third, the answer quietly ignores the end of a long document. No error at all. Content was dropped before the model saw it, or buried."
+      },
+      {
+        "id": "s5",
+        "scene": "symptoms",
+        "emo": "calm",
+        "text": "Here's the trap. Max tokens limits the output, not the input. Raising it fixes a cut-off answer, and does nothing for an input that is too long."
+      },
+      {
+        "id": "d1",
+        "scene": "diagnose",
+        "emo": "calm",
+        "text": "To diagnose an overflow, count tokens per part: system prompt, history, retrieved chunks, tool definitions, the document and the question."
+      },
+      {
+        "id": "d2",
+        "scene": "diagnose",
+        "emo": "calm",
+        "text": "Read the input token count in each Converse response, and remove one part at a time to see what each adds."
+      },
+      {
+        "id": "d3",
+        "scene": "diagnose",
+        "emo": "calm",
+        "text": "In CloudWatch, the input token count metric shows slow growth over time. That usually means history or chunks that are never trimmed."
+      },
+      {
+        "id": "d4",
+        "scene": "diagnose",
+        "emo": "calm",
+        "text": "For the silent case, look for your own code cutting the input, such as a character limit in a Lambda function, or a parser that stopped early."
+      },
+      {
+        "id": "f1",
+        "scene": "fixes",
+        "emo": "calm",
+        "text": "Now the fixes. Trim what you send: shorter history, fewer retrieved chunks, and only the tools this request needs."
+      },
+      {
+        "id": "f2",
+        "scene": "fixes",
+        "emo": "calm",
+        "text": "Use dynamic chunking: split by a token budget, on natural boundaries like headings and clauses, so no section is cut in half."
+      },
+      {
+        "id": "f3",
+        "scene": "fixes",
+        "emo": "calm",
+        "text": "For long documents where every section matters, use map-reduce. Run the same prompt on each section, then combine the results in one final call."
+      },
+      {
+        "id": "f4",
+        "scene": "fixes",
+        "emo": "calm",
+        "text": "For questions over large documents, retrieve the relevant chunks instead of sending everything."
+      },
+      {
+        "id": "f5",
+        "scene": "fixes",
+        "emo": "calm",
+        "text": "A larger-context model is sometimes right, but it costs more per call, and details can still get buried. It's an option, not the default."
+      },
+      {
+        "id": "p1",
+        "scene": "placement",
+        "emo": "calm",
+        "text": "Placement matters too. Models tend to weigh the start and the end of a long prompt more than the middle."
+      },
+      {
+        "id": "p2",
+        "scene": "placement",
+        "emo": "calm",
+        "text": "So put the long document first, inside tags, and the instructions and question after it."
+      },
+      {
+        "id": "p3",
+        "scene": "placement",
+        "emo": "calm",
+        "text": "And repeat a critical rule, such as list every clause including those near the end, right before the question."
+      },
+      {
+        "id": "k1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Back to the contract. No exception, and the stop reason was end turn. The logs showed a Lambda function trimming each document. A silent truncation."
+      },
+      {
+        "id": "k2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "So the team switched to map-reduce. A small helper calls Converse and warns whenever an answer stops at max tokens."
+      },
+      {
+        "id": "k3",
+        "scene": "code",
+        "emo": "calm",
+        "text": "The map step asks each section for its penalty clauses. The reduce step combines those short notes into one list."
+      },
+      {
+        "id": "k4",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Every call stays small and focused, so the clause near the end is found."
+      },
+      {
+        "id": "g1",
+        "scene": "logs",
+        "emo": "calm",
+        "text": "To find cut-off answers across the whole system, turn on model invocation logging to CloudWatch Logs, then query it with CloudWatch Logs Insights."
+      },
+      {
+        "id": "g2",
+        "scene": "logs",
+        "emo": "calm",
+        "text": "Filter on max tokens, and each row is a request whose answer was cut off, with a request ID you can trace back to your application logs."
+      },
+      {
+        "id": "g3",
+        "scene": "logs",
+        "emo": "calm",
+        "text": "For overflows, search your application logs for the validation exception message, and group the results by the feature that sent the request."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Summaries stop mid-sentence, and the stop reason is max tokens. The input is well inside the context window. What do you change?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Raise max tokens, or ask for a shorter format. The output limit was hit. Trimming the input wouldn't help."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, too many input tokens is an input problem. Trim, chunk, summarise, map-reduce or retrieve."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "A max tokens stop reason means the output was cut. Raise the limit or ask for less."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Silent gaps point to truncation in your own code, or to prompt placement. Put the document first and the question last."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at troubleshooting API integrations: access, validation, throttling and timeouts."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Troubleshooting content handling: context overflow, truncation and chunking",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "symptoms",
+        "template": "compare",
+        "title": "Input too long vs output cut off",
+        "items": [
+          "Input overflow | Output cut-off",
+          "ValidationException | stopReason max_tokens",
+          "Request exceeds context window | Output hit maxTokens",
+          "Trim, chunk, map-reduce | Raise maxTokens, ask for less"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "validation",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "stops",
+            "action": "show"
+          },
+          {
+            "line": "s5",
+            "keyword": "trap",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "diagnose",
+        "template": "bullets",
+        "title": "Count tokens per part",
+        "items": [
+          "System, history, chunks, tools, document",
+          "`usage.inputTokens` per call",
+          "**Amazon CloudWatch**: InputTokenCount trend",
+          "Silent cuts: your own code or parser"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "count",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "input",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "CloudWatch",
+            "action": "show"
+          },
+          {
+            "line": "d4",
+            "keyword": "silent",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "fixes",
+        "template": "bullets",
+        "title": "Fixes for long content",
+        "items": [
+          "**Trim** history, chunks and tools",
+          "**Dynamic chunking** on natural boundaries",
+          "**Map-reduce** over sections",
+          "**Retrieve** instead of stuffing",
+          "**Larger-context model**: an option"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "Trim",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "dynamic",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "map",
+            "action": "show"
+          },
+          {
+            "line": "f4",
+            "keyword": "retrieve",
+            "action": "show"
+          },
+          {
+            "line": "f5",
+            "keyword": "larger",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "placement",
+        "template": "bullets",
+        "title": "Put instructions where they count",
+        "items": [
+          "Long document **first**, in tags",
+          "Instructions and question **last**",
+          "Repeat the **critical rule**"
+        ],
+        "cues": [
+          {
+            "line": "p2",
+            "keyword": "first",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "question",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "repeat",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "Map-reduce over a contract",
+        "items": [
+          "Warn on max_tokens",
+          "Map: one call per section",
+          "Reduce: combine the notes"
+        ],
+        "code": "def ask(prompt, max_tokens=800):\n    r = client.converse(modelId=MODEL_ID,\n        messages=[{\"role\": \"user\", \"content\": [{\"text\": prompt}]}],\n        inferenceConfig={\"maxTokens\": max_tokens, \"temperature\": 0})\n    if r[\"stopReason\"] == \"max_tokens\":\n        print(\"warning: answer was cut off\")\n    return r[\"output\"][\"message\"][\"content\"][0][\"text\"]\n\nnotes = [ask(f\"<section>{s}</section>\\nList every penalty clause.\")\n         for s in sections]  # map\n\nresult = ask(\"<notes>\" + \"\\n\".join(notes) + \"</notes>\\n\"\n             \"Combine into one list. Remove duplicates.\",\n             max_tokens=2000)  # reduce",
+        "language": "python",
+        "cues": [
+          {
+            "line": "k2",
+            "keyword": "helper",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "map",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "reduce",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "logs",
+        "template": "bullets",
+        "title": "Find cut-offs in the logs",
+        "items": [
+          "Invocation logging to **Amazon CloudWatch Logs**",
+          "**CloudWatch Logs Insights**: filter `max_tokens`",
+          "Trace by **request ID**",
+          "Overflows: search for the exception"
+        ],
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "logging",
+            "action": "show"
+          },
+          {
+            "line": "g1",
+            "keyword": "Insights",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "request",
+            "action": "show"
+          },
+          {
+            "line": "g3",
+            "keyword": "overflows",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Summaries stop mid-sentence with stopReason max_tokens. The input is well inside the context window. What do you change?",
+        "items": [
+          "Split the input with map-reduce",
+          "Switch to a larger-context model",
+          "Raise maxTokens or ask for less",
+          "Shorten the system prompt"
+        ],
+        "answer": "C",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Raise",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Too many input tokens: **trim, chunk, map-reduce**",
+          "`max_tokens` stop: **output** was cut",
+          "Silent gaps: **truncation** or placement"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "input",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "output",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "Silent",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: Troubleshooting FM API integrations"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}
