@@ -1,0 +1,116 @@
+{
+  "section": "Dashboards with Grafana and SLOs with Prometheus",
+  "title": "Dashboards with Grafana and SLOs with Prometheus: Section Quiz",
+  "questions": [
+    {
+      "question": "Grafana and Prometheus run as two containers on the same Docker network, with Prometheus as the service named prometheus. You add a Prometheus data source with the URL http://localhost:9090 and Save & test fails. What should the Prometheus server URL be?",
+      "options": [
+        "http://localhost:3000, because Grafana proxies its own port",
+        "http://prometheus:9093, because Grafana reads from Alertmanager",
+        "http://localhost:9090/api/v1, because the API path is required",
+        "http://prometheus:9090, because the Grafana server makes the request"
+      ],
+      "correct_index": 3,
+      "explanation": "The data source URL is reached by the Grafana server, and inside the Grafana container localhost is Grafana itself; the service name prometheus on port 9090 reaches Prometheus. Adding an API path does not help, because Grafana adds the API paths itself."
+    },
+    {
+      "question": "You want to see how request latency is spread across histogram buckets over time, to spot when most requests move into slower buckets. Which Grafana panel type fits best?",
+      "options": [
+        "Heatmap",
+        "Gauge",
+        "Bar gauge",
+        "Stat"
+      ],
+      "correct_index": 0,
+      "explanation": "A heatmap draws each bucket's rate over time, which shows where requests are concentrated and how that changes. A bar gauge compares values at one moment, so it cannot show the spread over time."
+    },
+    {
+      "question": "A panel uses rate(http_requests_total[1m]). When someone zooms out to 7 days, the graph becomes jagged and misleading. Why does Grafana's $__rate_interval variable help here?",
+      "options": [
+        "It always sets the rate window to the panel's refresh time",
+        "It covers at least four scrapes and grows with the step",
+        "It caches the result so the window no longer matters",
+        "It switches the query to irate automatically on long ranges"
+      ],
+      "correct_index": 1,
+      "explanation": "$__rate_interval is max($__interval + scrape interval, 4 * scrape interval), so the window grows with the step and always has enough samples. It does not change the function to irate or depend on refresh time."
+    },
+    {
+      "question": "You want a dashboard drop-down that lists every job Prometheus scrapes, filled in automatically as new jobs are added. Which variable query does that?",
+      "options": [
+        "label_values(up, job)",
+        "query_result(count(up))",
+        "metrics(job)",
+        "label_names(up)"
+      ],
+      "correct_index": 0,
+      "explanation": "label_values(up, job) lists the values of the job label on the up metric, and every scrape target has an up series. label_names(up) returns label names such as job and instance, not the job values."
+    },
+    {
+      "question": "An instance variable has Multi-value and Include All value turned on. The panel query is node_load1{instance=\"$instance\"}. When a user picks two hosts, the panel shows no data. What fixes it?",
+      "options": [
+        "Set the variable's Refresh to On time range change",
+        "Add a Regex filter to the variable",
+        "Turn off Include All value on the variable",
+        "Change the matcher to instance=~\"$instance\""
+      ],
+      "correct_index": 3,
+      "explanation": "Grafana joins multiple values with a pipe into a regular expression, which only the regex matcher =~ can match. Turning off Include All value does not change how two picked values are joined."
+    },
+    {
+      "question": "A manager asks the team to keep a dashboard open on a wall screen overnight so someone notices when the error ratio turns red. What is the better practice?",
+      "options": [
+        "Add more panels so the problem is easier to spot",
+        "Alert on the user-facing symptom and link the alert to the dashboard",
+        "Set the dashboard to refresh every 5 seconds",
+        "Raise the dashboard thresholds so red means a real problem"
+      ],
+      "correct_index": 1,
+      "explanation": "Dashboards are for diagnosis and alerts are for attention: nobody watches a screen all night, so an alert should reach a person and point them to the dashboard. Faster refresh still depends on someone looking."
+    },
+    {
+      "question": "A service counts requests in http_requests_total with a code label. Which expression is its availability SLI, counting server errors (5xx) as bad?",
+      "options": [
+        "sum(rate(http_requests_total{code=~\"5..\"}[5m])) / sum(rate(http_requests_total[5m]))",
+        "avg(rate(http_requests_total{code=~\"5..\"}[5m]))",
+        "1 - sum(rate(http_requests_total{code=~\"5..\"}[5m])) / sum(rate(http_requests_total[5m]))",
+        "sum(http_requests_total{code=~\"2..\"}) / sum(http_requests_total)"
+      ],
+      "correct_index": 2,
+      "explanation": "The SLI is good events over valid events, which equals one minus the error ratio of 5xx rate over total rate. The expression without 1 - is the error ratio itself, the opposite of the SLI."
+    },
+    {
+      "question": "The latency SLO is 99% of requests within 0.25 seconds, and the histogram has a bucket at le=\"0.25\". Which expression gives the latency SLI?",
+      "options": [
+        "sum(rate(http_request_duration_seconds_bucket{le=\"0.25\"}[5m])) / sum(rate(http_request_duration_seconds_count[5m]))",
+        "sum(rate(http_request_duration_seconds_sum[5m])) / sum(rate(http_request_duration_seconds_count[5m]))",
+        "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))",
+        "avg_over_time(http_request_duration_seconds_bucket{le=\"0.25\"}[5m])"
+      ],
+      "correct_index": 0,
+      "explanation": "A latency SLI is requests under the threshold over all requests: the rate of the le=\"0.25\" bucket divided by the rate of _count. The histogram_quantile query returns a latency value in seconds, not a ratio of good requests."
+    },
+    {
+      "question": "A service has a 99.9% availability SLO over 30 days. Its error budget burn rate has been exactly 1 for the whole window. What happens by the end of the 30 days?",
+      "options": [
+        "The whole error budget was spent in the first day",
+        "The budget is spent exactly; the SLO is just met",
+        "Half of the error budget is left unused at the end",
+        "The SLO is broken by a factor of ten"
+      ],
+      "correct_index": 1,
+      "explanation": "A burn rate of 1 means errors arrive at exactly the rate the SLO allows, so the whole budget is spent by the end of the window. Leaving budget unused would need a burn rate below 1."
+    },
+    {
+      "question": "A fast-burn alert requires the error ratio over 1h and over 5m to both exceed 14.4 times the budget. After the team rolls back a bad deploy, why does the alert resolve within minutes?",
+      "options": [
+        "Alertmanager's repeat_interval clears the alert after the fix",
+        "The 1h window forgets the bad minutes as soon as errors stop",
+        "The 5m window falls below the threshold while the 1h one stays high",
+        "The for clause on the rule resets when traffic changes"
+      ],
+      "correct_index": 2,
+      "explanation": "Both windows must be over the threshold, and the short 5m window falls back within minutes of the fix, so the alert resets. The 1h window still contains the bad minutes for up to an hour, which is why a long window alone resolves slowly."
+    }
+  ]
+}

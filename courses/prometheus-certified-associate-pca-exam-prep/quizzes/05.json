@@ -1,0 +1,116 @@
+{
+  "section": "PromQL: selecting data, rates and derivatives",
+  "title": "PromQL: selecting data, rates and derivatives: Section Quiz",
+  "questions": [
+    {
+      "question": "You run `http_requests_total[5m]` in the Table tab. What do you get for each matching series?",
+      "options": [
+        "Every sample from the last 5 minutes",
+        "One sample, the newest within 5 minutes",
+        "The per-second rate over 5 minutes",
+        "The total increase over 5 minutes"
+      ],
+      "correct_index": 0,
+      "explanation": "A duration in brackets makes a range vector selector, which returns the window of samples for each series. One sample per series would be an instant vector; the rate needs a function such as rate()."
+    },
+    {
+      "question": "Which of these expressions can be drawn in the Graph tab of the Prometheus Query page?",
+      "options": [
+        "node_load1[10m]",
+        "rate(node_cpu_seconds_total[5m])",
+        "up[1m]",
+        "http_requests_total[1h]"
+      ],
+      "correct_index": 1,
+      "explanation": "A graph runs a range query, which accepts only instant vectors and scalars. rate() turns a range vector into an instant vector; the bare range vectors return an error."
+    },
+    {
+      "question": "A query uses `code=~\"5..\"`. Which status code values does it select?",
+      "options": [
+        "500 and 503 only",
+        "500, 503 and 1500",
+        "Any value starting with 5",
+        "Any value containing a 5"
+      ],
+      "correct_index": 0,
+      "explanation": "Regex matchers are fully anchored, so the pattern must match the whole value: exactly three characters starting with 5. 1500 contains a match but is not a whole-value match."
+    },
+    {
+      "question": "You want the `http_requests_total` series that have no `route` label at all. Which selector returns them?",
+      "options": [
+        "http_requests_total{route=\"none\"}",
+        "http_requests_total{route=~\"*\"}",
+        "http_requests_total{route=~\".+\"}",
+        "http_requests_total{route=\"\"}"
+      ],
+      "correct_index": 3,
+      "explanation": "An empty label and a missing label are the same in Prometheus, so a matcher for the empty string selects series without the label. `=~\".+\"` does the opposite and selects only series that have a value."
+    },
+    {
+      "question": "What does `rate(http_requests_total[5m] offset 1h)` return?",
+      "options": [
+        "The rate over the 5 minutes that ended one hour ago",
+        "The rate at a fixed Unix timestamp one hour back",
+        "The rate over the last hour and 5 minutes",
+        "The rate over the last 5 minutes, refreshed hourly"
+      ],
+      "correct_index": 0,
+      "explanation": "offset shifts the selector's evaluation time back, so the 5-minute window ends one hour ago. Pinning to a fixed Unix timestamp is what the @ modifier does."
+    },
+    {
+      "question": "A container stops and its series are missing from the next scrape. With default settings, when do instant queries stop returning those series?",
+      "options": [
+        "After the 5-minute lookback window",
+        "Straight away, because of a staleness marker",
+        "After the next 2-hour block is written",
+        "Only once the 15-day retention passes"
+      ],
+      "correct_index": 1,
+      "explanation": "Prometheus writes a staleness marker when a series disappears, and queries return no value for it from then on. The 5-minute lookback only applies when no staleness marker has been written."
+    },
+    {
+      "question": "You need an alert on a slowly growing error counter that must not flap when one scrape is unusual. Which function fits best?",
+      "options": [
+        "the raw counter value",
+        "delta over 5 minutes",
+        "rate over 5 minutes",
+        "irate over 5 minutes"
+      ],
+      "correct_index": 2,
+      "explanation": "rate averages over every sample in the window and handles counter resets, which the documentation recommends for alerts. irate uses only the last two samples, so brief changes can reset the alert's for timer."
+    },
+    {
+      "question": "Why should you write `sum(rate(x[5m]))` rather than `rate(sum(x)[5m:])`?",
+      "options": [
+        "Summing first doubles the result for each instance",
+        "A restart lowers the summed counter and looks like a reset",
+        "Subqueries are not allowed inside rate()",
+        "rate() cannot read series that have labels"
+      ],
+      "correct_index": 1,
+      "explanation": "Taking the rate of each counter first lets rate detect each instance's reset. If you sum raw counters, one restart drops the total and rate sees a false reset. The subquery form is valid syntax, but it gives a wrong answer."
+    },
+    {
+      "question": "Targets are scraped every 15 seconds. Which range window follows the common rule of thumb for rate()?",
+      "options": [
+        "[30s]",
+        "[20s]",
+        "[15s]",
+        "[1m]"
+      ],
+      "correct_index": 3,
+      "explanation": "A window of at least four scrape intervals (1 minute here) holds enough samples even if a scrape is missed. A 15-second window often holds a single sample, and rate needs at least two."
+    },
+    {
+      "question": "Free disk space is a gauge. Which expression forecasts whether it will reach zero within four hours?",
+      "options": [
+        "rate(free_bytes[6h]) * 4 * 3600 < 0",
+        "increase(free_bytes[4h]) < 0",
+        "predict_linear(free_bytes[6h], 4 * 3600) < 0",
+        "deriv(free_bytes[6h]) < 4 * 3600"
+      ],
+      "correct_index": 2,
+      "explanation": "predict_linear fits a line through the gauge's samples and returns its value the given number of seconds ahead, so comparing with zero predicts a full disk. rate and increase are for counters and treat each drop as a reset."
+    }
+  ]
+}
