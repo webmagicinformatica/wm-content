@@ -1,0 +1,462 @@
+{
+  "course_slug": "cka-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cka-exam-prep",
+  "lesson_title": "Cluster certificates: the kubeadm PKI, checking expiry and renewing",
+  "course_title": "CKA: Certified Kubernetes Administrator Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Cluster certificates: the kubeadm PKI, checking expiry and renewing",
+    "description": "Where a kubeadm cluster keeps its certificates, how to check when they expire with kubeadm certs check-expiration and openssl, and how to renew them and restart the control plane so it loads the new ones. Also covers kubelet certificate rotation and approving CSRs.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cka-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #kubeadm #CKA #WebMagicInformatica",
+    "tags": [
+      "kubeadm certs check-expiration",
+      "kubeadm certs renew",
+      "Kubernetes certificates",
+      "etc kubernetes pki",
+      "openssl x509",
+      "kubelet certificate rotation",
+      "kubectl certificate approve",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-admin-10-certificates",
+    "title": "Cluster certificates: the kubeadm PKI, checking expiry and renewing",
+    "subtitle": "Where they live, when they expire, how to renew",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "text": "Every conversation inside a kubeadm cluster is protected by TLS. And kubeadm gives most of those certificates exactly one year to live.",
+        "emo": "warm"
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "text": "So let's find them, check when they expire, and renew them, before a quiet Monday turns into an outage.",
+        "emo": "warm"
+      },
+      {
+        "id": "p1",
+        "scene": "pki",
+        "text": "On a control plane node, they live in the pki folder under etc kubernetes. At the top sits the cluster CA, which signs the rest.",
+        "cap": "On a control plane node, they live in /etc/kubernetes/pki. At the top sits the cluster CA, which signs the rest.",
+        "emo": "calm"
+      },
+      {
+        "id": "p2",
+        "scene": "pki",
+        "text": "The API server has a serving certificate, plus client certificates for talking to the kubelets and to etcd.",
+        "emo": "calm"
+      },
+      {
+        "id": "p3",
+        "scene": "pki",
+        "text": "etcd has its own CA, in its own subfolder, separate from the cluster CA. And the front proxy pair is used for API aggregation, by tools like metrics server.",
+        "emo": "calm"
+      },
+      {
+        "id": "p4",
+        "scene": "pki",
+        "text": "Some client certificates aren't in that folder at all. They're embedded inside kubeconfig files, like admin dot conf, and the scheduler's and controller manager's files.",
+        "cap": "Some client certificates aren't in that folder at all. They're embedded inside kubeconfig files, like admin.conf, and the scheduler's and controller manager's files.",
+        "emo": "calm"
+      },
+      {
+        "id": "p5",
+        "scene": "pki",
+        "text": "One more file pair there isn't a certificate at all. The service account key pair signs the tokens that Pods use to talk to the API server.",
+        "emo": "calm"
+      },
+      {
+        "id": "e1",
+        "scene": "expiry",
+        "text": "To check them all at once, run kubeadm certs check expiration. It lists each certificate, when it expires, how long is left, and which CA signed it.",
+        "cap": "To check them all at once, run kubeadm certs check-expiration. It lists each certificate, when it expires, how long is left, and which CA signed it.",
+        "emo": "calm"
+      },
+      {
+        "id": "e2",
+        "scene": "expiry",
+        "text": "The ordinary certificates last one year. The certificate authorities themselves last ten.",
+        "emo": "calm"
+      },
+      {
+        "id": "e3",
+        "scene": "expiry",
+        "text": "Make it a habit to run this on every cluster you inherit. A cluster built a year ago and never upgraded is a cluster about to stop answering.",
+        "emo": "calm"
+      },
+      {
+        "id": "o1",
+        "scene": "openssl",
+        "text": "To read any single certificate in detail, use openssl x509 with dash text. Four fields matter most.",
+        "say": "To read any single certificate in detail, use open S S L x five oh nine with dash text. Four fields matter most.",
+        "emo": "calm"
+      },
+      {
+        "id": "o2",
+        "scene": "openssl",
+        "text": "The subject says who it's for. For a client certificate, the common name is the user, and the organization is the group.",
+        "emo": "calm"
+      },
+      {
+        "id": "o3",
+        "scene": "openssl",
+        "text": "The issuer says which CA signed it. The validity dates say when it starts and ends. And the subject alternative names list every name and address it's valid for.",
+        "emo": "calm"
+      },
+      {
+        "id": "o4",
+        "scene": "openssl",
+        "text": "If clients get a name mismatch error, those alternative names are the first place to look.",
+        "emo": "calm"
+      },
+      {
+        "id": "r1",
+        "scene": "renew",
+        "text": "To renew, run kubeadm certs renew all, or name one certificate, like the API server's.",
+        "emo": "calm"
+      },
+      {
+        "id": "r2",
+        "scene": "renew",
+        "text": "That writes new files, but the running components still hold the old certificates in memory. So restart the control plane static Pods.",
+        "emo": "calm"
+      },
+      {
+        "id": "r3",
+        "scene": "renew",
+        "text": "A safe way is to move each manifest out of the manifests folder for about twenty seconds, and then move it back. The kubelet stops the Pod and starts it fresh.",
+        "emo": "calm"
+      },
+      {
+        "id": "r4",
+        "scene": "renew",
+        "text": "admin dot conf is renewed too, so copy it to your kube config again if that's how you use kubectl.",
+        "cap": "admin.conf is renewed too, so copy it to ~/.kube/config again if that's how you use kubectl.",
+        "emo": "calm"
+      },
+      {
+        "id": "r5",
+        "scene": "renew",
+        "text": "Here's the good news. kubeadm upgrade renews the control plane certificates every time. A cluster upgraded at least once a year never reaches the limit.",
+        "emo": "calm"
+      },
+      {
+        "id": "k1",
+        "scene": "kubelet",
+        "text": "The kubelet looks after its own client certificate. As expiry approaches, it asks for a new one automatically.",
+        "emo": "calm"
+      },
+      {
+        "id": "k2",
+        "scene": "kubelet",
+        "text": "Its serving certificate is self-signed by default. Turn on server TLS bootstrap, and the kubelet requests a proper one through a certificate signing request.",
+        "cap": "Its serving certificate is self-signed by default. Turn on serverTLSBootstrap, and the kubelet requests a proper one through a CertificateSigningRequest.",
+        "emo": "calm"
+      },
+      {
+        "id": "k3",
+        "scene": "kubelet",
+        "text": "You list those requests with kubectl get csr, and approve one with kubectl certificate approve.",
+        "emo": "calm"
+      },
+      {
+        "id": "k4",
+        "scene": "kubelet",
+        "text": "The kubelet keeps its own certificates under var lib kubelet pki, so look there, not in the control plane folder, when a node has trouble.",
+        "cap": "The kubelet keeps its own certificates under /var/lib/kubelet/pki, so look there, not in the control plane folder, when a node has trouble.",
+        "emo": "calm"
+      },
+      {
+        "id": "x1",
+        "scene": "expired",
+        "text": "What does an expired certificate look like? kubectl fails with an x509 error saying the certificate has expired or isn't yet valid.",
+        "say": "What does an expired certificate look like? kubectl fails with an x five oh nine error saying the certificate has expired or isn't yet valid.",
+        "emo": "calm"
+      },
+      {
+        "id": "x2",
+        "scene": "expired",
+        "text": "The fix is the same four steps: check expiration, renew, restart the static Pods, and refresh your kubeconfig.",
+        "emo": "calm"
+      },
+      {
+        "id": "x3",
+        "scene": "expired",
+        "text": "Until the API server is back, kubectl can't help you. Read its container logs with crictl on the node to see the handshake errors.",
+        "emo": "calm"
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "text": "Quick question. You've run kubeadm certs renew all, but the API server still presents the old certificate. Why?",
+        "emo": "warm"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "text": "Its Pod hasn't been restarted. The new files are on disk, but the running process loaded the old ones when it started.",
+        "emo": "warm"
+      },
+      {
+        "id": "c1",
+        "scene": "recap",
+        "text": "So, the PKI lives in etc kubernetes pki, with etcd's own CA beside it.",
+        "cap": "So, the PKI lives in /etc/kubernetes/pki, with etcd's own CA beside it.",
+        "emo": "calm"
+      },
+      {
+        "id": "c2",
+        "scene": "recap",
+        "text": "kubeadm certs check expiration shows what's due, and openssl shows the details.",
+        "cap": "kubeadm certs check-expiration shows what's due, and openssl shows the details.",
+        "say": "kubeadm certs check expiration shows what's due, and open S S L shows the details.",
+        "emo": "calm"
+      },
+      {
+        "id": "c3",
+        "scene": "recap",
+        "text": "Renew, then restart the static Pods. And regular upgrades renew them for you.",
+        "emo": "calm"
+      },
+      {
+        "id": "z1",
+        "scene": "outro",
+        "text": "Run check expiration on your own cluster today, and note the date. Future you will be grateful.",
+        "emo": "warm"
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Cluster certificates",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "pki",
+        "template": "diagram",
+        "title": "The kubeadm PKI",
+        "items": [
+          "Cluster CA -> API server: serving",
+          "Cluster CA -> kubeconfig files: clients",
+          "Cluster CA -> API server: kubelet client",
+          "etcd CA -> etcd: server and peer",
+          "etcd CA -> API server: etcd client"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "cluster CA",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "kubelets",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "own CA",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "kubeconfig",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "expiry",
+        "template": "code",
+        "title": "Check expiry",
+        "language": "bash",
+        "items": [
+          "Certificates: **1 year**",
+          "CAs: **10 years**"
+        ],
+        "code": "sudo kubeadm certs check-expiration",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "check",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "one year",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "openssl",
+        "template": "bullets",
+        "title": "Reading one certificate",
+        "items": [
+          "**Subject**: CN user, O group",
+          "**Issuer**: which CA",
+          "**Validity**: start and end",
+          "**SANs**: names and IPs"
+        ],
+        "cues": [
+          {
+            "line": "o2",
+            "keyword": "subject",
+            "action": "show"
+          },
+          {
+            "line": "o3",
+            "keyword": "issuer",
+            "action": "show"
+          },
+          {
+            "line": "o3",
+            "keyword": "validity",
+            "action": "show"
+          },
+          {
+            "line": "o3",
+            "keyword": "alternative",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "renew",
+        "template": "code",
+        "title": "Renew and restart",
+        "language": "bash",
+        "items": [
+          "**kubeadm upgrade** renews them too"
+        ],
+        "code": "sudo kubeadm certs renew all\ncd /etc/kubernetes/manifests\nsudo mv kube-apiserver.yaml /tmp/\nsleep 20\nsudo mv /tmp/kube-apiserver.yaml .",
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "renew",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "move",
+            "action": "show"
+          },
+          {
+            "line": "r5",
+            "keyword": "upgrade",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "kubelet",
+        "template": "bullets",
+        "title": "The kubelet's certificates",
+        "items": [
+          "Client certificate: **rotated automatically**",
+          "Serving: **serverTLSBootstrap** and a CSR",
+          "**kubectl certificate approve**"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "client",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "serving",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "approve",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "expired",
+        "template": "bullets",
+        "title": "When one has expired",
+        "items": [
+          "**x509: certificate has expired**",
+          "Check, **renew**, restart, refresh kubeconfig"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "error",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "four steps",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "After kubeadm certs renew all, the API server still shows the old certificate. Why?",
+        "items": [
+          "Its Pod hasn't been restarted yet",
+          "The CA must be renewed first",
+          "renew all skips the API server",
+          "The kubelet caches certificates"
+        ],
+        "answer": "A",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "restarted",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "PKI in **/etc/kubernetes/pki**",
+          "**check-expiration** and openssl",
+          "Renew, then **restart**"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "PKI",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "check",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "Renew",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

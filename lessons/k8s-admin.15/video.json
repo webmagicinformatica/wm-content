@@ -1,0 +1,490 @@
+{
+  "course_slug": "cka-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cka-exam-prep",
+  "lesson_title": "CoreDNS in depth: DNS names, the Corefile, Pod DNS policies and fixing DNS",
+  "course_title": "CKA: Certified Kubernetes Administrator Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "CoreDNS in depth: DNS names, the Corefile, Pod DNS policies and fixing DNS",
+    "description": "How CoreDNS names Services and Pods in a Kubernetes cluster, how a Pod's resolv.conf search list and ndots setting shape every lookup, and where the Corefile lives. You will also see Pod DNS policies and a step-by-step way to fix DNS failures.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cka-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #CoreDNS #DNS #WebMagicInformatica",
+    "tags": [
+      "CoreDNS Corefile",
+      "Kubernetes DNS",
+      "Kubernetes Service DNS name",
+      "ndots 5",
+      "Pod dnsPolicy",
+      "headless Service DNS",
+      "troubleshoot Kubernetes DNS",
+      "Kubernetes networking",
+      "Kubernetes administration",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-admin-15",
+    "title": "CoreDNS in depth: DNS names, the Corefile, Pod DNS policies and fixing DNS",
+    "subtitle": "How names become addresses inside a cluster, and what to check when they don't",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "An app can't resolve the name of another Service, yet calling the same Service by its IP works fine. That's a DNS problem."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "In a cluster, DNS means CoreDNS. Let's see the names it answers, how a Pod reaches it, and how to fix it when it breaks."
+      },
+      {
+        "id": "n1",
+        "scene": "names",
+        "emo": "calm",
+        "text": "Every Service gets a name: the Service, the namespace, then svc dot cluster dot local. That name returns its ClusterIP.",
+        "cap": "Every Service gets a name: <service>.<namespace>.svc.cluster.local. That name returns its ClusterIP."
+      },
+      {
+        "id": "n2",
+        "scene": "names",
+        "emo": "calm",
+        "text": "A headless Service has no ClusterIP. Its name returns one address for each ready Pod behind it instead."
+      },
+      {
+        "id": "n3",
+        "scene": "names",
+        "emo": "calm",
+        "text": "StatefulSet Pods behind a headless Service also get their own names, like db zero dot db.",
+        "cap": "StatefulSet Pods behind a headless Service also get their own names, like db-0.db."
+      },
+      {
+        "id": "n4",
+        "scene": "names",
+        "emo": "calm",
+        "text": "And any Pod can be reached by its IP written with dashes, followed by its namespace and pod dot cluster dot local.",
+        "cap": "And any Pod can be reached by its IP written with dashes, followed by its namespace and pod.cluster.local."
+      },
+      {
+        "id": "n5",
+        "scene": "names",
+        "emo": "calm",
+        "text": "Inside the same namespace, the short name web is enough. From another namespace, add the namespace, as in web dot shop.",
+        "cap": "Inside the same namespace, the short name web is enough. From another namespace, add the namespace, as in web.shop."
+      },
+      {
+        "id": "p1",
+        "scene": "path",
+        "emo": "calm",
+        "text": "So how does a Pod find CoreDNS? The kubelet writes the Pod's resolv dot conf file when it starts.",
+        "cap": "So how does a Pod find CoreDNS? The kubelet writes the Pod's /etc/resolv.conf when it starts."
+      },
+      {
+        "id": "p2",
+        "scene": "path",
+        "emo": "calm",
+        "text": "The nameserver line is the ClusterIP of the kube-dns Service. That's where every query goes."
+      },
+      {
+        "id": "p3",
+        "scene": "path",
+        "emo": "calm",
+        "text": "The search line lists suffixes for short names, starting with the Pod's own namespace. That's why plain web works inside the same namespace."
+      },
+      {
+        "id": "p4",
+        "scene": "path",
+        "emo": "calm",
+        "text": "And ndots five means any name with fewer than five dots is tried with those suffixes first, before it's tried as written.",
+        "cap": "And ndots:5 means any name with fewer than five dots is tried with those suffixes first, before it's tried as written."
+      },
+      {
+        "id": "p5",
+        "scene": "path",
+        "emo": "calm",
+        "text": "CoreDNS gets the query, finds the Service, and answers with its ClusterIP."
+      },
+      {
+        "id": "c1",
+        "scene": "corefile",
+        "emo": "calm",
+        "text": "CoreDNS runs as a Deployment in kube-system, behind a Service still called kube-dns for compatibility."
+      },
+      {
+        "id": "c2",
+        "scene": "corefile",
+        "emo": "calm",
+        "text": "Its configuration, the Corefile, lives in the coredns ConfigMap. It's a list of plugins for the zone."
+      },
+      {
+        "id": "c3",
+        "scene": "corefile",
+        "emo": "calm",
+        "text": "The kubernetes plugin answers names in the cluster domain. The forward plugin sends every other name upstream."
+      },
+      {
+        "id": "c4",
+        "scene": "corefile",
+        "emo": "calm",
+        "text": "The cache plugin keeps answers for a short time, and the reload plugin picks up your edits after a short delay. A rollout restart applies them at once."
+      },
+      {
+        "id": "c5",
+        "scene": "corefile",
+        "emo": "calm",
+        "text": "A broken edit here breaks DNS for the whole cluster, so read the ConfigMap carefully before you save it, and watch the CoreDNS Pods afterwards."
+      },
+      {
+        "id": "d1",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "Each Pod also has a DNS policy. ClusterFirst is the default, and sends queries to CoreDNS."
+      },
+      {
+        "id": "d2",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "Default sounds similar but isn't. It inherits the node's resolver, so cluster names don't resolve at all."
+      },
+      {
+        "id": "d3",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "None ignores both and uses only the Pod's dnsConfig, where you can also add search domains or change ndots."
+      },
+      {
+        "id": "d4",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "There's also ClusterFirstWithHostNet, for Pods on the host network that still need cluster names."
+      },
+      {
+        "id": "f1",
+        "scene": "fix",
+        "emo": "calm",
+        "text": "To test, run a throwaway busybox Pod and look up the full name of the kubernetes Service in default. A healthy cluster answers with a ClusterIP.",
+        "cap": "To test, run a throwaway busybox Pod and look up kubernetes.default.svc.cluster.local. A healthy cluster answers with a ClusterIP."
+      },
+      {
+        "id": "f2",
+        "scene": "fix",
+        "emo": "calm",
+        "text": "If it times out, check that the CoreDNS Pods are running, then read their logs. A typo in a Corefile edit often shows up here."
+      },
+      {
+        "id": "f3",
+        "scene": "fix",
+        "emo": "calm",
+        "text": "Next, look for a NetworkPolicy. A default deny on egress blocks DNS too, unless you allow port fifty three to CoreDNS.",
+        "cap": "Next, look for a NetworkPolicy. A default deny on egress blocks DNS too, unless you allow port 53 to CoreDNS."
+      },
+      {
+        "id": "f4",
+        "scene": "fix",
+        "emo": "calm",
+        "text": "And if cluster names work but outside names fail, the upstream forwarder is the likely cause."
+      },
+      {
+        "id": "f5",
+        "scene": "fix",
+        "emo": "calm",
+        "text": "Also check that the kube-dns Service has endpoints. If no CoreDNS Pod is ready, its EndpointSlice is empty and every query times out."
+      },
+      {
+        "id": "m1",
+        "scene": "which",
+        "emo": "calm",
+        "text": "The pattern of failures points to the layer. If even kubernetes dot default fails, the problem is CoreDNS itself, its Service, or a policy in the way.",
+        "cap": "The pattern of failures points to the layer. If even kubernetes.default fails, the problem is CoreDNS itself, its Service, or a policy in the way."
+      },
+      {
+        "id": "m2",
+        "scene": "which",
+        "emo": "calm",
+        "text": "If cluster names work and only outside names like example dot com fail, CoreDNS is fine. Look at the forward plugin and the upstream servers.",
+        "cap": "If cluster names work and only outside names like example.com fail, CoreDNS is fine. Look at the forward plugin and the upstream servers."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A Pod with dnsPolicy Default can reach the internet by name, but not the Service called web. Why?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "With Default, the Pod uses the node's resolver, not CoreDNS. The node knows nothing about Services. Use ClusterFirst instead."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, Services are named service, namespace, svc dot cluster dot local, and headless Services return Pod IPs.",
+        "cap": "So, Services are named <service>.<namespace>.svc.cluster.local, and headless Services return Pod IPs."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "A Pod's resolv dot conf points at the kube-dns Service, with a search list and ndots five.",
+        "cap": "A Pod's /etc/resolv.conf points at the kube-dns Service, with a search list and ndots:5."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "The Corefile lives in the coredns ConfigMap, and failures usually come down to Pods, the Corefile, a policy or the upstream."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Keep a busybox test Pod command handy. One lookup tells you whether DNS is the problem."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "CoreDNS in depth",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "names",
+        "template": "bullets",
+        "title": "Names in a cluster",
+        "items": [
+          "`web.shop.svc.cluster.local` gives the **ClusterIP**",
+          "**Headless**: one address per Pod",
+          "StatefulSet Pods: `db-0.db`",
+          "Pods by **dashed IP**"
+        ],
+        "cues": [
+          {
+            "line": "n1",
+            "keyword": "namespace",
+            "action": "show"
+          },
+          {
+            "line": "n2",
+            "keyword": "headless",
+            "action": "show"
+          },
+          {
+            "line": "n3",
+            "keyword": "StatefulSet",
+            "action": "show"
+          },
+          {
+            "line": "n4",
+            "keyword": "dashes",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "path",
+        "template": "diagram",
+        "title": "One query, step by step",
+        "items": [
+          "Pod -> resolv.conf: web",
+          "resolv.conf -> kube-dns Service: web.shop.svc.cluster.local",
+          "kube-dns Service -> CoreDNS",
+          "CoreDNS -> Pod: the ClusterIP"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "kubelet",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "nameserver",
+            "action": "show"
+          },
+          {
+            "line": "p5",
+            "keyword": "query",
+            "action": "show"
+          },
+          {
+            "line": "p5",
+            "keyword": "answers",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "corefile",
+        "template": "code",
+        "title": "The Corefile",
+        "items": [
+          "**kubernetes**: cluster names",
+          "**forward**: everything else",
+          "An excerpt of a kubeadm Corefile"
+        ],
+        "code": "kubectl -n kube-system get configmap coredns -o yaml\n\n.:53 {\n    errors\n    kubernetes cluster.local in-addr.arpa ip6.arpa {\n       pods insecure\n       fallthrough in-addr.arpa ip6.arpa\n    }\n    forward . /etc/resolv.conf\n    cache 30\n    reload\n}",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "Deployment",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "Corefile",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "policy",
+        "template": "bullets",
+        "title": "Pod DNS policies",
+        "items": [
+          "**ClusterFirst**: CoreDNS (the default)",
+          "**Default**: the node's resolver",
+          "**None**: only the Pod's `dnsConfig`"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "ClusterFirst",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "inherits",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "None",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "fix",
+        "template": "bullets",
+        "title": "Fixing DNS",
+        "items": [
+          "Test: `nslookup kubernetes.default.svc.cluster.local`",
+          "CoreDNS **Pods** and their logs",
+          "A **NetworkPolicy** on port 53",
+          "The **upstream** forwarder"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "test",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "running",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "NetworkPolicy",
+            "action": "show"
+          },
+          {
+            "line": "f4",
+            "keyword": "upstream",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "which",
+        "template": "compare",
+        "title": "Which names fail?",
+        "items": [
+          "Cluster names fail | Only outside names fail",
+          "CoreDNS Pods or Corefile | The forward plugin",
+          "kube-dns endpoints | Upstream servers",
+          "A policy on port 53 | Node's resolver settings"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "CoreDNS",
+            "action": "show"
+          },
+          {
+            "line": "m1",
+            "keyword": "policy",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "forward",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A Pod with dnsPolicy Default resolves internet names but not the web Service. Why?",
+        "items": [
+          "The Service has no endpoints",
+          "The cache plugin is off",
+          "ndots is set too high",
+          "It uses the node's resolver, not CoreDNS"
+        ],
+        "answer": "D",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "resolver",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "`service.namespace.svc.cluster.local`",
+          "resolv.conf: **kube-dns**, search list, ndots:5",
+          "Corefile in the **coredns** ConfigMap"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "Services",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "points",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "Corefile",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

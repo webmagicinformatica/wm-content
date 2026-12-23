@@ -1,0 +1,474 @@
+{
+  "course_slug": "cka-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cka-exam-prep",
+  "lesson_title": "Troubleshooting the control plane: API server, scheduler, controller manager and etcd",
+  "course_title": "CKA: Certified Kubernetes Administrator Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Troubleshooting the control plane: API server, scheduler, controller manager and etcd",
+    "description": "How to find and fix a broken control plane component on a kubeadm cluster: map the symptom to the API server, etcd, scheduler or controller manager, read the static Pods' logs with crictl when kubectl is down, and fix the manifest safely. You will also check health with readyz and etcdctl endpoint health.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cka-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #Troubleshooting #WebMagicInformatica",
+    "tags": [
+      "Kubernetes control plane troubleshooting",
+      "kube-apiserver not starting",
+      "static Pod manifests",
+      "crictl logs",
+      "kubectl readyz",
+      "etcdctl endpoint health",
+      "kubectl connection refused",
+      "Kubernetes troubleshooting",
+      "Kubernetes administration",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-admin-23",
+    "title": "Troubleshooting the control plane: API server, scheduler, controller manager and etcd",
+    "subtitle": "From the symptom to the broken component, even when kubectl can't answer",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "kubectl says connection refused. Or every new Pod stays Pending, with no events at all. Or you scale a Deployment, and nothing happens."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Each of these points to a different control plane component. Let's find which one, and fix it even when kubectl can't answer."
+      },
+      {
+        "id": "m1",
+        "scene": "map",
+        "emo": "calm",
+        "text": "Start by matching the symptom to the component. Connection refused from kubectl points to the API server."
+      },
+      {
+        "id": "m2",
+        "scene": "map",
+        "emo": "calm",
+        "text": "But the API server needs etcd. If etcd is down, the API server fails too, so the real cause can be one step further back."
+      },
+      {
+        "id": "m3",
+        "scene": "map",
+        "emo": "calm",
+        "text": "New Pods stuck in Pending, with no node and no scheduling events, point to the scheduler. Nothing is even trying to place them."
+      },
+      {
+        "id": "m4",
+        "scene": "map",
+        "emo": "calm",
+        "text": "And if Deployments don't create Pods, or deleted Pods aren't replaced, look at the controller manager."
+      },
+      {
+        "id": "w1",
+        "scene": "where",
+        "emo": "calm",
+        "text": "On a kubeadm cluster, all four run as static Pods, from files in the manifests folder under etc kubernetes.",
+        "cap": "On a kubeadm cluster, all four run as static Pods, from files in /etc/kubernetes/manifests."
+      },
+      {
+        "id": "w2",
+        "scene": "where",
+        "emo": "calm",
+        "text": "While the API server works, kubectl get pods in kube-system shows them, and kubectl logs reads their output."
+      },
+      {
+        "id": "w3",
+        "scene": "where",
+        "emo": "calm",
+        "text": "When it doesn't, go to the node and use crictl. crictl ps with the all flag shows exited containers, which is where a crashing component is.",
+        "cap": "When it doesn't, go to the node and use crictl. crictl ps -a shows exited containers, which is where a crashing component is."
+      },
+      {
+        "id": "w4",
+        "scene": "where",
+        "emo": "calm",
+        "text": "And crictl logs with that container's ID shows why it stopped."
+      },
+      {
+        "id": "b1",
+        "scene": "breaks",
+        "emo": "calm",
+        "text": "The breakages are usually small. A typo in a flag name or value makes the component exit at once, and its log names the flag."
+      },
+      {
+        "id": "b2",
+        "scene": "breaks",
+        "emo": "calm",
+        "text": "A wrong certificate path gives an error opening the file. A wrong etcd endpoint, such as the peer port twenty three eighty instead of the client port twenty three seventy nine, stops the API server reaching etcd.",
+        "cap": "A wrong certificate path gives an error opening the file. A wrong etcd endpoint, such as the peer port 2380 instead of the client port 2379, stops the API server reaching etcd."
+      },
+      {
+        "id": "b3",
+        "scene": "breaks",
+        "emo": "calm",
+        "text": "A bad volume mount means the files the flags point to aren't inside the container at all."
+      },
+      {
+        "id": "b4",
+        "scene": "breaks",
+        "emo": "calm",
+        "text": "And broken YAML is the sneakiest. The kubelet can't read the manifest, so no container is ever created, and crictl shows nothing."
+      },
+      {
+        "id": "b5",
+        "scene": "breaks",
+        "emo": "calm",
+        "text": "In that case, read the kubelet's log with journalctl. It reports the parse error, and the files under var log pods keep the output of earlier runs.",
+        "cap": "In that case, read the kubelet's log with journalctl -u kubelet. It reports the parse error, and /var/log/pods keeps the output of earlier runs."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's a worked example. kubectl get pods says the connection to port six four four three was refused.",
+        "cap": "Here's a worked example. kubectl get pods says the connection to port 6443 was refused."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "On the control plane node, crictl ps with the all flag shows the API server container exited, again and again.",
+        "cap": "On the control plane node, crictl ps -a shows the API server container exited, again and again."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "crictl logs shows the last lines: unknown flag, etcd server. Someone dropped the s from etcd servers.",
+        "cap": "crictl logs shows the last lines: unknown flag: --etcd-server. Someone dropped the s from --etcd-servers."
+      },
+      {
+        "id": "e4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Fix the flag in the manifest and save. There's no apply and no restart command. The kubelet sees the change and starts a new container."
+      },
+      {
+        "id": "f1",
+        "scene": "fix",
+        "emo": "calm",
+        "text": "A few habits make this safer. Before editing, copy the manifest somewhere outside the folder, such as root's home."
+      },
+      {
+        "id": "f2",
+        "scene": "fix",
+        "emo": "calm",
+        "text": "Never keep a backup inside the manifests folder. The kubelet reads every file there, and a backup can start a second, conflicting copy."
+      },
+      {
+        "id": "f3",
+        "scene": "fix",
+        "emo": "calm",
+        "text": "After saving, watch crictl ps until the component is running, then check kube-system with kubectl once it answers."
+      },
+      {
+        "id": "f4",
+        "scene": "fix",
+        "emo": "calm",
+        "text": "Be patient. The API server can take a minute to come back. Editing again too soon only adds new mistakes."
+      },
+      {
+        "id": "h1",
+        "scene": "health",
+        "emo": "calm",
+        "text": "Once the API server answers, ask it how it's doing with kubectl get raw, readyz, verbose. It lists every check, including etcd, as ok or failed.",
+        "cap": "Once the API server answers, ask it how it's doing with kubectl get --raw='/readyz?verbose'. It lists every check, including etcd, as ok or failed."
+      },
+      {
+        "id": "h2",
+        "scene": "health",
+        "emo": "calm",
+        "text": "For etcd itself, run etcdctl endpoint health, with the endpoint and the three certificate files from the etcd manifest."
+      },
+      {
+        "id": "h3",
+        "scene": "health",
+        "emo": "calm",
+        "text": "Run the readyz check again after every fix. When each line reads ok, the API server and its link to etcd are healthy again."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. kubectl works, but a new Deployment never creates a ReplicaSet or any Pods. Which component do you check?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The controller manager. It runs the Deployment controller, which creates the ReplicaSet. Check its Pod and logs in kube-system."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, match the symptom to the component: API server, etcd, scheduler or controller manager."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "They're static Pods. Use crictl ps with the all flag and crictl logs when kubectl is down, and journalctl when nothing starts.",
+        "cap": "They're static Pods. Use crictl ps -a and crictl logs when kubectl is down, and journalctl when nothing starts."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Fix the manifest, keep backups outside the folder, and confirm with readyz and endpoint health."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Break one component on a test cluster on purpose, then fix it from the logs. It's the best practice there is."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Troubleshooting the control plane",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "map",
+        "template": "diagram",
+        "title": "Symptom to component",
+        "items": [
+          "Connection refused -> API server",
+          "API server -> etcd: needs it",
+          "Pending, no events -> Scheduler",
+          "No Pods created -> Controller manager"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "API",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "etcd",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "scheduler",
+            "action": "show"
+          },
+          {
+            "line": "m4",
+            "keyword": "controller",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "where",
+        "template": "compare",
+        "title": "Seeing the components",
+        "items": [
+          "API server up | API server down",
+          "kubectl get pods -n kube-system | crictl ps -a",
+          "kubectl logs -n kube-system | crictl logs",
+          "Manifests in /etc/kubernetes/manifests | Same files, edit on the node"
+        ],
+        "cues": [
+          {
+            "line": "w2",
+            "keyword": "kubectl",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "crictl",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "logs",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "breaks",
+        "template": "bullets",
+        "title": "Classic breakages",
+        "items": [
+          "A **typo** in a flag",
+          "A wrong **certificate** path",
+          "Wrong **etcd** port: 2380, not 2379",
+          "A bad **volume mount**",
+          "**Broken YAML**: no container at all"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "typo",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "certificate",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "endpoint",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "mount",
+            "action": "show"
+          },
+          {
+            "line": "b4",
+            "keyword": "YAML",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "The API server won't start",
+        "items": [
+          "The log **names** the flag",
+          "Save, and the **kubelet** restarts it"
+        ],
+        "code": "kubectl get pods\n# The connection to the server 192.168.64.10:6443 was refused\n\nsudo crictl ps -a --name kube-apiserver\nsudo crictl logs <container-id> 2>&1 | tail -3\n# Error: unknown flag: --etcd-server\n\nsudo vi /etc/kubernetes/manifests/kube-apiserver.yaml\nwatch sudo crictl ps --name kube-apiserver",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "refused",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "exited",
+            "action": "show"
+          },
+          {
+            "line": "e4",
+            "keyword": "Fix",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "fix",
+        "template": "bullets",
+        "title": "Fix it safely",
+        "items": [
+          "Back up **outside** the folder",
+          "Save, then **watch** crictl ps",
+          "Be **patient** with the API server"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "copy",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "watch",
+            "action": "show"
+          },
+          {
+            "line": "f4",
+            "keyword": "patient",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "health",
+        "template": "code",
+        "title": "Health checks",
+        "items": [
+          "Every check: **ok** or **failed**"
+        ],
+        "code": "kubectl get --raw='/readyz?verbose'\n\nsudo etcdctl --endpoints=https://127.0.0.1:2379 \\\n  --cacert=/etc/kubernetes/pki/etcd/ca.crt \\\n  --cert=/etc/kubernetes/pki/etcd/server.crt \\\n  --key=/etc/kubernetes/pki/etcd/server.key \\\n  endpoint health",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "readyz",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "etcdctl",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "kubectl works, but a new Deployment never creates a ReplicaSet. Which component?",
+        "items": [
+          "The scheduler",
+          "The kubelet",
+          "etcd",
+          "The controller manager"
+        ],
+        "answer": "D",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "controller",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Match the **symptom** to the component",
+          "**crictl** when kubectl is down",
+          "Fix the **manifest**, then check health"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "symptom",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "crictl",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "manifest",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

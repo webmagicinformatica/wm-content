@@ -1,0 +1,446 @@
+{
+  "course_slug": "cka-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cka-exam-prep",
+  "lesson_title": "Upgrading a kubeadm cluster: control plane first, then each node",
+  "course_title": "CKA: Certified Kubernetes Administrator Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Upgrading a kubeadm cluster: control plane first, then each node",
+    "description": "How to upgrade a kubeadm Kubernetes cluster by one minor version: switch the package repository, upgrade kubeadm, run kubeadm upgrade plan and apply on the first control plane node, then drain, upgrade the kubelet and kubectl, restart and uncordon each node in turn.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cka-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #kubeadm #CKA #WebMagicInformatica",
+    "tags": [
+      "kubeadm upgrade",
+      "upgrade Kubernetes cluster",
+      "kubeadm upgrade apply",
+      "kubeadm upgrade node",
+      "kubectl drain uncordon",
+      "Kubernetes version skew",
+      "CKA exam",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-admin-08-kubeadm-upgrade",
+    "title": "Upgrading a kubeadm cluster: control plane first, then each node",
+    "subtitle": "One minor version, one node at a time",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "text": "Kubernetes ships a new minor version about three times a year. Keeping a cluster current is routine work, and a very common exam task.",
+        "emo": "warm"
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "text": "Think of changing the tyres on a bus one wheel at a time, with the passengers moved to the other side first. That's an upgrade.",
+        "emo": "warm"
+      },
+      {
+        "id": "r1",
+        "scene": "rules",
+        "text": "Rule one. You move one minor version at a time. From one point thirty six you go to one point thirty seven, never straight past it.",
+        "cap": "Rule one. You move one minor version at a time. From v1.36 you go to v1.37, never straight past it.",
+        "emo": "calm"
+      },
+      {
+        "id": "r2",
+        "scene": "rules",
+        "text": "Rule two. The control plane goes first, then the workers. A kubelet may be older than the API server, but never newer.",
+        "emo": "calm"
+      },
+      {
+        "id": "r3",
+        "scene": "rules",
+        "text": "Rule three. Read the release notes for removed APIs, and take an etcd backup before you start, so you always have a way back.",
+        "emo": "calm"
+      },
+      {
+        "id": "p1",
+        "scene": "packages",
+        "text": "Step one happens on the first control plane node. The package repositories are per minor version, so you point the node at the new one and refresh.",
+        "emo": "calm"
+      },
+      {
+        "id": "p2",
+        "scene": "packages",
+        "text": "The Kubernetes packages are held, so a routine system upgrade can't move them by accident. You unhold kubeadm, install the exact version, and hold it again.",
+        "emo": "calm"
+      },
+      {
+        "id": "p3",
+        "scene": "packages",
+        "text": "Notice that only kubeadm moves at this point. The kubelet and kubectl wait until the node has been drained.",
+        "emo": "calm"
+      },
+      {
+        "id": "p4",
+        "scene": "packages",
+        "text": "To see which patch versions exist, run apt cache madison kubeadm. On the exam, the task usually names the exact version, so copy it carefully.",
+        "cap": "To see which patch versions exist, run apt-cache madison kubeadm. On the exam, the task usually names the exact version, so copy it carefully.",
+        "emo": "calm"
+      },
+      {
+        "id": "a1",
+        "scene": "apply",
+        "text": "Now run kubeadm upgrade plan. It checks the cluster's health and prints the versions you can move to.",
+        "emo": "calm"
+      },
+      {
+        "id": "a2",
+        "scene": "apply",
+        "text": "Then kubeadm upgrade apply, with the exact version. It rewrites the static Pod manifests for the API server, controller manager, scheduler and etcd.",
+        "emo": "calm"
+      },
+      {
+        "id": "a3",
+        "scene": "apply",
+        "text": "It also upgrades CoreDNS and kube-proxy, and it renews the control plane certificates along the way. Watch for the success message at the end.",
+        "emo": "calm"
+      },
+      {
+        "id": "a4",
+        "scene": "apply",
+        "text": "On any other control plane node, run kubeadm upgrade node instead. The cluster is already at the new version, so that node only updates its own files.",
+        "emo": "calm"
+      },
+      {
+        "id": "d1",
+        "scene": "drain",
+        "text": "The control plane Pods now run the new version, but the node's kubelet is still old. So first, drain the node.",
+        "emo": "calm"
+      },
+      {
+        "id": "d2",
+        "scene": "drain",
+        "text": "kubectl drain with ignore daemonsets cordons the node and evicts its Pods. DaemonSet Pods can't move, so they simply stay put.",
+        "cap": "kubectl drain with --ignore-daemonsets cordons the node and evicts its Pods. DaemonSet Pods can't move, so they simply stay put.",
+        "emo": "calm"
+      },
+      {
+        "id": "d5",
+        "scene": "drain",
+        "text": "If a Pod uses an empty dir volume, the drain stops and asks you to accept losing that data, with delete empty dir data.",
+        "cap": "If a Pod uses an emptyDir volume, the drain stops and asks you to accept losing that data, with --delete-emptydir-data.",
+        "emo": "calm"
+      },
+      {
+        "id": "d3",
+        "scene": "drain",
+        "text": "Upgrade the kubelet and kubectl packages. Then reload systemd, restart the kubelet, and uncordon the node so it takes Pods again.",
+        "say": "Upgrade the kubelet and kubectl packages. Then reload system dee, restart the kubelet, and uncordon the node so it takes Pods again.",
+        "emo": "calm"
+      },
+      {
+        "id": "d4",
+        "scene": "drain",
+        "text": "Forgetting uncordon leaves the node marked scheduling disabled. Nothing new lands there, and on the exam that's a lost point.",
+        "cap": "Forgetting uncordon leaves the node SchedulingDisabled. Nothing new lands there, and on the exam that's a lost point.",
+        "emo": "calm"
+      },
+      {
+        "id": "w1",
+        "scene": "workers",
+        "text": "Workers follow the same pattern. On the worker, refresh the repository and upgrade the kubeadm package.",
+        "emo": "calm"
+      },
+      {
+        "id": "w2",
+        "scene": "workers",
+        "text": "From the control plane, drain the worker. Then on the worker, run kubeadm upgrade node, which updates the local kubelet configuration.",
+        "emo": "calm"
+      },
+      {
+        "id": "w3",
+        "scene": "workers",
+        "text": "Upgrade the kubelet and kubectl, restart the kubelet, and uncordon the worker from the control plane. Then move on to the next one.",
+        "emo": "calm"
+      },
+      {
+        "id": "w4",
+        "scene": "workers",
+        "text": "One worker at a time keeps enough room for the Pods you drained. If a drain waits on a Pod disruption budget, that's the budget doing its job.",
+        "emo": "calm"
+      },
+      {
+        "id": "c1",
+        "scene": "check",
+        "text": "Check your work with kubectl get nodes. The version column changes node by node: the control plane first, then each worker.",
+        "emo": "calm"
+      },
+      {
+        "id": "c2",
+        "scene": "check",
+        "text": "Make sure the system Pods are all running again. And remember the network plugin isn't part of a kubeadm upgrade, so check its own compatibility notes.",
+        "emo": "calm"
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "text": "Quick question. You've upgraded the first control plane node with kubeadm upgrade apply. What do you run on the second control plane node?",
+        "emo": "warm"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "text": "kubeadm upgrade node. Apply runs once, on one node. Every other node, control plane or worker, uses upgrade node.",
+        "emo": "warm"
+      },
+      {
+        "id": "x1",
+        "scene": "recap",
+        "text": "So, one minor version at a time, control plane first, and an etcd backup before you begin.",
+        "emo": "calm"
+      },
+      {
+        "id": "x2",
+        "scene": "recap",
+        "text": "Upgrade kubeadm, then plan and apply on the first node, and upgrade node everywhere else.",
+        "emo": "calm"
+      },
+      {
+        "id": "x3",
+        "scene": "recap",
+        "text": "For every node: drain, upgrade the kubelet and kubectl, restart, and uncordon.",
+        "emo": "calm"
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "text": "Practise this once on your own cluster, end to end. On the exam, the order matters more than the speed.",
+        "emo": "warm"
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Upgrading a kubeadm cluster",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "rules",
+        "template": "bullets",
+        "title": "The rules",
+        "items": [
+          "**One minor** version at a time",
+          "**Control plane first**, then workers",
+          "Release notes and an **etcd backup** first"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "minor",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "control plane",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "etcd backup",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "packages",
+        "template": "code",
+        "title": "Step 1: repository and kubeadm",
+        "language": "bash",
+        "code": "sudo sed -i 's/v1.36/v1.37/' \\\n  /etc/apt/sources.list.d/kubernetes.list\nsudo apt-get update\nsudo apt-mark unhold kubeadm\nsudo apt-get install -y kubeadm='1.37.1-1.1'\nsudo apt-mark hold kubeadm",
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "repositories",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "unhold",
+            "action": "show"
+          }
+        ],
+        "items": []
+      },
+      {
+        "id": "apply",
+        "template": "code",
+        "title": "Step 2: plan and apply",
+        "language": "bash",
+        "items": [
+          "First node: **upgrade apply**",
+          "Other nodes: **upgrade node**"
+        ],
+        "code": "sudo kubeadm upgrade plan\nsudo kubeadm upgrade apply v1.37.1\n# other control plane nodes:\nsudo kubeadm upgrade node",
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "plan",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "apply",
+            "action": "show"
+          },
+          {
+            "line": "a4",
+            "keyword": "upgrade node",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "drain",
+        "template": "code",
+        "title": "Step 3: kubelet and kubectl",
+        "language": "bash",
+        "code": "kubectl drain cp1 --ignore-daemonsets\nsudo apt-mark unhold kubelet kubectl\nsudo apt-get install -y kubelet='1.37.1-1.1' \\\n  kubectl='1.37.1-1.1'\nsudo apt-mark hold kubelet kubectl\nsudo systemctl daemon-reload\nsudo systemctl restart kubelet\nkubectl uncordon cp1",
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "drain",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "restart",
+            "action": "show"
+          },
+          {
+            "line": "d4",
+            "keyword": "uncordon",
+            "action": "show"
+          }
+        ],
+        "items": []
+      },
+      {
+        "id": "workers",
+        "template": "bullets",
+        "title": "Each worker, one at a time",
+        "items": [
+          "Worker: upgrade **kubeadm**",
+          "Control plane: **drain** the worker",
+          "Worker: **kubeadm upgrade node**",
+          "Worker: kubelet, kubectl, **restart**",
+          "Control plane: **uncordon**"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "kubeadm",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "drain",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "upgrade node",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "restart",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "uncordon",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "check",
+        "template": "bullets",
+        "title": "Checking",
+        "items": [
+          "**kubectl get nodes**: version per node",
+          "System Pods **Running**",
+          "Upgrade the **CNI plugin** separately"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "get nodes",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "system Pods",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "network plugin",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "cp1 is upgraded with kubeadm upgrade apply. What do you run on cp2?",
+        "items": [
+          "kubeadm upgrade apply again",
+          "Only the kubelet package upgrade",
+          "kubeadm init with the new version",
+          "kubeadm upgrade node"
+        ],
+        "answer": "D",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "upgrade node",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**One minor**, control plane first",
+          "**apply** once, **node** elsewhere",
+          "Drain, upgrade, restart, **uncordon**"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "minor",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "apply",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "drain",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

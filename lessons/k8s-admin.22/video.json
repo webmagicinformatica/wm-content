@@ -1,0 +1,467 @@
+{
+  "course_slug": "cka-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cka-exam-prep",
+  "lesson_title": "Troubleshooting nodes: NotReady, the kubelet, containerd, journalctl, crictl and kubectl debug node",
+  "course_title": "CKA: Certified Kubernetes Administrator Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Troubleshooting nodes: NotReady, the kubelet, containerd, journalctl, crictl and kubectl debug node",
+    "description": "How to bring a NotReady Kubernetes node back: read its conditions, taints and heartbeat, check the kubelet and containerd with systemctl and journalctl, and find the kubelet's configuration files. You will also see crictl for the runtime and kubectl debug node for a shell on the node.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cka-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #Troubleshooting #WebMagicInformatica",
+    "tags": [
+      "Kubernetes node NotReady",
+      "journalctl kubelet",
+      "kubelet not starting",
+      "kubectl debug node",
+      "crictl info",
+      "kubelet config.yaml",
+      "node conditions",
+      "Kubernetes troubleshooting",
+      "Kubernetes administration",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-admin-22",
+    "title": "Troubleshooting nodes: NotReady, the kubelet, containerd, journalctl, crictl and kubectl debug node",
+    "subtitle": "From a NotReady node to the cause, and back to Ready",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "kubectl get nodes shows a worker as NotReady. Its Pods are stuck or moving, and nothing new is scheduled there."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A node is only as healthy as its kubelet and its container runtime. Let's go from the symptom to the fix, and back to Ready."
+      },
+      {
+        "id": "c1",
+        "scene": "conditions",
+        "emo": "calm",
+        "text": "Start from the cluster with kubectl describe node. First, the conditions: Ready, memory pressure, disk pressure and PID pressure."
+      },
+      {
+        "id": "c2",
+        "scene": "conditions",
+        "emo": "calm",
+        "text": "Ready Unknown, with the message that the kubelet stopped posting node status, means the control plane hasn't heard from the kubelet at all."
+      },
+      {
+        "id": "c3",
+        "scene": "conditions",
+        "emo": "calm",
+        "text": "A pressure condition is different. It points at resources, such as a full disk or too little memory."
+      },
+      {
+        "id": "c4",
+        "scene": "conditions",
+        "emo": "calm",
+        "text": "Then the taints. A node that isn't ready gets a not-ready or unreachable taint, so nothing new lands there."
+      },
+      {
+        "id": "c5",
+        "scene": "conditions",
+        "emo": "calm",
+        "text": "And the last heartbeat. If it stopped minutes ago, the kubelet is down, or it can't reach the API server."
+      },
+      {
+        "id": "c6",
+        "scene": "conditions",
+        "emo": "calm",
+        "text": "Pods on the node keep running for a while. By default they tolerate the not-ready taint for five minutes, and then they're evicted."
+      },
+      {
+        "id": "s1",
+        "scene": "services",
+        "emo": "calm",
+        "text": "Now SSH to the node. Check both services it depends on with systemctl status: the kubelet, and containerd."
+      },
+      {
+        "id": "s2",
+        "scene": "services",
+        "emo": "calm",
+        "text": "Then read the kubelet's log with journalctl, unit kubelet. Add the follow flag to watch it live.",
+        "cap": "Then read the kubelet's log with journalctl -u kubelet. Add -f to watch it live."
+      },
+      {
+        "id": "s3",
+        "scene": "services",
+        "emo": "calm",
+        "text": "The usual causes are a short list: a stopped service, a wrong configuration file path, a bad certificate, swap turned back on, or a full disk."
+      },
+      {
+        "id": "s4",
+        "scene": "services",
+        "emo": "calm",
+        "text": "The log almost always names which one. Read the last error before you change anything."
+      },
+      {
+        "id": "s5",
+        "scene": "services",
+        "emo": "calm",
+        "text": "If the kubelet is simply stopped, systemctl enable with the now flag starts it, and also makes sure it starts after a reboot.",
+        "cap": "If the kubelet is simply stopped, systemctl enable --now kubelet starts it, and also makes sure it starts after a reboot."
+      },
+      {
+        "id": "s6",
+        "scene": "services",
+        "emo": "calm",
+        "text": "If containerd is down, the kubelet's log fills with errors about the runtime socket. Start containerd first, then check the kubelet again."
+      },
+      {
+        "id": "f1",
+        "scene": "files",
+        "emo": "calm",
+        "text": "The kubelet's settings come from three places. The main one is the config dot yaml file under var lib kubelet.",
+        "cap": "The kubelet's settings come from three places. The main one is /var/lib/kubelet/config.yaml."
+      },
+      {
+        "id": "f2",
+        "scene": "files",
+        "emo": "calm",
+        "text": "Extra flags from kubeadm sit in kubeadm flags dot env, in the same folder.",
+        "cap": "Extra flags from kubeadm sit in kubeadm-flags.env, in the same folder."
+      },
+      {
+        "id": "f3",
+        "scene": "files",
+        "emo": "calm",
+        "text": "And the systemd drop-in starts the kubelet with those files. systemctl cat kubelet prints it, wherever it lives."
+      },
+      {
+        "id": "f4",
+        "scene": "files",
+        "emo": "calm",
+        "text": "After editing config dot yaml, a restart is enough. After editing a unit or a drop-in, run daemon reload first.",
+        "cap": "After editing config.yaml, a restart is enough. After editing a unit or a drop-in, run systemctl daemon-reload first."
+      },
+      {
+        "id": "r1",
+        "scene": "runtime",
+        "emo": "calm",
+        "text": "Next, the runtime. crictl ps shows running containers, and crictl pods shows the Pod sandboxes on this node."
+      },
+      {
+        "id": "r2",
+        "scene": "runtime",
+        "emo": "calm",
+        "text": "crictl info shows the runtime's status. If it says the network isn't ready, look at the CNI configuration and the plugin's Pod on this node."
+      },
+      {
+        "id": "r3",
+        "scene": "runtime",
+        "emo": "calm",
+        "text": "crictl works even while the kubelet is down, because it talks straight to containerd."
+      },
+      {
+        "id": "d1",
+        "scene": "runtime",
+        "emo": "calm",
+        "text": "Can't SSH to the node? If it still runs Pods, kubectl debug node gives you a shell there.",
+        "cap": "Can't SSH to the node? If it still runs Pods, kubectl debug node/w1 -it --image=busybox gives you a shell there."
+      },
+      {
+        "id": "d2",
+        "scene": "runtime",
+        "emo": "calm",
+        "text": "It starts a Pod on the node with the node's root filesystem mounted at slash host. Delete that Pod when you're done.",
+        "cap": "It starts a Pod on the node with the node's root filesystem mounted at /host. Delete that Pod when you're done."
+      },
+      {
+        "id": "d3",
+        "scene": "runtime",
+        "emo": "calm",
+        "text": "Inside it, run chroot slash host, and you get a shell that sees the node's own files and tools.",
+        "cap": "Inside it, run chroot /host, and you get a shell that sees the node's own files and tools."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's a real case. systemctl status shows the kubelet restarting again and again."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "journalctl says it failed to load the kubelet config file, at a path ending in config dot y m l.",
+        "cap": "journalctl says it failed to load the kubelet config file, at a path ending in config.yml."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "systemctl cat shows the drop-in. Someone typed y m l instead of yaml. Fix the path.",
+        "cap": "systemctl cat shows the drop-in. Someone typed yml instead of yaml. Fix the path."
+      },
+      {
+        "id": "e4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Because a unit file changed, run daemon reload, then restart the kubelet.",
+        "cap": "Because a unit file changed, run systemctl daemon-reload, then restart the kubelet."
+      },
+      {
+        "id": "e5",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Within a minute the node reports Ready again, and the not-ready taint disappears on its own."
+      },
+      {
+        "id": "e6",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Finally, check the Pods on that node. Anything that was stuck there should start again, now that the kubelet is back."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A node shows Ready Unknown, and the kubelet stopped posting node status. Where do you look first?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "On the node, at the kubelet. Check systemctl status kubelet, then journalctl for its last error."
+      },
+      {
+        "id": "x1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, describe the node: conditions, taints and the last heartbeat."
+      },
+      {
+        "id": "x2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "On the node, check the kubelet and containerd with systemctl, and read journalctl."
+      },
+      {
+        "id": "x3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Fix the configuration, reload if a unit changed, restart, and watch the node turn Ready."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "On a test worker, stop the kubelet once and follow these steps. The real failure will feel familiar."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Troubleshooting nodes",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "conditions",
+        "template": "bullets",
+        "title": "Read the node first",
+        "items": [
+          "**Ready**, memory, disk, PID pressure",
+          "**Ready: Unknown**: no word from the kubelet",
+          "**Taints**: not-ready, unreachable",
+          "The last **heartbeat**"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "conditions",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "Unknown",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "taints",
+            "action": "show"
+          },
+          {
+            "line": "c5",
+            "keyword": "heartbeat",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "services",
+        "template": "code",
+        "title": "On the node",
+        "items": [
+          "Stopped service, wrong path, bad **certificate**",
+          "**Swap** on, **full disk**"
+        ],
+        "code": "sudo systemctl status kubelet\nsudo systemctl status containerd\n\nsudo journalctl -u kubelet -f\nsudo journalctl -u kubelet --no-pager | tail -20",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "systemctl",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "journalctl",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "files",
+        "template": "bullets",
+        "title": "The kubelet's configuration",
+        "items": [
+          "`/var/lib/kubelet/config.yaml`",
+          "`/var/lib/kubelet/kubeadm-flags.env`",
+          "The **systemd drop-in**: `systemctl cat kubelet`"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "main",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "flags",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "drop-in",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "runtime",
+        "template": "compare",
+        "title": "crictl or kubectl debug node",
+        "items": [
+          "crictl on the node | kubectl debug node",
+          "Needs SSH to the node | Needs the node to run Pods",
+          "ps, pods, info | Node filesystem at /host",
+          "Talks to the runtime | Delete the Pod afterwards"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "crictl",
+            "action": "show"
+          },
+          {
+            "line": "d1",
+            "keyword": "debug",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "Delete",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "diagram",
+        "title": "A wrong config path",
+        "items": [
+          "systemctl status -> kubelet restarting",
+          "journalctl -> config.yml not found",
+          "systemctl cat -> fix the drop-in",
+          "daemon-reload and restart -> Node Ready"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "restarting",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "journalctl",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "cat",
+            "action": "show"
+          },
+          {
+            "line": "e5",
+            "keyword": "Ready",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A node shows Ready: Unknown. The kubelet stopped posting status. Where first?",
+        "items": [
+          "The scheduler's logs",
+          "The CoreDNS Pods",
+          "The kubelet on that node",
+          "The node's taints"
+        ],
+        "answer": "C",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "kubelet",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Conditions, **taints**, heartbeat",
+          "**systemctl** and **journalctl** on the node",
+          "Fix, reload, restart, **Ready**"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "describe",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "systemctl",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "Fix",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

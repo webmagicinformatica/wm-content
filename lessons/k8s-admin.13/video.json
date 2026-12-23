@@ -1,0 +1,468 @@
+{
+  "course_slug": "cka-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cka-exam-prep",
+  "lesson_title": "The Pod network in depth: CNI plugins, routes, overlays and Pod-to-Pod traffic across nodes",
+  "course_title": "CKA: Certified Kubernetes Administrator Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "The Pod network in depth: CNI plugins, routes, overlays and Pod-to-Pod traffic across nodes",
+    "description": "How a packet travels from a Pod on one node to a Pod on another: the Pod's network namespace, its veth pair, the node's routes, and a routed or overlay hop between nodes. You will also see where Pod IPs come from, why the Pod range must not overlap other ranges, and how to inspect each hop with ip route and crictl.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cka-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #Networking #CNI #WebMagicInformatica",
+    "tags": [
+      "Kubernetes Pod network",
+      "CNI plugin",
+      "Calico BGP",
+      "VXLAN overlay",
+      "Pod CIDR",
+      "veth pair",
+      "Pod to Pod traffic",
+      "Kubernetes networking",
+      "Kubernetes administration",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-admin-13",
+    "title": "The Pod network in depth: CNI plugins, routes, overlays and Pod-to-Pod traffic across nodes",
+    "subtitle": "Follow one packet from a Pod on one node to a Pod on another",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A Pod on one node calls a Pod on another node by its IP address, and it just works. Until one day it doesn't."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "To fix it, you need to know every hop in between. So let's follow one packet from Pod to Pod, across two nodes."
+      },
+      {
+        "id": "m1",
+        "scene": "model",
+        "emo": "calm",
+        "text": "Start with the rules. Every Pod gets its own IP address, and every Pod can reach every other Pod with it, on any node."
+      },
+      {
+        "id": "m2",
+        "scene": "model",
+        "emo": "calm",
+        "text": "And there's no address translation on the way. The IP a Pod sees for itself is the IP other Pods use."
+      },
+      {
+        "id": "m3",
+        "scene": "model",
+        "emo": "calm",
+        "text": "Kubernetes doesn't build this network. A CNI plugin does, such as Calico, Cilium or Flannel."
+      },
+      {
+        "id": "m4",
+        "scene": "model",
+        "emo": "calm",
+        "text": "The runtime calls the plugin every time a Pod starts or stops, using the configuration in the CNI net dot d folder.",
+        "cap": "The runtime calls the plugin every time a Pod starts or stops, using the configuration in /etc/cni/net.d."
+      },
+      {
+        "id": "n1",
+        "scene": "node",
+        "emo": "calm",
+        "text": "Here's the path. When a Pod starts, it gets its own network namespace, a private copy of the network stack."
+      },
+      {
+        "id": "n2",
+        "scene": "node",
+        "emo": "calm",
+        "text": "The plugin creates a veth pair, a virtual cable with two ends. One end is the Pod's eth0, the other stays on the host."
+      },
+      {
+        "id": "n3",
+        "scene": "node",
+        "emo": "calm",
+        "text": "On the host, the plugin adds a route or a bridge for that Pod. So reaching a local Pod is a normal route lookup."
+      },
+      {
+        "id": "n4",
+        "scene": "node",
+        "emo": "calm",
+        "text": "For a remote Pod, the node's routing table sends the packet towards the other node, either as a plain route or through a tunnel."
+      },
+      {
+        "id": "n5",
+        "scene": "node",
+        "emo": "calm",
+        "text": "The other node does the same in reverse: its routing table finds the Pod's veth, and the packet arrives at eth0."
+      },
+      {
+        "id": "c1",
+        "scene": "modes",
+        "emo": "calm",
+        "text": "The step between nodes comes in two styles. In a routed network, nodes learn routes to each other's Pod ranges."
+      },
+      {
+        "id": "c2",
+        "scene": "modes",
+        "emo": "calm",
+        "text": "Calico does this with BGP, each node announcing its block of Pod addresses. Cilium calls it native routing."
+      },
+      {
+        "id": "c3",
+        "scene": "modes",
+        "emo": "calm",
+        "text": "In an overlay, the Pod packet is wrapped inside a packet between the two node IPs, using VXLAN or Geneve."
+      },
+      {
+        "id": "c4",
+        "scene": "modes",
+        "emo": "calm",
+        "text": "Overlays work on almost any network, but the extra header costs a little space in every packet."
+      },
+      {
+        "id": "p1",
+        "scene": "cidr",
+        "emo": "calm",
+        "text": "Pod addresses come from the Pod CIDR, set when the cluster is created, and each node gets a slice of it."
+      },
+      {
+        "id": "p1b",
+        "scene": "cidr",
+        "emo": "calm",
+        "text": "You can read a node's slice with kubectl get node and a JSONPath query for spec dot pod CIDR.",
+        "cap": "You can read a node's slice with kubectl get node -o jsonpath='{.spec.podCIDR}'."
+      },
+      {
+        "id": "p2",
+        "scene": "cidr",
+        "emo": "calm",
+        "text": "Some plugins, Calico included, manage their own IP pools instead, so check the plugin's resources too."
+      },
+      {
+        "id": "p3",
+        "scene": "cidr",
+        "emo": "calm",
+        "text": "The Pod range must not overlap the node network or the Service range. If it does, traffic goes to the wrong place."
+      },
+      {
+        "id": "e1",
+        "scene": "trace",
+        "emo": "calm",
+        "text": "Now a real trace. Get the Pod IPs and their nodes with kubectl get pods, wide output."
+      },
+      {
+        "id": "e2",
+        "scene": "trace",
+        "emo": "calm",
+        "text": "On the sending node, IP route shows where each address goes. Here, the local Pod's address points straight into its cali interface.",
+        "cap": "On the sending node, ip route shows where each address goes. Here, the local Pod's address points straight into its cali interface."
+      },
+      {
+        "id": "e3",
+        "scene": "trace",
+        "emo": "calm",
+        "text": "The whole block for the other node goes via that node's address, a route learned over BGP. With an overlay, it would point at a tunnel device."
+      },
+      {
+        "id": "e4",
+        "scene": "trace",
+        "emo": "calm",
+        "text": "And crictl inspectp shows the network namespace the runtime made for a Pod, so you can look inside it from the node."
+      },
+      {
+        "id": "e5",
+        "scene": "trace",
+        "emo": "calm",
+        "text": "Each plugin also has its own tools. calicoctl node status shows Calico's BGP peers, and cilium status checks a Cilium install."
+      },
+      {
+        "id": "b1",
+        "scene": "ebpf",
+        "emo": "calm",
+        "text": "One more variation. Some plugins use eBPF programs in the kernel instead of iptables rules."
+      },
+      {
+        "id": "b2",
+        "scene": "ebpf",
+        "emo": "calm",
+        "text": "Cilium can even replace kube-proxy completely. On such a cluster, finding no kube-proxy Pods is normal, not a fault."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Pods on the same node can ping each other, but pings to Pods on other nodes fail. Where do you look first?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Between the nodes. Local traffic works, so the veth and the local routes are fine. Check the routes, tunnels and firewalls between nodes."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, every Pod gets its own IP and reaches every other Pod without translation."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Inside a node, a veth pair and a route connect the Pod. Between nodes, traffic is routed or wrapped in an overlay."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Keep the Pod range apart from the node and Service ranges, and trace problems with IP route and crictl.",
+        "cap": "Keep the Pod range apart from the node and Service ranges, and trace problems with ip route and crictl."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next time two Pods can't talk, draw the path between them first, then check each hop in turn."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "The Pod network in depth",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "model",
+        "template": "bullets",
+        "title": "The Pod network model",
+        "items": [
+          "Every Pod gets **its own IP**",
+          "Pod to Pod on any node, **no NAT**",
+          "A **CNI plugin** builds the network",
+          "Config in `/etc/cni/net.d`"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "own",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "translation",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "plugin",
+            "action": "show"
+          },
+          {
+            "line": "m4",
+            "keyword": "configuration",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "node",
+        "template": "diagram",
+        "title": "One packet, hop by hop",
+        "items": [
+          "Pod A -> veth on node 1: eth0",
+          "veth on node 1 -> Node 1 routes",
+          "Node 1 routes -> Node 2 routes: route or tunnel",
+          "Node 2 routes -> veth on node 2",
+          "veth on node 2 -> Pod B: eth0"
+        ],
+        "cues": [
+          {
+            "line": "n1",
+            "keyword": "namespace",
+            "action": "show"
+          },
+          {
+            "line": "n2",
+            "keyword": "veth",
+            "action": "show"
+          },
+          {
+            "line": "n4",
+            "keyword": "remote",
+            "action": "show"
+          },
+          {
+            "line": "n5",
+            "keyword": "reverse",
+            "action": "show"
+          },
+          {
+            "line": "n5",
+            "keyword": "arrives",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "modes",
+        "template": "compare",
+        "title": "Routed or overlay",
+        "items": [
+          "Routed | Overlay",
+          "Nodes learn Pod routes | Packets wrapped node to node",
+          "Calico BGP, Cilium native | VXLAN or Geneve",
+          "No extra header | Works on almost any network"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "routed",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "overlay",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "header",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "cidr",
+        "template": "bullets",
+        "title": "Where Pod IPs come from",
+        "items": [
+          "A **Pod CIDR** per cluster, a slice per node",
+          "Some plugins use their own **IP pools**",
+          "No **overlap** with node or Service ranges"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "slice",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "pools",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "overlap",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "trace",
+        "template": "code",
+        "title": "Trace it on the node",
+        "items": [
+          "Local Pod: route to its **veth**",
+          "Remote block: via the **other node**"
+        ],
+        "code": "kubectl get pods -o wide\n\nip route\n10.244.1.10 dev cali1a2b3c4d5e6 scope link\n10.244.2.0/26 via 192.168.64.12 dev ens3 proto bird\n\nsudo crictl pods --name web-a -q\nsudo crictl inspectp <pod-id> | grep -i netns",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "wide",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "route",
+            "action": "show"
+          },
+          {
+            "line": "e4",
+            "keyword": "inspectp",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "ebpf",
+        "template": "bullets",
+        "title": "eBPF data planes",
+        "items": [
+          "**eBPF** programs instead of iptables",
+          "**Cilium** can replace kube-proxy"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "eBPF",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "replace",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Same-node pings work, cross-node pings fail. Where do you look first?",
+        "items": [
+          "Routes and tunnels between nodes",
+          "The Pod's DNS settings",
+          "The Service's selector",
+          "The container image"
+        ],
+        "answer": "A",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Between",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "One **IP per Pod**, no NAT",
+          "**veth** and route on the node; **routed** or **overlay** between",
+          "Keep **Pod, node and Service** ranges apart"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "own",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "veth",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "range",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

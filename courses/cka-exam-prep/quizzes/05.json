@@ -1,0 +1,116 @@
+{
+  "section": "Access control: RBAC, service accounts and admission",
+  "title": "Access control: RBAC, service accounts and admission: Section Quiz",
+  "questions": [
+    {
+      "question": "An operator needs to read Nodes. You create a Role in the kube-system namespace allowing get and list on nodes and bind it to them. Why doesn't it work?",
+      "options": [
+        "Nodes need the watch verb as well before list returns any results",
+        "Roles in kube-system are ignored, because that namespace is reserved for components",
+        "A Role only grants namespaced resources; Nodes are cluster-scoped and need a ClusterRole",
+        "The binding takes several minutes to reach the API server's RBAC cache"
+      ],
+      "correct_index": 2,
+      "explanation": "A Role lists permissions inside one namespace, so it can't cover cluster-scoped resources such as Nodes; a ClusterRole with a ClusterRoleBinding can. Adding watch changes nothing, because the scope is the problem."
+    },
+    {
+      "question": "You run kubectl create rolebinding app-view -n staging --clusterrole=view --serviceaccount=staging:app. Where can the app account now read objects?",
+      "options": [
+        "Only in the staging namespace, the namespace of the RoleBinding",
+        "Nowhere, because a RoleBinding can only refer to a Role",
+        "In staging and default, because view also covers the default namespace",
+        "In every namespace, because the binding refers to a ClusterRole"
+      ],
+      "correct_index": 0,
+      "explanation": "A RoleBinding can reference a ClusterRole, but it still only grants inside its own namespace; that lets you define a role once and grant it namespace by namespace. Cluster-wide access would need a ClusterRoleBinding."
+    },
+    {
+      "question": "You've granted a user dev1 read access to ConfigMaps in staging. Which command checks, as dev1, that reading Secrets there is still refused?",
+      "options": [
+        "kubectl get secrets -n staging --dry-run=server --as-group=dev1",
+        "kubectl auth can-i get secrets -n staging --as=dev1",
+        "kubectl auth reconcile get secrets -n staging --as=dev1",
+        "kubectl auth whoami get secrets -n staging --user=dev1"
+      ],
+      "correct_index": 1,
+      "explanation": "kubectl auth can-i with --as impersonates the user and answers yes or no for that action; test what must be denied as well as what must be allowed. whoami only reports who you are and doesn't check a verb."
+    },
+    {
+      "question": "The orders service account in the shop namespace should be able to list Pods. Which name do you pass to --as when checking it with kubectl auth can-i?",
+      "options": [
+        "shop:orders",
+        "serviceaccount/shop/orders",
+        "system:serviceaccount:shop:orders",
+        "system:serviceaccounts:shop"
+      ],
+      "correct_index": 2,
+      "explanation": "RBAC sees a service account as the user system:serviceaccount:<namespace>:<name>. system:serviceaccounts:shop is the group that holds every service account in the namespace, not one account."
+    },
+    {
+      "question": "Jane's CertificateSigningRequest shows CONDITION Pending. You've decoded the request and the subject is CN=jane, O=dev, as agreed. What's the next step to get her a certificate?",
+      "options": [
+        "Run kubectl certificate approve jane, then read .status.certificate",
+        "Delete and recreate the CSR with the signer kubernetes.io/kubelet-serving",
+        "Wait a few minutes, because the controller manager approves user requests on its own",
+        "Sign jane.csr with openssl on the control plane, then patch the CSR status"
+      ],
+      "correct_index": 0,
+      "explanation": "A pending CSR does nothing until someone with approve permission approves it; the signer in kube-controller-manager then issues the certificate into .status.certificate. Automatic approval applies to kubelet client certificates, not user certificates."
+    },
+    {
+      "question": "Jane has jane.crt and jane.key, and the kubeconfig already has a cluster called kubernetes. Which pair of commands gives her a working context for the dev namespace?",
+      "options": [
+        "kubectl config set-credentials jane with the cert and key, then kubectl config set-context jane@dev --cluster=kubernetes --user=jane --namespace=dev",
+        "kubectl create user jane --cert=jane.crt, then kubectl config set-context jane@dev --namespace=dev",
+        "kubectl config set-context jane@dev --namespace=dev, then kubectl create rolebinding jane --user=jane",
+        "kubectl config set-cluster jane --certificate-authority=jane.crt, then kubectl config use-context jane"
+      ],
+      "correct_index": 0,
+      "explanation": "set-credentials stores the user's certificate and key, and set-context pairs that user with a cluster and a default namespace. There is no kubectl create user, because Kubernetes doesn't store users."
+    },
+    {
+      "question": "A Deployment's Pods don't call the API, and you set automountServiceAccountToken: false on the pod template, while their service account has it set to true. What happens to new Pods?",
+      "options": [
+        "They get a token that is valid only for audiences other than the API server",
+        "They get no token, because the Pod's setting wins when both are set",
+        "They are refused at admission, because the two settings conflict",
+        "They get a token anyway, because the service account's setting overrides the Pod's"
+      ],
+      "correct_index": 1,
+      "explanation": "When both are set, the Pod's automountServiceAccountToken wins, so these Pods get no token mounted. The settings don't conflict at admission; the Pod-level value simply takes priority."
+    },
+    {
+      "question": "A user with a valid certificate creates a Pod. In what order does the API server handle the request before storing it in etcd?",
+      "options": [
+        "Authentication, then admission, then authorization",
+        "Authorization, then authentication, then admission",
+        "Admission, then authentication, then authorization",
+        "Authentication, then authorization, then admission"
+      ],
+      "correct_index": 3,
+      "explanation": "The API server first works out who you are, then checks RBAC, then runs mutating admission, schema validation and validating admission. Admission comes after authorization, so a request RBAC refuses never reaches it."
+    },
+    {
+      "question": "The team-a namespace has pod-security.kubernetes.io/enforce=baseline and warn=restricted. You create a plain Pod that meets baseline but runs as root. What happens?",
+      "options": [
+        "It's refused, because the warn label refuses Pods that break restricted",
+        "It's admitted, and the client sees a warning listing what restricted would block",
+        "It's admitted silently, because only the audit label reports violations",
+        "It's admitted, but the kubelet refuses to start the container until it runs as non-root"
+      ],
+      "correct_index": 1,
+      "explanation": "enforce refuses Pods that break its level, and warn only returns a warning while admitting the Pod. The Pod meets baseline, so enforce lets it in and warn reports the restricted violations."
+    },
+    {
+      "question": "A namespace enforces baseline. Which of these Pods is refused?",
+      "options": [
+        "A Pod whose container runs as root without a seccomp profile",
+        "A Pod that mounts a Secret and a ConfigMap as volumes",
+        "A Pod whose container leaves allowPrivilegeEscalation unset",
+        "A Pod that sets hostNetwork: true to use the node's network"
+      ],
+      "correct_index": 3,
+      "explanation": "baseline blocks the known escalations: privileged containers, host namespaces such as hostNetwork, hostPath volumes, host ports and extra capabilities. Running as root, missing seccomp and allowPrivilegeEscalation are only checked at restricted."
+    }
+  ]
+}
