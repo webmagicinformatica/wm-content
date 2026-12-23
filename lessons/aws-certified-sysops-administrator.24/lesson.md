@@ -15,7 +15,7 @@ aws ec2 get-ebs-encryption-by-default --region us-east-1
 To encrypt an **existing unencrypted volume**:
 
 1. Create a snapshot of the volume.
-2. Copy the snapshot with encryption turned on (`aws ec2 copy-snapshot --encrypted --kms-key-id ...`), or create a volume from the snapshot with encryption selected.
+2. Copy the snapshot with encryption turned on (`aws ec2 copy-snapshot --encrypted --kms-key-id ...`).
 3. Create a new volume from the encrypted snapshot in the same Availability Zone.
 4. Stop the instance, detach the old volume, attach the new one with the same device name, and start the instance.
 
@@ -66,11 +66,11 @@ CloudTrail records every KMS call with the error, which tells you who called, wi
 
 ## When a key is disabled or deleted
 
-Disabling a key stops all new encrypt and decrypt calls. An EBS volume that is already attached keeps working until the instance stops, but it cannot be attached or started again until you re-enable the key. **Scheduling deletion** sets a waiting period of 7 to 30 days (30 by default) during which you can cancel. After deletion, data encrypted under that key cannot be recovered. Disable a key first and watch for errors before you schedule deletion.
+Disabling a key stops all new encrypt and decrypt calls. An EBS volume that is already attached keeps working until it is detached or the instance stops, but it cannot be attached or started again until you re-enable the key. **Scheduling deletion** sets a waiting period of 7 to 30 days (30 by default) during which you can cancel. After deletion, data encrypted under that key cannot be recovered. Disable a key first and watch for errors before you schedule deletion.
 
 ## Try it
 
-1. In the EC2 console, open **EC2 Dashboard > Account attributes > Data protection and security** and look at **EBS encryption**.
+1. In the EC2 console, open **Settings > Data protection and security** and look at **EBS encryption**.
 2. In CloudShell, run `aws ec2 get-ebs-encryption-by-default`.
 3. Open any S3 bucket, choose **Properties > Default encryption** and confirm it shows SSE-S3 or SSE-KMS.
 4. Nothing to clean up if you only looked. If you turned on encryption by default, you can leave it on.

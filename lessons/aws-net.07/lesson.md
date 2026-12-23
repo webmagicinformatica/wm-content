@@ -68,8 +68,8 @@ The `x-cache` header shows `Hit from cloudfront` or `Miss from cloudfront`.
 ## Try it
 
 1. Create a private S3 bucket and upload `index.html`.
-2. In CloudFront, choose **Create distribution**, pick the bucket as origin, choose **Origin access control settings**, create an OAC, and set the default root object to `index.html`.
-3. Copy the policy the console offers into the bucket policy, wait for deployment, and open the distribution's domain name.
+2. In CloudFront, choose **Create distribution**, pick the bucket as the S3 origin with **Use recommended origin settings** (this creates the OAC and bucket policy), then set the default root object to `index.html` under **General > Settings > Edit**.
+3. Wait for deployment, and open the distribution's domain name.
 4. Clean up: disable the distribution, wait until it is deployed, delete it, then empty and delete the bucket.
 
 ## Exam tips

@@ -46,7 +46,7 @@ aws ec2 describe-route-tables --filters Name=vpc-id,Values=$VPC \
 1. **VPC > Security groups > Create security group**. **Name**: `lab-endpoints-sg`, **VPC**: `lab-vpc`. Inbound rule: **HTTPS**, port 443, source `10.20.0.0/16`. Create it.
 2. **VPC > Endpoints > Create endpoint**. **Name**: `lab-ssm`. **Type**: **AWS services**. Search for and select `com.amazonaws.us-east-1.ssm`.
 3. **VPC**: `lab-vpc`. Under **Additional settings**, keep **Enable DNS name** ticked. **Subnets**: tick both Availability Zones and choose the **private** subnet in each. **Security groups**: `lab-endpoints-sg` only. **Policy**: **Full access**. Choose **Create endpoint**.
-4. Repeat for `com.amazonaws.us-east-1.ssmmessages` and `com.amazonaws.us-east-1.ec2messages`.
+4. Repeat for `com.amazonaws.us-east-1.ssmmessages` (name `lab-ssmmessages`) and `com.amazonaws.us-east-1.ec2messages` (name `lab-ec2messages`).
 
 CLI fallback (replace the subnet and security group IDs with yours):
 

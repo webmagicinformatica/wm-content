@@ -95,6 +95,7 @@ You should see **GetObject: allowed** and **PutObject: denied**. Expand the PutO
 CLI fallback:
 
 ```bash
+ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 aws iam simulate-principal-policy \
   --policy-source-arn arn:aws:iam::$ACCOUNT:user/lab-sim-user \
   --action-names s3:GetObject s3:PutObject \
@@ -124,7 +125,7 @@ aws cloudtrail lookup-events --region us-east-1 --max-results 5 \
 1. In the IAM console, under **Access Analyzer** in the left navigation, choose **Analyzer settings**. If an analyzer is listed, open **Resource analysis** and skip to step 4.
 2. Choose **Create analyzer**. Choose **Resource analysis - External access**, **Name**: `lab-analyzer`, **Zone of trust**: **Current account**. Choose **Create analyzer**.
 3. Wait a minute or two for the first scan.
-4. Review the **Active** findings. Each one names a resource (for example a bucket, role or KMS key) that an entity outside your account can access. In a fresh lab account there may be none.
+4. Choose **Select analyzers**, pick your external access analyzer, choose **Update summary**, then review the **Active** findings. Each one names a resource (for example a bucket, role or KMS key) that an entity outside your account can access. In a fresh lab account there may be none.
 
 ## Check your work
 
@@ -141,6 +142,7 @@ aws cloudtrail lookup-events --region us-east-1 --max-results 5 \
 CLI fallback:
 
 ```bash
+ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 aws iam detach-user-policy --user-name lab-sim-user --policy-arn arn:aws:iam::$ACCOUNT:policy/lab-s3-read-us-east-1
 aws iam delete-user --user-name lab-sim-user
 for v in $(aws iam list-policy-versions --policy-arn arn:aws:iam::$ACCOUNT:policy/lab-s3-read-us-east-1 \

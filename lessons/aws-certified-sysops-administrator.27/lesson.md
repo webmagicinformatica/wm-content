@@ -28,7 +28,7 @@ Inspector closes a finding automatically when a rescan shows the fixed version.
 
 ## AWS Security Agent
 
-**AWS Security Agent** (generally available since March 2026) is an AI agent for application security. It can review designs and code for security issues against your organization's requirements, and run **on-demand penetration testing** of your applications, then report what it found with steps to fix it. Use it on applications you own and are allowed to test, review its findings like any other, and keep a person in charge of changes. The product is new and its name and features may change; check the current documentation for setup and supported targets.
+**AWS Security Agent** (now part of AWS Continuum; penetration testing generally available since March 2026) is an AI agent for application security. It can review designs and code against your organization's security requirements, build threat models, and run **on-demand penetration testing** of your applications, then report what it found with steps to fix it. Use it on applications you own and are allowed to test, review its findings like any other, and keep a person in charge of changes. The product is new and its name and features may change; check the current documentation for setup and supported targets.
 
 Inspector and Security Agent complement each other: Inspector finds known vulnerabilities in the software you run, and Security Agent looks for weaknesses in how your own application is designed and built.
 

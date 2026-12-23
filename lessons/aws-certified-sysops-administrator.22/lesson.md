@@ -47,10 +47,10 @@ A **conformance pack** is a set of AWS Config rules, and optional remediation ac
 
 What you get depends on your support plan:
 
-- **Basic and Developer Support**: the core security checks (S3 bucket permissions, security groups with unrestricted ports, IAM use, MFA on the root account, public EBS and RDS snapshots) and the service quota checks.
-- **Business Support or higher**: the full set of checks, the AWS Support API for Trusted Advisor, and organization-wide views. Plan names change; check the current support plans page.
+- **Basic Support** (and Developer Support until it ends on 1 January 2027): all service limits (quota) checks plus a few core checks: S3 bucket permissions, security groups with unrestricted ports, MFA on the root account, public EBS and RDS snapshots, and AWS STS global endpoint usage.
+- **Business Support+ or higher** (Enterprise Support, Unified Operations): the full set of checks, the Trusted Advisor API, EventBridge notifications and organization-wide views. Plan names change; check the current support plans page.
 
-Act on findings like any other alert. An open security group: remove the `0.0.0.0/0` rule for SSH and use Session Manager. Root without MFA: turn MFA on. Exposed access keys: deactivate and rotate the key, then check CloudTrail for misuse. You can refresh checks, exclude resources you accept, and route check status changes to Amazon EventBridge for automation.
+Act on findings like any other alert. An open security group: remove the `0.0.0.0/0` rule for SSH and use Session Manager. Root without MFA: turn MFA on. Exposed access keys: deactivate and rotate the key, then check CloudTrail for misuse. You can refresh checks, exclude resources you accept, and on Business Support+ or higher, route check status changes to Amazon EventBridge for automation.
 
 ## AWS Health
 
@@ -82,7 +82,7 @@ A bank needs all workloads in eu-west-1 and eu-central-1 and continuous proof of
 - Restrict Regions with an SCP on `aws:RequestedRegion`, exempting global services, or with the Control Tower Region deny control.
 - SCPs set limits and never grant permissions; they do not apply to the management account.
 - Conformance packs give continuous compliance checks across accounts.
-- Basic Support sees only the core Trusted Advisor checks; the full set needs Business Support or higher.
+- Basic Support sees only the core Trusted Advisor checks; the full set needs Business Support+ or higher.
 - AWS Health events reach EventBridge with source `aws.health`, ready for notifications or automation.
 
 ## Key terms

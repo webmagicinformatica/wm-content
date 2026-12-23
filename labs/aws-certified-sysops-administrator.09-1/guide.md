@@ -1,4 +1,4 @@
-# Lab: Encryption by default, a customer managed KMS key and a rotated secret
+# Lab: Encryption by default, a customer managed KMS key and an encrypted secret
 
 ## Goal
 
@@ -17,7 +17,7 @@ Create your own KMS key, make it the default for new EBS volumes and an S3 bucke
 3. **Alias**: `lab-data`. Choose **Next**.
 4. **Key administrators**: tick your admin user or role. Choose **Next**.
 5. **Key users**: tick your admin user or role. Choose **Next**, review the generated key policy, then **Finish**.
-6. Open the key, choose the **Key rotation** tab, choose **Edit**, tick **Automatically rotate this KMS key**, keep the default period and **Save**.
+6. Open the key, choose the **Key rotation** tab, in **Automatic key rotation** choose **Edit**, set **Key rotation** to **Enable**, keep the default rotation period (365 days) and choose **Save**.
 
 CLI fallback (CloudShell):
 
@@ -30,7 +30,7 @@ aws kms get-key-rotation-status --key-id $KEY_ID
 
 ## Step 2: EBS encryption by default
 
-1. Open the **EC2** console. On the **Dashboard**, under **Account attributes** on the right, choose **Data protection and security**.
+1. Open the **EC2** console. In the navigation pane, choose **Settings**, then the **Data protection and security** tab.
 2. Under **EBS encryption**, choose **Manage**. Tick **Enable**, set **Default encryption key** to `alias/lab-data`, and choose **Update EBS encryption**.
 3. Choose **Elastic Block Store > Volumes > Create volume**. **Volume type**: **gp3**. **Size**: `1`. **Availability Zone**: `us-east-1a`. Notice that **Encrypt this volume** is already ticked and cannot be cleared, and the key shows `alias/lab-data`. Choose **Create volume**.
 4. Select the new volume and check, on the **Details** tab, that **Encryption** is **Encrypted** and **KMS key alias** is `alias/lab-data`.
@@ -113,8 +113,10 @@ Nothing here is needed by the next lab.
 1. **EC2 > Volumes**: select the 1 GiB volume, choose **Actions > Delete volume**.
 2. **S3**: select the bucket, choose **Empty**, confirm, then **Delete** it.
 3. **Secrets Manager**: open `lab/app`, choose **Actions > Delete secret**. The console needs a waiting period of 7 to 30 days; to delete it now, use the CLI below.
-4. **EC2 > Dashboard > Data protection and security > Manage**: clear **Enable** if you prefer encryption by default off. If you keep it on, set the default key back to the AWS managed key `alias/aws/ebs` first, because the next step disables your key.
-5. **KMS**: select `lab-data`, choose **Key actions > Schedule key deletion**, set the waiting period to **7** days and confirm. The key is no longer usable from now on, and billing stops when it is deleted.
+4. **EC2 > Settings > Data protection and security > EBS encryption > Manage**: clear **Enable** if you prefer encryption by default off. If you keep it on, set the default key back to the AWS managed key `alias/aws/ebs` first, because the next step disables your key.
+5. **KMS**: select `lab-data`, choose **Key actions > Schedule key deletion**, set the waiting period to **7** days and confirm. The key is no longer usable from now on, and there is no charge while it is pending deletion.
+
+Or with the CLI (set `VOL` and `BUCKET` first if you used the console):
 
 ```bash
 aws ec2 delete-volume --volume-id $VOL

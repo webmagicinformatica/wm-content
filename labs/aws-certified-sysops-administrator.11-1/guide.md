@@ -25,13 +25,11 @@ aws s3 cp index.html s3://$BUCKET/index.html --content-type text/html
 
 ## Step 2: Create the distribution with origin access control
 
-1. Open the **CloudFront** console and choose **Create distribution**. If the console offers plans, choose pay-as-you-go.
-2. **Origin domain**: choose your bucket from the list (`lab-cf-<account-id>.s3.us-east-1.amazonaws.com`), not the website endpoint.
-3. **Origin access**: **Origin access control settings (recommended)**. Choose **Create new OAC**, keep the defaults (**Sign requests**) and choose **Create**.
-4. **Default cache behavior**: **Viewer protocol policy**: **Redirect HTTP to HTTPS**. **Cache policy**: **CachingOptimized**.
-5. **Web Application Firewall (WAF)**: choose **Do not enable security protections** for this lab.
-6. **Default root object**: `index.html`. Choose **Create distribution**.
-7. A banner says the S3 bucket policy needs updating. Choose **Copy policy**, then the link to the bucket's **Permissions** tab, **Bucket policy > Edit**, paste and **Save changes**. Some console versions offer to update the policy for you; either way the policy should allow `cloudfront.amazonaws.com` to call `s3:GetObject`, with a condition on your distribution's ARN in `AWS:SourceArn`.
+1. Open the **CloudFront** console and choose **Create distribution**. If the console offers plans, choose **Pay as you go**.
+2. **Distribution name**: `lab-cf`. Choose **Single website or app**, then **Next** (skip the optional domain step with **Next**).
+3. **Origin type**: **Amazon S3**. **S3 origin**: **Browse S3** and pick `lab-cf-<account-id>` (not a website endpoint). **Settings**: **Use recommended origin settings**. This sets up origin access control, **Redirect HTTP to HTTPS** and the **CachingOptimized** cache policy. Choose **Next**.
+4. **Enable security protections**: choose not to enable AWS WAF for this lab. Choose **Next**, then **Create distribution**. CloudFront adds the bucket policy for you. It allows `cloudfront.amazonaws.com` to call `s3:GetObject`, with your distribution's ARN in `AWS:SourceArn`. Check it on the bucket's **Permissions** tab.
+5. On the distribution's **General** tab, under **Settings**, choose **Edit**. Set **Default root object** to `index.html` and choose **Save changes**.
 
 ## Step 3: Test the distribution and the bucket
 

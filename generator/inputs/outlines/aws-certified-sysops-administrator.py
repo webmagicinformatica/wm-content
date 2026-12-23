@@ -642,7 +642,7 @@ S.append({
           ["restricting Regions and services with SCPs (aws:RequestedRegion, with exemptions for global services) and Control Tower's Region deny control",
            "AWS Control Tower: landing zone, preventive, detective and proactive controls",
            "AWS Config conformance packs for continuous compliance (operational best practices templates)",
-           "AWS Trusted Advisor checks (security, fault tolerance, performance, cost, service limits, operational excellence); which checks need Business Support or higher; acting on findings such as open security groups, root MFA, exposed access keys",
+           "AWS Trusted Advisor checks (security, fault tolerance, performance, cost, service limits, operational excellence); which checks need Business Support+ or higher; acting on findings such as open security groups, root MFA, exposed access keys",
            "AWS Health Dashboard: account-specific events, scheduled changes and organization view; Health events to EventBridge",
            "tagging policies and data residency requirements"],
           "an organization tree where an SCP blocks all but two Regions, and a Trusted Advisor list where a red finding is remediated.", ["D4"]),
@@ -726,7 +726,7 @@ S.append({
           "findings from Inspector, GuardDuty and Security Agent flowing into Security Hub, then an EventBridge rule triggering a patch run.", ["D4"]),
     ],
     "labs": [
-        LAB("Lab: Encryption by default, a customer managed KMS key and a rotated secret", 3, 25,
+        LAB("Lab: Encryption by default, a customer managed KMS key and an encrypted secret", 3, 25,
             ["Create a customer managed KMS key named alias/lab-data with rotation enabled.",
              "Turn on EBS encryption by default for us-east-1 with that key, then create a 1 GiB gp3 volume and confirm it is encrypted with alias/lab-data.",
              "Create an S3 bucket with default encryption SSE-KMS using the key and S3 Bucket Keys on; upload a file and check its encryption.",

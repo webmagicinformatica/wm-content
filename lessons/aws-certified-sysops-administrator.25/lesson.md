@@ -36,7 +36,7 @@ For private names inside your network, **AWS Private CA** runs a private certifi
 ## Watching expiry
 
 - ACM publishes the **DaysToExpiry** metric in CloudWatch for each certificate. Alarm on it, especially for imported certificates.
-- ACM sends **ACM Certificate Approaching Expiration** events to Amazon EventBridge, starting 45 days before expiry. Route them to Amazon SNS.
+- ACM sends daily **ACM Certificate Approaching Expiration** events to Amazon EventBridge, by default from 45 days before expiry for imported and private certificates and 30 days for public ones (you can change this in ACM settings). Route them to Amazon SNS.
 - The AWS Config managed rule `acm-certificate-expiration-check` reports certificates close to expiry.
 
 ## HTTPS on load balancers

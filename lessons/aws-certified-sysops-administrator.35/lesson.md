@@ -22,7 +22,7 @@ Deployment and automation (Domain 3), security and compliance (Domain 4) and net
 - **IAM Access Analyzer** finds resources shared outside your zone of trust and unused access, and validates policies.
 - **SCPs** set maximum permissions for accounts in an OU, **never grant**, and do not affect the management account. Restrict Regions with `aws:RequestedRegion`, exempting global services.
 - **IAM Identity Center**: permission sets become roles in each assigned account.
-- **Trusted Advisor**: core checks for everyone; the full set needs Business Support or higher. **AWS Health** events reach EventBridge.
+- **Trusted Advisor**: core checks for everyone; the full set needs Business Support+ or higher. **AWS Health** events reach EventBridge.
 - **Config conformance packs** give continuous compliance checks.
 
 ## Data protection and findings

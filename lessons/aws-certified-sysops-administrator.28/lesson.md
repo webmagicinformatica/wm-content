@@ -38,7 +38,7 @@ Network Firewall is charged per endpoint hour and per gigabyte processed; check 
 ## AWS Shield
 
 - **AWS Shield Standard** protects every AWS customer automatically, at no extra cost, against common network and transport layer DDoS attacks on AWS edge services and endpoints.
-- **AWS Shield Advanced** is a paid subscription for specific resources (CloudFront distributions, Route 53 hosted zones, Global Accelerator accelerators, load balancers and Elastic IP addresses). It adds enhanced detection, application layer DDoS mitigation with AWS WAF, the **Shield Response Team** (with a Business or Enterprise level support plan), **cost protection** for scaling charges caused by an attack, and detailed attack reports.
+- **AWS Shield Advanced** is a paid subscription for specific resources (CloudFront distributions, Route 53 hosted zones, Global Accelerator accelerators, Application and Classic Load Balancers, and Elastic IP addresses (including those of Network Load Balancers)). It adds enhanced detection, application layer DDoS mitigation with AWS WAF, the **Shield Response Team** (with a Business or Enterprise level support plan), **cost protection** for scaling charges caused by an attack, and detailed attack reports.
 
 When auditing, check which resources are actually listed as protected in Shield Advanced. A subscription does not protect a resource that was never added.
 

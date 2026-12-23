@@ -1,6 +1,6 @@
 # Amazon Route 53: hosted zones, records, alias, routing policies, health checks and query logging
 
-Your main site runs in one Region and a standby copy waits in another. When the main site fails at night, users should reach the standby within minutes, with nobody editing DNS by hand. Amazon Route 53 does this with hosted zones, records, routing policies and health checks.
+Your main site runs in one Region and a standby waits in another. Route 53 can move users to the standby within minutes, with nobody editing DNS by hand. Amazon Route 53 does this with hosted zones, records, routing policies and health checks.
 
 ## Hosted zones
 
@@ -70,7 +70,6 @@ Every record has a **TTL** in seconds. Resolvers cache the answer for that long,
 ```bash
 aws route53 list-hosted-zones
 aws route53 list-resource-record-sets --hosted-zone-id Z0EXAMPLE123
-aws route53 get-health-check-status --health-check-id <health-check-id>
 dig www.example.com +short
 ```
 
@@ -85,7 +84,7 @@ dig www.example.com +short
 
 1. Open **Route 53 > Hosted zones > Create hosted zone**, name `lab.internal`, type **Private hosted zone**, and associate your default VPC in us-east-1.
 2. Create an A record `app.lab.internal` with value `10.0.0.10` and TTL 60.
-3. From an instance or CloudShell in that VPC, run `dig app.lab.internal` (CloudShell is not in your VPC, so use an instance if you have one).
+3. From an instance (or a CloudShell VPC environment) in that VPC, run `dig app.lab.internal`.
 4. Clean up: delete the record, then the hosted zone. Hosted zones have a monthly charge, so do not leave them.
 
 ## Exam tips

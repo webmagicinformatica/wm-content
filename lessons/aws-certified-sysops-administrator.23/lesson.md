@@ -47,7 +47,7 @@ Macie produces **policy findings** (a bucket setting became less secure) and **s
 
 ## S3 Block Public Access
 
-**S3 Block Public Access** overrides any bucket policy or ACL that would make data public. It has four settings and can be set for the whole account or per bucket; the account setting wins. New buckets have it turned on by default. Keep it on at account level unless a specific bucket must serve public content, and prefer Amazon CloudFront with origin access control for that.
+**S3 Block Public Access** overrides any bucket policy or ACL that would make data public. It has four settings and can be set for the whole account or per bucket; S3 applies the most restrictive combination of the two. New buckets have it turned on by default. Keep it on at account level unless a specific bucket must serve public content, and prefer Amazon CloudFront with origin access control for that.
 
 ## Data perimeters
 
