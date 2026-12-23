@@ -1,0 +1,455 @@
+{
+  "course_slug": "cks-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/cks-exam-prep",
+  "lesson_title": "Investigating with audit logs: who did what, and when",
+  "course_title": "CKS: Certified Kubernetes Security Specialist Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Investigating with audit logs: who did what, and when",
+    "description": "An audit log only helps if you can find the right event in it. You will understand the fields that answer who, what, where and when, how to filter the log with jq by verb, resource, service account and response code, which patterns suggest an attack, and how audit logs differ from container and node logs.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/cks-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #CKS #WebMagicInformatica",
+    "tags": [
+      "Kubernetes audit log investigation",
+      "jq audit log",
+      "audit event fields",
+      "user.username sourceIPs objectRef",
+      "Kubernetes incident response",
+      "CKS exam prep",
+      "Kubernetes security",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-security-36",
+    "title": "Investigating with audit logs: who did what, and when",
+    "subtitle": "Answer who did what, to which object, from where and when, with jq and the audit log",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "An alert says a Secret with database credentials was read in the middle of the night. The audit log has hundreds of thousands of lines."
+      },
+      {
+        "id": "t3",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Reading it line by line isn't an option, and grep alone matches far too much. You need to ask precise questions of structured data."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Somewhere in there is the one event that says who read it, from where and when. Let's learn the fields, and ask the right jq question.",
+        "say": "Somewhere in there is the one event that says who read it, from where and when. Let's learn the fields, and ask the right J Q question."
+      },
+      {
+        "id": "f1",
+        "scene": "fields",
+        "emo": "calm",
+        "text": "Each line of the audit log is one JSON event. Who made the request is in user dot username, with their groups beside it. A service account appears as system, service account, then its namespace and name.",
+        "cap": "Each line of the audit log is one JSON event. Who made the request is in user.username, with their groups beside it. A service account appears as system:serviceaccount, then its namespace and name."
+      },
+      {
+        "id": "f2",
+        "scene": "fields",
+        "emo": "calm",
+        "text": "What they did is the verb, like get, list or create. The object ref names the resource, namespace, name and subresource, such as exec."
+      },
+      {
+        "id": "f3",
+        "scene": "fields",
+        "emo": "calm",
+        "text": "Response status code says whether it worked. Two hundred means it did, four oh three means it was refused.",
+        "cap": "Response status code says whether it worked. 200 means it did, 403 means it was refused."
+      },
+      {
+        "id": "f4",
+        "scene": "fields",
+        "emo": "calm",
+        "text": "Source IPs say where the request came from, and request received timestamp says when. The user agent even tells you which tool sent it.",
+        "say": "Source I Ps say where the request came from, and request received timestamp says when. The user agent even tells you which tool sent it."
+      },
+      {
+        "id": "j1",
+        "scene": "jq",
+        "emo": "calm",
+        "text": "jq reads one JSON object per line and keeps the ones your select matches. This one finds every get or list on secrets.",
+        "say": "J Q reads one JSON object per line and keeps the ones your select matches. This one finds every get or list on secrets."
+      },
+      {
+        "id": "j2",
+        "scene": "jq",
+        "emo": "calm",
+        "text": "This one shows everything a single service account did. Use the full name, with its namespace."
+      },
+      {
+        "id": "j3",
+        "scene": "jq",
+        "emo": "calm",
+        "text": "Four oh three responses show someone trying what they're not allowed to do.",
+        "cap": "403 responses show someone trying what they're not allowed to do.",
+        "say": "Four oh three responses show someone trying what they're not allowed to do."
+      },
+      {
+        "id": "j4",
+        "scene": "jq",
+        "emo": "calm",
+        "text": "And a subresource of exec finds every time someone opened a shell or ran a command in a pod."
+      },
+      {
+        "id": "j5",
+        "scene": "jq",
+        "emo": "calm",
+        "text": "Each query returns whole events, which are long. Add a small object at the end of the filter to print only the fields you need, and the answer becomes easy to read."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Now the real question. Select gets of the Secret by name, and print just the time, the user, the first source IP and the response code.",
+        "say": "Now the real question. Select gets of the Secret by name, and print just the time, the user, the first source I P and the response code."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "The result narrows to a few lines, and one stands out. A service account read the Secret at two fourteen in the morning, from a pod address, and it worked.",
+        "cap": "The result narrows to a few lines, and one stands out. A service account read the Secret at 02:14 in the morning, from a pod address, and it worked."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Next, should that account read Secrets at all? kubectl auth can-i with minus minus list, as that account, shows what it's allowed to do. If it can read every Secret, you've found the weakness too.",
+        "cap": "Next, should that account read Secrets at all? kubectl auth can-i --list, as that account, shows what it's allowed to do. If it can read every Secret, you've found the weakness too.",
+        "say": "Next, should that account read Secrets at all? cube control auth can-i with minus minus list, as that account, shows what it's allowed to do. If it can read every Secret, you've found the weakness too."
+      },
+      {
+        "id": "e5",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Check its bindings too. Get role bindings and cluster role bindings across all namespaces, and search for the account's name to see which role gave it that access."
+      },
+      {
+        "id": "e4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Then run the service account filter for the same time window, to see everything else it did that night."
+      },
+      {
+        "id": "s1",
+        "scene": "signs",
+        "emo": "calm",
+        "text": "Some patterns deserve a closer look. An application's service account listing secrets, or doing anything outside its normal work."
+      },
+      {
+        "id": "s2",
+        "scene": "signs",
+        "emo": "calm",
+        "text": "Exec into pods, especially by unexpected users or at odd hours."
+      },
+      {
+        "id": "s3",
+        "scene": "signs",
+        "emo": "calm",
+        "text": "New role bindings or cluster role bindings, especially to cluster admin. That's how an attacker keeps access."
+      },
+      {
+        "id": "s4",
+        "scene": "signs",
+        "emo": "calm",
+        "text": "Requests from system anonymous. And many four oh threes in a row, which usually means someone is probing what they can do.",
+        "cap": "Requests from system:anonymous. And many 403s in a row, which usually means someone is probing what they can do."
+      },
+      {
+        "id": "s5",
+        "scene": "signs",
+        "emo": "calm",
+        "text": "The user agent can help, such as curl for an identity that normally uses kubectl. But the client sets that field, so treat it as a hint, never as proof.",
+        "say": "The user agent can help, such as curl for an identity that normally uses cube control. But the client sets that field, so treat it as a hint, never as proof."
+      },
+      {
+        "id": "c1",
+        "scene": "compare",
+        "emo": "calm",
+        "text": "Audit logs record every API request, so they answer who read or changed which object."
+      },
+      {
+        "id": "c2",
+        "scene": "compare",
+        "emo": "calm",
+        "text": "Container logs show what the application printed, and node logs show what the kubelet and the operating system did.",
+        "say": "Container logs show what the application printed, and node logs show what the cube-let and the operating system did."
+      },
+      {
+        "id": "c3",
+        "scene": "compare",
+        "emo": "calm",
+        "text": "An exec appears in the audit log, but the commands typed inside the shell don't. For those, you need runtime tools such as Falco. And send audit logs off the node, where an attacker can't edit them."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. Which audit event field tells you which identity read a Secret?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "User dot username. Object ref names the Secret, and the user agent is only the tool that sent the request, which anyone can set.",
+        "cap": "user.username. objectRef names the Secret, and the userAgent is only the tool that sent the request, which anyone can set."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "The user tells you who, the verb and object ref tell you what, and the response code, source IPs and timestamp tell you the result, where and when.",
+        "say": "The user tells you who, the verb and object ref tell you what, and the response code, source I Ps and timestamp tell you the result, where and when."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Start from the object with a jq select. And watch for secret lists, exec, new bindings, anonymous requests and runs of four oh threes.",
+        "cap": "Start from the object with a jq select. And watch for secret lists, exec, new bindings, anonymous requests and runs of 403s.",
+        "say": "Start from the object with a J Q select. And watch for secret lists, exec, new bindings, anonymous requests and runs of four oh threes."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it on a test cluster. Read a Secret as a service account, then find that exact event with one jq query.",
+        "say": "Try it on a test cluster. Read a Secret as a service account, then find that exact event with one J Q query."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "fields",
+        "template": "bullets",
+        "title": "The fields that answer the questions",
+        "items": [
+          "**Who**: `user.username`, `user.groups`",
+          "**What**: `verb` and `objectRef`",
+          "**Result**: `responseStatus.code`",
+          "**Where** and **when**: `sourceIPs`, `requestReceivedTimestamp`"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "Who",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "verb",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "worked",
+            "action": "show"
+          },
+          {
+            "line": "f4",
+            "keyword": "Source",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "jq",
+        "template": "code",
+        "title": "Asking jq the question",
+        "items": [
+          "`-c`: one line per result",
+          "Start from the object"
+        ],
+        "code": "jq -c 'select(.objectRef.resource==\"secrets\"\n  and (.verb==\"get\" or .verb==\"list\"))' $LOG\n\njq -c 'select(.user.username==\"system:serviceaccount:shop:api\")' $LOG\n\njq -c 'select(.responseStatus.code==403)' $LOG\n\njq -c 'select(.objectRef.subresource==\"exec\")' $LOG",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "j1",
+            "keyword": "finds",
+            "action": "show"
+          },
+          {
+            "line": "j2",
+            "keyword": "everything",
+            "action": "show"
+          },
+          {
+            "line": "j3",
+            "keyword": "trying",
+            "action": "show"
+          },
+          {
+            "line": "j4",
+            "keyword": "subresource",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "Who read the database Secret?",
+        "items": [],
+        "code": "jq -c 'select(.objectRef.name==\"db-credentials\" and .verb==\"get\")\n  | {t: .requestReceivedTimestamp, who: .user.username,\n     ip: .sourceIPs[0], code: .responseStatus.code}' $LOG\n\n{\"t\":\"2026-11-30T02:14:07.512Z\",\"who\":\"system:serviceaccount:shop:api\",\n \"ip\":\"10.0.1.23\",\"code\":200}\n\nkubectl auth can-i --list --as=system:serviceaccount:shop:api -n shop",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "question",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "narrows",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "Next",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "signs",
+        "template": "bullets",
+        "title": "Signs of an attack",
+        "items": [
+          "App accounts **listing secrets**",
+          "**exec** into pods at odd hours",
+          "New **ClusterRoleBindings**",
+          "**system:anonymous** requests",
+          "Many **403s** in a row"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "listing",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "Exec",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "cluster",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "anonymous",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "probing",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "compare",
+        "template": "compare",
+        "title": "Audit logs and other logs",
+        "items": [
+          "Audit logs | Container and node logs",
+          "Every API request | What apps and services printed",
+          "Who read or changed what | kubectl logs, journalctl",
+          "Sees the exec | Not the commands inside it"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "request",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "printed",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "exec",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Which audit event field tells you which identity read a Secret?",
+        "items": [
+          "objectRef.name",
+          "user.username",
+          "userAgent",
+          "sourceIPs"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "username",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Who: user.username; what: verb and objectRef",
+          "Result, where and when: code, sourceIPs, timestamp",
+          "jq select, starting from the object",
+          "Watch for secret lists, exec, new bindings, 403s"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "who",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "result",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "select",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "watch",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
