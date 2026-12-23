@@ -72,7 +72,7 @@ spec:
 When a name doesn't resolve, work through these in order:
 
 1. **Ask from inside the cluster** with a throwaway Pod:
-   `kubectl run dns-test --rm -it --restart=Never --image=busybox:1.37 -- nslookup api.shop`
+   `kubectl run dns-test --rm -it --restart=Never --image=busybox:1.37 -- nslookup api.shop.svc.cluster.local`
    If the full name works and the short name doesn't, you're in a different namespace.
 2. **Check the Service exists where you think**: `kubectl get service api -n shop`. A Service in the wrong namespace is the most common cause.
 3. **Check CoreDNS is healthy**: `kubectl get pods -n kube-system -l k8s-app=kube-dns` and `kubectl logs -n kube-system -l k8s-app=kube-dns`.
@@ -89,7 +89,7 @@ When a Pod starts, the kubelet also sets environment variables for each Service 
 You need a cluster and kubectl.
 
 1. Create a namespace and a Service: `kubectl create namespace shop`, `kubectl create deployment api --image=nginx:1.29 -n shop` and `kubectl expose deployment api --port=80 -n shop`.
-2. Resolve it from the `default` namespace: `kubectl run dns-test --rm -it --restart=Never --image=busybox:1.37 -- nslookup api.shop`. You get the Service's ClusterIP.
+2. Resolve it from the `default` namespace: `kubectl run dns-test --rm -it --restart=Never --image=busybox:1.37 -- nslookup api.shop.svc.cluster.local`. You get the Service's ClusterIP.
 3. Try the short name `api` the same way. It fails, because `default` is a different namespace.
 4. Read a Pod's search list: `kubectl run dns-conf --rm -it --restart=Never --image=busybox:1.37 -- cat /etc/resolv.conf`.
 5. Clean up: `kubectl delete namespace shop`.

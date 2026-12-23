@@ -19,7 +19,7 @@ A fifth part, `status`, is written by the system.
 
 ## Spec and status
 
-- **spec** is what you want, such as three replicas of `nginx:1.27`.
+- **spec** is what you want, such as three replicas of `nginx:1.29`.
 - **status** is what the controllers observed, such as three replicas ready.
 
 You write the spec; controllers write the status. **Never edit status**: it is a report, not a request, and the controllers would overwrite it anyway.
@@ -59,7 +59,7 @@ Most manifest errors are indentation errors: a field at the wrong level is eithe
 You don't have to write manifests from memory. Let kubectl generate a starting point:
 
 ```bash
-kubectl create deployment web --image=nginx:1.27 --replicas=3 --dry-run=client -o yaml > web.yaml
+kubectl create deployment web --image=nginx:1.29 --replicas=3 --dry-run=client -o yaml > web.yaml
 ```
 
 After tidying, the file looks like this:
@@ -83,7 +83,7 @@ spec:
     spec:
       containers:
       - name: web
-        image: nginx:1.27
+        image: nginx:1.29
 ```
 
 `apiVersion` and `kind` say what it is. `metadata` names it. `spec` says what you want: three replicas, which Pods belong to it (the selector), and a template for those Pods, which has its own metadata and spec.

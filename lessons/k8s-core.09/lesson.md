@@ -40,7 +40,7 @@ A Pod can be Running but not Ready, for example while a readiness check fails.
 
 ## Restart policy and CrashLoopBackOff
 
-`restartPolicy` applies to all containers in the Pod:
+The Pod's `restartPolicy` is the default for its containers (sidecars and per-container restart rules can override it):
 
 - **Always** (the default, and what Deployments use): restart whenever a container stops.
 - **OnFailure**: restart only after a non-zero exit. Used by Jobs.
@@ -92,7 +92,7 @@ The grace period starts when deletion starts, so a long preStop hook uses up par
 ## Worked example
 
 ```bash
-kubectl run crash --image=busybox:1.36 -- sh -c "echo starting; sleep 5; exit 1"
+kubectl run crash --image=busybox:1.37 -- sh -c "echo starting; sleep 5; exit 1"
 kubectl get pod crash -w
 kubectl describe pod crash
 kubectl logs crash --previous
@@ -106,7 +106,7 @@ You need a cluster and kubectl.
 
 1. Run the crashing Pod above and watch it for a minute with `kubectl get pod crash -w`. Press Ctrl+C.
 2. Read `kubectl describe pod crash` and find the exit code and the back-off events.
-3. Run a Pod that succeeds once: `kubectl run once --image=busybox:1.36 --restart=Never -- sh -c "exit 0"`. Check its phase: `kubectl get pod once -o jsonpath='{.status.phase}'`.
+3. Run a Pod that succeeds once: `kubectl run once --image=busybox:1.37 --restart=Never -- sh -c "exit 0"`. Check its phase: `kubectl get pod once -o jsonpath='{.status.phase}'`.
 4. Run a Pod with a missing tag: `kubectl run badimage --image=nginx:no-such-tag` and watch for `ErrImagePull` and `ImagePullBackOff`.
 5. Clean up: `kubectl delete pod crash once badimage`.
 

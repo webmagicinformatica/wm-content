@@ -43,7 +43,7 @@ A working cluster also needs some add-ons, which run as ordinary workloads:
 
 ## The reconcile loop: desired state vs current state
 
-You don't tell Kubernetes what to do step by step. You declare **desired state** as objects: "a Deployment called web with three replicas of `nginx:1.27`". The **current state** is what is actually running.
+You don't tell Kubernetes what to do step by step. You declare **desired state** as objects: "a Deployment called web with three replicas of `nginx:1.29`". The **current state** is what is actually running.
 
 **Controllers** watch the API. Each one compares desired with current for the objects it owns, and acts to close the gap. Then it does it again, forever: **observe, compare, act**. That loop never stops, which is why Kubernetes self-heals. If a Pod dies, current state drops to two, the controller sees the difference, and it creates a new Pod.
 
@@ -52,7 +52,7 @@ A thermostat works the same way. You set 21 degrees. It keeps measuring the room
 ## Worked example: one Deployment, step by step
 
 ```bash
-kubectl create deployment web --image=nginx:1.27 --replicas=3
+kubectl create deployment web --image=nginx:1.29 --replicas=3
 ```
 
 1. **kubectl** sends the Deployment to the **API server**, which checks you are allowed, validates the object and stores it in **etcd**.
@@ -68,7 +68,7 @@ Every step is a component watching the API and writing back to it. No component 
 You need a cluster, such as a local kind cluster, and kubectl.
 
 1. List the control plane Pods: `kubectl get pods -n kube-system`. On a kind or kubeadm cluster you see the API server, etcd, the scheduler and the controller manager, plus CoreDNS and kube-proxy.
-2. Create a Deployment: `kubectl create deployment web --image=nginx:1.27 --replicas=3`.
+2. Create a Deployment: `kubectl create deployment web --image=nginx:1.29 --replicas=3`.
 3. See the chain of objects: `kubectl get deployment,replicaset,pods -l app=web`.
 4. See where the scheduler put them: `kubectl get pods -l app=web -o wide`.
 5. Read what happened, in order: `kubectl events`.

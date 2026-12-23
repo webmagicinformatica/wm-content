@@ -13,7 +13,7 @@ Continue from the previous lab: `web` (NodePort 30080), `api`, the `redis` State
 1. Start a throwaway Pod that has `redis-cli` and ping Redis from it:
 
    ```bash
-   kubectl run intruder --rm -it --restart=Never --image=redis:8.12 -- redis-cli -h redis -p 6379 PING
+   kubectl run intruder --rm -it --restart=Never --image=redis:8.12 -- redis-cli -t 3 -h redis -p 6379 PING
    ```
 
    It prints `PONG`. With no NetworkPolicy, any Pod in the cluster can reach any other Pod.
@@ -140,11 +140,11 @@ Continue from the previous lab: `web` (NodePort 30080), `api`, the `redis` State
 6. Try Redis again from a Pod without the right labels, and then from a Pod that pretends to be the web front end:
 
    ```bash
-   kubectl run intruder --rm -it --restart=Never --image=redis:8.12 -- redis-cli -h redis -p 6379 PING
-   kubectl run intruder --rm -it --restart=Never --image=redis:8.12 --labels=app.kubernetes.io/name=web -- redis-cli -h redis -p 6379 PING
+   kubectl run intruder --rm -it --restart=Never --image=redis:8.12 -- redis-cli -t 3 -h redis -p 6379 PING
+   kubectl run intruder --rm -it --restart=Never --image=redis:8.12 --labels=app.kubernetes.io/name=web -- redis-cli -t 3 -h redis -p 6379 PING
    ```
 
-   Both fail with `Could not connect to Redis at redis:6379: Connection timed out` (it takes a few seconds), because Redis only accepts the API's Pods. The second test shows that labels are the identity a NetworkPolicy sees: anyone who can create Pods with any labels in the namespace can match a policy, so RBAC and Pod Security matter too.
+   Both fail with `Could not connect to Redis at redis:6379: Connection timed out` after about three seconds (`-t 3` sets the timeout), because Redis only accepts the API's Pods. The second test shows that labels are the identity a NetworkPolicy sees: anyone who can create Pods with any labels in the namespace can match a policy, so RBAC and Pod Security matter too.
 
 7. Call the API directly from an unlabelled Pod, then from a labelled one:
 

@@ -166,7 +166,7 @@ The API has endpoints made for this lab: `/healthz` (liveness), `/readyz` (readi
    scripts/call.sh $POD POST "/admin/hog?mb=100"
    ```
 
-   The first two calls answer with `held_mb`. The third pushes the container past its limit: the kernel kills it, so the call fails with an error such as `command terminated with exit code 137`.
+   The first calls answer with `held_mb`. The second or third pushes the container past its limit: the kernel kills it, so that call fails with an error such as `command terminated with exit code 137`.
 
 10. Confirm the reason:
 

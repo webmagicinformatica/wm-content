@@ -88,7 +88,7 @@ You need a cluster, such as kind, and kubectl.
 
 1. Run `kubectl config get-contexts` and find the current context.
 2. Create a namespace and make it the default: `kubectl create namespace try` then `kubectl config set-context --current --namespace=try`.
-3. Start a Pod: `kubectl run web --image=nginx:1.27`.
+3. Start a Pod: `kubectl run web --image=nginx:1.29`.
 4. Run `kubectl get pods -o wide`, then `kubectl describe pod web` and read the events.
 5. Run `kubectl explain pod.spec.containers.imagePullPolicy`.
 6. Read the logs with `kubectl logs web`, then open a shell with `kubectl exec -it web -- sh` and type `exit`.

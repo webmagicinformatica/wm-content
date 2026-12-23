@@ -94,7 +94,7 @@ The scheduler places this Pod only on a node with a quarter of a core and 256 Mi
 
 You need a cluster and kubectl.
 
-1. Save a Pod like the example, using `image: nginx:1.27` and the name `web` for the Pod and container, and apply it.
+1. Save a Pod like the example, using `image: nginx:1.29` and the name `web` for the Pod and container, and apply it.
 2. Read its class: `kubectl get pod web -o jsonpath='{.status.qosClass}'`. It prints `Burstable`.
 3. See the reservation on its node: run `kubectl get pod web -o wide`, then `kubectl describe node <node-name>` and read **Allocated resources**.
 4. Resize it in place: `kubectl patch pod web --subresource resize --patch '{"spec":{"containers":[{"name":"web","resources":{"requests":{"cpu":"500m"}}}]}}'`.

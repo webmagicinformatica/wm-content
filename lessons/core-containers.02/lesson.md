@@ -57,7 +57,7 @@ When you set CPU and memory limits for a Kubernetes container, they become cgrou
 On a Linux host with Docker, start a small container with limits:
 
 ```bash
-docker run -d --name demo --memory 256m --cpus 0.5 alpine:3.20 sleep 3600
+docker run -d --name demo --memory 256m --cpus 0.5 alpine:3.23 sleep 3600
 docker exec demo ps
 docker inspect -f '{{.State.Pid}}' demo
 ```

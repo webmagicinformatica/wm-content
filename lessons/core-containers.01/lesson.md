@@ -71,7 +71,7 @@ You can also see the shared kernel for yourself. On a Linux host, these two comm
 
 ```bash
 uname -r
-docker run --rm alpine:3.20 uname -r
+docker run --rm alpine:3.23 uname -r
 ```
 
 On a Mac or Windows machine, Docker Desktop runs containers inside a small Linux VM, so the container reports that VM's kernel instead: a real example of containers inside VMs.
@@ -80,11 +80,11 @@ On a Mac or Windows machine, Docker Desktop runs containers inside a small Linux
 
 You need Docker installed.
 
-1. Run `docker run --rm alpine:3.20 cat /etc/os-release`. The container reports Alpine Linux, whatever your host runs.
-2. Compare `uname -r` on the host with `docker run --rm alpine:3.20 uname -r`.
-3. Start a web server: `docker run -d --name web -p 8080:80 nginx:1.27`, then open `http://localhost:8080` or run `curl http://localhost:8080`.
+1. Run `docker run --rm alpine:3.23 cat /etc/os-release`. The container reports Alpine Linux, whatever your host runs.
+2. Compare `uname -r` on the host with `docker run --rm alpine:3.23 uname -r`.
+3. Start a web server: `docker run -d --name web -p 8080:80 nginx:1.29`, then open `http://localhost:8080` or run `curl http://localhost:8080`.
 4. Stop it with `docker stop web`, then run `docker ps -a`. The container still exists, stopped: an instance of the image.
-5. Clean up: `docker rm web`, then `docker rmi nginx:1.27 alpine:3.20`.
+5. Clean up: `docker rm web`, then `docker rmi nginx:1.29 alpine:3.23`.
 
 ## Common mistakes
 

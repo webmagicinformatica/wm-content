@@ -317,7 +317,7 @@ Delete the Jobs you created by hand and the DaemonSet. Keep the CronJob, the Red
 kubectl delete job clear-now --interactive=false
 kubectl delete job seed-tasks --ignore-not-found --interactive=false
 kubectl delete -f k8s/agent/node-agent.yaml --interactive=false
-git rm -rq k8s/agent
+rm -r k8s/agent
 git add k8s && git commit -m "Jobs, CronJob and Redis StatefulSet" && git push
 ```
 

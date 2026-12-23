@@ -48,14 +48,14 @@ The topics build on each other in this order:
 
 ## Worked example: the labs and the Tasklist app
 
-The labs run in a **GitHub Codespace**: a cloud development environment that opens in your browser. It has Docker, kind, kubectl and Helm. **kind** (Kubernetes in Docker) runs a whole cluster as containers, so you can create one in a minute and throw it away when you like.
+The labs run in a **GitHub Codespace**: a cloud development environment that opens in your browser. It has Docker, and a setup script installs kind, kubectl and Helm. **kind** (Kubernetes in Docker) runs a whole cluster as containers, so you can create one in a minute and throw it away when you like.
 
 You work on one small app, **Tasklist**: a web front end, an API and Redis to store tasks. It starts as a single Pod. Lab by lab it gains a Deployment, health checks, Services, configuration, storage, autoscaling and security settings, until it is a production-ready release. Because each lab builds on the last, you finish with something real that you understand piece by piece.
 
 Here is a taste of declaring desired state, the idea you will use in every lab:
 
 ```bash
-kubectl create deployment web --image=nginx:1.27 --replicas=3
+kubectl create deployment web --image=nginx:1.29 --replicas=3
 kubectl get pods -l app=web
 ```
 
@@ -70,7 +70,7 @@ For each topic: watch the video, read the notes, do the lab, then take the secti
 If you already have Docker, kind and kubectl installed, you can see self-healing now. Otherwise, come back to this after the first lab.
 
 1. Create a throwaway cluster: `kind create cluster --name try`.
-2. Create three copies of a web server: `kubectl create deployment web --image=nginx:1.27 --replicas=3`.
+2. Create three copies of a web server: `kubectl create deployment web --image=nginx:1.29 --replicas=3`.
 3. List them: `kubectl get pods -l app=web`.
 4. Delete one Pod by name: `kubectl delete pod <pod-name>`.
 5. List again and see a new Pod with a different name, only seconds old.

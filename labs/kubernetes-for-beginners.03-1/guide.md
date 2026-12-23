@@ -28,7 +28,7 @@ Continue in your `k8s-lab` Codespace from the previous lab (the API Deployment i
      - name: log-shipper
        image: busybox:1.37
        restartPolicy: Always
-       command: ["sh", "-c", "touch /var/log/app/app.log; tail -F /var/log/app/app.log"]
+       command: ["sh", "-c", "tail -F /var/log/app/app.log"]
        volumeMounts:
        - name: logs
          mountPath: /var/log/app
@@ -60,6 +60,7 @@ Continue in your `k8s-lab` Codespace from the previous lab (the API Deployment i
    ```bash
    kubectl apply -f k8s/pods/api-pod.yaml
    kubectl get pod api-pod
+   sleep 5
    kubectl logs api-pod -c wait-for-redis --tail=3
    ```
 

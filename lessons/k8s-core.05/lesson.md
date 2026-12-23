@@ -7,10 +7,10 @@ On Friday someone runs `kubectl scale deployment web --replicas=6` to handle a b
 **Imperative** commands say what to do, one action at a time:
 
 ```bash
-kubectl run debug --image=busybox:1.36 -- sleep 3600
-kubectl create deployment web --image=nginx:1.27
+kubectl run debug --image=busybox:1.37 -- sleep 3600
+kubectl create deployment web --image=nginx:1.29
 kubectl scale deployment web --replicas=5
-kubectl set image deployment/web nginx=nginx:1.27.3
+kubectl set image deployment/web nginx=nginx:1.29.3
 ```
 
 They are quick, which makes them great for experiments, debugging and timed exams. But they **leave no record**: nothing says what the cluster is meant to look like, or why it changed.
@@ -78,7 +78,7 @@ The diff shows exactly where the cluster and the file disagree. If five replicas
 
 You need a cluster and kubectl.
 
-1. Generate a manifest: `kubectl create deployment web --image=nginx:1.27 --replicas=3 --dry-run=client -o yaml > web.yaml`.
+1. Generate a manifest: `kubectl create deployment web --image=nginx:1.29 --replicas=3 --dry-run=client -o yaml > web.yaml`.
 2. Apply it: `kubectl apply -f web.yaml`. Run the same command again and see `unchanged`.
 3. Make a live change: `kubectl scale deployment web --replicas=5`.
 4. Run `kubectl diff -f web.yaml` and read the replicas lines.

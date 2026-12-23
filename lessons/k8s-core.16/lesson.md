@@ -39,7 +39,7 @@ Ordered start-up suits software where the first member creates the cluster and t
 With the default **RollingUpdate** strategy, a template change replaces Pods **one at a time from the highest ordinal down**: `db-2`, then `db-1`, then `db-0`, each waiting for the previous one to be Ready.
 
 - **partition**: only Pods with an ordinal greater than or equal to the partition are updated. Set `partition: 2` and only `db-2` gets the new version, a staged rollout or canary. Lower the partition to continue.
-- **maxUnavailable**: lets the controller update more than one Pod at a time, for faster rollouts. Check the documentation for your version before relying on it.
+- **maxUnavailable**: lets the controller update more than one Pod at a time, for faster rollouts. It is beta and on by default in current versions.
 - **OnDelete** is also available: Pods update only when you delete them.
 
 ## Worked example
@@ -106,7 +106,7 @@ You need a cluster with a default StorageClass (kind has one) and kubectl.
 2. List the claims: `kubectl get pvc`. You see `data-db-0`, `data-db-1` and `data-db-2`.
 3. Write a key to `db-1`: `kubectl exec db-1 -- redis-cli set greeting hello`.
 4. Delete the Pod: `kubectl delete pod db-1`. A new `db-1` appears. Read the key back: `kubectl exec db-1 -- redis-cli get greeting` prints `hello`.
-5. Resolve a Pod's name: `kubectl run dns-test --rm -it --restart=Never --image=busybox:1.37 -- nslookup db-0.db`.
+5. Resolve a Pod's name: `kubectl run dns-test --rm -it --restart=Never --image=busybox:1.37 -- nslookup db-0.db.default.svc.cluster.local`.
 6. Clean up: `kubectl delete statefulset db`, `kubectl delete service db`, then `kubectl delete pvc data-db-0 data-db-1 data-db-2`. The claims are not deleted with the StatefulSet.
 
 ## Common mistakes

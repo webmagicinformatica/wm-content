@@ -88,15 +88,22 @@ Continue from the previous lab: `api`, `web`, the `redis` StatefulSet and their 
 
    ```bash
    cat /etc/resolv.conf
-   nslookup api
    nslookup api.tasklist.svc.cluster.local
-   nslookup redis-headless
-   nslookup redis-0.redis-headless
-   nslookup kubernetes.default
+   nslookup redis-headless.tasklist.svc.cluster.local
+   nslookup redis-0.redis-headless.tasklist.svc.cluster.local
+   nslookup kubernetes.default.svc.cluster.local
    exit
    ```
 
-   `resolv.conf` has the cluster DNS Service's IP as `nameserver`, the search list `tasklist.svc.cluster.local svc.cluster.local cluster.local` and `options ndots:5`. `api` and its full name return the same ClusterIP. The headless `redis-headless` returns the Pod's IP, not a virtual IP, and so does `redis-0.redis-headless`. `kubernetes.default` is the API server's Service in the `default` namespace: a name from another namespace needs at least `<service>.<namespace>`. busybox may print a few extra lookup lines for the search domains; the answers are what matter.
+   `resolv.conf` has the cluster DNS Service's IP as `nameserver`, the search list `tasklist.svc.cluster.local svc.cluster.local cluster.local` and `options ndots:5`. `api` returns its ClusterIP. The headless `redis-headless` returns the Pod's IP, not a virtual IP, and so does `redis-0.redis-headless`. `kubernetes` in the `default` namespace is the API server's Service. busybox's `nslookup` is simple and doesn't always apply the search list, so full names are the reliable test with it.
+
+   Applications use the system resolver, which does apply the search list. Check short names from the API container:
+
+   ```bash
+   kubectl exec deploy/api -- python -c "import socket; [print(n, socket.gethostbyname(n)) for n in ['api', 'redis-0.redis-headless', 'kubernetes.default']]"
+   ```
+
+   `api` and `redis-0.redis-headless` resolve within the Pod's own namespace. A name in another namespace needs at least `<service>.<namespace>`, such as `kubernetes.default`.
 
 ## 4. Endpoints follow scaling and readiness
 
@@ -126,7 +133,7 @@ Continue from the previous lab: `api`, `web`, the `redis` StatefulSet and their 
 8. Check which mode kube-proxy runs in:
 
    ```bash
-   kubectl -n kube-system get configmap kube-proxy -o jsonpath='{.data.config\.conf}' | grep mode
+   kubectl -n kube-system get configmap kube-proxy -o jsonpath='{.data.config\.conf}' | grep '^mode'
    kubectl -n kube-system get pods -l k8s-app=kube-proxy -o wide
    ```
 

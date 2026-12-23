@@ -98,7 +98,7 @@ metadata:
 spec:
   containers:
   - name: hello
-    image: busybox:1.36
+    image: busybox:1.37
     env:
     - name: GREETING
       value: hello from a Pod

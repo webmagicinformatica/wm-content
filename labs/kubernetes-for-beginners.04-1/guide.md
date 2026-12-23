@@ -139,7 +139,7 @@ Continue from the previous lab: the API Deployment (with probes, behind the `api
    kubectl rollout history deployment/api
    ```
 
-   In the client terminal the answers switch from `"version":"v1"` to `"version":"v2"` with no `FAIL` lines. The history's last revision shows `API v2: new build`.
+   In the client terminal the answers switch from `"version":"v1"` to `"version":"v2"`, with few or no `FAIL` lines. A stray `FAIL` can appear while a terminating Pod is still leaving the Service's endpoints; a `preStop` pause, which you add in a later lab, removes even that. The history's last revision shows `API v2: new build`.
 
 ## 4. A broken rollout, and undo
 
@@ -161,11 +161,14 @@ Continue from the previous lab: the API Deployment (with probes, behind the `api
    kubectl rollout history deployment/api
    ```
 
-   The broken Pod is removed and the Deployment runs v2 again. `undo` changed the cluster, not your file, so put the file back to `tasklist-api:v2`, version labels `v2` and change cause `"API v2: new build"`, then confirm there is no drift:
+   The broken Pod is removed and the Deployment runs v2 again. `undo` changed the cluster, not your file, so put the file back to `tasklist-api:v2`, version labels `v2` and change cause `"API v2: new build"`, then apply it and confirm there is no drift:
 
    ```bash
+   kubectl apply -f k8s/api/deployment.yaml
    kubectl diff -f k8s/api/deployment.yaml && echo "no drift"
    ```
+
+   The apply matters: `undo` restored only the Pod template, so the Deployment's own `app.kubernetes.io/version` label still said `v3`, and kubectl also warned that `undo` doesn't update the record of your last apply. After the apply, the diff prints nothing and you see `no drift`.
 
 ## 5. Tune the pace
 
@@ -203,7 +206,7 @@ Continue from the previous lab: the API Deployment (with probes, behind the `api
 
 - `kubectl get deployment api -o jsonpath='{.spec.template.spec.containers[0].image}'` prints `tasklist-api:v2`, and `kubectl diff -f k8s/api/` shows no changes.
 - `kubectl rollout history deployment/api` lists revisions with the change causes you set.
-- The client log shows answers from v1, then v2, and no `FAIL` lines during the rollouts or the stalled v3 rollout.
+- The client log shows answers from v1, then v2, with at most a stray `FAIL` during the rollouts and none during the stalled v3 rollout.
 
 ## Clean up
 

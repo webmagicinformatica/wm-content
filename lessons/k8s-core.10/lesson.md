@@ -89,7 +89,7 @@ metadata:
 spec:
   containers:
   - name: web
-    image: nginx:1.27
+    image: nginx:1.29
     readinessProbe:
       httpGet:
         path: /

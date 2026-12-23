@@ -58,7 +58,7 @@ So **a wrong label breaks the link**. If a Pod's label says `app: webb`, the Ser
 
 ## Annotations: notes on the back
 
-**Annotations** are also key/value pairs in metadata, but they hold **non-identifying** information for tools and people: why a change was made, who owns the app, a link to the build that produced the image. Values can be long. You **cannot select on annotations**; they are for reading, not for finding.
+**Annotations** are also key/value pairs in metadata, but they hold **non-identifying** information for tools and people: why a change was made, who owns the app, a link to the build that produced the image. Values can be long. A common one is `kubernetes.io/change-cause`, which records why a Deployment changed. You **cannot select on annotations**; they are for reading, not for finding.
 
 Labels are coloured stickers you can search by. Annotations are notes written on the back.
 
@@ -85,7 +85,7 @@ spec:
     spec:
       containers:
       - name: web
-        image: nginx:1.27
+        image: nginx:1.29
 ---
 apiVersion: v1
 kind: Service
@@ -107,7 +107,7 @@ The Deployment's selector matches the label in its Pod template, so it owns thos
 You need a cluster and kubectl.
 
 1. Create a namespace: `kubectl create namespace try`.
-2. Start three Pods with labels: `kubectl run a --image=nginx:1.27 -n try -l app=web,env=dev`, then `b` with `env=test` and `c` with `env=prod`.
+2. Start three Pods with labels: `kubectl run a --image=nginx:1.29 -n try -l app=web,env=dev`, then `b` with `env=test` and `c` with `env=prod`.
 3. Add a label to one: `kubectl label pod a canary=true -n try`.
 4. Add an annotation: `kubectl annotate pod a example.com/owner=team-web -n try`.
 5. Select: `kubectl get pods -n try -l 'env in (dev,test)' --show-labels`, then `kubectl get pods -n try -l '!canary'`.

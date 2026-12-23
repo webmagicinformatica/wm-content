@@ -119,9 +119,9 @@ Map each Ingress to a **Gateway listener** (host, port, TLS) owned by the platfo
 
 ## Try it
 
-You need a cluster and kubectl. Without a Gateway implementation, the resources are accepted but no traffic flows, and their status stays empty.
+You need a cluster and kubectl. Without a Gateway implementation, the resources are accepted but no traffic flows: the Gateway shows `PROGRAMMED` `Unknown`, waiting for a controller, and the HTTPRoute gets no status.
 
-1. Install the standard channel CRDs: `kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.0/standard-install.yaml`.
+1. Install the standard channel CRDs: `kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.2/standard-install.yaml`.
 2. Check them: `kubectl get crd | grep gateway.networking.k8s.io`.
 3. Create the namespaces: `kubectl create namespace infra`, `kubectl create namespace shop` and `kubectl label namespace shop gateway-access=true`.
 4. Save the two examples as `gateway.yaml` and `route.yaml` and apply them.
