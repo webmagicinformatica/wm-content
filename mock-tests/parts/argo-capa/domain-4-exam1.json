@@ -1,0 +1,190 @@
+[
+  {
+    "exam": 1,
+    "objective": "4.1 Understand Argo Events Fundamentals",
+    "type": "single",
+    "prompt": "A team wants every push to their GitHub repository to start an Argo Workflows pipeline in the cluster, using Argo Events. Which set of Argo Events resources, in the order an event flows through them, should they create?",
+    "options": [
+      "A GitHub `EventSource` that publishes to the `EventBus`, and a `Sensor` whose dependency triggers a Workflow",
+      "A GitHub `Sensor` that publishes to the `EventBus`, and an `EventSource` whose trigger creates a Workflow",
+      "A GitHub `EventSource` that creates the Workflow directly, and an `EventBus` that records each delivery",
+      "A GitHub `Trigger` resource that receives the webhook, and a `Sensor` that stores events in the `EventBus`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "In Argo Events, an `EventSource` consumes events from an external system such as GitHub, turns them into CloudEvents and sends them to the `EventBus`. A `Sensor` subscribes to the bus, waits for its event dependencies and then runs its triggers, here an Argo Workflows trigger.\n\n- Sensors consume events and EventSources produce them, not the other way round.\n- An EventSource does not run triggers; that is the Sensor's job, and the EventBus is a transport, not an audit log.\n- A trigger is part of a Sensor's spec, not a separate resource that receives webhooks.",
+    "references": [
+      {
+        "title": "Argo Events architecture",
+        "url": "https://argoproj.github.io/argo-events/concepts/architecture/"
+      },
+      {
+        "title": "Event Source",
+        "url": "https://argoproj.github.io/argo-events/concepts/event_source/"
+      },
+      {
+        "title": "Sensor",
+        "url": "https://argoproj.github.io/argo-events/concepts/sensor/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Understand Argo Event Components and Architecture",
+    "type": "single",
+    "prompt": "An engineer copies a working webhook `EventSource` and `Sensor` from the `argo-events` namespace into a new namespace, `team-b`. Neither spec sets `eventBusName`. Their status in `team-b` shows errors, and no triggers fire. What is the most likely cause?",
+    "options": [
+      "There is no `EventBus` named `default` in the `team-b` namespace.",
+      "The `EventBus` in `argo-events` must be labelled to accept `team-b`.",
+      "The `Sensor` must be created before the `EventSource` in each namespace.",
+      "Webhook EventSources only run in the namespace where Argo Events is installed."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The `EventBus` is a namespaced resource, and an EventBus is required in each namespace where EventSources and Sensors run. If `eventBusName` is not set, they look for an EventBus named `default` in their own namespace, so `team-b` needs one.\n\n- EventSources and Sensors do not use an EventBus from another namespace, and there is no label that allows it.\n- Creation order does not matter; the controllers reconcile each resource independently.\n- EventSources can run in any namespace the controller watches, as long as an EventBus is there.",
+    "references": [
+      {
+        "title": "EventBus",
+        "url": "https://argoproj.github.io/argo-events/eventbus/eventbus/"
+      },
+      {
+        "title": "EventBus concept",
+        "url": "https://argoproj.github.io/argo-events/concepts/eventbus/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Understand Argo Event Components and Architecture",
+    "type": "single",
+    "prompt": "A Sensor depends on a GitHub event and starts a build Workflow. The team wants the trigger to fire only when the pull request event's body has `action` equal to `opened`, and to ignore all other actions. What should they add to the Sensor dependency?",
+    "options": [
+      "A data filter with `path: body.action`, `type: string` and `value: [\"opened\"]`",
+      "A context filter with `type: opened`, matching the CloudEvent type of the event",
+      "A trigger `conditions` expression of `opened`, naming the event action to match",
+      "A time filter with `start` and `stop` set to the times when pull requests open"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Events reach the Sensor as CloudEvents, and data filters are evaluated against the event's `data` section, which for GitHub and webhook events holds `header` and `body`. A data filter on `body.action` with the string value `opened` lets only those events satisfy the dependency.\n\n- Context filters match CloudEvent attributes such as `type`, `source` and `subject`, not the action in the payload.\n- `conditions` is a boolean expression over dependency names, not payload values.\n- Time filters accept events only within a time-of-day window; they cannot inspect the payload.",
+    "references": [
+      {
+        "title": "Data filter",
+        "url": "https://argoproj.github.io/argo-events/sensors/filters/data/"
+      },
+      {
+        "title": "Filters introduction",
+        "url": "https://argoproj.github.io/argo-events/sensors/filters/intro/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Understand Argo Event Components and Architecture",
+    "type": "single",
+    "prompt": "A Sensor has two dependencies, `git-push` and `image-built`, and one trigger with no `conditions` field. The team expected a single event from either dependency to fire the trigger, but nothing happens after a push. What should they do?",
+    "options": [
+      "Set the trigger's `conditions` to `\"git-push || image-built\"`.",
+      "Set `filtersLogicalOperator: or` on both of the dependencies.",
+      "Split the two dependencies into two separate `EventBus` objects.",
+      "Set `conditionsReset` on the trigger with a short `byTime` cron."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Without `conditions`, a trigger runs only when all of the Sensor's dependencies are resolved, as if they were joined with `&&`. A `conditions` expression such as `\"git-push || image-built\"` lets either dependency fire the trigger.\n\n- `filtersLogicalOperator` decides how filters within one dependency combine; it does not combine dependencies.\n- Using separate EventBus objects changes the transport, not the trigger logic.\n- `conditionsReset` clears partly satisfied conditions on a schedule; the trigger would still wait for both events.",
+    "references": [
+      {
+        "title": "Trigger conditions",
+        "url": "https://argoproj.github.io/argo-events/sensors/trigger-conditions/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Understand Argo Event Components and Architecture",
+    "type": "single",
+    "prompt": "A webhook EventSource receives JSON such as `{\"message\": \"deploy v2\"}`. The Sensor's Argo Workflows trigger must pass that message into the Workflow's first argument parameter, so that one generic trigger works for every request. How should the trigger be configured?",
+    "options": [
+      "Add a parameter with `src.dependencyName`, `src.dataKey: body.message` and `dest: spec.arguments.parameters.0.value`.",
+      "Add a parameter with `src.dependencyName`, `src.contextKey: body.message` and `dest: spec.arguments.parameters.0`.",
+      "Add `{{body.message}}` to the Workflow's argument, which the Sensor fills in using Workflow template syntax.",
+      "Add a data filter with `path: body.message` to the dependency, which copies the value into the Workflow."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Trigger parameters copy values from the event into the trigger resource. `src.dependencyName` names the dependency, `src.dataKey` selects a path in the event data (here `body.message`), and `dest` is the path in the resource to overwrite.\n\n- `contextKey` reads CloudEvent context attributes such as `type` or `source`, not the request body, and the `dest` must point to the `value` field.\n- The Sensor does not substitute `{{...}}` placeholders written into the resource; values are injected through parameters.\n- Filters decide whether an event is valid; they do not copy values into the trigger.",
+    "references": [
+      {
+        "title": "Parameterization",
+        "url": "https://argoproj.github.io/argo-events/tutorials/02-parameterization/"
+      },
+      {
+        "title": "Argo Workflow trigger",
+        "url": "https://argoproj.github.io/argo-events/sensors/triggers/argo-workflow/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Understand Argo Event Components and Architecture",
+    "type": "single",
+    "prompt": "A team deploys a webhook EventSource with the `service` field set and tests it by port-forwarding to the generated ClusterIP Service. They now need a public endpoint behind their Ingress controller for production. What is the recommended approach?",
+    "options": [
+      "Remove the `service` field and create their own Service selecting `eventsource-name` for the Ingress.",
+      "Keep the `service` field, set its type to `LoadBalancer`, and point the Ingress at that generated Service.",
+      "Move the EventSource into the Ingress controller's namespace so that it can reach the webhook pod directly.",
+      "Configure the `EventBus` with a public listener so that external webhooks are delivered straight to it."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The `service` field in an EventSource creates a ClusterIP Service intended only for testing. For external access, the documentation recommends removing that field and managing a native Kubernetes Service (selecting the pods by the `eventsource-name` label) together with an Ingress or a LoadBalancer.\n\n- The generated Service is for testing and is not meant to be customised for exposure.\n- Namespace placement does not make a pod publicly reachable; a Service and an Ingress are still needed.\n- The EventBus is internal transport between EventSources and Sensors; external systems send webhooks to the EventSource.",
+    "references": [
+      {
+        "title": "EventSource services",
+        "url": "https://argoproj.github.io/argo-events/eventsources/services/"
+      },
+      {
+        "title": "Ingress",
+        "url": "https://kubernetes.io/docs/concepts/services-networking/ingress/"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1 Understand Argo Events Fundamentals",
+    "type": "multiple",
+    "prompt": "A new team member is reading Argo Events manifests to understand who does what. Which two statements correctly describe the roles of the components? (Choose two.)",
+    "options": [
+      "An EventSource consumes events from an external system and sends them to the EventBus as CloudEvents.",
+      "A Sensor subscribes to the EventBus, resolves its event dependencies and then executes its triggers.",
+      "The EventBus evaluates each trigger's `conditions` and starts the target resource when they are met.",
+      "A Sensor polls the external system, such as an SQS queue, on a schedule and stores the events it gets.",
+      "An EventSource holds the list of triggers and runs them for each event that passes its own filters."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "The EventSource connects to an external system (webhook, queue, calendar and so on), converts what it receives into CloudEvents and publishes them to the EventBus. The Sensor listens on the EventBus, acts as an event dependency manager and executes its triggers once their dependencies are resolved.\n\n- The EventBus only transports events between EventSources and Sensors; it does not evaluate triggers.\n- Sensors do not talk to external event systems; consuming from sources such as SQS is the EventSource's job.\n- Triggers are defined in Sensors, not in EventSources.",
+    "references": [
+      {
+        "title": "Event Source",
+        "url": "https://argoproj.github.io/argo-events/concepts/event_source/"
+      },
+      {
+        "title": "Sensor",
+        "url": "https://argoproj.github.io/argo-events/concepts/sensor/"
+      },
+      {
+        "title": "EventBus concept",
+        "url": "https://argoproj.github.io/argo-events/concepts/eventbus/"
+      }
+    ]
+  }
+]

@@ -1,0 +1,116 @@
+{
+  "section": "Artifacts and data processing with Argo Workflows",
+  "title": "Artifacts and data processing with Argo Workflows: Section Quiz",
+  "questions": [
+    {
+      "question": "A template writes its results to /data/out.csv, and a later step needs that file. How do you declare the file in the producing template?",
+      "options": [
+        "Under outputs.parameters, with valueFrom.path set to /data/out.csv",
+        "Under inputs.artifacts, with a name and the path /data/out.csv",
+        "Under outputs.artifacts, with a name and the path /data/out.csv",
+        "Under spec.volumes, with a hostPath volume that points at /data"
+      ],
+      "correct_index": 2,
+      "explanation": "Files a template produces are declared under outputs.artifacts with a name and the path where the file is when the main container ends. An output parameter reads a short value from a file, so it isn't meant for passing a whole CSV file."
+    },
+    {
+      "question": "In a steps template, step print-report needs the artifact report produced by step write-report. What goes in print-report's arguments?",
+      "options": [
+        "An artifact named report with from: \"{{tasks.write-report.outputs.artifacts.report}}\"",
+        "An artifact named report with value: \"{{steps.write-report.outputs.result}}\"",
+        "A parameter named report with value: \"{{steps.write-report.outputs.artifacts.report}}\"",
+        "An artifact named report with from: \"{{steps.write-report.outputs.artifacts.report}}\""
+      ],
+      "correct_index": 3,
+      "explanation": "Artifacts are passed under arguments.artifacts with from and the steps prefix in a steps template. The tasks prefix is only for DAG templates, and outputs.result is a step's standard output, not a file."
+    },
+    {
+      "question": "An administrator wants one default artifact repository for every namespace in the installation. Where is it configured?",
+      "options": [
+        "In the artifactRepository key of the workflow-controller-configmap",
+        "In the spec.artifactGC block of a ClusterWorkflowTemplate for all namespaces",
+        "In the command-line arguments of the argo-server Deployment",
+        "In an annotation on the metadata of every submitted Workflow"
+      ],
+      "correct_index": 0,
+      "explanation": "The installation-wide default lives in the workflow-controller-configmap under artifactRepository. A namespace's artifact-repositories ConfigMap or a workflow's artifactRepositoryRef can override it, but the Argo Server's arguments don't configure artifact storage."
+    },
+    {
+      "question": "An output artifact sets only s3.key: reports/today.txt, with no bucket, endpoint or credentials. What happens when the step finishes?",
+      "options": [
+        "The workflow fails validation because the bucket name is missing",
+        "It uses the bucket and credentials of the configured repository",
+        "Argo creates a new bucket named after the workflow and uploads it there",
+        "The file is kept on the node's local disk instead of in any bucket"
+      ],
+      "correct_index": 1,
+      "explanation": "This is a key-only artifact: it inherits the bucket, endpoint and credentials from the configured artifact repository. Key-only artifacts are valid and recommended, so the workflow does not fail validation."
+    },
+    {
+      "question": "You want a workflow's temporary artifacts deleted as soon as it finishes, but its final report kept. What do you set?",
+      "options": [
+        "volumeClaimGC strategy OnWorkflowCompletion in the spec, and a keyFormat on the report",
+        "artifactGC strategy OnWorkflowCompletion in the spec, and strategy Never on the report",
+        "artifactGC strategy OnWorkflowDeletion in the spec, and archive none on the report file",
+        "podGC strategy OnPodCompletion in the spec, and a ttlStrategy on the report step"
+      ],
+      "correct_index": 1,
+      "explanation": "OnWorkflowCompletion deletes artifacts when the workflow finishes, and an artifact-level artifactGC strategy of Never overrides it for the report. OnWorkflowDeletion would wait until the Workflow resource is deleted."
+    },
+    {
+      "question": "A step produces a 200 MB CSV file for the next step. Why should it be an artifact rather than an output parameter?",
+      "options": [
+        "Parameters live in the Workflow resource, which has a size limit",
+        "Parameters can only be passed into a workflow at submit time",
+        "Artifacts are always faster than parameters, even for short values",
+        "Output parameters can only hold numbers, never text"
+      ],
+      "correct_index": 0,
+      "explanation": "Parameter values are stored inside the Workflow resource, which must stay small, so they suit short strings and small JSON. Artifacts go to the artifact repository and can hold files of any size, though they are not faster for short values."
+    },
+    {
+      "question": "Four parallel steps mount a ReadWriteOnce PVC created from volumeClaimTemplates. On a multi-node cluster, some of their pods stay Pending. What is the cause?",
+      "options": [
+        "volumeClaimTemplates create a separate claim for each step pod",
+        "The default volumeClaimGC deleted the claim before the steps ran",
+        "A ReadWriteOnce volume attaches to only one node at a time",
+        "Steps that run in parallel can never mount the same volume"
+      ],
+      "correct_index": 2,
+      "explanation": "ReadWriteOnce allows read-write use from a single node, so pods scheduled on other nodes wait. Use ReadWriteMany storage or pass the data as artifacts; volumeClaimTemplates create one claim per workflow, not per step."
+    },
+    {
+      "question": "A step's script sometimes exits with code 1. It has retryStrategy with limit: \"3\" and no retryPolicy. What happens when it fails?",
+      "options": [
+        "It is retried only if Argo decides the error looks transient",
+        "It is retried again and again, without limit, until it succeeds",
+        "It is not retried at all, because the default retryPolicy is OnError",
+        "It is retried up to three more times, as the default is OnFailure"
+      ],
+      "correct_index": 3,
+      "explanation": "Without an expression, the default retryPolicy is OnFailure, which retries when the main container fails, and limit 3 allows three retries after the first try. OnError would only cover Argo's own errors and init or wait container failures."
+    },
+    {
+      "question": "Your team wants a chat message after every run with its result, whether the workflow succeeds, fails or errors. What do you add?",
+      "options": [
+        "A spec.onExit template that reads {{workflow.status}}",
+        "A retryStrategy with retryPolicy Always on the last step",
+        "A last DAG task that depends on every other task",
+        "A when condition on the last step that checks for success"
+      ],
+      "correct_index": 0,
+      "explanation": "The exit handler named in spec.onExit always runs at the end, and {{workflow.status}} tells it Succeeded, Failed or Error. A last DAG task would not run when an earlier task fails."
+    },
+    {
+      "question": "A split step prints a JSON list of 50 file names. A map step must run once per file, and a reduce step only after all of them. What do you write?",
+      "options": [
+        "withSequence on map with count set to 50, and reduce depending on split",
+        "withParam on map reading split's output, and reduce depending on map",
+        "withItems on map listing the names, and reduce depending on split",
+        "parallelism 50 on the workflow, and a when condition on reduce"
+      ],
+      "correct_index": 1,
+      "explanation": "withParam fans out over a JSON list produced at run time, one pod per item, and a task that depends on the fanned-out map waits for all its items. withItems needs a list fixed in the YAML, so it can't read the split step's output."
+    }
+  ]
+}

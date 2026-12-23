@@ -1,0 +1,470 @@
+{
+  "course_slug": "capa-argo-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/capa-argo-exam-prep",
+  "lesson_title": "The reconciliation loop: polling, webhooks, caching and timeouts",
+  "course_title": "Certified Argo Project Associate (CAPA) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "The reconciliation loop: polling, webhooks, caching and timeouts",
+    "description": "Argo CD reconciles each application on a timer of 120 seconds plus up to 60 seconds of jitter, so without a webhook it notices a commit within about three minutes. You will see how Git webhooks trigger an immediate refresh, how the repo server caches manifests and what a hard refresh does, and how the manifest-generate-paths annotation helps monorepos. You will also see how self-heal timing and controller sharding fit in.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/capa-argo-exam-prep\n\nBrand: WebMagic Informatica\n\n#ArgoCD #GitOps #Kubernetes #WebMagicInformatica",
+    "tags": [
+      "Argo CD reconciliation",
+      "timeout.reconciliation",
+      "Argo CD webhook",
+      "Argo CD hard refresh",
+      "manifest-generate-paths",
+      "Argo CD polling interval",
+      "GitOps",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "gitops-argo-reconciliation-loop",
+    "title": "The reconciliation loop: polling, webhooks, caching and timeouts",
+    "subtitle": "When Argo CD notices a change, and how to make it faster or cheaper",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You push a commit, open Argo CD, and the app still shows the old revision. A minute later it changes. Nothing is broken. Argo CD simply hasn't looked yet."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Here you'll see when Argo CD looks at Git, what it caches, and how to make it react faster or do less work."
+      },
+      {
+        "id": "l1",
+        "scene": "loop",
+        "emo": "calm",
+        "text": "For each Application, the controller runs the same loop. First it refreshes: it finds the latest commit and asks the repo server for the manifests."
+      },
+      {
+        "id": "l2",
+        "scene": "loop",
+        "emo": "calm",
+        "text": "Then it compares those manifests with the live cluster, and sets the sync status and the health status."
+      },
+      {
+        "id": "l3",
+        "scene": "loop",
+        "emo": "calm",
+        "text": "If automated sync is on and the app is out of sync, it syncs."
+      },
+      {
+        "id": "l4",
+        "scene": "loop",
+        "emo": "calm",
+        "text": "Three things start a refresh: a timer, a webhook from your Git provider, or someone pressing Refresh."
+      },
+      {
+        "id": "p1",
+        "scene": "timer",
+        "emo": "calm",
+        "text": "The timer is set by timeout dot reconciliation in the argo C D C M ConfigMap. The default is one hundred and twenty seconds.",
+        "cap": "The timer is set by timeout.reconciliation in the argocd-cm ConfigMap. The default is 120 seconds."
+      },
+      {
+        "id": "p2",
+        "scene": "timer",
+        "emo": "calm",
+        "text": "On top of that, Argo CD adds a random jitter of up to sixty seconds. So without a webhook, a new commit is noticed within about three minutes.",
+        "cap": "On top of that, Argo CD adds a random jitter of up to 60 seconds. So without a webhook, a new commit is noticed within about three minutes."
+      },
+      {
+        "id": "p3",
+        "scene": "timer",
+        "emo": "calm",
+        "text": "The jitter spreads the work out, so hundreds of apps don't all ask the repo server at the same moment."
+      },
+      {
+        "id": "p4",
+        "scene": "timer",
+        "emo": "calm",
+        "text": "You can set the timer to zero to stop polling, but that's risky. If a webhook is lost, nothing would notice the change."
+      },
+      {
+        "id": "w1",
+        "scene": "webhook",
+        "emo": "calm",
+        "text": "To react at once, add a webhook in your Git provider, such as GitHub, GitLab or Bitbucket. It calls Argo CD's webhook endpoint on every push."
+      },
+      {
+        "id": "w2",
+        "scene": "webhook",
+        "emo": "calm",
+        "text": "Protect it with a shared secret, stored in the argo C D secret Secret. Argo CD then refreshes the apps that use that repository straight away.",
+        "cap": "Protect it with a shared secret, stored in the argocd-secret Secret. Argo CD then refreshes the apps that use that repository straight away."
+      },
+      {
+        "id": "w2b",
+        "scene": "webhook",
+        "emo": "calm",
+        "text": "So the delay between a push and a sync drops from minutes to seconds, which matters when people are waiting for a fix to go out."
+      },
+      {
+        "id": "w3",
+        "scene": "webhook",
+        "emo": "calm",
+        "text": "Polling keeps running as a safety net. Many teams make the timer longer once their webhooks work."
+      },
+      {
+        "id": "c1",
+        "scene": "cache",
+        "emo": "calm",
+        "text": "Rendering a big Helm chart takes time, so the repo server caches the rendered manifests, keyed by the commit."
+      },
+      {
+        "id": "c2",
+        "scene": "cache",
+        "emo": "calm",
+        "text": "A normal refresh checks Git for a new commit and compares again. If the commit hasn't changed, it reuses the cache, so it's cheap."
+      },
+      {
+        "id": "c3",
+        "scene": "cache",
+        "emo": "calm",
+        "text": "A hard refresh also throws the cached manifests away and renders them again. Use it when the output can change without a new commit, for example a chart dependency."
+      },
+      {
+        "id": "c4",
+        "scene": "cache",
+        "emo": "calm",
+        "text": "You can ask for either one with the Refresh button in the UI, or from the CLI with the refresh or hard refresh flags on argocd app get.",
+        "say": "You can ask for either one with the Refresh button in the U I, or from the C L I with the refresh or hard refresh flags on argo C D app get."
+      },
+      {
+        "id": "m1",
+        "scene": "monorepo",
+        "emo": "calm",
+        "text": "Monorepos have a catch. Every commit changes the commit ID, so every app in the repository would render again, even when its folder didn't change."
+      },
+      {
+        "id": "m2",
+        "scene": "monorepo",
+        "emo": "calm",
+        "text": "The manifest generate paths annotation fixes that. It lists the paths the app depends on, and a dot means the app's own path."
+      },
+      {
+        "id": "m3",
+        "scene": "monorepo",
+        "emo": "calm",
+        "text": "Now a commit that only touches another team's folder leaves this app alone, and a commit to its own or the shared folder renders it again."
+      },
+      {
+        "id": "s1",
+        "scene": "selfheal",
+        "emo": "calm",
+        "text": "Self-heal has its own timing. When the cluster drifts, the controller waits a short timeout before it syncs again, and it backs off if the drift keeps coming back."
+      },
+      {
+        "id": "s2",
+        "scene": "selfheal",
+        "emo": "calm",
+        "text": "If an app syncs over and over, look for another controller changing the same field, like an autoscaler setting replicas. The fix is usually an ignore differences rule."
+      },
+      {
+        "id": "s3",
+        "scene": "selfheal",
+        "emo": "calm",
+        "text": "And with many clusters, you can run more controller replicas. The clusters are split into shards, and each replica reconciles only its own shard."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. There's no webhook, and the settings are the defaults. You push a commit. Roughly how long until Argo CD notices it?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Up to about three minutes. The timer is one hundred and twenty seconds, plus up to sixty seconds of jitter.",
+        "cap": "Up to about three minutes. The timer is 120 seconds, plus up to 60 seconds of jitter."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, each reconciliation refreshes, compares and, when automated, syncs. By default it polls Git about every three minutes."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "A webhook makes Argo CD refresh at once, and a hard refresh also clears the manifest cache."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "In a monorepo, manifest generate paths skips unrelated commits, and constant self-heal syncs point to a missing ignore rule."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next time an app seems slow to notice a commit, check the webhook and the timer before anything else."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "The reconciliation loop: polling, webhooks, caching and timeouts",
+        "items": [
+          "When Argo CD notices a change, and how to make it faster or cheaper"
+        ],
+        "cues": []
+      },
+      {
+        "id": "loop",
+        "template": "diagram",
+        "title": "One reconciliation",
+        "items": [
+          "Controller -> Repo server: manifests for the commit",
+          "Controller -> Compare: desired vs live",
+          "Compare -> Sync: if automated",
+          "Timer -> Controller",
+          "Webhook -> Controller"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "repo",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "compares",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "automated",
+            "action": "show"
+          },
+          {
+            "line": "l4",
+            "keyword": "timer",
+            "action": "show"
+          },
+          {
+            "line": "l4",
+            "keyword": "webhook",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "timer",
+        "template": "bullets",
+        "title": "The timer: polling Git",
+        "items": [
+          "`timeout.reconciliation`: **120s** by default",
+          "Plus **jitter** of up to 60s",
+          "A new commit is seen within **about 3 minutes**",
+          "**0** turns polling off: risky"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "default",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "jitter",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "noticed",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "zero",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "webhook",
+        "template": "bullets",
+        "title": "Webhooks: react at once",
+        "items": [
+          "Git provider calls **/api/webhook** on a push",
+          "Shared **secret** in `argocd-secret`",
+          "Polling stays as a **safety net**"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "webhook",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "secret",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "safety",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "cache",
+        "template": "compare",
+        "title": "Refresh and hard refresh",
+        "items": [
+          "Refresh | Hard refresh",
+          "Checks Git for a new commit | Also clears the cached manifests",
+          "Reuses the cache if nothing changed | Renders the manifests again",
+          "Normal use | Output changed without a commit"
+        ],
+        "cues": [
+          {
+            "line": "c2",
+            "keyword": "checks",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "reuses",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "dependency",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "monorepo",
+        "template": "code",
+        "title": "Monorepos: manifest-generate-paths",
+        "items": [
+          "`.` = the app's own path",
+          "Unrelated commits keep the cache"
+        ],
+        "code": "metadata:\n  name: billing\n  annotations:\n    argocd.argoproj.io/manifest-generate-paths: .;../shared\n\nspec:\n  source:\n    repoURL: https://github.com/my-org/platform.git\n    path: apps/billing",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "m2",
+            "keyword": "annotation",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "folder",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "selfheal",
+        "template": "bullets",
+        "title": "Self-heal timing and scale",
+        "items": [
+          "Self-heal waits a **short timeout** and backs off",
+          "Endless syncs: add **ignoreDifferences**",
+          "Many clusters: **shard** the controller"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "timeout",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "ignore",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "shards",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "No webhook, default settings. How long until Argo CD notices a new commit?",
+        "items": [
+          "At once, on the push",
+          "Up to about 3 minutes",
+          "Up to about 10 minutes",
+          "Only after a manual refresh"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "minutes",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Refresh, compare, then sync if **automated**",
+          "Polls Git about every **3 minutes**",
+          "**Webhook** for instant refresh",
+          "**Hard refresh** clears the manifest cache",
+          "**manifest-generate-paths** for monorepos"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "refreshes",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "polls",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "webhook",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "hard",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "manifest",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

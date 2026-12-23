@@ -1,0 +1,116 @@
+{
+  "section": "Argo Workflows fundamentals",
+  "title": "Argo Workflows fundamentals: Section Quiz",
+  "questions": [
+    {
+      "question": "A team moves a five-step nightly job into an Argo Workflow. When the workflow runs, what does each container step run as?",
+      "options": [
+        "Its own pod, created by the workflow controller",
+        "A container added to the Argo Server pod",
+        "A thread inside the workflow controller process",
+        "One shared pod that runs the steps in turn"
+      ],
+      "correct_index": 0,
+      "explanation": "Each step runs as a container in its own pod, and the workflow controller creates those pods as the run moves forward. The Argo Server only serves the API and UI; it does not run steps."
+    },
+    {
+      "question": "Which job is a typical fit for Argo Workflows rather than for a single Kubernetes Deployment?",
+      "options": [
+        "Holding a database's data on a volume",
+        "A nightly ETL pipeline with dependent steps",
+        "Balancing traffic across several service pods",
+        "Serving a website that must stay up all day"
+      ],
+      "correct_index": 1,
+      "explanation": "Argo Workflows runs multi-step jobs such as ETL, CI/CD, machine learning pipelines and batch work. A long-running web service is a Deployment's job, not a workflow's."
+    },
+    {
+      "question": "You submit a Workflow and nothing else changes in the cluster. Which component notices it and creates the pod for its first step?",
+      "options": [
+        "The workflow controller",
+        "The Argo Server",
+        "The argo CLI on your laptop",
+        "The Kubernetes Job controller"
+      ],
+      "correct_index": 0,
+      "explanation": "The workflow controller watches Workflow resources, creates pods for steps that are ready and records their results in the status. The argo CLI only creates the Workflow object; it does not create the pods."
+    },
+    {
+      "question": "A step's main container exits successfully, but its output artifact never reaches the artifact repository. Which container in the step pod was responsible for saving it?",
+      "options": [
+        "The main container",
+        "The init container",
+        "The wait container",
+        "The agent container"
+      ],
+      "correct_index": 2,
+      "explanation": "The wait container runs beside main and, once main finishes, saves output parameters and artifacts and can upload logs. The init container works before main starts, fetching inputs."
+    },
+    {
+      "question": "Your ttlStrategy deletes Workflows one day after they finish, but auditors want to see runs from last quarter. What should you configure?",
+      "options": [
+        "A longer activeDeadlineSeconds on each Workflow",
+        "The workflow archive with PostgreSQL or MySQL",
+        "podGC with the OnWorkflowSuccess strategy",
+        "archiveLogs on the artifact repository only"
+      ],
+      "correct_index": 1,
+      "explanation": "The workflow archive stores finished Workflows in a PostgreSQL or MySQL database, so they stay visible after they are deleted from the cluster. archiveLogs only keeps pod logs in the artifact repository, not the Workflow records."
+    },
+    {
+      "question": "A Workflow sets spec.arguments.parameters with message: hello. How do you run it once with the value capa without editing the file?",
+      "options": [
+        "kubectl apply -f wf.yaml -p message=capa",
+        "argo submit wf.yaml --entrypoint capa",
+        "argo submit wf.yaml -p message=capa",
+        "argo resubmit wf.yaml --message capa"
+      ],
+      "correct_index": 2,
+      "explanation": "The -p flag on argo submit overrides a workflow parameter at submit time. kubectl has no -p flag for workflow parameters, and --entrypoint changes the first template, not a value."
+    },
+    {
+      "question": "A Workflow has templates named main, build and test, listed in that order. What decides which one runs first?",
+      "options": [
+        "The template whose name sorts first",
+        "The first template listed in spec.templates",
+        "The template with no input parameters",
+        "The template named in spec.entrypoint"
+      ],
+      "correct_index": 3,
+      "explanation": "spec.entrypoint names the template the controller runs first; everything else runs only because the entrypoint calls it. The order of spec.templates does not matter."
+    },
+    {
+      "question": "A step must run five lines of Python and pass the printed number to the next step. You do not want to build an image. Which template type fits?",
+      "options": [
+        "A resource template with a Python manifest",
+        "An HTTP template that posts the code",
+        "A suspend template followed by a container",
+        "A script template with the code in source"
+      ],
+      "correct_index": 3,
+      "explanation": "A script template is a container plus inline source, and its standard output becomes outputs.result for the next step. A resource template creates Kubernetes objects; it does not run code."
+    },
+    {
+      "question": "A step must create a Kubernetes Job and wait until the Job reports success before the workflow continues. Which template type fits best?",
+      "options": [
+        "A resource template with a successCondition",
+        "An HTTP template calling the API server",
+        "A container template running the Job's image",
+        "A suspend template with a duration"
+      ],
+      "correct_index": 0,
+      "explanation": "A resource template creates the object with action create, and successCondition and failureCondition make the step wait for the Job's status. A suspend with a duration only waits for a fixed time, whatever the Job does."
+    },
+    {
+      "question": "Your cluster is full of old workflow pods, and finished Workflows are never removed. Which pair of spec fields fixes both problems?",
+      "options": [
+        "activeDeadlineSeconds and parallelism",
+        "podGC and ttlStrategy",
+        "retryStrategy and podGC",
+        "ttlStrategy and volumeClaimTemplates"
+      ],
+      "correct_index": 1,
+      "explanation": "podGC deletes pods, for example with the OnPodCompletion strategy, and ttlStrategy deletes finished Workflows, for example with secondsAfterCompletion. Nothing is deleted by default; activeDeadlineSeconds and parallelism limit running work instead."
+    }
+  ]
+}

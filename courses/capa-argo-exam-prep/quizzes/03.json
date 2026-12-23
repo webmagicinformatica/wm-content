@@ -1,0 +1,116 @@
+{
+  "section": "Synchronizing applications with Argo CD",
+  "title": "Synchronizing applications with Argo CD: Section Quiz",
+  "questions": [
+    {
+      "question": "A teammate asks what the difference is between an Argo CD application's sync status and its health status. Which answer is correct?",
+      "options": [
+        "Sync status compares the live state with Git; health status says whether the resources work",
+        "Sync status reports the last sync operation; health status reports the repo server's connection",
+        "Sync status says whether the resources work; health status compares the live state with Git",
+        "Both report the same comparison, but health status is only updated during a sync operation"
+      ],
+      "correct_index": 0,
+      "explanation": "Sync status (Synced, OutOfSync, Unknown) compares the cluster with Git, while health status (Healthy, Progressing, Degraded and others) describes whether the running resources work. Swapping the two is the most common mistake; they are independent of each other."
+    },
+    {
+      "question": "An application shows Synced and Degraded after a commit that changed the Deployment's image tag. What is the most likely situation?",
+      "options": [
+        "Someone edited the Deployment by hand after the sync, and self-heal is turned off",
+        "The application uses manual sync, so the new image tag has not been applied yet",
+        "Argo CD could not reach the Git repository, so it kept the previous state",
+        "Git was applied as written, but the new pods fail, for example because the image can't be pulled"
+      ],
+      "correct_index": 3,
+      "explanation": "Synced means the cluster matches Git, so the change was applied; Degraded means the workload is failing, such as pods that can't pull a wrong image tag. A manual edit or an unapplied commit would make the app OutOfSync, not Synced."
+    },
+    {
+      "question": "An application has automated sync turned on with no other settings. You delete a Service manifest from Git and push. What happens to the Service in the cluster?",
+      "options": [
+        "Argo CD deletes it within about three minutes, because automated sync always prunes",
+        "It keeps running and the app shows OutOfSync, because prune is off by default",
+        "It keeps running and the app shows Synced, because Argo CD stops tracking it",
+        "Argo CD deletes it at once, because a deleted file triggers a hard refresh"
+      ],
+      "correct_index": 1,
+      "explanation": "Prune is off by default for safety, so automated sync leaves the Service running and marks it as needing pruning, which makes the app OutOfSync. Only prune: true, or a manual sync with prune, deletes it."
+    },
+    {
+      "question": "An application uses automated sync with selfHeal: true. An engineer runs kubectl scale to change the replicas of one of its Deployments. What does Argo CD do?",
+      "options": [
+        "It updates the manifest in Git to match the new replica count",
+        "It marks the app OutOfSync and waits for someone to sync it by hand",
+        "It deletes the Deployment and creates it again from the manifest in Git",
+        "It syncs again and puts the replica count back to the value in Git"
+      ],
+      "correct_index": 3,
+      "explanation": "Self-heal makes automated sync react to drift in the cluster, so Argo CD syncs again and restores the value from Git after a short delay. Without self-heal, the app would only be marked OutOfSync. Argo CD never writes changes back to Git."
+    },
+    {
+      "question": "A team pushes a commit to an application with automated sync and no Git webhook. Roughly how long can it take Argo CD to notice the commit, and how can they make it react at once?",
+      "options": [
+        "About three minutes, because it polls Git every 120 seconds plus jitter; a Git webhook makes it immediate",
+        "About thirty minutes, because it polls Git every 1,800 seconds; the PruneLast option makes it immediate",
+        "About one minute, because it polls Git every 60 seconds; the selfHeal setting makes it immediate",
+        "About ten minutes, because it polls Git every 600 seconds; a hard refresh setting makes it immediate"
+      ],
+      "correct_index": 0,
+      "explanation": "The default timeout.reconciliation is 120 seconds with up to 60 seconds of jitter, so about three minutes at most; a webhook from the Git provider triggers a refresh at once. Self-heal reacts to cluster drift, not to new commits."
+    },
+    {
+      "question": "A new application fails its first sync with a 'namespace not found' error, and a large CRD in it is too big for the last-applied-configuration annotation. Which sync options fix the two problems?",
+      "options": [
+        "PruneLast=true for the namespace and ApplyOutOfSyncOnly=true for the CRD",
+        "CreateNamespace=true for the namespace and ServerSideApply=true for the CRD",
+        "Replace=true for the namespace and Validate=false for the CRD",
+        "FailOnSharedResource=true for the namespace and Prune=false for the CRD"
+      ],
+      "correct_index": 1,
+      "explanation": "CreateNamespace=true creates the destination namespace, and ServerSideApply=true uses server-side apply, which does not need the size-limited annotation. Validate=false only skips schema validation and doesn't solve the annotation size limit."
+    },
+    {
+      "question": "An application has a PreSync migration Job, normal Deployments and a PostSync smoke-test Job. In what order does a successful sync run them?",
+      "options": [
+        "The Deployments first, then the PreSync Job, then the PostSync Job",
+        "All three at once, with the Jobs retried until the Deployments are healthy",
+        "The PreSync Job, then the Deployments in the Sync phase, then the PostSync Job",
+        "The PostSync Job, then the PreSync Job, then the Deployments in the Sync phase"
+      ],
+      "correct_index": 2,
+      "explanation": "A sync runs PreSync hooks first, then applies the normal resources in the Sync phase, and runs PostSync hooks only after the Sync phase succeeded and everything is Healthy. SyncFail hooks run only when the sync fails."
+    },
+    {
+      "question": "Three resources are in the same sync phase. One has argocd.argoproj.io/sync-wave: \"2\", one has \"-1\", and one has no sync-wave annotation. Which one is applied first?",
+      "options": [
+        "The resource with no annotation, because unannotated resources always go first",
+        "They are all applied together, because waves only matter between phases",
+        "The resource in wave -1, because lower waves go first and the default is 0",
+        "The resource in wave 2, because higher waves have higher priority"
+      ],
+      "correct_index": 2,
+      "explanation": "Within a phase, Argo CD applies the lowest wave first, and a resource without the annotation is in wave 0, so wave -1 goes first, then 0, then 2. Each wave must be healthy before the next one starts."
+    },
+    {
+      "question": "A PreSync hook Job has a fixed name and no argocd.argoproj.io/hook-delete-policy annotation. What happens to it on the next sync?",
+      "options": [
+        "The old Job was deleted when it succeeded, because HookSucceeded is the default",
+        "The old Job is deleted just before the new one is created, because BeforeHookCreation is the default",
+        "The old Job was deleted when it failed, because HookFailed is the default",
+        "The old Job is kept and the new one fails, because two Jobs can't share a name"
+      ],
+      "correct_index": 1,
+      "explanation": "With no deletion policy, Argo CD uses BeforeHookCreation, which deletes the existing hook just before it creates the new one. HookSucceeded is a common choice, but it applies only when you set it."
+    },
+    {
+      "question": "A HorizontalPodAutoscaler changes a Deployment's replicas, the app keeps turning OutOfSync, and each sync scales the Deployment back. What should you add to the Application?",
+      "options": [
+        "ignoreDifferences for /spec/replicas, plus the RespectIgnoreDifferences=true sync option",
+        "selfHeal: true under syncPolicy.automated, so drift is corrected quickly",
+        "The Replace=true sync option, so the Deployment is recreated on every sync",
+        "A hard refresh after every scale-up, so the manifest cache is rendered again"
+      ],
+      "correct_index": 0,
+      "explanation": "ignoreDifferences with the JSON pointer /spec/replicas stops the replicas from marking the app OutOfSync, and RespectIgnoreDifferences=true makes a sync leave that field alone. Self-heal would make the fight with the HPA worse."
+    }
+  ]
+}

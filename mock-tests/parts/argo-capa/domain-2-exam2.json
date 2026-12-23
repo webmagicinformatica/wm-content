@@ -1,0 +1,470 @@
+[
+  {
+    "exam": 2,
+    "objective": "Argo CD: Understand Argo CD Fundamentals",
+    "type": "single",
+    "prompt": "A company connects Argo CD to its corporate single sign-on. Every employee who logs in should be able to see all Applications, but only users mapped to specific roles may sync or change anything. Which configuration gives every authenticated user read-only access?",
+    "options": [
+      "Set `policy.default: role:readonly` in the `argocd-rbac-cm` ConfigMap",
+      "Set `users.anonymous.enabled: \"true\"` in the `argocd-cm` ConfigMap",
+      "Create a project role in each `AppProject` and issue JWT tokens to users",
+      "Add `get` permissions for every user to the `argocd-secret` Secret"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Argo CD RBAC lives in the **`argocd-rbac-cm`** ConfigMap. `policy.default` names the role that every authenticated user falls back to, and the built-in **`role:readonly`** grants read-only access to all resources. Specific users or SSO groups can then be bound to stronger roles in `policy.csv`.\n\n- Enabling anonymous access gives the default role to people who have *not* logged in, which is the opposite of the requirement.\n- Project roles with JWT tokens are meant for automation such as CI pipelines, not for every SSO user.\n- `argocd-secret` holds credentials and keys; it does not hold RBAC policy.",
+    "references": [
+      {
+        "title": "RBAC configuration",
+        "url": "https://argo-cd.readthedocs.io/en/stable/operator-manual/rbac/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo CD: Understand Argo CD Fundamentals",
+    "type": "single",
+    "prompt": "A CI pipeline must be able to trigger syncs of the Applications in the `team-a` project, but it must not be able to change their source or destination, and it must not have access to other projects. The team does not want to create a user account for the pipeline. What should they configure?",
+    "options": [
+      "A role in the `team-a` AppProject with a sync policy, and a JWT token from `argocd proj role create-token`",
+      "The built-in `admin` account, with its password stored as a secret in the CI system",
+      "A local user in `argocd-cm` bound to `role:admin`, with an API token for the pipeline",
+      "A Git webhook secret in `argocd-secret`, shared with the CI system for its sync calls"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Project roles** give automation scoped access to the Applications of one project. A role in `team-a` can be granted a policy that allows only `sync` on the project's Applications, and `argocd proj role create-token` issues a JWT token for it, with no user account needed.\n\n- The `admin` account and a local user bound to `role:admin` both have unrestricted access to every project.\n- A webhook secret only authenticates webhook events from the Git provider; it cannot be used to call the sync API.",
+    "references": [
+      {
+        "title": "Projects",
+        "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/projects/"
+      },
+      {
+        "title": "RBAC configuration",
+        "url": "https://argo-cd.readthedocs.io/en/stable/operator-manual/rbac/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo CD: Understand Argo CD Fundamentals",
+    "type": "multiple",
+    "prompt": "An Argo CD administrator is reviewing which component does what in an installation. Which two responsibilities belong to the Argo CD API server (`argocd-server`)? (Choose two.)",
+    "options": [
+      "Enforcing RBAC for requests from the web UI, the CLI and CI systems",
+      "Receiving and forwarding Git webhook events",
+      "Rendering Helm charts and Kustomize overlays into manifests",
+      "Comparing live cluster state with the target state to detect drift",
+      "Creating Applications from the generators of ApplicationSets"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "The API server is the gRPC/REST server behind the web UI, the CLI and CI systems. Its responsibilities include **RBAC enforcement**, authentication and delegation to identity providers, invoking operations such as sync and rollback, credential management, and acting as the **listener and forwarder for Git webhook events**.\n\n- Rendering manifests is the job of the repository server.\n- Comparing live and target state and detecting `OutOfSync` is the job of the application controller.\n- ApplicationSets are processed by the ApplicationSet controller.",
+    "references": [
+      {
+        "title": "Architectural overview",
+        "url": "https://argo-cd.readthedocs.io/en/stable/operator-manual/architecture/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo CD: Understand Argo CD Fundamentals",
+    "type": "single",
+    "prompt": "A platform team manages Argo CD declaratively from Git and wants to register a new workload cluster the same way, without running `argocd cluster add`. How should they register the cluster?",
+    "options": [
+      "Create a Secret in the Argo CD namespace labelled `argocd.argoproj.io/secret-type: cluster` with `name`, `server` and `config`",
+      "Create a ConfigMap in the Argo CD namespace named `argocd-clusters` with one key per cluster API server",
+      "Add the cluster's API server URL to the `destinations` of an AppProject, which registers it on first sync",
+      "Create an Application whose `destination.server` points at the new cluster, which adds its credentials"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Argo CD stores cluster credentials in Secrets. A Secret in the Argo CD namespace with the label **`argocd.argoproj.io/secret-type: cluster`** and the data fields `name`, `server` and `config` (credentials and TLS settings) registers the cluster declaratively.\n\n- There is no `argocd-clusters` ConfigMap.\n- Project `destinations` only allow deployments to clusters; they hold no credentials and register nothing.\n- An Application that targets an unregistered server fails, because Argo CD has no credentials for it.",
+    "references": [
+      {
+        "title": "Declarative setup",
+        "url": "https://argo-cd.readthedocs.io/en/stable/operator-manual/declarative-setup/"
+      },
+      {
+        "title": "Cluster management",
+        "url": "https://argo-cd.readthedocs.io/en/stable/operator-manual/cluster-management/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo CD: Synchronize Applications Using Argo CD",
+    "type": "single",
+    "prompt": "An Application has automated sync with `prune: true`. The team moves every manifest of the Application to a new repository, so its path in the old repository is now empty, and they want the automated sync to remove all of the old resources. Instead, the automated sync refuses to prune them. What must they add?",
+    "options": [
+      "`allowEmpty: true` under `syncPolicy.automated`",
+      "`selfHeal: true` under `syncPolicy.automated`",
+      "The `PrunePropagationPolicy=orphan` sync option",
+      "The `Replace=true` sync option on the Application"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Automated sync with pruning has a built-in protection: it will not prune when the target state contains **no resources at all**, to guard against an accidental empty commit. Setting **`allowEmpty: true`** in the automated policy lets it delete every resource.\n\n- `selfHeal` reverts drift in the cluster; it does not lift the empty-target protection.\n- `PrunePropagationPolicy=orphan` changes how dependents are handled when a resource is pruned, and orphaning is not what the team wants.\n- `Replace=true` changes how resources are applied, not whether an empty target may be pruned.",
+    "references": [
+      {
+        "title": "Automated sync policy",
+        "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo CD: Synchronize Applications Using Argo CD",
+    "type": "single",
+    "prompt": "An Application with automated sync and pruning manages a `PersistentVolumeClaim` that holds data. A refactoring will drop the claim from the manifests for a while, and the team must make sure that Argo CD never deletes this claim through pruning, while all other resources are still pruned as usual. What should they do?",
+    "options": [
+      "Annotate the claim with `argocd.argoproj.io/sync-options: Prune=false`",
+      "Annotate the claim with `argocd.argoproj.io/sync-options: PruneLast=true`",
+      "Set `prune: false` in the automated sync policy of the Application",
+      "Annotate the claim with `argocd.argoproj.io/compare-options: IgnoreExtraneous`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The **`Prune=false`** sync option on a single resource stops Argo CD from pruning that object, and a resource-level setting overrides the Application's prune policy. The Application then shows `OutOfSync` for the claim, but it is never deleted by a sync.\n\n- `PruneLast=true` still prunes the claim, only at the end of the sync.\n- Turning off `prune` for the whole Application would also stop the other resources from being pruned.\n- `IgnoreExtraneous` only removes the resource from the sync status calculation; it does not protect it from pruning.",
+    "references": [
+      {
+        "title": "Sync options",
+        "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/"
+      },
+      {
+        "title": "Compare options",
+        "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/compare-options/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo CD: Synchronize Applications Using Argo CD",
+    "type": "single",
+    "prompt": "A retailer wants no deployments to its production Applications from Friday 18:00 until Monday 06:00, including automated syncs. Outside that period automated syncs must run as normal. What should the team configure?",
+    "options": [
+      "A `deny` entry in the project's `syncWindows`, with a cron `schedule` and a `duration`",
+      "A `retry` policy with a `backoff.maxDuration` long enough to cover the weekend",
+      "A `PreSync` hook Job that fails whenever the current time falls on a weekend",
+      "A weekly `CronJob` that sets `selfHeal: false` on Friday and turns it back on"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Sync windows** are defined in an AppProject with a `kind` (`allow` or `deny`), a cron `schedule`, a `duration`, and the applications, namespaces or clusters they match. An active `deny` window blocks both automated and manual syncs (manual syncs can be allowed as an override).\n\n- A retry policy only spaces out retries of a failed sync; it does not block syncs.\n- A failing `PreSync` hook would mark every weekend sync as failed, which is a workaround, not a supported scheduling mechanism.\n- Turning off self-heal does not stop automated syncs triggered by new commits.",
+    "references": [
+      {
+        "title": "Sync windows",
+        "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/sync_windows/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo CD: Synchronize Applications Using Argo CD",
+    "type": "single",
+    "prompt": "A team wants a chat notification to be sent by a `Job` whenever a sync of their Application fails, and only then. Successful syncs must not create the Job. How should they annotate it?",
+    "options": [
+      "`argocd.argoproj.io/hook: SyncFail`",
+      "`argocd.argoproj.io/hook: PostSync`",
+      "`argocd.argoproj.io/hook: PreSync`",
+      "`argocd.argoproj.io/hook: Skip`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **`SyncFail`** hook runs only when the sync operation fails, which makes it the place for cleanup and failure notifications.\n\n- `PostSync` hooks run after a *successful* sync, once all resources are healthy.\n- `PreSync` hooks run before the manifests are applied in every sync.\n- `Skip` tells Argo CD not to apply the manifest at all.",
+    "references": [
+      {
+        "title": "Sync phases and waves",
+        "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo CD: Synchronize Applications Using Argo CD",
+    "type": "multiple",
+    "prompt": "During an incident an engineer uses a selective sync to apply only one changed `ConfigMap` of a large Application, instead of syncing all of its resources. Which two statements about this operation are true? (Choose two.)",
+    "options": [
+      "The Application's resource hooks are not run",
+      "The operation is not recorded in the sync history, so it cannot be rolled back to",
+      "Resources that are not selected are pruned if they are missing from Git",
+      "The selected `ConfigMap` is applied in wave `-1`, ahead of the other resources",
+      "Argo CD commits the selected change back to the Git repository"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "A **selective sync** (partial sync) applies only the chosen resources. Hooks are **not** run, and the sync is **not recorded in the history**, so rollback to it is not possible.\n\n- Resources that were not selected are left alone; nothing else is pruned.\n- Sync waves come from annotations on the resources; a selective sync does not move a resource into another wave.\n- Argo CD does not write to Git during a sync; Git stays the source of truth.",
+    "references": [
+      {
+        "title": "Selective sync",
+        "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/selective_sync/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo CD: Use Argo CD Application",
+    "type": "single",
+    "prompt": "A team installs a public Helm chart from `https://charts.example.com` but keeps their own `values.yaml` in a private Git repository. They want one Application that renders the upstream chart with that values file, without copying the chart into their repository. How should they define the Application?",
+    "options": [
+      "Use `sources` with the chart, plus the Git repository with `ref: values`, and list `$values/values.yaml` in `valueFiles`",
+      "Use `source` with the chart, and set `helm.valueFiles` to the full HTTPS URL of `values.yaml` in the Git repository",
+      "Use `sources` with the chart and the Git repository, and let Argo CD merge every `values.yaml` it finds in both",
+      "Use two Applications, one for the chart and one for the values file, and add a sync wave to the values Application"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "With **multiple sources**, a Git source can be given a `ref` name and referenced from a Helm source's `valueFiles` as `$<ref>/<path>`. The chart is pulled from the Helm repository and rendered with the values file from Git.\n\n- A single `source` cannot read value files from a different repository by URL.\n- Argo CD does not merge value files automatically; Helm uses only the files listed in `valueFiles` plus the chart's defaults.\n- A values file is not a Kubernetes manifest, so a separate Application for it would deploy nothing, and waves cannot pass values between Applications.",
+    "references": [
+      {
+        "title": "Multiple sources for an Application",
+        "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/multiple_sources/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo CD: Use Argo CD Application",
+    "type": "single",
+    "prompt": "An Application deploys a custom resource of kind `Database` in the API group `db.example.com`. Its operator sets `status.phase: Ready` once provisioning finishes, but Argo CD does not wait for that before running the next sync wave. The team wants Argo CD to treat the resource as `Progressing` until it is ready. What should they configure?",
+    "options": [
+      "A Lua health check under `resource.customizations.health.db.example.com_Database` in `argocd-cm`",
+      "The `SkipHealthCheck=true` sync option on every `Database` resource in the Application",
+      "An `ignoreDifferences` entry on the Application for the `/status` field of each `Database`",
+      "The sync-wave annotation `\"-1\"` on every `Database` resource, so they are created first"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Argo CD has built-in health checks for standard kinds, and for other kinds a **custom health check** can be written in Lua in the `argocd-cm` ConfigMap under `resource.customizations.health.<group>_<kind>`. It returns `Progressing` until `status.phase` is `Ready`, and later waves then wait for it.\n\n- `SkipHealthCheck=true` does the opposite: the resource counts as synced as soon as it is applied.\n- `ignoreDifferences` affects the diff used for sync status, not health.\n- Moving the resources into an earlier wave does not help when Argo CD cannot tell whether they are healthy.",
+    "references": [
+      {
+        "title": "Resource health",
+        "url": "https://argo-cd.readthedocs.io/en/stable/operator-manual/health/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo CD: Use Argo CD Application",
+    "type": "single",
+    "prompt": "A Kustomize application generates a `ConfigMap` with a hash suffix on every change. Old generated ConfigMaps stay in the cluster for a while, and because they are no longer in the rendered manifests, the Application keeps showing `OutOfSync`. The team wants these leftover ConfigMaps excluded from the sync status. What should they do?",
+    "options": [
+      "Add the annotation `argocd.argoproj.io/compare-options: IgnoreExtraneous` to the generated ConfigMaps",
+      "Add an `ignoreDifferences` entry with the JSON pointer `/data` for every ConfigMap of the Application",
+      "Add the `ApplyOutOfSyncOnly=true` sync option to the Application's `syncPolicy`",
+      "Set `selfHeal: true` in the Application's automated sync policy"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The **`IgnoreExtraneous`** compare option removes resources that are not in the desired state from the Application's sync status, which is the documented approach for resources generated by tools such as Kustomize (for example through `generatorOptions` annotations). It affects only sync status, not health.\n\n- `ignoreDifferences` ignores *fields* of resources that are in Git; it does not hide resources that are not.\n- `ApplyOutOfSyncOnly=true` changes what a sync applies, not how status is computed.\n- Self-heal reacts to drift of managed resources and does not delete extraneous ones.",
+    "references": [
+      {
+        "title": "Compare options",
+        "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/compare-options/"
+      },
+      {
+        "title": "Kustomize",
+        "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/kustomize/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo CD: Use Argo CD Application",
+    "type": "single",
+    "prompt": "An Application manages three resources. A `Deployment` is `Healthy`, an Argo Rollouts `Rollout` is paused and reported as `Suspended`, and a `Service` of type `LoadBalancer` is still waiting for an external address and is `Progressing`. What health status does Argo CD show for the Application?",
+    "options": [
+      "`Progressing`",
+      "`Suspended`",
+      "`Healthy`",
+      "`Degraded`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The Application's health is the **worst health of its immediate child resources**, ordered from most to least healthy as Healthy, Suspended, Progressing, Missing, Degraded, Unknown. Here the worst is `Progressing`, from the Service waiting for its load balancer.\n\n- `Suspended` ranks as healthier than `Progressing`.\n- `Healthy` would need every resource to be healthy.\n- No resource is `Degraded`.",
+    "references": [
+      {
+        "title": "Resource health",
+        "url": "https://argo-cd.readthedocs.io/en/stable/operator-manual/health/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo CD: Configure Argo CD with Helm and Kustomize",
+    "type": "single",
+    "prompt": "A team migrates a Helm release named `payments-prod` to Argo CD. The Application is named `payments`, and the chart's templates use the release name in resource names, so the rendered names change and Argo CD wants to replace every resource. What should the team set?",
+    "options": [
+      "`spec.source.helm.releaseName: payments-prod`",
+      "`spec.source.kustomize.namePrefix: payments-prod`",
+      "`spec.source.chart: payments-prod`",
+      "`spec.destination.name: payments-prod`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "By default Argo CD uses the **Application name as the Helm release name**. Setting `helm.releaseName` renders the chart with the original release name, so resource names stay the same. (The documentation notes that the `app.kubernetes.io/instance` tracking label still uses the Application name unless the tracking label is changed.)\n\n- `kustomize.namePrefix` applies only to Kustomize sources.\n- `chart` names the chart to pull from a Helm repository, not the release.\n- `destination.name` selects the target cluster by name.",
+    "references": [
+      {
+        "title": "Helm",
+        "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/helm/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo CD: Configure Argo CD with Helm and Kustomize",
+    "type": "single",
+    "prompt": "A team wants to deploy version `4.2.0` of the chart `ingress-nginx` straight from the Helm repository `https://charts.example.com`, without storing the chart in Git. How should the Application source be written?",
+    "options": [
+      "`repoURL: https://charts.example.com`, `chart: ingress-nginx`, `targetRevision: 4.2.0`",
+      "`repoURL: https://charts.example.com`, `path: ingress-nginx`, `targetRevision: 4.2.0`",
+      "`repoURL: https://charts.example.com/ingress-nginx`, `targetRevision: HEAD`",
+      "`repoURL: https://charts.example.com`, `chart: ingress-nginx`, `helm.version: 4.2.0`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "For a chart in a Helm repository, the source uses **`chart`** for the chart name and **`targetRevision`** for the chart version, with `repoURL` pointing at the repository.\n\n- `path` is for directories in a Git repository, not charts in a Helm repository.\n- A Helm repository is not a Git repository, so there is no `HEAD` and the chart name is not part of the URL.\n- `helm.version` selects the Helm binary version, not the chart version.",
+    "references": [
+      {
+        "title": "Helm",
+        "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/helm/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo CD: Configure Argo CD with Helm and Kustomize",
+    "type": "single",
+    "prompt": "A Kustomize Application sets `spec.destination.namespace: shop`. The sync fails with `ClusterRoleBinding ... subjects[0].namespace: Required value`, because the namespace is not filled in for every field that needs it. The team wants Kustomize itself to set the namespace on all generated resources. What should they set?",
+    "options": [
+      "`spec.source.kustomize.namespace: shop`",
+      "`spec.destination.namespace: shop` with `CreateNamespace=true`",
+      "`spec.source.kustomize.commonLabels` with a `namespace: shop` entry",
+      "`spec.source.kustomize.namePrefix: shop-`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`spec.destination.namespace` only adds a namespace to resources that lack one, using `kubectl`, and it can miss namespace fields such as the subjects of a `ClusterRoleBinding`. Setting **`spec.source.kustomize.namespace`** makes Kustomize set the namespace fields, and it takes priority over the destination namespace.\n\n- `CreateNamespace=true` creates the namespace but does not fill in the missing field.\n- A common label named `namespace` is just a label.\n- `namePrefix` changes names, not namespaces.",
+    "references": [
+      {
+        "title": "Kustomize",
+        "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/kustomize/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo CD: Configure Argo CD with Helm and Kustomize",
+    "type": "single",
+    "prompt": "A team's `kustomization.yaml` uses the `helmCharts` field to inflate a Helm chart. `kustomize build --enable-helm` works on a laptop, but Argo CD fails to render the Application. What should the Argo CD administrator change?",
+    "options": [
+      "Set `kustomize.buildOptions: --enable-helm` in the `argocd-cm` ConfigMap",
+      "Set `helm.enable: \"true\"` in the `argocd-cm` ConfigMap",
+      "Add `spec.source.helm.valueFiles` to the Application",
+      "Add `spec.source.kustomize.components` to the Application"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Inflating Helm charts from a Kustomization needs the `--enable-helm` flag on `kustomize build`. Argo CD passes extra build flags from the **`kustomize.buildOptions`** key in `argocd-cm` (a config management plugin is the alternative).\n\n- `helm.enable` turns Argo CD's own Helm tool on or off; it does not change how Kustomize runs.\n- `helm.valueFiles` applies to Helm sources, and this Application is a Kustomize source.\n- `components` adds Kustomize components; it does not enable Helm inflation.",
+    "references": [
+      {
+        "title": "Kustomize",
+        "url": "https://argo-cd.readthedocs.io/en/stable/user-guide/kustomize/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo CD: Identify Common Reconciliation Patterns",
+    "type": "single",
+    "prompt": "A platform team adds new workload clusters to Argo CD every few weeks. Every new cluster must automatically receive the same logging agent Application, with nothing to edit beyond registering the cluster. Which ApplicationSet generator meets this requirement most directly?",
+    "options": [
+      "The Cluster generator",
+      "The List generator",
+      "The Git file generator",
+      "The Pull Request generator"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The **Cluster** generator reads the cluster Secrets that Argo CD already uses and produces parameters such as `name` and `server` for every registered cluster (optionally filtered by labels). Registering a new cluster is enough to create its Application.\n\n- The List generator has a fixed list of elements that must be edited for every new cluster.\n- The Git file generator reads parameters from files in Git, which would also need a new file per cluster.\n- The Pull Request generator creates Applications for open pull requests, not for clusters.",
+    "references": [
+      {
+        "title": "Cluster generator",
+        "url": "https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Generators-Cluster/"
+      },
+      {
+        "title": "Generators",
+        "url": "https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Generators/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo CD: Identify Common Reconciliation Patterns",
+    "type": "single",
+    "prompt": "A team must delete and recreate an ApplicationSet that generates 30 Applications during a migration. The workloads that those Applications deployed must keep running throughout. What should the team set before deleting the ApplicationSet?",
+    "options": [
+      "`syncPolicy.preserveResourcesOnDeletion: true` on the ApplicationSet",
+      "`syncPolicy.applicationsSync: create-only` on the ApplicationSet",
+      "`selfHeal: false` in the template's automated sync policy",
+      "The `Prune=false` sync option in the ApplicationSet's template"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Generated Applications have an owner reference to the ApplicationSet and, by default, the `resources-finalizer.argocd.argoproj.io` finalizer, so deleting the ApplicationSet deletes the Applications and then their workloads. **`preserveResourcesOnDeletion: true`** stops the finalizer from being added, so the workloads survive.\n\n- `create-only` stops the ApplicationSet controller from changing or deleting Applications, but it does not stop the cascade through owner references when the ApplicationSet itself is deleted.\n- `Prune=false` protects resources from pruning during syncs, not from deletion of the Application.\n- Turning off self-heal only stops Argo CD from reverting drift; it has no effect on what happens when an Application is deleted.",
+    "references": [
+      {
+        "title": "Application pruning and resource deletion",
+        "url": "https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Application-Deletion/"
+      },
+      {
+        "title": "Controlling resource modification",
+        "url": "https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Controlling-Resource-Modification/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo CD: Identify Common Reconciliation Patterns",
+    "type": "single",
+    "prompt": "An ApplicationSet uses a Git directory generator with the path `apps/*` to create one Application per directory. The directory `apps/experimental` must not get an Application, but any other new directory under `apps/` should. What should the team add to the generator?",
+    "options": [
+      "A second `directories` entry with path `apps/experimental` and `exclude: true`",
+      "A `selector` that matches the label `experimental=false` on each directory",
+      "A List generator in a Merge generator that removes `apps/experimental`",
+      "A `files` entry for `apps/experimental/config.json` with `exclude: true`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The Git directory generator accepts `exclude: true` on a `directories` entry. A directory that matches any exclude entry is skipped, and exclude rules win over include rules, so `apps/*` plus an excluded `apps/experimental` covers every other directory.\n\n- Git directories have no labels to select on.\n- A Merge generator merges parameters by key; it does not remove items.\n- A `files` entry belongs to the Git *file* generator, which reads parameters from files instead of listing directories.",
+    "references": [
+      {
+        "title": "Git generator",
+        "url": "https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/Generators-Git/"
+      }
+    ]
+  }
+]

@@ -1,0 +1,534 @@
+[
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Understand Argo Workflow Fundamentals",
+    "type": "single",
+    "prompt": "A ten-step nightly workflow failed at step seven because a downstream API was briefly unavailable. Steps one to six took two hours and succeeded. The team wants to rerun only the failed part, keeping the same `Workflow` object and the completed steps. Which command should they use?",
+    "options": [
+      "`argo resubmit nightly-8fq2d`",
+      "`argo retry nightly-8fq2d`",
+      "`argo resume nightly-8fq2d`",
+      "`argo submit --from workflow/nightly-8fq2d`"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "`argo retry` reruns a failed workflow by rerunning its failed steps; the same `Workflow` object is used, so steps that already succeeded are not repeated.\n\n- `argo resubmit` submits the workflow again as a new run, which starts from the first step.\n- `argo resume` continues a suspended workflow; it does not rerun failed steps.\n- `argo submit --from` creates a new workflow from a template or `CronWorkflow` resource.",
+    "references": [
+      {
+        "title": "argo retry",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/cli/argo_retry/"
+      },
+      {
+        "title": "argo resubmit",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/cli/argo_resubmit/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Understand Argo Workflow Fundamentals",
+    "type": "single",
+    "prompt": "A workflow must call a status webhook at example.com between steps and pass the response body to the next step. The team does not want a container image with `curl` or a new pod for every call. Which template type should they use?",
+    "options": [
+      "A `script` template that calls the webhook from a short Python program",
+      "An `http` template, which the Argo Agent runs and whose response body becomes `result`",
+      "A `resource` template that creates an object containing the webhook's URL",
+      "A `suspend` template that waits until the webhook calls the workflow back"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The `http` template runs HTTP requests. HTTP and plugin templates are executed by the Argo Agent, one agent pod per workflow rather than a pod per request, and the response body is exported to the `result` output parameter.\n\n- A `script` template runs in its own pod with an image that has the language runtime, which is what the team wants to avoid.\n- A `resource` template creates or changes Kubernetes objects; it does not make HTTP calls to external services.\n- A `suspend` template pauses the workflow; it does not send a request or capture a response.",
+    "references": [
+      {
+        "title": "HTTP template",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/http-template/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Understand Argo Workflow Fundamentals",
+    "type": "single",
+    "prompt": "A CI system has only `kubectl` access to the cluster, not the Argo CLI. Its pipeline uses a `Workflow` manifest with `metadata.generateName: build-` and runs `kubectl apply -f wf.yaml`, which fails. What should the pipeline do instead?",
+    "options": [
+      "Run `kubectl create -f wf.yaml`, because `Workflow` is a custom resource the controller reconciles",
+      "Install the Argo CLI, because workflows can only be submitted with `argo submit`",
+      "Send the manifest to the Argo Server API, because the controller ignores objects created with `kubectl`",
+      "Replace `generateName` with `name: build` so that `kubectl apply` can create it again each run"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A `Workflow` is a Kubernetes custom resource, so `kubectl create` works and the workflow controller runs it. `kubectl apply` cannot create objects that use `generateName`, while `kubectl create` lets the API server generate a unique name for each run.\n\n- The Argo CLI adds features such as validation and parameter passing, but it is not required.\n- The controller reconciles every `Workflow` it watches, however it was created; the Argo Server is optional.\n- A fixed `name` makes the second run clash with the first, because the object already exists.",
+    "references": [
+      {
+        "title": "kubectl",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/kubectl/"
+      },
+      {
+        "title": "Kubernetes object names and IDs",
+        "url": "https://kubernetes.io/docs/concepts/overview/working-with-objects/names/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Understand Argo Workflow Fundamentals",
+    "type": "multiple",
+    "prompt": "An architect is sizing a standard cluster-wide installation of Argo Workflows and lists the long-running components it adds. Which two Deployments does the installation run? (Choose two.)",
+    "options": [
+      "The workflow controller, which reconciles workflows",
+      "The Argo Server, which serves the API and the UI",
+      "A database that must store every running workflow",
+      "A DaemonSet agent that runs steps on each node",
+      "A mutating webhook that injects the executor"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Argo Workflows runs two Deployments: the **workflow controller**, which does all the reconciling, and the **Argo Server**, which serves the API and UI. The controller can also be used on its own.\n\n- A database is optional, used for features such as the workflow archive; running workflows live in the cluster as custom resources.\n- Steps run in pods that the controller creates; there is no per-node agent DaemonSet.\n- The controller adds the executor containers when it builds each pod, without a mutating webhook.",
+    "references": [
+      {
+        "title": "Architecture",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/architecture/"
+      },
+      {
+        "title": "Installation",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/installation/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Understand the Argo Workflow Spec",
+    "type": "single",
+    "prompt": "A step uses a `script` template whose Python `source` prints a single version string such as `2.4.1` to standard output. The next step in the same `steps` template, named `tag`, must receive that string as an input parameter. Which value should the team pass?",
+    "options": [
+      "`{{steps.get-version.outputs.result}}`",
+      "`{{steps.get-version.outputs.stdout}}`",
+      "`{{steps.get-version.outputs.parameters.source}}`",
+      "`{{inputs.parameters.result}}`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A `script` template assigns the standard output of its script to a special output parameter named `result`, read as `{{steps.<name>.outputs.result}}` in a steps template (or `tasks.<name>` in a DAG).\n\n- There is no `outputs.stdout` variable.\n- `source` is the script's code, not an output parameter.\n- `inputs.parameters` refers to the current template's own inputs, not another step's output.",
+    "references": [
+      {
+        "title": "Scripts and results",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/scripts-and-results/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Understand the Argo Workflow Spec",
+    "type": "single",
+    "prompt": "A data-quality workflow may run for up to two hours in total, but one step calls an external service that sometimes hangs. That step must be stopped if it runs longer than ten minutes, without shortening the limit for the rest of the workflow. What should the team configure?",
+    "options": [
+      "`spec.activeDeadlineSeconds: 600` on the workflow",
+      "`activeDeadlineSeconds: 600` on that step's template",
+      "`ttlStrategy.secondsAfterCompletion: 600` on the workflow",
+      "`retryStrategy.backoff.maxDuration: 10m` on the step"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "`activeDeadlineSeconds` can be set on a single template, which terminates that template's pod after the given time; the workflow-level setting limits the whole workflow.\n\n- `spec.activeDeadlineSeconds: 600` would end the whole workflow after ten minutes.\n- `ttlStrategy` deletes a workflow after it has finished; it does not stop running steps.\n- `backoff.maxDuration` limits how long retries continue; it does not stop a single hanging attempt.",
+    "references": [
+      {
+        "title": "Timeouts",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/timeouts/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Understand the Argo Workflow Spec",
+    "type": "single",
+    "prompt": "A workflow step uses a `resource` template with `action: create` to start a Kubernetes `Job` that runs a database migration. The step must be marked failed when the Job reports more than three failed pods, and marked successful when the Job reports a succeeded pod. What should the team add to the resource template?",
+    "options": [
+      "`when` and `depends` expressions that read the Job's status fields",
+      "`successCondition: status.succeeded > 0` and `failureCondition: status.failed > 3`",
+      "`retryStrategy: {limit: 3}` and `continueOn: {failed: true}`",
+      "`setOwnerReference: true` and `activeDeadlineSeconds: 3`"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "A `resource` template can perform kubectl-style actions on any Kubernetes resource and watch it with `successCondition` and `failureCondition`: the step fails when the failure condition is true and succeeds when the success condition is true.\n\n- `when` and `depends` decide whether a step or task runs; they do not evaluate the created resource.\n- `retryStrategy` and `continueOn` handle a step that has already failed; they do not define what counts as failure.\n- `setOwnerReference` makes the workflow own the created resource for clean-up, and a three-second deadline would kill the step.",
+    "references": [
+      {
+        "title": "Kubernetes resources",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/kubernetes-resources/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Understand the Argo Workflow Spec",
+    "type": "multiple",
+    "prompt": "A `build` step writes the version it built to `/tmp/version.txt`. The team wants that value as an output parameter of the step, and also readable as `{{workflow.outputs.parameters.version}}` by later steps and in the finished workflow's outputs. Which two fields should they set on the output parameter? (Choose two.)",
+    "options": [
+      "`valueFrom: {path: /tmp/version.txt}`",
+      "`globalName: version`",
+      "`archive: {none: {}}`",
+      "`valueFrom: {default: /tmp/version.txt}`",
+      "`optional: true`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "`valueFrom.path` sets an output parameter to the contents of a file the container wrote. `globalName` exports the output as a workflow-level output, `workflow.outputs.parameters.<NAME>`, which later steps and the workflow's status can read.\n\n- `archive` applies to artifacts, not parameters.\n- `valueFrom.default` is a fallback value used when the output cannot be read, so it would set the literal path text, not the file's contents.\n- `optional` applies to artifacts that may be missing; it does not publish a value.",
+    "references": [
+      {
+        "title": "Output parameters",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/output-parameters/"
+      },
+      {
+        "title": "Variables",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/variables/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Understand Argo Workflow Templates",
+    "type": "single",
+    "prompt": "A team keeps a complete ETL pipeline in a `WorkflowTemplate` named `nightly-etl` and manages everything with GitOps, so each run must be a `Workflow` manifest rather than a CLI call. The manifest should run the whole template with a different `date` argument and no copied templates. How should the manifest be written?",
+    "options": [
+      "Set `spec.entrypoint: nightly-etl` and pass `date` in `spec.arguments`",
+      "Set `spec.workflowTemplateRef.name: nightly-etl` and pass `date` in `spec.arguments`",
+      "Add a single step with `templateRef.name: nightly-etl` and no template name",
+      "Set `metadata.labels` to `workflows.argoproj.io/workflow-template: nightly-etl`"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "`spec.workflowTemplateRef` creates a `Workflow` from a `WorkflowTemplate`'s spec, and arguments passed in the `Workflow` are merged with the template's arguments. This is the manifest equivalent of `argo submit --from workflowtemplate/nightly-etl`.\n\n- `entrypoint` names a template inside the workflow, not a `WorkflowTemplate` resource.\n- `templateRef` refers to one template inside a `WorkflowTemplate` and needs the `template` field.\n- That label is metadata the controller sets; adding it does not pull in the template's spec.",
+    "references": [
+      {
+        "title": "Workflow templates",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/workflow-templates/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Understand Argo Workflow Templates",
+    "type": "single",
+    "prompt": "A `CronWorkflow` must run a billing export at 01:30 local time in Berlin, all year round, including after daylight saving changes. The controller's clock uses UTC. What should the team set?",
+    "options": [
+      "`schedules: [\"30 1 * * *\"]` and `timezone: Europe/Berlin`",
+      "`schedules: [\"30 0 * * *\"]` with the controller left on UTC",
+      "`schedules: [\"30 1 * * * Europe/Berlin\"]` with no other field",
+      "`startingDeadlineSeconds: 3600` so the run waits for local time"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A `CronWorkflow` has a `timezone` field that takes an IANA time zone name; without it the schedule uses the controller machine's time zone. With `timezone: Europe/Berlin` the schedule follows local time, and daylight saving time is taken into account.\n\n- A fixed UTC schedule of 00:30 is right in winter but an hour late in summer.\n- The cron expression does not take a time-zone suffix; the zone goes in `timezone`.\n- `startingDeadlineSeconds` allows a missed run to start late; it does not convert time zones.",
+    "references": [
+      {
+        "title": "Cron workflows",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/cron-workflows/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Understand Argo Workflow Templates",
+    "type": "single",
+    "prompt": "A `CronWorkflow` runs an hourly inventory sync. The workflow controller was restarted during an upgrade and was down for two minutes over the scheduled time, so that hour's sync did not run. The team wants such a missed run to still start if the controller comes back within five minutes. What should they set?",
+    "options": [
+      "`concurrencyPolicy: Replace`",
+      "`startingDeadlineSeconds: 300`",
+      "`successfulJobsHistoryLimit: 5`",
+      "`suspend: false`"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "`startingDeadlineSeconds` is the time after the last scheduled time during which a missed workflow will still be run. With 300 seconds, a run missed while the controller was down starts once the controller is back, if that is within five minutes. The default is 0.\n\n- `concurrencyPolicy` decides what happens when runs overlap, not whether missed runs start.\n- `successfulJobsHistoryLimit` sets how many successful workflows are kept.\n- `suspend: false` is the normal state of an active `CronWorkflow`; it does not catch up missed runs.",
+    "references": [
+      {
+        "title": "Cron workflows",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/cron-workflows/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Generating and Consuming Artifacts",
+    "type": "single",
+    "prompt": "A namespace has a ConfigMap `artifact-repositories` whose annotation makes the key `default-v1` the default S3 repository. One compliance workflow must store its artifacts in a separate bucket, defined under the key `audit-v1` in the same ConfigMap. Other workflows must keep using the default. What should the team add to the compliance workflow?",
+    "options": [
+      "`spec.artifactRepositoryRef: {configMap: artifact-repositories, key: audit-v1}`",
+      "The annotation `workflows.argoproj.io/default-artifact-repository: audit-v1` on the workflow",
+      "An `artifactRepository` entry for `audit-v1` in `workflow-controller-configmap`",
+      "A `volumeClaimTemplates` entry that mounts the `audit-v1` bucket"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`spec.artifactRepositoryRef` chooses a repository for one workflow: `configMap` names the ConfigMap (default `artifact-repositories`) and `key` picks the entry, overriding the default set by the ConfigMap's annotation.\n\n- The default-repository annotation belongs on the ConfigMap; putting it on a workflow has no effect.\n- `artifactRepository` in the controller ConfigMap sets the default for all workflows, not one.\n- A PVC is a volume, not an artifact repository, and does not change where artifacts are uploaded.",
+    "references": [
+      {
+        "title": "Artifact repository ref",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/artifact-repository-ref/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Generating and Consuming Artifacts",
+    "type": "single",
+    "prompt": "A build step must start with the source code of a Git repository at a given commit. The build image has no `git` client, and the team does not want to add one or write a clone script. What should the team use?",
+    "options": [
+      "An input artifact with a `git` source giving `repo` and `revision`",
+      "An input artifact with an `http` source pointing at the repository URL",
+      "An input parameter whose `value` is the repository URL and commit",
+      "An output artifact on the build step with `from` set to the repository"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Input artifacts can be fetched from sources such as Git, HTTP and object stores. A `git` artifact with `repo` and `revision` is checked out by Argo into the artifact's `path` before the main container starts, so the image needs no Git client.\n\n- An `http` artifact downloads a single file from a URL; it does not clone a repository.\n- A parameter only passes the URL as a string; something in the image would still need to clone it.\n- Output artifacts are files a step produces, not sources it reads.",
+    "references": [
+      {
+        "title": "Hardwired artifacts",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/hardwired-artifacts/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Generating and Consuming Artifacts",
+    "type": "single",
+    "prompt": "A security policy makes all workflow pods run as non-root with a read-only root filesystem. Since the change, a step that writes its report to `/tmp/report.json` fails to save the report as an output artifact. What should the team change?",
+    "options": [
+      "Mount an `emptyDir` volume at the output directory and write the report there",
+      "Set `archive: {none: {}}` on the output artifact so no tarball is written",
+      "Run the `wait` container as root with a `podSpecPatch` for that step",
+      "Change the output to a parameter with `valueFrom.path: /tmp/report.json`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Outputs on the base layer, such as `/tmp`, may not be collectable when pods run with a restrictive security context. Mounting a volume, most easily an `emptyDir`, at the output path fixes this; it is only needed for outputs, as inputs are mounted automatically when needed.\n\n- Turning off archiving changes how the file is uploaded, not whether the container can write and the executor can read it.\n- Running a container as root breaks the policy the team must follow.\n- An output parameter read from `/tmp` has the same problem and is meant for small values, not report files.",
+    "references": [
+      {
+        "title": "Empty dir",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/empty-dir/"
+      },
+      {
+        "title": "Workflow pod security context",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/workflow-pod-security-context/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Generating and Consuming Artifacts",
+    "type": "multiple",
+    "prompt": "A platform team wants all workflows that do not choose a repository to store artifacts in a central S3 bucket, so that workflow authors can use key-only artifacts. Which two configurations can set that default artifact repository? (Choose two.)",
+    "options": [
+      "An `artifactRepository` entry in the `workflow-controller-configmap`",
+      "An `artifact-repositories` ConfigMap with the default-repository annotation",
+      "An annotation on each workflow pod's ServiceAccount that names the bucket",
+      "A flag on the Argo Server Deployment that sets the bucket for uploads",
+      "A Secret called `artifact-repositories` in the workflow's namespace"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "The default artifact repository can be set for the whole installation with `artifactRepository` in `workflow-controller-configmap`, or per namespace with a ConfigMap named `artifact-repositories` whose `workflows.argoproj.io/default-artifact-repository` annotation names the default key.\n\n- Argo does not read the bucket from a ServiceAccount annotation.\n- The Argo Server does not upload artifacts, so a server flag cannot set where they go.\n- Repository settings go in a ConfigMap; Secrets hold only the credentials it refers to.",
+    "references": [
+      {
+        "title": "Configuring your artifact repository",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/configure-artifact-repository/"
+      },
+      {
+        "title": "Artifact repository ref",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/artifact-repository-ref/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Work with DAG (Directed-Acyclic Graphs)",
+    "type": "single",
+    "prompt": "A DAG task `download` uses `withItems` to fetch the same dataset from three mirrors in parallel. Task `process` should start if at least one mirror download succeeded, even if the others failed. Which dependency should `process` declare?",
+    "options": [
+      "`depends: \"download\"`",
+      "`depends: \"download.AnySucceeded\"`",
+      "`depends: \"download.Succeeded\"`",
+      "`depends: \"download.Succeeded || download.Failed\"`"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "For a task expanded with `withItems` or `withParam`, `depends` offers `.AnySucceeded` and `.AllFailed`. `download.AnySucceeded` is true when at least one of the three downloads succeeded.\n\n- A bare `download` and `download.Succeeded` need the expanded task as a whole to succeed, which fails as soon as one mirror fails.\n- `download.Succeeded || download.Failed` is also true when every mirror failed, so `process` could start with no data.",
+    "references": [
+      {
+        "title": "Enhanced depends logic",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/enhanced-depends-logic/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Work with DAG (Directed-Acyclic Graphs)",
+    "type": "single",
+    "prompt": "An engineer converts part of a large DAG to enhanced dependency logic. Some tasks now use `depends`, while others in the same DAG still use `dependencies`. The workflow is rejected when it is submitted. What is the most likely cause?",
+    "options": [
+      "`depends` can only refer to tasks defined earlier in the `tasks` list",
+      "`dependencies` and `depends` cannot both be used in the same task group",
+      "`depends` requires every task in the DAG to set `failFast: false`",
+      "`dependencies` was removed and every task must now use `depends`"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "You cannot use both `dependencies` and `depends` in the same task group. To convert, join a `dependencies` list with `&&`: `dependencies: [A, B]` becomes `depends: \"A && B\"`.\n\n- The order of tasks in the list does not matter for either field.\n- `failFast` controls behaviour after a failure and has nothing to do with `depends`.\n- `dependencies` is still supported; it just cannot be mixed with `depends`.",
+    "references": [
+      {
+        "title": "Enhanced depends logic",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/enhanced-depends-logic/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Work with DAG (Directed-Acyclic Graphs)",
+    "type": "single",
+    "prompt": "A reusable `evaluate` template is a DAG whose last task, `score`, has an output parameter `accuracy`. A parent workflow calls `evaluate` as one task and must read the accuracy value from it. What should the team add?",
+    "options": [
+      "An output parameter on the `evaluate` template with `valueFrom.parameter: \"{{tasks.score.outputs.parameters.accuracy}}\"`",
+      "A reference in the parent to `{{tasks.evaluate.tasks.score.outputs.parameters.accuracy}}`",
+      "An input parameter on the `evaluate` template with `default: \"{{tasks.score.outputs.parameters.accuracy}}\"`",
+      "A `when` condition on the parent task that copies `{{tasks.score.outputs.parameters.accuracy}}`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A DAG or steps template exposes a value from one of its children by declaring its own output parameter with `valueFrom.parameter` pointing at the child's output. The parent can then read `{{tasks.evaluate.outputs.parameters.accuracy}}`.\n\n- Variables cannot reach into a child template's tasks with a nested path.\n- An input default is resolved when the template starts, before `score` has run.\n- `when` decides whether a task runs; it does not copy values.",
+    "references": [
+      {
+        "title": "Output parameters",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/output-parameters/"
+      },
+      {
+        "title": "Variables",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/variables/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Work with DAG (Directed-Acyclic Graphs)",
+    "type": "multiple",
+    "prompt": "In a DAG, a `notify` task must run after the `test` task finishes, whether `test` succeeded or failed (exited non-zero). Which two configurations meet this requirement? (Choose two.)",
+    "options": [
+      "`depends: \"test.Succeeded || test.Failed\"` on `notify`",
+      "`dependencies: [test]` on `notify`, and `continueOn: {failed: true}` on `test`",
+      "`depends: \"test\"` on `notify`, and `failFast: false` on the DAG",
+      "`dependencies: [test]` on `notify`, and `retryStrategy: {limit: 2}` on `test`",
+      "`depends: \"!test.Succeeded\"` on `notify`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "`depends: \"test.Succeeded || test.Failed\"` states both results explicitly. With `dependencies`, a task's dependents normally need it to succeed, but `continueOn: failed: true` on `test` also lets them run when it fails.\n\n- `failFast: false` lets other branches keep running; it does not change `notify`'s own condition, which still needs `test` to succeed or be skipped.\n- A retry strategy retries `test`, but if every attempt fails `notify` still does not run.\n- `!test.Succeeded` would not run `notify` when `test` succeeds.",
+    "references": [
+      {
+        "title": "Enhanced depends logic",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/enhanced-depends-logic/"
+      },
+      {
+        "title": "DAG",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/dag/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Run Data Processing Jobs with Argo Workflows",
+    "type": "single",
+    "prompt": "A finance workflow must reprocess twelve monthly partitions named `month-01` to `month-12`, one parallel task per month. The list never changes, and the team wants the shortest loop definition that does not list each month by hand. What should they use on the task?",
+    "options": [
+      "`withSequence: {start: \"1\", end: \"12\", format: \"month-%02d\"}`",
+      "`withParam: \"12\"` with `{{item}}` used as the month number",
+      "`withItems: [\"month-%02d\"]` with `count: 12` on the task",
+      "`parallelism: 12` on the task so that it runs twelve times"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`withSequence` iterates over a range of numbers with `start` and `end` (or `count`), and `format` is a printf format string, so this produces `month-01` to `month-12` as `{{item}}`.\n\n- `withParam` expects a JSON array, and `12` is a single number, not a list of twelve items.\n- `withItems` takes literal items and there is no `count` field for it.\n- `parallelism` limits concurrent pods; it does not repeat a task.",
+    "references": [
+      {
+        "title": "Loops",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/loops/"
+      },
+      {
+        "title": "Field reference",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/fields/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Run Data Processing Jobs with Argo Workflows",
+    "type": "single",
+    "prompt": "A genomics workflow downloads a 200 GB dataset once and then runs eight analysis steps in parallel, which must all read the same files. The pods can be scheduled on different nodes. The team wants Argo to create the storage when the workflow starts and delete it when it completes. What should they use?",
+    "options": [
+      "`volumeClaimTemplates` with a storage class that supports `ReadWriteMany`",
+      "`volumeClaimTemplates` with a storage class that supports only `ReadWriteOnce`",
+      "An `emptyDir` volume declared in `spec.volumes` and mounted in every step",
+      "An output artifact from the download step, consumed by every analysis step"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`volumeClaimTemplates` makes the controller create the claims at the start of the workflow and delete them when it completes. Because the eight readers can run on different nodes at the same time, the volume must support `ReadWriteMany`.\n\n- A `ReadWriteOnce` volume can be mounted by only one node at a time, so pods on other nodes would not start.\n- An `emptyDir` lives inside one pod and is not shared between pods.\n- An artifact would copy 200 GB from the repository into every analysis pod, which volumes are meant to avoid for large data.",
+    "references": [
+      {
+        "title": "Volumes",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/volumes/"
+      },
+      {
+        "title": "Persistent volumes",
+        "url": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Argo Workflows: Run Data Processing Jobs with Argo Workflows",
+    "type": "single",
+    "prompt": "A preprocessing step converts a customer's raw files into features and takes 40 minutes. Workflows for the same customer often run several times a day with the same input, and the result can be reused for up to 24 hours. What should the team configure on the preprocessing template?",
+    "options": [
+      "`memoize` with the customer ID as `key`, a `maxAge` of `24h` and a cache ConfigMap",
+      "`retryStrategy` with a `backoff.duration` of `24h` and a `limit` of 1",
+      "`synchronization` with a mutex named after the customer ID",
+      "`activeDeadlineSeconds: 86400` so the pod keeps its result in memory"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Memoization records a template's outputs in a cache under a key; when a later run uses the same key and the entry is newer than `maxAge`, the step is not run again and the cached outputs are used. ConfigMaps are the default cache.\n\n- A retry strategy reruns failing steps; it does not reuse earlier results.\n- A mutex stops two runs at once but each still does the 40-minute work.\n- `activeDeadlineSeconds` is a time limit on a running pod, not a cache.",
+    "references": [
+      {
+        "title": "Memoization",
+        "url": "https://argo-workflows.readthedocs.io/en/latest/memoization/"
+      }
+    ]
+  }
+]

@@ -1,0 +1,470 @@
+{
+  "course_slug": "capa-argo-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/capa-argo-exam-prep",
+  "lesson_title": "Volumes in workflows: emptyDir, PVCs and volumeClaimTemplates",
+  "course_title": "Certified Argo Project Associate (CAPA) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Volumes in workflows: emptyDir, PVCs and volumeClaimTemplates",
+    "description": "Argo Workflows steps can share data through Kubernetes volumes as well as artifacts. You will see how to mount existing volumes, create a fresh PVC per run with volumeClaimTemplates and volumeClaimGC, why parallel steps need ReadWriteMany storage, and where emptyDir fits.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/capa-argo-exam-prep\n\nBrand: WebMagic Informatica\n\n#ArgoWorkflows #Kubernetes #CAPA #WebMagicInformatica",
+    "tags": [
+      "Argo Workflows volumes",
+      "volumeClaimTemplates",
+      "volumeClaimGC",
+      "ReadWriteMany",
+      "emptyDir",
+      "PersistentVolumeClaim",
+      "Argo Workflows artifacts",
+      "CAPA exam",
+      "Kubernetes storage",
+      "Argo",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "capa-argo-exam-prep-17",
+    "title": "Volumes in workflows: emptyDir, PVCs and volumeClaimTemplates",
+    "subtitle": "When steps should share a disk instead of a bucket",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A pipeline clones a big repository, builds it, then runs the tests. Every step needs the same working directory."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Uploading gigabytes as an artifact after each step would be slow. So let's see when it's better to let the steps share a disk."
+      },
+      {
+        "id": "c1",
+        "scene": "ways",
+        "emo": "calm",
+        "text": "There are two ways to share data between steps. Artifacts move files through the repository: up after one step, and down before the next."
+      },
+      {
+        "id": "c2",
+        "scene": "ways",
+        "emo": "calm",
+        "text": "Volumes mount the same storage into several step pods. A file written by one step is simply there for the next."
+      },
+      {
+        "id": "c3",
+        "scene": "ways",
+        "emo": "calm",
+        "text": "Workflow volumes use the same syntax as volumes in a pod spec. You declare them once, and each template mounts them with volume mounts."
+      },
+      {
+        "id": "e1",
+        "scene": "existing",
+        "emo": "calm",
+        "text": "The simplest case is spec dot volumes. It lists volumes that already exist, such as a ConfigMap, a Secret, or a claim you created earlier.",
+        "cap": "The simplest case is spec.volumes. It lists volumes that already exist, such as a ConfigMap, a Secret, or a claim you created earlier."
+      },
+      {
+        "id": "e2",
+        "scene": "existing",
+        "emo": "calm",
+        "text": "A persistent volume claim, or PVC, is a request for storage that pods can mount. Here the workflow points at one by its claim name.",
+        "say": "A persistent volume claim, or P V C, is a request for storage that pods can mount. Here the workflow points at one by its claim name."
+      },
+      {
+        "id": "e3",
+        "scene": "existing",
+        "emo": "calm",
+        "text": "The template mounts it at a path. Because the claim outlives the workflow, the next run sees what earlier runs wrote."
+      },
+      {
+        "id": "e4",
+        "scene": "existing",
+        "emo": "calm",
+        "text": "A template can also declare its own volumes. Those are used only by that template's pod, not by the rest of the workflow."
+      },
+      {
+        "id": "v1",
+        "scene": "vct",
+        "emo": "calm",
+        "text": "Often you want a fresh disk for each run instead. That's what volume claim templates do."
+      },
+      {
+        "id": "v2",
+        "scene": "vct",
+        "emo": "calm",
+        "text": "When the workflow starts, it creates a claim named after the workflow and the claim, so two runs never share one by accident."
+      },
+      {
+        "id": "v3",
+        "scene": "vct",
+        "emo": "calm",
+        "text": "Afterwards, volume claim GC decides its fate. The default, OnWorkflowSuccess, deletes the claim only when the workflow succeeds.",
+        "say": "Afterwards, volume claim G C decides its fate. The default, On Workflow Success, deletes the claim only when the workflow succeeds."
+      },
+      {
+        "id": "v4",
+        "scene": "vct",
+        "emo": "calm",
+        "text": "After a failure, the claim is kept so you can look at the files. Set OnWorkflowCompletion if you want it deleted whatever the result.",
+        "say": "After a failure, the claim is kept so you can look at the files. Set On Workflow Completion if you want it deleted whatever the result."
+      },
+      {
+        "id": "m1",
+        "scene": "modes",
+        "emo": "calm",
+        "text": "Every claim has an access mode, and it decides which pods can mount it at the same time."
+      },
+      {
+        "id": "m2",
+        "scene": "modes",
+        "emo": "calm",
+        "text": "ReadWriteOnce means pods on one node at a time. Most block storage, and the default storage class on many clusters, works like that.",
+        "say": "Read Write Once means pods on one node at a time. Most block storage, and the default storage class on many clusters, works like that."
+      },
+      {
+        "id": "m3",
+        "scene": "modes",
+        "emo": "calm",
+        "text": "ReadWriteMany means pods on many nodes. It needs shared file storage, such as NFS or a cloud file service.",
+        "say": "Read Write Many means pods on many nodes. It needs shared file storage, such as N F S or a cloud file service."
+      },
+      {
+        "id": "m4",
+        "scene": "modes",
+        "emo": "calm",
+        "text": "Here's the trap. If two parallel steps land on different nodes, the second pod can't attach a ReadWriteOnce volume, and it stays pending.",
+        "say": "Here's the trap. If two parallel steps land on different nodes, the second pod can't attach a Read Write Once volume, and it stays pending."
+      },
+      {
+        "id": "m5",
+        "scene": "modes",
+        "emo": "calm",
+        "text": "So for parallel steps across nodes, use ReadWriteMany, or pass the data as artifacts. A one-node lab cluster hides this problem, because every pod lands on the same node.",
+        "say": "So for parallel steps across nodes, use Read Write Many, or pass the data as artifacts. A one-node lab cluster hides this problem, because every pod lands on the same node."
+      },
+      {
+        "id": "d1",
+        "scene": "empty",
+        "emo": "calm",
+        "text": "Then there's emptyDir: an empty directory that lives exactly as long as its pod. When the pod ends, the files are gone.",
+        "say": "Then there's empty dir: an empty directory that lives exactly as long as its pod. When the pod ends, the files are gone."
+      },
+      {
+        "id": "d2",
+        "scene": "empty",
+        "emo": "calm",
+        "text": "So it can't pass data to the next step. But inside one pod it's perfect, for example between the containers of a container set, or a main container and its sidecar."
+      },
+      {
+        "id": "d3",
+        "scene": "empty",
+        "emo": "calm",
+        "text": "It also helps with outputs. Where a strict security context stops the executor reading the container's own file system, write outputs to a mounted emptyDir instead.",
+        "say": "It also helps with outputs. Where a strict security context stops the executor reading the container's own file system, write outputs to a mounted empty dir instead."
+      },
+      {
+        "id": "x1",
+        "scene": "versus",
+        "emo": "calm",
+        "text": "So how do you choose? Volumes are fast, because the files stay on the disk. Artifacts are uploaded and downloaded every time."
+      },
+      {
+        "id": "x2",
+        "scene": "versus",
+        "emo": "calm",
+        "text": "But volumes are tied to the cluster, and to one node for ReadWriteOnce. Artifacts live in durable storage that any node can reach.",
+        "say": "But volumes are tied to the cluster, and to one node for Read Write Once. Artifacts live in durable storage that any node can reach."
+      },
+      {
+        "id": "x3",
+        "scene": "versus",
+        "emo": "calm",
+        "text": "Many pipelines use both: a volume as the working directory during the run, and an artifact for the final result you want to keep."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Three parallel steps share a ReadWriteOnce claim, and one of them stays pending on a busy multi-node cluster. What's the usual fix?",
+        "say": "Quick question. Three parallel steps share a Read Write Once claim, and one of them stays pending on a busy multi-node cluster. What's the usual fix?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Use a ReadWriteMany volume, or pass the data as artifacts. A ReadWriteOnce volume can only be attached on one node at a time.",
+        "say": "Use a Read Write Many volume, or pass the data as artifacts. A Read Write Once volume can only be attached on one node at a time."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, spec dot volumes mounts what already exists, and volume claim templates create a fresh claim for each run.",
+        "cap": "So, spec.volumes mounts what already exists, and volumeClaimTemplates create a fresh claim for each run."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "By default the claim is deleted only on success, and parallel steps across nodes need ReadWriteMany or artifacts.",
+        "say": "By default the claim is deleted only on success, and parallel steps across nodes need Read Write Many or artifacts."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "An emptyDir lives as long as one pod, so use it for scratch space inside that pod.",
+        "say": "An empty dir lives as long as one pod, so use it for scratch space inside that pod."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at reliable workflows: retries, timeouts, exit handlers and synchronization."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Volumes in workflows: emptyDir, PVCs and volumeClaimTemplates",
+        "items": [
+          "When steps should share a disk instead of a bucket"
+        ],
+        "cues": []
+      },
+      {
+        "id": "ways",
+        "template": "compare",
+        "title": "Two ways to share data",
+        "items": [
+          "Artifacts | Volumes",
+          "Through the repository | Same storage in several pods",
+          "Up, then down again | Already there for the next step",
+          "Paths in inputs and outputs | Pod-spec volumes and volumeMounts"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "repository",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "simply",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "syntax",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "existing",
+        "template": "code",
+        "title": "Existing volumes with spec.volumes",
+        "items": [
+          "ConfigMaps, Secrets, existing **PVCs**",
+          "Data **outlives** the workflow"
+        ],
+        "code": "volumes:\n- name: workdir\n  persistentVolumeClaim:\n    claimName: my-existing-volume\n\nvolumeMounts:\n- name: workdir\n  mountPath: /mnt/vol",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "e2",
+            "keyword": "claim",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "mounts",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "vct",
+        "template": "code",
+        "title": "A fresh PVC per run",
+        "items": [
+          "PVC named `<workflow>-workdir`",
+          "Default GC: **OnWorkflowSuccess**"
+        ],
+        "code": "volumeClaimTemplates:\n- metadata:\n    name: workdir\n  spec:\n    accessModes: [\"ReadWriteOnce\"]\n    resources:\n      requests:\n        storage: 1Gi\n\nvolumeClaimGC:\n  strategy: OnWorkflowCompletion",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "v2",
+            "keyword": "creates",
+            "action": "show"
+          },
+          {
+            "line": "v4",
+            "keyword": "OnWorkflowCompletion",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "modes",
+        "template": "bullets",
+        "title": "Access modes and parallel steps",
+        "items": [
+          "**ReadWriteOnce**: one node at a time",
+          "**ReadWriteMany**: many nodes, shared file storage",
+          "Parallel pods on other nodes stay **pending**",
+          "Fix: RWX, or **artifacts**"
+        ],
+        "cues": [
+          {
+            "line": "m2",
+            "keyword": "ReadWriteOnce",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "ReadWriteMany",
+            "action": "show"
+          },
+          {
+            "line": "m4",
+            "keyword": "pending",
+            "action": "show"
+          },
+          {
+            "line": "m5",
+            "keyword": "artifacts",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "empty",
+        "template": "bullets",
+        "title": "emptyDir: scratch space in one pod",
+        "items": [
+          "Lives as long as **its pod**",
+          "Shared by containers in **one pod**",
+          "A safe place to write **outputs**"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "lives",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "inside",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "outputs",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "versus",
+        "template": "compare",
+        "title": "Volumes or artifacts",
+        "items": [
+          "Volumes | Artifacts",
+          "Fast, files stay on disk | Upload and download each time",
+          "Tied to the cluster and node | Durable, any node",
+          "Working space during a run | Results to keep"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "fast",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "tied",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "working",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Parallel steps share a ReadWriteOnce PVC and one stays pending. What is the usual fix?",
+        "items": [
+          "Raise the workflow's parallelism",
+          "Add a retryStrategy to the step",
+          "Use ReadWriteMany storage or artifacts",
+          "Switch from steps to a DAG"
+        ],
+        "answer": "C",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "ReadWriteMany",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "`spec.volumes`: what already exists",
+          "**volumeClaimTemplates**: a fresh PVC per run",
+          "Deleted on success by default",
+          "Parallel across nodes: **RWX** or artifacts",
+          "**emptyDir**: one pod only"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "mounts",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "create",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "default",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "parallel",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "emptyDir",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: retries, timeouts, exit handlers and synchronization"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}

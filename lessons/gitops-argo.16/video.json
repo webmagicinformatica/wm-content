@@ -1,0 +1,444 @@
+{
+  "course_slug": "capa-argo-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/capa-argo-exam-prep",
+  "lesson_title": "Multi-cluster, users and RBAC in Argo CD",
+  "course_title": "Certified Argo Project Associate (CAPA) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Multi-cluster, users and RBAC in Argo CD | Certified Argo Project Associate (CAPA) Exam Prep",
+    "description": "Argo CD can deploy to many clusters once they are registered, and argocd cluster add creates a ServiceAccount in the target cluster and a cluster Secret in the Argo CD namespace. You will compare hub and spoke with one Argo CD per cluster, see how local users and single sign-on work, and learn to read policy.csv lines and policy.default in argocd-rbac-cm. You will also see the common ways to keep secrets out of Git.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/capa-argo-exam-prep\n\nBrand: WebMagic Informatica\n\n#ArgoCD #RBAC #GitOps #WebMagicInformatica",
+    "tags": [
+      "Argo CD RBAC",
+      "argocd-rbac-cm",
+      "policy.csv",
+      "policy.default",
+      "argocd cluster add",
+      "Argo CD multi-cluster",
+      "Argo CD SSO",
+      "GitOps",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "gitops-argo-multicluster-rbac",
+    "title": "Multi-cluster, users and RBAC in Argo CD",
+    "subtitle": "Register more clusters, add users, and decide who can do what",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your company now has a staging cluster and a production cluster, and five teams want to use Argo CD."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "How does one Argo CD deploy to a cluster it doesn't run in? And how do you stop one team from syncing another team's apps? Here you'll see both."
+      },
+      {
+        "id": "c1",
+        "scene": "register",
+        "emo": "calm",
+        "text": "Argo CD always knows its own cluster, at the in-cluster address. Every other cluster must be registered, usually with argocd cluster add and a context from your kubeconfig.",
+        "say": "Argo CD always knows its own cluster, at the in-cluster address. Every other cluster must be registered, usually with argo C D cluster add and a context from your cube config."
+      },
+      {
+        "id": "c2",
+        "scene": "register",
+        "emo": "calm",
+        "text": "In the target cluster, the command creates a ServiceAccount called argocd manager, in the kube system namespace, with an admin-level cluster role.",
+        "cap": "In the target cluster, the command creates a ServiceAccount called argocd-manager, in the kube-system namespace, with an admin-level cluster role.",
+        "say": "In the target cluster, the command creates a service account called argo C D manager, in the cube system namespace, with an admin-level cluster role."
+      },
+      {
+        "id": "c3",
+        "scene": "register",
+        "emo": "calm",
+        "text": "In the Argo CD namespace, it stores a cluster Secret: the API server address and that ServiceAccount's token.",
+        "say": "In the Argo CD namespace, it stores a cluster secret: the A P I server address and that service account's token."
+      },
+      {
+        "id": "c4",
+        "scene": "register",
+        "emo": "calm",
+        "text": "Applications then name that cluster as their destination. You can also create the cluster Secret declaratively, and narrow its permissions."
+      },
+      {
+        "id": "c5",
+        "scene": "register",
+        "emo": "calm",
+        "text": "Keep in mind that the command uses your own kubeconfig credentials once, to create that account. After that, Argo CD uses only the stored token.",
+        "say": "Keep in mind that the command uses your own cube config credentials once, to create that account. After that, Argo CD uses only the stored token."
+      },
+      {
+        "id": "h1",
+        "scene": "topology",
+        "emo": "calm",
+        "text": "That leads to a design choice. In hub and spoke, one Argo CD manages many clusters. You get one UI and one place for policies.",
+        "say": "That leads to a design choice. In hub and spoke, one Argo CD manages many clusters. You get one U I and one place for policies."
+      },
+      {
+        "id": "h2",
+        "scene": "topology",
+        "emo": "calm",
+        "text": "The cost is that the hub holds credentials for every cluster. The other choice is one Argo CD per cluster: better isolation, but more instances to run."
+      },
+      {
+        "id": "h3",
+        "scene": "topology",
+        "emo": "calm",
+        "text": "Many organizations sit in between, with one hub per environment or per region."
+      },
+      {
+        "id": "u1",
+        "scene": "users",
+        "emo": "calm",
+        "text": "Now, people. The admin user exists from the install. Use it to set things up, then think about disabling it."
+      },
+      {
+        "id": "u2",
+        "scene": "users",
+        "emo": "calm",
+        "text": "Local users are declared in the argocd cm ConfigMap. Login lets them use the UI and CLI, and API key lets them create tokens.",
+        "cap": "Local users are declared in the argocd-cm ConfigMap. Login lets them use the UI and CLI, and API key lets them create tokens.",
+        "say": "Local users are declared in the argo C D C M config map. Login lets them use the U I and C L I, and A P I key lets them create tokens."
+      },
+      {
+        "id": "u2b",
+        "scene": "users",
+        "emo": "calm",
+        "text": "You set a local user's password with the account update password command, and you can switch a user off without deleting it."
+      },
+      {
+        "id": "u3",
+        "scene": "users",
+        "emo": "calm",
+        "text": "For single sign-on, Argo CD bundles Dex, which connects to GitHub, LDAP, SAML and others. Or it can talk to an OIDC provider directly.",
+        "say": "For single sign-on, Argo CD bundles Dex, which connects to GitHub, L DAP, SAML and others. Or it can talk to an O I D C provider directly."
+      },
+      {
+        "id": "p1",
+        "scene": "rbac",
+        "emo": "calm",
+        "text": "Permissions live in the argocd rbac cm ConfigMap. The policy default line gives every logged-in user a role, here read-only.",
+        "cap": "Permissions live in the argocd-rbac-cm ConfigMap. The policy.default line gives every logged-in user a role, here read-only.",
+        "say": "Permissions live in the argo C D R back C M config map. The policy default line gives every logged-in user a role, here read-only."
+      },
+      {
+        "id": "p1b",
+        "scene": "rbac",
+        "emo": "calm",
+        "text": "Under it, the policy C S V key holds the rules, one per line. Each line starts with a letter that says what kind of rule it is.",
+        "cap": "Under it, the policy.csv key holds the rules, one per line. Each line starts with a letter that says what kind of rule it is."
+      },
+      {
+        "id": "p2",
+        "scene": "rbac",
+        "emo": "calm",
+        "text": "A p line reads: subject, resource, action, object, effect. This one says the payments dev role may sync applications in the payments project, any app name."
+      },
+      {
+        "id": "p2b",
+        "scene": "rbac",
+        "emo": "calm",
+        "text": "The object for applications is always the project, a slash, then the application name. A star matches every app in that project."
+      },
+      {
+        "id": "p3",
+        "scene": "rbac",
+        "emo": "calm",
+        "text": "A g line puts a user or a single sign-on group into a role. Here the payments group gets that role, and Alice becomes an admin."
+      },
+      {
+        "id": "p4",
+        "scene": "rbac",
+        "emo": "calm",
+        "text": "There are two built-in roles: read-only and admin. And argocd account can-i tells a user whether a policy allows an action.",
+        "say": "There are two built-in roles: read-only and admin. And argo C D account can I tells a user whether a policy allows an action."
+      },
+      {
+        "id": "p5",
+        "scene": "rbac",
+        "emo": "calm",
+        "text": "To check a policy file before you apply it, the admin settings R back can command tests it offline.",
+        "cap": "To check a policy file before you apply it, the admin settings rbac can command tests it offline."
+      },
+      {
+        "id": "s1",
+        "scene": "secrets",
+        "emo": "calm",
+        "text": "One last question: secrets. A plain Secret in Git can be read by anyone with the repository."
+      },
+      {
+        "id": "s2",
+        "scene": "secrets",
+        "emo": "calm",
+        "text": "Sealed Secrets lets you commit an encrypted secret that only a controller in the cluster can decrypt."
+      },
+      {
+        "id": "s3",
+        "scene": "secrets",
+        "emo": "calm",
+        "text": "External Secrets Operator creates Secrets from an outside store, such as a cloud secret manager. A secrets plugin is a third option, but it puts secrets into the rendered manifests."
+      },
+      {
+        "id": "s4",
+        "scene": "secrets",
+        "emo": "calm",
+        "text": "The Argo CD documentation prefers the first two, because they keep secret values out of everything Argo CD renders and stores."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Policy default is set to role read-only. A user logs in with no other role. What can they do?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "They can view everything, but change nothing. Policy default gives every authenticated user that role."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, argocd cluster add creates a ServiceAccount in the target cluster and a cluster Secret in Argo CD.",
+        "say": "So, argo C D cluster add creates a service account in the target cluster and a cluster secret in Argo CD."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Hub and spoke centralizes, and one Argo CD per cluster isolates. Users come from local accounts or single sign-on."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Policies are p and g lines in the RBAC ConfigMap, and policy default sets the fallback role. Keep secrets out of Git with Sealed Secrets or External Secrets.",
+        "cap": "Policies are p and g lines in the RBAC ConfigMap, and policy.default sets the fallback role. Keep secrets out of Git with Sealed Secrets or External Secrets.",
+        "say": "Policies are p and g lines in the R back config map, and policy default sets the fallback role. Keep secrets out of Git with Sealed Secrets or External Secrets."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Before you give a team access, write its policy lines and test them with can-i."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Multi-cluster, users and RBAC in Argo CD",
+        "items": [
+          "Register more clusters, add users, and decide who can do what"
+        ],
+        "cues": []
+      },
+      {
+        "id": "register",
+        "template": "diagram",
+        "title": "What argocd cluster add creates",
+        "items": [
+          "argocd cluster add -> Target cluster: argocd-manager",
+          "argocd cluster add -> Argo CD namespace: cluster Secret",
+          "Application -> Target cluster: destination"
+        ],
+        "cues": [
+          {
+            "line": "c2",
+            "keyword": "ServiceAccount",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "Secret",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "destination",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "topology",
+        "template": "compare",
+        "title": "Hub and spoke or one per cluster",
+        "items": [
+          "Hub and spoke | One per cluster",
+          "One UI, one set of policies | Each cluster stands alone",
+          "Holds every cluster's credentials | No shared credentials",
+          "Fewer instances to run | More instances to run"
+        ],
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "hub",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "credentials",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "instances",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "users",
+        "template": "bullets",
+        "title": "Users and single sign-on",
+        "items": [
+          "Built-in **admin**: set up, then consider disabling",
+          "**Local users** in `argocd-cm`",
+          "SSO with **Dex** or direct **OIDC**"
+        ],
+        "cues": [
+          {
+            "line": "u1",
+            "keyword": "admin",
+            "action": "show"
+          },
+          {
+            "line": "u2",
+            "keyword": "Local",
+            "action": "show"
+          },
+          {
+            "line": "u3",
+            "keyword": "Dex",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "rbac",
+        "template": "code",
+        "title": "RBAC in argocd-rbac-cm",
+        "items": [
+          "`p`: subject, resource, action, object, effect",
+          "`g`: user or group to role",
+          "Built-in: `role:readonly`, `role:admin`"
+        ],
+        "code": "policy.default: role:readonly\n\npolicy.csv: |\n  p, role:payments-dev, applications, get, payments/*, allow\n  p, role:payments-dev, applications, sync, payments/*, allow\n\n  g, my-org:payments, role:payments-dev\n  g, alice, role:admin",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "default",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "reads",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "group",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "secrets",
+        "template": "bullets",
+        "title": "Keeping secrets out of Git",
+        "items": [
+          "Plain Secrets in Git are **readable**",
+          "**Sealed Secrets**: encrypted in Git",
+          "**External Secrets Operator**: from an outside store"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "plain",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "Sealed",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "External",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "policy.default is role:readonly. A user logs in with no other role. What can they do?",
+        "items": [
+          "Nothing, they can't log in",
+          "View everything, change nothing",
+          "Sync apps in the default project",
+          "Everything an admin can do"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "view",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "`cluster add`: **ServiceAccount** plus **cluster Secret**",
+          "**Hub and spoke** or one Argo CD per cluster",
+          "Local users or **SSO**",
+          "`p` and `g` lines; **policy.default** as fallback"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "cluster",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Hub",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Users",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "Policies",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

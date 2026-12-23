@@ -1,0 +1,116 @@
+{
+  "section": "Reconciliation patterns: app of apps, ApplicationSets and multi-cluster",
+  "title": "Reconciliation patterns: app of apps, ApplicationSets and multi-cluster: Section Quiz",
+  "questions": [
+    {
+      "question": "Argo CD runs with default settings and no Git webhook. You push a commit. How soon will Argo CD notice it by polling?",
+      "options": [
+        "Within about 10 minutes: polling runs every 600 seconds by default",
+        "Within about 3 minutes: 120 seconds plus up to 60 seconds of jitter",
+        "Never: without a webhook, only a manual refresh finds new commits",
+        "Within about 30 seconds: polling runs twice a minute by default"
+      ],
+      "correct_index": 1,
+      "explanation": "timeout.reconciliation in argocd-cm defaults to 120s, and timeout.reconciliation.jitter adds up to 60s, so a commit is noticed within about three minutes. Polling runs even without a webhook."
+    },
+    {
+      "question": "Developers complain that a merged fix takes minutes to reach the cluster. What does adding a Git webhook pointed at Argo CD change?",
+      "options": [
+        "Argo CD clears the repo server cache for every application on each push",
+        "Argo CD stops polling Git and only syncs when the webhook calls",
+        "Argo CD refreshes the affected applications as soon as the push arrives",
+        "The Git provider applies the manifests to the cluster directly"
+      ],
+      "correct_index": 2,
+      "explanation": "The provider calls the /api/webhook endpoint on a push, and Argo CD refreshes the applications that use that repository at once. Polling keeps running as a safety net rather than stopping."
+    },
+    {
+      "question": "A Helm chart's dependency was updated upstream, but nothing changed in your Git repository. The app still shows the old rendered manifests after a normal refresh. What should you do?",
+      "options": [
+        "Run another normal refresh, which always renders the manifests again",
+        "Run a hard refresh, which also clears the cached manifests",
+        "Restart the application controller to empty its comparison cache",
+        "Sync with the Replace=true sync option to force new manifests"
+      ],
+      "correct_index": 1,
+      "explanation": "The repo server caches rendered manifests by commit, so a normal refresh reuses them when the commit hasn't changed. A hard refresh throws the cache away and renders again."
+    },
+    {
+      "question": "A platform team must bring every new cluster to the same set of ten add-ons and apps from Git with one starting step. Which pattern is built for this?",
+      "options": [
+        "A root Application whose path holds the ten Application manifests",
+        "A sync wave annotation on each of the ten Applications",
+        "One Application with ten sources in spec.sources",
+        "A PostSync hook that creates the other Applications"
+      ],
+      "correct_index": 0,
+      "explanation": "App of apps uses one root Application whose source contains child Application manifests, so applying the root bootstraps everything else. Multiple sources combine manifests into one Application and are not meant to group unrelated apps."
+    },
+    {
+      "question": "You want one Application for each folder under apps/ in a monorepo, created automatically when a new folder is added. Which generator fits best?",
+      "options": [
+        "The List generator",
+        "The Cluster generator",
+        "The Git directories generator",
+        "The SCM Provider generator"
+      ],
+      "correct_index": 2,
+      "explanation": "The Git directories generator produces one parameter set per matching folder, so a new folder means a new Application. A List generator would need a new element written by hand for each folder."
+    },
+    {
+      "question": "An ApplicationSet uses a Matrix generator that combines a Git directories generator finding 4 folders with a Cluster generator selecting 3 clusters. How many Applications does it generate?",
+      "options": [
+        "7, one per folder plus one per cluster",
+        "12, one for every folder on every cluster",
+        "4, one per folder, each deployed to all clusters",
+        "3, one per cluster, each holding all folders"
+      ],
+      "correct_index": 1,
+      "explanation": "Matrix produces every combination of its two generators' parameter sets, so 4 times 3 gives 12. It doesn't add the two lists together."
+    },
+    {
+      "question": "Reviewers want a temporary deployment of every open pull request, removed when the pull request closes. What do you use?",
+      "options": [
+        "An ApplicationSet with a Pull Request generator",
+        "An ApplicationSet with a List generator of branch names",
+        "An Application with targetRevision set to the pull request branch",
+        "An ApplicationSet with a Git files generator on the main branch"
+      ],
+      "correct_index": 0,
+      "explanation": "The Pull Request generator finds open pull requests through the provider's API and creates an Application for each, removing it when the pull request closes. A List of branch names would have to be edited by hand for every pull request."
+    },
+    {
+      "question": "You run argocd cluster add prod-context. What does the command create?",
+      "options": [
+        "A ConfigMap in the target cluster listing the hub's applications",
+        "An Argo CD installation in the target cluster that reports to the hub",
+        "A kubeconfig file for the cluster inside the argocd-server pod",
+        "An argocd-manager ServiceAccount there and a cluster Secret in Argo CD"
+      ],
+      "correct_index": 3,
+      "explanation": "It creates the argocd-manager ServiceAccount with an admin-level ClusterRole in the target cluster, and stores its token and the API server address in a Secret labelled argocd.argoproj.io/secret-type: cluster. Nothing is installed in the target cluster beyond that account."
+    },
+    {
+      "question": "argocd-rbac-cm contains the line p, role:ci, applications, sync, web/*, allow. What does it grant?",
+      "options": [
+        "role:ci may sync every Application in the web namespace",
+        "role:ci may sync Applications whose names start with web",
+        "Users of the group web may sync with the role ci",
+        "role:ci may sync any Application in the project web"
+      ],
+      "correct_index": 3,
+      "explanation": "A policy line reads subject, resource, action, object, effect, and for applications the object is project/application. So web/* means every Application in the web project, not a namespace or a name prefix."
+    },
+    {
+      "question": "argocd-rbac-cm sets policy.default: role:readonly. A user logs in through SSO and belongs to no group named in any g line. What can the user do?",
+      "options": [
+        "View all resources, but not sync, change or delete them",
+        "Everything, because no deny rule applies to them",
+        "Sync applications in the default project only",
+        "Nothing, because users without a role cannot log in"
+      ],
+      "correct_index": 0,
+      "explanation": "policy.default is the role every authenticated user gets, and role:readonly can view everything but change nothing. With an empty policy.default, the user could log in but would see nothing."
+    }
+  ]
+}

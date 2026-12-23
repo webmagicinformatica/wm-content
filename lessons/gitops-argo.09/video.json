@@ -1,0 +1,446 @@
+{
+  "course_slug": "capa-argo-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/capa-argo-exam-prep",
+  "lesson_title": "Sync phases, waves and hooks: ordering a deployment",
+  "course_title": "Certified Argo Project Associate (CAPA) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Sync phases, waves and hooks: ordering a deployment",
+    "description": "Argo CD can run a database migration before your app, and a smoke test after it. You will learn the sync phases, how hooks and hook deletion policies work, how sync waves order resources, and the full order Argo CD uses: phase, wave, kind and name.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/capa-argo-exam-prep\n\nBrand: WebMagic Informatica\n\n#ArgoCD #GitOps #Kubernetes #WebMagicInformatica",
+    "tags": [
+      "Argo CD sync waves",
+      "Argo CD hooks",
+      "PreSync hook",
+      "PostSync hook",
+      "hook delete policy",
+      "Argo CD sync phases",
+      "Argo CD",
+      "GitOps",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "gitops-argo-sync-phases-waves-hooks",
+    "title": "Sync phases, waves and hooks: ordering a deployment",
+    "subtitle": "Run a migration first, the app next and a smoke test last",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your new backend needs a database schema change. If the new pods start before the migration runs, they crash."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "By default, Argo CD applies everything in one go. Phases, waves and hooks let you put it in order."
+      },
+      {
+        "id": "p1",
+        "scene": "phases",
+        "emo": "calm",
+        "text": "Every sync runs in phases. PreSync runs first, before the main manifests are applied.",
+        "say": "Every sync runs in phases. pre sync runs first, before the main manifests are applied."
+      },
+      {
+        "id": "p2",
+        "scene": "phases",
+        "emo": "calm",
+        "text": "Then comes the Sync phase, where your normal resources are applied."
+      },
+      {
+        "id": "p3",
+        "scene": "phases",
+        "emo": "calm",
+        "text": "PostSync runs only after the Sync phase succeeded, and every resource is Healthy. It's the place for a smoke test.",
+        "say": "post sync runs only after the Sync phase succeeded, and every resource is Healthy. It's the place for a smoke test."
+      },
+      {
+        "id": "p4",
+        "scene": "phases",
+        "emo": "calm",
+        "text": "And SyncFail runs only when the sync fails, which makes it a good place for clean up or an alert.",
+        "say": "And sync fail runs only when the sync fails, which makes it a good place for clean up or an alert."
+      },
+      {
+        "id": "p5",
+        "scene": "phases",
+        "emo": "calm",
+        "text": "Two more phases are about deleting an application. PreDelete runs before its resources are deleted, and PostDelete after they're all gone. They never run during a normal sync.",
+        "say": "Two more phases are about deleting an application. pre delete runs before its resources are deleted, and post delete after they're all gone. They never run during a normal sync."
+      },
+      {
+        "id": "h1",
+        "scene": "hooks",
+        "emo": "calm",
+        "text": "A resource that runs in a phase is called a hook. It's usually a Job or a Pod, and you mark it with the hook annotation, set to a phase such as PreSync.",
+        "say": "A resource that runs in a phase is called a hook. It's usually a Job or a Pod, and you mark it with the hook annotation, set to a phase such as pre sync."
+      },
+      {
+        "id": "h2",
+        "scene": "hooks",
+        "emo": "calm",
+        "text": "Anything without that annotation belongs to the Sync phase. Argo CD waits for each hook to finish, and if a PreSync hook fails, the sync stops right there.",
+        "say": "Anything without that annotation belongs to the Sync phase. Argo CD waits for each hook to finish, and if a pre sync hook fails, the sync stops right there."
+      },
+      {
+        "id": "h3",
+        "scene": "hooks",
+        "emo": "calm",
+        "text": "Hooks would pile up after many syncs, so a deletion policy says when to remove them. HookSucceeded deletes the hook after it succeeds, and HookFailed after it fails.",
+        "say": "Hooks would pile up after many syncs, so a deletion policy says when to remove them. hook succeeded deletes the hook after it succeeds, and hook failed after it fails."
+      },
+      {
+        "id": "h4",
+        "scene": "hooks",
+        "emo": "calm",
+        "text": "BeforeHookCreation deletes the old one just before the next sync creates a new one. That's also the default, when you set no policy at all.",
+        "say": "before hook creation deletes the old one just before the next sync creates a new one. That's also the default, when you set no policy at all."
+      },
+      {
+        "id": "h5",
+        "scene": "hooks",
+        "emo": "calm",
+        "text": "It's meant for hooks with a fixed name. A hook can also use generate name instead, to get a fresh name on every sync."
+      },
+      {
+        "id": "v1",
+        "scene": "waves",
+        "emo": "calm",
+        "text": "Within a phase, waves give a finer order. Think of boarding groups at an airport. Group one must be seated before group two is called."
+      },
+      {
+        "id": "v2",
+        "scene": "waves",
+        "emo": "calm",
+        "text": "You set the sync wave annotation to a whole number. Everything is in wave zero by default, and negative waves are allowed."
+      },
+      {
+        "id": "v3",
+        "scene": "waves",
+        "emo": "calm",
+        "text": "Lower waves go first. Argo CD applies a wave, then waits until its resources are in sync and healthy before it starts the next one."
+      },
+      {
+        "id": "v4",
+        "scene": "waves",
+        "emo": "calm",
+        "text": "So if something in an early wave never becomes healthy, the later waves never start."
+      },
+      {
+        "id": "v5",
+        "scene": "waves",
+        "emo": "calm",
+        "text": "There's also a short pause between waves, two seconds by default. And when Argo CD prunes, it reverses the order, so higher waves are deleted first."
+      },
+      {
+        "id": "o1",
+        "scene": "order",
+        "emo": "calm",
+        "text": "Put it all together, and Argo CD sorts every resource in four steps."
+      },
+      {
+        "id": "o2",
+        "scene": "order",
+        "emo": "calm",
+        "text": "First by phase. Then by wave, lowest first. Then by kind, with namespaces and other basics like secrets and config maps early, and custom resources late. And finally, by name."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's the worked example. A Job called db migrate is a PreSync hook, deleted when it succeeds. It must finish before anything else happens.",
+        "say": "Here's the worked example. A Job called db migrate is a pre sync hook, deleted when it succeeds. It must finish before anything else happens."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "In the Sync phase, the database is in wave zero, and the backend is in wave one, so the backend waits until the database is healthy."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Finally, a smoke test Job is a PostSync hook. It runs once everything is healthy. If it fails, the sync is marked failed.",
+        "say": "Finally, a smoke test Job is a post sync hook. It runs once everything is healthy. If it fails, the sync is marked failed."
+      },
+      {
+        "id": "e3b",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Notice what this order protects you from. If the migration fails, the backend is never touched, and the old version keeps running."
+      },
+      {
+        "id": "e4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "One warning: hooks run on every sync, not only when something changed, so your migration must be safe to run twice."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. In the same phase, one resource has sync wave minus one, another has no wave annotation, and a third has wave two. Which is applied first?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The one in wave minus one. Lower waves go first, and a resource with no annotation is in wave zero."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, a sync runs PreSync, then Sync, then PostSync, and SyncFail only when it fails.",
+        "say": "So, a sync runs pre sync, then Sync, then post sync, and sync fail only when it fails."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Hooks are annotated resources, and their deletion policy defaults to BeforeHookCreation.",
+        "say": "Hooks are annotated resources, and their deletion policy defaults to before hook creation."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Waves order resources within a phase, lowest first, and each wave must be healthy before the next one starts."
+      },
+      {
+        "id": "w1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Remember the full order the next time a deployment needs steps: phase, then wave, then kind, then name."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Sync phases, waves and hooks: ordering a deployment",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "phases",
+        "template": "diagram",
+        "title": "The phases of a sync",
+        "items": [
+          "PreSync -> Sync",
+          "Sync -> PostSync: all Healthy",
+          "Sync -> SyncFail: on failure",
+          "PreDelete -> PostDelete: app deletion only"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "PreSync",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "PostSync",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "SyncFail",
+            "action": "show"
+          },
+          {
+            "line": "p5",
+            "keyword": "PreDelete",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "hooks",
+        "template": "bullets",
+        "title": "Hooks and deletion policies",
+        "items": [
+          "`argocd.argoproj.io/hook: PreSync`",
+          "No annotation: the **Sync** phase",
+          "**HookSucceeded** or **HookFailed**",
+          "**BeforeHookCreation**: the default"
+        ],
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "hook",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "Anything",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "HookSucceeded",
+            "action": "show"
+          },
+          {
+            "line": "h4",
+            "keyword": "BeforeHookCreation",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "waves",
+        "template": "bullets",
+        "title": "Sync waves",
+        "items": [
+          "Like **boarding groups** at an airport",
+          "`argocd.argoproj.io/sync-wave: \"-1\"`; default **0**",
+          "**Lower** waves go first",
+          "Each wave must be **healthy** first"
+        ],
+        "cues": [
+          {
+            "line": "v1",
+            "keyword": "boarding",
+            "action": "show"
+          },
+          {
+            "line": "v2",
+            "keyword": "annotation",
+            "action": "show"
+          },
+          {
+            "line": "v3",
+            "keyword": "Lower",
+            "action": "show"
+          },
+          {
+            "line": "v4",
+            "keyword": "healthy",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "order",
+        "template": "bullets",
+        "title": "The full order",
+        "items": [
+          "**Phase**",
+          "**Wave**, lowest first",
+          "**Kind**: namespaces early, custom resources late",
+          "**Name**"
+        ],
+        "cues": [
+          {
+            "line": "o2",
+            "keyword": "phase",
+            "action": "show"
+          },
+          {
+            "line": "o2",
+            "keyword": "wave",
+            "action": "show"
+          },
+          {
+            "line": "o2",
+            "keyword": "kind",
+            "action": "show"
+          },
+          {
+            "line": "o2",
+            "keyword": "name",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "diagram",
+        "title": "A migration before the app",
+        "items": [
+          "db-migrate (PreSync) -> database (wave 0)",
+          "database (wave 0) -> backend (wave 1)",
+          "backend (wave 1) -> smoke-test (PostSync)"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "Job",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "backend",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "smoke",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Same phase: wave -1, no wave annotation, and wave 2. Which is applied first?",
+        "items": [
+          "The resource in wave 2",
+          "The resource with no wave annotation",
+          "The resource in wave -1",
+          "All three at the same time"
+        ],
+        "answer": "C",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Lower",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**PreSync**, **Sync**, **PostSync**; **SyncFail** on failure",
+          "Hook deletion defaults to **BeforeHookCreation**",
+          "Waves: **lowest first**, healthy before the next"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "PreSync",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Hooks",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "Waves",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "section": "Argo CD fundamentals",
+  "title": "Argo CD fundamentals: Section Quiz",
+  "questions": [
+    {
+      "question": "Your team writes down how it will run GitOps. Which list matches the four OpenGitOps principles?",
+      "options": [
+        "Imperative, versioned in Git, applied on every merge, checked once a day",
+        "Declarative, reviewed by two people, pushed by the pipeline, monitored by alerts",
+        "Containerised, stored in a registry, pulled by nodes, restarted on failure",
+        "Declarative, versioned and immutable, pulled automatically, continuously reconciled"
+      ],
+      "correct_index": 3,
+      "explanation": "The OpenGitOps principles are declarative, versioned and immutable, pulled automatically and continuously reconciled. A pipeline that pushes changes is the push model that GitOps replaces."
+    },
+    {
+      "question": "A security review asks you to remove cluster credentials from your CI system. Which deployment model does that?",
+      "options": [
+        "A nightly job on the build server applies the latest manifests",
+        "An agent inside the cluster pulls the desired state from Git",
+        "The pipeline copies manifests to the node over SSH",
+        "The pipeline runs kubectl apply with a short-lived kubeconfig"
+      ],
+      "correct_index": 1,
+      "explanation": "In a pull model the agent already runs in the cluster, so CI only commits to Git and never needs a key to the cluster. A short-lived kubeconfig is still a cluster credential held by the pipeline."
+    },
+    {
+      "question": "An Application uses a Helm chart from Git, and Argo CD reports that it cannot generate manifests because of a template error. Which component does the rendering that failed?",
+      "options": [
+        "argocd-server, which handles the request from the UI",
+        "argocd-repo-server, which clones Git and renders manifests",
+        "argocd-application-controller, which applies the chart",
+        "argocd-redis, which stores the chart between syncs"
+      ],
+      "correct_index": 1,
+      "explanation": "The repo server clones repositories and renders plain YAML, Helm, Kustomize or plugin output. The application controller only receives the rendered manifests and applies them."
+    },
+    {
+      "question": "Someone scales a Deployment by hand, and Argo CD marks its Application OutOfSync. Which component compared the live state with the desired state?",
+      "options": [
+        "argocd-application-controller, by diffing live and rendered state",
+        "argocd-server, by polling the cluster for the web UI",
+        "argocd-repo-server, by reading the cluster after each commit",
+        "argocd-dex-server, by checking who made the change"
+      ],
+      "correct_index": 0,
+      "explanation": "The application controller compares the rendered desired state with the live state, sets sync and health status, and runs syncs. The repo server never talks to the destination cluster."
+    },
+    {
+      "question": "You have just installed Argo CD with the standard manifest. Where is the first password for the admin user?",
+      "options": [
+        "In the argocd-initial-admin-secret Secret in the argocd namespace",
+        "In the logs of the argocd-server pod at first start",
+        "In the argocd-rbac-cm ConfigMap next to the default role",
+        "In the argocd-cm ConfigMap under the admin.password key"
+      ],
+      "correct_index": 0,
+      "explanation": "Argo CD stores the generated password in the argocd-initial-admin-secret Secret, which you delete after changing the password. The argocd-cm ConfigMap holds settings, not the initial password."
+    },
+    {
+      "question": "An Application has targetRevision: v1.4.0, and the repository has a tag with that name. What happens when new commits are pushed to the main branch?",
+      "options": [
+        "Argo CD creates a new tag for each commit on the main branch",
+        "Argo CD deploys the new commits because it always follows main",
+        "Argo CD keeps deploying the commit that the tag v1.4.0 points to",
+        "Argo CD marks the Application Degraded until the tag is moved"
+      ],
+      "correct_index": 2,
+      "explanation": "targetRevision selects a branch, a tag or a commit; a tag pins the Application to one version. Only a branch, or HEAD, follows new commits."
+    },
+    {
+      "question": "You want an Application to deploy to the same cluster that Argo CD runs in. Which destination server do you set?",
+      "options": [
+        "https://localhost:6443",
+        "https://in-cluster.argocd.local",
+        "https://argocd-server.argocd.svc",
+        "https://kubernetes.default.svc"
+      ],
+      "correct_index": 3,
+      "explanation": "https://kubernetes.default.svc is the in-cluster address, registered under the name in-cluster. The argocd-server address is the Argo CD API server, not the Kubernetes API of the destination."
+    },
+    {
+      "question": "An Application has the finalizer resources-finalizer.argocd.argoproj.io, and you delete it with kubectl delete. What happens to the Deployment it created?",
+      "options": [
+        "It is deleted by Argo CD before the Application is removed",
+        "It is moved into the default project and keeps running",
+        "It keeps running but is no longer managed by Argo CD",
+        "It is scaled to zero replicas but the object is kept"
+      ],
+      "correct_index": 0,
+      "explanation": "With the resources finalizer, Argo CD performs a cascading delete of the deployed resources before removing the Application. Without the finalizer, the resources would keep running unmanaged."
+    },
+    {
+      "question": "A team must deploy only from its own repository into its own namespace, and must not create cluster-scoped resources. Where do you set these limits?",
+      "options": [
+        "In a Kubernetes NetworkPolicy in the team's target namespace",
+        "In the argocd-cm ConfigMap with a list of repositories per team",
+        "In an AppProject with sourceRepos, destinations and clusterResourceWhitelist",
+        "In the Application with targetRevision, path and a namespace label"
+      ],
+      "correct_index": 2,
+      "explanation": "An AppProject limits source repositories, destinations and resource kinds for every Application in it. Application fields choose a source and destination but cannot stop a user from choosing another one."
+    },
+    {
+      "question": "A project has an allow window and a deny window, and both are active and match your Application. What happens to an automated sync?",
+      "options": [
+        "It runs, because allow windows take priority over deny windows",
+        "It is blocked, because deny windows override allow windows",
+        "It runs, because sync windows only apply to manual syncs",
+        "It is blocked only if the Application is in the default project"
+      ],
+      "correct_index": 1,
+      "explanation": "When an allow window and a deny window are both active, the deny window wins and syncs are blocked. Setting manualSync to true would still allow syncs by hand, but not automated ones."
+    }
+  ]
+}

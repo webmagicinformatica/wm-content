@@ -1,0 +1,116 @@
+{
+  "section": "Argo CD with Helm and Kustomize",
+  "title": "Argo CD with Helm and Kustomize: Section Quiz",
+  "questions": [
+    {
+      "question": "A folder in Git holds a kustomization.yaml and two Deployment files. The Application that points at it has no helm, kustomize or directory block. How does Argo CD render it?",
+      "options": [
+        "With Helm, the default tool for Git sources",
+        "It fails until a tool is chosen in the Application",
+        "As plain YAML, because no tool block is set",
+        "With Kustomize, because it found a kustomization.yaml"
+      ],
+      "correct_index": 3,
+      "explanation": "When no tool is set explicitly, Argo CD detects it from the files: Chart.yaml means Helm, kustomization.yaml means Kustomize, and anything else is plain YAML. A missing tool block does not force plain YAML."
+    },
+    {
+      "question": "Argo CD has synced an Application built from a Helm chart. An engineer runs helm list -A and sees no release for it. Why?",
+      "options": [
+        "Argo CD deletes the Helm release after every successful sync",
+        "Argo CD renders the chart with helm template and applies the output",
+        "The release is kept in the argocd namespace, which helm list skips",
+        "Argo CD installs the release under a hidden, generated name"
+      ],
+      "correct_index": 1,
+      "explanation": "Helm is used only to render the chart; the repo server runs helm template and Argo CD applies and tracks the manifests itself, so no release is ever installed. helm list -A covers every namespace, so the argocd namespace is not being skipped."
+    },
+    {
+      "question": "For one Helm Application, a value file sets image.tag to 1.0, valuesObject sets it to 1.1 and a parameter sets it to 1.2. Which tag is deployed?",
+      "options": [
+        "1.0, because value files are applied last",
+        "1.2, because parameters have the highest precedence",
+        "1.1, because valuesObject overrides parameters",
+        "None, because the sync fails on the duplicate key"
+      ],
+      "correct_index": 1,
+      "explanation": "The order is parameters, then valuesObject, then values, then valueFiles, then the chart's values.yaml. Value files have the lowest precedence of the settings on the Application, not the highest."
+    },
+    {
+      "question": "You want Argo CD to deploy version 2.3.1 of the chart my-app from the Helm repository https://charts.example.com. Which source settings are right?",
+      "options": [
+        "repoURL set to the chart repository, chart: my-app:2.3.1, targetRevision: HEAD",
+        "repoURL set to the chart repository, chart: my-app, targetRevision: 2.3.1",
+        "repoURL set to the chart repository, chart: my-app, helm.version: 2.3.1",
+        "repoURL set to the chart repository, path: my-app, targetRevision: 2.3.1"
+      ],
+      "correct_index": 1,
+      "explanation": "For a chart from a Helm repository, chart names the chart and targetRevision is the chart version. path is used only for a chart stored in a Git folder."
+    },
+    {
+      "question": "An Application uses spec.sources: a chart from a Helm repository, and a Git repository with ref: values. The chart's valueFiles lists $values/prod/values.yaml. Which file is used?",
+      "options": [
+        "prod/values.yaml at the root of the Git source with ref: values",
+        "prod/values.yaml inside the chart's own folder in the Helm repository",
+        "A ConfigMap called values in the Application's destination namespace",
+        "prod/values.yaml in whichever source is listed first in sources"
+      ],
+      "correct_index": 0,
+      "explanation": "ref: values names that source, and $values at the start of a path means the root of that source's repository. This keeps your values in your own Git repository while the chart comes from elsewhere."
+    },
+    {
+      "question": "A repository has base/, overlays/dev and overlays/prod for Kustomize. Dev and prod must sync, report health and roll back independently. What do you create in Argo CD?",
+      "options": [
+        "One Application per overlay, each with its path set to that overlay",
+        "One Application for overlays/, with directory recurse turned on",
+        "One Application per environment, each with its path set to base/",
+        "One Application for base/, with the environment passed as a parameter"
+      ],
+      "correct_index": 0,
+      "explanation": "The usual pattern is one Application per overlay, each pointing its path at the overlay and deploying to that environment's namespace. Pointing at base/ would deploy the shared manifests without any environment's changes."
+    },
+    {
+      "question": "Dev must run my-registry.example.com/my-app:1.5.0 while the overlay says 1.4.0, and you don't want to change the base. Which Application field overrides the tag?",
+      "options": [
+        "spec.source.directory.include set to my-app:1.5.0",
+        "spec.source.helm.parameters with image.tag set to 1.5.0",
+        "spec.source.kustomize.images with my-app at tag 1.5.0",
+        "spec.source.kustomize.namePrefix set to my-app:1.5.0"
+      ],
+      "correct_index": 2,
+      "explanation": "kustomize.images is the Kustomize image override in an Application, the same setting argocd app set --kustomize-image changes. helm.parameters applies only to Helm sources, not to a Kustomize overlay."
+    },
+    {
+      "question": "The kustomization.yaml in a folder sets namePrefix: kustomize-, and the Application for that folder sets kustomize.namePrefix: lab-. The base Deployment is called guestbook-ui. What is it called in the cluster?",
+      "options": [
+        "kustomize-guestbook-ui",
+        "lab-kustomize-guestbook-ui",
+        "kustomize-lab-guestbook-ui",
+        "lab-guestbook-ui"
+      ],
+      "correct_index": 3,
+      "explanation": "namePrefix in the Application overrides the namePrefix in kustomization.yaml rather than adding to it. So the resource gets only the lab- prefix."
+    },
+    {
+      "question": "Your team renders manifests with a tool that isn't Helm, Kustomize or Jsonnet, and wants Argo CD to run it during syncs. What do you set up?",
+      "options": [
+        "A config management plugin running as a sidecar of the repo server",
+        "The tool's name in the directory block of each Application",
+        "A mutating webhook for the tool in the destination cluster",
+        "A sidecar container for the tool next to the application controller"
+      ],
+      "correct_index": 0,
+      "explanation": "Config management plugins run as sidecars of the repo server, the component that renders manifests. The application controller compares and applies manifests but never renders them."
+    },
+    {
+      "question": "Which Argo CD component runs helm template or kustomize build when an Application's manifests are generated?",
+      "options": [
+        "The argocd-server API server",
+        "The application controller",
+        "The repo server",
+        "The ApplicationSet controller"
+      ],
+      "correct_index": 2,
+      "explanation": "The repo server fetches the source and renders the manifests, and caches the result. The application controller then compares those manifests with the live state and syncs them."
+    }
+  ]
+}
