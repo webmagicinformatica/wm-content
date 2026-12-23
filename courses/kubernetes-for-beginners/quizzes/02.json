@@ -1,0 +1,116 @@
+{
+  "section": "Working with a cluster: kubectl, objects and manifests",
+  "title": "Working with a cluster: kubectl, objects and manifests: Section Quiz",
+  "questions": [
+    {
+      "question": "A CI pipeline needs a throwaway Kubernetes cluster for each test run, created and deleted in minutes. Which option fits best?",
+      "options": [
+        "kind, which runs each node as a container",
+        "kubeadm on three new virtual machines for every run of the pipeline",
+        "A single bare Pod running on the team's shared production cluster",
+        "A managed service cluster created fresh in the cloud for each run"
+      ],
+      "correct_index": 0,
+      "explanation": "kind creates a cluster in about a minute and deletes it in seconds, which suits labs and CI. kubeadm and managed clusters are real clusters that take longer to create and cost more to keep around."
+    },
+    {
+      "question": "Your control plane runs v1.38. Which kubelet versions are supported on its nodes?",
+      "options": [
+        "Any v1 version, because the API is backwards compatible forever",
+        "v1.35 to v1.38: up to three minors older, never newer",
+        "Only v1.38, because every component must match exactly",
+        "v1.37 to v1.39: one minor older or newer than the API server"
+      ],
+      "correct_index": 1,
+      "explanation": "A kubelet may be up to three minor versions older than the API server but never newer, which is why you upgrade the control plane first. The one-minor-either-way rule applies to kubectl, not to kubelets."
+    },
+    {
+      "question": "What does a context in your kubeconfig file pair together?",
+      "options": [
+        "A cluster, a user and optionally a default namespace",
+        "A container image, a registry and a pull secret for it",
+        "A node, a kubelet and the container runtime it uses",
+        "A Deployment, its ReplicaSet and the Pods it manages"
+      ],
+      "correct_index": 0,
+      "explanation": "A context joins a cluster entry with a user entry, plus an optional namespace, so `kubectl config use-context` switches all of them at once. To change only the namespace, use `kubectl config set-context --current --namespace=<name>`."
+    },
+    {
+      "question": "A Pod restarts every few minutes. Where should you look first to learn why the last container stopped?",
+      "options": [
+        "`kubectl get nodes -o wide`, to see which node is unhealthy",
+        "The node's operating system logs, searched by hand on the worker",
+        "`kubectl describe pod` events and `kubectl logs --previous`",
+        "The etcd database, by reading the Pod's key with an etcd client"
+      ],
+      "correct_index": 2,
+      "explanation": "The events in `kubectl describe` show what Kubernetes did, and `kubectl logs --previous` shows the output of the container that crashed. Plain `kubectl logs` shows only the current container, which may have just started."
+    },
+    {
+      "question": "You need the exact field name for a Deployment's rollout strategy and want to know which resources exist in your cluster. Which commands help?",
+      "options": [
+        "`kubectl describe deployment` and `kubectl get events --all-namespaces`",
+        "`kubectl diff -f deploy.yaml` and `kubectl version --output=yaml`",
+        "`kubectl logs deployment/web` and `kubectl top pods --containers`",
+        "`kubectl explain deployment.spec.strategy` and `kubectl api-resources`"
+      ],
+      "correct_index": 3,
+      "explanation": "`kubectl explain` prints the documentation of any field, straight from the API server, and `kubectl api-resources` lists every resource type with its API group and short names. `describe` shows one object's state, not its schema."
+    },
+    {
+      "question": "In a Deployment you read back from the cluster, which part do you write, and which part does Kubernetes fill in?",
+      "options": [
+        "You write `metadata`; Kubernetes fills in `kind`",
+        "You write `status`; Kubernetes fills in `spec`",
+        "You write `apiVersion`; Kubernetes fills in `spec`",
+        "You write `spec`; Kubernetes reports `status`"
+      ],
+      "correct_index": 3,
+      "explanation": "`spec` is the desired state you declare, and controllers write `status` to report what is actually happening. Comparing the two is how you tell whether a change has finished."
+    },
+    {
+      "question": "Two tools set `.spec.replicas` on the same Deployment to different values. With server-side apply, what happens to the second apply?",
+      "options": [
+        "It is queued until the first tool releases the field",
+        "It gets a conflict unless it forces ownership",
+        "It quietly overwrites the first tool's value",
+        "It creates a second Deployment with the new value"
+      ],
+      "correct_index": 1,
+      "explanation": "Server-side apply records which field manager owns each field, so a different manager setting the same field gets a conflict and must change its file or use `--force-conflicts`. Client-side apply lets the last write win quietly."
+    },
+    {
+      "question": "During an incident someone runs `kubectl scale deployment web --replicas=6`. The manifest in Git still says 3. What is the risk?",
+      "options": [
+        "The extra replicas are created in a different namespace from the rest",
+        "The next apply from Git sets it back to 3, and nobody knows why it had 6",
+        "The Deployment is locked against any further changes until someone deletes it",
+        "Kubernetes rejects the next apply because the live object was edited"
+      ],
+      "correct_index": 1,
+      "explanation": "A live change that isn't in Git is drift: the next declarative apply silently undoes it, and the reason for it is lost. Kubernetes doesn't block either change; `kubectl diff` before an apply shows the difference."
+    },
+    {
+      "question": "Which of these resources is cluster-scoped, so it doesn't belong to any namespace?",
+      "options": [
+        "A Node",
+        "A Deployment",
+        "A ConfigMap",
+        "A Service"
+      ],
+      "correct_index": 0,
+      "explanation": "Nodes belong to the whole cluster, like Namespaces and PersistentVolumes. Services, ConfigMaps and Deployments are namespaced; `kubectl api-resources --namespaced=false` lists the cluster-scoped kinds."
+    },
+    {
+      "question": "A Service selects `app=web`, but `kubectl get endpointslices` shows no addresses even though the Pods run. The Pods carry the annotation `app: web` instead of a label. What is the fix?",
+      "options": [
+        "Add the same annotation to the Service as well, so both sides carry an identical note",
+        "Restart CoreDNS so that it can see the newly annotated Pods",
+        "Put `app: web` in the Pod template's labels, because selectors match only labels",
+        "Rename the Service so that it matches the Deployment's own name"
+      ],
+      "correct_index": 2,
+      "explanation": "Selectors match labels only; annotations are notes for people and tools and are never used for selection. Once the Pods carry the label, the Service finds them and its EndpointSlices fill in."
+    }
+  ]
+}
