@@ -26,6 +26,53 @@ Secure the Pipeline, and the CKS lessons continue that module.
 Already written before wave 7 (reuse as written): `k8s-security.01`-`.04`, `core-containers.03`, `core-containers.06`,
 `core-exam.01`-`.08`, `core-security.*`, `core-obs.*`.
 
+## Planned by CB31 (Kubernetes: Zero to Pro), written by the CB31 session
+
+The foundations every Kubernetes course needs, at the depth a practitioner uses daily (checked against Kubernetes
+v1.38, Dec 2026). Deeper exam-specific material belongs in the owning family: Helm and Kustomize *in depth* and
+deployment strategies in `k8s-dev.*`, Gateway API *in depth* and CNI internals in `k8s-admin.*`. `k8s-core.29`/`.30`
+and `.21` are the introductions those can build on. CB31 also writes two library lessons planned in `library.json`:
+`core-containers.01` (Why containers: 'works on my machine', containers vs VMs) and `core-containers.02` (How
+containers work inside: images, namespaces and cgroups). CB31 reuses from CB35: `k8s-security.06` (NetworkPolicy)
+and `k8s-security.23` (securityContext), and does not write its own.
+
+| Key | Title | Minutes |
+|---|---|---|
+| `k8s-core.01` | Kubernetes architecture: the control plane, nodes and the reconcile loop | 7 |
+| `k8s-core.02` | Kubernetes versions and where clusters run: kind, minikube and managed services | 6 |
+| `k8s-core.03` | kubectl essentials: contexts, get, describe, explain and logs | 7 |
+| `k8s-core.04` | Kubernetes objects and manifests: apiVersion, kind, metadata, spec and status | 6 |
+| `k8s-core.05` | Imperative vs declarative: kubectl create, apply, diff and server-side apply | 6 |
+| `k8s-core.06` | Namespaces, labels, selectors and annotations | 6 |
+| `k8s-core.07` | Pods: the smallest unit you deploy | 6 |
+| `k8s-core.08` | Multi-container Pods: init containers and sidecar containers | 6 |
+| `k8s-core.09` | The Pod lifecycle: phases, container states and restart policies | 6 |
+| `k8s-core.10` | Health checks: liveness, readiness and startup probes | 7 |
+| `k8s-core.11` | Resource requests, limits and QoS classes | 7 |
+| `k8s-core.12` | ReplicaSets and Deployments: keeping the right number of Pods running | 6 |
+| `k8s-core.13` | Rolling updates and rollbacks with Deployments | 6 |
+| `k8s-core.14` | DaemonSets: one Pod on every node | 5 |
+| `k8s-core.15` | Jobs and CronJobs: run-to-completion and scheduled work | 6 |
+| `k8s-core.16` | StatefulSets: stable names and storage for stateful apps | 7 |
+| `k8s-core.17` | The Kubernetes network model: Pod IPs, CNI plugins and kube-proxy | 7 |
+| `k8s-core.18` | Services: ClusterIP, NodePort, LoadBalancer and headless | 7 |
+| `k8s-core.19` | DNS and service discovery with CoreDNS | 5 |
+| `k8s-core.20` | Ingress and Ingress controllers, and the retirement of Ingress NGINX | 6 |
+| `k8s-core.21` | Gateway API basics: GatewayClass, Gateway and HTTPRoute | 7 |
+| `k8s-core.22` | ConfigMaps and Secrets: configuring applications | 7 |
+| `k8s-core.23` | Volumes: emptyDir, hostPath, configMap, Secret and image volumes | 6 |
+| `k8s-core.24` | PersistentVolumes, PersistentVolumeClaims and StorageClasses | 7 |
+| `k8s-core.25` | How the scheduler places Pods: nodeSelector, node affinity and Pod affinity | 7 |
+| `k8s-core.26` | Taints, tolerations, topology spread constraints and Pod priority | 7 |
+| `k8s-core.27` | Autoscaling: the Metrics API, HorizontalPodAutoscaler, VerticalPodAutoscaler and node autoscaling | 7 |
+| `k8s-core.28` | Disruptions and graceful shutdown: PodDisruptionBudgets, drains and termination | 6 |
+| `k8s-core.29` | Helm basics: charts, values, releases and rollbacks | 7 |
+| `k8s-core.30` | Kustomize basics: bases, overlays and patches | 6 |
+| `k8s-core.31` | Observing workloads: events, logs, the Metrics API and Prometheus | 6 |
+| `k8s-core.32` | Troubleshooting workloads: Pending, CrashLoopBackOff, ImagePullBackOff and Services with no endpoints | 8 |
+| `k8s-core.33` | Extending Kubernetes: CustomResourceDefinitions and operators | 6 |
+| `k8s-core.34` | Upgrades and deprecated APIs: living with the Kubernetes release cycle | 6 |
+
 ## Planned by CB35 (CKS), written by the CB35 session
 
 | Key | Title | Minutes |
