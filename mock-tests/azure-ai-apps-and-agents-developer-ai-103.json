@@ -157,21 +157,21 @@
         {
           "type": "single",
           "domain": "Implement text analysis solutions",
-          "prompt": "A telecom company wants to turn free-text complaint emails into records with a category from a fixed list, the products mentioned and a 30-word summary, stored directly in a database. Which approach should you use?",
+          "prompt": "A support platform receives short messages in dozens of languages and must route each one to a team by language. It needs consistent results at low cost per message, plus a score so uncertain cases go to a person. What should you use?",
           "options": [
-            "Azure Translator, with the email translated and stored as the summary",
-            "Azure Language key phrase extraction, with the phrases saved as the record",
-            "An embedding model, with the email's vector stored as the record",
-            "A chat model call with structured outputs and a JSON schema whose category is an enum"
+            "Azure Speech language identification, run on the text of each incoming message",
+            "Azure Language named entity recognition, using the location entities found in each message",
+            "Azure Language PII detection, using the categories of the personal data it finds",
+            "Azure Language language detection, using the returned language code and confidence score"
           ],
           "correct": [
             3
           ],
-          "explanation": "Structured outputs with a JSON schema return exactly the fields you define, and an enum restricts the category to the allowed list, ready for a database. Key phrases aren't categories or summaries. Translation doesn't extract anything. An embedding vector isn't a readable record.",
+          "explanation": "Language detection returns each document's main language with its ISO 639-1 code, name and a confidence score, so you can route by code and send low-confidence cases for review. Location entities say where something is, not what language the text is in. Speech language identification works on audio, not text. PII detection finds personal data, not the language.",
           "references": [
             {
-              "title": "Structured outputs",
-              "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/structured-outputs"
+              "title": "What is language detection in Azure Language?",
+              "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/language-detection/overview"
             }
           ]
         },
@@ -294,25 +294,25 @@
         {
           "type": "single",
           "domain": "Implement information extraction solutions",
-          "prompt": "A company keeps 200,000 PDF and Word files in Azure Blob Storage, with new files added daily. It wants a search index that stays current, with text chunked and embedded automatically, and no ingestion code to maintain. What should you configure?",
+          "prompt": "A blob indexer keeps a contracts index current: new and changed files are picked up on each scheduled run. Legal now requires that when a file is deleted from the container, its search document is removed on the next run too. Nothing has been deleted yet. What should you configure?",
           "options": [
-            "A file search vector store on an agent, with files uploaded by users",
-            "An indexer on the blob data source with a skillset that uses integrated vectorization",
-            "A semantic configuration on an empty index, with no data source attached",
-            "A nightly script that reads every file and uploads documents with the push API"
+            "Nothing, because blob indexers remove documents for deleted blobs automatically",
+            "Enable blob soft delete and set a native blob soft delete deletion detection policy on the data source",
+            "Run the indexer more often so that it notices missing blobs sooner",
+            "Add a high-water mark change detection policy on the blobs' last-modified timestamps"
           ],
           "correct": [
             1
           ],
-          "explanation": "An indexer pulls from the blob data source on a schedule, and integrated vectorization in the skillset chunks and embeds content without your own code. A push script works but is exactly the ingestion code the company wants to avoid. Agent file search is for user uploads, not a 200,000-file corpus. A semantic configuration re-ranks results but doesn't load any data.",
+          "explanation": "Indexers track changes to blobs automatically but don't track deletions. With blob soft delete enabled and a native blob soft delete deletion detection policy on the data source, the indexer removes the document when it processes a soft-deleted blob; the policy must be in place before deletions happen. Change detection on timestamps finds new and changed blobs, not deleted ones. Deleted blobs otherwise leave orphan documents, and running the indexer more often doesn't change that.",
           "references": [
+            {
+              "title": "Changed and deleted blobs",
+              "url": "https://learn.microsoft.com/en-us/azure/search/search-how-to-index-azure-blob-changed-deleted"
+            },
             {
               "title": "Indexers in Azure AI Search",
               "url": "https://learn.microsoft.com/en-us/azure/search/search-indexer-overview"
-            },
-            {
-              "title": "Integrated vectorization",
-              "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-integrated-vectorization"
             }
           ]
         },
@@ -543,22 +543,18 @@
         {
           "type": "single",
           "domain": "Plan and manage an Azure AI solution",
-          "prompt": "A Foundry project uses Foundry IQ (Azure AI Search) with keyless authentication. Agents in the project return errors when they try to query an index, although the index exists and contains documents. What should you assign to fix this?",
+          "prompt": "A developer must build and test agents in an existing Foundry project. Under least privilege, the developer must not create projects, manage model deployments or assign roles to other people. Which built-in role should you assign at the project scope?",
           "options": [
-            "The Key Vault Secrets User role to the project for the search admin key",
-            "The Search Service Contributor role to each developer who uses the project",
-            "The Foundry User role to the search service's managed identity on the project",
-            "The Search Index Data Reader role to the project's managed identity on the search service"
+            "Contributor",
+            "Foundry Project Manager",
+            "Foundry Account Owner",
+            "Foundry User"
           ],
           "correct": [
             3
           ],
-          "explanation": "With keyless access, the identity that queries the index (the project's managed identity) needs a data-plane role such as Search Index Data Reader on the search service. Search Service Contributor manages the service and its definitions but doesn't grant query access to index data. The search service doesn't call the project, so giving it Foundry User does nothing. Storing an admin key in Key Vault reintroduces keys instead of fixing the role.",
+          "explanation": "Foundry User grants reader access plus the data actions needed to build and develop in a project, and Microsoft documents it as the least-privilege role for developers building and testing agents. Foundry Project Manager can also build, but it can publish agents and assign the Foundry User role to others. Foundry Account Owner creates projects and manages models but has no data actions for building in a project. Contributor manages Azure resources but grants no data actions, so it can't build agents.",
           "references": [
-            {
-              "title": "Connect to Azure AI Search using roles",
-              "url": "https://learn.microsoft.com/en-us/azure/search/search-security-rbac"
-            },
             {
               "title": "Role-based access control for Microsoft Foundry",
               "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry"
@@ -717,7 +713,7 @@
           "domain": "Implement computer vision solutions",
           "prompt": "An app lets users ask questions about photos of warehouse shelves. Users report that when the answer isn't visible, the model guesses, for example inventing a stock count. How should you change the request?",
           "options": [
-            "Instruct the model to answer only from visible evidence, say what supports the answer and say when it isn't visible",
+            "Tell the model to answer only from visible evidence and to say when the answer isn't visible",
             "Increase the image resolution so the model can see every item on the shelves",
             "Raise max_output_tokens so the model can explain how it estimated the count",
             "Add a second photo of a different shelf to give the model more context"
@@ -742,21 +738,21 @@
             "Add a connection to the search service in the Foundry project and attach the search tool to each agent",
             "Store the search admin key in each agent's instructions",
             "Move the search service into the same resource group as each agent",
-            "Assign a search data reader role on the search service to the identity the agents use"
+            "Assign the search roles that the tool requires on the search service to the Foundry managed identity"
           ],
           "correct": [
             1,
             4
           ],
-          "explanation": "Agents reach an existing index through a project connection and the search tool, and with keyless access the calling identity needs a data-plane read role such as Search Index Data Reader. Copying documents into vector stores duplicates data and goes stale. Keys never belong in instructions. Resource group placement doesn't affect access.",
+          "explanation": "Agents reach an existing index through a project connection and the Foundry IQ (Azure AI Search) tool. With keyless access, the documentation asks you to assign Search Index Data Contributor and Search Service Contributor on the search service to the managed identity of the Foundry account that contains the project. Copying documents into vector stores duplicates data and goes stale. Keys never belong in instructions. Resource group placement doesn't affect access.",
           "references": [
+            {
+              "title": "Connect a Foundry IQ (Azure AI Search) index to Foundry agents",
+              "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/ai-search"
+            },
             {
               "title": "Connect to Azure AI Search using roles",
               "url": "https://learn.microsoft.com/en-us/azure/search/search-security-rbac"
-            },
-            {
-              "title": "Foundry Agent Service overview",
-              "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/overview"
             }
           ],
           "choose": 2
@@ -812,9 +808,9 @@
           "domain": "Implement text analysis solutions",
           "prompt": "A bank's compliance team wants summaries of regulatory notices that always list obligations, deadlines and affected products under fixed headings, in plain language. What is the most effective first step?",
           "options": [
-            "Write instructions with the fixed headings and a few example summaries, and evaluate on sample notices",
+            "Write instructions with the fixed headings and a few examples, then evaluate them",
             "Use Azure Language sentiment analysis to find the important sentences",
-            "Fine-tune a model on thousands of notices before trying any prompt changes",
+            "Fine-tune a model on thousands of notices before trying any changes to the prompt",
             "Raise the temperature so the model writes in a more natural style"
           ],
           "correct": [
@@ -1210,21 +1206,21 @@
         {
           "type": "single",
           "domain": "Plan and manage an Azure AI solution",
-          "prompt": "A tested agent version must be made available to a customer app through an endpoint that doesn't change when the team creates new versions. The agent also needs its own identity to access downstream resources. What should you do?",
+          "prompt": "A tested agent version must be available to a customer app through an endpoint that doesn't change when the team creates new versions. The agent also needs its own Microsoft Entra identity to access downstream resources. What should you do?",
           "options": [
-            "Assign the developer's user account to the agent version",
-            "Give the client app the version number to call each time",
-            "Create a new project and copy the agent version into it",
-            "Publish the agent version as an agent application"
+            "Run the agent under a developer's user account for downstream access",
+            "Give the client app the version number and update it with every release",
+            "Create a new project and copy the agent version into it for the customer app",
+            "Point the agent's stable endpoint at the tested version and give its identity roles"
           ],
           "correct": [
             3
           ],
-          "explanation": "Publishing creates an agent application with a stable endpoint and its own Microsoft Entra identity, and you can move it to a new version later without changing clients. Copying to another project doesn't create a stable endpoint. Calling by version number means updating clients for every release. Running an agent as a developer's identity breaks least privilege and fails when that person leaves.",
+          "explanation": "In the current Foundry agent model, every new agent has a stable agent endpoint and its own Entra agent identity from creation; you choose which version the endpoint serves and assign RBAC roles to the agent identity for downstream resources (the older agent application publishing flow is now the legacy path). Copying to another project doesn't create a stable endpoint. Calling by version number means updating clients for every release. Running as a developer's identity breaks least privilege and fails when that person leaves.",
           "references": [
             {
-              "title": "Publish an agent",
-              "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/publish-agent"
+              "title": "Migrate from agent applications to the new agent model",
+              "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/migrate-agent-applications"
             }
           ]
         },
@@ -1324,10 +1320,10 @@
           "domain": "Implement text analysis solutions",
           "prompt": "A kiosk agent listens for a single spoken question, sends the text to an agent and replies once. Developers find that the recognizer returns only the first half of longer questions when the user pauses. What should you change?",
           "options": [
-            "Use batch transcription and wait for the job to finish",
+            "Use batch transcription and wait for the transcription job to finish",
             "Use continuous recognition and end the turn on a clear end-of-speech signal",
             "Use a smaller chat model so that the reply is faster",
-            "Use a different neural voice for the agent's spoken replies"
+            "Use a different neural voice for the agent's spoken replies to users"
           ],
           "correct": [
             1
@@ -1431,7 +1427,7 @@
           "options": [
             "Ask the model to repeat the article's headline as the alt text for each chart",
             "Ask for a short title of five words or fewer that names the type of chart shown",
-            "Ask for the chart's main takeaway in under about 150 characters, without starting with 'image of'",
+            "Ask for one brief sentence with the chart's main takeaway, without starting with 'image of'",
             "Ask for every bar's exact value and colour, in a list that covers the whole chart"
           ],
           "correct": [
@@ -1448,21 +1444,21 @@
         {
           "type": "single",
           "domain": "Implement information extraction solutions",
-          "prompt": "A training company wants learners to search hundreds of recorded lecture videos by what was said and shown, and jump to the right moment. What should the ingestion pipeline do before indexing?",
+          "prompt": "A training company wants learners to search hundreds of recorded lecture videos by what was said and shown, and jump to the right moment. It wants a ready-made Content Understanding analyzer for RAG ingestion, without defining its own fields. Which analyzer should it use?",
           "options": [
-            "Convert each video to a single thumbnail image and embed the thumbnail",
-            "Analyse the videos with Content Understanding to produce timed transcripts and segment descriptions",
-            "Translate the video titles into several languages and index them",
-            "Index the video file names and upload dates only, with a keyword index"
+            "prebuilt-layout",
+            "prebuilt-videoSearch",
+            "prebuilt-imageSearch",
+            "prebuilt-audioSearch"
           ],
           "correct": [
             1
           ],
-          "explanation": "Content Understanding produces transcripts, segments and descriptions with timestamps, which can be indexed so searches return the right moment. File names and dates don't describe content. One thumbnail can't represent a lecture. Translated titles don't make the spoken content searchable.",
+          "explanation": "prebuilt-videoSearch is the RAG analyzer for video: it segments videos and returns transcripts and descriptions for each segment, which can be indexed so searches land on the right moment. prebuilt-audioSearch transcribes conversations but doesn't describe what is shown. prebuilt-layout extracts text and layout from documents. prebuilt-imageSearch describes single images, not video segments.",
           "references": [
             {
-              "title": "Content Understanding video solutions",
-              "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/video/overview"
+              "title": "Content Understanding prebuilt analyzers",
+              "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/concepts/prebuilt-analyzers"
             }
           ]
         },
@@ -1515,8 +1511,8 @@
           "options": [
             "A chat model call with a JSON schema: sentiment as an enum and tone as a short string",
             "Azure Translator with the review translated into English first",
-            "A keyword search for words like 'bad' and 'great' in each review",
-            "Azure Speech text to speech with a different voice per sentiment"
+            "A keyword search for words such as 'bad' and 'great' in the text of each review",
+            "Azure Speech text to speech, with a different neural voice for each sentiment"
           ],
           "correct": [
             0
@@ -1842,21 +1838,21 @@
         {
           "type": "single",
           "domain": "Plan and manage an Azure AI solution",
-          "prompt": "A hospital must detect the language of incoming patient messages and remove personal data, such as names and phone numbers, before messages are stored. The output must be consistent and include the category of each item removed. Which service should you use?",
+          "prompt": "A law firm must translate hundreds of Word and PDF contracts into Spanish and German. Each translated file must keep the original layout and formatting, and the firm wants a managed service rather than its own pipeline. Which service should you use?",
           "options": [
-            "Azure Translator with automatic language detection on every message",
-            "A chat model with a prompt that asks it to detect the language and redact data",
-            "Azure Content Understanding with a generate field for a redacted copy",
-            "Azure Language in Foundry Tools for language detection and PII redaction"
+            "Azure Language with language detection",
+            "A chat model that translates each paragraph",
+            "Azure Content Understanding with generate fields",
+            "Azure Translator document translation"
           ],
           "correct": [
             3
           ],
-          "explanation": "Azure Language provides language detection and PII detection that returns redacted text with entity categories and confidence scores, which is predictable and auditable. A prompted chat model can do it but less consistently, which matters for compliance. Translator detects language only as part of translation and doesn't redact. A generated field is model-written text, not deterministic redaction with categories.",
+          "explanation": "Document translation in Azure Translator translates whole files, such as Word and PDF, while keeping their structure and formatting. A chat model paragraph by paragraph means building your own pipeline and rebuilding the layout. Language detection identifies the language but doesn't translate. Content Understanding extracts content and fields; it doesn't produce translated copies of documents.",
           "references": [
             {
-              "title": "PII detection in Azure Language",
-              "url": "https://learn.microsoft.com/en-us/azure/ai-services/language-service/personally-identifiable-information/overview"
+              "title": "What is Azure Translator?",
+              "url": "https://learn.microsoft.com/en-us/azure/ai-services/translator/overview"
             }
           ]
         },
@@ -1971,9 +1967,9 @@
           "prompt": "An auditor asks you to show, for any answer the agent gave last month, which model version produced it, which documents were retrieved and which tools were called with what arguments. What gives you this evidence?",
           "options": [
             "Tracing to Application Insights with the agent's spans, including tool calls and retrieval",
-            "The deployment's metrics page showing requests and tokens per minute",
-            "The guardrail's content filtering results stored in the response",
-            "The agent's instructions and its version history in the portal"
+            "The deployment's metrics page, showing requests and tokens per minute each day",
+            "The guardrail's content filtering results that are stored with each response",
+            "The agent's instructions and its version history shown in the Foundry portal"
           ],
           "correct": [
             0
@@ -2035,25 +2031,21 @@
         {
           "type": "single",
           "domain": "Implement generative AI and agentic solutions",
-          "prompt": "A prompt agent must answer from an existing Foundry IQ (Azure AI Search) index that another team maintains, with citations, and the agent must not get write access to the index. What should you configure?",
+          "prompt": "A sales agent lets users upload a CSV export of orders and ask for totals by region, month-on-month growth and a bar chart they can download. Which tool should you add to the agent?",
           "options": [
-            "A file search tool, after exporting the index documents into a vector store",
-            "An OpenAPI tool that calls the search service's management REST endpoint",
-            "A function tool that downloads the whole index into the client application",
-            "A Foundry IQ (Azure AI Search) tool connected to the index, with read access"
+            "File search with a vector store of the file",
+            "Memory search scoped to the current user",
+            "A Foundry IQ knowledge base over the file",
+            "Code interpreter with the uploaded file"
           ],
           "correct": [
             3
           ],
-          "explanation": "The search tool connects the agent to an existing index through a project connection, and a read role such as Search Index Data Reader keeps access read-only. Exporting to a vector store duplicates the data and loses the other team's updates. Downloading the index is wasteful and bypasses retrieval. The management endpoint is for configuring the service, not querying documents.",
+          "explanation": "Code interpreter lets the agent write and run Python in a sandbox over attached files, so it can compute totals and growth and generate a chart file to download. File search and a Foundry IQ knowledge base retrieve passages for grounding; they don't calculate or produce charts. Memory search recalls facts about the user, not data analysis.",
           "references": [
             {
-              "title": "Foundry Agent Service overview",
-              "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/overview"
-            },
-            {
-              "title": "Connect to Azure AI Search using roles",
-              "url": "https://learn.microsoft.com/en-us/azure/search/search-security-rbac"
+              "title": "Use Code Interpreter with Microsoft Foundry agents",
+              "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/code-interpreter"
             }
           ]
         },
@@ -2129,8 +2121,8 @@
           "prompt": "A logistics firm's delivery notes need four values: sender, delivery date, number of parcels, and whether the note is a standard delivery, a return or a damage claim. The last value isn't printed on the note and must be decided from its content. How should you define the analyzer's fields?",
           "options": [
             "Use extract for sender, date and parcels, and classify with three values for the note type",
-            "Use extract for all four fields, including the note type",
-            "Use classify for all four fields, each with a list of allowed values",
+            "Use extract for all four fields, including the note type that isn't printed",
+            "Use classify for all four fields, each one with its own list of allowed values",
             "Use generate for all four fields, so the model writes each value freely"
           ],
           "correct": [
@@ -2240,9 +2232,9 @@
           "domain": "Implement computer vision solutions",
           "prompt": "A quality-control team photographs circuit boards and needs to know which components are present and where each one is in the image, so that inspectors can check them. Which output should the solution return?",
           "options": [
-            "A vector embedding of the whole image for similarity search",
+            "A vector embedding of the whole image, for use in similarity search",
             "A generated image of the board with the components removed",
-            "A single caption describing the board in one sentence",
+            "A single caption that describes the whole board in one sentence",
             "Each detected component's name with its location, such as a bounding region"
           ],
           "correct": [

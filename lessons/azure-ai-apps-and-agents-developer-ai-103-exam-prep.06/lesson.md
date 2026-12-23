@@ -35,14 +35,14 @@ In Foundry Agent Service, each time you save an agent, Foundry creates a **new v
 
 An agent can have its **own guardrail**. When it does, the agent's guardrail **overrides** the guardrail on the model deployment it uses.
 
-## Publishing an agent
+## Stable endpoint, identity and publishing
 
-**Publishing** an agent version creates:
+Creating an agent is the only step needed to give it:
 
-- a **stable endpoint** that does not change when you save new versions, so client apps keep working;
-- an **agent application** with its **own Microsoft Entra identity**, which you grant only the access it needs.
+- a **stable endpoint** (`agent_endpoint`) that does not change when you save new versions; you choose which version it serves, so client apps keep working;
+- its own **Microsoft Entra agent identity**, which you grant only the roles its tools need.
 
-From there you can share the agent to **Microsoft Teams** and **Microsoft 365 Copilot**, or call it from your own code.
+**Publishing** now means distributing the agent to **Microsoft Teams** and **Microsoft 365 Copilot**, from the Foundry portal. The older publish flow, which created a separate **agent application**, still works for existing agents but is being deprecated.
 
 ## Configuration in code
 
@@ -103,7 +103,7 @@ The bike shop fixes its Monday problem:
 1. `chat-prod` is pinned to one version with **no auto-upgrade**.
 2. `chat-next` runs the new version. The team runs its evaluation set against both.
 3. The new version passes, so the app's setting switches from `chat-prod` to `chat-next`.
-4. The support agent gets a new version with tighter instructions, is tested, and is **published**. The website calls the stable endpoint, so nothing changes on the client.
+4. The support agent gets a new version with tighter instructions, is tested, and the agent's **stable endpoint** is switched to serve it. The website keeps calling the same endpoint, so nothing changes on the client.
 
 ## Try it
 
@@ -118,7 +118,7 @@ The bike shop fixes its Monday problem:
 - Know the three upgrade options; **no auto-upgrade** stops working when the version retires.
 - "One endpoint that balances quality and cost per request" points to the **model router**.
 - An agent's own guardrail **overrides** the deployment's guardrail.
-- Publishing gives a **stable endpoint** and an agent application with its **own Entra identity**.
+- Creating an agent gives it a **stable endpoint** and its **own Entra agent identity**; publishing now means sharing it to Teams and Microsoft 365 Copilot.
 
 ## Key terms
 
@@ -126,4 +126,4 @@ The bike shop fixes its Monday problem:
 - **Version upgrade policy**: the rule for when a deployment's model version changes.
 - **Capacity (TPM)**: the tokens-per-minute limit given to a deployment.
 - **Model router**: one deployment that routes each request to a suitable model.
-- **Agent application**: what publishing creates, with a stable endpoint and its own identity.
+- **Agent endpoint**: the stable endpoint every agent gets when created; you choose which version it serves.

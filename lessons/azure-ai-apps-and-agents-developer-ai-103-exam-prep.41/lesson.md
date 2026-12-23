@@ -15,7 +15,7 @@ Domain 1, "Plan and manage an Azure AI solution", is 25 to 30 percent of the AI-
 - **Agent setup**: **basic** uses Microsoft-managed storage; **standard** brings your own Azure Storage, Foundry IQ (Azure AI Search) and Azure Cosmos DB, for data residency and network isolation.
 - **Deployment types**: Global Standard (default, pay per token), Data Zone Standard (data processed in the US or EU zone), Standard (one region), Provisioned (reserved throughput units), Batch (lower cost, results within a target window).
 - **Version upgrade policy**: OnceNewDefaultVersionAvailable, OnceCurrentVersionExpired or NoAutoUpgrade. Pin a version when behaviour must not change untested; set the policy in the portal, Bicep or REST.
-- **Publishing** an agent version gives a stable endpoint and an agent application with its own Entra identity; it can also go to Microsoft Teams and Microsoft 365 Copilot.
+- Creating an agent gives it a **stable endpoint** and its own **Entra agent identity**; you choose which version the endpoint serves. **Publishing** now means sharing it to Microsoft Teams and Microsoft 365 Copilot.
 - **CI/CD**: Bicep or the Azure Developer CLI (`azd`) for infrastructure, GitHub Actions to deploy agent definitions, and an **evaluation gate** that fails the pipeline when quality or safety scores drop.
 
 ## Branch 3: operate and secure

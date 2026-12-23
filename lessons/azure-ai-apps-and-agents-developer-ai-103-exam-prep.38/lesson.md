@@ -31,6 +31,8 @@ For one existing index and full control of the query, add the **Azure AI Search 
 - the **query type**: simple (keyword), vector, hybrid, semantic, or vector and hybrid combined with semantic;
 - how many results to return and an optional filter.
 
+For keyless access, the tool uses the system-assigned managed identity of the **Foundry account**, which needs **Search Index Data Contributor** and **Search Service Contributor** on the search service.
+
 There is no query planning: the agent's question goes to the index as one query. It is simpler and more predictable, and suits a single, well-designed index.
 
 ## Option 3: retrieval in your own code
@@ -71,7 +73,7 @@ Retrieval must only return what the **user** may see, not everything the agent's
 
 - Store access information on each chunk (for example a filterable field of group IDs) and **filter** every query by the caller's groups.
 - Use document-level access features where the source supports them; remote SharePoint sources can query with the user's own identity.
-- Give the agent's or workflow's identity **Search Index Data Reader** only, never a contributor role.
+- Give identities that only query, such as the project identity behind a knowledge base or your own code, **Search Index Data Reader**, not a contributor role.
 
 Check the current documentation for the document-level security options each source type supports.
 

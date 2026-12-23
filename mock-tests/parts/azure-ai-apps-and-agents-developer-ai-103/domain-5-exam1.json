@@ -3,25 +3,25 @@
     "exam": 1,
     "objective": "5.1 Ingest and index",
     "type": "single",
-    "prompt": "A company keeps 200,000 PDF and Word files in Azure Blob Storage, with new files added daily. It wants a search index that stays current, with text chunked and embedded automatically, and no ingestion code to maintain. What should you configure?",
+    "prompt": "A blob indexer keeps a contracts index current: new and changed files are picked up on each scheduled run. Legal now requires that when a file is deleted from the container, its search document is removed on the next run too. Nothing has been deleted yet. What should you configure?",
     "options": [
-      "An indexer on the blob data source with a skillset that uses integrated vectorization",
-      "A nightly script that reads every file and uploads documents with the push API",
-      "A file search vector store on an agent, with files uploaded by users",
-      "A semantic configuration on an empty index, with no data source attached"
+      "Enable blob soft delete and set a native blob soft delete deletion detection policy on the data source",
+      "Add a high-water mark change detection policy on the blobs' last-modified timestamps",
+      "Nothing, because blob indexers remove documents for deleted blobs automatically",
+      "Run the indexer more often so that it notices missing blobs sooner"
     ],
     "correct": [
       0
     ],
-    "explanation": "An indexer pulls from the blob data source on a schedule, and integrated vectorization in the skillset chunks and embeds content without your own code. A push script works but is exactly the ingestion code the company wants to avoid. Agent file search is for user uploads, not a 200,000-file corpus. A semantic configuration re-ranks results but doesn't load any data.",
+    "explanation": "Indexers track changes to blobs automatically but don't track deletions. With blob soft delete enabled and a native blob soft delete deletion detection policy on the data source, the indexer removes the document when it processes a soft-deleted blob; the policy must be in place before deletions happen. Change detection on timestamps finds new and changed blobs, not deleted ones. Deleted blobs otherwise leave orphan documents, and running the indexer more often doesn't change that.",
     "references": [
+      {
+        "title": "Changed and deleted blobs",
+        "url": "https://learn.microsoft.com/en-us/azure/search/search-how-to-index-azure-blob-changed-deleted"
+      },
       {
         "title": "Indexers in Azure AI Search",
         "url": "https://learn.microsoft.com/en-us/azure/search/search-indexer-overview"
-      },
-      {
-        "title": "Integrated vectorization",
-        "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-integrated-vectorization"
       }
     ]
   },
@@ -80,7 +80,7 @@
     "prompt": "A team has a well-tuned Foundry IQ (Azure AI Search) index and wants several Foundry agents to ground their answers on it with citations, using keyless access. Which two steps are required? (Choose two.)",
     "options": [
       "Add a connection to the search service in the Foundry project and attach the search tool to each agent",
-      "Assign a search data reader role on the search service to the identity the agents use",
+      "Assign the search roles that the tool requires on the search service to the Foundry managed identity",
       "Copy the index documents into a vector store for each agent",
       "Store the search admin key in each agent's instructions",
       "Move the search service into the same resource group as each agent"
@@ -89,15 +89,15 @@
       0,
       1
     ],
-    "explanation": "Agents reach an existing index through a project connection and the search tool, and with keyless access the calling identity needs a data-plane read role such as Search Index Data Reader. Copying documents into vector stores duplicates data and goes stale. Keys never belong in instructions. Resource group placement doesn't affect access.",
+    "explanation": "Agents reach an existing index through a project connection and the Foundry IQ (Azure AI Search) tool. With keyless access, the documentation asks you to assign Search Index Data Contributor and Search Service Contributor on the search service to the managed identity of the Foundry account that contains the project. Copying documents into vector stores duplicates data and goes stale. Keys never belong in instructions. Resource group placement doesn't affect access.",
     "references": [
+      {
+        "title": "Connect a Foundry IQ (Azure AI Search) index to Foundry agents",
+        "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/ai-search"
+      },
       {
         "title": "Connect to Azure AI Search using roles",
         "url": "https://learn.microsoft.com/en-us/azure/search/search-security-rbac"
-      },
-      {
-        "title": "Foundry Agent Service overview",
-        "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/overview"
       }
     ]
   },
