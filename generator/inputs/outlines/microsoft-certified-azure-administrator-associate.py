@@ -338,7 +338,7 @@ S.append({
            "changing redundancy: LRS to GRS or RA-GRS is a setting change; to or from ZRS is a conversion (customer-initiated, or manual migration); customer-managed account failover for GRS and GZRS accounts and what happens to the old primary",
            "encryption: always on with 256-bit AES; Microsoft-managed keys vs customer-managed keys in Azure Key Vault or Managed HSM (needs a managed identity, soft delete and purge protection on the vault); infrastructure encryption (double encryption) chosen at creation; encryption scopes for containers or blobs",
            "object replication: asynchronous copy of block blobs from a source container to a destination container in another account (any region); needs blob versioning on both sides and change feed on the source; replication rules and policies; not for append or page blobs",
-           "object replication vs geo-redundant storage: you choose the destination and the containers, and the copy is readable and writable"],
+           "object replication vs geo-redundant storage: you choose the destination and the containers; the destination container is read-only while the policy exists"],
           "the storage account Create blade tab by tab, a redundancy change dialog, the Encryption blade with customer-managed key, then two accounts linked by a replication rule.", ["D2"]),
         N("az-admin.10", "Moving data with Azure Storage Explorer and AzCopy", 6,
           "Choose between Azure Storage Explorer and AzCopy and use them to upload, download, copy and sync data.",
