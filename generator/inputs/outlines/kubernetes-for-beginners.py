@@ -733,7 +733,7 @@ S.append({
     ],
     "labs": [
         LAB("Lab: Package the app with Helm and Kustomize", 2, 35,
-            ["Install a third-party chart (Redis or Postgres from an OCI registry, pinned version) with a values file, upgrade it with a change, look at the history and roll back.",
+            ["Install a third-party chart (the podinfo demo chart from an OCI registry, pinned version) with a values file, upgrade it with a change, look at the history and roll back.",
              "Create a Helm chart for Tasklist with `helm create`, replace the templates with the app's manifests, add values for image tag, replicas and resources, and lint and template it.",
              "Install the chart as a release, upgrade it with a new image tag and roll back.",
              "Separately, build Kustomize base and `dev` and `prod` overlays for the API with a configMapGenerator and an image tag change; preview with `kubectl kustomize` and apply the dev overlay to a new namespace.",

@@ -254,7 +254,7 @@ ENV APP_VERSION=$VERSION
 USER 10001
 EXPOSE 8080
 ENV PYTHONUNBUFFERED=1
-CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "1", "--threads", "4", "--access-logfile", "-", "app:app"]
+CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "1", "--threads", "4", "--access-logfile", "-", "--no-control-socket", "app:app"]
 EOF
 
 cat > app/web/index.html <<'EOF'
