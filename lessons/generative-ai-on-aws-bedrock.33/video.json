@@ -1,0 +1,476 @@
+{
+  "course_slug": "generative-ai-on-aws-bedrock",
+  "course_url": "https://webmagicinformatica.com/courses/generative-ai-on-aws-bedrock",
+  "lesson_title": "Scaling and resilience: quotas, throttling, retries and capacity",
+  "course_title": "Generative AI on AWS: Amazon Bedrock in Practice",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Scaling and resilience: quotas, throttling, retries and capacity",
+    "description": "Amazon Bedrock applies requests-per-minute and tokens-per-minute quotas per model and Region, and returns ThrottlingException when you exceed them. You will see how to handle throttling with SDK retries, backoff and a fallback model, how cross-Region profiles, caching and queuing add headroom, and which capacity option fits each traffic shape.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/generative-ai-on-aws-bedrock\n\nBrand: WebMagic Informatica\n\n#AmazonBedrock #CloudArchitecture #AWS #WebMagicInformatica",
+    "tags": [
+      "Bedrock quotas",
+      "ThrottlingException",
+      "boto3 adaptive retry",
+      "exponential backoff",
+      "cross-Region inference",
+      "Provisioned Throughput",
+      "Service Quotas",
+      "LLM scaling",
+      "Amazon Bedrock",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "generative-ai-on-aws-bedrock-33",
+    "title": "Scaling and resilience: quotas, throttling, retries and capacity",
+    "subtitle": "Planning for the traffic spike",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "The winter sale starts at nine. Traffic triples, and some customers see: something went wrong. The logs are full of throttling exceptions."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Nothing is broken. The application hit its quota, with no plan for it. Here's how to make that plan."
+      },
+      {
+        "id": "c1",
+        "scene": "quotas",
+        "emo": "calm",
+        "text": "On bedrock runtime, quotas apply per model and per Region. The main ones are requests per minute and tokens per minute."
+      },
+      {
+        "id": "c2",
+        "scene": "quotas",
+        "emo": "calm",
+        "text": "You see your current values, and request increases, in Service Quotas. Values differ by model and account, so check rather than assume."
+      },
+      {
+        "id": "c3",
+        "scene": "quotas",
+        "emo": "calm",
+        "text": "The bedrock mantle endpoint works differently. It uses fair-share scheduling, with higher starting limits."
+      },
+      {
+        "id": "c4",
+        "scene": "quotas",
+        "emo": "calm",
+        "text": "And watch the token quota. A prompt change that doubles the answer length can halve the requests you can serve."
+      },
+      {
+        "id": "c4b",
+        "scene": "quotas",
+        "emo": "calm",
+        "text": "So before you ask for a bigger quota, check how many tokens each request really uses. Trimming a prompt is faster than waiting for an increase."
+      },
+      {
+        "id": "h1",
+        "scene": "throttle",
+        "emo": "calm",
+        "text": "When you go over a quota, Bedrock returns a throttling exception, HTTP four two nine. It means slow down and try again, not this request is wrong.",
+        "cap": "When you go over a quota, Bedrock returns a ThrottlingException, HTTP 429. It means slow down and try again, not this request is wrong.",
+        "say": "When you go over a quota, Bedrock returns a throttling exception, H T T P four two nine. It means slow down and try again, not this request is wrong."
+      },
+      {
+        "id": "h2",
+        "scene": "throttle",
+        "emo": "calm",
+        "text": "The fix is retries with exponential backoff and jitter. Wait a little, then longer, with some randomness, so thousands of clients don't retry at the same instant."
+      },
+      {
+        "id": "h3",
+        "scene": "throttle",
+        "emo": "calm",
+        "text": "You don't have to write that yourself. The AWS SDKs do it. In boto3, choose the standard or adaptive retry mode.",
+        "say": "You don't have to write that yourself. The A W S S D Ks do it. In boto three, choose the standard or adaptive retry mode."
+      },
+      {
+        "id": "h4",
+        "scene": "throttle",
+        "emo": "calm",
+        "text": "Adaptive mode also slows the client down when it sees throttling, which helps everyone sharing the quota."
+      },
+      {
+        "id": "h4b",
+        "scene": "throttle",
+        "emo": "calm",
+        "text": "The worst response is a tight loop that retries instantly. It sends even more requests into a quota that's already full."
+      },
+      {
+        "id": "w1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Here it is in Python. The client config asks for adaptive mode and up to six attempts, so the SDK handles backoff for you."
+      },
+      {
+        "id": "w2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "The ask function tries the main model first, with max tokens capped at four hundred, which protects the token quota.",
+        "cap": "The ask function tries the main model first, with maxTokens capped at 400, which protects the token quota."
+      },
+      {
+        "id": "w3",
+        "scene": "code",
+        "emo": "calm",
+        "text": "If that model is still throttled after the retries, it falls back to a second model your evaluation has approved. Any other error is raised, not hidden."
+      },
+      {
+        "id": "w4",
+        "scene": "code",
+        "emo": "calm",
+        "text": "And if every model is throttled, it says so clearly, so the caller can queue the request and try later."
+      },
+      {
+        "id": "w4b",
+        "scene": "code",
+        "emo": "calm",
+        "text": "The fallback matters. Retries handle a short burst, but during a long peak, a second approved model keeps customers answered."
+      },
+      {
+        "id": "x1",
+        "scene": "design",
+        "emo": "calm",
+        "text": "Cross-Region inference profiles add headroom too. A US or global profile spreads requests across several Regions, and the code already uses one."
+      },
+      {
+        "id": "x2",
+        "scene": "design",
+        "emo": "calm",
+        "text": "Then design for limits. Cap max tokens to what an answer needs."
+      },
+      {
+        "id": "x3",
+        "scene": "design",
+        "emo": "calm",
+        "text": "Queue work that isn't urgent, and run it with batch inference or the Flex tier."
+      },
+      {
+        "id": "x4",
+        "scene": "design",
+        "emo": "calm",
+        "text": "Cache answers to repeated questions, like store hours, in your own application, so they never reach the model at all."
+      },
+      {
+        "id": "x5",
+        "scene": "design",
+        "emo": "calm",
+        "text": "And keep an approved fallback model ready for when one model is throttled."
+      },
+      {
+        "id": "x5b",
+        "scene": "design",
+        "emo": "calm",
+        "text": "Each of these reduces the load on your quota, so the requests that really need the model get through first."
+      },
+      {
+        "id": "k1",
+        "scene": "capacity",
+        "emo": "calm",
+        "text": "For capacity, on-demand with retries fits most traffic. The Priority tier suits latency-sensitive chats, at a premium."
+      },
+      {
+        "id": "k2",
+        "scene": "capacity",
+        "emo": "calm",
+        "text": "For steady, high volume, the Reserved tier gives dedicated throughput with a term, and Provisioned Throughput reserves model units by the hour, which also serves custom models."
+      },
+      {
+        "id": "k3",
+        "scene": "capacity",
+        "emo": "calm",
+        "text": "Whatever you choose, load-test before launch, with realistic prompts at a few times your normal peak."
+      },
+      {
+        "id": "k4",
+        "scene": "capacity",
+        "emo": "calm",
+        "text": "Watch invocation throttles, latency and errors in CloudWatch, and keep a throttle alarm in place after launch."
+      },
+      {
+        "id": "k4b",
+        "scene": "capacity",
+        "emo": "calm",
+        "text": "A load test also tells you whether your fallback really works, which is much better learned before the sale than during it."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Your application gets a throttling exception during a traffic spike. What's the right first response?",
+        "cap": "Quick question. Your application gets a ThrottlingException during a traffic spike. What's the right first response?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Retry with exponential backoff and jitter, using the SDK's retry modes. Failing straight away, or retrying in a tight loop, both make things worse."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, quotas limit requests and tokens per minute, per model and Region. Check them in Service Quotas."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "A throttling exception means slow down: use the SDK's standard or adaptive retries with backoff.",
+        "cap": "A ThrottlingException means slow down: use the SDK's standard or adaptive retries with backoff."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Add headroom with cross-Region profiles, cap tokens, queue, cache and fall back."
+      },
+      {
+        "id": "r4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Choose capacity by traffic shape, and load-test before launch while watching throttles."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll put it all together: a production help-desk assistant on Amazon Bedrock, and what to learn next."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Scaling and resilience: quotas, throttling, retries and capacity",
+        "items": [
+          "Planning for the traffic spike"
+        ],
+        "cues": []
+      },
+      {
+        "id": "quotas",
+        "template": "bullets",
+        "title": "Quotas",
+        "items": [
+          "**Requests** and **tokens** per minute",
+          "Per model, per **Region**",
+          "See and raise them in **Service Quotas**",
+          "bedrock-mantle: **fair-share** scheduling"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "requests",
+            "action": "show"
+          },
+          {
+            "line": "c1",
+            "keyword": "Region",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "Service",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "fair",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "throttle",
+        "template": "bullets",
+        "title": "Handling throttling",
+        "items": [
+          "**ThrottlingException** (HTTP 429): slow down",
+          "Exponential **backoff** with jitter",
+          "SDK **standard** or **adaptive** retries"
+        ],
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "throttling",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "backoff",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "adaptive",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "Retries and a fallback model",
+        "items": [
+          "**Adaptive** retries in the SDK",
+          "Fallback only to an **evaluated** model"
+        ],
+        "code": "cfg = Config(retries={\"max_attempts\": 6, \"mode\": \"adaptive\"})\nclient = boto3.client(\"bedrock-runtime\", config=cfg)\n\ndef ask(messages):\n    for model in [\"us.amazon.nova-2-lite-v1:0\", \"us.amazon.nova-lite-v1:0\"]:\n        try:\n            return client.converse(modelId=model, messages=messages,\n                                   inferenceConfig={\"maxTokens\": 400})\n\n        except ClientError as e:\n            if e.response[\"Error\"][\"Code\"] != \"ThrottlingException\":\n                raise\n    raise RuntimeError(\"All models throttled; queue and retry later.\")",
+        "language": "python",
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "config",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "ask",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "falls",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "design",
+        "template": "bullets",
+        "title": "Design for limits",
+        "items": [
+          "**Cross-Region** profiles for headroom",
+          "Cap **max tokens**",
+          "**Queue** non-urgent work: batch or Flex",
+          "**Cache** repeated answers",
+          "An approved **fallback** model"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "profiles",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "Cap",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "Queue",
+            "action": "show"
+          },
+          {
+            "line": "x4",
+            "keyword": "Cache",
+            "action": "show"
+          },
+          {
+            "line": "x5",
+            "keyword": "fallback",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "capacity",
+        "template": "compare",
+        "title": "Capacity choices",
+        "items": [
+          "Option | Fits",
+          "On-demand with retries | Most traffic",
+          "Priority tier | Latency-sensitive chats",
+          "Reserved or Provisioned Throughput | Steady, high volume"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "demand",
+            "action": "show"
+          },
+          {
+            "line": "k1",
+            "keyword": "Priority",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "Reserved",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Your app gets ThrottlingException during a traffic spike. What is the right first response?",
+        "items": [
+          "Fail the request immediately",
+          "Retry with backoff and jitter",
+          "Retry at once in a tight loop",
+          "Switch off the guardrail"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Retry",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Quotas: **RPM** and **TPM** per model, Region",
+          "Throttled? **Retry** with backoff",
+          "Profiles, caps, queues, caches, **fallback**",
+          "Pick capacity; **load-test** first"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "quotas",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "throttling",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "headroom",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "capacity",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: the production capstone"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}
