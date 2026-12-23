@@ -55,7 +55,7 @@ architect or DevOps lessons build on these under their own keys.
 | `az-core.32` | Azure Service Health: Azure status, service health and resource health | 5 |
 | `az-core.33` | Azure Monitor: metrics, Log Analytics, alerts and Application Insights | 7 |
 
-## `az-devops.*`: planned by CB28 (AZ-400), written by the CB28 session
+## `az-devops.*`: planned by CB28 (AZ-401; was AZ-400), written by the CB28 session
 
 DevOps depth on Azure DevOps, GitHub-to-Azure delivery, deployment, identity for automation and monitoring. Current
 names as of Dec 2026, 5-8 minutes, course-neutral (no course name, no "in this course", no exam domain names in the
@@ -85,15 +85,13 @@ The rows marked "general" are useful beyond DevOps (AZ-104, AZ-305, AZ-204): reu
 | `az-devops.18` | Azure Artifacts: feeds, views, upstream sources and package versioning | 7 | |
 | `az-devops.19` | Tests and code coverage in Azure Pipelines, and Azure Test Plans | 7 | |
 | `az-devops.20` | Pipeline artifacts, retention policies and pipeline health analytics | 6 | |
-| `az-devops.21` | From classic to YAML: release pipelines, task groups and migration | 6 | |
-| `az-devops.22` | Building GitHub repositories with Azure Pipelines | 6 | |
-| `az-devops.23` | GitHub Advanced Security for Azure DevOps | 7 | |
-| `az-devops.24` | Microsoft Defender for Cloud DevOps security: connecting Azure DevOps and GitHub | 6 | |
-| `az-devops.25` | Notifications, service hooks and Microsoft Teams integration | 6 | |
-| `az-devops.26` | Service principals and managed identities: system-assigned and user-assigned | 7 | general |
-| `az-devops.27` | Azure Key Vault for applications and pipelines: secrets, keys, certificates and access | 7 | general |
-| `az-devops.28` | Feature flags with Azure App Configuration | 6 | general |
-| `az-devops.29` | Application Insights: requests, dependencies, distributed tracing and availability | 7 | general |
-| `az-devops.30` | Desired state on Azure: Azure Machine Configuration, Automation State Configuration and Bicep | 6 | |
-| `az-devops.31` | Azure Deployment Environments: on-demand environments from templates | 6 | |
-| `az-devops.32` | Database changes in a pipeline: DACPAC, migrations and safe rollouts | 6 | |
+| `az-devops.21` | Building GitHub repositories with Azure Pipelines | 6 | |
+| `az-devops.22` | GitHub Advanced Security for Azure DevOps | 7 | |
+| `az-devops.23` | Microsoft Defender for Cloud DevOps security: connecting Azure DevOps and GitHub | 6 | |
+| `az-devops.24` | Notifications, service hooks and Microsoft Teams integration | 6 | |
+| `az-devops.25` | Service principals and managed identities: system-assigned and user-assigned | 7 | general |
+| `az-devops.26` | Azure Key Vault for applications and pipelines: secrets, keys, certificates and access | 7 | general |
+| `az-devops.27` | Feature flags with Azure App Configuration | 6 | general |
+| `az-devops.28` | Application Insights: requests, dependencies, distributed tracing and availability | 7 | general |
+| `az-devops.29` | Configuration management for application infrastructure: Azure App Configuration, Key Vault references and Azure Machine Configuration | 6 | general |
+| `az-devops.30` | Database changes in a pipeline: DACPAC, migrations and safe rollouts | 6 | |
