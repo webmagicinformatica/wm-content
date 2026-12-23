@@ -42,7 +42,7 @@ A simple way to remember it: the high-level runtime is the manager that prepares
 
 ```
 Docker CLI -> dockerd -> containerd -> runc -> Linux kernel
-Kubernetes  ->  CRI-O  ->  runc  ->  Linux kernel
+Kubernetes -> kubelet -> containerd or CRI-O -> runc or crun -> Linux kernel
 Podman  ->  runc or crun  ->  Linux kernel
 ```
 
@@ -93,10 +93,10 @@ Kubernetes talks to runtimes through the Container Runtime Interface. Docker's d
 
 You need Docker or Podman installed.
 
-1. Pull a small image: `docker pull alpine:3.20` (or `podman pull alpine:3.20`).
-2. Look at its details: `docker image inspect alpine:3.20`. Note the layers and the configuration, which come from the OCI image spec.
-3. If you have both tools, run the same image with each one: `docker run --rm alpine:3.20 echo hello` and `podman run --rm alpine:3.20 echo hello`.
-4. Clean up: `docker image rm alpine:3.20` (and `podman image rm alpine:3.20`).
+1. Pull a small image: `docker pull alpine:3.23` (or `podman pull alpine:3.23`).
+2. Look at its details: `docker image inspect alpine:3.23`. Note the layers and the configuration, which come from the OCI image spec.
+3. If you have both tools, run the same image with each one: `docker run --rm alpine:3.23 echo hello` and `podman run --rm alpine:3.23 echo hello`.
+4. Clean up: `docker image rm alpine:3.23` (and `podman image rm alpine:3.23`).
 
 ## Exam tips
 

@@ -61,7 +61,11 @@ spec:
     automated:
       prune: true
       selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
 ```
+
+`https://kubernetes.default.svc` means the cluster Argo CD itself runs in. `CreateNamespace=true` lets Argo CD create the `octo-app` namespace if it doesn't exist yet.
 
 **Flux** GitRepository and Kustomization:
 
@@ -92,7 +96,7 @@ spec:
   targetNamespace: octo-app
 ```
 
-Both say the same thing: take `apps/octo-app` from the `main` branch, apply it to the `octo-app` namespace, delete what was removed from Git (`prune`), and keep the cluster matching. Argo CD puts it in one resource; Flux splits the source from what is applied.
+Both say the same thing: take `apps/octo-app` from the `main` branch, apply it to the `octo-app` namespace, delete what was removed from Git (`prune`), and keep the cluster matching. Argo CD puts it in one resource; Flux splits the source from what is applied. Flux doesn't create the target namespace for you: the path must contain a Namespace manifest, or the namespace must exist first.
 
 ## How to choose
 

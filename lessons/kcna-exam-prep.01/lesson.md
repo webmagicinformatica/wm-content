@@ -50,9 +50,10 @@ On about 60 questions, 44% means roughly 26 questions on Kubernetes Fundamentals
 The curriculum was updated for exams taken on or after **24 November 2025**. The date you sit the exam decides which version you get.
 
 - There are now **four** domains instead of five.
-- The separate observability domain was folded into **Cloud Native Architecture**.
+- The separate observability domain (8%) was folded into **Cloud Native Architecture**, which now weighs 12% (it was 16% without observability).
 - Kubernetes Fundamentals went from 46% to 44%.
 - Container Orchestration went from 22% to 28%.
+- Cloud Native Application Delivery went from 8% to 16%.
 
 Older study material that lists five domains weighted 46/22/16/8/8 is out of date. If a book, video or practice test still shows a separate observability domain, use it with care.
 

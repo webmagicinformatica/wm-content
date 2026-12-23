@@ -47,7 +47,7 @@ spec:
     percent: 10
 ```
 
-One short resource gives you a Deployment, autoscaling, a route and a URL. The `max-scale` annotation caps the number of Pods. Ninety percent of traffic stays on the first revision and ten percent goes to the newest one.
+One short resource gives you a Deployment, autoscaling, a route and a URL. The `max-scale` annotation caps the number of Pods. Ninety percent of traffic stays on the first revision and ten percent goes to the newest one. Apply it first without `traffic`, change the image, then add the split.
 
 ## Knative Eventing
 
@@ -103,9 +103,28 @@ You need Docker, kind, kubectl and Helm. This uses KEDA's cron scaler, so no mes
 
 1. Create a cluster: `kind create cluster --name keda-demo`.
 2. Install KEDA: `helm repo add kedacore https://kedacore.github.io/charts`, `helm repo update`, then `helm install keda kedacore/keda --namespace keda --create-namespace`.
-3. Create a workload: `kubectl create deployment worker --image=nginx:1.27`.
-4. Apply a ScaledObject with `scaleTargetRef.name: worker`, `minReplicaCount: 0` and one trigger of `type: cron` with `timezone: Etc/UTC`, `start: "0 * * * *"`, `end: "30 * * * *"` and `desiredReplicas: "2"`.
-5. Watch `kubectl get deployment worker -w`: in the first half of each hour it runs two Pods; in the second half it scales to zero.
+3. Create a workload: `kubectl create deployment worker --image=nginx:1.29`.
+4. Save this ScaledObject as `cron.yaml` and apply it with `kubectl apply -f cron.yaml`:
+
+   ```yaml
+   apiVersion: keda.sh/v1alpha1
+   kind: ScaledObject
+   metadata:
+     name: worker-cron
+   spec:
+     scaleTargetRef:
+       name: worker
+     minReplicaCount: 0
+     triggers:
+     - type: cron
+       metadata:
+         timezone: Etc/UTC
+         start: "0 * * * *"
+         end: "30 * * * *"
+         desiredReplicas: "2"
+   ```
+
+5. Watch `kubectl get deployment worker -w`: in the first half of each hour it runs two Pods. It scales to zero about five minutes after the window ends, because the default `cooldownPeriod` is 300 seconds.
 6. Clean up: `kind delete cluster --name keda-demo`.
 
 ## Exam tips

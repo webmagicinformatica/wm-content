@@ -23,7 +23,7 @@ Two runtimes are used in almost every cluster today. Both are CNCF graduated pro
 | How it speaks CRI | A built-in CRI plugin | CRI is its whole purpose |
 | Creates containers with | An OCI runtime such as runc | An OCI runtime such as runc or crun |
 
-Neither one creates containers by itself. Each calls a low-level **OCI runtime**, usually **runc**, which asks the Linux kernel for the namespaces and cgroups that make up a container.
+Neither one creates containers by itself. Each calls a low-level **OCI runtime**, usually **runc** (CRI-O now defaults to **crun**), which asks the Linux kernel for the namespaces and cgroups that make up a container.
 
 ### What dockershim's removal meant
 
@@ -36,9 +36,9 @@ Follow one Pod from your command to running containers:
 1. You apply a Pod (or a Deployment creates one). The **API server** checks the request and stores the Pod.
 2. The **scheduler** sees a Pod with no node and assigns it to one.
 3. The **kubelet** on that node sees a Pod assigned to it.
-4. Over the CRI, the kubelet asks the runtime to create a **Pod sandbox**. The runtime starts a tiny **pause container** that holds the Pod's network namespace, so every container in the Pod shares one IP address.
+4. Over the CRI, the kubelet asks the runtime to create a **Pod sandbox**. The runtime starts a tiny **pause container** that holds the Pod's network namespace, so every container in the Pod shares one IP address and can reach the others on `localhost`.
 5. The runtime **pulls the image** if the node doesn't have it.
-6. The runtime asks the OCI runtime (runc) to **create and start** each container inside the sandbox.
+6. The runtime asks the OCI runtime (runc or crun) to **create and start** each container inside the sandbox.
 
 ## Looking at a node with crictl
 
@@ -87,7 +87,7 @@ spec:
   runtimeClassName: gvisor
   containers:
   - name: app
-    image: nginx:1.27
+    image: nginx:1.29
 ```
 
 Pods without `runtimeClassName` use the node's default runtime. If no node has the `runsc` handler installed, this Pod cannot start, so sandboxed runtimes must be set up on the nodes first.

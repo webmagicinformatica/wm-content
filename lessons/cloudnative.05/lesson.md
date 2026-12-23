@@ -9,7 +9,7 @@ Most cloud native pipelines follow the same path:
 1. A developer pushes a **commit** to Git.
 2. **Continuous integration (CI)** builds the code and runs the tests.
 3. The pipeline builds a **container image** and scans it for known vulnerabilities.
-4. It pushes the image to a **registry** with an immutable tag (such as the commit SHA) and records its digest.
+4. It pushes the image to a **registry** with a unique tag (such as the commit SHA) and records its digest.
 5. The Kubernetes **manifests** are updated to point at the new image.
 6. **Continuous delivery (CD)** deploys the change to the cluster.
 
@@ -32,17 +32,17 @@ The difference between the last two is one manual approval step.
 - A **Dockerfile** describes the image. A **multi-stage build** compiles the app in one stage and copies only the result into a small runtime image, so the final image is smaller and has no compilers or build tools.
 - **BuildKit** is the modern build engine behind `docker build`, with better caching and parallel steps.
 - **Cloud Native Buildpacks** (a CNCF incubating project) build an image straight from source code with no Dockerfile, detecting the language and adding a suitable runtime.
-- Pipelines that run inside Kubernetes often can't use a Docker daemon. **Buildah**, and Kaniko-style builders that run as an ordinary container, build images without one.
+- Pipelines that run inside Kubernetes often can't use a Docker daemon. Builders that don't need a Docker daemon, such as **Buildah** or **BuildKit**, run as an ordinary container and build images without one.
 
 A multi-stage Dockerfile for a Go service:
 
 ```dockerfile
-FROM golang:1.25 AS build
+FROM golang:1.27 AS build
 WORKDIR /src
 COPY . .
 RUN CGO_ENABLED=0 go build -o /app .
 
-FROM gcr.io/distroless/static-debian12
+FROM gcr.io/distroless/static-debian13
 COPY --from=build /app /app
 ENTRYPOINT ["/app"]
 ```
@@ -101,7 +101,7 @@ The tag ties the image to one commit, the signature proves where it came from, a
 You need Docker, kind and kubectl.
 
 1. Create a cluster: `kind create cluster --name ci-demo`.
-2. In an empty folder, create `index.html` with the text `v1` and a `Dockerfile` with two lines: `FROM nginx:1.27-alpine` and `COPY index.html /usr/share/nginx/html/`.
+2. In an empty folder, create `index.html` with the text `v1` and a `Dockerfile` with two lines: `FROM nginx:1.29-alpine` and `COPY index.html /usr/share/nginx/html/`.
 3. Build and load the image: `docker build -t octo-app:v1 .` then `kind load docker-image octo-app:v1 --name ci-demo`.
 4. Deploy it: `kubectl create deployment octo-app --image=octo-app:v1`.
 5. Change `index.html` to `v2`, build and load `octo-app:v2`, then run `kubectl set image deployment/octo-app octo-app=octo-app:v2`.

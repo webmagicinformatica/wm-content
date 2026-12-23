@@ -52,7 +52,7 @@ Doing a canary by hand means watching dashboards and editing weights at each ste
 ### The tools
 
 - **Argo Rollouts** (part of the Argo project) adds a **Rollout** resource that replaces a Deployment. It supports canary and blue-green strategies with steps, pauses and analysis, and works with replica ratios, Ingress controllers, the Gateway API and service meshes.
-- **Flagger** (a Flux project) keeps your existing Deployment and adds a **Canary** resource that points at it. It works with a service mesh or an Ingress controller to shift traffic, runs metric checks, and promotes or rolls back automatically.
+- **Flagger** (a Flux project) keeps your existing Deployment and adds a **Canary** resource that points at it. It works with a service mesh, an Ingress controller or the Gateway API to shift traffic, runs metric checks, and promotes or rolls back automatically.
 
 ## Worked example: an Argo Rollouts canary
 
@@ -99,8 +99,8 @@ The `template` is the same as in a Deployment. When you change the image, Argo R
 You need Docker, kind and kubectl.
 
 1. Create a cluster: `kind create cluster --name rollout-demo`.
-2. Create a Deployment: `kubectl create deployment web --image=nginx:1.27 --replicas=4`.
-3. Change the image and watch the rolling update: `kubectl set image deployment/web nginx=nginx:1.28`, then `kubectl rollout status deployment/web`.
+2. Create a Deployment: `kubectl create deployment web --image=nginx:1.28 --replicas=4`.
+3. Change the image and watch the rolling update: `kubectl set image deployment/web nginx=nginx:1.29`, then `kubectl rollout status deployment/web`.
 4. Roll back: `kubectl rollout undo deployment/web`, and check the image with `kubectl get deployment web -o wide`.
 5. Clean up: `kind delete cluster --name rollout-demo`.
 

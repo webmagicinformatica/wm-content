@@ -29,7 +29,7 @@ Your **kubeconfig** file (`~/.kube/config` by default) ties this together. It li
 
 A Pod that calls the API needs an identity too. That is a **service account**, a real, namespaced object. Every namespace gets one called `default`, and Pods use it unless you set `serviceAccountName`.
 
-Since Kubernetes v1.24, service account tokens are no longer created as long-lived Secrets automatically. Instead, the kubelet requests a **short-lived token bound to the Pod** and projects it into a volume in the container. The kubelet refreshes it before it expires, and it stops working when the Pod is deleted. The API server sees the identity as `system:serviceaccount:<namespace>:<name>`.
+Pods get a **short-lived token bound to the Pod**: the kubelet requests it and projects it into a volume in the container. This has been the default since v1.22; since v1.24, long-lived token Secrets are also no longer created automatically. The kubelet refreshes it before it expires, and it stops working when the Pod is deleted. The API server sees the identity as `system:serviceaccount:<namespace>:<name>`.
 
 ## Authorization: are you allowed?
 
@@ -103,7 +103,7 @@ You need Docker, kind and kubectl.
 - Kubernetes has no User objects; people come from certificates, tokens or OIDC. Service accounts are the only built-in identity objects, and they are namespaced.
 - `401 Unauthorized` means authentication failed; `403 Forbidden` means the user is known but not allowed.
 - Mutating admission runs before validating admission. PodSecurity and ResourceQuota are admission plugins, not authorizers.
-- Since v1.24, Pods get short-lived, bound, projected tokens rather than long-lived Secret tokens.
+- Since v1.22, Pods get short-lived, bound, projected tokens; since v1.24, long-lived token Secrets are no longer created automatically.
 
 ## Key terms
 

@@ -28,7 +28,7 @@ Your service sends a normal request. A proxy intercepts it, applies the rules th
 
 | Feature | What it means |
 |---|---|
-| Mutual TLS (mTLS) | Both sides of each call prove their identity with certificates, and the traffic is encrypted. Each workload gets an identity from the mesh. |
+| Mutual TLS (mTLS) | Both sides of each call prove their identity with certificates, and the traffic is encrypted. Each workload gets an identity from the mesh. Policies can then say which services may call which. |
 | Traffic management | Retries, timeouts, circuit breaking (stop calling a failing service for a while) and weighted splits for canary releases. |
 | Observability | Metrics such as request rate, error rate and latency (golden signals) for every call, plus trace data, without code changes. |
 
@@ -47,7 +47,7 @@ Sidecars are well understood and give full layer-7 (HTTP-level) features in ever
 
 **Ambient mode** in Istio removes the sidecars. It is generally available since Istio 1.24. It splits the work into two layers:
 
-- a **ztunnel** ("zero-trust tunnel") runs once per node and handles mTLS and layer-4 (TCP-level) features for every Pod on that node;
+- a **ztunnel** ("zero-trust tunnel") runs once per node and handles mTLS and layer-4 (TCP-level) features for every ambient-enrolled Pod on that node;
 - optional **waypoint proxies**, based on Envoy, handle layer-7 features such as HTTP routing, retries and authorisation policies, only for the services that need them.
 
 Because there is no proxy in each Pod, ambient mode usually uses fewer resources, and Pods join or leave the mesh without a restart.
@@ -109,7 +109,7 @@ A mesh adds moving parts to install, upgrade and debug. Each proxy hop adds some
 You need a kind cluster and kubectl. Installing a full mesh takes time, so this exercise only looks at the pieces.
 
 1. Create a cluster: `kind create cluster`.
-2. List the containers in one Pod: `kubectl get pods -n kube-system -o wide`, then `kubectl get pod <pod-name> -n kube-system -o jsonpath='{.spec.containers[*].name}'`. Without a mesh, you see only the application containers.
+2. List the containers in one Pod: `kubectl get pods -n kube-system -o wide`, then `kubectl get pod <pod-name> -n kube-system -o jsonpath='{.spec.containers[*].name}'`. Without a mesh, each Pod has only its own containers, with no proxy.
 3. Read the Istio getting-started guide for ambient mode and note which components run per node and which run per namespace.
 4. Clean up: `kind delete cluster`.
 

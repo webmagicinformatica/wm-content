@@ -54,7 +54,7 @@ spec:
     spec:
       containers:
       - name: catalog
-        image: nginx:1.27
+        image: nginx:1.29
         env:
         - name: APP_MODE
           value: production
@@ -81,7 +81,7 @@ In a system with many parts, something is always failing somewhere. Cloud native
 
 You need Docker or Podman. The same image runs with two different configurations, with no change to the image.
 
-1. Run a container with one setting: `docker run --rm -e APP_MODE=staging busybox sh -c 'echo "Running in $APP_MODE mode"'`. It prints `Running in staging mode`.
+1. Run a container with one setting: `docker run --rm -e APP_MODE=staging busybox sh -c 'echo "Running in $APP_MODE mode"'` (or the same command with `podman`). It prints `Running in staging mode`.
 2. Run it again with `APP_MODE=production` and see the output change.
 3. Think about which twelve-factor guideline you just followed: config in the environment.
 4. Clean up: remove the image with `docker image rm busybox`.
