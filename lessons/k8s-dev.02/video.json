@@ -1,0 +1,491 @@
+{
+  "course_slug": "ckad-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/ckad-exam-prep",
+  "lesson_title": "Container images for Kubernetes: Dockerfiles, multi-stage builds and non-root images",
+  "course_title": "CKAD: Certified Kubernetes Application Developer Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Container images for Kubernetes: Dockerfiles, multi-stage builds and non-root images",
+    "description": "Kubernetes expects small images that run as a normal user. This lesson covers the Dockerfile instructions that matter, how a Pod's command and args override ENTRYPOINT and CMD, multi-stage builds, numeric non-root users for runAsNonRoot, layer caching and the difference between tags and digests.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/ckad-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #Docker #CKAD #WebMagicInformatica",
+    "tags": [
+      "Dockerfile multi-stage build",
+      "ENTRYPOINT vs CMD Kubernetes command args",
+      "non-root container image",
+      "runAsNonRoot USER",
+      "Docker layer caching",
+      "image tag vs digest",
+      "distroless image",
+      "Kubernetes container images",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-dev-02",
+    "title": "Container images for Kubernetes: Dockerfiles, multi-stage builds and non-root images",
+    "subtitle": "Small, predictable images that run as a normal user",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your service builds fine. But the image is nine hundred megabytes, it runs as root, and the cluster's security policy refuses to start it."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "None of that comes from Kubernetes. It comes from the Dockerfile, and a few habits fix all three problems."
+      },
+      {
+        "id": "c1",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "A Dockerfile is a list of instructions. FROM picks a base image, WORKDIR sets the folder, and COPY brings in your files."
+      },
+      {
+        "id": "c2",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "RUN executes a command at build time, like installing packages. Each instruction that changes files adds a layer to the image."
+      },
+      {
+        "id": "c3",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "USER sets who the container runs as. And EXPOSE only documents a port. It doesn't open or publish anything."
+      },
+      {
+        "id": "c4",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "Then two instructions decide what runs. ENTRYPOINT is the program, and CMD gives its default arguments."
+      },
+      {
+        "id": "k1",
+        "scene": "override",
+        "emo": "calm",
+        "text": "Kubernetes can override both from the Pod spec, and the mapping is worth memorising."
+      },
+      {
+        "id": "k2",
+        "scene": "override",
+        "emo": "calm",
+        "text": "The command field in a container replaces the ENTRYPOINT. The args field replaces CMD."
+      },
+      {
+        "id": "k3",
+        "scene": "override",
+        "emo": "calm",
+        "text": "So an image that starts on port eight thousand and eighty can start on another port with a different args list, without a rebuild."
+      },
+      {
+        "id": "k4",
+        "scene": "override",
+        "emo": "calm",
+        "text": "Write both in the exec form, a JSON array, so your program gets signals directly and stops cleanly when the Pod is deleted.",
+        "say": "Write both in the exec form, a Jason array, so your program gets signals directly and stops cleanly when the Pod is deleted."
+      },
+      {
+        "id": "m1",
+        "scene": "multistage",
+        "emo": "calm",
+        "text": "Now size. A build needs a compiler, a package manager and source code. The running app needs none of them."
+      },
+      {
+        "id": "m2",
+        "scene": "multistage",
+        "emo": "calm",
+        "text": "A multi-stage build has two FROM lines. The first stage compiles the app with the full toolchain."
+      },
+      {
+        "id": "m3",
+        "scene": "multistage",
+        "emo": "calm",
+        "text": "The second stage starts from a tiny base image, and copies across only the finished binary, using COPY with from equals build.",
+        "cap": "The second stage starts from a tiny base image, and copies across only the finished binary, using COPY --from=build."
+      },
+      {
+        "id": "m4",
+        "scene": "multistage",
+        "emo": "calm",
+        "text": "Only the last stage becomes the image. It's smaller, it's faster for a node to pull, and it carries far fewer packages that could have vulnerabilities."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's the whole file. The build stage copies the dependency files first, downloads modules, then copies the source and compiles."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "The final stage is a distroless image: no shell, no package manager, just enough to run a static binary."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "It copies the binary, sets USER to the number ten thousand and one, and sets the entrypoint."
+      },
+      {
+        "id": "u1",
+        "scene": "nonroot",
+        "emo": "calm",
+        "text": "Why a number? A Pod can say run as non root, true. The kubelet can only check that rule when the image's user is numeric.",
+        "cap": "Why a number? A Pod can say runAsNonRoot: true. The kubelet can only check that rule when the image's user is numeric.",
+        "say": "Why a number? A Pod can say run as non root, true. The cubelet can only check that rule when the image's user is numeric."
+      },
+      {
+        "id": "u2",
+        "scene": "nonroot",
+        "emo": "calm",
+        "text": "Clusters that enforce the restricted Pod Security Standard reject containers that may run as root, so a non-root image is ready for them."
+      },
+      {
+        "id": "u3",
+        "scene": "nonroot",
+        "emo": "calm",
+        "text": "If the app must write files, give that user a writable folder, or mount a volume there."
+      },
+      {
+        "id": "l1",
+        "scene": "cache",
+        "emo": "calm",
+        "text": "Next, speed. The builder reuses a cached layer when an instruction and its inputs haven't changed."
+      },
+      {
+        "id": "l2",
+        "scene": "cache",
+        "emo": "calm",
+        "text": "So order the file from what changes least to what changes most. Dependency files and the install step first, source code last."
+      },
+      {
+        "id": "l3",
+        "scene": "cache",
+        "emo": "calm",
+        "text": "Then a one line code change rebuilds only the last layers. And a dot docker ignore file keeps the git folder and local secrets out of the build.",
+        "cap": "Then a one line code change rebuilds only the last layers. And a .dockerignore file keeps the git folder and local secrets out of the build."
+      },
+      {
+        "id": "d1",
+        "scene": "tags",
+        "emo": "calm",
+        "text": "Last, naming. A tag like app colon one point four is a label that can be moved to another image. Latest moves all the time.",
+        "cap": "Last, naming. A tag like app:1.4 is a label that can be moved to another image. latest moves all the time."
+      },
+      {
+        "id": "d2",
+        "scene": "tags",
+        "emo": "calm",
+        "text": "A digest is the image's content hash. It identifies one exact image and never changes. Pin a version tag, or a digest when you must be certain."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. An image has ENTRYPOINT slash app and CMD port equals eight thousand and eighty. You want port nine thousand and ninety. Which Pod field do you set?",
+        "cap": "Quick question. An image has ENTRYPOINT /app and CMD --port=8080. You want port 9090. Which Pod field do you set?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Args. It replaces CMD and keeps the entrypoint. Setting command would replace the program itself."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, command replaces ENTRYPOINT and args replaces CMD."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Multi-stage builds ship only the result, in a small final image."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "A numeric non-root USER, cache-friendly ordering and version tags make the image ready for a cluster."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Take one of your own Dockerfiles, split it into two stages, and compare the image sizes."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Container images for Kubernetes",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "concept",
+        "template": "bullets",
+        "title": "The instructions that matter",
+        "items": [
+          "`FROM`, `WORKDIR`, `COPY`",
+          "`RUN` adds **layers** at build time",
+          "`USER`; `EXPOSE` only documents",
+          "`ENTRYPOINT` and `CMD` decide what runs"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "FROM",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "RUN",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "USER",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "ENTRYPOINT",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "override",
+        "template": "compare",
+        "title": "Dockerfile vs Pod spec",
+        "items": [
+          "Dockerfile | Pod spec",
+          "ENTRYPOINT | command",
+          "CMD | args",
+          "Exec form: JSON array | Lists of strings"
+        ],
+        "cues": [
+          {
+            "line": "k2",
+            "keyword": "command",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "args",
+            "action": "show"
+          },
+          {
+            "line": "k4",
+            "keyword": "exec",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "multistage",
+        "template": "diagram",
+        "title": "Multi-stage build",
+        "items": [
+          "Source -> Build stage: compile",
+          "Build stage -> Final stage: binary only",
+          "Final stage -> Image: small"
+        ],
+        "cues": [
+          {
+            "line": "m2",
+            "keyword": "first",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "copies",
+            "action": "show"
+          },
+          {
+            "line": "m4",
+            "keyword": "last",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "Two stages, one small image",
+        "items": [
+          "Dependencies before source",
+          "Distroless: no shell"
+        ],
+        "code": "FROM golang:1.25 AS build\nWORKDIR /src\nCOPY go.mod go.sum ./\nRUN go mod download\nCOPY . .\nRUN CGO_ENABLED=0 go build -o /out/app .\n\nFROM gcr.io/distroless/static-debian12\nCOPY --from=build /out/app /app\n\nUSER 10001\nEXPOSE 8080\nENTRYPOINT [\"/app\"]",
+        "language": "dockerfile",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "dependency",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "distroless",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "USER",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "nonroot",
+        "template": "bullets",
+        "title": "Run as a non-root user",
+        "items": [
+          "Numeric `USER 10001`",
+          "Lets **runAsNonRoot** be checked",
+          "Passes the **restricted** standard",
+          "Writable folder or a volume"
+        ],
+        "cues": [
+          {
+            "line": "u1",
+            "keyword": "number",
+            "action": "show"
+          },
+          {
+            "line": "u1",
+            "keyword": "kubelet",
+            "action": "show"
+          },
+          {
+            "line": "u2",
+            "keyword": "restricted",
+            "action": "show"
+          },
+          {
+            "line": "u3",
+            "keyword": "writable",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "cache",
+        "template": "bullets",
+        "title": "Fast builds with the cache",
+        "items": [
+          "Least changing first",
+          "Dependencies, then **source**",
+          "`.dockerignore` keeps junk out"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "reuses",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "Dependency",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "ignore",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "tags",
+        "template": "compare",
+        "title": "Tag vs digest",
+        "items": [
+          "Tag | Digest",
+          "app:1.4 | app@sha256:...",
+          "Can be moved | Never changes",
+          "latest moves often | One exact image"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "tag",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "digest",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "exact",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "ENTRYPOINT /app, CMD --port=8080. You want port 9090. Which Pod field?",
+        "items": [
+          "command",
+          "args",
+          "env",
+          "ports"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Args",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**command** replaces ENTRYPOINT, **args** replaces CMD",
+          "Multi-stage: ship only the result",
+          "Numeric non-root USER, good caching, real tags"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "command",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "stage",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "numeric",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
