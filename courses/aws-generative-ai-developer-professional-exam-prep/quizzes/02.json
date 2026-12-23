@@ -1,0 +1,116 @@
+{
+  "section": "Foundation models on Amazon Bedrock: choosing and calling them",
+  "title": "Foundation models on Amazon Bedrock: choosing and calling them: Section Quiz",
+  "questions": [
+    {
+      "question": "A team wrote InvokeModel code for one provider's model and now wants to test models from two other providers with minimal code changes. What should they use?",
+      "options": [
+        "InvokeModelWithResponseStream for every model",
+        "InvokeModel with a different body for each model",
+        "A separate AWS SDK for each model provider",
+        "The Converse API, which uses one message format"
+      ],
+      "correct_index": 3,
+      "explanation": "The Converse API uses one request and response format for every model, so switching is mostly a change of model ID. InvokeModel takes each provider's own body, so each new provider means new request and parsing code."
+    },
+    {
+      "question": "A summary returned by the Converse API ends mid-sentence, and the response shows stopReason max_tokens. What is the best fix?",
+      "options": [
+        "Switch from Converse to InvokeModel instead",
+        "Lower the temperature to make it more focused",
+        "Raise maxTokens or ask for a shorter summary",
+        "Add a stop sequence at the end of the prompt"
+      ],
+      "correct_index": 2,
+      "explanation": "max_tokens means the maxTokens limit cut the answer off, so raise the limit or request less text. A stop sequence would end output earlier, not later."
+    },
+    {
+      "question": "A chatbot built on the Converse API answers each message well but forgets what the user said one turn earlier. Where must the conversation history be kept?",
+      "options": [
+        "In the system prompt, which updates itself each turn",
+        "In Amazon Bedrock, which caches the last turns",
+        "In the application, which sends it with each call",
+        "In the model, which stores it per session ID"
+      ],
+      "correct_index": 2,
+      "explanation": "Converse is stateless, so the application keeps the history (often in a database keyed by session) and sends the earlier turns with every call. Bedrock does not remember previous calls."
+    },
+    {
+      "question": "An order-processing service must always receive valid JSON from the model that matches a fixed set of fields. Which approach enforces this most reliably?",
+      "options": [
+        "Structured outputs with a JSON schema in the request",
+        "Parse the answer and retry until it is valid",
+        "A system prompt instruction that asks for JSON only",
+        "Temperature set to zero on every single request"
+      ],
+      "correct_index": 0,
+      "explanation": "Structured outputs constrain the model to JSON that matches the schema you supply, with additionalProperties set to false on every object. A prompt instruction or low temperature makes valid JSON more likely but does not guarantee it."
+    },
+    {
+      "question": "A high-volume app classifies short support tickets into five categories. On the team's own test set, a small model scores almost the same as a large one. Which model should they choose?",
+      "options": [
+        "The large model, because it scores slightly higher",
+        "The small model, because it meets the bar for less cost",
+        "The large model, because it has a bigger context window",
+        "The model that ranks highest on public leaderboards"
+      ],
+      "correct_index": 1,
+      "explanation": "For a simple, high-volume task, the smaller model that meets the quality bar on your own test set gives the best price-to-performance. A leaderboard rank does not reflect your tickets or your costs."
+    },
+    {
+      "question": "Amazon Bedrock marks the model your application uses as Legacy. What does this mean for you?",
+      "options": [
+        "It moves to a cheaper price tier permanently",
+        "It still works for now, but you should plan a migration",
+        "The model stops working for every caller at once",
+        "It becomes available only through batch inference jobs"
+      ],
+      "correct_index": 1,
+      "explanation": "A Legacy model keeps working for existing users for a period before End-of-Life, so you plan a move and re-test the replacement with your evaluation set. Calls only fail once the model reaches End-of-Life."
+    },
+    {
+      "question": "Several applications call Amazon Bedrock through one Lambda function behind Amazon API Gateway. The team wants to change the model with no code change and roll back automatically if errors rise. What should they use?",
+      "options": [
+        "An API Gateway stage variable that an operator edits",
+        "AWS AppConfig, rolled out gradually with an alarm",
+        "A new Lambda code deployment for every model change",
+        "A model ID hard-coded in each of the client applications"
+      ],
+      "correct_index": 1,
+      "explanation": "AWS AppConfig delivers the model ID as configuration, validates it, rolls it out gradually and rolls back when an attached CloudWatch alarm fires. A new Lambda deployment is a code release, which the requirement rules out."
+    },
+    {
+      "question": "A company with no data residency limits wants the most capacity for a popular model on Amazon Bedrock. What does a global cross-Region inference profile do?",
+      "options": [
+        "Keeps every request inside the single Region you choose",
+        "Reserves dedicated model units for the account",
+        "Replicates the model into the company's own VPC subnets",
+        "Routes requests to supported commercial Regions worldwide"
+      ],
+      "correct_index": 3,
+      "explanation": "A global profile can route requests to any supported commercial Region, giving the most capacity, usually at a lower price. Geographic profiles keep processing inside one geography, which suits residency rules."
+    },
+    {
+      "question": "Under peak load, calls to Amazon Bedrock start failing with ThrottlingException. What is the recommended client behaviour?",
+      "options": [
+        "Retry with exponential backoff and jitter",
+        "Treat it as a permanent error and stop calling",
+        "Retry at once in a tight loop until it succeeds",
+        "Switch the request to InvokeModel for the peak"
+      ],
+      "correct_index": 0,
+      "explanation": "Exponential backoff with jitter, as in the SDK's standard or adaptive retry modes, spreads retries out and lets capacity recover. Tight retry loops add load and make the throttling worse."
+    },
+    {
+      "question": "A model dependency fails repeatedly, and each request waits for retries before failing. The team wants to stop calling it for a while and test recovery automatically. Which design fits?",
+      "options": [
+        "A Step Functions circuit breaker with DynamoDB state",
+        "A larger Lambda timeout so that all retries can finish",
+        "A second API Gateway stage that receives failed requests",
+        "An SQS queue that retries every request forever"
+      ],
+      "correct_index": 0,
+      "explanation": "A circuit breaker opens after repeated failures so calls go straight to a fallback, then allows a trial call after a cool-down; Step Functions orchestrates it with the circuit state in DynamoDB. A longer timeout only makes each failure slower."
+    }
+  ]
+}

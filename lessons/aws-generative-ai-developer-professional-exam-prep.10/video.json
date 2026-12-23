@@ -1,0 +1,447 @@
+{
+  "course_slug": "aws-generative-ai-developer-professional-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/aws-generative-ai-developer-professional-exam-prep",
+  "lesson_title": "Validating data before it reaches a model: AWS Glue Data Quality, Lambda checks and CloudWatch",
+  "course_title": "AWS Certified Generative AI Developer - Professional (AIP-C01) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Validating data before it reaches a model: AWS Glue Data Quality, Lambda checks and CloudWatch",
+    "description": "Many problems blamed on models are really data problems: empty, duplicate, stale or malformed files and stray personal data. You will learn how AWS Glue Data Quality rules, an S3-triggered AWS Lambda check with a quarantine prefix and Amazon CloudWatch alarms keep bad data away from your GenAI application.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/aws-generative-ai-developer-professional-exam-prep\n\nBrand: WebMagic Informatica\n\n#AWSGlue #GenerativeAI #AWSCertification #WebMagicInformatica",
+    "tags": [
+      "AWS Glue Data Quality DQDL",
+      "data validation for LLMs",
+      "S3 Lambda quarantine pattern",
+      "CloudWatch custom metrics alarm",
+      "Amazon Comprehend PII detection",
+      "data quality for RAG",
+      "AIP-C01",
+      "generative AI on AWS",
+      "AWS",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "aip-c01-data-validation",
+    "title": "Validating data before it reaches a model: AWS Glue Data Quality, Lambda checks and CloudWatch",
+    "subtitle": "Keep poor or unsafe data away from prompts, knowledge bases and training jobs",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "An assistant quotes a refund policy that was replaced last year. A fine-tuning job fails after two hours on one broken line of JSON. Neither is a model problem."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "They are data problems, and the cheapest place to catch them is before the data reaches a prompt, a knowledge base or a training job."
+      },
+      {
+        "id": "w1",
+        "scene": "wrong",
+        "emo": "calm",
+        "text": "Start with what can go wrong. Empty documents become useless chunks, and duplicates get retrieved again and again or skew training."
+      },
+      {
+        "id": "w2",
+        "scene": "wrong",
+        "emo": "calm",
+        "text": "Broken encodings turn text into garbage characters the model can't read."
+      },
+      {
+        "id": "w3",
+        "scene": "wrong",
+        "emo": "calm",
+        "text": "Stale versions give confident answers from outdated facts."
+      },
+      {
+        "id": "w4",
+        "scene": "wrong",
+        "emo": "calm",
+        "text": "Text in the wrong language hurts retrieval, and personal data in public documents is a compliance risk."
+      },
+      {
+        "id": "w5",
+        "scene": "wrong",
+        "emo": "calm",
+        "text": "And one malformed line of JSON lines can fail a whole fine-tuning or batch job. A validation step decides for each item: accept, fix or quarantine."
+      },
+      {
+        "id": "g1",
+        "scene": "glue",
+        "emo": "calm",
+        "text": "For tabular, catalogued data, AWS Glue Data Quality checks rules written in its definition language. These first rules check that rows exist and that every document ID is present and unique."
+      },
+      {
+        "id": "g2",
+        "scene": "glue",
+        "emo": "calm",
+        "text": "The next ones check that almost every body is filled in, that the language is one you expect, and that the data was updated in the last day."
+      },
+      {
+        "id": "g3",
+        "scene": "glue",
+        "emo": "calm",
+        "text": "Rules run against tables in the AWS Glue Data Catalog or inside Glue jobs. Each run gives a data quality score and a pass or fail for every rule."
+      },
+      {
+        "id": "g4",
+        "scene": "glue",
+        "emo": "calm",
+        "text": "Results can go to EventBridge and CloudWatch, so a failed run alerts someone or stops the pipeline. Glue can even recommend starter rules by profiling your data."
+      },
+      {
+        "id": "g5",
+        "scene": "glue",
+        "emo": "calm",
+        "text": "To explore data visually before you write rules, SageMaker Data Wrangler, now part of SageMaker Canvas, shows distributions, missing values and outliers."
+      },
+      {
+        "id": "p1",
+        "scene": "pipeline",
+        "emo": "calm",
+        "text": "Documents and JSON lines files aren't tables, so the usual pattern is an S3-triggered AWS Lambda function. Each new file in an incoming prefix invokes it."
+      },
+      {
+        "id": "p2",
+        "scene": "pipeline",
+        "emo": "calm",
+        "text": "The function checks size, UTF-8 encoding and that every JSON line parses with the keys you need. Amazon Comprehend detects the language and any personal data."
+      },
+      {
+        "id": "p3",
+        "scene": "pipeline",
+        "emo": "calm",
+        "text": "Files that pass move to an accepted prefix, and only that prefix feeds the knowledge base or training job."
+      },
+      {
+        "id": "p4",
+        "scene": "pipeline",
+        "emo": "calm",
+        "text": "Files that fail move to a quarantine prefix, with a reason, for a person or a repair job."
+      },
+      {
+        "id": "p5",
+        "scene": "pipeline",
+        "emo": "calm",
+        "text": "Each run also publishes metrics to Amazon CloudWatch."
+      },
+      {
+        "id": "p6",
+        "scene": "pipeline",
+        "emo": "calm",
+        "text": "One trap: scope the trigger to the incoming prefix only. If the function fires on the prefixes it writes to, it can call itself in a loop."
+      },
+      {
+        "id": "c1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Here is the core of that function for a help-centre knowledge base. It collects problems: too short, or not valid UTF-8."
+      },
+      {
+        "id": "c2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Then it copies the file to quarantine or accepted, depending on whether any problem was found, and deletes the original."
+      },
+      {
+        "id": "c3",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Finally it publishes a quarantined files metric to a custom CloudWatch namespace."
+      },
+      {
+        "id": "c4",
+        "scene": "code",
+        "emo": "calm",
+        "text": "An alarm on that metric notifies the team through Amazon SNS when quarantined files spike. A sudden jump usually means an upstream system changed its export format."
+      },
+      {
+        "id": "c5",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Meanwhile, a Glue Data Quality ruleset on the article metadata table checks that every article has a unique ID and was reviewed recently."
+      },
+      {
+        "id": "x1",
+        "scene": "compare",
+        "emo": "calm",
+        "text": "So which one, when? Glue Data Quality works on tables in the Data Catalog. A Lambda check works on files as they arrive."
+      },
+      {
+        "id": "x2",
+        "scene": "compare",
+        "emo": "calm",
+        "text": "Glue rules are great at completeness, uniqueness and freshness. Lambda handles size, encoding, format and language."
+      },
+      {
+        "id": "x3",
+        "scene": "compare",
+        "emo": "calm",
+        "text": "Glue gives you declarative rules and a score, while Lambda runs whatever code you need. Many pipelines use both."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Your knowledge base answers from outdated policies. Which Glue Data Quality rule would have caught the problem?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "A data freshness rule on the updated date. Stale data is a freshness problem. Uniqueness catches duplicates, not old versions."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, many model problems are really data problems, and they are cheapest to catch early. Glue Data Quality checks catalogued tables with rules and a score."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "An S3-triggered Lambda function checks files and quarantines the bad ones, and CloudWatch metrics and alarms make sure someone notices."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at the AWS AI services for language and speech: Comprehend, Translate, Transcribe, Polly and Lex."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Validating data before it reaches a model: AWS Glue Data Quality, Lambda checks and CloudWatch",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "wrong",
+        "template": "bullets",
+        "title": "What bad data looks like",
+        "items": [
+          "**Empty** or **duplicate** documents",
+          "Broken **encodings**",
+          "**Stale** versions",
+          "Wrong **language** or stray **PII**",
+          "**Malformed** JSONL"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "Empty",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "encodings",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "Stale",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "language",
+            "action": "show"
+          },
+          {
+            "line": "w5",
+            "keyword": "malformed",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "glue",
+        "template": "code",
+        "title": "AWS Glue Data Quality rules",
+        "items": [
+          "Runs on **Data Catalog** tables",
+          "Gives a **score** per run",
+          "Results to EventBridge and CloudWatch"
+        ],
+        "code": "Rules = [\n    RowCount > 0,\n    IsComplete \"doc_id\",\n    IsUnique \"doc_id\",\n\n    Completeness \"body\" > 0.98,\n    ColumnValues \"language\" in [\"en\", \"hi\"],\n    DataFreshness \"updated_at\" <= 24 hours\n]",
+        "language": "text",
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "rules",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "body",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "pipeline",
+        "template": "diagram",
+        "title": "Checking files as they arrive",
+        "items": [
+          "Amazon S3 -> AWS Lambda: new file in incoming/",
+          "AWS Lambda -> Amazon Comprehend: language and PII",
+          "AWS Lambda -> Accepted: passes",
+          "AWS Lambda -> Quarantine: fails",
+          "AWS Lambda -> Amazon CloudWatch: metrics"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "invokes",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "Comprehend",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "pass",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "fail",
+            "action": "show"
+          },
+          {
+            "line": "p5",
+            "keyword": "metrics",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "The Lambda check, shortened",
+        "items": [
+          "Only **accepted/** feeds the model",
+          "Alarm on **QuarantinedFiles**"
+        ],
+        "code": "problems = []\nif len(body) < 200:\n    problems.append(\"too short\")\ntry:\n    body.decode(\"utf-8\")\nexcept UnicodeDecodeError:\n    problems.append(\"not UTF-8\")\n\ntarget = \"quarantine/\" if problems else \"accepted/\"\ns3.copy_object(Bucket=bucket, Key=target + name,\n               CopySource={\"Bucket\": bucket, \"Key\": key})\n\ncloudwatch.put_metric_data(Namespace=\"GenAI/DataQuality\",\n    MetricData=[{\"MetricName\": \"QuarantinedFiles\",\n                 \"Value\": 1 if problems else 0}])",
+        "language": "python",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "problems",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "copies",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "publishes",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "compare",
+        "template": "compare",
+        "title": "Which check, where",
+        "items": [
+          "AWS Glue Data Quality | AWS Lambda check",
+          "Tables in the Data Catalog | Files arriving in Amazon S3",
+          "Completeness, uniqueness, freshness | Size, encoding, format, language",
+          "Declarative rules and a score | Your own code, any check"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "tables",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "completeness",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "declarative",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Your knowledge base answers from outdated policies. Which Glue Data Quality rule would have caught it?",
+        "items": [
+          "IsUnique on the document ID",
+          "DataFreshness on the updated date",
+          "Completeness on the body column",
+          "RowCount greater than zero"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "freshness",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Catch **data** problems before the model",
+          "**Glue Data Quality**: rules and a score",
+          "**Lambda** checks with a **quarantine** prefix",
+          "**CloudWatch** metrics and alarms"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "data",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "Glue",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Lambda",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "CloudWatch",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: AWS AI services for language and speech"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}
