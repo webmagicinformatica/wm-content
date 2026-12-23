@@ -1,0 +1,442 @@
+{
+  "course_slug": "llmops-running-ai-in-production",
+  "course_url": "https://webmagicinformatica.com/courses/llmops-running-ai-in-production",
+  "lesson_title": "Evaluating RAG and agents: retrieval, groundedness and trajectories",
+  "course_title": "LLMOps: Running AI in Production",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Evaluating RAG and agents: retrieval, groundedness and trajectories",
+    "description": "A RAG system has two halves and an agent has a path, so one end-to-end score can't show what to fix. This lesson covers retrieval metrics such as hit rate and context precision, generation metrics such as faithfulness and correct refusals, and how to evaluate an agent's outcome and trajectory with component and end-to-end evals.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/llmops-running-ai-in-production\n\nBrand: WebMagic Informatica\n\n#LLMOps #RAG #WebMagicInformatica",
+    "tags": [
+      "RAG evaluation",
+      "recall at k",
+      "faithfulness metric",
+      "groundedness",
+      "agent trajectory evaluation",
+      "Ragas",
+      "DeepEval",
+      "LLM evals",
+      "LLMOps",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "llmops-evaluating-rag-agents",
+    "subtitle": "Score each part so you know which part to fix",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your helpdesk's end-to-end score drops from ninety to seventy percent after a change. Was it the search that fetched the wrong articles, or the model that ignored the right ones?",
+        "cap": "Your helpdesk's end-to-end score drops from 90% to 70% after a change. Was it the search that fetched the wrong articles, or the model that ignored the right ones?"
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "One end-to-end number can't tell you. Here is how to evaluate the parts of a RAG system and an agent separately, so you know exactly which part to fix.",
+        "say": "One end-to-end number can't tell you. Here is how to evaluate the parts of a rag system and an agent separately, so you know exactly which part to fix."
+      },
+      {
+        "id": "h1",
+        "scene": "halves",
+        "emo": "calm",
+        "text": "A RAG system has two halves. Retrieval takes the question and fetches chunks of your documents.",
+        "say": "A rag system has two halves. Retrieval takes the question and fetches chunks of your documents."
+      },
+      {
+        "id": "h2",
+        "scene": "halves",
+        "emo": "calm",
+        "text": "Generation takes those chunks and the question, and writes the answer."
+      },
+      {
+        "id": "h3",
+        "scene": "halves",
+        "emo": "calm",
+        "text": "So there are two separate questions. Did we fetch the right documents? And did the answer use them faithfully?"
+      },
+      {
+        "id": "r1",
+        "scene": "retrieval",
+        "emo": "calm",
+        "text": "For retrieval, the most useful metric is hit rate, also called recall at k. Is the expected document somewhere in the top k results, for example the top three?"
+      },
+      {
+        "id": "r2",
+        "scene": "retrieval",
+        "emo": "calm",
+        "text": "To measure it, each eval case needs a label for its expected source. That is why the dataset records which help article should answer each question."
+      },
+      {
+        "id": "r3",
+        "scene": "retrieval",
+        "emo": "calm",
+        "text": "Precision of the retrieved context matters too. If most of the chunks are irrelevant, the prompt gets longer and the model gets distracted."
+      },
+      {
+        "id": "r4",
+        "scene": "retrieval",
+        "emo": "calm",
+        "text": "Retrieval scores are also cheap. No model call is needed to check whether the export article is in the list of returned ids."
+      },
+      {
+        "id": "g1",
+        "scene": "generation",
+        "emo": "calm",
+        "text": "For generation, the key metric is faithfulness, also called groundedness. Is every claim in the answer supported by the retrieved context?"
+      },
+      {
+        "id": "g2",
+        "scene": "generation",
+        "emo": "calm",
+        "text": "Then answer relevance: does the answer actually address the question that was asked?"
+      },
+      {
+        "id": "g3",
+        "scene": "generation",
+        "emo": "calm",
+        "text": "And correct refusals. When the context doesn't contain the answer, the right behaviour is to say so, not to guess. A faithful refusal is a success."
+      },
+      {
+        "id": "a1",
+        "scene": "agents",
+        "emo": "calm",
+        "text": "Agents need a similar split. An agent calls a model and tools in a loop, so the final answer is only half the story."
+      },
+      {
+        "id": "a2",
+        "scene": "agents",
+        "emo": "calm",
+        "text": "Evaluate the outcome: did the task get done correctly? And evaluate the trajectory, the path it took to get there."
+      },
+      {
+        "id": "a3",
+        "scene": "agents",
+        "emo": "calm",
+        "text": "Which tools did it call, with which arguments? How many steps did it take, what did it cost, and did it stop when it should?"
+      },
+      {
+        "id": "a4",
+        "scene": "agents",
+        "emo": "calm",
+        "text": "A correct outcome can hide a bad trajectory: wasted calls, a risky action, or a loop that only stopped by luck."
+      },
+      {
+        "id": "k1",
+        "scene": "trace",
+        "emo": "calm",
+        "text": "Here is a trajectory for a helpdesk agent. Step one searches the help articles, which is the expected tool."
+      },
+      {
+        "id": "k2",
+        "scene": "trace",
+        "emo": "calm",
+        "text": "Step two repeats the same search, a wasted call. Step three creates an urgent ticket that wasn't needed."
+      },
+      {
+        "id": "k3",
+        "scene": "trace",
+        "emo": "calm",
+        "text": "The final answer was correct, so an outcome-only eval would pass it. The trajectory eval shows two extra calls and one risky action."
+      },
+      {
+        "id": "k4",
+        "scene": "trace",
+        "emo": "calm",
+        "text": "Many trajectory checks can be plain code. Were the expected tools called? Was any tool called twice with the same arguments? Did the step count stay under a limit?"
+      },
+      {
+        "id": "l1",
+        "scene": "layers",
+        "emo": "calm",
+        "text": "Put it together in layers. Build a separate eval for each component, plus an end-to-end eval on top."
+      },
+      {
+        "id": "l2",
+        "scene": "layers",
+        "emo": "calm",
+        "text": "When the end-to-end score drops, the component scores show where. Low retrieval scores point to chunking, search or the index. Low faithfulness points to the prompt or the model."
+      },
+      {
+        "id": "l4",
+        "scene": "layers",
+        "emo": "calm",
+        "text": "A low refusal score usually means the prompt has no rule for questions the articles don't cover. A poor trajectory often means vague tool descriptions, or missing step limits."
+      },
+      {
+        "id": "l3",
+        "scene": "layers",
+        "emo": "calm",
+        "text": "Tools such as Ragas, DeepEval, promptfoo and the observability platforms offer many of these metrics. Before you trust one, read how it is actually computed. Many use a judge model, with all its biases.",
+        "say": "Tools such as Ragas, Deep Eval, prompt foo and the observability platforms offer many of these metrics. Before you trust one, read how it is actually computed. Many use a judge model, with all its biases."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. The expected help article is in the top three results, but the answer contradicts it. Which part do you fix?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Generation. Retrieval did its job, so the problem is faithfulness: the prompt or the model isn't sticking to the context."
+      },
+      {
+        "id": "s1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, evaluate retrieval with hit rate or recall at k, and context precision."
+      },
+      {
+        "id": "s2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Evaluate generation with faithfulness, relevance and correct refusals."
+      },
+      {
+        "id": "s3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "For agents, score the outcome and the trajectory, and keep component evals plus an end-to-end eval."
+      },
+      {
+        "id": "o9",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at evals in CI: gating prompt and model changes.",
+        "say": "Next, we'll look at evals in C I: gating prompt and model changes."
+      }
+    ],
+    "title": "Evaluating RAG and agents: retrieval, groundedness and trajectories"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Evaluating RAG and agents: retrieval, groundedness and trajectories",
+        "items": [
+          "Score each part, fix the right one"
+        ],
+        "cues": []
+      },
+      {
+        "id": "halves",
+        "template": "diagram",
+        "title": "Two halves of RAG",
+        "items": [
+          "Question -> Retrieval -> Retrieved chunks",
+          "Retrieved chunks -> Generation -> Answer"
+        ],
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "retrieval",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "generation",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "retrieval",
+        "template": "bullets",
+        "title": "Retrieval metrics",
+        "items": [
+          "**Hit rate** or recall at k",
+          "Needs an **expected source** label",
+          "**Precision** of the context"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "hit",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "expected",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "precision",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "generation",
+        "template": "bullets",
+        "title": "Generation metrics",
+        "items": [
+          "**Faithfulness** or groundedness",
+          "Answer **relevance**",
+          "Correct **refusals** without context"
+        ],
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "faithfulness",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "relevance",
+            "action": "show"
+          },
+          {
+            "line": "g3",
+            "keyword": "refusals",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "agents",
+        "template": "bullets",
+        "title": "Evaluating agents",
+        "items": [
+          "The **outcome**: task done correctly?",
+          "The **trajectory**: tools and arguments",
+          "**Steps**, cost and **stopping**"
+        ],
+        "cues": [
+          {
+            "line": "a2",
+            "keyword": "outcome",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "trajectory",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "steps",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "trace",
+        "template": "code",
+        "title": "One agent trajectory",
+        "items": [
+          "Outcome: **pass**",
+          "Trajectory: **2 extra calls**"
+        ],
+        "code": "step 1  search_kb(query=\"export pdf\")      ok: expected tool\n\nstep 2  search_kb(query=\"export pdf\")      repeated call\nstep 3  create_ticket(priority=\"urgent\")   not needed\n\nresult  correct answer, 3 steps, 2 extra calls",
+        "language": "text",
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "step",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "repeats",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "final",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "layers",
+        "template": "compare",
+        "title": "Which part to fix",
+        "items": [
+          "Low retrieval score | Low faithfulness",
+          "Chunking and search | Prompt rules",
+          "The index and its data | The model choice",
+          "Expected doc missing | Answer ignores the doc"
+        ],
+        "cues": [
+          {
+            "line": "l2",
+            "keyword": "retrieval",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "chunking",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "faithfulness",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "The expected article is in the top three, but the answer contradicts it. Which part do you fix?",
+        "items": [
+          "Retrieval: re-index the articles",
+          "Generation: prompt or model faithfulness",
+          "The eval dataset's expected sources",
+          "The AI gateway's routing rules"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "generation",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Retrieval: **hit rate**, context precision",
+          "Generation: **faithfulness**, relevance, refusals",
+          "Agents: **outcome and trajectory**"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "retrieval",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "generation",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "agents",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: evals in CI"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}

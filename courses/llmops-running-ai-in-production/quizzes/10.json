@@ -1,0 +1,116 @@
+{
+  "section": "Releasing on Kubernetes, agents in production and capstone",
+  "title": "Releasing on Kubernetes, agents in production and capstone: Section Quiz",
+  "questions": [
+    {
+      "question": "A vLLM pod stays Pending on a cluster that has GPU nodes. Its spec has no GPU request and no toleration. What is the most likely fix?",
+      "options": [
+        "Increase the pod's CPU request to the node maximum",
+        "Switch the Service type to LoadBalancer",
+        "Request nvidia.com/gpu and add the GPU nodes' toleration",
+        "Remove the readiness probe from the container"
+      ],
+      "correct_index": 2,
+      "explanation": "GPUs appear to pods as the nvidia.com/gpu resource from the NVIDIA device plugin, and GPU nodes are usually tainted, so the pod needs both the request and the matching toleration. CPU or Service changes don't affect GPU scheduling."
+    },
+    {
+      "question": "What does KServe's LLMInferenceService add compared with writing a plain vLLM Deployment yourself?",
+      "options": [
+        "It removes the need for GPUs entirely",
+        "Declared LLM serving with LLM-aware routing",
+        "A guarantee that answers are always correct",
+        "A replacement for the model's weights"
+      ],
+      "correct_index": 1,
+      "explanation": "LLMInferenceService lets you declare what to serve with vLLM, and KServe creates the pods, routing and scaling, integrating the Gateway API Inference Extension. It does not change hardware needs or answer quality."
+    },
+    {
+      "question": "Three vLLM pods sit behind an Inference Gateway. One has a long queue and a full KV cache. Where does the endpoint picker send the next request?",
+      "options": [
+        "To a pod with a short queue and free KV cache",
+        "Always to the pod that started first",
+        "To every pod at once, keeping the fastest reply",
+        "To the next pod in round-robin order"
+      ],
+      "correct_index": 0,
+      "explanation": "The endpoint picker chooses the pod with the best current state, such as the shortest queue and most free KV cache, instead of round-robin. Round-robin is what causes uneven queues."
+    },
+    {
+      "question": "What is llm-d?",
+      "options": [
+        "A prompt registry for versioned prompts",
+        "A distributed inference stack built on vLLM",
+        "A guardrail classifier for prompt injection",
+        "A hosted model provider's API"
+      ],
+      "correct_index": 1,
+      "explanation": "llm-d is an open-source distributed inference stack built on vLLM and the Gateway API Inference Extension, adding KV-cache-aware routing and disaggregated prefill and decode."
+    },
+    {
+      "question": "You want to compare a new prompt on live traffic without any user seeing its answers. Which release step fits?",
+      "options": [
+        "An A/B test with half the users",
+        "A full rollout with a feature flag",
+        "A shadow test",
+        "A canary for 5% of users"
+      ],
+      "correct_index": 2,
+      "explanation": "A shadow test sends copies of live requests to the new version and shows users only the current answers. Canaries and A/B tests expose some users to the new version."
+    },
+    {
+      "question": "Why should the prompt version be chosen by a feature flag rather than set in code?",
+      "options": [
+        "Rollback becomes a quick flag change",
+        "Code cannot store version numbers",
+        "Flags make the model respond faster",
+        "Flags remove the need for offline evals"
+      ],
+      "correct_index": 0,
+      "explanation": "With the version in a flag or runtime config, the canary share and rollback change in seconds without a redeploy. Offline evals are still needed before any exposure."
+    },
+    {
+      "question": "An agent run loops for forty steps calling the same tool and costs as much as a thousand normal requests. Which control should have stopped it?",
+      "options": [
+        "A larger model with better reasoning",
+        "A longer, stricter system prompt",
+        "A weekly review of agent transcripts",
+        "Limits on steps, tokens, time and spend"
+      ],
+      "correct_index": 3,
+      "explanation": "Agent loops are unbounded unless you set hard limits per task on steps, tokens, time and spend; the run then stops cleanly with a recorded reason. Prompts and reviews don't stop a run in progress."
+    },
+    {
+      "question": "An agent connects to a third-party MCP server that can read customer records and send email. What is the right way to treat it?",
+      "options": [
+        "As harmless configuration that needs no review",
+        "As a tool that only the prompt needs to restrict",
+        "As safe because the model provider vetted it",
+        "As a dependency: pin, review, scope and approve"
+      ],
+      "correct_index": 3,
+      "explanation": "An MCP server is third-party code with access to data and credentials, so pin and review it, give it scoped credentials and require human approval for irreversible or external actions such as email. Prompts alone don't limit what tools can do."
+    },
+    {
+      "question": "An agent run failed in a confusing way yesterday. What makes it possible to understand and prevent it?",
+      "options": [
+        "Restarting the agent process more often",
+        "Traces of every model and tool call, for replay",
+        "Raising the model's temperature",
+        "Deleting the run's logs to save storage"
+      ],
+      "correct_index": 1,
+      "explanation": "Tracing every model call, tool call, argument, result and stop reason lets you replay the run step by step and turn it into an eval case that checks the trajectory."
+    },
+    {
+      "question": "In a readiness review, the helpdesk has evals in CI and tracing, but no fallback model and no kill switch. What is the right decision?",
+      "options": [
+        "No-go until a fallback and kill switch exist",
+        "Go, and schedule the kill switch for later",
+        "No-go until the model is fine-tuned",
+        "Go, because evals in CI cover outages"
+      ],
+      "correct_index": 0,
+      "explanation": "A fallback for outages and a kill switch for harmful answers are launch basics, alongside evals, tracing, budgets and a runbook. Evals catch regressions before release but can't stop a live incident."
+    }
+  ]
+}

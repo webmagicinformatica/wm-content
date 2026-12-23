@@ -1,0 +1,439 @@
+{
+  "course_slug": "llmops-running-ai-in-production",
+  "course_url": "https://webmagicinformatica.com/courses/llmops-running-ai-in-production",
+  "lesson_title": "Logging prompts and responses safely: privacy, retention and sampling",
+  "course_title": "LLMOps: Running AI in Production",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Logging prompts and responses safely: privacy, retention and sampling",
+    "description": "Prompts and answers contain personal data, pasted secrets and confidential documents, so logging them all is risky, while logging nothing makes debugging impossible. This lesson covers three levels of logging, redaction before storage, sampling, retention and access control, and matching the policy to laws such as GDPR and India's DPDP Act and to your provider's terms.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/llmops-running-ai-in-production\n\nBrand: WebMagic Informatica\n\n#LLMOps #DataPrivacy #WebMagicInformatica",
+    "tags": [
+      "logging LLM prompts",
+      "PII redaction",
+      "log retention",
+      "LLM privacy",
+      "GDPR logging",
+      "DPDP Act",
+      "sampling content capture",
+      "LLM observability",
+      "LLMOps",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "llmops-safe-logging",
+    "subtitle": "Metadata always, content carefully",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A user pastes a card number into the helpdesk chat. Another pastes an API key. If you log every prompt in full, both now sit in your log store, your backups and every dashboard with log access."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Logging everything is a breach waiting to happen. Logging nothing makes bad answers impossible to debug. The answer is a policy in between."
+      },
+      {
+        "id": "w1",
+        "scene": "risk",
+        "emo": "calm",
+        "text": "Start with what is inside LLM content. Personal data, such as names, emails and account details. Secrets that users paste, such as passwords and keys."
+      },
+      {
+        "id": "w2",
+        "scene": "risk",
+        "emo": "calm",
+        "text": "Confidential documents that retrieval adds to the prompt. And the model's answer, which can repeat any of these. Treat logged content as the most sensitive data you store."
+      },
+      {
+        "id": "w3",
+        "scene": "risk",
+        "emo": "calm",
+        "text": "And content is copied further than you think: into backups, search indexes, exported traces and the tools of anyone who helps debug."
+      },
+      {
+        "id": "v1",
+        "scene": "levels",
+        "emo": "calm",
+        "text": "There are three levels of logging. The first is metadata only: the trace id, a pseudonymous user id, the model, prompt version, tokens, latency and scores. That is the default for all traffic."
+      },
+      {
+        "id": "v2",
+        "scene": "levels",
+        "emo": "calm",
+        "text": "The second is redacted content, with personal data and secrets replaced by labels. It suits debugging and review where your policy allows."
+      },
+      {
+        "id": "v3",
+        "scene": "levels",
+        "emo": "calm",
+        "text": "The third is full content. Keep it for a small sample, users who opted in, or short-lived debugging with approval."
+      },
+      {
+        "id": "v4",
+        "scene": "levels",
+        "emo": "calm",
+        "text": "Most teams combine them: metadata for everything, redacted content for a sample, and full content only in tightly controlled cases. Metadata and a trace id find a problem; content explains it."
+      },
+      {
+        "id": "p1",
+        "scene": "pipeline",
+        "emo": "calm",
+        "text": "Here is the pipeline. A request first passes through redaction, before anything is stored."
+      },
+      {
+        "id": "p2",
+        "scene": "pipeline",
+        "emo": "calm",
+        "text": "Then a sampling switch decides whether content is captured at all: a small percentage, flagged requests, or opted-in testers. The same switch drives content capture in your traces."
+      },
+      {
+        "id": "p3",
+        "scene": "pipeline",
+        "emo": "calm",
+        "text": "The log store has a retention clock and a lock: content expires after days or weeks, and only a few roles can read it."
+      },
+      {
+        "id": "c1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Redaction can start simple. A table of patterns finds card-like numbers, emails, phone numbers and key-like strings."
+      },
+      {
+        "id": "c2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "The redact function replaces each match with a label, such as card or email in square brackets, so the log still shows that something was there."
+      },
+      {
+        "id": "c3",
+        "scene": "code",
+        "emo": "calm",
+        "text": "But detection is imperfect. Patterns miss names and addresses, and dedicated detection tools still miss things. So redaction is one layer, never the only protection."
+      },
+      {
+        "id": "c4",
+        "scene": "code",
+        "emo": "calm",
+        "text": "If many services send telemetry, the OpenTelemetry Collector can also drop or rewrite sensitive attributes centrally, as a second line of defence."
+      },
+      {
+        "id": "a1",
+        "scene": "access",
+        "emo": "calm",
+        "text": "Around it, add the other layers. Short retention for content, while metadata can live longer."
+      },
+      {
+        "id": "a2",
+        "scene": "access",
+        "emo": "calm",
+        "text": "Restricted roles, so most engineers see metadata only. Audit logs of who viewed which content and when."
+      },
+      {
+        "id": "a3",
+        "scene": "access",
+        "emo": "calm",
+        "text": "And deletion on request. A pseudonymous user id on every record makes it possible to find and delete one user's data."
+      },
+      {
+        "id": "a4",
+        "scene": "access",
+        "emo": "calm",
+        "text": "In the helpdesk, that means two percent of requests and every flagged one keep a redacted question and answer for fourteen days, readable only by the support quality role."
+      },
+      {
+        "id": "g1",
+        "scene": "law",
+        "emo": "calm",
+        "text": "Match the policy to the law that applies to your users, for example the GDPR in Europe and India's DPDP Act. Both expect minimal data, a clear purpose and deletion.",
+        "say": "Match the policy to the law that applies to your users, for example the G D P R in Europe and India's D P D P Act. Both expect minimal data, a clear purpose and deletion."
+      },
+      {
+        "id": "g2",
+        "scene": "law",
+        "emo": "calm",
+        "text": "Check your contracts too, since some customers forbid storing their content. And read your provider's data retention terms, because a hosted provider may keep prompts for a period, for example for abuse monitoring."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Your team logs full prompts for every request and plans to hide personal data in the dashboard. What is wrong with that plan?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The data is already stored. Redact before storage, log metadata by default, and capture content only for a sample, with short retention."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, log metadata for every request, and content only for a sample, flagged requests or opted-in users."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Redact before storage, and remember that redaction is imperfect, so combine it with access control and short retention."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Audit who views content, support deletion, and match the policy to the law, your contracts and your provider's terms."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at SLIs, SLOs and error budgets.",
+        "say": "Next, we'll look at S L Is, S L Os and error budgets."
+      }
+    ],
+    "title": "Logging prompts and responses safely: privacy, retention and sampling"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Logging prompts and responses safely: privacy, retention and sampling",
+        "items": [
+          "Debug bad answers without storing a breach"
+        ],
+        "cues": []
+      },
+      {
+        "id": "risk",
+        "template": "bullets",
+        "title": "What LLM content holds",
+        "items": [
+          "**Personal data**",
+          "Pasted **secrets**",
+          "**Confidential** documents",
+          "Answers that **repeat** them"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "personal",
+            "action": "show"
+          },
+          {
+            "line": "w1",
+            "keyword": "secrets",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "confidential",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "repeat",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "levels",
+        "template": "bullets",
+        "title": "Three levels of logging",
+        "items": [
+          "**Metadata only**: the default",
+          "**Redacted** content: where allowed",
+          "**Full** content: sample or opt-in"
+        ],
+        "cues": [
+          {
+            "line": "v1",
+            "keyword": "metadata",
+            "action": "show"
+          },
+          {
+            "line": "v2",
+            "keyword": "redacted",
+            "action": "show"
+          },
+          {
+            "line": "v3",
+            "keyword": "full",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "pipeline",
+        "template": "diagram",
+        "title": "A safe logging pipeline",
+        "items": [
+          "Request -> Redaction",
+          "Redaction -> Sampling switch: sample, flagged, opt-in",
+          "Sampling switch -> Log store: retention, locked"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "redaction",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "sampling",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "store",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "Redact before storage",
+        "items": [
+          "Labels show **something was there**",
+          "Detection is **imperfect**"
+        ],
+        "code": "PATTERNS = {\n    \"CARD\": re.compile(r\"\\b(?:\\d[ -]?){13,16}\\b\"),\n    \"EMAIL\": re.compile(r\"[\\w.+-]+@[\\w-]+\\.[\\w.-]+\"),\n    \"KEY\": re.compile(r\"\\b(?:sk|pk)-[A-Za-z0-9_-]{16,}\\b\"),\n}\n\ndef redact(text: str) -> str:\n    for label, pattern in PATTERNS.items():\n        text = pattern.sub(f\"[{label}]\", text)\n    return text",
+        "language": "python",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "patterns",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "redact",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "access",
+        "template": "bullets",
+        "title": "Retention and access",
+        "items": [
+          "**Short retention** for content",
+          "**Restricted roles**",
+          "**Audit logs** of views",
+          "**Deletion** on request"
+        ],
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "retention",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "roles",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "audit",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "deletion",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "law",
+        "template": "bullets",
+        "title": "Law, contracts and providers",
+        "items": [
+          "**GDPR**, India's **DPDP Act**",
+          "Customer **contracts**",
+          "Provider **retention terms**"
+        ],
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "GDPR",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "contracts",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "provider",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Full prompts are logged for every request; personal data will be hidden in the dashboard. The flaw?",
+        "items": [
+          "Dashboards can't display long text",
+          "The data is already stored unredacted",
+          "Metadata takes more space than content",
+          "Prompts never contain personal data"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "stored",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**Metadata** always, **content** by sample",
+          "**Redact before storage**, plus access control",
+          "**Audit**, delete, follow law and terms"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "metadata",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "redact",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "audit",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: SLIs, SLOs and error budgets"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}

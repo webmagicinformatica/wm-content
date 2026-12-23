@@ -1,0 +1,465 @@
+{
+  "course_slug": "llmops-running-ai-in-production",
+  "course_url": "https://webmagicinformatica.com/courses/llmops-running-ai-in-production",
+  "lesson_title": "Quantization, GPU memory and sizing a deployment",
+  "course_title": "LLMOps: Running AI in Production",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Quantization, GPU memory and sizing a deployment | LLMOps: Running AI in Production",
+    "description": "You can estimate a model's GPU memory from its parameter count and precision, then add the KV cache and overhead. This lesson explains 8-bit and 4-bit quantization formats, why lower precision must be checked with evals, how to choose hardware, and why a load test settles the size.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/llmops-running-ai-in-production\n\nBrand: WebMagic Informatica\n\n#LLMOps #GPU #WebMagicInformatica",
+    "tags": [
+      "LLM GPU memory calculation",
+      "quantization explained",
+      "AWQ vs GPTQ",
+      "GGUF",
+      "FP8",
+      "sizing LLM deployment",
+      "KV cache memory",
+      "LLMOps",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "llmops-quantization-gpu-sizing",
+    "subtitle": "How much GPU memory a model really needs",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You want to self-host an eight billion parameter model. The cloud offers GPUs with different amounts of memory, and the prices differ a lot. Which one do you need?",
+        "cap": "You want to self-host an 8 billion parameter model. The cloud offers GPUs with different amounts of memory, and the prices differ a lot. Which one do you need?"
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You can estimate it in a minute with simple arithmetic, then confirm it with a load test. Quantization is the main lever, and it comes with a trade-off."
+      },
+      {
+        "id": "w1",
+        "scene": "weights",
+        "emo": "calm",
+        "text": "Start with the weights. Their memory is the number of parameters times the bytes used for each parameter."
+      },
+      {
+        "id": "w2",
+        "scene": "weights",
+        "emo": "calm",
+        "text": "At sixteen-bit precision, each parameter takes two bytes. At eight-bit it takes one byte, and at four-bit about half a byte.",
+        "cap": "At 16-bit precision, each parameter takes 2 bytes. At 8-bit it takes 1 byte, and at 4-bit about half a byte."
+      },
+      {
+        "id": "w3",
+        "scene": "weights",
+        "emo": "calm",
+        "text": "So a model with seven to eight billion parameters needs about sixteen gigabytes in sixteen-bit, about eight in eight-bit, and about four to five in four-bit.",
+        "cap": "So a model with 7 to 8 billion parameters needs about 16 GB in 16-bit, about 8 GB in 8-bit, and about 4 to 5 GB in 4-bit."
+      },
+      {
+        "id": "w4",
+        "scene": "weights",
+        "emo": "calm",
+        "text": "Four-bit lands a little above the simple estimate, because some parts usually stay at higher precision and the format stores scaling data too."
+      },
+      {
+        "id": "m1",
+        "scene": "more",
+        "emo": "calm",
+        "text": "But weights are not the whole story. The KV cache sits next to them, and it grows with context length, with the number of requests in the batch, and with the model's shape.",
+        "say": "But weights are not the whole story. The K V cache sits next to them, and it grows with context length, with the number of requests in the batch, and with the model's shape."
+      },
+      {
+        "id": "m2",
+        "scene": "more",
+        "emo": "calm",
+        "text": "Then add overhead for activations, the temporary values during computation, and for the runtime itself."
+      },
+      {
+        "id": "m3",
+        "scene": "more",
+        "emo": "calm",
+        "text": "So a model whose weights just fit will run, but with almost no room for the KV cache. It serves only a few short requests at a time.",
+        "say": "So a model whose weights just fit will run, but with almost no room for the K V cache. It serves only a few short requests at a time."
+      },
+      {
+        "id": "j1",
+        "scene": "formats",
+        "emo": "calm",
+        "text": "Quantization shrinks the weights by storing them at lower precision. Think of saving a photo as a smaller JPEG. It is much lighter, and usually good enough."
+      },
+      {
+        "id": "j2",
+        "scene": "formats",
+        "emo": "calm",
+        "text": "Eight-bit formats include FP8 and INT8. Four-bit formats include AWQ, GPTQ and the Q4 variants of GGUF, the format Ollama uses.",
+        "say": "Eight-bit formats include F P eight and int eight. Four-bit formats include A W Q, G P T Q and the Q4 variants of G G U F, the format Ollama uses."
+      },
+      {
+        "id": "j3",
+        "scene": "formats",
+        "emo": "calm",
+        "text": "But lower precision can cost quality, often in ways a quick chat won't show: maths, code, rare languages, or following long instructions."
+      },
+      {
+        "id": "j4",
+        "scene": "formats",
+        "emo": "calm",
+        "text": "So, just like with the photo, check it on the pictures you care about. Run your own eval set on the quantized model before you switch."
+      },
+      {
+        "id": "h1",
+        "scene": "hardware",
+        "emo": "calm",
+        "text": "Now choose the hardware. If you can, fit the model plus its KV cache on one GPU, with headroom to spare.",
+        "say": "Now choose the hardware. If you can, fit the model plus its K V cache on one GPU, with headroom to spare."
+      },
+      {
+        "id": "h2",
+        "scene": "hardware",
+        "emo": "calm",
+        "text": "When it doesn't fit, split the model across several GPUs with tensor parallelism. That works, but it adds cost and communication between GPUs."
+      },
+      {
+        "id": "h3",
+        "scene": "hardware",
+        "emo": "calm",
+        "text": "And try small models first. A well-prompted small model often handles routine requests. The lab's half-billion and one-and-a-half-billion parameter models even answer on a CPU.",
+        "cap": "And try small models first. A well-prompted small model often handles routine requests. The lab's 0.5B and 1.5B models even answer on a CPU."
+      },
+      {
+        "id": "x1",
+        "scene": "measure",
+        "emo": "calm",
+        "text": "Arithmetic gives you a first guess. To be sure, measure. Run a load test at your expected concurrency and with realistic prompt and output lengths."
+      },
+      {
+        "id": "x2",
+        "scene": "measure",
+        "emo": "calm",
+        "text": "Watch GPU memory, time to first token and tokens per second as the load rises."
+      },
+      {
+        "id": "x3",
+        "scene": "measure",
+        "emo": "calm",
+        "text": "The right size is the smallest setup that meets your latency target at peak load, with some headroom left."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here is a worked example. A team wants to serve an eight billion parameter model to about fifty users at once, with prompts of about two thousand tokens.",
+        "cap": "Here is a worked example. A team wants to serve an 8 billion parameter model to about 50 users at once, with prompts of about 2,000 tokens."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "At sixteen-bit, the weights alone take about sixteen gigabytes. The KV cache for fifty long sequences adds a large amount on top, which depends on the model's shape.",
+        "cap": "At 16-bit, the weights alone take about 16 GB. The KV cache for 50 long sequences adds a large amount on top, which depends on the model's shape.",
+        "say": "At sixteen-bit, the weights alone take about sixteen gigabytes. The K V cache for fifty long sequences adds a large amount on top, which depends on the model's shape."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Option one is a larger GPU at sixteen-bit. Option two is an eight-bit version, which frees about eight gigabytes more for the KV cache on the same GPU.",
+        "cap": "Option one is a larger GPU at 16-bit. Option two is an 8-bit version, which frees about 8 GB more for the KV cache on the same GPU.",
+        "say": "Option one is a larger GPU at sixteen-bit. Option two is an eight-bit version, which frees about eight gigabytes more for the K V cache on the same GPU."
+      },
+      {
+        "id": "e4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "They run their eval set on both. The eight-bit version keeps the same pass rate, so they load test it, confirm the time to first token at peak, and choose it.",
+        "cap": "They run their eval set on both. The 8-bit version keeps the same pass rate, so they load test it, confirm the time to first token at peak, and choose it."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Roughly how much memory do the weights of a fourteen billion parameter model need at sixteen-bit precision?",
+        "cap": "Quick question. Roughly how much memory do the weights of a 14 billion parameter model need at 16-bit precision?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "About twenty-eight gigabytes: fourteen billion parameters times two bytes. And the KV cache and overhead come on top of that.",
+        "cap": "About 28 GB: 14 billion parameters times 2 bytes. And the KV cache and overhead come on top of that.",
+        "say": "About twenty-eight gigabytes: fourteen billion parameters times two bytes. And the K V cache and overhead come on top of that."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, weights memory is parameters times bytes per parameter: about two bytes at sixteen-bit, one at eight-bit, half a byte at four-bit.",
+        "cap": "So, weights memory is parameters times bytes per parameter: about 2 bytes at 16-bit, 1 at 8-bit, half a byte at 4-bit."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "The KV cache and overhead come on top, and grow with context and concurrency.",
+        "say": "The K V cache and overhead come on top, and grow with context and concurrency."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Quantization saves memory but can cost quality, so evaluate it. Then confirm the size with a load test."
+      },
+      {
+        "id": "o9",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at the AI gateway: one front door for every model."
+      }
+    ],
+    "title": "Quantization, GPU memory and sizing a deployment"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Quantization, GPU memory and sizing a deployment",
+        "items": [
+          "Estimate, quantize, then measure"
+        ],
+        "cues": []
+      },
+      {
+        "id": "weights",
+        "template": "bullets",
+        "title": "Weights memory",
+        "items": [
+          "Memory = **parameters × bytes** each",
+          "16-bit: **2 bytes**, 8-bit: **1 byte**, 4-bit: **½ byte**",
+          "7–8B model: **~16 GB**, ~8 GB, ~4–5 GB",
+          "4-bit adds a little for **scales**"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "parameters",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "sixteen-bit",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "billion",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "scaling",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "more",
+        "template": "bullets",
+        "title": "More than the weights",
+        "items": [
+          "**KV cache**: context, batch, model shape",
+          "**Activations** and runtime overhead",
+          "Just fits = **few requests** at a time"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "KV",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "activations",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "few",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "formats",
+        "template": "bullets",
+        "title": "Quantization formats",
+        "items": [
+          "**8-bit**: FP8, INT8",
+          "**4-bit**: AWQ, GPTQ, GGUF Q4",
+          "Lower precision can **cost quality**",
+          "**Evaluate** on your own tasks"
+        ],
+        "cues": [
+          {
+            "line": "j2",
+            "keyword": "FP8",
+            "action": "show"
+          },
+          {
+            "line": "j2",
+            "keyword": "AWQ",
+            "action": "show"
+          },
+          {
+            "line": "j3",
+            "keyword": "quality",
+            "action": "show"
+          },
+          {
+            "line": "j4",
+            "keyword": "eval",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "hardware",
+        "template": "bullets",
+        "title": "Choosing hardware",
+        "items": [
+          "Fit model + KV cache on **one GPU**",
+          "**Tensor parallelism** when it doesn't fit",
+          "**Small models first** for routine requests"
+        ],
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "GPU",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "tensor",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "small",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "measure",
+        "template": "diagram",
+        "title": "Measure, don't guess",
+        "items": [
+          "Realistic load test -> Memory, TTFT, tokens/s: watch",
+          "Memory, TTFT, tokens/s -> Smallest setup meeting the latency target"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "load",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "smallest",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "diagram",
+        "title": "Worked example: 8B model, 50 users",
+        "items": [
+          "16-bit weights: ~16 GB",
+          "16-bit weights: ~16 GB -> Larger GPU",
+          "16-bit weights: ~16 GB -> 8-bit version: frees ~8 GB",
+          "8-bit version -> Evals and load test: choose"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "worked",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "larger",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "eight-bit",
+            "action": "show"
+          },
+          {
+            "line": "e4",
+            "keyword": "eval",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Weights of a 14B model at 16-bit: roughly how much memory?",
+        "items": [
+          "About 7 GB",
+          "About 14 GB",
+          "About 28 GB",
+          "About 56 GB"
+        ],
+        "answer": "C",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "twenty-eight",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Weights = **parameters × bytes**",
+          "KV cache and overhead **on top**",
+          "**Evaluate** quantization, then **load test**"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "weights",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "KV",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "quantization",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: the AI gateway"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}
