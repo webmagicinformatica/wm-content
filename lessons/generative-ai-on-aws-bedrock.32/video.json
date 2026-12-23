@@ -1,0 +1,562 @@
+{
+  "course_slug": "generative-ai-on-aws-bedrock",
+  "course_url": "https://webmagicinformatica.com/courses/generative-ai-on-aws-bedrock",
+  "lesson_title": "Bedrock pricing and cost control: tokens, service tiers, batch, caching and routing",
+  "course_title": "Generative AI on AWS: Amazon Bedrock in Practice",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Bedrock pricing and cost control: tokens, service tiers, batch, caching and routing",
+    "description": "Amazon Bedrock costs come from input and output tokens plus feature charges, and the current pricing page has the numbers. You will see how to estimate a workload's monthly tokens, how service tiers, batch inference, prompt caching and routing cut costs, and how to attribute spend with application inference profiles and cost allocation tags.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/generative-ai-on-aws-bedrock\n\nBrand: WebMagic Informatica\n\n#AmazonBedrock #CloudCost #FinOps #WebMagicInformatica",
+    "tags": [
+      "Amazon Bedrock pricing",
+      "LLM cost estimate",
+      "Bedrock service tiers",
+      "batch inference",
+      "prompt caching",
+      "intelligent prompt routing",
+      "application inference profile",
+      "cost allocation tags",
+      "Amazon Bedrock",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "generative-ai-on-aws-bedrock-32",
+    "title": "Bedrock pricing and cost control: tokens, service tiers, batch, caching and routing",
+    "subtitle": "A method, not a remembered price",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your finance lead asks: what will the assistant cost each month, and how do we keep it there?"
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Don't answer with a price you remember, because prices change. Answer with a method: count tokens, look up today's prices, and know the levers that cut the total."
+      },
+      {
+        "id": "c1",
+        "scene": "pay",
+        "emo": "calm",
+        "text": "Here's what you pay for. Input and output tokens, priced per model, and output tokens usually cost more than input."
+      },
+      {
+        "id": "c2",
+        "scene": "pay",
+        "emo": "calm",
+        "text": "Then feature charges: guardrail text units, knowledge base storage and retrievals, AgentCore usage, customisation jobs and Provisioned Throughput hours."
+      },
+      {
+        "id": "c3",
+        "scene": "pay",
+        "emo": "calm",
+        "text": "Always take the numbers from the current pricing page. What you need to learn is the shape of the cost."
+      },
+      {
+        "id": "c3b",
+        "scene": "pay",
+        "emo": "calm",
+        "text": "So the formula is simple: requests per day, times days, times input tokens at the input price, plus output tokens at the output price."
+      },
+      {
+        "id": "c4",
+        "scene": "pay",
+        "emo": "calm",
+        "text": "And the shape has two traps. The system prompt is input on every single call."
+      },
+      {
+        "id": "c5",
+        "scene": "pay",
+        "emo": "calm",
+        "text": "And in a chat, the whole history is sent again on every turn, so input grows with each turn."
+      },
+      {
+        "id": "w1",
+        "scene": "estimate",
+        "emo": "calm",
+        "text": "Here's a small estimate. Two thousand requests a day, with input per call made of the system prompt, the history and the question.",
+        "cap": "Here's a small estimate. 2,000 requests a day, with input per call made of the system prompt, the history and the question."
+      },
+      {
+        "id": "w2",
+        "scene": "estimate",
+        "emo": "calm",
+        "text": "Multiply by thirty days to get monthly input and output tokens.",
+        "cap": "Multiply by 30 days to get monthly input and output tokens."
+      },
+      {
+        "id": "w3",
+        "scene": "estimate",
+        "emo": "calm",
+        "text": "Print the totals, then multiply them by today's prices from the pricing page. Notice that the question itself is the smallest part of the input."
+      },
+      {
+        "id": "w3b",
+        "scene": "estimate",
+        "emo": "calm",
+        "text": "Look at the input line: six hundred tokens of system prompt and nine hundred of history, against sixty for the actual question.",
+        "cap": "Look at the input line: 600 tokens of system prompt and 900 of history, against 60 for the actual question."
+      },
+      {
+        "id": "w4",
+        "scene": "estimate",
+        "emo": "calm",
+        "text": "These numbers are illustrative. Measure your own averages from the usage field in real responses, or from CloudWatch token metrics."
+      },
+      {
+        "id": "w4b",
+        "scene": "estimate",
+        "emo": "calm",
+        "text": "An estimate like this also shows you where to cut. Here, the history and the system prompt are the obvious targets, long before the questions."
+      },
+      {
+        "id": "s1",
+        "scene": "tiers",
+        "emo": "calm",
+        "text": "Now the levers. Service tiers, on supported models, let you choose how each request is processed."
+      },
+      {
+        "id": "s2",
+        "scene": "tiers",
+        "emo": "calm",
+        "text": "Standard is pay as you go, for most traffic. Priority is faster, at a premium, for customer chats where every second counts."
+      },
+      {
+        "id": "s3",
+        "scene": "tiers",
+        "emo": "calm",
+        "text": "Flex is cheaper, for work that can wait, like background summaries. Reserved gives dedicated throughput with a term, for steady high volume."
+      },
+      {
+        "id": "s4",
+        "scene": "tiers",
+        "emo": "calm",
+        "text": "Batch inference goes further for jobs nobody waits for. It runs a large JSON lines file from S3 asynchronously, at a lower price than on-demand.",
+        "say": "Batch inference goes further for jobs nobody waits for. It runs a large Jason lines file from S 3 asynchronously, at a lower price than on-demand."
+      },
+      {
+        "id": "s4b",
+        "scene": "tiers",
+        "emo": "calm",
+        "text": "Good batch jobs are things like summarising last month's tickets, tagging the product catalogue, or generating answers for an evaluation set."
+      },
+      {
+        "id": "p1",
+        "scene": "caching",
+        "emo": "calm",
+        "text": "Prompt caching targets the repeated part of every call. The system prompt, a policy document or tool definitions often start every request."
+      },
+      {
+        "id": "p2",
+        "scene": "caching",
+        "emo": "calm",
+        "text": "With caching, that prefix is read from cache at a fraction of the normal input price after the first call."
+      },
+      {
+        "id": "p3",
+        "scene": "caching",
+        "emo": "calm",
+        "text": "Put stable content first and the changing question last, or the cache never matches. Minimum sizes and cache lifetimes differ by model, so check the model card."
+      },
+      {
+        "id": "p4",
+        "scene": "caching",
+        "emo": "calm",
+        "text": "Intelligent prompt routing is another lever. It sends each request to a cheaper or stronger model in the same family, so easy questions go to the smaller model."
+      },
+      {
+        "id": "p5",
+        "scene": "caching",
+        "emo": "calm",
+        "text": "Bedrock Gateway and smart routing entered gated preview in December 2026. Check availability before you plan around it."
+      },
+      {
+        "id": "p5b",
+        "scene": "caching",
+        "emo": "calm",
+        "text": "Routing works best when your traffic mixes easy and hard questions, which is exactly what a help desk sees every day."
+      },
+      {
+        "id": "a1",
+        "scene": "attrib",
+        "emo": "calm",
+        "text": "Next, attribution: knowing who spent it. Application inference profiles with cost allocation tags show cost per application in your bill."
+      },
+      {
+        "id": "a2",
+        "scene": "attrib",
+        "emo": "calm",
+        "text": "Per-request metadata helps inside one application. AWS Budgets alerts you as spend grows, and Cost Explorer shows where it went."
+      },
+      {
+        "id": "a3",
+        "scene": "attrib",
+        "emo": "calm",
+        "text": "And remember: the cheapest token is the one you don't send. Shorter prompts, trimmed history, a max tokens cap, and smaller models where evaluation allows."
+      },
+      {
+        "id": "a3b",
+        "scene": "attrib",
+        "emo": "calm",
+        "text": "A cap that fits the answer protects you from the occasional runaway reply, and it's the easiest lever of all to pull."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's Ridgeway Gear's plan. The estimate shows about ninety-three million input tokens a month, against eleven million output.",
+        "cap": "Here's Ridgeway Gear's plan. The estimate shows about 93 million input tokens a month, against 11 million output."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Input dominates, so they turn on prompt caching for the system prompt and policy text, and trim history to the last few turns."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "They move nightly ticket summaries to batch inference, and test Nova Micro for simple order questions."
+      },
+      {
+        "id": "e4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Finally, they tag everything with an application inference profile and set a budget."
+      },
+      {
+        "id": "e5",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Each lever is checked against the pricing page and the evaluation set before it stays: a smaller model that gets order questions wrong costs more in unhappy customers than it saves in tokens. Cheaper is only better if quality holds."
+      },
+      {
+        "id": "e5b",
+        "scene": "example",
+        "emo": "calm",
+        "text": "That last step matters. A smaller model that gets order questions wrong costs more in unhappy customers than it saves in tokens."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Every night you summarise the day's tickets, and nobody reads them until morning. Which option cuts the cost most directly?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Batch inference, or the Flex tier. The work can wait, so you don't pay for fast, on-demand processing. Priority would cost more, not less."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, you pay per input and output token, plus feature charges. Always use the current pricing page."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Estimate with requests times tokens, and remember the system prompt and history count on every call."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Use tiers, batch, caching and routing to match price to urgency."
+      },
+      {
+        "id": "r4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Attribute with tagged application inference profiles, set budgets, and don't send tokens you don't need."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at scaling and resilience: quotas, throttling, retries and capacity."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Bedrock pricing and cost control: tokens, service tiers, batch, caching and routing",
+        "items": [
+          "A method, not a remembered price"
+        ],
+        "cues": []
+      },
+      {
+        "id": "pay",
+        "template": "bullets",
+        "title": "What you pay for",
+        "items": [
+          "**Input and output** tokens per model",
+          "**Feature** charges",
+          "Numbers from the **pricing page**",
+          "System prompt on **every** call",
+          "Chat **history** resent each turn"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "input",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "feature",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "pricing",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "system",
+            "action": "show"
+          },
+          {
+            "line": "c5",
+            "keyword": "history",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "estimate",
+        "template": "code",
+        "title": "Estimating monthly tokens",
+        "items": [
+          "**Measure** real averages",
+          "Multiply by **today's** prices"
+        ],
+        "code": "requests_per_day = 2000\ninput_per_call = 600 + 900 + 60   # system + history + question\nanswer_tokens = 180\n\nmonthly_input = requests_per_day * 30 * input_per_call\nmonthly_output = requests_per_day * 30 * answer_tokens\n\nprint(f\"input tokens/month:  {monthly_input:,}\")\nprint(f\"output tokens/month: {monthly_output:,}\")",
+        "language": "python",
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "requests",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "thirty",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "totals",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "tiers",
+        "template": "compare",
+        "title": "Match the tier to urgency",
+        "items": [
+          "Tier | Use for",
+          "Standard | Most traffic",
+          "Priority | Latency-sensitive chats",
+          "Flex | Work that can wait",
+          "Reserved or batch | Steady volume, bulk jobs"
+        ],
+        "cues": [
+          {
+            "line": "s2",
+            "keyword": "Standard",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "Priority",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "Flex",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "Batch",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "caching",
+        "template": "bullets",
+        "title": "Caching and routing",
+        "items": [
+          "Cache the repeated **prefix**",
+          "Stable content **first**",
+          "**Routing**: easy questions to smaller models",
+          "Gateway smart routing: **preview**"
+        ],
+        "cues": [
+          {
+            "line": "p2",
+            "keyword": "prefix",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "stable",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "routing",
+            "action": "show"
+          },
+          {
+            "line": "p5",
+            "keyword": "preview",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "attrib",
+        "template": "bullets",
+        "title": "Attribution and savings",
+        "items": [
+          "Tagged **application inference profiles**",
+          "**AWS Budgets** and **AWS Cost Explorer**",
+          "Don't send tokens you **don't need**"
+        ],
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "profiles",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "Budgets",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "cheapest",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "diagram",
+        "title": "Ridgeway Gear's cost plan",
+        "items": [
+          "Estimate -> Input dominates",
+          "Input dominates -> Caching and trimmed history",
+          "Night summaries -> Batch inference",
+          "Tags -> AWS Budgets",
+          "Every lever -> Evaluation check"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "estimate",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "caching",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "batch",
+            "action": "show"
+          },
+          {
+            "line": "e4",
+            "keyword": "tag",
+            "action": "show"
+          },
+          {
+            "line": "e5",
+            "keyword": "checked",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "You summarise tickets every night and nobody reads them until morning. What cuts the cost most directly?",
+        "items": [
+          "The Priority tier",
+          "Batch inference or Flex",
+          "A larger model",
+          "Turning off caching"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Batch",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Tokens plus **feature** charges",
+          "System prompt and **history** count",
+          "Tiers, batch, **caching**, routing",
+          "**Tag**, budget, send less"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "pay",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Estimate",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "tiers",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "Attribute",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: scaling and resilience"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}
