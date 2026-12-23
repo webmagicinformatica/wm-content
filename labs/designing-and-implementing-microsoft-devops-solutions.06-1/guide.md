@@ -40,7 +40,7 @@ In GitHub, create `templates/build-steps.yml`:
 parameters:
   - name: nodeVersion
     type: string
-    default: '20.x'
+    default: '22.x'
 
 steps:
   - task: NodeTool@0
@@ -73,7 +73,7 @@ stages:
         steps:
           - template: templates/build-steps.yml
             parameters:
-              nodeVersion: '20.x'
+              nodeVersion: '22.x'
 
   - stage: Test
     dependsOn: Build
@@ -81,10 +81,10 @@ stages:
       - job: Test
         strategy:
           matrix:
-            node20:
-              nodeVersion: '20.x'
             node22:
               nodeVersion: '22.x'
+            node24:
+              nodeVersion: '24.x'
         steps:
           - task: NodeTool@0
             inputs:
@@ -115,7 +115,7 @@ Commit the change. The matrix job uses a macro variable because matrix values ar
 ## Run and approve
 
 1. Go to **Pipelines**, open the pipeline and select **Run pipeline > Run**.
-2. Watch **Build**, then **Test** with two jobs, `node20` and `node22`.
+2. Watch **Build**, then **Test** with two jobs, `node22` and `node24`.
 3. **Deploy** shows **Waiting**. Select **Review**, then **Approve**. The deployment job runs and prints the build number.
 4. The first time, you may also need to select **Permit** so the pipeline can use the environment.
 
