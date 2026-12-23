@@ -6,7 +6,7 @@
 
 ## Before you start
 
-Continue in the `kcna-lab` folder; the cluster is running and your context's namespace is `kcna`.
+Continue in the `kcna-lab` folder; the cluster is running and your context's namespace is `kcna`. If you stopped the Codespace, run `docker start kcna-control-plane kcna-worker kcna-worker2` first and wait until `kubectl get nodes` shows three `Ready` nodes.
 
 ## 1. A service account with no rights
 
@@ -26,7 +26,7 @@ Continue in the `kcna-lab` folder; the cluster is running and your context's nam
    ```bash
    kubectl create role pod-reader --verb=get,list,watch --resource=pods
    kubectl create rolebinding reader-pods --role=pod-reader --serviceaccount=kcna:reader
-   kubectl get role pod-reader -o yaml | grep -A6 rules
+   kubectl get role pod-reader -o yaml | grep -A8 rules
    ```
 
    The Role lists one rule: API group `""` (the core group), resource `pods`, verbs `get`, `list` and `watch`.
@@ -127,6 +127,7 @@ Continue in the `kcna-lab` folder; the cluster is running and your context's nam
              drop: ["ALL"]
    YAML
    kubectl apply -f safe-pod.yaml
+   kubectl wait --for=condition=Ready pod/safe -n psa-demo --timeout=60s
    kubectl get pod safe -n psa-demo
    ```
 
@@ -147,4 +148,4 @@ kubectl delete role pod-reader
 kubectl delete serviceaccount reader
 ```
 
-Deleting the namespace also deletes the `safe` Pod in it. Keep `web` and the cluster for the next lab. Stop the Codespace when you take a break; the kind node containers come back with `docker start kcna-control-plane kcna-worker kcna-worker2`.
+Deleting the namespace also deletes the `safe` Pod in it. Deleting a busybox Pod takes about 30 seconds: its shell ignores the stop signal, so Kubernetes waits out the grace period. Keep `web` and the cluster for the next lab. Stop the Codespace when you take a break; the kind node containers come back with `docker start kcna-control-plane kcna-worker kcna-worker2`.

@@ -6,7 +6,7 @@
 
 ## Before you start
 
-Continue in the `kcna-lab` folder. `kubectl get deploy web` shows `3/3` ready.
+Continue in the `kcna-lab` folder. `kubectl get deploy web` shows `3/3` ready. If you stopped the Codespace, run `docker start kcna-control-plane kcna-worker kcna-worker2` first and wait until `kubectl get nodes` shows three `Ready` nodes.
 
 ## 1. A ConfigMap and a Secret
 
@@ -183,4 +183,4 @@ kubectl delete secret app-secret
 kubectl describe node kcna-worker2 | grep Taints
 ```
 
-The last command shows `Taints: <none>`. Keep `web` and the cluster for the next lab. Stop the Codespace when you take a break; the kind node containers come back with `docker start kcna-control-plane kcna-worker kcna-worker2`.
+The last command shows `Taints: <none>`. Deleting the busybox Pod takes about 30 seconds: its shell ignores the stop signal, so Kubernetes waits out the grace period. Keep `web` and the cluster for the next lab. Stop the Codespace when you take a break; the kind node containers come back with `docker start kcna-control-plane kcna-worker kcna-worker2`.

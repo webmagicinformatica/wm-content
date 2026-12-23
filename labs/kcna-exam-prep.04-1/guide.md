@@ -66,6 +66,7 @@ Continue in the `kcna-lab` folder of your Codespace. If you stopped it, run `doc
    kubectl scale deployment web --replicas=5
    kubectl get pods -l app=web
    kubectl scale deployment web --replicas=3
+   kubectl get pods -l app=web
    ```
 
    You see five Pods, then two of them terminating. `kubectl scale` is an imperative change: `web.yaml` still says 3, which happens to match.

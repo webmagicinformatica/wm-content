@@ -6,7 +6,7 @@
 
 ## Before you start
 
-Continue in the `kcna-lab` folder; the cluster is running and your context's namespace is `kcna`.
+Continue in the `kcna-lab` folder; the cluster is running and your context's namespace is `kcna`. If you stopped the Codespace, run `docker start kcna-control-plane kcna-worker kcna-worker2` first and wait until `kubectl get nodes` shows three `Ready` nodes.
 
 ## 1. Install Helm
 
@@ -15,10 +15,10 @@ Continue in the `kcna-lab` folder; the cluster is running and your context's nam
    ```bash
    curl -fsSL "https://get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz" | tar -xz -C /tmp linux-amd64/helm
    sudo install -m 0755 /tmp/linux-amd64/helm /usr/local/bin/
-   helm version
+   helm version --short
    ```
 
-   It prints a version starting `v4.3.3`. Helm uses your kubectl context, so it talks to the `kcna` cluster and namespace.
+   It prints `v4.3.3` followed by a commit hash. Helm uses your kubectl context, so it talks to the `kcna` cluster and namespace.
 
 ## 2. Install, upgrade and roll back a release
 
@@ -28,6 +28,7 @@ Continue in the `kcna-lab` folder; the cluster is running and your context's nam
    helm show values oci://ghcr.io/stefanprodan/charts/podinfo --version 7.1.0 | grep -E '^replicaCount|^  message'
    helm install demo oci://ghcr.io/stefanprodan/charts/podinfo --version 7.1.0 --set replicaCount=2
    helm list
+   kubectl rollout status deployment/demo-podinfo
    kubectl get deploy demo-podinfo
    ```
 
@@ -41,6 +42,7 @@ Continue in the `kcna-lab` folder; the cluster is running and your context's nam
      message: "Upgraded with a values file"
    YAML
    helm upgrade demo oci://ghcr.io/stefanprodan/charts/podinfo --version 7.1.0 -f demo-values.yaml
+   kubectl rollout status deployment/demo-podinfo
    kubectl get deploy demo-podinfo
    ```
 
@@ -51,6 +53,7 @@ Continue in the `kcna-lab` folder; the cluster is running and your context's nam
    helm history demo
    helm rollback demo 1
    helm history demo
+   kubectl rollout status deployment/demo-podinfo
    kubectl get deploy demo-podinfo
    ```
 
@@ -129,6 +132,7 @@ Continue in the `kcna-lab` folder; the cluster is running and your context's nam
    kubectl kustomize kustomize/overlays/dev | grep -E 'kind:|replicas:'
    kubectl kustomize kustomize/overlays/prod | grep -E 'kind:|replicas:|env:'
    kubectl apply -k kustomize/overlays/prod
+   kubectl rollout status deployment/hello
    kubectl get deploy hello --show-labels
    ```
 

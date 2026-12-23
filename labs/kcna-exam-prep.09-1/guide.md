@@ -6,7 +6,7 @@
 
 ## Before you start
 
-Continue in the `kcna-lab` folder. `kubectl get deploy web` shows `3/3` ready, and `kubectl get svc web` exists from the networking lab.
+Continue in the `kcna-lab` folder. `kubectl get deploy web` shows `3/3` ready, and `kubectl get svc web` exists from the networking lab. If you stopped the Codespace, run `docker start kcna-control-plane kcna-worker kcna-worker2` first and wait until `kubectl get nodes` shows three `Ready` nodes.
 
 ## 1. Apply the broken workloads
 
@@ -92,10 +92,10 @@ Continue in the `kcna-lab` folder. `kubectl get deploy web` shows `3/3` ready, a
 
    ```bash
    kubectl describe pod -l app=hungry | tail -4
-   kubectl events --for deployment/hungry
+   kubectl events --for pod/$(kubectl get pods -l app=hungry -o jsonpath='{.items[0].metadata.name}')
    ```
 
-   The scheduler's event says `0/3 nodes are available` and `Insufficient cpu`: no node can offer 64 CPUs, and the control plane node is also excluded by its taint. `kubectl events` lists events with the newest last; for a Deployment they show the ReplicaSet being scaled, while the scheduling message is on the Pod.
+   The scheduler's event says `0/3 nodes are available` and `Insufficient cpu`: no node can offer 64 CPUs, and the control plane node is also excluded by its taint. `kubectl events` lists events with the newest last; here they show the `FailedScheduling` message on the Pod; with `--for deployment/hungry` you would only see the ReplicaSet being scaled.
 
 ## 3. Fix them
 

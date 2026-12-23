@@ -6,7 +6,7 @@
 
 ## Before you start
 
-Continue in the `kcna-lab` folder; the cluster is running and your context's namespace is `kcna`.
+Continue in the `kcna-lab` folder; the cluster is running and your context's namespace is `kcna`. If you stopped the Codespace, run `docker start kcna-control-plane kcna-worker kcna-worker2` first and wait until `kubectl get nodes` shows three `Ready` nodes.
 
 ## 1. Read the StorageClass
 
@@ -103,7 +103,7 @@ Continue in the `kcna-lab` folder; the cluster is running and your context's nam
    kubectl logs reader
    ```
 
-   The log prints the same date: the data stayed with the claim, not with the Pod. Because this volume lives on one node, the scheduler places `reader` on the node that holds it.
+   `kubectl delete pod writer` takes about 30 seconds: the shell in a busybox container ignores the stop signal, so Kubernetes waits out the grace period before stopping it. The log prints the same date: the data stayed with the claim, not with the Pod. Because this volume lives on one node, the scheduler places `reader` on the node that holds it.
 5. Compare with an emptyDir volume. An emptyDir is created empty when a Pod starts and deleted with the Pod. If `writer` had used `emptyDir: {}` instead of the claim, `reader` would have found no file. Use emptyDir for scratch space and for sharing files between containers of one Pod; use a claim for data that must survive.
 
 ## Check your work

@@ -11,7 +11,7 @@
 
 ## 1. Open a Codespace and install the tools
 
-1. Go to github.com/codespaces and select **Explore templates** (or **Templates** in the left menu). Choose **Blank** and select **Use this template**. VS Code opens in the browser after a minute or so. The blank template's image already includes Docker.
+1. Go to github.com/codespaces and select **Explore templates** (or **Templates** in the left menu). Choose **Blank** and select **Use this template**. VS Code opens in the browser after a minute or so. The blank template's image already includes Docker. The default 2-core machine is enough for these labs; creating the cluster just takes a little longer than on a larger machine.
 2. If no terminal is open, use **Terminal > New Terminal** from the menu (the three-line icon at the top left). Make the lab folder and check that Docker works:
 
    ```bash
@@ -86,7 +86,7 @@
    kubectl api-resources | grep -E '^(pods|deployments|namespaces|nodes) '
    ```
 
-   Pods (`po`) and Deployments (`deploy`, group `apps/v1`) show `true` in the NAMESPACED column; Namespaces (`ns`) and Nodes (`no`) show `false`, because they belong to the whole cluster.
+   Pods (`po`) and Deployments (`deploy`, APIVERSION `apps/v1`, that is group `apps`, version `v1`) show `true` in the NAMESPACED column; Namespaces (`ns`) and Nodes (`no`) show `false`, because they belong to the whole cluster.
 8. Read a field's documentation straight from the API:
 
    ```bash
@@ -125,6 +125,7 @@
           image: nginx:1.28
     YAML
     kubectl apply -f hello-pod.yaml
+    kubectl wait --for=condition=Ready pod/hello --timeout=90s
     kubectl get pods -l app=hello --show-labels
     kubectl get pods -l 'tier in (demo,test)'
     kubectl describe pod hello | grep -A1 Annotations
@@ -146,4 +147,4 @@ Delete the test Pod and keep the namespace:
 kubectl delete pod hello
 ```
 
-Keep the cluster for the next lab. Stop the Codespace when you take a break (**Codespaces** page, **...** next to it, **Stop codespace**). When you come back, start the kind node containers again with `docker start kcna-control-plane kcna-worker kcna-worker2`.
+Keep the cluster for the next lab. Stop the Codespace when you take a break (**Codespaces** page, **...** next to it, **Stop codespace**). When you come back, start the kind node containers again with `docker start kcna-control-plane kcna-worker kcna-worker2`. If the nodes don't come back `Ready` within a couple of minutes, recreate the cluster: `kind delete cluster --name kcna`, then `kind create cluster --name kcna --config kind.yaml`, `kubectl create namespace kcna` and `kubectl config set-context --current --namespace=kcna`. In later labs, also run `kubectl apply -f web.yaml` and `kubectl expose deployment web --port=80` where a lab expects them.

@@ -6,7 +6,7 @@
 
 ## Before you start
 
-Continue in the `kcna-lab` folder. `kubectl get deploy web` shows `3/3` ready.
+Continue in the `kcna-lab` folder. `kubectl get deploy web` shows `3/3` ready. If you stopped the Codespace, run `docker start kcna-control-plane kcna-worker kcna-worker2` first and wait until `kubectl get nodes` shows three `Ready` nodes.
 
 ## 1. A ClusterIP Service and DNS
 
@@ -29,7 +29,7 @@ Continue in the `kcna-lab` folder. `kubectl get deploy web` shows `3/3` ready.
    kubectl exec client -- nslookup web.kcna.svc.cluster.local
    ```
 
-   The two calls print the start of the nginx welcome page. `web` works from the same namespace, `web.kcna` from any namespace, and the full name is `web.kcna.svc.cluster.local`. `nslookup` answers with the Service's cluster IP, served by CoreDNS.
+   The two calls print the start of the nginx welcome page. `web` works from the same namespace, `web.kcna` from any namespace, and the full name is `web.kcna.svc.cluster.local`. `nslookup` answers with the Service's cluster IP, served by CoreDNS. Busybox `nslookup` may also print `*** Can't find ...: No answer` for the IPv6 (AAAA) lookup; the IPv4 `Address` lines are the answer that matters.
 
 ## 2. A NodePort Service
 
@@ -42,7 +42,7 @@ Continue in the `kcna-lab` folder. `kubectl get deploy web` shows `3/3` ready.
    curl -s "http://$NODE_IP:$PORT" | head -4
    ```
 
-   The port is in the range 30000 to 32767, and `curl` from the Codespace prints the welcome page: every node now listens on that port and forwards to the Service. On a computer where the node IPs aren't reachable (Docker Desktop on macOS or Windows), run the call inside a node instead: `docker exec kcna-worker curl -s "http://localhost:$PORT" | head -4`.
+   The port is in the range 30000 to 32767, and `curl` from the Codespace prints the welcome page: every node now listens on that port and forwards to the Service. On a computer where the node IPs aren't reachable (Docker Desktop on macOS or Windows), run the call inside a node instead: `docker exec kcna-worker curl -s "http://$NODE_IP:$PORT" | head -4`.
 4. Put the Service back to ClusterIP by recreating it:
 
    ```bash
@@ -60,7 +60,7 @@ Continue in the `kcna-lab` folder. `kubectl get deploy web` shows `3/3` ready.
    kubectl get pods -l app=web -o wide
    ```
 
-   The headless Service returns three addresses, the Pod IPs shown by `kubectl get pods -o wide`, where `web` returned one virtual IP. Headless Services are how StatefulSets give each Pod its own DNS name.
+   The headless Service returns three addresses, the Pod IPs shown by `kubectl get pods -o wide`, where `web` returned one virtual IP. Headless Services are how StatefulSets give each Pod its own DNS name. Busybox `nslookup` may also print `*** Can't find ...: No answer` for the IPv6 (AAAA) lookup; the IPv4 `Address` lines are the answer that matters.
 
 ## 4. Default deny, then allow
 
@@ -122,6 +122,8 @@ Continue in the `kcna-lab` folder. `kubectl get deploy web` shows `3/3` ready.
 ## Clean up
 
 Delete what the next labs don't need, and keep `web` and its Service:
+
+Deleting a busybox Pod takes about 30 seconds: its shell ignores the stop signal, so Kubernetes waits out the grace period.
 
 ```bash
 kubectl delete networkpolicy default-deny-ingress allow-web-from-labelled
