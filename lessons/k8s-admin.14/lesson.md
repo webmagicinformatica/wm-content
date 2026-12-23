@@ -57,7 +57,7 @@ kube-proxy runs on every node; on kubeadm clusters it is a DaemonSet in `kube-sy
 |---|---|---|
 | `iptables` | Default on Linux | Rules in the `nat` table, chains named `KUBE-SVC-...` |
 | `nftables` | Stable since v1.33 | Uses nftables, scales better with many Services |
-| `ipvs` | Deprecated in v1.37 | Don't choose it for new clusters |
+| `ipvs` | Deprecated since v1.35 | Don't choose it for new clusters |
 
 The mode is in the `kube-proxy` ConfigMap. An empty value means the default, iptables:
 

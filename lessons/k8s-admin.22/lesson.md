@@ -43,7 +43,7 @@ The usual causes:
 
 On a kubeadm node, the kubelet's settings come from three places:
 
-- `/var/lib/kubelet/config.yaml`: the KubeletConfiguration (cgroup driver, static Pod path, log rotation and more).
+- `/var/lib/kubelet/config.yaml`: the KubeletConfiguration (static Pod path, log rotation, eviction thresholds and more).
 - `/var/lib/kubelet/kubeadm-flags.env`: extra flags kubeadm wrote, such as the runtime endpoint.
 - The **systemd drop-in** `10-kubeadm.conf`: it starts the kubelet with `--config`, `--kubeconfig` and the flags file. `systemctl cat kubelet` prints the unit and its drop-ins, wherever they live.
 

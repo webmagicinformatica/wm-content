@@ -19,7 +19,7 @@ A Service with no endpoints almost always means its selector doesn't match the P
 A Service is reachable at `<service>.<namespace>.svc.cluster.local`, and just `<service>` from the same namespace. Test from a throwaway Pod:
 
 ```bash
-kubectl run tmp --rm -it --image busybox:1.36 --restart Never -- nslookup web.default
+kubectl run tmp --rm -it --image busybox:1.36 --restart Never -- nslookup web.default.svc.cluster.local
 ```
 
 ### Network Policies

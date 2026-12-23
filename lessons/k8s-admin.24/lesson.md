@@ -93,14 +93,14 @@ NetworkPolicies only work if the CNI plugin enforces them; most common plugins d
 
 ## Worked example
 
-From a test Pod in `shop`: the Pod IP works, the Service IP works, the Service name times out. The same name lookup works from a Pod in `default`. CoreDNS is fine, then, because it answers other namespaces. `kubectl get networkpolicy -n shop` shows a default-deny egress policy. Adding the `allow-dns` policy above fixes it, and the test grid turns all ok.
+From a test Pod in `shop`: the Pod IP works, the Service IP works, the Service name times out. The same name lookup works from a Pod in `default`. CoreDNS is fine, then, because it answers other namespaces. `kubectl get networkpolicy -n shop` shows an egress policy that allows traffic to the `api` Pods on port 8080 but has no rule for DNS. Adding the `allow-dns` policy above fixes it, and the test grid turns all ok.
 
 ## Try it
 
 1. Create a namespace `shop` with a Deployment and Service (`kubectl create deployment api --image=nginx -n shop` and `kubectl expose deployment api --port=80 -n shop`).
 2. Run the three tests from a test Pod in `shop`.
 3. Apply a default-deny egress policy (`podSelector: {}`, `policyTypes: ["Egress"]`, no rules) and run the tests again.
-4. Apply `allow-dns` and test once more.
+4. Apply `allow-dns` and test once more: the name now resolves, but the Pod IP and Service IP tests still time out, because the default deny still blocks them.
 5. Clean up: `kubectl delete namespace shop`.
 
 ## Exam tips

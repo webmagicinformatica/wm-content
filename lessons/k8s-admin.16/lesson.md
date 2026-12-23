@@ -6,7 +6,7 @@ Two teams want their apps on the same public address: `store.example.com` and `b
 
 The Gateway API is not built into Kubernetes. It comes in two parts:
 
-1. **The CRDs** (custom resource definitions) from the Gateway API project. Install the **standard channel**, which holds the stable resources: GatewayClass, Gateway, HTTPRoute and GRPCRoute (`gateway.networking.k8s.io/v1`) and ReferenceGrant (`v1beta1`).
+1. **The CRDs** (custom resource definitions) from the Gateway API project. Install the **standard channel**, which holds the stable resources, including GatewayClass, Gateway, HTTPRoute and GRPCRoute (`gateway.networking.k8s.io/v1`) and ReferenceGrant (`v1beta1`).
 2. **An implementation**: the controller that turns those objects into a working proxy. Examples include Envoy Gateway, NGINX Gateway Fabric, Cilium, Istio and the gateways of cloud providers.
 
 Check the current release on gateway-api.sigs.k8s.io, set it in a variable, and apply the standard channel:

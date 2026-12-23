@@ -12,7 +12,7 @@ Most people who fail the CKA know enough Kubernetes to pass. They lose points to
 
 ## Connect: the task's host
 
-Each task begins with an infobox like this; kubectl is already configured on that host, with the `k` alias and completion:
+Each task begins with an infobox like this; kubectl is already configured on that host (the `k` alias and completion are usually set up too):
 
 ```bash
 ssh cka-node-1

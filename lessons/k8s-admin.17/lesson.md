@@ -114,7 +114,15 @@ The Gateway terminates TLS: it decrypts traffic and passes plain HTTP to the bac
       certificateRefs:
       - kind: Secret
         name: store-tls
+    allowedRoutes:
+      namespaces:
+        from: Selector
+        selector:
+          matchLabels:
+            gateway-access: "true"
 ```
+
+Like any listener, it accepts routes only from its own namespace unless `allowedRoutes` says otherwise; here it accepts the same labelled namespaces as the HTTP listener.
 
 Create the Secret with `kubectl create secret tls store-tls --cert=tls.crt --key=tls.key -n infra`.
 
@@ -142,13 +150,13 @@ The same applies to a route sending traffic to a Service in another namespace (`
 
 ## Other route kinds
 
-**GRPCRoute** is in the standard channel and matches gRPC services and methods. TLSRoute, TCPRoute and UDPRoute have been in the experimental channel; check the Gateway API docs for their current status before you rely on them.
+**GRPCRoute** is in the standard channel and matches gRPC services and methods. TCPRoute and UDPRoute are in the experimental channel, and other kinds such as TLSRoute have been moving to standard; check the Gateway API docs for their current status before you rely on them.
 
 ## Try it
 
 1. On a cluster with the Gateway API and an implementation, deploy two versions of a small app as `store-v1` and `store-v2`.
-2. Apply the canary route and send 20 requests with curl and a Host header; count the replies from each version.
-3. Send one request with `-H "x-canary: true"` and check it reaches v2.
+2. Add the HTTPS listener, create the `store-tls` Secret (a self-signed certificate is fine), apply the canary route and send 20 requests with `curl -sk --resolve store.example.com:443:<gateway-address> https://store.example.com/`; count the replies from each version.
+3. Send one more HTTPS request with `-H "x-canary: true"` and check it reaches v2.
 4. Clean up: delete the routes, the Deployments and the Services you created.
 
 ## Exam tips

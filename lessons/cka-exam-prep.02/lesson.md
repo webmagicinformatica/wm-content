@@ -12,13 +12,13 @@ Doc pages: **Installing kubeadm**, **Creating a cluster with kubeadm**, **Upgrad
 
 ```bash
 sudo kubeadm init --pod-network-cidr 10.244.0.0/16
-kubeadm token create --print-join-command      # on the control plane
+sudo kubeadm token create --print-join-command # on the control plane
 sudo kubeadm upgrade plan
 sudo kubeadm upgrade apply v1.37.1             # first control plane node
 sudo kubeadm upgrade node                      # every other node
 ```
 
-Order for every node: drain, upgrade kubeadm, `upgrade apply` or `upgrade node`, upgrade kubelet and kubectl, `systemctl daemon-reload`, `systemctl restart kubelet`, uncordon.
+Order for every node: upgrade kubeadm, `upgrade apply` (first control plane node) or `upgrade node`, drain, upgrade kubelet and kubectl, `systemctl daemon-reload`, `systemctl restart kubelet`, uncordon.
 
 Two details cost people points. First, the package repository is per minor version, so an upgrade task starts by switching the repository before kubeadm can see the new version. Second, the exam may ask you to upgrade only the control plane, or only one worker: read which nodes the task names and leave the others alone.
 
@@ -69,7 +69,7 @@ Helm tasks often ask you to install a chart into a given namespace with one valu
 
 ### Certificates, static Pods and admission
 
-- `kubeadm certs check-expiration`, `kubeadm certs renew all`.
+- `sudo kubeadm certs check-expiration`, `sudo kubeadm certs renew all`.
 - Static Pods: the kubelet's `staticPodPath`, normally `/etc/kubernetes/manifests`.
 - Pod Security Admission: `kubectl label ns X pod-security.kubernetes.io/enforce=baseline`.
 
@@ -100,7 +100,7 @@ Then use `envFrom` or a volume in the Pod spec (doc page: **Configure a Pod to U
 ### Autoscaling, requests and limits
 
 ```bash
-kubectl autoscale deployment web --cpu-percent 70 --min 2 --max 10
+kubectl autoscale deployment web --cpu=70% --min 2 --max 10
 kubectl set resources deployment web --requests cpu=100m,memory=128Mi --limits memory=256Mi
 kubectl top pods
 ```

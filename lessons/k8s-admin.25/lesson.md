@@ -112,8 +112,8 @@ If something goes wrong, point DNS back: the old path is still there.
 Send the same request to both addresses with a Host header and compare:
 
 ```bash
-curl -H "Host: shop.example.com" http://203.0.113.10/api/health    # old controller
-curl -H "Host: shop.example.com" http://203.0.113.20/api/health    # new Gateway
+curl -sk --resolve shop.example.com:443:203.0.113.10 https://shop.example.com/api/health   # old controller
+curl -sk --resolve shop.example.com:443:203.0.113.20 https://shop.example.com/api/health   # new Gateway
 ```
 
 Then read the route's status: `Accepted` and `ResolvedRefs` should both be `True`.

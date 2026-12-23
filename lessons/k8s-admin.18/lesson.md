@@ -29,7 +29,7 @@ volumeBindingMode: WaitForFirstConsumer
 allowVolumeExpansion: true
 ```
 
-A provisioner name in a class does nothing on its own: the driver must be installed in the cluster. `kubectl get csidrivers` lists the CSI drivers that are.
+A provisioner name in a class does nothing on its own: the driver must be installed in the cluster. `kubectl get csidrivers` lists the CSI drivers that are. Provisioners that aren't CSI drivers, such as `rancher.io/local-path`, don't appear there; check their Pods instead (for local-path, `kubectl -n local-path-storage get pods`).
 
 ## The default class
 
@@ -75,7 +75,7 @@ The driver must support expansion, and claims can only grow, never shrink. Watch
 `kubectl describe pvc data` shows `Pending`. Read the events and match them:
 
 1. **"no persistent volumes available for this claim and no storage class is set"**: there is no default class and the claim names none. Set a default, or name a class.
-2. **Waiting for a volume to be created by the external provisioner**, for a long time: the provisioner named in the class isn't installed or isn't running. Check `kubectl get csidrivers` and the driver's Pods.
+2. **Waiting for a volume to be created by the external provisioner**, for a long time: the provisioner named in the class isn't installed or isn't running. Check `kubectl get csidrivers` (CSI drivers only) and the provisioner's Pods.
 3. **"waiting for first consumer to be created before binding"**: the class uses `WaitForFirstConsumer`. Create the Pod; the claim binds when it is scheduled.
 
 ## Try it
