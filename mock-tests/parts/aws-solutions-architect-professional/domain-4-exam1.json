@@ -1,0 +1,254 @@
+[
+  {
+    "exam": 1,
+    "objective": "4.1.1 Discovery and wave planning",
+    "type": "single",
+    "prompt": "A company plans to migrate 1,200 VMware virtual machines in nine months. It does not know which servers depend on each other, and the migration team wants to group servers into waves so that dependent applications move together. What should happen first?",
+    "options": [
+      "Rehost the largest servers first to show progress",
+      "Collect discovery and dependency data and build waves from it",
+      "Move all databases first, then all application servers",
+      "Ask each application owner to estimate server counts"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Discovery data, including network dependencies, lets the team group interdependent servers into the same wave and avoid breaking applications mid-migration; AWS Transform can collect it with its discovery tool and plan waves. Moving by size or by tier ignores dependencies, and owner estimates are incomplete for 1,200 servers.",
+    "references": [
+      {
+        "title": "AWS Transform",
+        "url": "https://docs.aws.amazon.com/transform/latest/userguide/what-is-service.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1.2 Rehosting",
+    "type": "single",
+    "prompt": "A company must move 300 Windows and Linux servers from its data centre to Amazon EC2 with a cutover window of under one hour per application and the ability to test before cutover. The applications will not be changed. Which service should the solutions architect use?",
+    "options": [
+      "AWS Transform MGN with continuous block-level replication",
+      "AWS DataSync tasks for each server's disks",
+      "Exporting VM images and importing them with VM Import",
+      "AWS Backup cross-Region copy of on-premises servers"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "AWS Transform MGN (previously AWS Application Migration Service) continuously replicates source servers, lets you launch test instances, and cuts over in minutes. DataSync copies files, not bootable servers. VM Import needs a full export for each cutover, which means longer downtime, and AWS Backup doesn't migrate running on-premises servers this way.",
+    "references": [
+      {
+        "title": "AWS Transform MGN",
+        "url": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-application-migration-service.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1.3 Database migration",
+    "type": "multiple",
+    "prompt": "A 6 TB Oracle database must move to Amazon Aurora PostgreSQL with less than 15 minutes of downtime. The schema and stored procedures need conversion. Which combination should the solutions architect recommend? (Choose two.)",
+    "options": [
+      "AWS DMS Schema Conversion to convert the schema and code",
+      "AWS DMS full load plus change data capture to keep the target in sync until cutover",
+      "A native Oracle export followed by an import into Aurora",
+      "AWS DataSync to copy the Oracle data files",
+      "An Aurora read replica of the Oracle database"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "DMS Schema Conversion converts the Oracle schema and much of the code to PostgreSQL, and a DMS task with full load and ongoing CDC keeps the target current so cutover takes minutes. Export and import needs a long outage, DataSync copies files that PostgreSQL cannot use, and Aurora cannot be a replica of Oracle.",
+    "references": [
+      {
+        "title": "AWS DMS Schema Conversion",
+        "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_SchemaConversion.html"
+      },
+      {
+        "title": "Creating tasks for ongoing replication using AWS DMS",
+        "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1.5 Refactoring",
+    "type": "single",
+    "prompt": "A company wants to break a large monolithic order system into microservices without a big-bang rewrite. Users must not notice the change, and each new service should go live as soon as it is ready. Which approach should the solutions architect recommend?",
+    "options": [
+      "Rewrite the whole system and switch over in one weekend",
+      "Use the strangler fig pattern behind a routing layer",
+      "Lift and shift the monolith to a larger EC2 instance",
+      "Run the monolith and new system side by side for every request"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The strangler fig pattern puts a routing layer such as API Gateway or an Application Load Balancer in front of the monolith and moves one capability at a time to new services, so each goes live when ready. A big-bang rewrite is high risk, lifting and shifting does not decompose anything, and duplicating every request is not a migration pattern.",
+    "references": [
+      {
+        "title": "Strangler fig pattern",
+        "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2.1 Disaster recovery strategy",
+    "type": "single",
+    "prompt": "An order processing application needs an RTO of 15 minutes and an RPO of near zero for its relational database across two Regions. Leadership wants the lowest cost that meets both targets. Which strategy should the solutions architect choose?",
+    "options": [
+      "Backup and restore with daily cross-Region snapshots",
+      "Pilot light with infrastructure templates and no running compute",
+      "Warm standby with Aurora Global Database and scaled-down compute",
+      "Multi-site active-active with full capacity in both Regions"
+    ],
+    "correct": [
+      2
+    ],
+    "explanation": "Warm standby keeps a scaled-down but running copy, and Aurora Global Database gives a recovery point of about a second, so 15 minutes is achievable at moderate cost. Backup and restore and pilot light can't reliably recover in 15 minutes, and active-active meets the targets but costs more than needed.",
+    "references": [
+      {
+        "title": "Disaster recovery options in the cloud",
+        "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2.2 Continuous replication for recovery",
+    "type": "single",
+    "prompt": "A company runs 80 on-premises application servers and wants to recover them to AWS within minutes if the data centre fails, with a recovery point of seconds. It does not want to pay for full-size servers running in AWS all the time. What should the solutions architect use?",
+    "options": [
+      "AWS Elastic Disaster Recovery",
+      "Daily AMIs copied to another Region",
+      "AWS Backup with weekly backups",
+      "Amazon S3 Cross-Region Replication"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Elastic Disaster Recovery replicates servers continuously to a low-cost staging area and launches recovery instances in minutes, with RPO of seconds. Daily AMIs and weekly backups give recovery points of a day or more, and S3 replication doesn't recover servers.",
+    "references": [
+      {
+        "title": "What is AWS Elastic Disaster Recovery?",
+        "url": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2.4 Multi-Region failover",
+    "type": "single",
+    "prompt": "A company runs an active-passive application in two Regions. During a regional event last year, failover failed because the team's runbook called APIs in the impaired Region. The company wants a managed, orchestrated Region failover plan that includes database promotion and traffic shifting, run from the healthy Region. What should the solutions architect use?",
+    "options": [
+      "Amazon Application Recovery Controller Region switch",
+      "Route 53 latency-based routing",
+      "AWS Resilience Hub assessments",
+      "An Auto Scaling group spanning both Regions"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "ARC Region switch runs plans of ordered steps, such as Aurora Global Database switchover and Route 53 changes, with a data plane in each Region so a plan can run from the healthy Region. Latency routing doesn't orchestrate database promotion, Resilience Hub assesses rather than executes failover, and Auto Scaling groups don't span Regions.",
+    "references": [
+      {
+        "title": "Region switch in ARC",
+        "url": "https://docs.aws.amazon.com/r53recovery/latest/dg/region-switch.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2.6 Multi-cluster containers",
+    "type": "single",
+    "prompt": "A payments platform runs on one Amazon EKS cluster. A faulty cluster upgrade once caused a full outage. The team wants to survive the loss of a whole cluster with minimal disruption. What should the solutions architect recommend?",
+    "options": [
+      "Increase the number of nodes in the existing cluster",
+      "Run two or more clusters and shift traffic between them with weighted routing",
+      "Spread pods over more Availability Zones in the same cluster",
+      "Use larger instance types for the managed node groups"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Running independent clusters, in the same or different Regions, with traffic shifted by weighted DNS or load balancers, means one cluster's failure or bad upgrade doesn't take down the service. More nodes, more Availability Zones or larger instances all keep the single cluster as a single point of failure.",
+    "references": [
+      {
+        "title": "Amazon EKS best practices: reliability",
+        "url": "https://docs.aws.amazon.com/eks/latest/best-practices/reliability.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.3.1 Backup governance",
+    "type": "single",
+    "prompt": "A company with 200 accounts needs every production EBS volume and RDS database backed up daily, copied to a central backup account, and kept for 35 days, without relying on each team to configure it. What should the solutions architect implement?",
+    "options": [
+      "AWS Backup policies in AWS Organizations with cross-account copy",
+      "Amazon Data Lifecycle Manager policies created by each team",
+      "A Lambda function in each account that creates snapshots",
+      "AWS Config rules that report missing backups"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Backup policies in Organizations deploy AWS Backup plans to accounts and OUs centrally, including copy to a vault in a central account and retention rules. Per-team DLM policies and Lambda scripts depend on each team, and Config rules only detect gaps.",
+    "references": [
+      {
+        "title": "Backup policies",
+        "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_backup.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.3.4 Ransomware protection",
+    "type": "single",
+    "prompt": "Auditors require that backups cannot be deleted or shortened by anyone, including the root user of the account, for seven years. Which configuration meets this requirement?",
+    "options": [
+      "AWS Backup Vault Lock in compliance mode",
+      "AWS Backup Vault Lock in governance mode",
+      "An IAM policy that denies `backup:DeleteRecoveryPoint`",
+      "S3 Versioning on the backup bucket"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Vault Lock in compliance mode cannot be changed or removed by any user, including root, once its grace period ends, so recovery points keep their retention. Governance mode can be removed by users with permission, IAM policies can be changed by administrators, and versioning alone doesn't prevent deletion of versions.",
+    "references": [
+      {
+        "title": "AWS Backup Vault Lock",
+        "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.3.5 Chaos engineering",
+    "type": "single",
+    "prompt": "A team wants to verify that its service keeps serving requests when an Availability Zone's instances fail. The experiment must stop automatically if the error rate rises above a safe limit. What should the solutions architect use?",
+    "options": [
+      "AWS Fault Injection Service with a CloudWatch alarm as a stop condition",
+      "A script that terminates random instances in production at night",
+      "AWS Resilience Hub with a weekly assessment",
+      "Amazon Inspector network reachability findings"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "FIS experiment templates define targeted fault actions and stop conditions based on CloudWatch alarms, so the experiment ends when the steady state is breached. An unguarded script has no safety stop, Resilience Hub assesses design rather than injecting faults, and Inspector finds vulnerabilities.",
+    "references": [
+      {
+        "title": "What is AWS Fault Injection Service?",
+        "url": "https://docs.aws.amazon.com/fis/latest/userguide/what-is.html"
+      },
+      {
+        "title": "Stop conditions for AWS FIS",
+        "url": "https://docs.aws.amazon.com/fis/latest/userguide/stop-conditions.html"
+      }
+    ]
+  }
+]

@@ -1,0 +1,432 @@
+[
+  {
+    "exam": 2,
+    "objective": "1.1 Serverless data pipelines",
+    "type": "single",
+    "prompt": "A mobile game sends 20,000 small JSON events a second. Analysts want the data in Amazon S3 as compressed Parquet files, partitioned by hour, and queryable with SQL within a few minutes, with no servers to manage. What should the solutions architect design?",
+    "options": [
+      "Kinesis Data Streams into Firehose with Parquet conversion, queried by Athena",
+      "An EC2 fleet that batches the events into CSV files on EBS volumes",
+      "Amazon SQS standard queues drained nightly by AWS Glue jobs",
+      "Direct PutObject calls from each phone into one S3 prefix"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Firehose buffers stream records, converts JSON to Parquet using a Glue table schema, partitions by time and writes to S3 within minutes, and Athena queries the result serverlessly. An EC2 fleet adds servers to manage, a nightly Glue job misses the few-minutes requirement, and millions of tiny objects written by phones are costly to store and query and hard to secure.",
+    "references": [
+      {
+        "title": "Convert input data format in Amazon Data Firehose",
+        "url": "https://docs.aws.amazon.com/firehose/latest/dev/record-format-conversion.html"
+      },
+      {
+        "title": "What is Amazon Athena?",
+        "url": "https://docs.aws.amazon.com/athena/latest/ug/what-is.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1 Fan-out messaging",
+    "type": "single",
+    "prompt": "An order service publishes one event per order. Five downstream services need the events, but the fraud service only wants orders over US$1,000, and each service must be able to fall behind without losing messages. What design meets these requirements?",
+    "options": [
+      "An SNS topic, an SQS queue per service, and a filter policy for fraud",
+      "One SQS queue that all five services read from in turn",
+      "Five direct synchronous HTTP calls made by the order service",
+      "A DynamoDB table that each service scans once every minute"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "SNS fan-out to one SQS queue per subscriber buffers messages so each service can lag independently, and a filter policy on the fraud subscription delivers only matching orders. A single shared queue delivers each message to one consumer only, synchronous calls couple the services, and scanning a table is costly and slow.",
+    "references": [
+      {
+        "title": "Fanout to Amazon SQS queues",
+        "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html"
+      },
+      {
+        "title": "Amazon SNS message filtering",
+        "url": "https://docs.aws.amazon.com/sns/latest/dg/sns-message-filtering.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1 Service mesh on ECS",
+    "type": "single",
+    "prompt": "A team runs 25 services in one Amazon ECS cluster in a single account. Services call each other by short names, and the team wants retries, outlier detection and per-call metrics without running its own proxy fleet or service registry. AWS App Mesh is no longer an option. What should they use?",
+    "options": [
+      "Amazon ECS Service Connect",
+      "An internal Application Load Balancer per service",
+      "Route 53 public hosted zone records for each service",
+      "AWS Transit Gateway between task subnets"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "ECS Service Connect adds managed service discovery by short names and a managed proxy with retries, outlier detection and connection metrics, and it is AWS's recommended path from App Mesh for ECS. A load balancer per service adds cost without these features, public DNS exposes internal names, and Transit Gateway routes networks rather than service calls.",
+    "references": [
+      {
+        "title": "Use Service Connect to connect Amazon ECS services",
+        "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1 Lambda concurrency",
+    "type": "multiple",
+    "prompt": "A Lambda function that processes uploads shares an account with a customer-facing API. During a bulk upload the upload function used all the account's concurrency, and the API was throttled. What should the solutions architect configure? (Choose two.)",
+    "options": [
+      "Reserved concurrency on the upload function to cap it",
+      "Reserved concurrency on the API functions to guarantee them capacity",
+      "A larger memory size for the upload function",
+      "A shorter timeout on the API functions",
+      "A dead-letter queue on the API functions"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Reserved concurrency both caps a function and sets aside capacity that other functions can't use, so capping the upload function and reserving capacity for the API isolates them. More memory makes the upload function faster but not less concurrent, a shorter timeout doesn't free concurrency for the API, and a dead-letter queue captures failures rather than preventing throttling.",
+    "references": [
+      {
+        "title": "Configuring reserved concurrency",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.2 Serverless ML inference",
+    "type": "single",
+    "prompt": "A retailer has a small product-classification model on Amazon SageMaker AI. Traffic is a few hundred requests in business hours and none at night. Requests need responses in under a second, and the team wants to pay nothing when idle. Which option fits best?",
+    "options": [
+      "A real-time endpoint on a GPU instance",
+      "A serverless inference endpoint",
+      "An asynchronous inference endpoint",
+      "A batch transform job every five minutes"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Serverless inference scales with traffic, scales to zero when idle and returns synchronous responses, which suits intermittent traffic with small models. A real-time GPU endpoint bills while idle, asynchronous inference returns results later, and batch transform is for offline datasets.",
+    "references": [
+      {
+        "title": "Deploy models with Amazon SageMaker Serverless Inference",
+        "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/serverless-endpoints.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.2 RAG ingestion and retrieval",
+    "type": "single",
+    "prompt": "A company's Bedrock knowledge base answers questions about long legal contracts. Answers often miss context because relevant clauses are split across chunks. The team wants retrieval to return larger surrounding context while still matching on precise passages. Which change should the solutions architect recommend?",
+    "options": [
+      "Use hierarchical chunking with parent and child chunks",
+      "Increase the model's temperature",
+      "Remove metadata from the documents",
+      "Switch the data source from S3 to a web crawler"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Hierarchical chunking matches queries on small child chunks and returns the larger parent chunk, giving the model surrounding context. Temperature changes randomness, not retrieval. Removing metadata loses filtering ability, and changing the data source doesn't change how documents are chunked.",
+    "references": [
+      {
+        "title": "How content chunking works for knowledge bases",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-chunking.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.3 Hybrid data synchronization",
+    "type": "single",
+    "prompt": "A media company keeps 300 TB of files on an on-premises NAS. It wants to copy them to Amazon S3 over its 10 Gbps Direct Connect link with integrity checks, then keep new files synchronized every night until the old NAS is retired. What should the solutions architect use?",
+    "options": [
+      "AWS DataSync with a scheduled task",
+      "AWS Transfer Family SFTP endpoints",
+      "Amazon S3 Transfer Acceleration",
+      "AWS Snowball Edge devices every night"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "DataSync moves large file datasets to S3 over the network with integrity verification, and scheduled tasks copy only changes. Transfer Family is for partners sending files over SFTP, Transfer Acceleration speeds internet uploads but doesn't sync a NAS, and nightly Snowball shipments are impractical when a fast link exists.",
+    "references": [
+      {
+        "title": "What is AWS DataSync?",
+        "url": "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.3 Legacy integration",
+    "type": "single",
+    "prompt": "A company is moving a Java application that uses an on-premises Apache ActiveMQ broker with JMS and STOMP. It wants to move without rewriting messaging code and without managing broker servers. What should the solutions architect recommend?",
+    "options": [
+      "Amazon MQ for ActiveMQ",
+      "Amazon SQS FIFO queues",
+      "Amazon EventBridge custom buses",
+      "Amazon Kinesis Data Streams"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Amazon MQ runs managed ActiveMQ and RabbitMQ brokers that support standard protocols such as JMS, AMQP, MQTT and STOMP, so existing code keeps working. SQS, EventBridge and Kinesis use AWS APIs and would require code changes.",
+    "references": [
+      {
+        "title": "What is Amazon MQ?",
+        "url": "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/welcome.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.3 Hybrid compute",
+    "type": "single",
+    "prompt": "A factory runs a quality-inspection application that must respond within a few milliseconds to machines on the shop floor, and regulations require the data to stay on site. The company wants the same AWS APIs and tools it uses in the Region. What should the solutions architect recommend?",
+    "options": [
+      "AWS Outposts racks installed at the factory",
+      "An AWS Local Zone in the nearest city",
+      "A larger instance in the parent Region",
+      "Amazon CloudFront in front of the Regional application"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Outposts brings AWS infrastructure and APIs into the customer's site, giving very low local latency and keeping data on premises. A Local Zone is still an AWS facility away from the factory, a Regional instance adds network distance, and CloudFront caches content rather than running local processing.",
+    "references": [
+      {
+        "title": "What is AWS Outposts?",
+        "url": "https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.4 IP address management",
+    "type": "single",
+    "prompt": "A company with 300 VPCs across 12 Regions keeps running into overlapping CIDR ranges when teams create VPCs, which blocks routing through its transit gateways. What should the solutions architect implement?",
+    "options": [
+      "Amazon VPC IPAM with Regional pools and allocation rules",
+      "A shared spreadsheet of CIDR ranges per team",
+      "A Config rule that deletes any overlapping VPC",
+      "Secondary CIDR blocks added to every VPC"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "VPC IPAM plans, tracks and allocates non-overlapping CIDRs from pools, can enforce allocation rules, and can be required when creating VPCs. Spreadsheets are error-prone, deleting VPCs automatically is destructive, and secondary CIDRs don't stop overlaps.",
+    "references": [
+      {
+        "title": "What is IPAM?",
+        "url": "https://docs.aws.amazon.com/vpc/latest/ipam/what-it-is-ipam.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.4 Global traffic routing",
+    "type": "single",
+    "prompt": "A trading application runs in us-east-1 and eu-west-1. Clients connect over TCP and need static IP addresses for firewall allow lists, the lowest possible latency over the AWS backbone, and failover between Regions in seconds without DNS caching delays. What should the solutions architect use?",
+    "options": [
+      "AWS Global Accelerator with endpoint groups in both Regions",
+      "Route 53 failover records with health checks",
+      "Amazon CloudFront with two origins",
+      "A Network Load Balancer in each Region with public DNS"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Global Accelerator gives two static anycast IP addresses, routes TCP and UDP traffic over the AWS network to the nearest healthy Region, and fails over without waiting for DNS caches. Route 53 failover depends on DNS TTLs, CloudFront is for HTTP content, and separate NLBs give no global static IPs or automatic failover.",
+    "references": [
+      {
+        "title": "What is AWS Global Accelerator?",
+        "url": "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.4 Global networks",
+    "type": "single",
+    "prompt": "A company has VPCs in eight Regions and 60 branch offices connected by SD-WAN. It wants a single global network with production, development and shared-services segments, defined once in a policy and applied everywhere, instead of managing many peered transit gateways. What should the solutions architect recommend?",
+    "options": [
+      "AWS Cloud WAN with a core network policy",
+      "Full-mesh VPC peering across all Regions",
+      "One transit gateway in a single Region for all VPCs",
+      "Site-to-Site VPN connections between every pair of VPCs"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Cloud WAN builds a global core network from a central policy with segments and attachments, including SD-WAN connections. Full-mesh peering doesn't scale and is non-transitive, a single Regional transit gateway can't attach VPCs in other Regions directly, and VPN meshes are hard to operate.",
+    "references": [
+      {
+        "title": "What is AWS Cloud WAN?",
+        "url": "https://docs.aws.amazon.com/network-manager/latest/cloudwan/what-is-cloudwan.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.5 Lakehouse architecture",
+    "type": "single",
+    "prompt": "A company's data lake on S3 stores Parquet files. Analysts need row-level updates and deletes for GDPR requests, schema changes without rewriting data, and the ability to query yesterday's version of a table, using Athena and Amazon EMR. What should the solutions architect recommend?",
+    "options": [
+      "Convert the tables to Apache Iceberg format in the Glue Data Catalog",
+      "Copy the data into Amazon DynamoDB",
+      "Store the files as CSV with versioning enabled",
+      "Move the data to Amazon EFS for in-place editing"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Apache Iceberg tables add ACID updates and deletes, schema evolution and time travel to files in S3, and Athena and EMR both support them through the Glue Data Catalog. DynamoDB is not an analytics store, S3 Versioning works per object rather than per table, and EFS doesn't add table semantics.",
+    "references": [
+      {
+        "title": "Query Apache Iceberg tables",
+        "url": "https://docs.aws.amazon.com/athena/latest/ug/querying-iceberg.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.5 Streaming analytics",
+    "type": "single",
+    "prompt": "A bank already uses Apache Kafka on premises with Kafka Connect and Kafka Streams applications. It wants to move streaming to AWS without rewriting producers or consumers and without managing brokers or ZooKeeper. Which service should it choose?",
+    "options": [
+      "Amazon MSK",
+      "Amazon Kinesis Data Streams",
+      "Amazon SQS",
+      "Amazon Data Firehose"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Amazon MSK runs Apache Kafka as a managed service, so existing Kafka clients, Connect and Streams applications keep working. Kinesis, SQS and Firehose have their own APIs and would need code changes.",
+    "references": [
+      {
+        "title": "What is Amazon MSK?",
+        "url": "https://docs.aws.amazon.com/msk/latest/developerguide/what-is-msk.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.5 Database selection",
+    "type": "single",
+    "prompt": "A fraud team needs to find rings of accounts that share devices, addresses and phone numbers several hops apart, with queries that must return in milliseconds as the data grows to billions of relationships. Which database fits best?",
+    "options": [
+      "Amazon Neptune",
+      "Amazon Redshift",
+      "Amazon RDS for MySQL",
+      "Amazon Timestream"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Neptune is a graph database built for traversing relationships many hops deep with low latency. Redshift is for analytical aggregates, multi-hop joins in MySQL slow down sharply as data grows, and Timestream is for time-series data.",
+    "references": [
+      {
+        "title": "What is Amazon Neptune?",
+        "url": "https://docs.aws.amazon.com/neptune/latest/userguide/intro.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.5 Multi-Region NoSQL",
+    "type": "single",
+    "prompt": "A gaming company stores player profiles in DynamoDB and launches in three Regions. Players must read and write their profile with low latency in their nearest Region, and the company wants the data replicated automatically with no application replication code. What should the solutions architect use?",
+    "options": [
+      "DynamoDB global tables with replicas in all three Regions",
+      "DynamoDB Streams with a Lambda function copying items",
+      "Nightly DynamoDB exports to S3 in each Region",
+      "A single table in one Region behind CloudFront"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Global tables replicate a table across Regions and accept reads and writes in each replica, with replication managed by DynamoDB. Streams with Lambda means writing and operating replication code, exports are daily and read-only, and CloudFront can't cache writes.",
+    "references": [
+      {
+        "title": "Global tables",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.5 Storage for performance",
+    "type": "single",
+    "prompt": "A genomics team runs thousands of compute nodes that read the same 200 TB dataset from S3 and need hundreds of GB/s of throughput with a POSIX file system during a two-week analysis. Results must end up back in S3. Which storage should the solutions architect recommend?",
+    "options": [
+      "Amazon FSx for Lustre linked to the S3 bucket",
+      "Amazon EFS in General Purpose mode",
+      "Amazon EBS gp3 volumes on each node",
+      "Amazon S3 mounted through a file gateway"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "FSx for Lustre is a high-performance parallel file system that can be linked to S3, loading data on access and exporting results back, with very high aggregate throughput. EFS is for general shared files at lower throughput, EBS volumes can't be shared by thousands of nodes, and a file gateway is for on-premises access to S3.",
+    "references": [
+      {
+        "title": "What is Amazon FSx for Lustre?",
+        "url": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/what-is.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.5 Caching",
+    "type": "multiple",
+    "prompt": "A product catalogue on DynamoDB serves read-heavy traffic with the same popular items read thousands of times a second. The team wants microsecond reads for those items without changing the application's DynamoDB API calls. What should they add? (Choose two.)",
+    "options": [
+      "DynamoDB Accelerator (DAX) in front of the table",
+      "A DynamoDB global secondary index for each attribute",
+      "Eventually consistent reads, which DAX can cache",
+      "Strongly consistent reads for every request",
+      "DynamoDB Streams to rebuild the cache nightly"
+    ],
+    "correct": [
+      0,
+      2
+    ],
+    "explanation": "DAX is an in-memory cache with a DynamoDB-compatible API, giving microsecond reads for repeated items, and it caches eventually consistent reads; strongly consistent reads pass through to the table. Extra indexes don't reduce read latency for the same item, and a nightly rebuild from Streams is unnecessary because DAX is write-through.",
+    "references": [
+      {
+        "title": "In-memory acceleration with DAX",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.5 Data sharing",
+    "type": "single",
+    "prompt": "A retailer and a consumer goods brand want to measure how many shared customers saw an advertising campaign. Neither company may see the other's raw customer records, and only approved aggregate queries may run. What should the solutions architect recommend?",
+    "options": [
+      "AWS Clean Rooms collaboration with analysis rules",
+      "A shared S3 bucket encrypted with a shared KMS key",
+      "Lake Formation cross-account grants on both tables",
+      "Redshift data sharing in both directions"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Clean Rooms lets parties analyze combined data while raw records stay with each owner, and analysis rules restrict queries to approved aggregations with minimum thresholds. A shared bucket, Lake Formation grants and Redshift data sharing all give each party direct access to the other's rows.",
+    "references": [
+      {
+        "title": "What is AWS Clean Rooms?",
+        "url": "https://docs.aws.amazon.com/clean-rooms/latest/userguide/what-is.html"
+      }
+    ]
+  }
+]
