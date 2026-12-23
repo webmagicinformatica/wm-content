@@ -59,7 +59,8 @@ architect or DevOps lessons build on these under their own keys.
 
 DevOps depth on Azure DevOps, GitHub-to-Azure delivery, deployment, identity for automation and monitoring. Current
 names as of Dec 2026, 5-8 minutes, course-neutral (no course name, no "in this course", no exam domain names in the
-script). They build on `az-core.*` (RBAC `az-core.19`, Defender for Cloud `.21`, IaC `.30`, Azure Monitor `.33`).
+script). They build on `az-core.*` (RBAC `az-core.19`, Defender for Cloud `.21`, IaC `.30`, Azure Monitor `.33`) and reuse CB26's `az-admin.*` for
+Bicep (`.17`-`.19`), ACR (`.25`), Container Apps (`.27`), App Service slots (`.29`), Monitor, KQL and Insights (`.42`-`.45`).
 The rows marked "general" are useful beyond DevOps (AZ-104, AZ-305, AZ-204): reuse them instead of writing another.
 
 | Key | Title | Minutes | Note |
@@ -91,12 +92,8 @@ The rows marked "general" are useful beyond DevOps (AZ-104, AZ-305, AZ-204): reu
 | `az-devops.25` | Notifications, service hooks and Microsoft Teams integration | 6 | |
 | `az-devops.26` | Service principals and managed identities: system-assigned and user-assigned | 7 | general |
 | `az-devops.27` | Azure Key Vault for applications and pipelines: secrets, keys, certificates and access | 7 | general |
-| `az-devops.28` | Azure App Service deployment slots: staging, swap, auto swap and slot settings | 7 | general |
-| `az-devops.29` | Feature flags with Azure App Configuration | 6 | general |
-| `az-devops.30` | Application Insights: requests, dependencies, distributed tracing and availability | 7 | general |
-| `az-devops.31` | KQL basics: where, project, summarize, render and joins | 7 | general |
-| `az-devops.32` | Insights for infrastructure: VM insights, Container insights, storage and network monitoring | 6 | general |
-| `az-devops.33` | Desired state on Azure: Azure Machine Configuration, Automation State Configuration and Bicep | 6 | |
-| `az-devops.34` | Azure Deployment Environments: on-demand environments from templates | 6 | |
-| `az-devops.35` | Container deployments to Azure: Azure Container Registry, Azure Container Apps and Azure Kubernetes Service | 7 | general |
-| `az-devops.36` | Database changes in a pipeline: DACPAC, migrations and safe rollouts | 6 | |
+| `az-devops.28` | Feature flags with Azure App Configuration | 6 | general |
+| `az-devops.29` | Application Insights: requests, dependencies, distributed tracing and availability | 7 | general |
+| `az-devops.30` | Desired state on Azure: Azure Machine Configuration, Automation State Configuration and Bicep | 6 | |
+| `az-devops.31` | Azure Deployment Environments: on-demand environments from templates | 6 | |
+| `az-devops.32` | Database changes in a pipeline: DACPAC, migrations and safe rollouts | 6 | |
