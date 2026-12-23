@@ -1,0 +1,116 @@
+{
+  "section": "Backup, restore and disaster recovery",
+  "title": "Backup, restore and disaster recovery: Section Quiz",
+  "questions": [
+    {
+      "question": "A company wants every new EBS volume, RDS instance and EFS file system that teams create to be backed up daily without anyone editing the backup configuration each time. What should be set up?",
+      "options": [
+        "Manual snapshots taken by the operations team at the end of each day",
+        "An AWS Backup plan with a resource assignment that selects resources by tag",
+        "An Amazon Data Lifecycle Manager policy for each resource type in use",
+        "A daily Lambda function that lists resources and starts backup jobs"
+      ],
+      "correct_index": 1,
+      "explanation": "A tag-based resource assignment adds any resource with the tag to the plan automatically, across supported services. Data Lifecycle Manager only covers EBS snapshots and EBS-backed AMIs."
+    },
+    {
+      "question": "Backups must survive both a Regional outage and the compromise of the production account. Which AWS Backup configuration meets this?",
+      "options": [
+        "Copy rules that send recovery points to a vault in another Region and another account",
+        "A longer retention period on the existing vault in the production Region",
+        "A second backup plan in the same account and Region with a different schedule",
+        "Moving recovery points to cold storage after 30 days in the same vault"
+      ],
+      "correct_index": 0,
+      "explanation": "Cross-Region copies protect against a Regional outage, and cross-account copies (with AWS Organizations) protect against a compromised account. Retention and cold storage don't change where the data lives."
+    },
+    {
+      "question": "A regulator requires that backups can't be deleted or have their retention shortened by anyone, including administrators, for 7 years. What should be used?",
+      "options": [
+        "An SCP that denies backup:DeleteRecoveryPoint to member accounts",
+        "AWS Backup Vault Lock in governance mode",
+        "A vault access policy that denies deletion to all IAM users",
+        "AWS Backup Vault Lock in compliance mode"
+      ],
+      "correct_index": 3,
+      "explanation": "After its grace time, compliance mode can't be changed or removed by anyone, including the root user. Governance mode, vault access policies and SCPs can all be changed by someone with enough permissions."
+    },
+    {
+      "question": "An administrator restores an RDS for PostgreSQL database to a point in time 20 minutes before a bad data change. What happens?",
+      "options": [
+        "A new DB instance with a new endpoint is created from the backup",
+        "The standby in the other Availability Zone is promoted to primary",
+        "The latest manual snapshot is applied over the existing instance",
+        "The existing instance is rewound in place, keeping its endpoint"
+      ],
+      "correct_index": 0,
+      "explanation": "RDS point-in-time restore always creates a new DB instance with its own endpoint, so the application must be pointed at it (or the instances renamed). Rewinding in place is Aurora MySQL backtrack."
+    },
+    {
+      "question": "An RDS snapshot encrypted with the default aws/rds key must be shared with a separate analytics account. What should be done?",
+      "options": [
+        "Share the snapshot directly and add the analytics account to the aws/rds key policy",
+        "Copy the snapshot with a customer managed KMS key, then share the copy and grant the account use of the key",
+        "Make the snapshot public, then restrict access with an S3 bucket policy",
+        "Turn off encryption on the snapshot, then share the unencrypted snapshot"
+      ],
+      "correct_index": 1,
+      "explanation": "Snapshots encrypted with the AWS managed aws/rds key can't be shared, and its key policy can't be edited. Copy with a customer managed key, share the copy, and allow the other account to use the key. Encryption can't be removed from a snapshot."
+    },
+    {
+      "question": "A developer ran a script that deleted many items from a DynamoDB table 15 minutes ago. Point-in-time recovery is on. How can the data be recovered?",
+      "options": [
+        "Contact AWS Support to roll the table back to a previous version",
+        "Restore the table to a time before the script ran, which creates a new table",
+        "Turn on DynamoDB Streams and replay the deleted items from the stream",
+        "Restore the table in place to a time before the script ran"
+      ],
+      "correct_index": 1,
+      "explanation": "DynamoDB point-in-time recovery restores to any second in the recovery period, always into a new table. Streams turned on now won't contain earlier changes."
+    },
+    {
+      "question": "A user deleted an important object from an S3 bucket that has versioning enabled. The object no longer appears in the console's normal listing. What is the fastest way to restore it?",
+      "options": [
+        "Delete the delete marker so the previous version becomes current",
+        "Suspend versioning on the bucket and list the objects again",
+        "Run an S3 Batch Operations job that copies the bucket onto itself",
+        "Restore the bucket from the latest AWS Backup recovery point"
+      ],
+      "correct_index": 0,
+      "explanation": "A delete in a versioned bucket adds a delete marker as the current version. Deleting the marker makes the previous version current again, with no restore needed."
+    },
+    {
+      "question": "A team configured S3 Cross-Region Replication, but objects that were in the source bucket before the rule was created don't appear in the destination. New objects replicate correctly. What should they do?",
+      "options": [
+        "Turn on delete marker replication in the rule",
+        "Turn on S3 Replication Time Control for the rule",
+        "Run S3 Batch Replication for the existing objects",
+        "Turn on versioning on the destination bucket"
+      ],
+      "correct_index": 2,
+      "explanation": "Replication rules apply only to objects uploaded after the rule exists. S3 Batch Replication copies existing objects and retries failed ones. Versioning must already be on, since new objects replicate."
+    },
+    {
+      "question": "In a recovery Region, a company keeps an Aurora Global Database secondary cluster and AMIs, with an Auto Scaling group set to zero instances. Which disaster recovery strategy is this?",
+      "options": [
+        "Multi-site active/active",
+        "Warm standby",
+        "Backup and restore",
+        "Pilot light"
+      ],
+      "correct_index": 3,
+      "explanation": "Pilot light keeps the data live and replicated while compute is off. Warm standby would run a scaled-down but working copy of the application, and backup and restore keeps only backups."
+    },
+    {
+      "question": "An application needs an RTO of a few minutes and an RPO of seconds after a Regional failure. Running full production capacity in two Regions is too expensive. Which strategy fits best?",
+      "options": [
+        "Multi-site active/active",
+        "Backup and restore",
+        "Warm standby",
+        "Pilot light"
+      ],
+      "correct_index": 2,
+      "explanation": "Warm standby runs a smaller, working copy with replicated data, so it only needs to scale out and switch traffic, in minutes. Pilot light must launch compute first, and backup and restore takes hours."
+    }
+  ]
+}
