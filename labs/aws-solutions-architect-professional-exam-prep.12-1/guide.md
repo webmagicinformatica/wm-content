@@ -8,7 +8,7 @@ Terminate one instance of an Auto Scaling group on purpose with AWS Fault Inject
 
 - Your own AWS account: the AWS console in us-east-1.
 - About 35 minutes.
-- Cost: two t3.micro instances for about half an hour (cents, or Free Tier) and FIS action-minutes for one short action (cents).
+- Cost: two t3.micro instances for about half an hour (a few cents) and FIS action-minutes for one short action (cents).
 
 ## Before you start
 

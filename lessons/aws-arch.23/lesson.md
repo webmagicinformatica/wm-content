@@ -70,7 +70,7 @@ Ransomware attackers often try to delete or encrypt backups first. The defence i
 The modes matter:
 
 - **Governance mode** blocks most users, but principals with a specific permission can bypass or remove the lock. Use it for testing and for protection against mistakes.
-- **Compliance mode** cannot be shortened or removed by anyone, including the root user, until the retention ends. EBS snapshot lock and Vault Lock give a cooling-off period first, during which you can still change your mind; after it, the lock is permanent.
+- **Compliance mode** cannot be shortened or removed by anyone, including the root user, until the retention ends. Vault Lock gives a grace period first, and EBS snapshot lock can have an optional cooling-off period, during which you can still change your mind; after it, the lock is permanent.
 - **Legal hold** (S3) has no end date; it stays until someone with permission removes it.
 
 A **logically air-gapped vault** stores recovery points locked in compliance mode, and can be shared with other accounts through AWS RAM so that a clean account can restore even if your own account is compromised. Check the current documentation for encryption and approval options.
@@ -88,7 +88,7 @@ An online shop runs the template above in a staging environment. The checkout er
 ## Try it
 
 1. In AWS CloudShell, create a test bucket with Object Lock: `aws s3api create-bucket --bucket <unique-name> --object-lock-enabled-for-bucket` (outside us-east-1, add `--create-bucket-configuration LocationConstraint=<region>`).
-2. Upload a file with **governance** retention until tomorrow: `aws s3api put-object --bucket <unique-name> --key test.txt --body test.txt --object-lock-mode GOVERNANCE --object-lock-retain-until-date <tomorrow>T00:00:00Z`. Never use compliance mode for a test.
+2. Create a file with `echo test > test.txt`, then upload it with **governance** retention until tomorrow: `aws s3api put-object --bucket <unique-name> --key test.txt --body test.txt --object-lock-mode GOVERNANCE --object-lock-retain-until-date <tomorrow>T00:00:00Z`, and note the `VersionId` in the output. Never use compliance mode for a test.
 3. Try to delete that version: `aws s3api delete-object --bucket <unique-name> --key test.txt --version-id <version-id>`. It is denied.
 4. Clean up: repeat the delete with `--bypass-governance-retention`, then `aws s3api delete-bucket --bucket <unique-name>`.
 

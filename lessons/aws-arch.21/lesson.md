@@ -76,7 +76,7 @@ The insurer:
 2. In the API Gateway console, create an **HTTP API**. Add an HTTP integration to `https://example.com` (standing in for the legacy system) on the `$default` route.
 3. Add a route `GET /quotes` with the Lambda function as its integration.
 4. In AWS CloudShell, call `curl <api-url>/anything` and `curl <api-url>/quotes`, and see two different backends behind one address.
-5. Clean up: delete the HTTP API and the Lambda function.
+5. Clean up: delete the HTTP API, the Lambda function, its execution role (starts with `quotes-new-role-`) and the log group `/aws/lambda/quotes-new`.
 
 ## Exam tips
 

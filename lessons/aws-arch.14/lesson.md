@@ -58,7 +58,7 @@ Many assistants combine them: a prompt, grounded by RAG, inside an agent that ca
 
 ## Worked example
 
-An insurer has twenty product teams. It creates an AI platform account with an API Gateway endpoint reached over private endpoints from workload accounts. Each team gets an application inference profile tagged `team=<name>`. SCPs allow only three approved models in two EU Regions. A knowledge base over policy documents uses S3 Vectors. The claims team's agent runs in AgentCore Runtime and calls a claims API through AgentCore Gateway. The finance team now sees token cost per team, and security can answer all three questions.
+An insurer has twenty product teams. It creates an AI platform account with an API Gateway endpoint reached over private endpoints from workload accounts. Each team gets an application inference profile tagged `team=<name>`. SCPs deny invoking any model not on its approved list of three, and any Region outside two EU Regions. A knowledge base over policy documents uses S3 Vectors. The claims team's agent runs in AgentCore Runtime and calls a claims API through AgentCore Gateway. The finance team now sees token cost per team, and security can answer all three questions.
 
 ## Try it
 

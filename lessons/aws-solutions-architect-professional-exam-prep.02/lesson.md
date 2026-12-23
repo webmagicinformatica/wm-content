@@ -22,19 +22,19 @@ Two hundred microservices across thirty accounts call each other over HTTP. Seve
 - **Answer:** **Amazon VPC Lattice**: a service network shared through AWS RAM, services associated from each account, and **auth policies** that check the caller's IAM identity.
 - **Why not others:** **AWS Transit Gateway** routes networks but can't join overlapping CIDRs and has no per-request authorization. **AWS PrivateLink** suits exposing one service to many consumers, but one endpoint per pair of services would not scale here.
 
-## Scenario 3: a RAG assistant across business units
-
-Five business units want an internal assistant over their own documents. Only approved models may be used, and each unit pays for its own usage.
-
-- **Answer:** **Amazon Bedrock Knowledge Bases** per unit, **application inference profiles** tagged per unit for cost allocation, an **SCP** that allows `bedrock:InvokeModel` only on the approved model ARNs, and **Amazon Bedrock Guardrails** on every call.
-- **Why not others:** a shared API key with usage spreadsheets fails the cost and control requirements; fine-tuning a model per unit adds cost and doesn't keep answers current.
-
-## Scenario 4: hybrid DNS and a resilient Direct Connect
+## Scenario 3: hybrid DNS and a resilient Direct Connect
 
 A data centre must resolve private AWS names, AWS workloads must resolve on-premises names, and the link must survive the loss of a device or a whole location.
 
 - **Answer:** **Route 53 Resolver inbound and outbound endpoints**, with forwarding rules shared to every account through AWS RAM; **AWS Direct Connect** with connections at **two locations**, each on separate devices, through a Direct Connect gateway to a transit gateway. A Site-to-Site VPN backup suits lower budgets.
 - **Why not others:** DNS servers on EC2 add patching and are a single point of failure; one connection at one location isn't resilient.
+
+## Scenario 4: a RAG assistant across business units
+
+Five business units want an internal assistant over their own documents. Only approved models may be used, and each unit pays for its own usage.
+
+- **Answer:** **Amazon Bedrock Knowledge Bases** per unit, **application inference profiles** tagged per unit for cost allocation, an **SCP** that denies `bedrock:InvokeModel` on any model ARN that isn't approved, and **Amazon Bedrock Guardrails** on every call.
+- **Why not others:** a shared API key with usage spreadsheets fails the cost and control requirements; fine-tuning a model per unit adds cost and doesn't keep answers current.
 
 ## Scenario 5: a data perimeter
 

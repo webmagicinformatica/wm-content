@@ -1,6 +1,6 @@
 # Cutting database, storage and observability costs: Aurora I/O-Optimized, Database Savings Plans, gp3 and log retention
 
-A finance team looks at the bill and finds that compute is no longer the biggest cost. Databases, EBS volumes, years of backups and log groups that never expire now add up to more. None of these costs needs a redesign to fix. Most of them come down to one setting each, and none needs a redesign: a capacity mode, a commitment, a volume type, a lifecycle rule or a retention period.
+A finance team looks at the bill and finds that compute is no longer the biggest cost. Databases, EBS volumes, years of backups and log groups that never expire now add up to more. Most of them come down to one setting each, and none needs a redesign: a capacity mode, a commitment, a volume type, a lifecycle rule or a retention period.
 
 ## Databases
 
@@ -16,7 +16,7 @@ A finance team looks at the bill and finds that compute is no longer the biggest
 - **Aurora Serverless v2** scales capacity up and down in fine steps, which suits variable load and development databases.
 - **Aurora I/O-Optimized** removes per-request I/O charges in exchange for higher instance and storage prices. AWS guidance is to consider it when I/O charges are more than about **25% of your Aurora spend**. Aurora Standard is cheaper when I/O is low.
 
-**Database Savings Plans** (launched December 2025) let you commit to an hourly spend for **one year** across many database services: Aurora, RDS, DynamoDB, ElastiCache, DocumentDB, Neptune, Keyspaces, Timestream and AWS DMS. The commitment follows you if you change engine, instance type or Region, or move to serverless. Discounts differ by service and deployment type, reaching up to 35% for serverless; check the current pricing page. A Savings Plan does not stack with Reserved Instances or reserved capacity on the same usage: usage already covered by a reservation is not discounted twice.
+**Database Savings Plans** (launched December 2025) let you commit to an hourly spend for **one year** across many database services: Aurora, RDS, DynamoDB, ElastiCache, DocumentDB, Neptune, Keyspaces, Timestream and AWS DMS, with Amazon OpenSearch Service and Neptune Analytics added in 2026 (newer instance generations only; check the current list). The commitment follows you if you change engine, instance type or Region, or move to serverless. Discounts differ by service and deployment type, reaching up to 35% for serverless; check the current pricing page. A Savings Plan does not stack with Reserved Instances or reserved capacity on the same usage: usage already covered by a reservation is not discounted twice.
 
 | Commitment | Flexibility | Best for |
 |---|---|---|

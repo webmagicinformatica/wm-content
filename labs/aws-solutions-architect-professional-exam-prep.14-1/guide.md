@@ -64,3 +64,4 @@ This is how a canary catches an outage your users would see, even when every int
 2. Delete the alarm `sap-canary-failing`.
 3. Empty and delete the artifacts bucket (its name starts with `cw-syn-results-`).
 4. IAM: delete the role the console created (its name starts with `CloudWatchSyntheticsRole-sap-canary`) and its policy.
+5. Delete the canary's log group in CloudWatch Logs (its name starts with `/aws/lambda/cwsyn-sap-canary`).

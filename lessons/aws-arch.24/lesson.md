@@ -69,7 +69,7 @@ An online shop defines a request-based SLO in Application Signals: 99.9% of `POS
 1. In the CloudWatch console, open **Synthetics Canaries** from the navigation pane, choose **Create canary**, and choose the **Heartbeat monitoring** blueprint.
 2. Set the URL to `https://example.com`, a schedule of once an hour, and keep the defaults for the artifacts bucket.
 3. Run it, then open the run to see the screenshot, timings and the success metric.
-4. Clean up: stop and delete the canary (including its Lambda function when asked), and empty and delete the artifacts bucket if you no longer need it.
+4. Clean up: stop and delete the canary (including its Lambda function when asked), and empty and delete the artifacts bucket if you no longer need it, and delete the IAM role and policy the console created (names start with `CloudWatchSyntheticsRole-` and `CloudWatchSyntheticsPolicy-`) and the canary's log group (`/aws/lambda/cwsyn-<canary name>`).
 
 ## Exam tips
 

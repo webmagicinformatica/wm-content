@@ -8,11 +8,11 @@ Tag resources by cost center, activate the tag for billing, group costs into tea
 
 - Your own AWS account: the AWS console and AWS CloudShell.
 - About 25 minutes.
-- Cost: nothing. Tags, cost allocation tags, cost categories and the first two budgets have no charge.
+- Cost: nothing. Tags, cost allocation tags, cost categories and budgets without actions have no charge (check the AWS Budgets pricing page).
 
 ## Before you start
 
-- Sign in as your admin identity. In an organization, cost allocation tags and cost categories are managed in the management (payer) account; if you can't open those pages, read along and do steps 1 and 5.
+- Sign in as your admin identity in **us-east-1**. In an organization, cost allocation tags and cost categories are managed in the management (payer) account; if you can't open those pages, read along and do steps 1 and 5.
 - New tags and categories take up to 24 hours to show in billing data, so some results appear tomorrow.
 
 ## Step 1: Tag two resources
@@ -43,6 +43,8 @@ The commands print the bucket location and nothing for the log group.
 4. Set the **Default value** to `Platform`, so every other cost lands there.
 5. Skip split charges and choose **Create cost category**.
 
+If `cost-center` isn't offered yet in step 3, finish the other steps and add this rule after the tag shows as **Active**.
+
 The category shows a status of **Processing** while AWS applies it to this month's data.
 
 ## Step 4: A budget for the Research team
@@ -72,6 +74,7 @@ Open **Cost Explorer**, set the period to this month, and choose **Group by > Co
 3. Remove the demo resources if you created them:
 
 ```bash
+ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 aws s3 rb s3://sap-cost-$ACCOUNT --force
 aws logs delete-log-group --log-group-name /sap/cost-demo
 ```

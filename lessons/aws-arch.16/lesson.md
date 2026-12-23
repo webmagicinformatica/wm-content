@@ -71,11 +71,11 @@ The support agent is redesigned:
 
 ## Try it
 
-1. In the Amazon Bedrock console, open **Settings** and turn on **Model invocation logging**, with **CloudWatch Logs only** and a new log group such as `/demo/bedrock-invocations`.
-2. In the CloudWatch console, set that log group's retention to one day.
+1. In the CloudWatch console, create a log group `/demo/bedrock-invocations` with retention set to one day.
+2. In the Amazon Bedrock console, open **Settings**, turn on **Model invocation logging** with **Text** data, **CloudWatch Logs only**, that log group, and **Create and use a new role**.
 3. Send one short prompt in the Bedrock **Chat / Text playground**.
 4. Open the log group and find the logged prompt and response.
-5. Clean up: turn off model invocation logging and delete the log group.
+5. Clean up: turn off model invocation logging, delete the log group, and delete the IAM role Bedrock created for logging.
 
 ## Exam tips
 

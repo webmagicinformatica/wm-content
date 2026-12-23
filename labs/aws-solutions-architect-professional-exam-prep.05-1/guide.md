@@ -8,7 +8,7 @@ Build a VPC with IPv4 and IPv6, give the private subnet outbound-only IPv6 inter
 
 - Your own AWS account: the AWS console and AWS CloudShell in us-east-1.
 - About 30 minutes.
-- Cost: each Reachability Analyzer analysis costs US$0.10; a t3.micro running for a few minutes costs cents (and may be in the Free Tier). Gateways and subnets are free.
+- Cost: each Reachability Analyzer analysis costs US$0.10; a t3.micro running for a few minutes costs a few cents. Gateways and subnets are free.
 
 ## Before you start
 

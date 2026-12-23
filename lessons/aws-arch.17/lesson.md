@@ -19,7 +19,7 @@ Decide the exact spelling of keys and values, because `Prod`, `prod` and `produc
 
 No single control does everything, so combine three:
 
-- **Tag policies** in AWS Organizations standardize keys and allowed values, and can block tagging operations with non-compliant values for chosen resource types. They do not, on their own, force a tag to be present.
+- **Tag policies** in AWS Organizations standardize keys and allowed values, and can block tagging operations with non-compliant values for chosen resource types. On their own they don't stop console or API calls that omit a tag; their required-tag-key setting can block CloudFormation, Terraform and Pulumi deployments that miss one.
 - **Service control policies (SCPs)** can deny creating a resource when a required tag is missing from the request, using a `Null` condition on `aws:RequestTag/<key>`.
 - The **AWS Config** managed rule `required-tags` finds existing resources that lack the tags, so you can fix what was created before the rules existed.
 
