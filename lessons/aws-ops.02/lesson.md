@@ -47,6 +47,8 @@ Four controls work together:
 
 An **event data store** collects CloudTrail events (and can include events from other sources, such as AWS Config items or activity from non-AWS applications sent through an integration channel). You run **SQL queries** in the console or with the API, for example "all `DeleteSnapshot` calls in the last 30 days, by user". You choose the retention period when you create the store; check the current pricing page, because cost depends on ingestion and retention options.
 
+**Availability**: since 31 May 2026, CloudTrail Lake no longer accepts new customers. Existing customers keep using it, and trails, Insights and aggregated events are not affected. In a new account, query trail logs with Amazon Athena, or use Amazon CloudWatch, which AWS recommends in place of Lake. The exam guide still lists CloudTrail Lake, so know what it does.
+
 ## Alerting with CloudWatch Logs
 
 A trail can also send events to a **CloudWatch Logs log group** through an IAM role. There you create **metric filters**, for example for root user sign-ins or `ConsoleLogin` failures, and **alarms** that notify an Amazon SNS topic. For rule-based reactions to single events, Amazon EventBridge also receives CloudTrail management events.

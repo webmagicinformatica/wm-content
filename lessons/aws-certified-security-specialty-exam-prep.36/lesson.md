@@ -62,7 +62,7 @@ For the ticketing site:
 
 ## Try it
 
-In the console (us-east-1), open **WAF & Shield > AWS WAF > Web ACLs**, choose **Create web ACL** and step through to **Add rules > Add managed rule groups**. Read the descriptions of the core rule set, known bad inputs, SQL database, IP reputation, Bot Control and Account Takeover Prevention, and note which are free and which are paid. Then choose **Cancel**; nothing is created, so there is nothing to clean up.
+In the console (us-east-1), open **WAF & Shield**, switch to the standard console from the navigation pane if the newer one opens (it calls a web ACL a protection pack), open **Web ACLs**, choose **Create web ACL** and step through to **Add rules > Add managed rule groups**. Read the descriptions of the core rule set, known bad inputs, SQL database, IP reputation, Bot Control and Account Takeover Prevention, and note which are free and which are paid. Then choose **Cancel**; nothing is created, so there is nothing to clean up.
 
 ## Exam tips
 

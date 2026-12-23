@@ -46,7 +46,7 @@ When many people use the same role, CloudTrail shows the role, not the person. T
 
 ## Regional and global endpoints
 
-STS has **Regional endpoints**, such as `sts.us-east-1.amazonaws.com`, and a legacy **global endpoint**, `sts.amazonaws.com`. AWS recommends Regional endpoints: lower latency, no dependency on a single location, and tokens that work in every Region. Current SDKs and the AWS CLI use Regional endpoints by default; check the STS documentation for details.
+STS has **Regional endpoints**, such as `sts.us-east-1.amazonaws.com`, and a legacy **global endpoint**, `sts.amazonaws.com`. AWS recommends Regional endpoints: lower latency, better resilience, and session tokens that are valid in every Region, including opt-in Regions. Calls to a Regional endpoint are logged in CloudTrail in that Region, while calls to the global endpoint are logged in us-east-1. Many current SDKs and AWS CLI version 2 use Regional endpoints by default; check the STS and SDK documentation for your tool.
 
 ## Amazon S3 presigned URLs
 
@@ -90,7 +90,7 @@ aws sts get-caller-identity
 ## Try it
 
 1. In CloudShell, run `aws sts get-caller-identity` and note your ARN.
-2. Run `aws sts get-session-token --duration-seconds 900` and read the four values returned. (This works for IAM users; if you signed in through IAM Identity Center or a role, it returns an error, and that is expected.)
+2. Run `aws sts get-session-token --duration-seconds 900`. In CloudShell it returns an error, and that is the lesson: CloudShell already uses temporary credentials from your console session, and `GetSessionToken` must be called with an IAM user's long-term access key. On a laptop with an IAM user's keys, it returns the four values.
 3. Don't save or share the output. Nothing is created, so there is nothing to clean up. The lab that follows assumes a role for real.
 
 ## Exam tips

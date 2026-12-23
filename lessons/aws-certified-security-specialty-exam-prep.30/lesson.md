@@ -34,7 +34,7 @@ You can't collect logs for the past. Turn these on in every account and Region y
 
 - an **organization trail** in CloudTrail, delivered to the log archive account;
 - **VPC Flow Logs** and Route 53 Resolver query logs where they matter;
-- **GuardDuty**, **Security Hub** and **Amazon Detective**, managed by a delegated administrator. Detective builds its graph from data collected after you turn it on, and it needs GuardDuty enabled first.
+- **GuardDuty**, **Security Hub** and **Amazon Detective**, managed by a delegated administrator. Detective builds its graph from data collected after you turn it on, and GuardDuty findings are one of its main sources, so enable GuardDuty as well.
 
 ## Shield Advanced as preparation
 
@@ -48,7 +48,7 @@ AWS Shield Standard protects every customer against common network and transport
 
 ## Worked example: the evidence bucket
 
-The incident team creates the evidence bucket in the forensics account. Object Lock must be turned on when the bucket is created (it also turns on versioning):
+The incident team creates the evidence bucket in the forensics account. The simplest way is to turn Object Lock on when the bucket is created, which also turns on versioning (you can add it to an existing bucket later, but only once versioning is on):
 
 ```bash
 aws s3api create-bucket \

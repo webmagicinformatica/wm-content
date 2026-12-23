@@ -8,7 +8,7 @@ A developer hard-codes a database password "just for testing", and a template cr
 
 | What | Examples of problems | AWS options |
 |---|---|---|
-| Your own code | Injection flaws, weak crypto, hard-coded secrets | Amazon Q Developer, Amazon CodeGuru Security, Amazon Inspector code scanning |
+| Your own code | Injection flaws, weak crypto, hard-coded secrets | Amazon Q Developer, Amazon Inspector code security (formerly Amazon CodeGuru Security) |
 | Dependencies | Libraries with known CVEs | Amazon Inspector, Amazon Q Developer |
 | Infrastructure as code (IaC) | Unencrypted buckets, open security groups | AWS CloudFormation Guard (cfn-guard), Amazon Q Developer |
 | Container images and functions | Vulnerable OS packages | Amazon Inspector |
@@ -27,7 +27,12 @@ It catches problems before a commit. It does not replace a gate in the pipeline,
 
 ## Amazon CodeGuru Security
 
-Amazon CodeGuru Security is a SAST service named in the exam guide. It scans code for vulnerabilities, gives findings with severity and suggested fixes, and can run from CI/CD pipelines. AWS has since moved code scanning features toward Amazon Inspector (Inspector code security), and CodeGuru Security's availability has changed. Check the current documentation before you design around it. For the exam, know what it does: SAST in the pipeline, with findings and fix suggestions.
+Amazon CodeGuru Security is the SAST service the exam guide names. It scanned code for vulnerabilities, gave findings with severity and suggested fixes, and ran from CI/CD pipelines. AWS ended support for it on 20 November 2025. Its job now belongs to two services:
+
+- **Amazon Inspector code security** connects to GitHub and GitLab repositories and scans them with SAST, dependency (software composition) and IaC checks, on a schedule or on each change.
+- **Amazon Q Developer** code reviews, in the IDE and on pull requests.
+
+For the exam, know the job, whatever the name: SAST in the pipeline, with findings and fix suggestions, before code is deployed.
 
 ## Amazon Inspector in the pipeline
 
@@ -87,7 +92,7 @@ One build stops at the image gate: the base image has a critical vulnerability w
 
 ## Exam tips
 
-- "Find vulnerabilities in code before deployment with least effort" points to SAST in the pipeline (CodeGuru Security in the exam guide) or Amazon Q Developer scans in the IDE.
+- "Find vulnerabilities in code before deployment with least effort" points to SAST in the pipeline (CodeGuru Security in the exam guide, Amazon Inspector code security today) or Amazon Q Developer scans in the IDE.
 - Scanning container images in CI/CD before they reach ECR: Inspector SBOM generator plus the Inspector Scan API.
 - Policy-as-code checks of CloudFormation templates: cfn-guard.
 - A gate must fail the build. A report alone doesn't stop anything.

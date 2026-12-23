@@ -6,7 +6,7 @@ Detection (16%), Incident Response (14%) and Infrastructure Security (18%) toget
 
 **Logging sources and where they go**
 
-- **CloudTrail**: Event history keeps 90 days of management events per Region, free. For more, use a **trail** (an organization trail, multi-Region, to an S3 bucket in a log archive account) or **CloudTrail Lake**. Data events (such as S3 object reads) are off by default. Protect logs with log file validation, SSE-KMS, a tight bucket policy and Object Lock.
+- **CloudTrail**: Event history keeps 90 days of management events per Region, free. For more, use a **trail** (an organization trail, multi-Region, to an S3 bucket in a log archive account) queried with Athena. **CloudTrail Lake** is still in the exam guide but closed to new customers since 31 May 2026. Data events (such as S3 object reads) are off by default. Protect logs with log file validation, SSE-KMS, a tight bucket policy and Object Lock.
 - **VPC Flow Logs**: metadata about IP traffic at VPC, subnet or interface level, to CloudWatch Logs, S3 or Firehose. No packet contents.
 - **Route 53 Resolver query logs**: which resource looked up which domain.
 - **CloudWatch Logs**: the CloudWatch agent on EC2 needs an instance role with `CloudWatchAgentServerPolicy`.

@@ -7,6 +7,7 @@
 **Before you start**
 
 - Use a lab account that is **not** already a member of another organization. When you create the organization, this account becomes its **management account**.
+- If your lab account already has its own organization (for example because you enabled IAM Identity Center earlier), skip step 1, use that organization, and don't delete it in the clean-up.
 - Sign in as an IAM user or role with administrator access (not the root user).
 - AWS may send a verification email to the account's email address. You don't need to verify it for this lab, because you won't invite any accounts.
 - Keep a text editor open to copy IDs such as the root ID (`r-...`) and OU IDs (`ou-...`).

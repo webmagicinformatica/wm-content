@@ -116,7 +116,7 @@ The output is `1`. A `0` means the root user has no MFA device: go back to step 
 2. Under **Lookup attributes**, choose **Event name**, type `ConsoleLogin` and press Enter. Open the newest event and check **User name** and, in the event record, `"ConsoleLogin": "Success"` and `"MFAUsed": "Yes"`.
 3. Change the value to `CreateBudget`. You should see the event from step 3, with event source `budgets.amazonaws.com`.
 
-Events can take several minutes to appear, so refresh if the list is empty. Root user sign-ins are always recorded in us-east-1. If you can't find your admin user's sign-in here, switch to the Region the console showed when you signed in.
+Events can take several minutes to appear, so refresh if the list is empty. Sign-in events are not always recorded in us-east-1: CloudTrail records a root user sign-in in us-east-1, us-east-2 or us-west-2, and an IAM user sign-in through the global sign-in page in us-east-1 or, when the browser remembers your account, in us-east-2, eu-north-1 or ap-southeast-2. If you can't find a sign-in here, switch the Region and look again.
 
 ## Check your work
 

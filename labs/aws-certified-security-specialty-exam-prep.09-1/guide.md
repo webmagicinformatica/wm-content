@@ -32,21 +32,22 @@ All four settings should be `true`.
 ## Step 2: Create the distribution with OAC
 
 1. Open **CloudFront > Distributions > Create distribution**. If you are asked to choose a pricing plan, choose the **pay-as-you-go** option.
-2. **Origin domain:** choose `scs-lab-site-<your-initials>-4821.s3.us-east-1.amazonaws.com` (or the `s3.amazonaws.com` name the list shows).
-3. **Origin access:** **Origin access control settings (recommended)**. Choose **Create new OAC**, keep the suggested name and **Sign requests (recommended)**, and choose **Create**.
-4. **Viewer protocol policy:** **Redirect HTTP to HTTPS**.
-5. **Web Application Firewall (WAF):** **Do not enable security protections**. You will attach your own web ACL in Step 4.
-6. **Default root object:** `index.html`.
-7. Choose **Create distribution**. A banner says the S3 bucket policy needs updating: choose **Copy policy**.
-8. Open **S3 > scs-lab-site-<your-initials>-4821 > Permissions > Bucket policy > Edit**, paste the policy and choose **Save changes**. It allows the `cloudfront.amazonaws.com` service principal to call `s3:GetObject`, only when `AWS:SourceArn` is your distribution.
-9. Back in CloudFront, wait until **Last modified** changes from **Deploying** to a date (a few minutes). Note the **Distribution domain name**, such as `d111111abcdef8.cloudfront.net`.
+2. **Distribution name:** `scs-lab-site`. Choose **Single website or app**, then **Next**. Skip the optional domain setup with **Next**.
+3. **Specify origin:** **Origin type** **Amazon S3**. For **S3 origin**, choose **Browse S3** and select `scs-lab-site-<your-initials>-4821`.
+4. **Settings:** **Use recommended origin settings**. For an S3 origin this sets up origin access control (OAC), so CloudFront signs its requests to the bucket and viewers are redirected to HTTPS. Choose **Next**.
+5. **Enable security protections:** choose **Do not enable security protections**. You will attach your own web ACL in Step 4. Choose **Next**.
+6. Review and choose **Create distribution**. CloudFront updates the bucket policy for you.
+7. Check it: open **S3 > scs-lab-site-<your-initials>-4821 > Permissions > Bucket policy**. The policy allows the `cloudfront.amazonaws.com` service principal to call `s3:GetObject`, only when `AWS:SourceArn` is your distribution. (If the policy is empty, open the distribution's **Origins** tab, edit the origin, choose **Copy policy** and paste it here.)
+8. Back in CloudFront, wait until **Last modified** changes from **Deploying** to a date (a few minutes). Note the **Distribution domain name**, such as `d111111abcdef8.cloudfront.net`.
+
+Older versions of the console show one long form instead of these steps. If you see it, choose the bucket as **Origin domain**, choose **Origin access control settings (recommended)** with **Create new OAC**, choose **Do not enable security protections**, create the distribution, then use the banner's **Copy policy** to update the bucket policy.
 
 ## Step 3: Confirm CloudFront works and S3 refuses
 
 In CloudShell (use your own domain name and bucket):
 
 ```bash
-curl -s -o /dev/null -w "%{http_code}\n" https://d111111abcdef8.cloudfront.net/
+curl -s -o /dev/null -w "%{http_code}\n" https://d111111abcdef8.cloudfront.net/index.html
 curl -s -o /dev/null -w "%{http_code}\n" https://scs-lab-site-<your-initials>-4821.s3.amazonaws.com/index.html
 ```
 
@@ -54,7 +55,7 @@ Expected output: `200` for CloudFront and `403` for the S3 URL. The bucket is pr
 
 ## Step 4: Create the web ACL
 
-1. Open **WAF & Shield > AWS WAF > Web ACLs** and choose **Create web ACL**. If the console offers a newer guided experience, choose the option to create a web ACL with your own rules.
+1. Open **WAF & Shield**. The newer console calls a web ACL a **protection pack (web ACL)** and offers templates; this lab uses the **standard console**, which you can open from the navigation pane. There, open **Web ACLs** and choose **Create web ACL**.
 2. **Resource type:** **Amazon CloudFront distributions** (CloudFront web ACLs are global). **Name:** `scs-lab-acl`. **CloudWatch metric name:** `scs-lab-acl`.
 3. **Associated AWS resources > Add AWS resources:** select your distribution and choose **Add**. Choose **Next**.
 4. **Add rules > Add managed rule groups > AWS managed rule groups:** turn on **Add to web ACL** for **Core rule set**. Choose **Add rules**.
@@ -78,7 +79,7 @@ Expected output: `200` for CloudFront and `403` for the S3 URL. The bucket is pr
 
 ```bash
 for i in $(seq 1 300); do
-  curl -s -o /dev/null -w "%{http_code}\n" https://d111111abcdef8.cloudfront.net/
+  curl -s -o /dev/null -w "%{http_code}\n" https://d111111abcdef8.cloudfront.net/index.html
 done | sort | uniq -c
 ```
 

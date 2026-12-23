@@ -26,7 +26,7 @@ The more managed the service, the less you operate. But the bottom row never mov
 
 ## The security lifecycle
 
-A useful way to place each control is the lifecycle used by the NIST Cybersecurity Framework:
+A useful way to place each control is the five functions of the NIST Cybersecurity Framework (version 2.0 adds a sixth, Govern, which the governance services below cover):
 
 1. **Identify**: know what accounts, resources and data you have.
 2. **Protect**: stop bad things from happening (identity, network, encryption).

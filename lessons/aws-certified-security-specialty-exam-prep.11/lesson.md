@@ -51,7 +51,7 @@ CloudTrail often reveals the real failing action. An `s3:GetObject` that fails m
 
 ## The IAM Policy Simulator
 
-The **IAM Policy Simulator** tests a user's, group's or role's policies against chosen actions and resources without making real calls. It evaluates identity-based policies and permissions boundaries, and you can add a resource-based policy for supported services and fill in condition values such as the source IP. It shows which statement allowed or denied each action. Check the documentation for which organization policies it includes, and confirm a fix with a real call afterwards.
+The **IAM Policy Simulator** tests a user's, group's or role's policies against chosen actions and resources without making real calls. It evaluates identity-based policies and permissions boundaries, and you can add a resource-based policy for supported services and fill in condition values such as the source IP. It shows which statement allowed or denied each action. It also evaluates the SCPs that apply to the account, but not RCPs, and its results can differ from the live environment, so confirm a fix with a real call afterwards.
 
 CLI version:
 

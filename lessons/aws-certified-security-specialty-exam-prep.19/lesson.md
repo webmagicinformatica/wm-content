@@ -24,6 +24,8 @@ Access is controlled with IAM, so you can let a compliance team download reports
 
 Audit Manager organises evidence; it does **not** decide that you are compliant. Your auditor does that. For an organization, use a delegated administrator account, as with other security services.
 
+**Availability**: since 30 April 2026, Audit Manager no longer accepts new customers and gets no new features or frameworks; existing customers can keep using it. AWS suggests AWS Config conformance packs as the alternative for new setups. The exam guide still names Audit Manager, so know what it does.
+
 ## The difference in one line
 
 | | AWS Artifact | AWS Audit Manager |

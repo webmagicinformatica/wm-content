@@ -9,7 +9,7 @@ A team finds three problems in one week: a bucket that was briefly public, a scr
 | **SSE-S3** | S3 | AES-256. Applied to every new object by default, at no extra cost |
 | **SSE-KMS** | AWS KMS (AWS managed `aws/s3` or a customer managed key) | Key policy control and CloudTrail logs of key use |
 | **DSSE-KMS** | AWS KMS | Dual-layer server-side encryption: two independent layers, for rules that require it |
-| **SSE-C** | You, on every request | S3 uses your key and then discards it; requests must use HTTPS; lose the key and you lose the object |
+| **SSE-C** | You, on every request | S3 uses your key and then discards it; requests must use HTTPS; lose the key and you lose the object. Since April 2026, new buckets block SSE-C until you allow it in the bucket's encryption settings |
 
 **S3 Bucket Keys** cut the cost of SSE-KMS. Without them, S3 calls KMS for a data key for each object. With a Bucket Key, S3 gets a short-lived bucket-level key from KMS and uses it to make data keys, so far fewer KMS requests are made. Turn it on in the bucket's default encryption settings. One side effect: CloudTrail shows the bucket ARN, not the object ARN, as the encryption context.
 

@@ -72,6 +72,8 @@ ORDER BY eventTime
 
 - **Athena** runs the same kind of query over the trail's log files in S3.
 
+CloudTrail Lake is still in the exam guide, but AWS closed it to new customers on 31 May 2026: accounts that already use it keep it, and new accounts use Athena over the trail, or CloudWatch, which AWS names as its replacement.
+
 ## Worked example
 
 The leaked key above belongs to `scs-app`. The responder deactivates it, then queries CloudTrail Lake. The results show `ListBuckets`, then `CreateUser` for a user named `backup-admin` and `CreateAccessKey` for it, all from one unfamiliar IP address. The responder deactivates and deletes the new user's key and the user, deletes the original key, moves the application to an IAM role, and adds secret scanning to the repository.

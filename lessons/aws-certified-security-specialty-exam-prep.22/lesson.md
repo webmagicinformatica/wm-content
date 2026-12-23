@@ -8,7 +8,7 @@ A penetration tester reports that your public API accepted thousands of requests
 |---|---|---|
 | What | One line per request: requester, operation, key, HTTP status, bytes, referrer | A JSON event per API call with full identity details, such as the role session |
 | Delivery | Best effort, often within a few hours | Reliable, usually within minutes |
-| Destination | A target bucket in the same Region and account | Your trail's bucket, CloudWatch Logs, EventBridge, CloudTrail Lake |
+| Destination | A target bucket in the same Region and account | Your trail's bucket, CloudWatch Logs, EventBridge, or CloudTrail Lake (closed to new customers since 31 May 2026) |
 | Cost | No charge for the logs, only storage | Charged per event |
 
 Turn on server access logs on the source bucket and point them at a separate target bucket. The target bucket's policy must allow the **S3 logging service principal** (`logging.s3.amazonaws.com`) to write. Never send a bucket's logs to itself, because each log write creates more logs.

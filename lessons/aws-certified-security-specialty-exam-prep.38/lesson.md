@@ -8,7 +8,7 @@ An online retailer expects its biggest sale of the year. Last year a DDoS attack
 
 ## AWS Shield Advanced
 
-**Shield Advanced** is a paid subscription (a monthly fee with a one-year commitment, plus data transfer charges; check the current pricing page). One subscription covers the accounts in your organization. You choose **protected resources**: CloudFront distributions, Route 53 hosted zones, Global Accelerator accelerators, Application Load Balancers, and Elastic IP addresses (for EC2 instances and Network Load Balancers).
+**Shield Advanced** is a paid subscription (a monthly fee with a one-year commitment, plus data transfer charges; check the current pricing page). You turn it on in each account, but an organization with consolidated billing pays the monthly fee once for all its accounts. You choose **protected resources**: CloudFront distributions, Route 53 hosted zones, Global Accelerator accelerators, Application Load Balancers, and Elastic IP addresses (for EC2 instances and Network Load Balancers).
 
 What it adds beyond Standard:
 

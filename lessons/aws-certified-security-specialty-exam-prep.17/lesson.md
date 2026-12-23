@@ -35,7 +35,7 @@ A **tag policy** is an AWS Organizations management policy that standardises tag
 }
 ```
 
-The important limit: a tag policy checks tags that are **used**. It does **not** make a tag required. A resource created with no `CostCenter` tag is still created; it simply shows as non-compliant in the tag policy's compliance report.
+The important limit: a tag policy checks tags that are **used**. It does **not** stop a resource being created without the tag. A newer setting, `report_required_tag_for`, marks a key as required for chosen resource types, so compliance reports show missing tags and CloudFormation, Terraform or Pulumi checks can warn or fail a deployment. A direct API or console call with no `CostCenter` tag still succeeds.
 
 ## Require tags at creation with an SCP
 

@@ -83,7 +83,7 @@ aws cloudtrail lookup-events \
   --query 'Events[].[EventTime,EventName,EventSource]' --output table
 ```
 
-Remember: Event history covers 90 days of management events and only the Region you are looking at. In a real case you would also check every Region you use, or query CloudTrail Lake or Athena over an organization trail, and look for persistence such as new users or keys.
+Remember: Event history covers 90 days of management events and only the Region you are looking at. In a real case you would also check every Region you use, or query an organization trail with Athena (or CloudTrail Lake, if your account already used it before AWS closed it to new customers in May 2026), and look for persistence such as new users or keys.
 
 You can also ask IAM when the key was last used:
 

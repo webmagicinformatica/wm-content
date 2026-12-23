@@ -30,7 +30,7 @@ For a request inside one account, AWS works through these checks:
 5. **Permissions boundary**, if the user or role has one: must also allow it.
 6. **Session policy**, if the session was created with one: must also allow it.
 
-Two notes. SCPs and RCPs do not affect the organization's **management account**, and they do not restrict service-linked roles. And the interaction between a resource policy and a boundary or session policy has fine detail: a resource policy that names an IAM user or a role session directly is not limited by an implicit deny in a boundary or session policy. Check the policy evaluation logic page when a question depends on it.
+Two notes. SCPs and RCPs do not affect the organization's **management account**, and they do not restrict service-linked roles. And the interaction between a resource policy and a boundary or session policy has fine detail: within one account, a resource policy that names a role session's ARN directly is not limited by an implicit deny in a boundary or session policy, and one that names an IAM user is not limited by that user's boundary. A resource policy that names the role's ARN is limited by both. Check the policy evaluation logic page when a question depends on it.
 
 ## Same account and cross-account
 

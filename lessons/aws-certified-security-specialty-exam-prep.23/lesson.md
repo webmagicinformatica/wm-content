@@ -52,6 +52,8 @@ You choose the sources each consumer can see. A consumer in another account gets
 
 Security Hub tells you what is wrong. Security Lake keeps the raw evidence that explains it.
 
+CloudTrail Lake has been closed to new customers since 31 May 2026; existing customers keep using it. In a new account, query trail logs with Amazon Athena, or use Amazon CloudWatch, which AWS recommends in place of Lake. The exam guide still lists it.
+
 ## Worked example
 
 A company enables Security Lake from its security tooling account, for all accounts, with us-east-1 as the rollup Region. It collects CloudTrail, VPC Flow Logs and Route 53 query logs, and adds its third-party firewall as a custom source that writes OCSF Parquet. Their SIEM has data access and gets SQS notifications. An analyst uses Athena with query access to find denied network activity by source IP:

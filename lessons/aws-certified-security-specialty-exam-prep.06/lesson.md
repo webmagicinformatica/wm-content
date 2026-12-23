@@ -11,11 +11,11 @@ AWS CloudTrail records sign-in and STS activity. **Event history** keeps 90 days
 | `ConsoleLogin` | `signin.amazonaws.com` | `responseElements.ConsoleLogin` is `Success` or `Failure`; `errorMessage` gives the reason, such as `Failed authentication`; `additionalEventData.MFAUsed` shows whether MFA was used |
 | `AssumeRole` | `sts.amazonaws.com` | Who tried to assume which role; an `errorCode` of `AccessDenied` when the trust policy didn't allow it |
 | `AssumeRoleWithSAML` | `sts.amazonaws.com` | A federated sign-in through an IAM SAML provider, with the SAML subject and role |
-| Identity Center sign-in events, such as `UserAuthentication` and `CredentialChallenge` | `signin.amazonaws.com` | Password and MFA steps for users of the Identity Center directory |
+| Identity Center sign-in events: `CredentialChallenge`, `CredentialVerification` and `UserAuthentication` | `signin.amazonaws.com` | Each password, MFA or external IdP step, and a `UserAuthentication` event only when the whole sign-in succeeds |
 
 Two details:
 
-- Sign-in events are recorded in a specific Region. Root user sign-ins are recorded in us-east-1. If you can't find an IAM user's `ConsoleLogin`, check us-east-1 and the Region the sign-in page used.
+- Sign-in events are recorded in a specific Region, and not always the one you work in. CloudTrail records a root user sign-in in us-east-1, us-east-2 or us-west-2. An IAM user sign-in through the global sign-in page is recorded in us-east-1 or, depending on the browser, in another Region such as us-east-2, and a sign-in through a Regional sign-in endpoint in that Region. If an event seems missing, look in those Regions.
 - For a failed sign-in with a user name that doesn't exist, CloudTrail hides the name it was given, so that typed passwords aren't logged by mistake.
 
 From CloudShell:
@@ -76,7 +76,7 @@ Nothing is created, so there is nothing to clean up.
 
 ## Exam tips
 
-- A failed console sign-in is a `ConsoleLogin` event with `Failure` in CloudTrail; check us-east-1 for root user sign-ins.
+- A failed console sign-in is a `ConsoleLogin` event with `Failure` in CloudTrail; if it seems missing, check other Regions (root user sign-ins go to us-east-1, us-east-2 or us-west-2).
 - An expired IdP certificate breaks every SAML sign-in at once; one user failing points to that user's mapping or MFA.
 - "Assigned but sees no account" points to permission set provisioning.
 - AD Connector is a proxy with no trusts; Managed Microsoft AD supports trusts with on-premises AD.

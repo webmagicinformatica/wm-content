@@ -49,7 +49,7 @@ If a question says "least operational overhead" and nothing forces exclusive con
 | Who encrypts | The AWS service | Your application |
 | What the service sees | Plaintext, briefly | Ciphertext only |
 | Effort | Low: a setting or a policy | Higher: code, libraries, key handling |
-| Service features on the data (search, queries, S3 Select) | Work normally | Often unavailable |
+| Service features that read the data (search, queries) | Work normally | Often unavailable |
 
 ## Worked example
 

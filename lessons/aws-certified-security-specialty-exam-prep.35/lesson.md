@@ -37,13 +37,13 @@ From that graph it shows **entity profiles** (for a role, an instance or an IP a
 - **Finding groups**: Detective links related findings and entities into one group, so one attack shows up as one story, not twenty separate alerts.
 - **Investigations** for IAM users and roles: a report of indicators of compromise and the tactics and techniques involved.
 
-Detective needs GuardDuty turned on first, and it only has data from the time you enable it, so it belongs in your preparation. It is managed per Region from a delegated administrator account. It has a 30-day free trial; check the current pricing page for the rest.
+Detective works best with GuardDuty turned on, because GuardDuty findings are one of its core sources, and it only has data from the time you enable it, so it belongs in your preparation. It is managed per Region from a delegated administrator account. It has a 30-day free trial; check the current pricing page for the rest.
 
 ## Correlating across services
 
 Detective answers "what is connected to this?". For other questions you query the logs directly:
 
-- **CloudTrail Lake**: SQL over CloudTrail events across accounts and Regions.
+- **CloudTrail Lake**: SQL over CloudTrail events across accounts and Regions (closed to new customers since 31 May 2026; new accounts use Athena over the trail or CloudWatch).
 - **Amazon Security Lake** with **Athena**: queries over normalised (OCSF) logs from many AWS and third-party sources.
 - **CloudWatch Logs Insights**: fast queries over log groups, such as a trail delivered to CloudWatch Logs or application logs.
 
@@ -71,7 +71,7 @@ Five whys lead to long-term keys used by a build server to assume the role; the 
 
 ## Try it
 
-Detective has a 30-day free trial; it needs GuardDuty already enabled in the account.
+Detective has a 30-day free trial per Region (only the first time you enable it). It works without GuardDuty, but the GuardDuty sample findings in step 1 give it something to show.
 
 1. In the console (us-east-1), open **GuardDuty > Settings** and choose **Generate sample findings** if you still have GuardDuty from the detection labs.
 2. Open **Amazon Detective** and choose **Get started**, then **Enable Amazon Detective**.

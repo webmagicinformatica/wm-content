@@ -28,7 +28,7 @@ An IAM policy that lets the web team start sessions only on instances tagged `Te
     {
       "Effect": "Allow",
       "Action": "ssm:StartSession",
-      "Resource": "arn:aws:ssm:us-east-1::document/SSM-SessionManagerRunShell"
+      "Resource": "arn:aws:ssm:us-east-1:111122223333:document/SSM-SessionManagerRunShell"
     }
   ]
 }

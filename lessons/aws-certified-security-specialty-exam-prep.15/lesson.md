@@ -68,7 +68,7 @@ CloudTrail records console sign-ins. An Amazon EventBridge rule can match them a
 }
 ```
 
-Use the same idea with the break-glass user's name. Many root sign-in events are delivered in us-east-1, so create the rule there as well as in your other Regions.
+Use the same idea with the break-glass user's name. EventBridge only sees events in the Region where CloudTrail records them, and CloudTrail records a root sign-in in us-east-1, us-east-2 or us-west-2, so create the rule in those Regions as well as in the other Regions you use.
 
 ## Try it
 

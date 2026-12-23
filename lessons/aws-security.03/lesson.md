@@ -101,7 +101,7 @@ The team places it before the managed rule groups, runs it in Count for a week, 
 
 ## Try it
 
-1. In the console, open **WAF & Shield > Web ACLs**, choose **Create web ACL**, **Resource type: Regional resources**, Region us-east-1, **Name:** `demo-acl`.
+1. In the console, open **WAF & Shield**. The newer console calls a web ACL a **protection pack (web ACL)**; these steps use the standard console, which you can open from the navigation pane. Open **Web ACLs**, choose **Create web ACL**, **Resource type: Regional resources**, Region us-east-1, **Name:** `demo-acl`.
 2. Add the **Core rule set** managed rule group and a rate-based rule with limit `100`, both with action **Count** (for the rule group, **Override all rule actions** to Count).
 3. Default action **Allow**, then create it without associating a resource, and look at the **Rules** tab and capacity used.
 4. Clean up: select `demo-acl` and **Delete**. A web ACL is billed per month, prorated, so delete it the same day.
