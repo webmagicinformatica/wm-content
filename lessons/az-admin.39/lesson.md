@@ -57,6 +57,10 @@ Put a **CanNotDelete** resource lock on important zones. Deleting a zone deletes
 
 The admin creates the public zone **contoso.com**, adds an **A** record for www, a **CNAME** for blog, and an **alias A record** at the apex pointing to the site's public IP. They test with nslookup against the first Azure name server, then set the four NS records at the registrar. Next, a private zone **corp.internal** is linked to the hub with **auto-registration** and to a spoke for resolution only. Finally, a **CanNotDelete** lock goes on both zones.
 
+## Try it
+
+Create a public zone for a test name you don't own, add an A record for www, then query it with `nslookup www.<zone> <first name server>`. You get an answer even though nothing on the internet is delegated to Azure: you asked the authoritative server directly.
+
 ## Common mistakes
 
 - Forgetting to update NS records at the registrar.
