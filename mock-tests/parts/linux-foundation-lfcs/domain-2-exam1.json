@@ -1,0 +1,254 @@
+[
+  {
+    "exam": 1,
+    "objective": "IPv4/IPv6 and name resolution",
+    "type": "single",
+    "prompt": "On a RHEL 9 host, NetworkManager manages interface `eth1` through the connection profile `eth1`. A task asks you to give it the static address `192.0.2.10/24`, gateway `192.0.2.1` and DNS server `192.0.2.53`, now and after reboots. Which commands do that?",
+    "options": [
+      "```\nnmcli connection modify eth1 ipv4.method manual ipv4.addresses 192.0.2.10/24 ipv4.gateway 192.0.2.1 ipv4.dns 192.0.2.53\nnmcli connection up eth1\n```",
+      "```\nip addr add 192.0.2.10/24 dev eth1\nip route add default via 192.0.2.1\necho \"nameserver 192.0.2.53\" > /etc/resolv.conf\n```",
+      "```\nnmcli device modify eth1 ipv4.method manual ipv4.addresses 192.0.2.10/24 ipv4.gateway 192.0.2.1 ipv4.dns 192.0.2.53\n```",
+      "```\nnmcli connection modify eth1 ipv4.method auto ipv4.dns 192.0.2.53\nnmcli connection up eth1\n```"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`nmcli connection modify` saves the settings in the connection profile, so they survive reboots, and `nmcli connection up` activates the changed profile now. `ipv4.method manual` turns off DHCP for IPv4.\n\n- `ip addr` and `ip route` change only the running kernel, and NetworkManager rewrites `/etc/resolv.conf`; all of it is lost at the next reboot or reconnect.\n- `nmcli device modify` changes the active device only, not the saved profile.\n- `ipv4.method auto` uses DHCP, so the host gets no static address.",
+    "references": [
+      {
+        "title": "RHEL 9: Configuring and managing networking",
+        "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_networking/index"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "IPv4/IPv6 and name resolution",
+    "type": "single",
+    "prompt": "On a Rocky Linux 9 host whose `/etc/resolv.conf` lists the company's DNS servers, you add the line `10.0.0.20  db.internal` to `/etc/hosts`. `getent hosts db.internal` returns `10.0.0.20`, but `dig db.internal` returns no answer. What is the most likely cause?",
+    "options": [
+      "`dig` queries DNS servers directly and never reads `/etc/hosts`, so the entry is fine for normal programs.",
+      "The entry is in the wrong order; in `/etc/hosts` the host name must come before the IP address.",
+      "The `hosts:` line in `/etc/nsswitch.conf` lists `dns` before `files`, so `/etc/hosts` is never read.",
+      "`/etc/hosts` accepts only fully qualified names, so a name such as `db.internal` is skipped."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Programs that use the system resolver (`getent`, `ping`, `ssh`, most services) follow `/etc/nsswitch.conf`, which includes `files`, so they see `/etc/hosts`. `dig` is a DNS tool that sends queries straight to a name server, so it never sees `/etc/hosts` entries.\n\n- The address comes first in `/etc/hosts`, and `getent` already proves the entry works.\n- With `dns` before `files`, `getent` would still fall back to `/etc/hosts` when DNS has no answer; that wouldn't change what `dig` shows.\n- `/etc/hosts` accepts short and qualified names alike. (On Ubuntu, `dig` asks the local `systemd-resolved` stub at `127.0.0.53`, which does answer from `/etc/hosts`; that is why the host here matters.)",
+    "references": [
+      {
+        "title": "hosts(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/hosts.5.html"
+      },
+      {
+        "title": "nsswitch.conf(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/nsswitch.conf.5.html"
+      },
+      {
+        "title": "getent(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/getent.1.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Time synchronization",
+    "type": "single",
+    "prompt": "On a RHEL 9 host, a task asks you to make `chronyd` synchronize with the time server `ntp.example.com`, also after reboots. Which change does that?",
+    "options": [
+      "Add `server ntp.example.com iburst` to `/etc/chrony.conf`, then run `systemctl restart chronyd`.",
+      "Run `chronyc add server ntp.example.com iburst`, then list the result with `chronyc sources`.",
+      "Run `timedatectl set-ntp ntp.example.com`, then check the result with `timedatectl status`.",
+      "Add `server ntp.example.com iburst` to `/etc/ntp.conf`, then run `systemctl restart chronyd`."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`chronyd` reads its sources from `/etc/chrony.conf` on RHEL (on Ubuntu, `/etc/chrony/chrony.conf` or a file in `/etc/chrony/sources.d/`, with the service named `chrony`). After the restart, `chronyc sources` shows the server, and `^*` marks the one in use.\n\n- `chronyc add server` adds a source to the running daemon only; it is gone after a restart.\n- `timedatectl set-ntp` takes `true` or `false` to switch time synchronization on or off; it does not take a server name.\n- `/etc/ntp.conf` belongs to the old `ntpd` and is not read by `chronyd`.",
+    "references": [
+      {
+        "title": "chrony.conf documentation",
+        "url": "https://chrony-project.org/doc/4.6/chrony.conf.html"
+      },
+      {
+        "title": "chronyc documentation",
+        "url": "https://chrony-project.org/doc/4.6/chronyc.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Network monitoring and troubleshooting",
+    "type": "multiple",
+    "prompt": "As root on host `node2`, you need to find out which process is listening on TCP port `8443`. Which TWO commands show that? (Choose two.)",
+    "options": [
+      "`ss -tlnp | grep ':8443'`",
+      "`lsof -iTCP:8443 -sTCP:LISTEN`",
+      "`ss -tln | grep ':8443'`",
+      "`ip -s link show`",
+      "`ip route show table all`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "`ss -tlnp` lists listening (`-l`) TCP (`-t`) sockets with numeric ports (`-n`) and the owning process (`-p`, which needs root to show other users' processes). `lsof -iTCP:8443 -sTCP:LISTEN` lists the processes that hold a listening TCP socket on that port.\n\n- Without `-p`, `ss` shows that the port is open but not which process owns it.\n- `ip -s link` shows interface counters, and `ip route` shows routes; neither shows sockets.",
+    "references": [
+      {
+        "title": "ss(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/ss.8.html"
+      },
+      {
+        "title": "lsof(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/lsof.8.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "OpenSSH server and client",
+    "type": "single",
+    "prompt": "A task on host `node1` says that `root` may log in over SSH with a key but never with a password, while other users keep password logins. Which line in `/etc/ssh/sshd_config.d/00-root.conf`, followed by `sshd -t` and a reload of the SSH service, meets the task?",
+    "options": [
+      "`PermitRootLogin prohibit-password`",
+      "`PermitRootLogin no`",
+      "`PasswordAuthentication no`",
+      "`PermitRootLogin forced-commands-only`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`prohibit-password` lets `root` log in with public keys (and other non-password methods) but not with a password. Current Ubuntu and RHEL configurations include `sshd_config.d/*.conf` near the top of `sshd_config`, and for most keywords the first value found wins, so the drop-in takes effect; the `00-` name sorts it before other drop-ins (the RHEL 9 installer can add `01-permitrootlogin.conf`).\n\n- `PermitRootLogin no` blocks root logins with keys too.\n- `PasswordAuthentication no` removes password logins for every user.\n- `forced-commands-only` allows root key logins only for keys that carry a `command=` option, so a normal key login is refused.",
+    "references": [
+      {
+        "title": "sshd_config(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/sshd_config.5.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Packet filtering, port redirection and NAT",
+    "type": "multiple",
+    "prompt": "On a Rocky Linux 9 host using firewalld, a task asks you to allow HTTPS in the default zone, now and after reboots. Which TWO command sequences meet the task? (Choose two.)",
+    "options": [
+      "`firewall-cmd --permanent --add-service=https`, then `firewall-cmd --reload`",
+      "`firewall-cmd --add-service=https`, then `firewall-cmd --runtime-to-permanent`",
+      "`firewall-cmd --add-service=https`, then `firewall-cmd --reload`",
+      "`firewall-cmd --permanent --add-service=https`, then `firewall-cmd --list-services`",
+      "`firewall-cmd --permanent --add-port=https`, then `firewall-cmd --reload`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "firewalld has a runtime and a permanent configuration. Changing the permanent one and reloading makes it active; changing the runtime one and saving it with `--runtime-to-permanent` makes it persistent. Both end with HTTPS allowed now and after a reboot.\n\n- `--reload` replaces the runtime configuration with the permanent one, so a runtime-only change is lost.\n- `--permanent` without a reload doesn't change the running firewall, and `--list-services` shows the runtime configuration.\n- `--add-port=` needs a port and protocol such as `443/tcp`; `https` alone is not accepted.",
+    "references": [
+      {
+        "title": "RHEL 9: Configuring firewalls and packet filters",
+        "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_firewalls_and_packet_filters/index"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Packet filtering, port redirection and NAT",
+    "type": "single",
+    "prompt": "On a Rocky Linux 9 host using firewalld, an application listens on TCP port `8081`. A task asks you to redirect connections that arrive on TCP port `80` to local port `8081` in the default zone, persistently. Which command, followed by `firewall-cmd --reload`, does that?",
+    "options": [
+      "`firewall-cmd --permanent --add-forward-port=port=80:proto=tcp:toport=8081`",
+      "`firewall-cmd --permanent --add-forward-port=port=8081:proto=tcp:toport=80`",
+      "`firewall-cmd --permanent --add-port=80-8081/tcp`",
+      "`firewall-cmd --permanent --add-masquerade`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A forward port rule redirects traffic arriving on `port=` to `toport=` (and to `toaddr=` if given; without it the target is the local host). Check it with `firewall-cmd --list-forward-ports`.\n\n- Swapping the numbers redirects port 8081 to port 80, the opposite of the task.\n- `--add-port=80-8081/tcp` opens a range of ports but redirects nothing.\n- Masquerading rewrites the source address of routed traffic (source NAT); it does not change the destination port.",
+    "references": [
+      {
+        "title": "RHEL 9: Configuring firewalls and packet filters",
+        "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_firewalls_and_packet_filters/index"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Static routing",
+    "type": "single",
+    "prompt": "On a RHEL 9 host, the network `10.20.0.0/16` is reachable through the router `192.0.2.254` on the connection `eth1`. A task asks you to add that route so it survives reboots, without changing the default route. Which commands do that?",
+    "options": [
+      "```\nnmcli connection modify eth1 +ipv4.routes \"10.20.0.0/16 192.0.2.254\"\nnmcli connection up eth1\n```",
+      "```\nip route add 10.20.0.0/16 via 192.0.2.254 dev eth1\nip route show 10.20.0.0/16\n```",
+      "```\nnmcli connection modify eth1 ipv4.gateway 192.0.2.254\nnmcli connection up eth1\n```",
+      "```\nnmcli connection modify eth1 +ipv4.routes \"192.0.2.254 10.20.0.0/16\"\nnmcli connection up eth1\n```"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`ipv4.routes` takes the destination prefix followed by the next hop, and `+` adds the route to any existing ones. Stored in the profile, it is applied whenever the connection comes up; `ip route` then shows it.\n\n- `ip route add` changes only the running routing table, so the route is gone after a reboot.\n- `ipv4.gateway` sets the default gateway, which the task says must not change.\n- With the next hop first and the prefix second, the value is invalid.",
+    "references": [
+      {
+        "title": "RHEL 9: Configuring and managing networking",
+        "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_networking/index"
+      },
+      {
+        "title": "ip-route(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/ip-route.8.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Bridges and bonds",
+    "type": "single",
+    "prompt": "Host `node4` has two network cards connected to two separate switches that have no link aggregation configured. A task asks you to bond them so that only one link carries traffic at a time and the other takes over when it fails. Which bonding mode fits?",
+    "options": [
+      "`active-backup`",
+      "`802.3ad`",
+      "`balance-rr`",
+      "`balance-xor`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "In `active-backup` mode only one port is active, and the bond fails over to another when link monitoring (`miimon`) detects a failure; the switches need no special configuration. With NetworkManager: `nmcli connection add type bond con-name bond0 ifname bond0 bond.options \"mode=active-backup,miimon=100\"`, then add the two ports to it.\n\n- `802.3ad` needs LACP configured on the switch.\n- `balance-rr` and `balance-xor` send traffic over both links at once and need the switch ports grouped together.",
+    "references": [
+      {
+        "title": "Linux Ethernet bonding driver",
+        "url": "https://docs.kernel.org/networking/bonding.html"
+      },
+      {
+        "title": "RHEL 9: Configuring and managing networking",
+        "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_networking/index"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Reverse proxies and load balancers",
+    "type": "single",
+    "prompt": "On host `lb1`, a task asks you to configure nginx to spread HTTP requests on port 80 across two application servers, `10.0.0.11:3000` and `10.0.0.12:3000`. Which configuration in the `http` context does that?",
+    "options": [
+      "```\nupstream app {\n    server 10.0.0.11:3000;\n    server 10.0.0.12:3000;\n}\nserver {\n    listen 80;\n    location / {\n        proxy_pass http://app;\n    }\n}\n```",
+      "```\nupstream app {\n    server 10.0.0.11:3000;\n    server 10.0.0.12:3000;\n}\nserver {\n    listen 80;\n    location / {\n        proxy_pass app;\n    }\n}\n```",
+      "```\nserver {\n    listen 80;\n    upstream app {\n        server 10.0.0.11:3000;\n        server 10.0.0.12:3000;\n    }\n    location / {\n        proxy_pass http://app;\n    }\n}\n```",
+      "```\nserver {\n    listen 80;\n    location / {\n        proxy_pass http://10.0.0.11:3000;\n        proxy_pass http://10.0.0.12:3000;\n    }\n}\n```"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "An `upstream` block in the `http` context defines a group of servers, and `proxy_pass http://app;` sends requests to that group, round-robin by default. Check the syntax with `nginx -t` before reloading.\n\n- `proxy_pass` needs a URL with a scheme, so `proxy_pass app;` is rejected.\n- `upstream` is allowed only in the `http` context, not inside a `server` block.\n- `proxy_pass` may appear only once in a `location`; nginx rejects the duplicate.",
+    "references": [
+      {
+        "title": "nginx: ngx_http_upstream_module",
+        "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html"
+      },
+      {
+        "title": "nginx: ngx_http_proxy_module",
+        "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html"
+      }
+    ]
+  }
+]

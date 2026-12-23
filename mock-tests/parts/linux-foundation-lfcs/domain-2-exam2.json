@@ -1,0 +1,258 @@
+[
+  {
+    "exam": 2,
+    "objective": "IPv4/IPv6 and name resolution",
+    "type": "single",
+    "prompt": "On an Ubuntu 24.04 server, a task asks you to give `enp1s0` the static addresses `192.0.2.20/24` and `2001:db8:10::20/64`, with the default gateways `192.0.2.1` and `2001:db8:10::1`. Which file in `/etc/netplan/`, applied with `netplan apply`, does that?",
+    "options": [
+      "```yaml\nnetwork:\n  version: 2\n  ethernets:\n    enp1s0:\n      addresses:\n        - 192.0.2.20/24\n        - \"2001:db8:10::20/64\"\n      routes:\n        - to: default\n          via: 192.0.2.1\n        - to: default\n          via: \"2001:db8:10::1\"\n```",
+      "```yaml\nnetwork:\n  version: 2\n  ethernets:\n    enp1s0:\n      addresses:\n        - 192.0.2.20\n        - \"2001:db8:10::20\"\n      routes:\n        - to: default\n          via: 192.0.2.1\n        - to: default\n          via: \"2001:db8:10::1\"\n```",
+      "```yaml\nnetwork:\n  version: 2\n  ethernets:\n    enp1s0:\n      addresses: [192.0.2.20/24]\n      addresses6: [\"2001:db8:10::20/64\"]\n      routes:\n        - to: default\n          via: 192.0.2.1\n        - to: default\n          via: \"2001:db8:10::1\"\n```",
+      "```yaml\nnetwork:\n  version: 2\n  ethernets:\n    enp1s0:\n      addresses:\n        - 192.0.2.20/24\n        - \"2001:db8:10::20/64\"\n      routes:\n        - to: default\n          gateway: 192.0.2.1\n        - to: default\n          gateway: \"2001:db8:10::1\"\n```"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Netplan takes IPv4 and IPv6 addresses in one `addresses` list, each with its prefix length, and default routes as `routes` entries with `to: default` and `via:`. `netplan try` or `netplan apply` activates the file, and `ip -6 addr` and `ip -6 route` confirm the result.\n\n- Addresses without a prefix length are rejected.\n- There is no `addresses6` key; IPv6 addresses go in `addresses`.\n- A route's next hop is set with `via:`; `gateway:` is not a route key.",
+    "references": [
+      {
+        "title": "Netplan YAML configuration reference",
+        "url": "https://netplan.readthedocs.io/en/stable/netplan-yaml/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "IPv4/IPv6 and name resolution",
+    "type": "single",
+    "prompt": "On host `node2`, `/etc/hosts` contains `10.0.0.30  app.example.com`, but `getent hosts app.example.com` returns the public address from DNS instead. Which line in `/etc/nsswitch.conf` explains this?",
+    "options": [
+      "`hosts: dns files`",
+      "`hosts: files dns`",
+      "`hosts: files myhostname dns`",
+      "`networks: dns files`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The `hosts:` line sets the order in which sources are asked; the first one that returns an answer wins. With `dns` first, the DNS answer is used and `/etc/hosts` is only read when DNS finds nothing. Putting `files` first fixes it.\n\n- `files dns` and `files myhostname dns` both read `/etc/hosts` first and would return `10.0.0.30`.\n- The `networks:` line controls network names, not host names.",
+    "references": [
+      {
+        "title": "nsswitch.conf(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/nsswitch.conf.5.html"
+      },
+      {
+        "title": "getent(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/getent.1.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Time synchronization",
+    "type": "multiple",
+    "prompt": "After configuring chrony on host `node3`, a task asks you to confirm that the system clock is actually synchronized to a time server. Which TWO commands show that? (Choose two.)",
+    "options": [
+      "`chronyc tracking`",
+      "`timedatectl status`",
+      "`chronyc makestep`",
+      "`hwclock --show`",
+      "`date --utc`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "`chronyc tracking` shows the reference server in use, the current offset and `Leap status : Normal` once chronyd is synchronized. `timedatectl status` shows `System clock synchronized: yes` when the kernel's clock is marked as synchronized.\n\n- `chronyc makestep` steps the clock to correct an offset; it changes the time rather than confirming synchronization.\n- `hwclock --show` reads the hardware real-time clock.\n- `date` prints the time but says nothing about its source.",
+    "references": [
+      {
+        "title": "chronyc documentation",
+        "url": "https://chrony-project.org/doc/4.6/chronyc.html"
+      },
+      {
+        "title": "timedatectl (systemd documentation)",
+        "url": "https://www.freedesktop.org/software/systemd/man/latest/timedatectl.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Network monitoring and troubleshooting",
+    "type": "single",
+    "prompt": "From host `app1`, `nc -zv 10.0.0.20 5432` immediately prints `Connection refused`, while `ping 10.0.0.20` works. What is the most likely cause?",
+    "options": [
+      "Nothing on `10.0.0.20` listens on TCP port 5432, so that host answers the connection with a reset.",
+      "A firewall between the hosts silently drops TCP packets to port 5432 without sending any reply.",
+      "There is no route from `app1` to `10.0.0.20`, so the kernel refuses to open the connection.",
+      "DNS cannot resolve the name `10.0.0.20`, so `nc` cannot work out which host to connect to."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "\"Connection refused\" means a TCP reset came back: the host is reachable but no socket listens on that port (or a firewall rule rejects with a TCP reset). On `10.0.0.20`, `ss -tln` shows whether the database listens on 5432, and on which address.\n\n- A firewall that drops packets makes the connection hang until it times out.\n- A missing route gives \"No route to host\" or \"Network is unreachable\", and `ping` would fail as well.\n- `10.0.0.20` is an IP address, so no DNS lookup is involved.",
+    "references": [
+      {
+        "title": "connect(2) manual page",
+        "url": "https://man7.org/linux/man-pages/man2/connect.2.html"
+      },
+      {
+        "title": "tcp(7) manual page",
+        "url": "https://man7.org/linux/man-pages/man7/tcp.7.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "OpenSSH server and client",
+    "type": "single",
+    "prompt": "User `deploy` copied a public key into `~deploy/.ssh/authorized_keys` on host `node1`, but `ssh` still asks for a password. The server's log shows `Authentication refused: bad ownership or modes for directory /home/deploy`. Which fix is most likely to work?",
+    "options": [
+      "Run `chmod go-w /home/deploy`, because the server rejects home directories others can write to.",
+      "Set `PasswordAuthentication no` in the server's configuration so that it has to accept the key.",
+      "Run `chmod 644 ~deploy/.ssh/authorized_keys` so that the SSH server can read the key file.",
+      "Run `ssh-keygen -A` to create any missing host keys, then restart the SSH service."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "With `StrictModes yes` (the default), `sshd` ignores `authorized_keys` when the home directory, `~/.ssh` or the file can be written by other users. Removing group and other write permission from `/home/deploy` lets key authentication work; keep `~/.ssh` at `700` and the file at `600`.\n\n- Turning off password logins doesn't make a refused key acceptable; the user just can't log in at all.\n- The log complains about the home directory, so changing the key file's mode does not help.\n- Host keys identify the server; they play no part in checking a user's key.",
+    "references": [
+      {
+        "title": "sshd_config(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/sshd_config.5.html"
+      },
+      {
+        "title": "sshd(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/sshd.8.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "OpenSSH server and client",
+    "type": "multiple",
+    "prompt": "Host `app1.internal.example.com` accepts SSH only from the bastion `bastion.example.com`, where you log in as `admin`. From your workstation you must log in to `app1` as `deploy` through the bastion. Which TWO approaches do that? (Choose two.)",
+    "options": [
+      "`ssh -J admin@bastion.example.com deploy@app1.internal.example.com`",
+      "In `~/.ssh/config`:\n```\nHost app1\n    HostName app1.internal.example.com\n    User deploy\n    ProxyJump admin@bastion.example.com\n```\nthen `ssh app1`",
+      "`ssh -A admin@bastion.example.com deploy@app1.internal.example.com`",
+      "`ssh -D 1080 admin@bastion.example.com`, then `ssh deploy@app1.internal.example.com`",
+      "In `~/.ssh/config`:\n```\nHost app1\n    HostName app1.internal.example.com\n    User deploy\n    ForwardAgent yes\n```\nthen `ssh app1`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "`ssh -J` and the `ProxyJump` keyword connect to the bastion first and tunnel the connection to `app1` through it, so `app1` sees a connection from the bastion.\n\n- With `-A`, the last argument is run as a **command** on the bastion; it does not open a session on `app1`.\n- `-D` starts a SOCKS proxy, but the second `ssh` doesn't use it and connects directly.\n- `ForwardAgent` forwards your key agent but still connects straight to `app1`, which refuses it.",
+    "references": [
+      {
+        "title": "ssh(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/ssh.1.html"
+      },
+      {
+        "title": "ssh_config(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/ssh_config.5.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Packet filtering, port redirection and NAT",
+    "type": "single",
+    "prompt": "Host `node2` uses an nftables table `inet filter` with a chain `input` whose policy is `drop`. A task asks you to allow incoming SSH connections. Which command adds a correct rule?",
+    "options": [
+      "`nft add rule inet filter input tcp dport 22 accept`",
+      "`nft add rule inet filter input dport 22 accept`",
+      "`nft add rule inet filter input tcp dport 22 allow`",
+      "`nft add rule ip filter input tcp dport 22 accept`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A rule names the family, table and chain, then matches (`tcp dport 22`) and a verdict (`accept`). To keep it after a reboot, save it in the file loaded by `nftables.service` (`/etc/nftables.conf` on Ubuntu, a file included from `/etc/sysconfig/nftables.conf` on RHEL).\n\n- `dport` needs a protocol in front of it, such as `tcp`; on its own it is a syntax error.\n- `allow` is not an nftables verdict; the verdict is `accept`.\n- `ip filter` is a different table from `inet filter`, so the command fails or changes the wrong table.",
+    "references": [
+      {
+        "title": "nftables wiki: Quick reference",
+        "url": "https://wiki.nftables.org/wiki-nftables/index.php/Quick_reference-nftables_in_10_minutes"
+      },
+      {
+        "title": "nftables wiki: Simple rule management",
+        "url": "https://wiki.nftables.org/wiki-nftables/index.php/Simple_rule_management"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Packet filtering, port redirection and NAT",
+    "type": "single",
+    "prompt": "Host `gw1` routes traffic from the private network `10.10.0.0/24` on `eth1` to the internet on `eth0`. Its nftables ruleset is:\n\n```\ntable ip nat {\n    chain postrouting {\n        type nat hook postrouting priority srcnat; policy accept;\n        oifname \"eth0\" masquerade\n    }\n}\n```\n\nClients can ping `gw1` but nothing beyond it. What is the most likely cause?",
+    "options": [
+      "`net.ipv4.ip_forward` is `0`, so the kernel does not forward packets between interfaces.",
+      "`masquerade` only works in a `prerouting` chain, where source addresses are rewritten.",
+      "The rule must match `iifname \"eth1\"`, because NAT rules match the incoming interface.",
+      "NAT needs a table in the `inet` family; the kernel ignores `nat` tables in the `ip` family."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Masquerading only rewrites packets that the host forwards. With `net.ipv4.ip_forward = 0` the kernel drops packets that are not addressed to it, so nothing is routed; set it to `1` in a file in `/etc/sysctl.d/` and apply it with `sysctl --system`.\n\n- Source NAT belongs in `postrouting`, which is where this rule already is.\n- `oifname \"eth0\"` is the usual match for masquerading traffic leaving on the outside interface.\n- `ip` family `nat` tables work; `inet` is optional.",
+    "references": [
+      {
+        "title": "nftables wiki: Performing Network Address Translation (NAT)",
+        "url": "https://wiki.nftables.org/wiki-nftables/index.php/Performing_Network_Address_Translation_(NAT)"
+      },
+      {
+        "title": "IP sysctl (kernel documentation)",
+        "url": "https://docs.kernel.org/networking/ip-sysctl.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Bridges and bonds",
+    "type": "single",
+    "prompt": "On an Ubuntu server, a task asks you to create the bridge `br0` on top of `enp2s0` for virtual machines, with the host's address `192.0.2.30/24` on the bridge. Which Netplan configuration is correct?",
+    "options": [
+      "```yaml\nnetwork:\n  version: 2\n  ethernets:\n    enp2s0:\n      dhcp4: false\n  bridges:\n    br0:\n      interfaces: [enp2s0]\n      addresses: [192.0.2.30/24]\n```",
+      "```yaml\nnetwork:\n  version: 2\n  ethernets:\n    enp2s0:\n      addresses: [192.0.2.30/24]\n  bridges:\n    br0:\n      interfaces: [enp2s0]\n```",
+      "```yaml\nnetwork:\n  version: 2\n  ethernets:\n    enp2s0:\n      dhcp4: false\n  bonds:\n    br0:\n      interfaces: [enp2s0]\n      addresses: [192.0.2.30/24]\n```",
+      "```yaml\nnetwork:\n  version: 2\n  ethernets:\n    enp2s0:\n      dhcp4: false\n  bridges:\n    br0:\n      members: [enp2s0]\n      addresses: [192.0.2.30/24]\n```"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The physical interface becomes a port of the bridge (listed under `interfaces`) and carries no address of its own; the host's address goes on `br0`. `bridge link` or `ip -br addr` confirms the result.\n\n- An address on a port that belongs to a bridge doesn't work, because the bridge takes over the port's traffic.\n- `bonds` creates a bond (link aggregation), not a bridge.\n- Netplan lists a bridge's ports under `interfaces`; `members` is not a key.",
+    "references": [
+      {
+        "title": "Netplan YAML configuration reference",
+        "url": "https://netplan.readthedocs.io/en/stable/netplan-yaml/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Reverse proxies and load balancers",
+    "type": "single",
+    "prompt": "On a RHEL 9 host with SELinux enforcing, nginx proxies requests to `http://10.0.0.11:3000`. Clients get `502 Bad Gateway`, and the nginx error log shows `connect() to 10.0.0.11:3000 failed (13: Permission denied) while connecting to upstream`. Which command fixes this persistently?",
+    "options": [
+      "`setsebool -P httpd_can_network_connect on`",
+      "`setsebool httpd_can_network_connect on`",
+      "`firewall-cmd --permanent --add-port=3000/tcp`",
+      "`restorecon -Rv /etc/nginx`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "nginx runs in the `httpd_t` SELinux domain, which by default may not open outgoing connections to arbitrary ports. The boolean `httpd_can_network_connect` allows it, and `-P` writes the change to the policy so it survives reboots.\n\n- Without `-P`, the boolean changes only until the next reboot.\n- Opening port 3000 in the proxy's firewall affects incoming traffic; the denial is SELinux blocking an outgoing connection.\n- `restorecon` fixes file labels; the problem is a network permission, not a file label.",
+    "references": [
+      {
+        "title": "RHEL 9: Using SELinux",
+        "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/using_selinux/index"
+      },
+      {
+        "title": "nginx: ngx_http_proxy_module",
+        "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html"
+      }
+    ]
+  }
+]
