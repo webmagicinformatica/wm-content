@@ -44,7 +44,7 @@ In Claude Code these are `allow`, `ask` and `deny` rules under `permissions` in 
 }
 ```
 
-The rule syntax changes from time to time, so check the current Claude Code permissions documentation. Also check what a file rule covers: a rule for the agent's own file-reading tool may not stop a shell command such as `cat .env`. That is one more reason to add a sandbox and keep real secrets out of reach. Other tools have their own forms of allow and deny lists; the idea is the same.
+The rule syntax changes from time to time, so check the current Claude Code permissions documentation. Also check what a file rule covers. Claude Code applies a `Read` deny rule to its own file tools and to simple shell commands it recognises, such as `cat .env`, but a command that reads files indirectly, such as a Python script that opens the file itself, can still get past it. That is one more reason to add a sandbox and keep real secrets out of reach. Other tools have their own forms of allow and deny lists; the idea is the same.
 
 ## Layer 3: sandboxes
 
@@ -53,7 +53,7 @@ A sandbox limits what the agent's commands can reach, even if a rule or an appro
 - **Separate environments**: a dev container, a GitHub Codespace or a virtual machine. If something goes wrong, you delete it and start again.
 - **The tools' own sandboxing**, which limits file and network access. Codex CLI has sandbox modes (`read-only`, `workspace-write` and `danger-full-access`). Claude Code has a `/sandbox` command that turns on its own sandboxing for commands.
 
-Vendors say their built-in sandboxes are **not a full security boundary**. So layer them: tool sandboxing inside a disposable environment, with rules and approvals on top.
+Treat a built-in sandbox as one layer, **not a full security boundary**. So layer them: tool sandboxing inside a disposable environment, with rules and approvals on top.
 
 ## Layer 4: credentials
 
@@ -85,7 +85,7 @@ You need a repository on a branch and Claude Code, or another agent with allow a
 
 1. Create a file `.env` with `DEMO_KEY=not-a-real-key` and check that `.gitignore` lists `.env`.
 2. Add the `.claude/settings.json` above (or your tool's equivalent).
-3. Start the agent and ask it to read `.env`. Its file-reading tool should be blocked by the deny rule. If it tries a shell command such as `cat .env` instead, refuse that approval.
+3. Start the agent and ask it to read `.env`. The read should be blocked by the deny rule. If it then tries another way, such as a script that opens the file, refuse that approval.
 4. Ask it to run the tests. It should run them without asking.
 5. Clean up: delete `.env` and the settings file if you don't want to keep them.
 

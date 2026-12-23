@@ -4,7 +4,7 @@ It's late on a Friday and your backlog holds a dozen small issues: a missing tes
 
 ## What a cloud agent is
 
-A **cloud agent** (also called a **background agent**) is a coding agent that runs in a hosted environment instead of on your own machine. You give it a task, usually an issue. It gets a fresh copy of the repository, creates its own branch, edits code, runs commands and tests, and opens a pull request. You don't watch it work. You review what it produced.
+A **cloud agent** (also called a **background agent**) is a coding agent that runs in a hosted environment instead of on your own machine. You give it a task, usually an issue. It gets a fresh copy of the repository, creates its own branch, edits code, runs commands and tests, and opens a pull request, often as a draft while it is still working. You don't watch it work. You review what it produced.
 
 Some examples as of late 2026:
 
@@ -47,7 +47,7 @@ If you would need a conversation to explain the task to a new teammate, the issu
 
 Each task starts in a fresh environment, so it has to be prepared:
 
-- **A setup file or script installs dependencies.** For GitHub Copilot cloud agent this is a workflow file in your repository, `.github/workflows/copilot-setup-steps.yml`. OpenAI Codex cloud and Claude Code on the web use a setup script in the environment settings.
+- **A setup file or script installs dependencies.** When GitHub Copilot cloud agent runs on GitHub Actions, this is a workflow file in your repository, `.github/workflows/copilot-setup-steps.yml`, with a single job named `copilot-setup-steps`, on the default branch. Its other environments, such as the cloud sandbox, are set up differently. OpenAI Codex cloud and Claude Code on the web use a setup script in the environment settings. Check each tool's documentation for the current options.
 - **Network access is restricted by design.** Outside hosts are blocked or limited unless you allow them.
 - **Secrets are restricted too.** The agent sees only the secrets you deliberately give it, not your normal deployment secrets. This limits the damage if the agent is confused or misled by text it reads.
 - **Every step is logged.** The session log shows the commands it ran and why.

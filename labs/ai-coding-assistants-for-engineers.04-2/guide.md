@@ -51,7 +51,10 @@
    ```
 
 6. Copilot CLI asks whether you trust the files in this folder. Choose the option that trusts the folder **for this session only**, not the one that remembers it for future sessions.
-7. Sign in: type `/login` and press Enter. Follow the prompts: it shows a one-time code and a github.com address. Open the address in a new browser tab, enter the code and authorise GitHub Copilot CLI. Back in the terminal, it confirms you are signed in.
+7. Sign in: type `/login` and press Enter. If it asks which kind of account, choose **GitHub.com**. In a Codespace it uses the device code flow: it shows a one-time code and a github.com address. Open the address in a new browser tab, enter the code and authorise GitHub Copilot CLI. Back in the terminal, it confirms you are signed in.
+8. Check which account it uses: type `/user` and press Enter. It should show your own GitHub account.
+
+   Why this matters: a Codespace sets a `GITHUB_TOKEN` environment variable for its own use, and Copilot CLI normally prefers a token from an environment variable over your `/login`. In a Codespace, GitHub's docs make an exception for that built-in token, so your `/login` account wins. If `/user` shows something unexpected, or Copilot CLI reports that it has no Copilot access, exit with `/exit`, check `echo $GH_TOKEN $COPILOT_GITHUB_TOKEN`, and if either is set, run `unset GH_TOKEN COPILOT_GITHUB_TOKEN` in that terminal before you start `copilot` again.
 
 The menus and wording in Copilot CLI change between versions; if what you see differs, check the GitHub Copilot CLI documentation.
 

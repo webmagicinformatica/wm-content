@@ -6,7 +6,7 @@ You have typed the same long prompt a dozen times: "Write pytest tests for this 
 
 A custom command is a saved prompt you run by name. Examples:
 
-- **Copilot prompt files**: older `.prompt.md` files you run from chat by name.
+- **Copilot prompt files**: `.prompt.md` files you run from chat by name.
 - **Gemini CLI custom commands**: saved prompts you run as slash commands.
 
 They are simple and predictable: you choose when to run one. Several tools now fold custom commands into skills. Claude Code, for example, merged its custom slash commands into skills.

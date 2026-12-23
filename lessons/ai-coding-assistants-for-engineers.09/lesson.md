@@ -39,7 +39,7 @@ Once you know one terminal agent, the others feel familiar:
 
 - **An instruction file.** A Markdown file in the repository tells the agent how your project works: how to run tests, style rules, what not to touch. Codex CLI and Copilot CLI read `AGENTS.md`; Claude Code reads `CLAUDE.md` (and `AGENTS.md` when there is no `CLAUDE.md`); Gemini CLI reads `GEMINI.md`.
 - **Slash commands.** Commands that start with `/` control the session rather than ask the model. For example, Copilot CLI uses `/login` to sign in.
-- **Approval or permission modes.** They set how much the agent may do without asking. Claude Code has modes such as `default` (asks first), `acceptEdits` (edits without asking, still asks for commands) and `plan` (reads and plans, changes nothing). Codex CLI has sandbox modes such as `read-only` and `workspace-write`.
+- **Approval or permission modes.** They set how much the agent may do without asking. Claude Code has modes such as `default` (labelled Manual in the tool; asks first), `acceptEdits` (edits files without asking, still asks for most commands) and `plan` (reads and plans, changes nothing). Codex CLI has sandbox modes such as `read-only` and `workspace-write`.
 - **A non-interactive mode** for scripts and automation: you pass a prompt, it runs once and prints the result. Examples: `claude -p`, `codex exec`, `copilot --prompt`.
 
 ## Managing context
@@ -78,7 +78,7 @@ You need a repository with tests and one terminal agent you have access to (Copi
 3. Ask a read-only question first: "Which tests cover the main module? Don't change anything."
 4. Ask for one small change, such as a missing test. Approve each edit and command yourself.
 5. Exit the agent, then run `git diff` and your tests.
-6. Clean up: `git switch -` and `git branch -D try/terminal-agent` if you don't want the change.
+6. Clean up: if you don't want the change, discard it with `git restore .` (and delete any new files the agent created; `git status` lists them), then run `git switch -` and `git branch -D try/terminal-agent`.
 
 ## Common mistakes
 

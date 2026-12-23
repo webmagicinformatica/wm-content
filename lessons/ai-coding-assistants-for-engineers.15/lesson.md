@@ -8,7 +8,7 @@ An AI reviewer is a fast first pass. Used well, it catches simple problems befor
 
 Several tools can review a pull request. Names and plans change, so check each tool's current documentation:
 
-- **GitHub Copilot code review.** You can request Copilot as a reviewer on a pull request, and on paid plans you can set up automatic reviews, for example for every new pull request in a repository. Copilot leaves its review as comments, often with a suggested change you can apply. Its review does not count as an approval.
+- **GitHub Copilot code review.** You can request Copilot as a reviewer on a pull request, and on paid plans you can set up automatic reviews, for example for every new pull request in a repository. Copilot leaves its review as comments, often with a suggested change you can apply. By default, its review does not count toward required approvals. Admins can turn on Copilot approvals, so that an approving review from Copilot satisfies the required-approval rule like a teammate's would; if your rule is that a person approves, leave that off.
 - **Bugbot in Grok Build (formerly Cursor).** Reviews pull requests and flags likely bugs; it is billed by usage. Check the current pricing page.
 - **OpenAI Codex review.** Codex can review pull requests and local changes.
 - **An agent in CI.** You run a terminal agent in non-interactive mode in a workflow, for example in GitHub Actions, with a review prompt and read-only permissions, and it posts its findings as a comment.
@@ -54,7 +54,7 @@ The wrong ones are the risk. They are written in the same calm, certain tone as 
 
 AI review is one more check, added to the ones you already have:
 
-- **Human review stays required.** Use branch protection or rulesets so a pull request needs an approval from a person before it merges. Copilot's review is a comment, not an approval, so it cannot satisfy that rule.
+- **Human review stays required.** Use branch protection or rulesets so a pull request needs an approval from a person before it merges. By default, Copilot's review does not count toward that rule. Keep it that way unless your team has decided otherwise: the bot can't judge intent, business rules or architecture.
 - **Required checks stay required.** Tests, linters and security scanners run on every pull request, whatever the AI reviewer said.
 - **Someone owns the merge.** The person who approves is accountable for the change. A bot can't be.
 

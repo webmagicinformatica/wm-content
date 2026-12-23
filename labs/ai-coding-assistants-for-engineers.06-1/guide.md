@@ -122,7 +122,7 @@
 
 2. Compare its list with yours. Keep what is real, and note anything it missed or got wrong. Learners using Copilot CLI, Claude Code or Codex CLI can ask the same question there.
 
-3. Fix one problem at a time. After each fix, run `python -m pytest`, then stage with `git add -p`, which shows each changed hunk and asks `Stage this hunk [y,n,q,a,d,s,e,?]?`. Read the hunk, answer `y` for parts of this fix and `n` for anything else, then commit. Work in this order so every commit keeps the tests green:
+3. Fix one problem at a time. After each fix, run `python -m pytest`, then stage with `git add -p`, which shows each changed hunk and asks `Stage this hunk [y,n,q,a,d,...]?` (the list of keys varies a little between Git versions; `?` explains them). Read the hunk, answer `y` for parts of this fix and `n` for anything else, then commit. Work in this order so every commit keeps the tests green:
 
    | Fix | Commit message |
    |---|---|

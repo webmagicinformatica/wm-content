@@ -105,7 +105,7 @@
         "id": "w2",
         "scene": "workflow",
         "emo": "calm",
-        "text": "The permissions block is the important part. The workflow's GitHub token can read the code and write pull request comments, plus an identity token the action uses to sign in. Nothing else."
+        "text": "The permissions block is the important part. The workflow's own GitHub token can only read. An identity token lets the action sign in as the Claude GitHub App, which you install first, and that app posts the comments."
       },
       {
         "id": "w3",
@@ -117,7 +117,8 @@
         "id": "w3b",
         "scene": "workflow",
         "emo": "calm",
-        "text": "Inside the run, the agent also has a restricted tool list. To let it post its review as a comment, you allow the comment tools through one more input, the way the action's documentation shows."
+        "text": "Inside the run, the agent also has a restricted tool list. The claude args input allows one extra tool, the one that posts inline review comments, and caps the number of turns.",
+        "cap": "Inside the run, the agent also has a restricted tool list. The claude_args input allows one extra tool, the one that posts inline review comments, and caps the number of turns."
       },
       {
         "id": "w4",
@@ -306,7 +307,7 @@
           "Key as a **secret**, by name",
           "Forks skipped, action **pinned**"
         ],
-        "code": "name: AI review\non:\n  pull_request:\n    types: [opened]\n\npermissions:\n  contents: read\n  pull-requests: write\n  id-token: write\n\njobs:\n  review:\n    if: github.event.pull_request.head.repo.full_name == github.repository\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@v5\n      - uses: anthropics/claude-code-action@v1\n        with:\n          prompt: \"Review this pull request for bugs and missing tests. Comment only.\"\n          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}",
+        "code": "name: AI review\non:\n  pull_request:\n    types: [opened]\n\npermissions:\n  contents: read\n  pull-requests: read\n  id-token: write\n\njobs:\n  review:\n    if: github.event.pull_request.head.repo.full_name == github.repository\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@v6\n      - uses: anthropics/claude-code-action@v1\n        with:\n          prompt: \"Review this pull request. Post inline comments only.\"\n          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}\n          claude_args: '--allowedTools \"mcp__github_inline_comment__create_inline_comment\" --max-turns 10'",
         "language": "yaml",
         "cues": [
           {

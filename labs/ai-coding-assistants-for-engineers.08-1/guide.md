@@ -134,7 +134,7 @@
     pip-audit
     ```
 
-    It prints `No known vulnerabilities found`, or a table with **Name**, **Version**, **ID** and **Fix Versions**. If a tool package is listed, upgrade it with `pip install --upgrade <name>` and run `pip-audit` again.
+    It audits every package installed in the Codespace's Python, not only yours. It prints `No known vulnerabilities found`, or a table with **Name**, **Version**, **ID** and **Fix Versions**, and it may add a second table of packages it could not audit (**Skip Reason**), which you can ignore here. If one of the tools you installed in this lab is listed, upgrade it with `pip install --upgrade <name>` and run `pip-audit` again. Packages that came with the Codespace image are not part of `shoplite`; in a real project you audit the project's own dependencies, for example with `pip-audit -r requirements.txt`.
 
 ## Commit and merge
 

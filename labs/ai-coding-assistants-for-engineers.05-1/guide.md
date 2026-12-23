@@ -46,7 +46,7 @@ The `name` must match the folder name. The description tells the agent when the 
    ```
 
    Copilot loads skills automatically when a task matches their description; naming the skill makes that more reliable.
-3. Check that it used the skill: expand the steps in the response and look for a read of `.github/skills/write-tests/SKILL.md`. If there is none, check that agent skills are turned on in VS Code settings (search for "skills") and see the VS Code docs.
+3. Check that it used the skill: expand the steps in the response and look for a read of `.github/skills/write-tests/SKILL.md`. If there is none, start a new chat and type `/`: `write-tests` should be in the list. If it is missing, check the folder path and that the file is named `SKILL.md` with the frontmatter at the very top, then see the VS Code docs on agent skills.
 4. Approve the test run when asked, after reading the command.
 5. Review `tests/test_discount.py` before you select **Keep**. Good tests look roughly like this:
 
@@ -86,7 +86,7 @@ Your tests will differ. Look for exact expected values, both edges of the 0 to 1
 ## Step 3: Use the skill from Copilot CLI
 
 1. Open a terminal (**Terminal > New Terminal**) in the repository root and run `copilot`. Trust the folder if asked.
-2. Optional: type `/skills` to see the skills it found (see `/help` if your version names the command differently).
+2. Optional: type `/skills list` to see the skills it found (see `/help` if your version names the command differently). If you created the skill while Copilot CLI was already running, run `/skills reload` first.
 3. Send:
 
    ```text

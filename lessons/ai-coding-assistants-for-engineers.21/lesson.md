@@ -28,7 +28,7 @@ Three rules cover most cases:
 Rules depend on people remembering. Guards work even when someone forgets:
 
 - **Ignore and exclusion settings.** Many tools let you keep files out of the assistant's context. GitHub Copilot content exclusion is a Business and Enterprise feature and is not a security boundary, so use it as one layer, not as the only one.
-- **Deny rules for agents.** Terminal agents can block reading certain paths. In Claude Code, for example, a deny rule in `.claude/settings.json` stops the agent's file tools from reading `.env` files, and a deny rule wins over any allow rule. Keep approving shell commands yourself as well, because a command that prints the file could still expose it.
+- **Deny rules for agents.** Terminal agents can block reading certain paths. In Claude Code, for example, a `Read` deny rule in `.claude/settings.json` stops the agent's file tools from reading `.env` files, and a deny rule wins over any allow rule. Claude Code also applies it to shell commands it recognises, such as `cat .env`, but not to every command: a script that opens the file itself can still read it. So keep approving shell commands yourself, or use a sandbox for a hard boundary.
 - **Secrets in a secret manager, not in files.** If the key is never in the repository or the working folder, no agent can read it there. Your app reads it at run time from a secret manager or from environment variables set by your platform.
 - **Agents never get production credentials.** An agent working on code needs test values, not the keys to the live system.
 

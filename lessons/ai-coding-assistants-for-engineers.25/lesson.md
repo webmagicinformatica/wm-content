@@ -40,7 +40,7 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
+  pull-requests: read
   id-token: write
 
 jobs:
@@ -49,24 +49,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
       - uses: anthropics/claude-code-action@v1
         with:
-          prompt: "Review this pull request for bugs and missing tests. Comment only."
+          prompt: "Review this pull request for bugs and missing tests. Post your findings as inline comments. Don't change any files."
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: '--allowedTools "mcp__github_inline_comment__create_inline_comment" --max-turns 10'
 ```
 
 What each part does:
 
 - **`on: pull_request` with `types: [opened]`** limits when it runs: once per new pull request, not on every push.
-- **`permissions`** sets what the workflow's `GITHUB_TOKEN` can do. Here it can read the code and write pull request comments. `id-token: write` lets the action request a short-lived identity token, which it uses to sign in; check the action's README for the permissions your setup needs. Anything not listed is not granted.
+- **`permissions`** sets what the workflow's `GITHUB_TOKEN` can do: here, only read. Anything not listed is not granted. `id-token: write` lets the action request a short-lived identity token, which it exchanges for a token of the **Claude GitHub App**; the comments are posted as that app. So the app must be installed on the repository first. If an agent posts comments with the workflow's own `GITHUB_TOKEN` instead, that token needs `pull-requests: write`, and nothing more.
 - **`secrets.ANTHROPIC_API_KEY`** is an encrypted repository secret (**Settings > Secrets and variables > Actions**), referenced by name. Never paste a key into the file.
 - **The `if:` line** skips pull requests from forks.
 - **`timeout-minutes`** stops a run that goes on too long.
-- **`prompt`** and **`anthropic_api_key`** are the only inputs shown. By default the agent has a restricted tool list; to let it post its review as a pull request comment, you allow the comment tools through the action's `claude_args` input. The README shows the current way, so copy that rather than guessing.
-- **`@v1`** pins the action to a major version. Many teams pin to a full commit SHA instead, so the code can't change under them. Either way, read what an action does before you add it, and check its README for its current inputs.
+- **`claude_args`** passes command-line options to Claude Code. `--allowedTools` names the only extra tool the agent may use, the one that posts inline review comments, and `--max-turns` caps the run.
+- **`@v1`** pins the action to a major version. Many teams pin to a full commit SHA instead, so the code can't change under them. Either way, read what an action does before you add it, and check its documentation for its current inputs and permissions.
 
-To reproduce it, copy the YAML into `.github/workflows/ai-review.yml` and add the secret. An API key is billed separately from any chat plan; check the current pricing page.
+To reproduce it, install the Claude GitHub App on the repository and add the secret (running `/install-github-app` inside Claude Code does both), then copy the YAML into `.github/workflows/ai-review.yml`. An API key is billed separately from any chat plan; check the current pricing page.
 
 ## Untrusted input: the rule that matters most
 
@@ -95,9 +98,9 @@ Every run uses credits or API spend, and every comment takes someone's attention
 ## Try it
 
 1. In a test repository you own, add the workflow above as `.github/workflows/ai-review.yml`, if you have an Anthropic API key. Otherwise, run `claude -p`, `codex exec` or `copilot --prompt` locally with a read-only prompt such as "list the TODO comments".
-2. Add the key as a repository secret named `ANTHROPIC_API_KEY`.
+2. Install the Claude GitHub App on the test repository and add the key as a repository secret named `ANTHROPIC_API_KEY`.
 3. Open a small pull request from a branch in the same repository and read the comment it posts.
-4. Clean up: delete the workflow file and the secret when you are done, and close the pull request.
+4. Clean up: delete the workflow file and the secret when you are done, uninstall the app if you don't need it, and close the pull request.
 
 ## Common mistakes
 

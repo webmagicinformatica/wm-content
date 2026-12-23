@@ -4,7 +4,7 @@ You ask an assistant for a small admin report. It answers in seconds, the code r
 
 ## Why AI code needs a security review
 
-An assistant learns from huge amounts of public code, and public code contains plenty of insecure patterns. It also optimises for code that looks right and runs, not for code that resists an attacker. Independent studies have found security flaws in a large share of AI-generated code. For example, In Veracode's 2025 GenAI Code Security Report, about 45% of the generated code samples failed its security tests.
+An assistant learns from huge amounts of public code, and public code contains plenty of insecure patterns. It also optimises for code that looks right and runs, not for code that resists an attacker. Independent studies have found security flaws in a large share of AI-generated code. For example, in Veracode's 2025 GenAI Code Security Report, about 45% of the generated code samples failed security tests for common flaws from the OWASP Top 10.
 
 The practical rule is simple: **treat AI-generated code as untrusted until you have reviewed it**, the same way you would treat a pull request from a stranger.
 

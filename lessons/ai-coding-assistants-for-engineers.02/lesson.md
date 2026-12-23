@@ -77,6 +77,8 @@ copilot
 
 The first time, `copilot` asks whether you trust the folder, and you sign in with the `/login` command. After that, it asks for approval before it uses a tool, such as editing a file or running a command. Answer each prompt yourself, so that you see what it is about to do.
 
+Copilot CLI also accepts a token from the `COPILOT_GITHUB_TOKEN`, `GH_TOKEN` or `GITHUB_TOKEN` environment variable, and a token there normally takes priority over your `/login`. A Codespace sets its own `GITHUB_TOKEN`, but GitHub's documentation makes an exception for it, so your `/login` account is used. Type `/user` to see which account is signed in, and unset `GH_TOKEN` or `COPILOT_GITHUB_TOKEN` in that terminal if you set one for another tool.
+
 If `node --version` shows an older version, run `nvm install 22` where nvm is available, or use the install script described in GitHub's Copilot CLI documentation.
 
 ## Try it

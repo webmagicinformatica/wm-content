@@ -95,7 +95,7 @@ You need a repository with a test suite and an editor with an agent mode (for ex
 4. Describe the goal, the check ("the tests pass") and one limit ("don't change other files").
 5. Read each command before you allow it. Skip any you don't want.
 6. Review the diff file by file; keep or undo each file. Run the tests yourself.
-7. Clean up: if you don't want the result, switch back with `git switch -` and delete the branch with `git branch -D try/agent-loop`.
+7. Clean up: if you don't want the result, discard the changes with `git restore .` (and delete any new files the agent created; `git status` lists them), then switch back with `git switch -` and delete the branch with `git branch -D try/agent-loop`.
 
 ## Common mistakes
 
