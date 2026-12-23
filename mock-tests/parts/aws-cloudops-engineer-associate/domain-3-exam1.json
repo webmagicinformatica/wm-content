@@ -5,7 +5,7 @@
     "prompt": "A company must build a hardened Amazon Linux AMI every month with the latest patches, run tests on it, and share it with 12 accounts in two Regions, without maintaining build scripts on a server. What should they use?",
     "options": [
       "An EC2 Image Builder pipeline with a recipe, test components, a schedule and a distribution configuration",
-      "A cron job on a build instance that runs create-image each month and calls copy-image for each Region",
+      "A cron job on a dedicated build instance that runs create-image each month, then calls copy-image and modify-image-attribute for each Region",
       "An AWS Backup plan that creates a monthly AMI of a running instance and copies it to both Regions",
       "A Systems Manager Patch Manager baseline that patches the existing AMI in place once each month"
     ],
@@ -28,7 +28,7 @@
     "options": [
       "Create a change set and check the Replacement value for the database resource",
       "Run drift detection on the stack and check the database's drift status",
-      "Turn on termination protection on the stack, then run the update directly",
+      "Turn on termination protection on the stack, then run the update directly and watch the events",
       "Run the update with rollback turned off, then check the stack events log"
     ],
     "correct": [
@@ -51,7 +51,7 @@
       "DeletionPolicy: Snapshot on the DB instance resource",
       "DeletionPolicy: Delete on the DB instance resource",
       "A stack policy that denies Update:Delete actions",
-      "A CreationPolicy with a 30-minute signal timeout"
+      "A CreationPolicy with a 30-minute signal timeout on the instance"
     ],
     "correct": [
       0
@@ -71,7 +71,7 @@
     "prompt": "A stack creation fails and rolls back. The stack events show `API: ec2:RunInstances You are not authorized to perform this operation` for an EC2 instance, although the engineer who started the stack is an administrator. What is the most likely cause?",
     "options": [
       "The stack uses a CloudFormation service role that lacks ec2:RunInstances permission",
-      "The template's AMI ID isn't available in the Region where the stack is created",
+      "The template's AMI ID isn't available in the Region where the engineer is creating the stack",
       "The account has reached its On-Demand vCPU quota for that instance family",
       "The stack has termination protection turned on, which blocks new resources"
     ],
@@ -97,7 +97,7 @@
     "prompt": "An Auto Scaling group fails to launch new instances in one subnet with the error `There are not enough free addresses in subnet`. The subnet is a /28. What is the right long-term fix?",
     "options": [
       "Add larger subnets, or a secondary CIDR block, and use them for the Auto Scaling group",
-      "Resize the existing /28 subnet to a /24 using the modify-subnet-attribute command",
+      "Resize the existing /28 subnet to a /24 in place using the modify-subnet-attribute command on the subnet",
       "Request an increase to the EC2 On-Demand instances quota through Service Quotas",
       "Release the Elastic IP addresses in the account to free addresses in the subnet"
     ],
@@ -119,7 +119,7 @@
     "prompt": "A security team must deploy the same IAM role and AWS Config rules to every account in AWS Organizations, including accounts created in the future, in two Regions. What is the simplest approach?",
     "options": [
       "CloudFormation StackSets with service-managed permissions and automatic deployment to the organization",
-      "A CloudFormation stack in each account, created by hand whenever a new account joins the organization",
+      "A CloudFormation stack in each account and Region, created by hand by an administrator whenever a new account joins the organization",
       "AWS RAM resource shares that share the IAM role and Config rules with the whole organization",
       "An AWS Service Catalog portfolio that each account administrator launches when they choose to"
     ],
@@ -169,7 +169,7 @@
       "AWS CodeDeploy with the Canary10Percent10Minutes configuration and an alarm on the deployment group",
       "A Lambda function URL for each version, with Route 53 weighted records that split the traffic",
       "An EventBridge scheduled rule that updates the function's $LATEST version every 10 minutes",
-      "An all-at-once deployment, then a manual rollback that republishes the previous function version"
+      "An all-at-once deployment with a CloudWatch alarm, then a manual rollback that republishes the previous function version"
     ],
     "correct": [
       0
@@ -194,7 +194,7 @@
     "options": [
       "Store state in an S3 backend with state locking, so only one apply can change it at a time",
       "Commit the terraform.tfstate file to the Git repository after every terraform apply",
-      "Convert all modules to CloudFormation templates and delete the Terraform state file",
+      "Convert all modules to CloudFormation templates by hand, then delete the Terraform state file and its backups",
       "Run terraform apply with the -refresh=false option to stop it reading the state"
     ],
     "correct": [
@@ -203,8 +203,8 @@
     "explanation": "A remote S3 backend shares one state file for the team, and state locking (with S3's native lock file, or DynamoDB in older setups) stops two runs changing it at once; versioning on the bucket allows recovery. Committing state to Git risks secrets and conflicts, converting tools is unnecessary, and skipping refresh doesn't prevent concurrent writes.",
     "references": [
       {
-        "title": "Best practices for using the Terraform AWS Provider",
-        "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/terraform-aws-provider-best-practices/introduction.html"
+        "title": "Terraform AWS Provider best practices: backend",
+        "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/terraform-aws-provider-best-practices/backend.html"
       }
     ],
     "exam": 1
@@ -291,7 +291,7 @@
     "prompt": "An Amazon ECR repository holds thousands of old container images, and storage costs keep rising. The team wants to keep only the 20 most recent images tagged `prod` and delete untagged images after 7 days. What should they configure?",
     "options": [
       "An ECR lifecycle policy with rules for the prod tag prefix and for untagged images",
-      "Image tag immutability on the repository, so that new pushes replace old images",
+      "Image tag immutability on the repository, so that new pushes of each tag replace the old images",
       "An S3 Lifecycle rule on the bucket that ECR uses to store the image layers",
       "Enhanced scanning with Amazon Inspector, which deletes images with findings"
     ],
@@ -313,7 +313,7 @@
     "prompt": "An engineer runs `cdk deploy` in a new account and Region for the first time, and the deployment fails because the staging bucket and roles that the CDK expects don't exist. What should the engineer run first?",
     "options": [
       "cdk bootstrap for that account and Region",
-      "cdk synth with the --no-staging option",
+      "cdk synth with the --no-staging option, then cdk deploy",
       "cdk diff against the existing stacks",
       "cdk destroy, then cdk deploy again"
     ],

@@ -5,7 +5,7 @@
     "prompt": "Instances in a private subnet must download software updates from the internet but must not be reachable from the internet. The VPC has an internet gateway and public subnets. What should be configured?",
     "options": [
       "A NAT gateway in a public subnet, with a 0.0.0.0/0 route to it in the private subnet's route table",
-      "An internet gateway route in the private subnet's route table, with public IPs on the instances",
+      "An internet gateway route in the private subnet's route table, with public IPv4 addresses on the instances",
       "An egress-only internet gateway, with a 0.0.0.0/0 route to it in the private route table",
       "A gateway VPC endpoint for the internet, added to the private subnet's route table"
     ],
@@ -49,7 +49,7 @@
     "prompt": "Instances in private subnets download large amounts of data from S3 in the same Region through a NAT gateway, and NAT gateway data processing charges are high. What is the most cost-effective fix?",
     "options": [
       "Create an S3 gateway endpoint and associate it with the private subnets' route tables",
-      "Create an S3 interface endpoint in every private subnet with private DNS turned on",
+      "Create an S3 interface endpoint in every private subnet with private DNS turned on and a policy for the buckets",
       "Replace the NAT gateway with a NAT instance on a larger instance type in one subnet",
       "Turn on S3 Transfer Acceleration for the buckets that the instances download from"
     ],
@@ -76,7 +76,7 @@
     "options": [
       "AWS PrivateLink with an endpoint service that customers connect to through interface endpoints",
       "VPC peering connections between the provider's VPC and every customer VPC that uses it",
-      "A transit gateway that attaches every customer VPC to the provider's VPC with propagation",
+      "A transit gateway shared through AWS RAM that attaches every customer VPC to the provider's VPC with propagation",
       "An internet-facing Application Load Balancer restricted by security group to customer IPs"
     ],
     "correct": [
@@ -97,7 +97,7 @@
     "prompt": "An audit finds that compromised instances could exfiltrate data through DNS queries to malicious domains. The team wants to block DNS queries from its VPCs to known malicious domains using AWS managed lists. What should they configure?",
     "options": [
       "Route 53 Resolver DNS Firewall with a rule group using AWS managed domain lists, associated with the VPCs",
-      "AWS WAF with a web ACL using the Amazon IP reputation list, associated with each of the VPCs",
+      "AWS WAF with a web ACL using the Amazon IP reputation list managed rule group, associated with each of the VPCs",
       "Security group outbound rules that deny UDP and TCP port 53 to the malicious domains' IP addresses",
       "AWS Shield Advanced on the VPCs, with proactive engagement from the AWS Shield Response Team"
     ],
@@ -141,7 +141,7 @@
     "prompt": "A company's bill shows high charges for data transfer between Availability Zones. Application servers in one zone call a cache cluster in another zone for every request. Which two changes reduce the cost? (Choose two.)",
     "options": [
       "Have application servers prefer cache nodes or replicas in their own Availability Zone",
-      "Use gateway VPC endpoints for S3 and DynamoDB traffic from the private subnets",
+      "Cache frequently requested keys in application memory so that fewer requests cross zones",
       "Move the cache cluster into a different Region close to the application servers",
       "Assign public IPv4 addresses to all instances so that traffic uses the internet",
       "Turn on VPC Flow Logs on the subnets to reduce the amount of data transferred"
@@ -150,15 +150,11 @@
       0,
       1
     ],
-    "explanation": "Data transfer between Availability Zones is charged in both directions, so keeping traffic within a zone where possible reduces it, and gateway endpoints remove NAT processing charges for S3 and DynamoDB traffic. Other Regions cost more, public IPv4 addresses are charged hourly, and flow logs only record traffic.",
+    "explanation": "Data transfer between Availability Zones is charged in both directions, so reading from cache nodes or replicas in the same zone, and caching hot keys locally so that fewer requests leave the instance, reduce cross-AZ traffic. Other Regions cost more, public IPv4 addresses are charged hourly, and flow logs only record traffic.",
     "references": [
       {
         "title": "Amazon EC2 On-Demand pricing: data transfer",
         "url": "https://aws.amazon.com/ec2/pricing/on-demand/"
-      },
-      {
-        "title": "Gateway endpoints",
-        "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html"
       }
     ],
     "exam": 1
@@ -221,7 +217,7 @@
     "prompt": "A multiplayer game uses UDP on Network Load Balancers in three Regions. Players need two fixed IP addresses to allow-list, and traffic must fail over between Regions within seconds without depending on DNS caching. What should be used?",
     "options": [
       "AWS Global Accelerator with endpoint groups for the three Network Load Balancers",
-      "Amazon CloudFront with an origin group that contains the three load balancers",
+      "Amazon CloudFront with an origin group that contains the three Network Load Balancers as origins",
       "Route 53 failover routing with a 60-second TTL on each Regional record",
       "Elastic IP addresses attached to the Network Load Balancers in each Region"
     ],
@@ -243,7 +239,7 @@
     "prompt": "An instance in a private subnet can't connect to an RDS database in another subnet of the same VPC on port 5432. The team wants to identify which configuration blocks the path without sending test traffic. What should they use?",
     "options": [
       "VPC Reachability Analyzer with the instance as source and the database's network interface as destination",
-      "VPC Flow Logs on the database subnet, waiting for new connection attempts to appear in the logs",
+      "VPC Flow Logs on the database subnet, then waiting for new connection attempts to appear in the flow log records",
       "CloudWatch Internet Monitor with a monitor for the VPC and the database's endpoint name",
       "AWS Trusted Advisor checks for security groups with unrestricted access on specific ports"
     ],
@@ -262,17 +258,17 @@
   {
     "objective": "5.3.3 CloudFront caching",
     "type": "single",
-    "prompt": "After a website update, users still see old CSS files from a CloudFront distribution for up to a day. The team wants future updates to appear immediately without paying for invalidations each time. What should they do?",
+    "prompt": "After a website update, users still see old CSS files from a CloudFront distribution for up to a day. The team wants future updates to appear immediately without having to run an invalidation after every deployment. What should they do?",
     "options": [
       "Put a version identifier in the file names (for example, style.v2.css) and reference the new names in HTML",
       "Set the cache policy's maximum TTL to zero seconds for every path served by the distribution",
-      "Create an invalidation for /* after every deployment, as part of the deployment pipeline",
+      "Create an invalidation for /* after every deployment, as the last step of the deployment pipeline that uploads the files",
       "Turn off the regional edge caches for the distribution in its general settings page"
     ],
     "correct": [
       0
     ],
-    "explanation": "Versioned file names make each update a new object that isn't in the cache, so it appears immediately, while unchanged files keep caching well. A zero TTL sends every request to the origin, invalidations cost money beyond the free paths per month, and regional edge caches can't be turned off.",
+    "explanation": "Versioned file names make each update a new object that isn't in the cache, so it appears immediately, while unchanged files keep caching well. A zero TTL sends every request to the origin, invalidations must be run on every deployment, take time to complete, and cost per path beyond 1,000 free paths a month, and regional edge caches can't be turned off.",
     "references": [
       {
         "title": "Invalidate files to remove content",

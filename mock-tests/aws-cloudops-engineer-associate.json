@@ -74,7 +74,7 @@
           "options": [
             "An AWS Backup plan that creates a monthly AMI of a running instance and copies it to both Regions",
             "A Systems Manager Patch Manager baseline that patches the existing AMI in place once each month",
-            "A cron job on a build instance that runs create-image each month and calls copy-image for each Region",
+            "A cron job on a dedicated build instance that runs create-image each month, then calls copy-image and modify-image-attribute for each Region",
             "An EC2 Image Builder pipeline with a recipe, test components, a schedule and a distribution configuration"
           ],
           "correct": [
@@ -145,7 +145,7 @@
           "options": [
             "Turn on S3 Transfer Acceleration for the buckets that the instances download from",
             "Replace the NAT gateway with a NAT instance on a larger instance type in one subnet",
-            "Create an S3 interface endpoint in every private subnet with private DNS turned on",
+            "Create an S3 interface endpoint in every private subnet with private DNS turned on and a policy for the buckets",
             "Create an S3 gateway endpoint and associate it with the private subnets' route tables"
           ],
           "correct": [
@@ -170,7 +170,7 @@
           "options": [
             "An SNS notification to the team",
             "The EC2 recover action on the alarm",
-            "The EC2 reboot action on the alarm",
+            "The EC2 reboot action on the alarm, with a second alarm",
             "An Auto Scaling scale-out policy"
           ],
           "correct": [
@@ -212,7 +212,7 @@
           "options": [
             "The SNS topic must be FIFO for CloudWatch alarms to publish messages to it",
             "The recipient never confirmed the email subscription, so SNS doesn't deliver to it",
-            "The alarm needs EventBridge as a target before it can publish to an SNS topic",
+            "The alarm needs an EventBridge rule as its target before it can publish any message to an SNS topic",
             "Email subscriptions need a Lambda function to forward each SNS notification"
           ],
           "correct": [
@@ -236,7 +236,7 @@
           "prompt": "An application must recover from a Regional outage within 30 minutes with data loss of no more than a few seconds. Cost must be as low as possible, and a working copy of the full application doesn't need to run in the recovery Region. Which strategy fits?",
           "options": [
             "Multi-site active/active: full production capacity serving traffic in both Regions at once",
-            "Warm standby: a scaled-down but working copy of the full stack running in the recovery Region",
+            "Warm standby: a scaled-down but fully working copy of the whole stack always running in the recovery Region",
             "Pilot light: an Aurora Global Database secondary and AMIs, with compute started during recovery",
             "Backup and restore: daily AWS Backup copies to the recovery Region, restored during recovery"
           ],
@@ -284,7 +284,7 @@
             "CloudWatch Internet Monitor with a monitor for the VPC and the database's endpoint name",
             "AWS Trusted Advisor checks for security groups with unrestricted access on specific ports",
             "VPC Reachability Analyzer with the instance as source and the database's network interface as destination",
-            "VPC Flow Logs on the database subnet, waiting for new connection attempts to appear in the logs"
+            "VPC Flow Logs on the database subnet, then waiting for new connection attempts to appear in the flow log records"
           ],
           "correct": [
             2
@@ -300,7 +300,7 @@
         {
           "type": "single",
           "domain": "Security and Compliance",
-          "prompt": "An application role can read objects from a bucket that uses SSE-KMS with a customer managed key in the same account, but GetObject fails with an AccessDenied error mentioning KMS. The role's IAM policy allows s3:GetObject. What should be added?",
+          "prompt": "An application role can list objects in a bucket that uses SSE-KMS with a customer managed key in the same account, but GetObject fails with an AccessDenied error mentioning KMS. The role's IAM policy allows s3:GetObject. What should be added?",
           "options": [
             "Permission for kms:Decrypt on the key, in the role's policy and allowed by the key policy",
             "A bucket policy that allows public read access, so that objects are no longer encrypted",
@@ -329,7 +329,7 @@
           "options": [
             "AWS Backup policies in AWS Organizations, with a plan that assigns resources by tag and copies to a vault in the second Region",
             "AWS Config rules that detect resources without backups, with manual snapshots taken when a rule reports them",
-            "Amazon Data Lifecycle Manager policies in each account, with cross-Region copy for snapshots of every tagged resource",
+            "Amazon Data Lifecycle Manager policies in each account, with cross-Region copy rules for the snapshots of every tagged resource type",
             "A scheduled Lambda function in each account that creates snapshots and copies them to the second Region every day"
           ],
           "correct": [
@@ -352,7 +352,7 @@
           "domain": "Deployment, Provisioning, and Automation",
           "prompt": "An Auto Scaling group fails to launch new instances in one subnet with the error `There are not enough free addresses in subnet`. The subnet is a /28. What is the right long-term fix?",
           "options": [
-            "Resize the existing /28 subnet to a /24 using the modify-subnet-attribute command",
+            "Resize the existing /28 subnet to a /24 in place using the modify-subnet-attribute command on the subnet",
             "Add larger subnets, or a secondary CIDR block, and use them for the Auto Scaling group",
             "Request an increase to the EC2 On-Demand instances quota through Service Quotas",
             "Release the Elastic IP addresses in the account to free addresses in the subnet"
@@ -396,7 +396,7 @@
           "options": [
             "AWS CodeDeploy with the Canary10Percent10Minutes configuration and an alarm on the deployment group",
             "A Lambda function URL for each version, with Route 53 weighted records that split the traffic",
-            "An all-at-once deployment, then a manual rollback that republishes the previous function version",
+            "An all-at-once deployment with a CloudWatch alarm, then a manual rollback that republishes the previous function version",
             "An EventBridge scheduled rule that updates the function's $LATEST version every 10 minutes"
           ],
           "correct": [
@@ -422,7 +422,7 @@
             "Delete the delete marker, so the previous version becomes current again",
             "Copy the object back from the destination bucket of replication rules",
             "Suspend versioning on the bucket so that hidden objects appear again",
-            "Restore the bucket from an AWS Backup recovery point for that bucket"
+            "Restore the whole bucket from the latest AWS Backup recovery point for that bucket"
           ],
           "correct": [
             0
@@ -442,7 +442,7 @@
           "options": [
             "An SCP that denies actions when aws:RequestedRegion is not one of the two Regions, with exceptions for global services",
             "An IAM Identity Center permission set that hides the other Regions in the AWS Management Console",
-            "An AWS Config rule in each Region that reports resources created outside the two approved Regions",
+            "An AWS Config rule in each Region that reports and deletes any resources created outside the two approved Regions",
             "An IAM permissions boundary on every user that lists the two Regions in its Resource element"
           ],
           "correct": [
@@ -515,7 +515,7 @@
           "domain": "Security and Compliance",
           "prompt": "A security team wants one place that collects findings from GuardDuty, Inspector, Macie and Config across all accounts and Regions, checks them against the AWS Foundational Security Best Practices standard, and sends critical findings to a ticketing system automatically. What should they use?",
           "options": [
-            "Amazon Detective with a behaviour graph in the management account and daily exports of all findings to S3",
+            "Amazon Detective with a behaviour graph in the management account, member accounts invited, and daily exports of all findings to S3",
             "AWS Security Hub with a delegated administrator, cross-Region aggregation and an EventBridge rule for critical findings",
             "AWS CloudTrail Lake with an event data store for all accounts and a scheduled SQL query each hour",
             "AWS Trusted Advisor with Organizational View and a weekly email report sent to the security team"
@@ -523,7 +523,7 @@
           "correct": [
             1
           ],
-          "explanation": "Security Hub aggregates findings from AWS security services across an organization and Regions, runs security standards controls, and sends findings to EventBridge for automated response. Detective investigates findings, Trusted Advisor gives best-practice checks, and CloudTrail Lake queries API activity.",
+          "explanation": "Security Hub aggregates findings from AWS security services across an organization and Regions, runs security standards controls, and sends findings to EventBridge for automated response (the standards and controls are now part of Security Hub CSPM). Detective investigates findings, Trusted Advisor gives best-practice checks, and CloudTrail Lake queries API activity.",
           "references": [
             {
               "title": "What is AWS Security Hub?",
@@ -584,7 +584,7 @@
           "options": [
             "cdk destroy, then cdk deploy again",
             "cdk bootstrap for that account and Region",
-            "cdk synth with the --no-staging option",
+            "cdk synth with the --no-staging option, then cdk deploy",
             "cdk diff against the existing stacks"
           ],
           "correct": [
@@ -610,7 +610,7 @@
             "Instances in three Regions joined by VPC peering, with one Region for each part of the model",
             "A cluster placement group in a single Availability Zone, with instances that support enhanced networking",
             "A partition placement group with seven partitions, spread across several Availability Zones",
-            "A spread placement group across three Availability Zones, with each instance on separate hardware"
+            "A spread placement group across three Availability Zones, with each instance on separate racks and hardware"
           ],
           "correct": [
             1
@@ -673,7 +673,7 @@
           "domain": "Networking and Content Delivery",
           "prompt": "A SaaS provider wants to offer its service, running behind a Network Load Balancer in its VPC, to hundreds of customer VPCs with overlapping CIDR ranges, without exposing the service to the internet. What should it use?",
           "options": [
-            "A transit gateway that attaches every customer VPC to the provider's VPC with propagation",
+            "A transit gateway shared through AWS RAM that attaches every customer VPC to the provider's VPC with propagation",
             "An internet-facing Application Load Balancer restricted by security group to customer IPs",
             "AWS PrivateLink with an endpoint service that customers connect to through interface endpoints",
             "VPC peering connections between the provider's VPC and every customer VPC that uses it"
@@ -697,7 +697,7 @@
             "CloudTrail Lake with a SQL query over the application's API events from today",
             "CloudWatch Logs Insights with a query that filters on status 500 and counts by path",
             "An export task that copies the log group to Amazon S3 for analysis with Athena",
-            "A new metric filter on the log group, then wait an hour for the metric to fill in"
+            "A new metric filter on the log group with a dimension for the path, then a graph of the metric"
           ],
           "correct": [
             1
@@ -788,7 +788,7 @@
           "options": [
             "An AWS Service Catalog portfolio that each account administrator launches when they choose to",
             "AWS RAM resource shares that share the IAM role and Config rules with the whole organization",
-            "A CloudFormation stack in each account, created by hand whenever a new account joins the organization",
+            "A CloudFormation stack in each account and Region, created by hand by an administrator whenever a new account joins the organization",
             "CloudFormation StackSets with service-managed permissions and automatic deployment to the organization"
           ],
           "correct": [
@@ -832,7 +832,7 @@
           "domain": "Networking and Content Delivery",
           "prompt": "A company's bill shows high charges for data transfer between Availability Zones. Application servers in one zone call a cache cluster in another zone for every request. Which two changes reduce the cost? (Choose two.)",
           "options": [
-            "Use gateway VPC endpoints for S3 and DynamoDB traffic from the private subnets",
+            "Cache frequently requested keys in application memory so that fewer requests cross zones",
             "Have application servers prefer cache nodes or replicas in their own Availability Zone",
             "Turn on VPC Flow Logs on the subnets to reduce the amount of data transferred",
             "Move the cache cluster into a different Region close to the application servers",
@@ -842,15 +842,11 @@
             0,
             1
           ],
-          "explanation": "Data transfer between Availability Zones is charged in both directions, so keeping traffic within a zone where possible reduces it, and gateway endpoints remove NAT processing charges for S3 and DynamoDB traffic. Other Regions cost more, public IPv4 addresses are charged hourly, and flow logs only record traffic.",
+          "explanation": "Data transfer between Availability Zones is charged in both directions, so reading from cache nodes or replicas in the same zone, and caching hot keys locally so that fewer requests leave the instance, reduce cross-AZ traffic. Other Regions cost more, public IPv4 addresses are charged hourly, and flow logs only record traffic.",
           "references": [
             {
               "title": "Amazon EC2 On-Demand pricing: data transfer",
               "url": "https://aws.amazon.com/ec2/pricing/on-demand/"
-            },
-            {
-              "title": "Gateway endpoints",
-              "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html"
             }
           ],
           "choose": 2
@@ -861,7 +857,7 @@
           "prompt": "A company runs a fleet of Amazon EC2 Linux instances. The operations team must alarm when free disk space on the root volume falls below 15%. The AWS/EC2 namespace shows no disk space metric. What should the team do?",
           "options": [
             "Turn on EBS volume monitoring in the console, then alarm on the VolumeIdleTime metric for each root volume",
-            "Turn on detailed monitoring for the instances, then alarm on the DiskWriteBytes metric in the AWS/EC2 namespace",
+            "Turn on detailed monitoring for the instances, then alarm on the DiskWriteBytes metric in the AWS/EC2 namespace for each instance",
             "Create a metric math expression that divides EBSWriteBytes by the volume size, then alarm on the result",
             "Install the CloudWatch agent with a configuration that collects disk used_percent, then alarm on the CWAgent metric"
           ],
@@ -886,7 +882,7 @@
           "prompt": "A stack creation fails and rolls back. The stack events show `API: ec2:RunInstances You are not authorized to perform this operation` for an EC2 instance, although the engineer who started the stack is an administrator. What is the most likely cause?",
           "options": [
             "The account has reached its On-Demand vCPU quota for that instance family",
-            "The template's AMI ID isn't available in the Region where the stack is created",
+            "The template's AMI ID isn't available in the Region where the engineer is creating the stack",
             "The stack has termination protection turned on, which blocks new resources",
             "The stack uses a CloudFormation service role that lacks ec2:RunInstances permission"
           ],
@@ -911,7 +907,7 @@
           "prompt": "Instances in a private subnet must download software updates from the internet but must not be reachable from the internet. The VPC has an internet gateway and public subnets. What should be configured?",
           "options": [
             "A NAT gateway in a public subnet, with a 0.0.0.0/0 route to it in the private subnet's route table",
-            "An internet gateway route in the private subnet's route table, with public IPs on the instances",
+            "An internet gateway route in the private subnet's route table, with public IPv4 addresses on the instances",
             "An egress-only internet gateway, with a 0.0.0.0/0 route to it in the private route table",
             "A gateway VPC endpoint for the internet, added to the private subnet's route table"
           ],
@@ -960,7 +956,7 @@
           "prompt": "A web application in an Auto Scaling group has traffic that rises and falls throughout the day with no fixed schedule. The team wants average CPU kept near 60% with the least effort to configure and maintain. Which scaling policy should they use?",
           "options": [
             "A target tracking policy on average CPU utilization with a target of 60%",
-            "A step scaling policy with separate alarms for each band of CPU usage",
+            "A step scaling policy with separate CloudWatch alarms and adjustments for each band of CPU usage",
             "A simple scaling policy with a long cooldown after each scaling action",
             "Scheduled actions that change desired capacity every hour of the day"
           ],
@@ -985,7 +981,7 @@
           "prompt": "An Amazon RDS for MySQL database is overloaded by reporting queries that run all day alongside the application's transactions. The reports can use data that is a few seconds old. What should be done?",
           "options": [
             "Create a read replica and point the reporting tool at the replica's endpoint",
-            "Convert the instance to a Multi-AZ DB instance and query the standby",
+            "Convert the instance to a Multi-AZ DB instance and point the reporting tool at the standby",
             "Increase the backup retention period so that reports read from backups",
             "Turn on storage autoscaling with a higher maximum storage threshold"
           ],
@@ -1053,7 +1049,7 @@
             "Restore the DB instance to a point in time of 14:15, which creates a new DB instance, then switch the application to it",
             "Run Aurora backtrack on the instance to rewind it to 14:15 without creating a new DB instance or endpoint",
             "Restore the most recent automated daily snapshot over the existing DB instance to roll its data back in place",
-            "Promote the Multi-AZ standby instance, because it still holds the data as it was before the script started"
+            "Promote the Multi-AZ standby instance to primary, because it still holds the data as it was before the script started"
           ],
           "correct": [
             0
@@ -1074,7 +1070,7 @@
             "An AWS CloudFormation stack update that changes the user data script and replaces every instance",
             "A Systems Manager Automation runbook run with tag targets, a concurrency of 10% and an error threshold of 5",
             "An AWS Lambda function that loops through every instance and uses SSH to restart the service one at a time",
-            "An EC2 Auto Scaling instance refresh with a minimum healthy percentage of 90% on the tagged instances"
+            "An EC2 Auto Scaling instance refresh with a minimum healthy percentage of 90% and checkpoints on the tagged instances"
           ],
           "correct": [
             1
@@ -1099,7 +1095,7 @@
             "Scale-in protection on all instances, removed by hand after the logs have been uploaded",
             "A termination lifecycle hook that waits for the upload, then completes the lifecycle action",
             "A warm pool in the stopped state, so that instances are stopped instead of terminated",
-            "A longer health check grace period, so that instances stay running for 5 more minutes"
+            "A longer health check grace period on the group, so that instances keep running for 5 more minutes before termination"
           ],
           "correct": [
             1
@@ -1140,17 +1136,17 @@
         {
           "type": "single",
           "domain": "Networking and Content Delivery",
-          "prompt": "After a website update, users still see old CSS files from a CloudFront distribution for up to a day. The team wants future updates to appear immediately without paying for invalidations each time. What should they do?",
+          "prompt": "After a website update, users still see old CSS files from a CloudFront distribution for up to a day. The team wants future updates to appear immediately without having to run an invalidation after every deployment. What should they do?",
           "options": [
             "Turn off the regional edge caches for the distribution in its general settings page",
             "Put a version identifier in the file names (for example, style.v2.css) and reference the new names in HTML",
             "Set the cache policy's maximum TTL to zero seconds for every path served by the distribution",
-            "Create an invalidation for /* after every deployment, as part of the deployment pipeline"
+            "Create an invalidation for /* after every deployment, as the last step of the deployment pipeline that uploads the files"
           ],
           "correct": [
             1
           ],
-          "explanation": "Versioned file names make each update a new object that isn't in the cache, so it appears immediately, while unchanged files keep caching well. A zero TTL sends every request to the origin, invalidations cost money beyond the free paths per month, and regional edge caches can't be turned off.",
+          "explanation": "Versioned file names make each update a new object that isn't in the cache, so it appears immediately, while unchanged files keep caching well. A zero TTL sends every request to the origin, invalidations must be run on every deployment, take time to complete, and cost per path beyond 1,000 free paths a month, and regional edge caches can't be turned off.",
           "references": [
             {
               "title": "Invalidate files to remove content",
@@ -1169,7 +1165,7 @@
           "options": [
             "Route 53 failover routing with a 60-second TTL on each Regional record",
             "Elastic IP addresses attached to the Network Load Balancers in each Region",
-            "Amazon CloudFront with an origin group that contains the three load balancers",
+            "Amazon CloudFront with an origin group that contains the three Network Load Balancers as origins",
             "AWS Global Accelerator with endpoint groups for the three Network Load Balancers"
           ],
           "correct": [
@@ -1219,7 +1215,7 @@
             "DeletionPolicy: Delete on the DB instance resource",
             "A stack policy that denies Update:Delete actions",
             "DeletionPolicy: Snapshot on the DB instance resource",
-            "A CreationPolicy with a 30-minute signal timeout"
+            "A CreationPolicy with a 30-minute signal timeout on the instance"
           ],
           "correct": [
             2
@@ -1268,7 +1264,7 @@
             "An encrypted S3 object that the application downloads when each instance starts",
             "An environment variable in the launch template, changed by hand every 30 days",
             "AWS Secrets Manager with automatic rotation configured for the database credentials",
-            "A Systems Manager Parameter Store String parameter read by the instance user data"
+            "A Systems Manager Parameter Store String parameter that the instance user data reads at boot"
           ],
           "correct": [
             2
@@ -1292,7 +1288,7 @@
           "options": [
             "Run the update with rollback turned off, then check the stack events log",
             "Create a change set and check the Replacement value for the database resource",
-            "Turn on termination protection on the stack, then run the update directly",
+            "Turn on termination protection on the stack, then run the update directly and watch the events",
             "Run drift detection on the stack and check the database's drift status"
           ],
           "correct": [
@@ -1337,7 +1333,7 @@
           "prompt": "A company runs a Windows application on EC2 that needs a shared file system using SMB, joined to its existing Active Directory, with storage in more than one Availability Zone. Which service meets these requirements with the least management?",
           "options": [
             "Amazon FSx for Lustre with a persistent deployment type",
-            "Amazon EFS with a Regional file system and an access point",
+            "Amazon EFS with a Regional file system, an access point and the EFS mount helper",
             "Amazon S3 Files mounted on each Windows instance",
             "Amazon FSx for Windows File Server with a Multi-AZ deployment"
           ],
@@ -1435,7 +1431,7 @@
             "An AWS Fault Injection Service experiment on the zone",
             "A zonal shift in Amazon Application Recovery Controller",
             "An RDS reboot with failover on the database",
-            "A Route 53 failover record to a secondary Region"
+            "A Route 53 failover record that sends users to a secondary Region"
           ],
           "correct": [
             1
@@ -1509,7 +1505,7 @@
             "An S3 Lifecycle rule on the bucket that ECR uses to store the image layers",
             "Enhanced scanning with Amazon Inspector, which deletes images with findings",
             "An ECR lifecycle policy with rules for the prod tag prefix and for untagged images",
-            "Image tag immutability on the repository, so that new pushes replace old images"
+            "Image tag immutability on the repository, so that new pushes of each tag replace the old images"
           ],
           "correct": [
             2
@@ -1530,7 +1526,7 @@
             "Store state in an S3 backend with state locking, so only one apply can change it at a time",
             "Commit the terraform.tfstate file to the Git repository after every terraform apply",
             "Run terraform apply with the -refresh=false option to stop it reading the state",
-            "Convert all modules to CloudFormation templates and delete the Terraform state file"
+            "Convert all modules to CloudFormation templates by hand, then delete the Terraform state file and its backups"
           ],
           "correct": [
             0
@@ -1538,8 +1534,8 @@
           "explanation": "A remote S3 backend shares one state file for the team, and state locking (with S3's native lock file, or DynamoDB in older setups) stops two runs changing it at once; versioning on the bucket allows recovery. Committing state to Git risks secrets and conflicts, converting tools is unnecessary, and skipping refresh doesn't prevent concurrent writes.",
           "references": [
             {
-              "title": "Best practices for using the Terraform AWS Provider",
-              "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/terraform-aws-provider-best-practices/introduction.html"
+              "title": "Terraform AWS Provider best practices: backend",
+              "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/terraform-aws-provider-best-practices/backend.html"
             }
           ]
         },
@@ -1550,7 +1546,7 @@
           "options": [
             "Security group outbound rules that deny UDP and TCP port 53 to the malicious domains' IP addresses",
             "AWS Shield Advanced on the VPCs, with proactive engagement from the AWS Shield Response Team",
-            "AWS WAF with a web ACL using the Amazon IP reputation list, associated with each of the VPCs",
+            "AWS WAF with a web ACL using the Amazon IP reputation list managed rule group, associated with each of the VPCs",
             "Route 53 Resolver DNS Firewall with a rule group using AWS managed domain lists, associated with the VPCs"
           ],
           "correct": [
@@ -1574,7 +1570,7 @@
           "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
           "prompt": "An alarm watches a custom metric that a batch job publishes only while it runs. Between runs, the alarm shows INSUFFICIENT_DATA, and the team considers this noise. Missing data between runs is normal and should not change the alarm state. What should they change?",
           "options": [
-            "Set the alarm's missing data treatment to breaching, so missing points count as bad",
+            "Set the alarm's missing data treatment to breaching, so that missing data points count as bad",
             "Raise the alarm's evaluation period to 24 hours so that every period has data",
             "Change the statistic from Average to Maximum so that empty periods count as zero",
             "Set the alarm's missing data treatment to ignore, so the alarm keeps its current state"
@@ -1598,7 +1594,7 @@
             "Public DNS query logging on the company's public hosted zones in Route 53",
             "Route 53 Resolver query logging for the VPC, with a CloudWatch Logs destination",
             "CloudTrail data events for Route 53 on a trail in the account",
-            "VPC Flow Logs with the default format on every subnet in the VPC"
+            "VPC Flow Logs with a custom format that includes DNS fields, on every subnet in the VPC"
           ],
           "correct": [
             1
@@ -1623,7 +1619,7 @@
             "VPC Traffic Mirroring",
             "VPC Reachability Analyzer",
             "Amazon CloudWatch Internet Monitor",
-            "CloudWatch Network Flow Monitor"
+            "Amazon CloudWatch Network Flow Monitor"
           ],
           "correct": [
             2
@@ -1642,7 +1638,7 @@
           "prompt": "VPC A is peered with VPC B, and VPC B is peered with VPC C. Instances in VPC A can't reach instances in VPC C, even though route tables in VPC B include routes to both. What explains this, and what is the fix?",
           "options": [
             "VPC B needs a NAT gateway so that it can forward traffic between the two peering connections",
-            "The peering connections need DNS resolution turned on before traffic can pass through VPC B",
+            "The peering connections need DNS resolution support turned on before any traffic can pass through VPC B",
             "VPC peering isn't transitive; add a peering connection between A and C, or use a transit gateway",
             "The security groups in VPC B must allow traffic between the CIDR ranges of VPC A and VPC C"
           ],
@@ -1669,7 +1665,7 @@
             "Take a snapshot, copy it with encryption turned on, and restore a new DB instance from the encrypted copy",
             "Modify the DB instance and turn on storage encryption, then apply the change immediately",
             "Turn on EBS encryption by default in the Region, then reboot the DB instance with failover",
-            "Create an encrypted read replica of the unencrypted instance, then promote that replica"
+            "Create an encrypted read replica of the unencrypted instance with a KMS key, then promote that replica"
           ],
           "correct": [
             0
@@ -1688,7 +1684,7 @@
           "prompt": "A production CloudFormation stack contains a database that must never be replaced or deleted by a stack update, while other resources in the stack may still be updated. What should be configured?",
           "options": [
             "Drift detection on the stack, run on a schedule after every update to it",
-            "An IAM policy that denies cloudformation:UpdateStack to every user and role",
+            "An IAM policy that denies cloudformation:UpdateStack and ExecuteChangeSet to every user and role",
             "A stack policy that denies Update:Replace and Update:Delete on the database resource",
             "Termination protection on the stack together with a DeletionPolicy of Delete"
           ],
@@ -1708,7 +1704,7 @@
           "domain": "Reliability and Business Continuity",
           "prompt": "An operations team built a new AMI and created a new launch template version for an Auto Scaling group of 20 instances. They must replace all instances with no more than 10% capacity out of service at once, and roll back automatically if a CloudWatch alarm fires. What should they use?",
           "options": [
-            "A lifecycle hook that waits for an approval before each instance is allowed to launch",
+            "A launch lifecycle hook that waits for an approval before each instance with the new AMI is allowed to launch",
             "A scheduled action that sets desired capacity to 0, and then back to 20 an hour later",
             "An instance refresh with a 90% minimum healthy percentage and auto rollback with the alarm",
             "A step scaling policy that adds 2 instances each time the CPU alarm goes into ALARM"
@@ -1756,7 +1752,7 @@
           "options": [
             "Geolocation routing that sends users in the western United States to the maintenance site",
             "Failover routing with a health check on the primary record and the maintenance site as secondary",
-            "Weighted routing with 50% of traffic to each of the two sites, without any health checks",
+            "Weighted routing with 50% of traffic to each of the two sites and a 60-second TTL on both records",
             "Simple routing with both sites' addresses in one record so that clients choose one at random"
           ],
           "correct": [
@@ -1825,7 +1821,7 @@
           "domain": "Security and Compliance",
           "prompt": "A security team wants to remove unused permissions from an IAM role that was created two years ago with broad access. They need to know which services the role has actually used in the last 90 days. What should they check?",
           "options": [
-            "The IAM credential report for the account, which lists every role's API calls",
+            "The IAM credential report for the account, which lists every role's API calls and the services they used",
             "The IAM policy simulator, which shows the actions the role has called recently",
             "The role's trust policy, which records each service that has assumed the role",
             "The role's last accessed information in IAM, or an Access Analyzer unused access finding"
@@ -1871,8 +1867,8 @@
           "domain": "Reliability and Business Continuity",
           "prompt": "An Amazon Aurora MySQL cluster has a writer and two Aurora Replicas. Read traffic varies widely during the day, and the replicas sometimes reach 90% CPU. The application already uses the reader endpoint. What should the team do?",
           "options": [
-            "Turn on storage autoscaling for the cluster with a higher maximum threshold",
-            "Create a cross-Region read replica cluster and send half of the reads to it",
+            "Turn on storage autoscaling for the cluster with a higher maximum storage threshold",
+            "Create a cross-Region Aurora read replica cluster and send half of the read traffic to its reader endpoint",
             "Point read traffic at the cluster endpoint so that the writer serves part of it",
             "Turn on Aurora Auto Scaling for replicas with a target tracking policy on average CPU"
           ],
@@ -2016,7 +2012,7 @@
           "prompt": "An application takes 12 minutes to start because it loads a large dataset into memory. When load jumps, new Auto Scaling instances arrive too late. The team wants scale-out within a minute or two without paying for idle running instances all day. What should they use?",
           "options": [
             "A larger maximum capacity on the Auto Scaling group with no policy",
-            "A longer default instance warmup in the target tracking policy",
+            "A longer default instance warmup setting on the Auto Scaling group",
             "A warm pool of pre-initialized instances kept in the stopped state",
             "A spread placement group for the instances in the Auto Scaling group"
           ],
@@ -2060,16 +2056,16 @@
             "A Systems Manager Parameter Store parameter holding the template body for each stack",
             "CloudFormation Git sync for the stack, linked to the repository and branch through a connection",
             "A cron job on an engineer's laptop that pulls the repository and runs deploy every hour",
-            "An S3 bucket with versioning that holds the templates, with a lifecycle rule for old versions"
+            "An S3 bucket with versioning that holds the templates, with an S3 Event Notification for each new template version"
           ],
           "correct": [
             1
           ],
-          "explanation": "CloudFormation Git sync watches a branch in a connected Git repository (GitHub, GitLab, Bitbucket or Azure DevOps) and updates the stack when the template or deployment file changes; a CI/CD pipeline is another option. A laptop job is what the team wants to avoid, and versioned buckets or parameters store templates without deploying them.",
+          "explanation": "CloudFormation Git sync watches a branch in a connected Git repository (GitHub, GitHub Enterprise, GitLab or Bitbucket) and updates the stack when the template or deployment file changes; a CI/CD pipeline is another option. A laptop job is what the team wants to avoid, and versioned buckets or parameters store templates without deploying them.",
           "references": [
             {
-              "title": "What is AWS CloudFormation?",
-              "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html"
+              "title": "Syncing stacks with source code stored in a Git repository with Git sync",
+              "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/git-sync.html"
             }
           ]
         },
@@ -2129,7 +2125,7 @@
           "options": [
             "The IAM policy simulator, testing the action on resources with each tag",
             "AWS Config advanced queries for EC2 instances with the Env tag",
-            "IAM Access Analyzer external access analysis for the whole account",
+            "IAM Access Analyzer external access analysis for the whole account and its resources",
             "CloudTrail event history for StartInstances calls in the last 90 days"
           ],
           "correct": [
@@ -2149,7 +2145,7 @@
           "prompt": "A team runs microservices on Amazon EKS and already uses Prometheus metrics and PromQL queries. They want a managed, scalable Prometheus-compatible service for these metrics, without running Prometheus servers for long-term storage. What should they use?",
           "options": [
             "AWS Config with custom rules that record each pod's metrics as configuration items",
-            "CloudWatch Logs metric filters that parse Prometheus metrics from the container logs",
+            "CloudWatch Logs metric filters that parse Prometheus metrics from the container logs into custom CloudWatch metrics",
             "AWS X-Ray with the X-Ray daemon running as a DaemonSet in each of the clusters",
             "Amazon Managed Service for Prometheus with a collector that sends metrics from the cluster"
           ],
@@ -2246,7 +2242,7 @@
             "CloudTrail log file integrity validation",
             "S3 server access logging on the bucket",
             "Amazon Macie automated data discovery",
-            "CloudWatch Logs encryption with AWS KMS"
+            "CloudWatch Logs encryption with a customer managed AWS KMS key"
           ],
           "correct": [
             0
@@ -2291,21 +2287,21 @@
         {
           "type": "single",
           "domain": "Networking and Content Delivery",
-          "prompt": "Instances in a private subnet with IPv6 addresses must reach IPv6 services on the internet, but internet hosts must not be able to start IPv6 connections to them. What should be added?",
+          "prompt": "A web tier and an application tier run in Auto Scaling groups whose instances change often. The application tier must accept port 8080 only from the web tier's instances, without updating IP addresses when instances are replaced. What should be configured?",
           "options": [
-            "An egress-only internet gateway, with a ::/0 route to it in the subnet's route table",
-            "A NAT gateway in a public subnet, with a ::/0 route to it in the subnet's route table",
-            "A gateway VPC endpoint for IPv6 traffic, with a ::/0 route in the subnet route table",
-            "An internet gateway route for ::/0, with a security group that denies inbound IPv6"
+            "An inbound rule on the application tier's security group that allows port 8080 from the web tier's security group",
+            "An inbound rule on the application tier's security group that allows port 8080 from the VPC's whole CIDR block",
+            "A Lambda function that updates the application security group with web instance IP addresses on every scale-out",
+            "A network ACL rule on the application subnets that allows port 8080 only from the web tier's current IP addresses"
           ],
           "correct": [
             0
           ],
-          "explanation": "An egress-only internet gateway allows outbound IPv6 connections and their responses while blocking connections started from the internet. NAT gateways handle IPv4 (or NAT64 for IPv6 to IPv4), an internet gateway route plus security groups is allowed but doesn't enforce outbound-only at the routing level, and gateway endpoints only serve S3 and DynamoDB.",
+          "explanation": "A security group rule can reference another security group as its source, so any instance in the web tier's group is allowed, whatever its IP address. Allowing the whole VPC is too broad, NACLs work on IP ranges and would need constant updates, and a Lambda function is custom work for something security groups already do.",
           "references": [
             {
-              "title": "Enable outbound IPv6 traffic using an egress-only internet gateway",
-              "url": "https://docs.aws.amazon.com/vpc/latest/userguide/egress-only-internet-gateway.html"
+              "title": "Control traffic to your AWS resources using security groups",
+              "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
             }
           ]
         },
@@ -2385,15 +2381,15 @@
           "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
           "prompt": "An Amazon RDS for MySQL database has high CPU utilization. The team needs to find which SQL statements and wait events contribute most to database load. What should they use?",
           "options": [
-            "Enhanced Monitoring with a one-second interval and its OS process list",
-            "Performance Insights, or CloudWatch Database Insights, for the DB instance",
+            "Enhanced Monitoring with a one-second interval and its operating system process list",
+            "CloudWatch Database Insights (formerly Performance Insights) for the DB instance",
             "VPC Flow Logs for the database subnets, queried with CloudWatch Logs Insights",
             "RDS event subscriptions that send instance events to an Amazon SNS topic"
           ],
           "correct": [
             1
           ],
-          "explanation": "Performance Insights, and CloudWatch Database Insights which brings its features together, show database load broken down by wait events, SQL statements, hosts and users. Enhanced Monitoring shows operating system metrics and processes, not SQL; RDS events describe instance changes; and flow logs show network traffic.",
+          "explanation": "CloudWatch Database Insights, which replaced the Performance Insights console, shows database load broken down by wait events, SQL statements, hosts and users. Enhanced Monitoring shows operating system metrics and processes, not SQL; RDS events describe instance changes; and flow logs show network traffic.",
           "references": [
             {
               "title": "Monitoring DB load with Performance Insights on Amazon RDS",
@@ -2435,7 +2431,7 @@
           "prompt": "A CloudFormation stack launches an EC2 instance whose user data installs an application. The stack reports CREATE_COMPLETE before the installation finishes, and dependent resources fail. What should be used so that the stack waits until the installation succeeds?",
           "options": [
             "A CreationPolicy on the instance, with cfn-signal sent from the user data when installation succeeds",
-            "A stack policy that blocks updates to the instance until its application installation has finished",
+            "A stack policy that blocks updates to the instance until its application installation has finished and reported success",
             "A DeletionPolicy of Retain on the instance, so that the stack keeps it while installation finishes",
             "A DependsOn attribute on the instance that points at the dependent resources in the same template"
           ],
@@ -2458,7 +2454,7 @@
             "IAM Identity Center permission sets with the AdministratorAccess policy",
             "AWS Service Catalog with a portfolio of products and a launch constraint role",
             "AWS Config conformance packs deployed to each application team's account",
-            "AWS RAM with resource shares for each environment's underlying resources"
+            "AWS RAM with resource shares for each environment's underlying VPC, subnets and database resources"
           ],
           "correct": [
             1
@@ -2477,7 +2473,7 @@
           "prompt": "An operations team turned on AWS Compute Optimizer last week. It shows CPU-based recommendations for EC2 instances, but the instances run a Java application whose memory use is the main concern, and no recommendation considers memory. What should the team do?",
           "options": [
             "Move the instances into an Auto Scaling group with a target tracking policy",
-            "Turn on detailed monitoring so that Compute Optimizer receives one-minute data",
+            "Turn on detailed monitoring so that Compute Optimizer receives one-minute data for memory as well",
             "Install the CloudWatch agent on the instances to publish memory utilization metrics",
             "Activate cost allocation tags on the instances in the AWS Billing console"
           ],
@@ -2504,7 +2500,7 @@
             "Request an increase to the On-Demand instances vCPU quota for that instance family in Service Quotas",
             "Move the instances to a larger subnet with more free IP addresses in the same Availability Zone",
             "Grant the CloudFormation service role the ec2:RunInstances permission for all instance types",
-            "Add a DependsOn attribute so that CloudFormation launches the instances one at a time instead"
+            "Add a DependsOn attribute between the instances so that CloudFormation launches them one at a time instead"
           ],
           "correct": [
             0
@@ -2528,7 +2524,7 @@
           "options": [
             "A one-time Run Command invocation that installs the agent on all current instances",
             "An EventBridge scheduled rule that sends an email to the team every 30 minutes",
-            "An AWS Config managed rule that records whether each instance has the agent installed",
+            "An AWS Config managed rule that records whether each instance has the agent installed and running",
             "A Systems Manager State Manager association that applies the configuration every 30 minutes"
           ],
           "correct": [
@@ -2545,25 +2541,25 @@
         {
           "type": "single",
           "domain": "Networking and Content Delivery",
-          "prompt": "VPC Flow Logs for an instance show inbound SSH traffic from a bastion host with action ACCEPT, followed by the response traffic with action REJECT. What does this indicate?",
+          "prompt": "Users report intermittent HTTP 504 errors from an Application Load Balancer. In the access logs, the failing entries show elb_status_code 504, target_status_code \"-\" and target_processing_time -1. What do these entries show?",
           "options": [
-            "The security group allows the inbound traffic but its outbound rules block the response",
-            "The route table has no route back to the bastion host's subnet for the response traffic",
-            "The instance's operating system firewall rejected the connection after it was accepted",
-            "The network ACL allows the inbound traffic but its outbound rules block the response"
+            "The load balancer had no healthy targets registered, so it couldn't send the request to any target",
+            "The AWS WAF web ACL on the load balancer blocked the request because it matched a rate-based rule",
+            "The client closed the connection before the load balancer finished reading the full HTTP request",
+            "The load balancer sent the request to a target, but the target didn't respond before the idle timeout"
           ],
           "correct": [
             3
           ],
-          "explanation": "Security groups are stateful, so if inbound traffic is accepted the response is allowed automatically. An inbound ACCEPT followed by an outbound REJECT therefore points to a stateless network ACL with no outbound rule for the ephemeral ports. Flow logs don't see OS firewalls, and a missing route wouldn't show as REJECT.",
+          "explanation": "A 504 from the ALB means the target didn't answer in time (for example, within the idle timeout); target_processing_time -1 and target_status_code \"-\" show no response came back. No healthy targets gives 503, a client that disconnects is logged with status 460, and a WAF block returns 403.",
           "references": [
             {
-              "title": "Logging IP traffic using VPC Flow Logs",
-              "url": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html"
+              "title": "Access logs for your Application Load Balancer",
+              "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html"
             },
             {
-              "title": "Control subnet traffic with network access control lists",
-              "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"
+              "title": "Troubleshoot your Application Load Balancers",
+              "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html"
             }
           ]
         },
@@ -2573,7 +2569,7 @@
           "prompt": "A static website is served from an S3 bucket through CloudFront. Security requires that the objects can be read only through CloudFront and not directly from the bucket's URL. What should be configured?",
           "options": [
             "Origin access control on the distribution, with a bucket policy that allows only that distribution",
-            "S3 Transfer Acceleration on the bucket, with the accelerate endpoint as the CloudFront origin",
+            "S3 Transfer Acceleration on the bucket, with the accelerate endpoint configured as the CloudFront origin",
             "Static website hosting on the bucket, with an index document and an error document set",
             "A signed URL for every object, generated by the application before each page is served"
           ],
@@ -2635,7 +2631,7 @@
           "domain": "Monitoring, Logging, Analysis, Remediation, and Performance Optimization",
           "prompt": "An EventBridge rule sends EC2 Instance State-change Notification events to an SNS topic, and the on-call team receives the full JSON event. They want a short message such as \"Instance i-0abc is now stopped\". What should be configured?",
           "options": [
-            "A dead-letter queue on the rule's SNS target, which formats messages before delivery",
+            "A dead-letter queue on the rule's SNS target, which formats each message before it is delivered to the topic",
             "A second event bus, which receives a copy of each event with only the needed fields",
             "An SNS subscription filter policy, which removes unneeded fields from each message",
             "An input transformer on the rule's SNS target, with an input path and an input template"
@@ -2923,7 +2919,7 @@
           "correct": [
             3
           ],
-          "explanation": "Each instance type has a maximum EBS bandwidth and IOPS, so a small instance can cap a large volume; a larger or different instance type fixes it. gp3 IOPS are set independently of size and need no warm-up. Restored volumes have slow first reads, but that wouldn't cap a sustained test at a steady level.",
+          "explanation": "Each instance type has a maximum EBS bandwidth and IOPS, so a small instance can cap a large volume; a larger or different instance type fixes it. gp3 IOPS are provisioned separately from size (up to 500 IOPS per GiB, so 16,000 IOPS needs only 32 GiB), and gp3 needs no warm-up. Restored volumes have slow first reads, but that wouldn't cap a sustained test at a steady level.",
           "references": [
             {
               "title": "Amazon EBS volume types",
@@ -2943,7 +2939,7 @@
             "Turn on Amazon EventBridge notifications for the bucket and give each team an EventBridge rule",
             "Have each team poll the bucket with ListObjectsV2 every minute to find the new objects",
             "Create a CloudTrail trail for the bucket and give each team access to its log files",
-            "Create one S3 Event Notification with an SNS topic per team and overlapping prefix filters"
+            "Create one S3 Event Notification configuration with an SNS topic per team and overlapping prefix filters"
           ],
           "correct": [
             0
@@ -2963,7 +2959,7 @@
         {
           "type": "multiple",
           "domain": "Deployment, Provisioning, and Automation",
-          "prompt": "An engineer must run a shell command on 200 managed Linux instances right now to collect a configuration file's checksum, without opening SSH, and see the output for each instance. Which two Systems Manager features are involved? (Choose two.)",
+          "prompt": "An engineer must run a shell command on 200 managed Linux instances right now to collect a configuration file's checksum, without opening SSH, and keep the full output of each instance for later review. Which two Systems Manager features are involved? (Choose two.)",
           "options": [
             "Run Command with the AWS-RunShellScript document and tag targets",
             "Session Manager port forwarding to each instance's port 22 in turn",
@@ -2987,21 +2983,21 @@
         {
           "type": "single",
           "domain": "Reliability and Business Continuity",
-          "prompt": "An application must be back within 5 minutes after a Regional failure, with less than a minute of data loss. Running full production capacity in two Regions is too expensive, but the recovery Region must be testable at any time. Which strategy fits?",
+          "prompt": "A company runs 40 on-premises Windows and Linux servers. It needs recovery into AWS with an RPO of seconds and an RTO of minutes, low ongoing cost, and the ability to run non-disruptive recovery drills. Which service fits?",
           "options": [
-            "Backup and restore with AWS Backup copies sent to the recovery Region every night",
-            "Warm standby with a scaled-down working copy and replicated data in the recovery Region",
-            "Multi-site active/active with full capacity serving users from both Regions at once",
-            "Pilot light with a replicated database and no compute running in the recovery Region"
+            "AWS DataSync with an hourly scheduled task that copies each server's files into Amazon EFS",
+            "AWS Elastic Disaster Recovery with continuous block-level replication to a low-cost staging area",
+            "AWS Application Migration Service with a one-time cutover of every server to Amazon EC2",
+            "AWS Backup with daily backups of the servers copied to an S3 bucket in the chosen recovery Region"
           ],
           "correct": [
             1
           ],
-          "explanation": "Warm standby runs a smaller but fully working copy with live data replication, so recovery means scaling out and switching traffic within minutes, and it can be tested at any time. Pilot light must launch compute first, backup and restore takes hours and loses a day of data, and active/active is the costly option ruled out.",
+          "explanation": "Elastic Disaster Recovery replicates servers' disks continuously to a staging area with lightweight resources, launches recovery instances in minutes, and supports drills without affecting replication. Daily backups give an RPO of a day, file copies don't recover whole servers, and Application Migration Service is for one-time migrations, not ongoing DR.",
           "references": [
             {
-              "title": "Disaster recovery options in the cloud",
-              "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+              "title": "What is AWS Elastic Disaster Recovery?",
+              "url": "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"
             }
           ]
         },
@@ -3010,7 +3006,7 @@
           "domain": "Deployment, Provisioning, and Automation",
           "prompt": "A CloudFormation stack is stuck in UPDATE_ROLLBACK_FAILED because a resource that the rollback needed was deleted manually outside CloudFormation. What should the team do to bring the stack back to a working state?",
           "options": [
-            "Delete the stack's change sets, then run drift detection on the whole stack",
+            "Delete the stack's change sets, then run drift detection on the whole stack and update it again",
             "Turn on termination protection, then run the same update again on the stack",
             "Continue the update rollback, skipping the resource that can't be rolled back",
             "Create a new stack policy that allows all actions, then retry the update"
