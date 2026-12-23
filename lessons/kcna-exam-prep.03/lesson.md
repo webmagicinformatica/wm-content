@@ -21,7 +21,7 @@ A **service mesh** adds mutual TLS (mTLS), traffic management (retries, timeouts
 
 ## Security
 
-- **The 4Cs**: cloud, cluster, container and code, each layer protecting the one inside it.
+- **The 4Cs**: cloud, cluster, container and code, each layer protecting the one inside it. Current Kubernetes docs describe security by lifecycle phase instead: develop, distribute, deploy and runtime.
 - Every API request passes **authentication** (who are you?), then **authorization** (are you allowed?, usually RBAC), then **admission control** (should this object be changed or allowed?).
 - People come from outside the cluster (certificates, OIDC). Workloads use **service accounts**, with short-lived tokens.
 - **Pod Security Standards** define three levels: **privileged** (unrestricted), **baseline** (blocks known privilege escalations) and **restricted** (hardened). **Pod Security Admission** enforces them through namespace labels such as `pod-security.kubernetes.io/enforce: restricted`.
@@ -29,7 +29,7 @@ A **service mesh** adds mutual TLS (mTLS), traffic management (retries, timeouts
 
 ## Troubleshooting
 
-Work in order: `kubectl get`, `kubectl describe` (read the Events), `kubectl logs` (add `--previous` for the container that crashed), `kubectl exec`, then `kubectl debug`.
+Work in order: `kubectl get`, `kubectl describe` (read the Events), `kubectl logs` (add `--previous` for the container that crashed), `kubectl exec`, then `kubectl debug`. `kubectl debug` adds an ephemeral container, useful when the image has no shell.
 
 | Symptom | Usual cause |
 |---|---|
@@ -45,7 +45,7 @@ Work in order: `kubectl get`, `kubectl describe` (read the Events), `kubectl log
 - A **PersistentVolume (PV)** is a cluster-scoped resource; a **PersistentVolumeClaim (PVC)** is a namespaced request for one.
 - A **StorageClass** provisions volumes on demand through a **CSI** (Container Storage Interface) driver.
 - **Access modes**: ReadWriteOnce (RWO, one node), ReadOnlyMany (ROX), ReadWriteMany (RWX) and ReadWriteOncePod (RWOP, one Pod).
-- **Reclaim policies**: Retain keeps the volume and its data after the claim is deleted; Delete removes it. Recycle is deprecated.
+- **Reclaim policies**: Retain keeps the volume and its data after the claim is deleted; Delete removes it. Dynamically provisioned volumes default to Delete. Recycle is deprecated.
 
 ## Worked example: a Service with no endpoints
 

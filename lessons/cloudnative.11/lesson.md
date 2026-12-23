@@ -80,7 +80,7 @@ You need a cluster with metrics-server, or any cluster for the quota steps.
 
 1. Create a namespace: `kubectl create namespace cost-demo`.
 2. Add a quota: `kubectl create quota team-quota -n cost-demo --hard=requests.cpu=1,requests.memory=1Gi`.
-3. Try to exceed it: `kubectl create deployment big -n cost-demo --image=nginx --replicas=3`, then `kubectl set resources deployment big -n cost-demo --requests=cpu=500m,memory=128Mi`.
+3. Try to exceed it: `kubectl create deployment big -n cost-demo --image=nginx --replicas=3`, then `kubectl set resources deployment big -n cost-demo --requests=cpu=500m,memory=128Mi`. The first Pods are refused because they set no requests; after you set requests, two of the three fit.
 4. Run `kubectl describe quota -n cost-demo` and `kubectl get events -n cost-demo`. Only the Pods that fit inside the quota are created; the events say why the others were refused.
 5. Clean up: `kubectl delete namespace cost-demo`.
 

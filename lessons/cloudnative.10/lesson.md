@@ -35,7 +35,7 @@ Fluentd is a CNCF graduated project, and Fluent Bit is a lightweight sub-project
 
 ## Traces: through the OpenTelemetry Collector
 
-Traces need the application's help. You instrument the code with **OpenTelemetry** (a CNCF incubating project) and it sends spans over **OTLP** to an **OpenTelemetry Collector**. The Collector exports them to a trace store: **Jaeger** (CNCF graduated), **Grafana Tempo**, or a vendor's service.
+Traces need the application's help. You instrument the code with **OpenTelemetry** (a CNCF graduated project) and it sends spans over **OTLP** to an **OpenTelemetry Collector**. The Collector exports them to a trace store: **Jaeger** (CNCF graduated), **Grafana Tempo**, or a vendor's service.
 
 The Collector is not only for traces. Each pipeline has **receivers** (how data comes in), **processors** (batching, filtering, adding attributes) and **exporters** (where it goes), and it can carry metrics and logs as well. A common layout is a Collector **DaemonSet** as an agent on every node plus a central **gateway** Deployment that batches and routes data for the whole cluster.
 
@@ -83,7 +83,7 @@ You need a running cluster (a local kind cluster is fine) and kubectl.
 - Container logs go to stdout and stderr and are stored on the node; a DaemonSet agent such as Fluent Bit ships them before the node disappears.
 - kube-state-metrics reports object state; node exporter reports node health.
 - The OpenTelemetry Collector receives, processes and exports all three signals; Jaeger stores traces.
-- Know the CNCF status: Prometheus, Fluentd and Jaeger graduated; OpenTelemetry incubating.
+- Know the CNCF status: Prometheus, Fluentd, Jaeger and OpenTelemetry are all graduated.
 
 ## Key terms
 

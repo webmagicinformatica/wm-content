@@ -44,7 +44,7 @@ The **Container Storage Interface** lets a storage vendor write one driver that 
 ## Beyond the node
 
 - **Gateway API**: a standard Kubernetes API for routing traffic into and within a cluster (GatewayClass, Gateway, HTTPRoute and more). Many controllers implement it, so your routes are portable between them.
-- **OpenTelemetry**: a CNCF incubating project that standardises telemetry. It provides **APIs** and **SDKs** for many languages, the **OTLP** protocol for sending data, and the **Collector**, which receives, processes and exports traces, metrics and logs to almost any backend.
+- **OpenTelemetry**: a CNCF graduated project that standardises telemetry. It provides **APIs** and **SDKs** for many languages, the **OTLP** protocol for sending data, and the **Collector**, which receives, processes and exports traces, metrics and logs to almost any backend, for example Jaeger or Prometheus.
 - **CloudEvents**: a CNCF graduated specification for describing event data in a common way, so event producers and consumers don't need custom formats.
 - **Service Mesh Interface (SMI)**: an earlier attempt at a standard mesh API, archived in 2023. The Gateway API's **GAMMA** initiative now covers routing inside a service mesh. Standards evolve, and some are replaced.
 
@@ -88,7 +88,7 @@ You need a running cluster (a local kind cluster is fine) and kubectl.
 ## Exam tips
 
 - Match each standard to what it connects: OCI (images, runtimes, registries), CRI (kubelet to runtime), CNI (Pod networking), CSI (storage). Exam questions often describe the job and ask for the interface.
-- OpenTelemetry standardises telemetry: APIs, SDKs, OTLP and the Collector. It is a CNCF incubating project, not a storage backend.
+- OpenTelemetry standardises telemetry: APIs, SDKs, OTLP and the Collector. It is a CNCF graduated project, not a storage backend.
 - CloudEvents standardises event data; the Gateway API standardises traffic routing.
 - SMI was archived in 2023; mesh routing work continues in the Gateway API's GAMMA initiative.
 

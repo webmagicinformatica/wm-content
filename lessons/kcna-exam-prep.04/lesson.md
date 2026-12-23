@@ -39,6 +39,8 @@ kubectl rollout undo deployment/web
 
 In GitOps, also check the tool's **sync status**, and fix a bad release by reverting the commit in Git. A manual `kubectl rollout undo` would be reverted by the agent.
 
+To debug a delivery, check `kubectl rollout status` and `kubectl rollout history`, the events, and the GitOps tool's sync and health status; roll back with `kubectl rollout undo` (or a Git revert under GitOps).
+
 ## Architecture
 
 - The CNCF definition in short: scalable applications in modern, dynamic environments, built with containers, service meshes, microservices, immutable infrastructure and declarative APIs, as loosely coupled systems that are resilient, manageable and observable.
@@ -49,7 +51,7 @@ In GitOps, also check the tool's **sync status**, and fix a bad release by rever
 ## Observability
 
 - Three signals: **metrics** (numbers over time), **logs** (records of events) and **traces** (the path of one request across services).
-- **Prometheus** pulls (scrapes) metrics from targets and stores them as time series. **Grafana** shows dashboards. **OpenTelemetry** standardises instrumentation for all three signals. **Fluent Bit** and **Fluentd** collect and ship logs. **Jaeger** stores and shows traces.
+- **Prometheus** pulls (scrapes) metrics from targets and stores them as time series. Short-lived batch jobs can push metrics to the Pushgateway, which Prometheus then scrapes. **Grafana** shows dashboards. **OpenTelemetry** standardises instrumentation for all three signals. **Fluent Bit** and **Fluentd** collect and ship logs. **Jaeger** stores and shows traces.
 - An **SLI** measures service health, an **SLO** is the target, and an **SLA** is the contract with customers. The **error budget** is 100% minus the SLO: 99.9% over 30 days allows about 43 minutes of full outage.
 
 ## Community

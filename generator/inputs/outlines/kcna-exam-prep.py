@@ -433,7 +433,7 @@ S_.append(sec("Observability: metrics, logs, traces and Prometheus", [
        "traces: applications instrumented with OpenTelemetry send spans over OTLP to an OpenTelemetry Collector, which exports to Jaeger, Tempo or a vendor",
        "the OpenTelemetry Collector as one pipeline for all three signals (receivers, processors, exporters), often as a DaemonSet plus a gateway",
        "Kubernetes events as a fourth source: short-lived (about an hour by default), so export them if you need history",
-       "CNCF status: Prometheus, Fluentd, Jaeger graduated; OpenTelemetry incubating with the second-largest contributor base after Kubernetes"],
+       "CNCF status: Prometheus, Fluentd, Jaeger and OpenTelemetry (since May 2026) are graduated"],
       "a cluster with Pods; three coloured streams leaving it: metrics scraped by Prometheus into Grafana, logs carried by a Fluent Bit DaemonSet to Loki, traces sent through an OpenTelemetry Collector to Jaeger.", ["D4"]),
 ], [
     "Monitoring vs observability",

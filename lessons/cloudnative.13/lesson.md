@@ -38,6 +38,7 @@ The deprecation policy protects you from surprises. A GA API version is not remo
 - About **three minor releases a year** (v1.36, v1.37, v1.38 and so on), each bundling the features that reached their next stage.
 - The **latest three minor versions** receive patch releases with bug and security fixes.
 - Each minor version gets about **14 months** of patch support: one year of standard support plus a two-month upgrade period.
+- Upgrade one minor version at a time.
 - So plan upgrades regularly. Falling behind means losing fixes and facing many API changes at once.
 
 ## Conformance

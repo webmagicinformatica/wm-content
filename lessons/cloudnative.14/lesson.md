@@ -37,7 +37,7 @@ What each one does, in a sentence:
 - **Falco** detects suspicious behaviour in running containers. **Open Policy Agent** (often through **Gatekeeper**) and **Kyverno** check objects against policies at admission. **cert-manager** issues and renews TLS certificates. **SPIFFE** and **SPIRE** give workloads a verifiable identity. **in-toto** and **TUF** (The Update Framework) protect the software supply chain.
 - **Knative** runs serverless workloads that scale to zero on requests. **KubeEdge** extends Kubernetes to edge devices.
 
-Many of these are graduated, including Kubernetes, Prometheus, Envoy, containerd, Helm, Argo, Flux, Istio and Falco. Others are at earlier maturity levels, and levels change, so check cncf.io/projects before you rely on one.
+Many of these are graduated, including Kubernetes, Prometheus, Envoy, containerd, Helm, Argo, Flux, Istio, Falco and OpenTelemetry. Others are at earlier maturity levels, and levels change, so check cncf.io/projects before you rely on one.
 
 ## Worked example: answering "which project does X"
 
