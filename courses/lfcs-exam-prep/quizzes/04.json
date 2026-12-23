@@ -1,0 +1,116 @@
+{
+  "section": "Operations: processes, services, jobs and the kernel",
+  "title": "Operations: processes, services, jobs and the kernel: Section Quiz",
+  "questions": [
+    {
+      "question": "A backup process ignores `kill 4321` and keeps running. You need it gone now, accepting that it gets no chance to clean up. What do you send?",
+      "options": [
+        "SIGTERM again with kill -15 4321",
+        "SIGHUP with kill -1 4321",
+        "SIGKILL with kill -9 4321",
+        "SIGSTOP with kill -19 4321"
+      ],
+      "correct_index": 2,
+      "explanation": "SIGKILL (9) cannot be caught or ignored, so the kernel ends the process at once without any clean-up. Sending SIGTERM again only repeats the polite request the process is already ignoring."
+    },
+    {
+      "question": "A long report job slows the server down. You want it to keep running but get less CPU time than other processes. What do you do?",
+      "options": [
+        "Run renice -n -10 -p with its PID",
+        "Run renice -n 10 -p with its PID",
+        "Send it SIGSTOP and resume it later",
+        "Move it to the foreground with fg"
+      ],
+      "correct_index": 1,
+      "explanation": "A higher nice value means a lower priority, so renice to 10 makes the scheduler favour other processes. A negative nice value does the opposite and raises its priority."
+    },
+    {
+      "question": "You write a unit file for your own program, myapp.service. Where should it go so that it survives package updates and wins over any packaged copy?",
+      "options": [
+        "/etc/init.d/myapp.service",
+        "/usr/lib/systemd/system/myapp.service",
+        "/run/systemd/system/myapp.service",
+        "/etc/systemd/system/myapp.service"
+      ],
+      "correct_index": 3,
+      "explanation": "/etc/systemd/system is the administrator's directory, and a unit there overrides one with the same name from a package. /usr/lib/systemd/system belongs to packages and can be overwritten by updates."
+    },
+    {
+      "question": "You edit /etc/systemd/system/myapp.service by hand and run systemctl restart myapp, but the old settings are still used. What did you skip?",
+      "options": [
+        "systemctl reset-failed myapp",
+        "systemctl daemon-reload",
+        "systemctl unmask myapp",
+        "systemctl enable myapp"
+      ],
+      "correct_index": 1,
+      "explanation": "systemd keeps its own copy of each unit in memory, and daemon-reload makes it read the changed file. enable only creates boot links and does not reload the unit's contents."
+    },
+    {
+      "question": "A task says myapp must run now and also after every reboot. Which single command does both?",
+      "options": [
+        "systemctl enable --now myapp",
+        "systemctl restart myapp",
+        "systemctl start myapp",
+        "systemctl enable myapp"
+      ],
+      "correct_index": 0,
+      "explanation": "enable --now creates the boot links and starts the service immediately. enable alone does nothing until the next boot, and start alone is lost after a reboot."
+    },
+    {
+      "question": "systemctl start nginx fails with only a short error line. What is the most useful next command to see why?",
+      "options": [
+        "journalctl -u nginx -b -e",
+        "systemctl list-timers",
+        "systemctl get-default",
+        "journalctl --vacuum-size=100M"
+      ],
+      "correct_index": 0,
+      "explanation": "journalctl -u nginx -b -e shows that unit's messages from the current boot and jumps to the latest lines, where the error is. list-timers and get-default show scheduling and the boot target, not the failure."
+    },
+    {
+      "question": "nginx will not start, and the journal shows 'bind() to 0.0.0.0:80 failed (98: Address already in use)'. What should you check first?",
+      "options": [
+        "The SELinux mode with getenforce",
+        "The default target with get-default",
+        "Which process holds port 80 with sudo ss -tlnp",
+        "The nginx file limits with ulimit -n"
+      ],
+      "correct_index": 2,
+      "explanation": "Address already in use means another program is listening on port 80, and ss -tlnp names it with its PID. SELinux denials show up as avc: denied messages, not as this error."
+    },
+    {
+      "question": "Which crontab line runs /usr/local/bin/report.sh at 06:30 from Monday to Friday?",
+      "options": [
+        "6 30 * * 1-5 /usr/local/bin/report.sh",
+        "30 6 1-5 * * /usr/local/bin/report.sh",
+        "30 6 * 1-5 * /usr/local/bin/report.sh",
+        "30 6 * * 1-5 /usr/local/bin/report.sh"
+      ],
+      "correct_index": 3,
+      "explanation": "The fields are minute, hour, day of month, month and day of week, so 30 6 * * 1-5 is 06:30 on weekdays. Putting 1-5 in the third field would mean the first five days of every month."
+    },
+    {
+      "question": "You queue a one-off job with echo 'uptime > /root/at.txt' | at now + 3 minutes, but it never runs. What is the most likely cause?",
+      "options": [
+        "The atd service is not running",
+        "The anacron period has not passed",
+        "The crontab has no user field",
+        "at jobs only run after a reboot"
+      ],
+      "correct_index": 0,
+      "explanation": "at only queues the job; the atd service runs it, so it must be active and enabled. The user field is a rule for system crontab files and has nothing to do with at."
+    },
+    {
+      "question": "A task says to enable IPv4 forwarding persistently. You run sysctl -w net.ipv4.ip_forward=1. What else is needed?",
+      "options": [
+        "Load a kernel module with modprobe ip_forward",
+        "Write net.ipv4.ip_forward = 1 to a file in /etc/sysctl.d",
+        "Nothing; sysctl -w writes the setting to disk",
+        "Add the line to /usr/lib/sysctl.d and reboot"
+      ],
+      "correct_index": 1,
+      "explanation": "sysctl -w changes only the running kernel and is lost at reboot, so the setting also needs a file in /etc/sysctl.d, applied at boot. /usr/lib/sysctl.d is for package defaults, not your changes."
+    }
+  ]
+}

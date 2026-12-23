@@ -1,0 +1,96 @@
+[
+  {
+    "exam": 1,
+    "objective": "Local users and groups",
+    "type": "single",
+    "prompt": "User `bob` on host `node1` belongs to the supplementary groups `docker` and `backup`. A task asks you to add him to the group `developers` as well, without removing him from his other groups. Which command does that?",
+    "options": [
+      "`usermod -aG developers bob`",
+      "`usermod -G developers bob`",
+      "`usermod --gid developers bob`",
+      "`useradd -G developers bob`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`-G` sets the list of supplementary groups, and `-a` (append) adds to the current list instead of replacing it. `id bob` confirms the result; bob sees the new group at his next login. `gpasswd -a bob developers` does the same.\n\n- `-G` without `-a` replaces the list, so bob would lose `docker` and `backup`.\n- `--gid` (`-g`) changes his primary group instead.\n- `useradd` creates a new account and fails because `bob` already exists.",
+    "references": [
+      {
+        "title": "usermod(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/usermod.8.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Environment profiles",
+    "type": "single",
+    "prompt": "A task on host `node2` asks that every user's login shell have `HTTP_PROXY=http://proxy.example.com:3128` exported, including users created later, and without editing each user's files. Which change does that?",
+    "options": [
+      "Create `/etc/profile.d/proxy.sh` containing `export HTTP_PROXY=http://proxy.example.com:3128`.",
+      "Create `/etc/profile.d/proxy.conf` containing `export HTTP_PROXY=http://proxy.example.com:3128`.",
+      "Add `export HTTP_PROXY=http://proxy.example.com:3128` to `/etc/skel/.bash_profile`.",
+      "Add `export HTTP_PROXY=http://proxy.example.com:3128` to root's `~/.bash_profile`."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Login shells read `/etc/profile`, which sources every `*.sh` file in `/etc/profile.d/` on both Ubuntu and RHEL, so the variable reaches all users, present and future. Check with `su - someuser -c 'echo $HTTP_PROXY'`.\n\n- Only files ending in `.sh` are sourced, so `proxy.conf` is ignored.\n- `/etc/skel` is copied only into home directories created later, so existing users don't get it.\n- Root's `~/.bash_profile` affects root alone.",
+    "references": [
+      {
+        "title": "bash(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/bash.1.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "User resource limits",
+    "type": "single",
+    "prompt": "A task on host `node3` asks you to make sure that no member of the group `developers` can run more than 200 processes at once, a limit users must not be able to raise. Which line in `/etc/security/limits.conf` (or a file in `/etc/security/limits.d/`) does that?",
+    "options": [
+      "`@developers  hard  nproc  200`",
+      "`developers  hard  nproc  200`",
+      "`@developers  soft  nproc  200`",
+      "`@developers  hard  nofile  200`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "In `limits.conf`, `@` before a name means a group, `hard` sets a ceiling that unprivileged users cannot raise, and `nproc` is the maximum number of processes. It applies at the next login through `pam_limits`; `ulimit -Hu` in a new session shows it.\n\n- Without `@`, the line applies to a **user** named `developers`.\n- A `soft` limit can be raised by the user up to the hard limit.\n- `nofile` limits open files, not processes.",
+    "references": [
+      {
+        "title": "limits.conf(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/limits.conf.5.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "ACLs",
+    "type": "multiple",
+    "prompt": "The directory `/srv/project` on host `node1` is owned by `root:root` with mode `755`. A task asks you to give user `alice` read, write and execute access to the directory, and to make files and directories created in it later give her the same access, without changing its owner or mode bits. Which TWO commands are needed? (Choose two.)",
+    "options": [
+      "`setfacl -m u:alice:rwx /srv/project`",
+      "`setfacl -d -m u:alice:rwx /srv/project`",
+      "`chmod 777 /srv/project`",
+      "`chown alice /srv/project`",
+      "`setfacl -x u:alice /srv/project`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "`setfacl -m u:alice:rwx` adds an access ACL entry for `alice` on the directory itself, and `-d` adds the same entry to the default ACL, which new files and subdirectories inherit. `getfacl /srv/project` shows both.\n\n- `chmod 777` changes the mode bits and gives everyone access.\n- `chown` changes the owner, which the task forbids.\n- `setfacl -x` removes an ACL entry instead of adding one.",
+    "references": [
+      {
+        "title": "setfacl(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/setfacl.1.html"
+      },
+      {
+        "title": "acl(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/acl.5.html"
+      }
+    ]
+  }
+]

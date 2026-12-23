@@ -1,0 +1,493 @@
+{
+  "course_slug": "lfcs-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/lfcs-exam-prep",
+  "lesson_title": "Reverse proxies and load balancers with nginx and HAProxy",
+  "course_title": "Linux Foundation Certified System Administrator (LFCS) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Reverse proxies and load balancers with nginx and HAProxy",
+    "description": "You will learn what a reverse proxy and a load balancer do, and configure nginx with proxy_pass and an upstream block using round robin, weights, least_conn and backup servers. You will also see the same setup in HAProxy, test it with curl in a loop, and fix the SELinux boolean that blocks proxies on the RHEL family.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/lfcs-exam-prep\n\nBrand: WebMagic Informatica\n\n#nginx #LFCS #Linux #WebMagicInformatica",
+    "tags": [
+      "nginx load balancer",
+      "nginx upstream round robin",
+      "nginx reverse proxy proxy_pass",
+      "HAProxy roundrobin",
+      "httpd_can_network_connect",
+      "load balancing Linux",
+      "reverse proxy",
+      "LFCS networking",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "lfcs-reverse-proxy-load-balancer",
+    "subtitle": "One address in front, requests shared behind",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Two web servers serve the same site. Users must reach it through one address, and the requests must be shared between both servers."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You'll put nginx in front as a load balancer, see the same in HAProxy, and prove that both servers answer.",
+        "say": "You'll put engine X in front as a load balancer, see the same in H A proxy, and prove that both servers answer."
+      },
+      {
+        "id": "c1",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "A reverse proxy accepts requests from clients, passes them to a server behind it, and returns the answer. The client only talks to the proxy."
+      },
+      {
+        "id": "c2",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "A load balancer is a reverse proxy with several servers behind it, called backends or upstreams, and it spreads requests across them."
+      },
+      {
+        "id": "c3",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "Why bother? You get one public address, TLS in one place, and the site keeps working if one backend fails."
+      },
+      {
+        "id": "c4",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "The backends can even speak plain HTTP on a private network, because the certificate lives on the proxy."
+      },
+      {
+        "id": "p1",
+        "scene": "proxy",
+        "emo": "calm",
+        "text": "In nginx, the simplest proxy is a location block with proxy pass, pointing at one backend.",
+        "cap": "In nginx, the simplest proxy is a location block with proxy_pass, pointing at one backend.",
+        "say": "In engine X, the simplest proxy is a location block with proxy pass, pointing at one backend."
+      },
+      {
+        "id": "p2",
+        "scene": "proxy",
+        "emo": "calm",
+        "text": "Add a header that passes on the Host the client asked for, so a backend with several sites picks the right one."
+      },
+      {
+        "id": "p4",
+        "scene": "proxy",
+        "emo": "calm",
+        "text": "Another header, X Forwarded For, tells the backend the client's real address, which it would otherwise never see.",
+        "cap": "Another header, X-Forwarded-For, tells the backend the client's real address, which it would otherwise never see."
+      },
+      {
+        "id": "p3",
+        "scene": "proxy",
+        "emo": "calm",
+        "text": "On Ubuntu, site files live in sites available and are enabled with a symlink. On the RHEL family, they go in the conf dot d folder.",
+        "cap": "On Ubuntu, site files live in sites-available and are enabled with a symlink. On the RHEL family, they go in /etc/nginx/conf.d.",
+        "say": "On Ubuntu, site files live in sites available and are enabled with a symlink. On the rel family, they go in the conf dot d folder."
+      },
+      {
+        "id": "u1",
+        "scene": "upstream",
+        "emo": "calm",
+        "text": "To balance, define an upstream block with a name and the servers in it. Then proxy pass points to that name.",
+        "cap": "To balance, define an upstream block with a name and the servers in it. Then proxy_pass points to that name."
+      },
+      {
+        "id": "u2",
+        "scene": "upstream",
+        "emo": "calm",
+        "text": "Round robin is the default, so requests go to each server in turn. Least conn sends each request to the server with the fewest connections.",
+        "cap": "Round robin is the default, so requests go to each server in turn. least_conn sends each request to the server with the fewest connections."
+      },
+      {
+        "id": "u3",
+        "scene": "upstream",
+        "emo": "calm",
+        "text": "Weight gives a server a bigger share. Max fails takes a failing server out for a while. Backup marks a server used only when the others are down.",
+        "cap": "weight gives a server a bigger share. max_fails takes a failing server out for a while. backup marks a server used only when the others are down."
+      },
+      {
+        "id": "u4",
+        "scene": "upstream",
+        "emo": "calm",
+        "text": "A zone line keeps the rotation in shared memory, so every nginx worker process follows the same order.",
+        "say": "A zone line keeps the rotation in shared memory, so every engine X worker process follows the same order."
+      },
+      {
+        "id": "u5",
+        "scene": "upstream",
+        "emo": "calm",
+        "text": "For example, with weight two on node2, node2 answers about twice as often as node1.",
+        "cap": "For example, with weight=2 on node2, node2 answers about twice as often as node1."
+      },
+      {
+        "id": "h1",
+        "scene": "haproxy",
+        "emo": "calm",
+        "text": "HAProxy is a dedicated load balancer with one config file. A frontend is where clients connect.",
+        "say": "H A proxy is a dedicated load balancer with one config file. A frontend is where clients connect."
+      },
+      {
+        "id": "h2",
+        "scene": "haproxy",
+        "emo": "calm",
+        "text": "A backend lists the servers, with balance roundrobin, and check on each server line turns on health checks."
+      },
+      {
+        "id": "h3",
+        "scene": "haproxy",
+        "emo": "calm",
+        "text": "Test the file with haproxy dash c, then reload the service.",
+        "cap": "Test the file with haproxy -c -f, then reload the service."
+      },
+      {
+        "id": "h4",
+        "scene": "haproxy",
+        "emo": "calm",
+        "text": "Other balance methods include leastconn and source. You install it from the normal repositories with apt or dnf.",
+        "say": "Other balance methods include leastconn and source. You install it from the normal repositories with apt or D N F."
+      },
+      {
+        "id": "x1",
+        "scene": "test",
+        "emo": "calm",
+        "text": "Now prove it. Run nginx dash t first, and reload only when it says the test is successful.",
+        "cap": "Now prove it. Run nginx -t first, and reload only when it says the test is successful.",
+        "say": "Now prove it. Run engine X dash t first, and reload only when it says the test is successful."
+      },
+      {
+        "id": "x2",
+        "scene": "test",
+        "emo": "calm",
+        "text": "Then curl the proxy in a loop. If each backend's page shows its own host name, you see node1, node2, node1, node2."
+      },
+      {
+        "id": "x3",
+        "scene": "test",
+        "emo": "calm",
+        "text": "If a request fails, read the nginx error log. Connection refused points to the backend or a firewall.",
+        "say": "If a request fails, read the engine X error log. Connection refused points to the backend or a firewall."
+      },
+      {
+        "id": "x4",
+        "scene": "test",
+        "emo": "calm",
+        "text": "Then stop one backend and curl again. After the failure, the proxy keeps sending requests to the server that still answers."
+      },
+      {
+        "id": "s1",
+        "scene": "selinux",
+        "emo": "calm",
+        "text": "On the RHEL family, SELinux stops the web server from opening connections to other servers by default, and the proxy returns a bad gateway error.",
+        "say": "On the rel family, S E Linux stops the web server from opening connections to other servers by default, and the proxy returns a bad gateway error."
+      },
+      {
+        "id": "s2",
+        "scene": "selinux",
+        "emo": "calm",
+        "text": "Turn on the boolean httpd can network connect, with dash capital P so it survives a reboot.",
+        "cap": "Turn on the boolean httpd_can_network_connect, with -P so it survives a reboot."
+      },
+      {
+        "id": "s3",
+        "scene": "selinux",
+        "emo": "calm",
+        "text": "If nginx listens on a port that SELinux doesn't label as a web port, add the label with semanage, and open the port in firewalld too.",
+        "say": "If engine X listens on a port that S E Linux doesn't label as a web port, add the label with semanage, and open the port in firewalld too."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. On a Rocky Linux server, nginx proxies to a backend, and every request returns five oh two. The backend works when you curl it directly. What's the likely fix?",
+        "cap": "Quick question. On a Rocky Linux server, nginx proxies to a backend, and every request returns 502. The backend works when you curl it directly. What's the likely fix?",
+        "say": "Quick question. On a Rocky Linux server, engine X proxies to a backend, and every request returns five oh two. The backend works when you curl it directly. What's the likely fix?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Turn on the SELinux boolean that lets the web server connect to the network, persistently with setsebool dash capital P.",
+        "cap": "Turn on the SELinux boolean that lets the web server connect to the network, persistently with setsebool -P.",
+        "say": "Turn on the S E Linux boolean that lets the web server connect to the network, persistently with setsebool dash capital P."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, a reverse proxy stands in front of servers, and a load balancer spreads requests across several."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "In nginx, an upstream block holds the servers, with round robin by default, and weight, least conn, max fails and backup to tune it.",
+        "cap": "In nginx, an upstream block holds the servers, with round robin by default, and weight, least_conn, max_fails and backup to tune it.",
+        "say": "In engine X, an upstream block holds the servers, with round robin by default, and weight, least conn, max fails and backup to tune it."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "HAProxy does the same with a frontend, a backend and health checks.",
+        "say": "H A proxy does the same with a frontend, a backend and health checks."
+      },
+      {
+        "id": "r4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Test the config, curl in a loop, and on the RHEL family remember the SELinux boolean.",
+        "say": "Test the config, curl in a loop, and on the rel family remember the S E Linux boolean."
+      },
+      {
+        "id": "e1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at disks and storage with df, du, lsblk and mount.",
+        "say": "Next, we'll look at disks and storage with df, du, L S block and mount."
+      }
+    ],
+    "title": "Reverse proxies and load balancers with nginx and HAProxy"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Reverse proxies and load balancers with nginx and HAProxy",
+        "items": [
+          "One address in front, requests shared behind"
+        ],
+        "cues": []
+      },
+      {
+        "id": "concept",
+        "template": "diagram",
+        "title": "One address, several servers",
+        "items": [
+          "Client -> Proxy: one address",
+          "Proxy -> node1",
+          "Proxy -> node2"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "proxy",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "load",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "spreads",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "proxy",
+        "template": "bullets",
+        "title": "nginx as a reverse proxy",
+        "items": [
+          "`proxy_pass` in a **location** block",
+          "`proxy_set_header Host $host`",
+          "Ubuntu: **sites-available** plus a symlink",
+          "Red Hat Enterprise Linux: **conf.d**"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "location",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "Host",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "Ubuntu",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "RHEL",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "upstream",
+        "template": "code",
+        "title": "An nginx upstream block",
+        "items": [
+          "Round robin by default",
+          "`least_conn`, `weight`, `backup`",
+          "`zone`: one rotation for all workers"
+        ],
+        "code": "upstream web_pool {\n    zone web_pool 64k;\n    server 127.0.0.1:80;\n    server node2:8081 max_fails=3 fail_timeout=30s;\n}\n\nserver {\n    listen 8000;\n    location / {\n        proxy_pass http://web_pool;\n        proxy_set_header Host $host;\n    }\n}\n\n# sudo nginx -t && sudo systemctl reload nginx",
+        "language": "nginx",
+        "cues": [
+          {
+            "line": "u1",
+            "keyword": "upstream",
+            "action": "show"
+          },
+          {
+            "line": "u2",
+            "keyword": "Round",
+            "action": "show"
+          },
+          {
+            "line": "u4",
+            "keyword": "zone",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "haproxy",
+        "template": "code",
+        "title": "The same in HAProxy",
+        "items": [
+          "`frontend`: where clients connect",
+          "`check`: health checks",
+          "`haproxy -c -f` to test"
+        ],
+        "code": "frontend web\n    bind *:8000\n    default_backend app\n\nbackend app\n    balance roundrobin\n    server node1 127.0.0.1:80 check\n    server node2 node2:8081 check\n\n# haproxy -c -f /etc/haproxy/haproxy.cfg",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "frontend",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "backend",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "Test",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "test",
+        "template": "code",
+        "title": "Prove that both servers answer",
+        "items": [
+          "`nginx -t` before every reload",
+          "Error log: `/var/log/nginx/error.log`"
+        ],
+        "code": "$ sudo nginx -t\nnginx: configuration file /etc/nginx/nginx.conf test is successful\n\n$ for i in 1 2 3 4; do curl -s http://node1:8000; done\nnode1\nnode2\nnode1\nnode2",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "dash",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "curl",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "selinux",
+        "template": "bullets",
+        "title": "SELinux on Red Hat Enterprise Linux",
+        "items": [
+          "Proxy blocked: **502 Bad Gateway**",
+          "`setsebool -P httpd_can_network_connect 1`"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "gateway",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "boolean",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "On Rocky Linux, nginx proxying to a working backend returns 502 for every request. Likely fix?",
+        "items": [
+          "Restart the backend service",
+          "Change round robin to least_conn",
+          "setsebool -P httpd_can_network_connect 1",
+          "Add proxy_set_header Host $host"
+        ],
+        "answer": "C",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Turn",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Reverse proxy in front, **load balancer** spreads",
+          "nginx **upstream**: round robin, weight, backup",
+          "HAProxy: frontend, backend, **check**",
+          "Test, **curl** in a loop, SELinux boolean"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "reverse",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "upstream",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "HAProxy",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "curl",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: disks and storage with df, du, lsblk and mount"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}
