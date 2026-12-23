@@ -28,7 +28,7 @@ Most common objects have a `kubectl create` or `kubectl run` form:
 |---|---|
 | Pod | `k run web --image=nginx:1.27 --port=80 --labels=app=web` |
 | Deployment | `k create deployment web --image=nginx:1.27 --replicas=3` |
-| Service | `k expose deployment web --port=80 --target-port=8080` |
+| Service | `k expose deployment web --port=80 --target-port=80` |
 | Job | `k create job hello --image=busybox:1.37 -- echo hi` |
 | CronJob | `k create cronjob tick --image=busybox:1.37 --schedule='*/5 * * * *' -- date` |
 | ConfigMap | `k create configmap app --from-literal=MODE=prod` |
@@ -90,7 +90,7 @@ The Kubernetes documentation has a complete YAML example for almost every object
 
 ## Contexts and namespaces
 
-Working in the wrong cluster or namespace is the costliest mistake. Switch to the context a task names before anything else, and either set the namespace on the context or pass `-n` every time:
+Working in the wrong cluster or namespace is the costliest mistake. Each task names a host: `ssh` to it first, and `exit` back to the base host when you finish. If the task also names a context, switch to it, and either set the namespace on the context or pass `-n` every time:
 
 ```bash
 k config use-context <context-name>

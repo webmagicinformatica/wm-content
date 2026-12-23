@@ -42,7 +42,7 @@ A cluster's nodes pull images from a registry. An image that exists only on your
 
 ```bash
 kind load docker-image app:1.0 --name ckad           # from Docker's image store
-kind load image-archive app-oci.tar --name ckad       # from a saved archive (works with Podman too)
+kind load image-archive app.tar --name ckad           # from `podman save` or `docker save` (docker-archive format)
 ```
 
 Then the Pod spec must not insist on pulling:
@@ -59,7 +59,7 @@ So an image tagged `app:latest` that you loaded into kind still fails, because t
 
 1. Build an image from any small Dockerfile: `docker build -t app:1.0 .` (or `podman build`).
 2. Add a second tag: `docker tag app:1.0 registry.example.com/team/app:1.0`, and list both with `docker images`.
-3. Save it: `podman save --format oci-archive -o app.tar localhost/app:1.0`, or `docker save -o app.tar app:1.0`.
+3. Save it in OCI format, as an exam task might ask: `podman save --format oci-archive -o app-oci.tar localhost/app:1.0`. For kind, also save it in the default format: `podman save -o app.tar localhost/app:1.0`, or `docker save -o app.tar app:1.0`.
 4. Load it into a kind cluster with `kind load image-archive app.tar --name <cluster>`.
 5. Run it: `kubectl run app --image=app:1.0 --image-pull-policy=IfNotPresent` and check `kubectl get pod app`. With Podman, the name inside the archive is `localhost/app:1.0`, so use that as the image.
 6. Clean up: `kubectl delete pod app`, then remove the images with `docker rmi` or `podman rmi`.

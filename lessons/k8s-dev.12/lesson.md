@@ -79,10 +79,10 @@ A Deployment `web` shows Pods with a rising RESTARTS count:
 kubectl get pods -l app=web -o wide          # web-abc: RESTARTS 4
 kubectl logs web-abc -c app --previous --tail=20   # "cannot read /etc/app/app.conf"
 kubectl events --for pod/web-abc             # Back-off restarting failed container
-kubectl exec -it web-abc -c app -- ls /etc/app     # the file is missing
+kubectl describe pod web-abc | grep -A4 Mounts       # the volume is mounted elsewhere
 ```
 
-The logs of the crashed instance name the missing file, the events confirm the restart loop, and a look inside proves the mount is wrong.
+The logs of the crashed instance name the missing file, the events confirm the restart loop, and the Mounts list shows the volume is not where the app looks. A crashing container can't be reliably exec'd into, so read the spec instead.
 
 ## Try it
 

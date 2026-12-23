@@ -7,7 +7,7 @@
 **Before you start:**
 
 - A computer with at least 8 GB of RAM and about 10 GB of free disk space.
-- A terminal running Bash. On macOS the default shell is zsh; type `bash` to start Bash for these labs, because the exam terminal uses Bash.
+- A terminal running Bash. On macOS the default shell is zsh and the built-in Bash is version 3.2, too old for kubectl completion: run `brew install bash bash-completion@2`, then start the newer `bash` for these labs, because the exam terminal uses Bash. (Or skip completion on macOS; the alias still works.)
 - Close anything that already listens on ports 80 and 443 on your computer. The cluster maps those ports for the Ingress lab later.
 
 ## Step 1: Install the tools and create the cluster

@@ -1,6 +1,6 @@
 # Lab: Pick and build the right workload for four requirements
 
-**Goal:** match three requirements to the right workload and build each one: something on every worker node (a DaemonSet), a fixed batch of numbered work items (an indexed Job), and a scheduled task in a named time zone (a CronJob). Then run the scheduled task once on demand, as exam tasks often ask.
+**Goal:** match four requirements to the right workload and build each one: something on every worker node (a DaemonSet), a fixed batch of numbered work items (an indexed Job), and a scheduled task in a named time zone (a CronJob), and the fourth: run the scheduled task once on demand, as exam tasks often ask.
 
 **Where and cost:** your own computer, on the kind cluster from lab 01-1. Free. About 20 minutes.
 

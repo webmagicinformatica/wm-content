@@ -40,7 +40,7 @@
    ```bash
    cat > Dockerfile <<'EOF'
    # Stage 1: compile a static binary
-   FROM golang:1.24 AS build
+   FROM golang:1.26 AS build
    WORKDIR /src
    COPY main.go .
    RUN CGO_ENABLED=0 go build -o /out/app main.go
@@ -72,7 +72,8 @@
 
    ```bash
    docker save -o ~/app-1.0.tar app:1.0
-   # podman save --format oci-archive -o ~/app-1.0.tar localhost/app:1.0
+   # Podman, in OCI format as an exam task might ask:
+   # podman save --format oci-archive -o ~/app-1.0-oci.tar localhost/app:1.0
    ls -lh ~/app-1.0.tar
    ```
 
@@ -83,11 +84,11 @@
 1. Add the variable to the final stage, just after `FROM scratch`:
 
    ```bash
-   sed -i.bak 's/^FROM scratch$/FROM scratch\nENV APP_COLOR=blue/' Dockerfile
+   awk '{print} /^FROM scratch$/{print "ENV APP_COLOR=blue"}' Dockerfile > Dockerfile.new && mv Dockerfile.new Dockerfile
    grep -A1 'FROM scratch' Dockerfile
    ```
 
-   The output shows `FROM scratch` followed by `ENV APP_COLOR=blue`. If your `sed` does not accept `\n` in the replacement (older macOS versions), add the line by hand in vim.
+   The output shows `FROM scratch` followed by `ENV APP_COLOR=blue`. `awk` works the same on Linux and macOS; you can also add the line by hand in vim.
 
 2. Rebuild as 1.1 and load it into every node of the cluster:
 
@@ -96,7 +97,7 @@
    kind load docker-image app:1.1 --name ckad
    # Podman:
    # podman build -t app:1.1 .
-   # podman save --format oci-archive -o /tmp/app-1.1.tar localhost/app:1.1
+   # podman save -o /tmp/app-1.1.tar localhost/app:1.1     # default docker-archive format, which kind loads cleanly
    # kind load image-archive /tmp/app-1.1.tar --name ckad
    ```
 
@@ -114,7 +115,7 @@
    k get pod app
    ```
 
-   The Pod reaches `Running` within seconds. `IfNotPresent` matters: the kubelet uses the copy already on the node. If you see `ErrImagePull`, the image name in the Pod does not match the loaded name exactly; check it with `docker exec ckad-worker crictl images | grep app`.
+   The Pod reaches `Running` within seconds. `IfNotPresent` matters: the kubelet uses the copy already on the node. If you see `ErrImagePull`, the image name in the Pod does not match the loaded name exactly; check it with `docker exec ckad-worker crictl images | grep app` (Podman: `podman exec ckad-worker crictl images | grep app`).
 
 2. Forward a port and curl it (the port-forward keeps running, so use a second terminal for curl, or run it in the background as shown):
 

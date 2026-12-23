@@ -8,7 +8,7 @@ A Dockerfile is a list of instructions. Each one that changes files adds a **lay
 
 | Instruction | What it does |
 |---|---|
-| `FROM` | The base image to start from, for example `golang:1.25` or `python:3.13-slim` |
+| `FROM` | The base image to start from, for example `golang:1.26` or `python:3.13-slim` |
 | `WORKDIR` | The working directory for the instructions after it and for the running container |
 | `COPY` | Copies files from the build context (your folder) into the image |
 | `RUN` | Runs a command at build time, for example installing packages |
@@ -32,7 +32,7 @@ So an image with `ENTRYPOINT ["/app"]` and `CMD ["--port=8080"]` can be started 
 A build needs compilers, package managers and source code. The running app needs none of them. A **multi-stage build** uses one stage to build and a second, much smaller stage to run, and copies only the result across:
 
 ```dockerfile
-FROM golang:1.25 AS build
+FROM golang:1.26 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
@@ -50,7 +50,7 @@ The final image holds the binary and almost nothing else. It is smaller, faster 
 
 ## Run as a non-root user
 
-Containers run as root unless the image or the Pod says otherwise. Add a numeric `USER` (for example `USER 10001`) as late as possible in the Dockerfile. A numeric ID matters: a Pod with `securityContext.runAsNonRoot: true` can only verify that the user is not root when the image's user is a number. Clusters that enforce the **restricted** Pod Security Standard reject containers that may run as root, so a non-root image is ready for them. If the app must write files, give that user a writable directory, or mount a volume there.
+Containers run as root unless the image or the Pod says otherwise. Add a numeric `USER` (for example `USER 10001`) as late as possible in the Dockerfile. A numeric ID matters: a Pod with `securityContext.runAsNonRoot: true` can only verify that the user is not root when the image's user is a number. The **restricted** Pod Security Standard requires Pods to set `runAsNonRoot: true`; a numeric non-root `USER` is what lets such a Pod actually start. If the app must write files, give that user a writable directory, or mount a volume there.
 
 ## Make builds fast with layer caching
 
@@ -68,7 +68,7 @@ Two common tasks: change a Dockerfile you are given (for example add an `ENV`, c
 
 1. Write the two-stage Dockerfile above for a small Go program that listens on port 8080 (or adapt it to Python with `python:3.13-slim`).
 2. Build it with `docker build -t app:1.0 .` and compare its size with the builder image in `docker images`.
-3. Run `docker run --rm app:1.0 id -u` if your base image has `id`, or check `docker image inspect app:1.0 --format '{{.Config.User}}'`: it should print `10001`.
+3. Check the user with `docker image inspect app:1.0 --format '{{.Config.User}}'`: it should print `10001`.
 4. Add `ENV APP_COLOR=blue`, rebuild as `app:1.1`, and inspect the environment with `docker image inspect`.
 5. Clean up: `docker rmi app:1.0 app:1.1`.
 

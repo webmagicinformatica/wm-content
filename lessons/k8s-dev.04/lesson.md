@@ -59,7 +59,7 @@ In `logs.yaml`, change `kind: Deployment` to `kind: DaemonSet`, and delete `repl
 ## Try it
 
 1. Generate a Deployment `node-agent` with `$do` into a file, turn it into a DaemonSet as above, and add a command `sleep 3600`.
-2. Apply it and run `kubectl get pods -o wide -l app=node-agent`: one Pod per node.
+2. Apply it and run `kubectl get pods -o wide -l app=node-agent`: one Pod per worker node (on kind, the control-plane node is skipped because of its taint).
 3. Create a Job and a CronJob with the commands above and check `kubectl get jobs,cronjobs`.
 4. Clean up: `kubectl delete ds node-agent`, `kubectl delete job resize`, `kubectl delete cronjob summary`.
 

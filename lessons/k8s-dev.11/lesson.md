@@ -130,7 +130,7 @@ Patches and `replicas` name the object by its base name, `web`, even though the 
 
 ## Try it
 
-1. Create `base` with a Deployment `web` (image `nginx:1.26`) and a Service, and a `kustomization.yaml` listing both.
+1. Create `base` with a Deployment `web` whose container is also named `web` (image `nginx:1.26`; `kubectl create deployment` would name it `nginx`, so rename it) and a Service, and a `kustomization.yaml` listing both.
 2. Create `overlays/dev` with `resources: [../../base]` and `namespace: dev`, then the prod overlay above.
 3. Compare the two with `kubectl kustomize overlays/dev` and `kubectl kustomize overlays/prod`.
 4. Create the namespaces and apply both with `kubectl apply -k`.
