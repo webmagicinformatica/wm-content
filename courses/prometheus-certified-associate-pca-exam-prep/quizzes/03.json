@@ -1,0 +1,116 @@
+{
+  "section": "Prometheus fundamentals: architecture and data model",
+  "title": "Prometheus fundamentals: architecture and data model: Section Quiz",
+  "questions": [
+    {
+      "question": "Two Prometheus servers scrape the same service for high availability, and both fire the same alert. Which component makes sure the on-call engineer gets a single notification?",
+      "options": [
+        "The TSDB, which stores only one copy of each alert",
+        "The Pushgateway, which merges incoming alerts",
+        "The rule evaluator inside each Prometheus server",
+        "Alertmanager, which deduplicates and groups alerts"
+      ],
+      "correct_index": 3,
+      "explanation": "Alertmanager receives alerts from every Prometheus server, deduplicates identical ones, groups them and routes the notification. The rule evaluator only decides when an alert fires; it does not merge alerts across servers."
+    },
+    {
+      "question": "A nightly backup script runs for about ten seconds and then exits. You want Prometheus to record when it last succeeded. What is the intended way to get that metric into Prometheus?",
+      "options": [
+        "Push the result to the Pushgateway and let Prometheus scrape it",
+        "Add the script's host to static_configs and scrape it every 10s",
+        "Write the value into the Prometheus TSDB folder on disk",
+        "Send the metric straight to Alertmanager when the job ends"
+      ],
+      "correct_index": 0,
+      "explanation": "The Pushgateway holds metrics from short-lived, service-level batch jobs so Prometheus can scrape them after the job has exited. Scraping the script's host directly fails because the job is usually gone before the next scrape."
+    },
+    {
+      "question": "Which of these uniquely identifies a time series in Prometheus?",
+      "options": [
+        "The metric name and its most recent sample value",
+        "The metric name and its full set of label key-value pairs",
+        "The job label together with the sample timestamp",
+        "The instance label together with the metric type"
+      ],
+      "correct_index": 1,
+      "explanation": "A series is identified by its metric name plus all of its labels, so changing any label value gives a different series. The metric name alone is shared by many series with different labels."
+    },
+    {
+      "question": "Which selector returns exactly the same series as `http_requests_total{method=\"GET\"}`?",
+      "options": [
+        "{__name__=\"http_requests_total\", method=\"GET\"}",
+        "{job=\"http_requests_total\", method=\"GET\"}",
+        "{__metric__=\"http_requests_total\", method=\"GET\"}",
+        "http_requests_total{__name__=\"GET\"}"
+      ],
+      "correct_index": 0,
+      "explanation": "The metric name is stored as the special label `__name__`, so both selectors are identical. There is no `__metric__` label, and the job label holds the scrape job name, not the metric name."
+    },
+    {
+      "question": "Your application exposes `app_jobs_processed_total{queue=\"email\"}`. After Prometheus scrapes it with the job `worker` from 10.0.0.7:8000, which labels does the stored series carry?",
+      "options": [
+        "queue, job and instance",
+        "queue and instance, but not job",
+        "Only queue, because Prometheus never adds labels",
+        "queue, job and __address__"
+      ],
+      "correct_index": 0,
+      "explanation": "At scrape time Prometheus attaches the target labels `job` (the job_name) and `instance` (the host and port scraped). Labels starting with `__`, such as `__address__`, are removed after relabeling and are not stored."
+    },
+    {
+      "question": "On a /metrics page you see `# TYPE node_load1 gauge` followed by `node_load1 0.42`. What does the TYPE line tell you?",
+      "options": [
+        "That node_load1 must be queried with rate()",
+        "That the description of the metric is gauge",
+        "That node_load1 is a gauge, a value that can go up and down",
+        "That the value 0.42 was observed at the scrape time"
+      ],
+      "correct_index": 2,
+      "explanation": "A `# TYPE` line declares the metric type, one of counter, gauge, histogram, summary or untyped. The description comes from the `# HELP` line, and rate() suits counters, not gauges."
+    },
+    {
+      "question": "A classic histogram named `api_request_duration_seconds` is exposed on a /metrics page. Which set of lines do you expect to see?",
+      "options": [
+        "Lines with a quantile label such as quantile=\"0.99\", plus _sum and _count",
+        "_bucket lines with an le label including le=\"+Inf\", plus _sum and _count",
+        "_min, _max and _avg lines for each scrape",
+        "_bucket lines with a quantile label, plus _total"
+      ],
+      "correct_index": 1,
+      "explanation": "A histogram exposes cumulative `_bucket{le=\"...\"}` lines ending with `le=\"+Inf\"`, plus `_sum` and `_count`. Lines with a `quantile` label belong to a summary, not a histogram."
+    },
+    {
+      "question": "Each of three instances exposes a summary with `{quantile=\"0.99\"}`. Your manager asks for the 99th percentile latency of the whole service. Why can't you average the three values?",
+      "options": [
+        "Prometheus keeps only one instance's summary series at a time",
+        "Summaries are stored as text, so PromQL can't do arithmetic on them",
+        "Each client calculates its own quantiles, so their average is meaningless",
+        "The quantile label is removed when Prometheus scrapes a summary"
+      ],
+      "correct_index": 2,
+      "explanation": "A summary's quantiles are calculated in the client over its own observations, and the average of per-instance percentiles is not the service percentile. A histogram is the type to use when you need to aggregate before calculating a quantile."
+    },
+    {
+      "question": "You need to track how many jobs are waiting in a queue. The number rises and falls throughout the day. Which metric type fits best?",
+      "options": [
+        "A histogram",
+        "A summary",
+        "A counter",
+        "A gauge"
+      ],
+      "correct_index": 3,
+      "explanation": "A gauge holds a current value that can go up and down, such as queue length. A counter only increases and resets on restart, so it cannot represent a value that falls."
+    },
+    {
+      "question": "A team proposes these labels for a request counter. Which one is most likely to cause a cardinality problem?",
+      "options": [
+        "route, with templates such as /orders/{id}",
+        "customer_email, with one value per customer",
+        "method, with values such as GET and POST",
+        "code, with HTTP status codes"
+      ],
+      "correct_index": 1,
+      "explanation": "An email address has a new value for every customer, so it is unbounded and multiplies the number of series. Route templates are bounded, unlike full URLs that contain IDs."
+    }
+  ]
+}

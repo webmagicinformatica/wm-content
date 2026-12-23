@@ -1,0 +1,448 @@
+{
+  "course_slug": "prometheus-certified-associate-pca-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/prometheus-certified-associate-pca-exam-prep",
+  "lesson_title": "Timestamp metrics: time(), timestamp() and 'seconds since'",
+  "course_title": "Prometheus Certified Associate (PCA) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Timestamp metrics: time(), timestamp() and 'seconds since'",
+    "description": "Learn how Prometheus metrics such as process_start_time_seconds store a Unix timestamp, and how time() turns them into uptimes and ages. You will write the standard alert for a stale batch job, see why exporting a timestamp beats exporting seconds since, and use timestamp() and the UTC date functions.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/prometheus-certified-associate-pca-exam-prep\n\nBrand: WebMagic Informatica\n\n#Prometheus #PromQL #WebMagicInformatica",
+    "tags": [
+      "PromQL time function",
+      "Prometheus timestamp metrics",
+      "process_start_time_seconds",
+      "batch job alert Prometheus",
+      "PromQL timestamp function",
+      "PromQL date functions",
+      "PromQL",
+      "Prometheus monitoring",
+      "observability",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "obs-prometheus-timestamp-metrics",
+    "title": "Timestamp metrics: time(), timestamp() and 'seconds since'",
+    "subtitle": "Turning moments in time into ages and alerts",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your nightly backup job has run for a year. One morning someone asks when it last succeeded, and nobody can say."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "One metric would have answered it: the time of the last success, stored as a number. Here's how Prometheus works with timestamps like that."
+      },
+      {
+        "id": "c1",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "Most metrics count or measure something. Some store a moment instead, as a Unix timestamp: the seconds since the first of January, nineteen seventy, in UTC.",
+        "say": "Most metrics count or measure something. Some store a moment instead, as a Unix timestamp: the seconds since the first of January, nineteen seventy, in U T C."
+      },
+      {
+        "id": "c2",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "Client libraries export process_start_time_seconds, the moment a process started.",
+        "say": "Client libraries export process start time seconds, the moment a process started."
+      },
+      {
+        "id": "c3",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "The node exporter exports node_boot_time_seconds, the moment the machine booted.",
+        "say": "The node exporter exports node boot time seconds, the moment the machine booted."
+      },
+      {
+        "id": "c4",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "And your own batch job can export a last success timestamp, the moment it last finished without errors."
+      },
+      {
+        "id": "c5",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "On its own, a raw value like one point seven billion is hard to read. It becomes useful when you compare it with the current time."
+      },
+      {
+        "id": "b1",
+        "scene": "build",
+        "emo": "calm",
+        "text": "That's what the time function is for. It returns the evaluation time, as a Unix timestamp in seconds."
+      },
+      {
+        "id": "b2",
+        "scene": "build",
+        "emo": "calm",
+        "text": "Subtract a timestamp metric from it, and you get an age. Time minus process start time is the uptime in seconds."
+      },
+      {
+        "id": "b3",
+        "scene": "build",
+        "emo": "calm",
+        "text": "Divide by sixty for minutes, or by three thousand six hundred for hours.",
+        "cap": "Divide by 60 for minutes, or by 3600 for hours."
+      },
+      {
+        "id": "b3b",
+        "scene": "build",
+        "emo": "calm",
+        "text": "In a graph, every point uses its own evaluation time. In an alerting rule, it's the moment the rule runs. Either way, it isn't the time of any scrape."
+      },
+      {
+        "id": "b4",
+        "scene": "build",
+        "emo": "calm",
+        "text": "The result keeps labels such as job and instance, but drops the metric name, because it's now a different quantity."
+      },
+      {
+        "id": "e1",
+        "scene": "alert",
+        "emo": "calm",
+        "text": "Now the backup. A batch job finishes and exits, so Prometheus can't scrape it. Instead, it pushes the time of its last success, for example to a Pushgateway."
+      },
+      {
+        "id": "e2",
+        "scene": "alert",
+        "emo": "calm",
+        "text": "The alert expression is time minus the last success timestamp, greater than three thousand six hundred. In words: no success for over an hour.",
+        "cap": "The alert expression is time() - last success timestamp > 3600. In words: no success for over an hour."
+      },
+      {
+        "id": "e3",
+        "scene": "alert",
+        "emo": "calm",
+        "text": "The comparison filters, so only series older than an hour remain, and each becomes an alert."
+      },
+      {
+        "id": "e4",
+        "scene": "alert",
+        "emo": "calm",
+        "text": "If the job fails, crashes or never starts, the timestamp stops moving and the age keeps growing. One rule catches all three."
+      },
+      {
+        "id": "e5",
+        "scene": "alert",
+        "emo": "calm",
+        "text": "Add a for clause of a few minutes, a severity label and a summary that names the instance, and you have a rule you can rely on."
+      },
+      {
+        "id": "w1",
+        "scene": "since",
+        "emo": "calm",
+        "text": "Why not export seconds since the last success instead? Because something has to keep updating that number."
+      },
+      {
+        "id": "w2",
+        "scene": "since",
+        "emo": "calm",
+        "text": "If that something stops, the value freezes at a small, healthy-looking number, and nothing fires."
+      },
+      {
+        "id": "w3",
+        "scene": "since",
+        "emo": "calm",
+        "text": "A timestamp never needs updating. Time minus the timestamp grows at every evaluation, so the age stays correct even when the code that wrote it has stopped."
+      },
+      {
+        "id": "d1",
+        "scene": "funcs",
+        "emo": "calm",
+        "text": "Two related tools. The timestamp function returns the timestamp of each sample itself, which for a plain selector is when it was scraped."
+      },
+      {
+        "id": "d2",
+        "scene": "funcs",
+        "emo": "calm",
+        "text": "So time minus timestamp of up shows how many seconds ago each target was last scraped. It should stay below your scrape interval."
+      },
+      {
+        "id": "d3",
+        "scene": "funcs",
+        "emo": "calm",
+        "text": "And date functions such as hour, minute, day of week, days in month and year split a timestamp into calendar parts, always in UTC.",
+        "say": "And date functions such as hour, minute, day of week, days in month and year split a timestamp into calendar parts, always in U T C."
+      },
+      {
+        "id": "d4",
+        "scene": "funcs",
+        "emo": "calm",
+        "text": "With no argument they use the evaluation time, so hour on its own returns the current hour, in UTC.",
+        "say": "With no argument they use the evaluation time, so hour on its own returns the current hour, in U T C."
+      },
+      {
+        "id": "d5",
+        "scene": "funcs",
+        "emo": "calm",
+        "text": "A common use is limiting an alert to working hours. Just remember that the hours are UTC, so convert from your own time zone first.",
+        "say": "A common use is limiting an alert to working hours. Just remember that the hours are U T C, so convert from your own time zone first."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A job exports seconds since its last success, and the process that updates it hangs. What does your alert see?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "A frozen, healthy-looking value, so the alert stays quiet. Exporting the success timestamp avoids that, because time minus it keeps growing."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, some metrics store a Unix timestamp, like process start time or a job's last success."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Time minus that metric gives an age, and comparing the age with a limit makes a stale job alert."
+      },
+      {
+        "id": "r2b",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Export the time something happened, not the time since it happened."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "The timestamp function gives a sample's own time, and the date functions work in UTC.",
+        "say": "The timestamp function gives a sample's own time, and the date functions work in U T C."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Look at your own batch jobs and check that each one exports the time of its last success."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Timestamp metrics: time(), timestamp() and 'seconds since'",
+        "items": [
+          "Turning moments in time into ages and alerts"
+        ],
+        "cues": []
+      },
+      {
+        "id": "concept",
+        "template": "bullets",
+        "title": "Metrics that store a moment",
+        "items": [
+          "Value = **Unix timestamp** in seconds",
+          "`process_start_time_seconds`",
+          "`node_boot_time_seconds`",
+          "`backup_last_success_timestamp_seconds`"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "Unix",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "Client",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "node",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "batch",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "build",
+        "template": "code",
+        "title": "time() gives you an age",
+        "items": [
+          "`time()`: the **evaluation time**",
+          "Result drops the **metric name**"
+        ],
+        "code": "# uptime in seconds\ntime() - process_start_time_seconds\n\n# uptime in hours\n(time() - process_start_time_seconds) / 3600",
+        "language": "promql",
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "evaluation",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "Divide",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "alert",
+        "template": "diagram",
+        "title": "Catching a stale batch job",
+        "items": [
+          "Last success -> Now: time() - last_success_timestamp_seconds",
+          "Now -> Age > 3600: alert fires",
+          "Job fails or never runs -> Age keeps growing"
+        ],
+        "cues": [
+          {
+            "line": "e2",
+            "keyword": "expression",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "filters",
+            "action": "show"
+          },
+          {
+            "line": "e4",
+            "keyword": "fails",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "since",
+        "template": "compare",
+        "title": "Timestamp vs 'seconds since'",
+        "items": [
+          "Seconds since | Timestamp",
+          "Needs **constant updates** | Written **once** per event",
+          "Freezes if the updater stops | Age **keeps growing**",
+          "Can hide a dead job | Catches a dead job"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "updating",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "freezes",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "never",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "funcs",
+        "template": "bullets",
+        "title": "timestamp() and date functions",
+        "items": [
+          "`timestamp(v)`: when the **sample** was taken",
+          "`time() - timestamp(up)`: scrape age",
+          "`hour()`, `day_of_week()`, `year()`: **UTC**",
+          "No argument: the **evaluation time**"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "returns",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "scraped",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "calendar",
+            "action": "show"
+          },
+          {
+            "line": "d4",
+            "keyword": "argument",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A job exports 'seconds since last success' and its updater hangs. What does the alert see?",
+        "items": [
+          "An age that keeps rising past the limit",
+          "A frozen, healthy-looking value",
+          "An empty result, so absent() fires",
+          "A negative value from time()"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "frozen",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Some metrics store a **Unix timestamp**",
+          "`time() - x` = **age**; add `> 3600` to alert",
+          "Export the **time it happened**",
+          "`timestamp()` = sample time; date functions in **UTC**"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "store",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "age",
+            "action": "show"
+          },
+          {
+            "line": "r2b",
+            "keyword": "Export",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "sample",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

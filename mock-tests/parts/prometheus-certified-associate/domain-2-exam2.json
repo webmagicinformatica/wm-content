@@ -1,0 +1,298 @@
+[
+  {
+    "exam": 2,
+    "objective": "2.1 System architecture: Alertmanager",
+    "type": "single",
+    "prompt": "During a network outage, 200 instances start firing an `InstanceDown` alert at the same time, and the on-call engineer receives 200 separate pages. The team wants related alerts combined into one notification and wants to mute alerts during planned maintenance windows. Where should they configure this?",
+    "options": [
+      "In Alertmanager, using grouping in its routing tree and silences",
+      "In the Prometheus alerting rule, using a longer `for` duration",
+      "In the Pushgateway, using a grouping key shared by the alerts",
+      "In the Prometheus rule file, using `group_by` on the rule group"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Prometheus evaluates alerting rules and sends firing alerts to **Alertmanager**, which deduplicates, groups and routes them to receivers, and also handles silences and inhibition. Grouping in a route turns the 200 alerts into one notification, and a silence mutes alerts during maintenance.\n\n- A longer `for` duration only delays when each alert fires; there would still be 200 notifications.\n- The Pushgateway caches pushed metrics for batch jobs and has nothing to do with alerts.\n- Rule groups in Prometheus control evaluation, not notification grouping; `group_by` is an Alertmanager route setting.",
+    "references": [
+      {
+        "title": "Alertmanager",
+        "url": "https://prometheus.io/docs/alerting/latest/alertmanager/"
+      },
+      {
+        "title": "Alerting overview",
+        "url": "https://prometheus.io/docs/alerting/latest/overview/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.1 System architecture: high availability",
+    "type": "single",
+    "prompt": "A company needs its alerting to keep working if one Prometheus server fails. It has no long-term storage requirement and wants the simplest setup that Prometheus itself supports. What should it do?",
+    "options": [
+      "Run two identical servers that scrape the same targets and use the same Alertmanagers",
+      "Run two servers that share one TSDB data directory placed on a network file system",
+      "Run one server whose local TSDB replicates every block to a standby server",
+      "Run two servers and split the targets so that each one scrapes half of them"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The documented way to make Prometheus highly available is to **run identical Prometheus servers** on two or more machines. Both evaluate the same rules and send the same alerts, and Alertmanager deduplicates the identical alerts.\n\n- Two servers cannot safely share one data directory, and network file systems are not supported for the TSDB.\n- Local storage is not clustered or replicated, so there is no built-in block replication.\n- Splitting targets spreads load, but if one server fails, half of the targets lose monitoring and alerting.",
+    "references": [
+      {
+        "title": "FAQ",
+        "url": "https://prometheus.io/docs/introduction/faq/"
+      },
+      {
+        "title": "Storage",
+        "url": "https://prometheus.io/docs/prometheus/latest/storage/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.2 Configuration: validating before deploy",
+    "type": "single",
+    "prompt": "A team keeps `prometheus.yml` and its rule files in Git and wants the CI pipeline to reject a change with a syntax error in either before it is deployed. Which command should the pipeline run?",
+    "options": [
+      "`promtool check config prometheus.yml`, which also checks the rule files it references",
+      "`promtool test rules prometheus.yml`, which loads the configuration and its scrape jobs",
+      "`promtool tsdb analyze prometheus.yml`, which reports configuration and cardinality errors",
+      "`promtool query instant prometheus.yml`, which evaluates every configured rule once"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`promtool check config` validates the configuration file and, unless `--syntax-only` is given, the rule files listed under `rule_files`, so one command catches errors in both.\n\n- `promtool test rules` runs rule unit-test files; it does not take `prometheus.yml`.\n- `promtool tsdb analyze` inspects a TSDB data directory for cardinality, not configuration.\n- `promtool query instant` sends a PromQL query to a running server; it does not read configuration files.",
+    "references": [
+      {
+        "title": "promtool command-line reference",
+        "url": "https://prometheus.io/docs/prometheus/latest/command-line/promtool/"
+      },
+      {
+        "title": "Configuration",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/configuration/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.2 Configuration: labelmap",
+    "type": "single",
+    "prompt": "Kubernetes pods in a cluster carry labels such as `app` and `team`. A team wants every pod label copied onto the scraped series as a Prometheus label with the same name, without writing one rule per label. Which rule should they add to `relabel_configs`?",
+    "options": [
+      "`action: labelmap` with `regex: __meta_kubernetes_pod_label_(.+)`",
+      "`action: labelkeep` with `regex: __meta_kubernetes_pod_label_(.+)`",
+      "`action: keep` with `regex: __meta_kubernetes_pod_label_(.+)`",
+      "`action: hashmod` with `regex: __meta_kubernetes_pod_label_(.+)`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`labelmap` matches the regex against **all label names** and copies the values of matching labels to new names built from the replacement, which defaults to `$1`. Each `__meta_kubernetes_pod_label_<name>` label becomes `<name>`.\n\n- `labelkeep` removes every label whose name does not match; it copies nothing, and the matching labels still start with `__` and are dropped after relabeling.\n- `keep` matches the regex against the values of `source_labels` and decides whether to keep the target; it does not create labels.\n- `hashmod` sets a target label to a hash modulus of the source label values, which is used for sharding.",
+    "references": [
+      {
+        "title": "Configuration",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/configuration/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.2 Configuration: meta labels after relabeling",
+    "type": "single",
+    "prompt": "An engineer sees the label `__meta_consul_service` on discovered targets in the Prometheus UI, but the label does not appear on any stored series. They want the Consul service name stored on every series as `service`. What should they do?",
+    "options": [
+      "Add a `replace` rule in `relabel_configs` that copies it into `service`",
+      "Add a `replace` rule in `metric_relabel_configs` that copies it into `service`",
+      "Set `honor_labels: true` so that discovery labels stay on stored series",
+      "Rename it to `__service` in `relabel_configs` so that it is kept"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Service discovery adds `__meta_*` labels that are available only during target relabeling, and **labels starting with `__` are removed** once target relabeling is completed. A `replace` rule in `relabel_configs` with `source_labels: [__meta_consul_service]` and `target_label: service` keeps the value under a normal name.\n\n- `metric_relabel_configs` runs after the scrape, when the meta labels have already been removed.\n- `honor_labels` only resolves conflicts between scraped labels and server-side labels.\n- A name starting with `__` is removed as well, so the value would still be lost.",
+    "references": [
+      {
+        "title": "Configuration",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/configuration/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.2 Scraping: automatic series",
+    "type": "multiple",
+    "prompt": "A team wants to alert when targets cannot be scraped and to graph how long scrapes take, without changing any of their exporters. Which two series does Prometheus record automatically for every target on each scrape? (Choose two.)",
+    "options": [
+      "`up`, which is 1 when the scrape succeeded and 0 when it failed",
+      "`scrape_duration_seconds`, which holds how long the scrape took",
+      "`scrape_failures_total`, which counts failed scrapes per target",
+      "`target_last_error`, which holds the text of the last scrape error",
+      "`process_start_time_seconds`, which holds when the target started"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "On each scrape Prometheus stores samples for `up` (1 if the target is healthy and reachable, 0 if the scrape failed) and `scrape_duration_seconds`, together with `scrape_samples_scraped`, `scrape_samples_post_metric_relabeling` and `scrape_series_added`. These carry the target's `job` and `instance` labels.\n\n- `scrape_failures_total` is not one of the automatically generated series; failures show up as `up` being 0.\n- Prometheus stores numeric samples only; the last scrape error text is shown on the Targets page, not stored as a series.\n- `process_start_time_seconds` is exposed by client libraries and exporters themselves, not added by Prometheus.",
+    "references": [
+      {
+        "title": "Jobs and instances",
+        "url": "https://prometheus.io/docs/concepts/jobs_instances/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.2 Configuration: file-based service discovery",
+    "type": "single",
+    "prompt": "A team's configuration management tool rewrites `/etc/prometheus/targets/db.json` whenever a database host is added or removed. They want Prometheus to pick up these changes without a restart or configuration reload, and no built-in discovery exists for their platform. What should they use?",
+    "options": [
+      "`file_sd_configs` pointing at the file, which Prometheus watches for changes",
+      "`static_configs` that list the file path, which is re-read on every scrape",
+      "`dns_sd_configs` with the file path given as the name to resolve",
+      "`scrape_config_files` pointing at the file, re-read every scrape interval"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "File-based service discovery reads target groups from JSON or YAML files, detects changes through **disk watches** and applies them immediately, and also re-reads the files at `refresh_interval` (default 5m) as a fallback. It is the generic way to plug in discovery mechanisms that Prometheus does not support natively.\n\n- `static_configs` lists targets inline; it does not read target files, and changes need a reload.\n- `dns_sd_configs` queries DNS records such as SRV or A records, not local files.\n- `scrape_config_files` loads extra scrape configs when the configuration is loaded, so changes still need a reload.",
+    "references": [
+      {
+        "title": "Configuration",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/configuration/"
+      },
+      {
+        "title": "Use file-based service discovery to discover scrape targets",
+        "url": "https://prometheus.io/docs/guides/file-sd/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.2 Configuration: reloading",
+    "type": "single",
+    "prompt": "An operator edits `prometheus.yml` on a production server to add a new scrape job and wants the change applied without restarting the process. The server was started with default command-line flags. Which action applies the change?",
+    "options": [
+      "Send a `SIGHUP` signal to the Prometheus process",
+      "Send an HTTP POST request to the `/-/reload` endpoint",
+      "Send an HTTP POST request to `/api/v1/admin/reload`",
+      "Wait for the next rule `evaluation_interval` to pass"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Prometheus reloads its configuration, including rule files, when it receives a **`SIGHUP`**. The HTTP alternative, a POST to `/-/reload`, only works when the server runs with `--web.enable-lifecycle`, which is off by default.\n\n- `/-/reload` is therefore not available with default flags.\n- `/api/v1/admin/reload` is not a Prometheus endpoint; the admin API offers TSDB operations such as snapshots and deletes.\n- The evaluation interval controls rule evaluation; the configuration file is not re-read on that schedule.",
+    "references": [
+      {
+        "title": "Configuration",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/configuration/"
+      },
+      {
+        "title": "Management API",
+        "url": "https://prometheus.io/docs/prometheus/latest/management_api/"
+      },
+      {
+        "title": "prometheus command-line flags",
+        "url": "https://prometheus.io/docs/prometheus/latest/command-line/prometheus/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.3 Limitations: federation",
+    "type": "single",
+    "prompt": "A company runs a Prometheus server in each of five data centers. A global Prometheus server should hold only the aggregated recording-rule results named `job:http_requests:rate5m` from each one, not the raw series, to build a global dashboard. How should the global server collect them?",
+    "options": [
+      "Scrape each data center's `/federate` endpoint with a `match[]` selector for those series",
+      "Scrape each data center's `/metrics` endpoint, which exposes every series in its TSDB",
+      "Configure each data center server to read the series from the global one by remote read",
+      "Point the global server's `rule_files` at the recording rule files of each data center"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The `/federate` endpoint exposes the current value of the series selected by one or more `match[]` parameters, so a global server can pull only the aggregated series. Hierarchical federation of aggregated data is the documented pattern for global views, usually combined with `honor_labels: true`.\n\n- `/metrics` on a Prometheus server exposes the server's own operational metrics, not the data stored in its TSDB.\n- Remote read in that direction would make each data center query the global server, which does not hold the data.\n- Loading the rule files on the global server would evaluate them against the global server's own data, which has no raw series.",
+    "references": [
+      {
+        "title": "Federation",
+        "url": "https://prometheus.io/docs/prometheus/latest/federation/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.3 Limitations: Pushgateway lifecycle",
+    "type": "single",
+    "prompt": "A team uses a Pushgateway for nightly batch jobs, and each job pushes its metrics grouped by the name of the host it runs on. After a host is decommissioned, its last pushed metrics stay visible in Prometheus for weeks and keep triggering a stale-data alert. What explains this, and how should it be fixed?",
+    "options": [
+      "The Pushgateway never forgets pushed series; delete that group through its API",
+      "Prometheus caches the target's data; lower `scrape_timeout` for the Pushgateway job",
+      "The Pushgateway expires pushed series after 30 days; wait until that period ends",
+      "Prometheus keeps the last sample forever; add a recording rule that marks it stale"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The Pushgateway is a metrics cache whose lifecycle is separate from the jobs that push to it: it **never forgets** pushed series and exposes them until they are deleted through its API. Grouping by host makes this worse, because a removed host's group stays forever.\n\n- Prometheus is not caching anything; it simply scrapes what the Pushgateway still exposes, so the timeout is irrelevant.\n- There is no automatic expiry period for pushed series.\n- Prometheus marks series stale when they disappear from a target, but here they never disappear, and recording rules cannot write staleness markers into other series.",
+    "references": [
+      {
+        "title": "When to use the Pushgateway",
+        "url": "https://prometheus.io/docs/practices/pushing/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.4 Data model: series and samples",
+    "type": "multiple",
+    "prompt": "A new team member studies how Prometheus stores the series `node_cpu_seconds_total{cpu=\"0\",mode=\"idle\"}`. Which two statements about the Prometheus data model are correct? (Choose two.)",
+    "options": [
+      "Each sample holds a float64 or native histogram value and a millisecond timestamp",
+      "The metric name is held in a special label called `__name__` alongside the others",
+      "Each sample holds an int64 value and a nanosecond-precision timestamp",
+      "Writing the `mode` label before the `cpu` label would create a new series",
+      "Label names starting with `__` are free for exporters to use for their own data"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "A sample consists of a **float64 or native histogram value** and a **millisecond-precision timestamp**. A series is identified by its metric name and labels, and the metric name is internally just the `__name__` label, so `{__name__=\"node_cpu_seconds_total\", cpu=\"0\", mode=\"idle\"}` selects the same series.\n\n- Sample values are not int64, and timestamps have millisecond, not nanosecond, precision.\n- A label set is not ordered, so changing the order in which labels are written does not change the series.\n- Label names beginning with `__` are reserved for internal Prometheus use.",
+    "references": [
+      {
+        "title": "Data model",
+        "url": "https://prometheus.io/docs/concepts/data_model/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "2.5 Exposition format: OpenMetrics",
+    "type": "single",
+    "prompt": "A developer writes a custom exporter that answers with `Content-Type: application/openmetrics-text; version=1.0.0`. Prometheus reports a parse error for the target, while the same lines served as the classic Prometheus text format are accepted. Which part of the response is the most likely problem?",
+    "options": [
+      "The body does not end with the `# EOF` line that OpenMetrics requires",
+      "The body includes `# HELP` lines, which OpenMetrics does not allow",
+      "The samples have no timestamps, which OpenMetrics makes mandatory",
+      "The metric names contain underscores, which OpenMetrics forbids"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "An OpenMetrics exposition **must end with `# EOF`**, which lets the parser detect a truncated response. The classic text format has no such terminator, which explains why the same lines pass there and fail as OpenMetrics.\n\n- OpenMetrics supports `# HELP` lines, alongside `# TYPE` and `# UNIT`.\n- Timestamps are optional in OpenMetrics, as they are in the classic text format.\n- Underscores are normal in OpenMetrics metric names, for example in the `_total` suffix of counters.",
+    "references": [
+      {
+        "title": "Exposition formats",
+        "url": "https://prometheus.io/docs/instrumenting/exposition_formats/"
+      },
+      {
+        "title": "OpenMetrics 1.0 specification",
+        "url": "https://prometheus.io/docs/specs/om/open_metrics_spec/"
+      }
+    ]
+  }
+]

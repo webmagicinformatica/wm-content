@@ -1,0 +1,116 @@
+{
+  "section": "Data protection at rest: KMS, CloudHSM, S3 and backups",
+  "title": "Data protection at rest: KMS, CloudHSM, S3 and backups: Section Quiz",
+  "questions": [
+    {
+      "question": "A service must encrypt 50 GB backup files with a KMS key. A developer suggests calling the KMS Encrypt API on each file. What should the service do instead?",
+      "options": [
+        "Hash each file with SHA-256 and store the hash instead",
+        "Call GenerateDataKey, encrypt the file locally, store the encrypted data key with it",
+        "Split each file into 4 KB chunks and call Encrypt on every chunk",
+        "Upload each file to KMS, which stores it encrypted and returns a reference ID"
+      ],
+      "correct_index": 1,
+      "explanation": "Encrypt only handles up to 4 KB, so large data uses envelope encryption: a data key from GenerateDataKey encrypts the file and its encrypted copy is stored beside it. Chunking into thousands of Encrypt calls works poorly and costs far more."
+    },
+    {
+      "question": "An IAM policy allows a role kms:Decrypt on a customer managed key. The key policy names only the key administrators and has no statement for the account principal. What happens when the role calls Decrypt?",
+      "options": [
+        "It succeeds, because IAM and key policies are combined as a union",
+        "It succeeds only when the role signs in with MFA first",
+        "It is denied, because the key policy doesn't allow it",
+        "It succeeds, because the IAM policy allows it"
+      ],
+      "correct_index": 2,
+      "explanation": "The key policy is the primary control for a KMS key. Without the account statement that delegates to IAM, IAM policies can't grant access, so the request is denied even though the IAM policy allows it."
+    },
+    {
+      "question": "You attach an encrypted EBS volume to an EC2 instance. How does EBS get temporary permission to have the volume's data key decrypted without anyone editing the key policy?",
+      "options": [
+        "It creates a KMS grant and retires it later",
+        "It assumes the instance's role for each read",
+        "It copies the KMS key into the instance",
+        "It uses the account root user's credentials"
+      ],
+      "correct_index": 0,
+      "explanation": "AWS services such as EBS use grants for temporary, programmatic delegation: a grant allows specific operations and can be retired or revoked. Assuming the instance role is not how EBS gets access to the key."
+    },
+    {
+      "question": "A company imports its own key material into a KMS key with an expiry date. What is the company responsible for?",
+      "options": [
+        "Running and patching the HSMs that hold the material in AWS",
+        "Approving every Decrypt call that AWS services make with the key",
+        "Rotating the key material automatically every year",
+        "Keeping a copy of the material so it can be imported again"
+      ],
+      "correct_index": 3,
+      "explanation": "With imported key material, durability is the customer's job: when the material expires or is deleted, the key is unusable until the same material is imported again, which needs a copy. Automatic rotation is not available for imported material."
+    },
+    {
+      "question": "A regulator requires that key material is never stored inside AWS, but S3 and EBS must still use the key through KMS. Which option meets this?",
+      "options": [
+        "A multi-Region customer managed key",
+        "Imported key material with an expiry",
+        "An external key store (XKS)",
+        "A CloudHSM key store"
+      ],
+      "correct_index": 2,
+      "explanation": "An external key store keeps the key material in a key manager outside AWS, reached through an XKS proxy. A CloudHSM key store keeps keys in your own single-tenant HSMs, but those still run inside AWS."
+    },
+    {
+      "question": "Encrypted backups are copied from us-east-1 to us-west-2 for disaster recovery. The team wants to decrypt them in us-west-2 without a cross-Region KMS call or re-encryption. What should they use?",
+      "options": [
+        "A multi-Region key with a replica in us-west-2",
+        "A single-Region key with an alias in each Region",
+        "An AWS managed key in each Region",
+        "A grant that names the us-west-2 Region"
+      ],
+      "correct_index": 0,
+      "explanation": "Multi-Region keys share the same key ID and key material across Regions, so data encrypted with the primary decrypts with the replica. Keys with the same alias in two Regions are different keys with different material."
+    },
+    {
+      "question": "A bucket uses SSE-KMS and receives millions of uploads a day. KMS request charges are high. What reduces them with the least effort?",
+      "options": [
+        "Turn on an S3 Bucket Key in default encryption",
+        "Switch the bucket's default encryption to SSE-C",
+        "Create a new KMS key for each prefix",
+        "Move to client-side encryption with the Encryption SDK"
+      ],
+      "correct_index": 0,
+      "explanation": "An S3 Bucket Key lets S3 make data keys from a short-lived bucket-level key, so far fewer KMS requests are made. SSE-C removes KMS but makes every client manage and send its own key."
+    },
+    {
+      "question": "Admins must be able to delete locked test objects early, but regulated records must not be deletable by anyone, including the root user, until retention ends. Which Object Lock modes fit?",
+      "options": [
+        "Legal holds on both, removed by admins when allowed",
+        "Governance for test objects, compliance for records",
+        "Compliance for test objects, governance for records",
+        "Governance for both, with MFA delete"
+      ],
+      "correct_index": 1,
+      "explanation": "Governance mode can be overridden by users with s3:BypassGovernanceRetention, which suits test objects; compliance mode can't be bypassed by anyone until retention ends. Swapping them would lock the test objects and leave the records open to admins."
+    },
+    {
+      "question": "An attacker with admin rights in the production account is expected to delete backups during a ransomware attack. Which design keeps recovery points safe?",
+      "options": [
+        "Vault Lock in governance mode on the production vault",
+        "Hourly backups kept in the same production vault for a much longer period",
+        "Daily backups in a production vault with a strict access policy",
+        "Copies to a separate account's vault with Vault Lock in compliance mode"
+      ],
+      "correct_index": 3,
+      "explanation": "Copies in another account are out of reach of production admin rights, and compliance-mode Vault Lock can't be removed after its grace time. A governance-mode lock or a vault policy in production can be changed by an admin there."
+    },
+    {
+      "question": "A database password must change every 30 days without the application being edited, and be replicated to a second Region. Where should it live?",
+      "options": [
+        "An S3 object encrypted with SSE-KMS",
+        "An AWS Secrets Manager secret with rotation",
+        "An encrypted environment variable on each application server",
+        "A Parameter Store SecureString parameter with a KMS key"
+      ],
+      "correct_index": 1,
+      "explanation": "Secrets Manager has built-in rotation (managed or with a Lambda function) and cross-Region replication. Parameter Store SecureString is encrypted with KMS but has no built-in rotation or replication."
+    }
+  ]
+}
