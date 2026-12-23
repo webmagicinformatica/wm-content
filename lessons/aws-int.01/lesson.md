@@ -64,7 +64,7 @@ The shop's web tier sends each order to a standard queue `orders`. A worker Auto
 ## Try it
 
 1. Open the Amazon SQS console and create a standard queue `demo-dlq`, then a standard queue `demo-queue` with `demo-dlq` as its dead-letter queue and a maximum receive count of 2.
-2. In `demo-queue`, choose **Send and receive messages**, send a message, and poll for it three times without deleting it.
+2. In `demo-queue`, choose **Send and receive messages**, send a message, and poll for it three times without deleting it, waiting at least 30 seconds (the visibility timeout) between polls.
 3. Open `demo-dlq` and poll: the message has moved there.
 4. Clean up: delete both queues.
 

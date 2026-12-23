@@ -49,7 +49,7 @@ aws ec2 describe-volumes-modifications --volume-ids vol-0123456789abcdef0
 
 ## Try it
 
-1. In the EC2 console, choose **Elastic Block Store > Volumes > Create volume**: type gp3, size 1 GiB, any AZ.
+1. In the EC2 console, choose **Elastic Block Store > Volumes > Create volume**: type gp3, size 8 GiB, any AZ.
 2. Select it and choose **Actions > Create snapshot**. Wait for **Completed** under **Snapshots**.
 3. Select the volume and choose **Actions > Modify volume**: change IOPS to 4000 and watch the modification state.
 4. Clean up: delete the snapshot, then the volume (both are charged while they exist).

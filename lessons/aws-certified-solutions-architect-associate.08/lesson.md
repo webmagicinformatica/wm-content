@@ -12,7 +12,7 @@ A security team has four worries: customer data in the wrong S3 bucket, servers 
 
 ## Bringing findings together and investigating
 
-**AWS Security Hub** collects findings from GuardDuty, Inspector, Macie and partner tools in one place, across accounts and Regions. It also runs automated checks against security standards such as AWS Foundational Security Best Practices and the CIS AWS Foundations Benchmark. AWS has been expanding Security Hub, and the standards checks are now described as its cloud security posture management (CSPM) capability; check the current documentation for names and features.
+**AWS Security Hub** collects findings from GuardDuty, Inspector, Macie and partner tools in one place, across accounts and Regions. It also runs automated checks against security standards such as AWS Foundational Security Best Practices and the CIS AWS Foundations Benchmark. Since December 2025 AWS offers two services: **AWS Security Hub CSPM** (the former Security Hub) runs the standards checks and aggregates findings, and the new **AWS Security Hub** correlates findings from Security Hub CSPM, GuardDuty, Inspector and Macie to prioritise risks.
 
 **Amazon Detective** helps you investigate a finding. It builds a behaviour graph from CloudTrail, VPC Flow Logs, GuardDuty findings and other sources, so you can see what a role, user or instance did before and after an alert and find the root cause.
 
@@ -33,7 +33,7 @@ Config and CloudTrail are complementary: Config shows that a security group's in
 | PII, sensitive data, credit card numbers in S3 | Amazon Macie |
 | Unpatched software, CVEs, vulnerability scanning of instances, images or functions | Amazon Inspector |
 | Threat detection, compromised credentials, malicious IPs, crypto mining | Amazon GuardDuty |
-| Single view of findings, compliance score against a standard | AWS Security Hub |
+| Single view of findings, compliance score against a standard | AWS Security Hub (standards checks: Security Hub CSPM) |
 | Investigate root cause of a finding | Amazon Detective |
 | Who made an API call | AWS CloudTrail |
 | Configuration history, resource compliance rules | AWS Config |

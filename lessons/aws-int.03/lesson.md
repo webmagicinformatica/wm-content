@@ -82,7 +82,7 @@ Many systems use both: choreography between business domains, and orchestration 
 ## Try it
 
 1. Open the AWS Step Functions console and choose **Create state machine**.
-2. Start from a blank template, add a **Pass** state, then a **Wait** state of 5 seconds, then a **Choice** state with two **Pass** branches.
+2. Start from a blank template, add a **Pass** state, then a **Wait** state of 5 seconds, then a **Choice** state whose rule sends `$.inStock` equal to `true` to one **Pass** state, with the other **Pass** state as the default.
 3. Choose **Create** (let the console create the role), then **Start execution** with input `{"inStock": true}`.
 4. Watch the graph turn green step by step, and open each step's input and output.
 5. Clean up: delete the state machine and the IAM role it created.

@@ -35,7 +35,7 @@ Inserts third-party virtual appliances (firewalls, intrusion detection and preve
 ## Settings that matter
 
 - **TLS termination**: attach an AWS Certificate Manager (ACM) certificate to an HTTPS (ALB) or TLS (NLB) listener. Several certificates can share a listener using SNI.
-- **Cross-zone load balancing**: spreads traffic evenly across targets in all enabled AZs. Always on by default for ALBs; off by default for NLBs and GWLBs, where cross-AZ data charges can apply when you turn it on.
+- **Cross-zone load balancing**: spreads traffic evenly across targets in all enabled AZs. On by default for ALBs (it can be turned off per target group); off by default for NLBs and GWLBs, where cross-AZ data charges can apply when you turn it on.
 - **Sticky sessions**: an ALB cookie keeps a user on one target. It helps legacy apps that keep sessions in memory, but it makes load uneven and loses sessions when a target fails, so stateless apps avoid it.
 - **Deregistration delay (connection draining)**: lets in-flight requests finish before a target is removed. The default is 300 seconds; shorten it for quick requests.
 

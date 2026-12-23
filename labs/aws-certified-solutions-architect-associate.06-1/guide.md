@@ -78,10 +78,12 @@ aws lambda get-function-concurrency --function-name saa-lab-hello
 
 The last two commands print `256` and `{"ReservedConcurrentExecutions": 1}`.
 
+On a new account with a low concurrency quota, `put-function-concurrency` fails with `InvalidParameterValueException`; skip it, and `get-function-concurrency` then prints nothing.
+
 ## Check your work
 
 - `curl` on the invoke URL with `/hello` returns the JSON from the function.
-- The function's configuration shows **Memory** 256 MB and **Reserved concurrency** 1.
+- The function's configuration shows **Memory** 256 MB and **Reserved concurrency** 1 (or you noted that your account's quota did not allow it).
 
 ## Clean up
 
@@ -90,7 +92,7 @@ No later lab in this section uses these resources:
 1. **API Gateway > APIs:** select `saa-lab-api`, **Actions > Delete**, confirm.
 2. **Lambda > Functions:** select `saa-lab-hello`, **Actions > Delete**, confirm.
 3. **CloudWatch > Log groups:** select `/aws/lambda/saa-lab-hello`, **Actions > Delete log group(s)**.
-4. Optional: in **IAM > Roles**, delete the role whose name starts with `saa-lab-hello-role-` (roles are free, but tidy up).
+4. In **IAM > Roles**, delete the execution role the console created (its name starts with `saa-lab-hello-role-`). Then in **IAM > Policies**, delete the policy it used, whose name starts with `AWSLambdaBasicExecutionRole-`. Both are free, but tidy up.
 
 CLI fallback (replace the API ID with yours from `aws apigatewayv2 get-apis`):
 

@@ -27,7 +27,7 @@ Keep root for the few tasks that need it, such as changing some account settings
 | Scope | Many accounts through one sign-in portal | One account |
 | When to use | Preferred, especially with AWS Organizations | Acceptable for a single lab account |
 
-- **IAM Identity Center**: enable it, create a user, create a permission set based on `AdministratorAccess`, and assign the user to your account. You then sign in through the AWS access portal URL.
+- **IAM Identity Center**: enable it, create a user, create a permission set based on `AdministratorAccess`, and assign the user to your account. You then sign in through the AWS access portal URL. On an account still on the AWS free plan, enabling an organization instance creates an organization, which upgrades the account to a paid plan; an IAM user avoids that.
 - **IAM user**: in IAM, create a user with console access, attach `AdministratorAccess` (or add it to an `Admins` group that has it), and turn on MFA for that user too.
 
 ## A budget: the smoke alarm

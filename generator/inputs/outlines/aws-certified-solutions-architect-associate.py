@@ -558,7 +558,7 @@ S.append({
     "lessons": [
         N("aws-storage.01", "Amazon S3 fundamentals: buckets, objects and storage classes", 7,
           "Store data in Amazon S3 and choose the right storage class for how often it is read.",
-          ["buckets, keys, prefixes and objects up to 5 TB; 11 nines of durability; strong read-after-write consistency",
+          ["buckets, keys, prefixes and objects up to 50 TB; 11 nines of durability; strong read-after-write consistency",
            "storage classes: S3 Standard, S3 Intelligent-Tiering, S3 Standard-IA, S3 One Zone-IA, S3 Express One Zone, S3 Glacier Instant Retrieval, S3 Glacier Flexible Retrieval, S3 Glacier Deep Archive",
            "minimum storage durations and retrieval fees in the infrequent and archive classes",
            "object, file and block storage compared",

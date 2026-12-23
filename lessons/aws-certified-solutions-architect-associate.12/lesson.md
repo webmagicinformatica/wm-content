@@ -12,7 +12,7 @@ A film studio in Mumbai uploads 40 GB video files to a bucket in us-east-1. Each
 
 Multipart upload splits one object into parts that upload independently and in parallel, then S3 assembles them.
 
-- **Recommended** for objects over **100 MB**; **required** over **5 GB**, the limit of a single PUT. Objects can be up to 5 TB.
+- **Recommended** for objects over **100 MB**; **required** over **5 GB**, the limit of a single PUT. Objects can be up to 50 TB.
 - Up to 10,000 parts. A failed part is retried on its own.
 - The AWS CLI (`aws s3 cp`) and SDKs switch to multipart automatically above a threshold you can configure.
 - Incomplete uploads leave stored parts you pay for: add a lifecycle rule to **abort incomplete multipart uploads**.

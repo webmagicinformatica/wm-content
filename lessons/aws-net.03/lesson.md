@@ -26,7 +26,7 @@ It is managed by AWS: no patching, no instance size to choose, and bandwidth sca
 
 ## Availability: one per AZ or one shared
 
-A NAT gateway is created in **one Availability Zone** and is redundant within that zone only. Newer availability options may exist; check the current NAT gateway documentation.
+A zonal NAT gateway is created in **one Availability Zone** and is redundant within that zone only. Since November 2025 you can also create a NAT gateway in **regional** availability mode, which spreads across the AZs where your workloads run with no per-AZ gateways or public subnet to manage (it does not support private NAT). Exam scenarios usually describe zonal NAT gateways.
 
 | | One NAT gateway per AZ | One shared NAT gateway |
 |---|---|---|

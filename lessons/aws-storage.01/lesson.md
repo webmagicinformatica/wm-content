@@ -5,7 +5,7 @@ A company stores product images read thousands of times a day, invoices read onc
 ## Buckets, keys and objects
 
 - A **bucket** is a container for objects. Its name is unique across all of AWS, and it lives in one Region you choose.
-- An **object** is the data plus metadata, from zero bytes up to **5 TB**. A single upload (`PUT`) is limited to 5 GB; larger objects use multipart upload.
+- An **object** is the data plus metadata, from zero bytes up to **50 TB**. A single upload (`PUT`) is limited to 5 GB; larger objects use multipart upload.
 - Each object has a **key**, its full name, for example `images/shoes/red.jpg`. The part before the last slash is a **prefix**. The console shows prefixes as folders, but S3 has a flat structure.
 - S3 is designed for **99.999999999% (11 nines) durability**, storing data redundantly across at least three Availability Zones in most classes.
 - S3 gives **strong read-after-write consistency**: after a successful write or delete, every read and list returns the latest state.
@@ -27,7 +27,7 @@ A company stores product images read thousands of times a day, invoices read onc
 | S3 Intelligent-Tiering | Unknown or changing access | 3 or more | None | Milliseconds for frequent and infrequent tiers; small per-object monitoring fee, no retrieval fee |
 | S3 Standard-IA | Infrequent but immediate access | 3 or more | 30 days | Milliseconds, per-GB fee |
 | S3 One Zone-IA | Infrequent, re-creatable data | 1 | 30 days | Milliseconds, per-GB fee |
-| S3 Express One Zone | Highest performance, single-digit ms | 1 (you choose) | None | Milliseconds |
+| S3 Express One Zone | Highest performance, single-digit ms | 1 (you choose) | 1 hour | Milliseconds |
 | S3 Glacier Instant Retrieval | Archives read about once a quarter | 3 or more | 90 days | Milliseconds, higher per-GB fee |
 | S3 Glacier Flexible Retrieval | Archives; restore in minutes to hours | 3 or more | 90 days | Restore first: expedited minutes, standard hours, bulk longer |
 | S3 Glacier Deep Archive | Long-term archives, compliance | 3 or more | 180 days | Restore within 12 hours (standard) or 48 hours (bulk) |

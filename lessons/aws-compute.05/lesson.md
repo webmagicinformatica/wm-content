@@ -57,7 +57,7 @@ A web shop builds images in its pipeline and pushes them to ECR, where enhanced 
 ## Try it
 
 1. In the ECR console in `us-east-1`, choose **Create repository**. Visibility: Private, Name: `lab-app`. Turn on **Scan on push**.
-2. Open the repository and choose **View push commands** to see the exact `docker` commands for your account (you can run them from a machine with Docker; AWS CloudShell does not include Docker).
+2. Open the repository and choose **View push commands** to see the exact `docker` commands for your account (you can run them from AWS CloudShell, which includes Docker, or from any machine with Docker).
 3. Under **Lifecycle policy**, create a rule that expires untagged images older than 1 day.
 4. Clean up: delete the `lab-app` repository.
 

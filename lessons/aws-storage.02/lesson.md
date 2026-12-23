@@ -1,6 +1,6 @@
 # Securing Amazon S3: Block Public Access, bucket policies and encryption
 
-Most S3 data leaks come from one cause: a bucket made public by mistake. Today the defaults protect you: new buckets block public access, ACLs are off and every object is encrypted. Securing S3 means keeping those defaults, then adding policies, encryption choices and safe ways to share and protect data.
+Most S3 data leaks come from one cause: a bucket made public by mistake. Today the defaults protect you: new buckets block public access, ACLs are off, every object is encrypted, and SSE-C is blocked unless you enable it. Securing S3 means keeping those defaults, then adding policies, encryption choices and safe ways to share and protect data.
 
 ## The layers
 
@@ -58,7 +58,7 @@ Within one account, either policy can allow access; an **explicit deny** in any 
 | **SSE-S3** | Managed by S3 | The default for all new objects, at no extra cost |
 | **SSE-KMS** | An AWS KMS key | You need a key policy, separate permission to decrypt, and a CloudTrail record of each use |
 | **DSSE-KMS** | KMS, two layers | Rules that require two independent layers of encryption |
-| **SSE-C** | Keys you send with each request | You must hold the keys yourself |
+| **SSE-C** | Keys you send with each request | You must hold the keys yourself (blocked by default on new buckets; enable it explicitly) |
 
 With SSE-KMS, turn on **S3 Bucket Keys**: S3 uses a short-lived bucket-level key and calls KMS far less often, which cuts KMS request costs. In transit, use HTTPS, enforced with `aws:SecureTransport`.
 

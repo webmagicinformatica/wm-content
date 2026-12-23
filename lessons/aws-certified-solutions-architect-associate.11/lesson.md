@@ -57,7 +57,7 @@ Asynchronous systems are harder to follow, because one request touches many serv
 1. In the Amazon S3 console, create a bucket with a unique name.
 2. Create a standard SQS queue `upload-events`. In its **Access policy**, allow `s3.amazonaws.com` to send messages from your bucket (the S3 documentation has an example policy).
 3. In the bucket, open **Properties > Event notifications > Create event notification**, choose **All object create events**, and the SQS queue as the destination.
-4. Upload a file, then poll the queue: an event describes the new object.
+4. Upload a file, then poll the queue: an event describes the new object (the first message may be an `s3:TestEvent` sent when you saved the notification).
 5. Clean up: delete the notification, empty and delete the bucket, and delete the queue.
 
 ## Exam tips

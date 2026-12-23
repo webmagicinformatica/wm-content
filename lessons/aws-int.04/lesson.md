@@ -63,7 +63,7 @@ A delivery app exposes a public REST API, edge-optimized, at `api.example.com` w
 ## Try it
 
 1. In the API Gateway console in `us-east-1`, choose **Create API > HTTP API > Build**. Add an integration: **Lambda**, choose any test function (or create the `lab-hello` function first). API name: `lab-api`.
-2. Accept the default route and the `$default` stage, then open the **Invoke URL** in a browser: you should see the function's response.
+2. Keep the route the console proposes (`ANY /lab-hello`, named after your function) and the `$default` stage, then open the **Invoke URL** followed by `/lab-hello` in a browser: you should see the function's response.
 3. Clean up: delete `lab-api` (and the test function if you created it).
 
 ## Exam tips

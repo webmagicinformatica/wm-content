@@ -37,7 +37,7 @@ Use TLS on every hop:
 
 ## AWS Certificate Manager
 
-- **Public certificates from ACM are free** and integrate with Elastic Load Balancing, CloudFront and Amazon API Gateway.
+- **Public certificates that ACM deploys to integrated services are free** and integrate with Elastic Load Balancing, CloudFront and Amazon API Gateway.
 - **Automatic renewal**: ACM renews its certificates while they are in use by those services (DNS validation makes this fully hands-off).
 - **CloudFront needs us-east-1**: a certificate used by a CloudFront distribution must be in `us-east-1`, wherever the origin runs. A regional load balancer uses a certificate from its own Region.
 - **Imported certificates do not renew themselves.** ACM can warn you as expiry approaches, but you must import the replacement.
