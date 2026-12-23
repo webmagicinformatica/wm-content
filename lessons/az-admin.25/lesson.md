@@ -55,7 +55,7 @@ The admin user is a single shared user name and password with full push and pull
 - List tags: `az acr repository show-tags --name myregistry --repository web -o table`.
 - Delete an image: `az acr repository delete --name myregistry --image web:v1`.
 - **Purge** old images on a schedule with the `acr purge` command in an ACR task.
-- A **retention policy** for untagged manifests (Premium) deletes them automatically after a number of days.
+- A **retention policy** for untagged manifests (Premium, in preview; check the current documentation) deletes them automatically after a number of days.
 
 ## Worked example
 
@@ -66,7 +66,7 @@ A developer builds the web app with `az acr build --registry myregistry --image 
 1. Create a resource group: `az group create --name rg-az104-labs --location eastus`.
 2. Create a registry (the name must be globally unique): `az acr create --resource-group rg-az104-labs --name acrcontoso$RANDOM --sku Basic` and note the name it shows.
 3. Make a folder with a one-line Dockerfile: `echo "FROM mcr.microsoft.com/azuredocs/aci-helloworld" > Dockerfile`.
-4. Build in the cloud: `az acr build --registry <your-registry> --image hello:v1 .`.
+4. Build in the cloud: `az acr build --registry <your-registry> --image hello:v1 .`. (ACR Tasks doesn't run on free-trial, student or credit-only subscriptions; there, use `az acr import --name <your-registry> --source mcr.microsoft.com/azuredocs/aci-helloworld:latest --image hello:v1` instead.)
 5. Check it: `az acr repository show-tags --name <your-registry> --repository hello -o table`.
 6. Check that the admin user is off: `az acr show --name <your-registry> --query adminUserEnabled`.
 7. Clean up: `az group delete --name rg-az104-labs --yes --no-wait`.

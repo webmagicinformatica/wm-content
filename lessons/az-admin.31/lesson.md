@@ -6,11 +6,11 @@ A company runs its internal orders app on **Azure App Service**. Security asks t
 
 | | **Automatic backups** | **Custom backups** |
 |---|---|---|
-| Tiers | Basic and higher | Check the documentation for supported tiers |
+| Tiers | Basic and higher | Basic and higher |
 | Schedule | Every hour, not configurable | Manual, or a schedule you set |
 | Retention | 30 days | You choose |
 | Storage | Managed by App Service; no storage account needed | A storage account container you own |
-| Linked database | Not included | Can be included |
+| Linked database | Not included | Being retired: new backup configurations can't include a linked database; use the database's own backups |
 
 You can **restore** a backup to the same app, to a slot, or to another app, for example to test the restore without touching production. Backups have **size limits** on app and database content; check the current documentation before you rely on them for a large app.
 
@@ -47,7 +47,7 @@ Two more options: **Hybrid Connections** let an app reach one host and port on-p
 
 ## Worked example
 
-The orders app runs on a Standard plan. Automatic backups already run every hour. You add a custom backup each night to a storage account, including the linked database. For inbound traffic, you add an access restriction that allows `203.0.113.0/24` at priority 100; all other public traffic is denied, and the scm site uses the same rules. For outbound traffic, you integrate the app with the `snet-integration` subnet, so it reaches the database through its private endpoint in another subnet. Later, to remove public access completely, you add a private endpoint for the app itself.
+The orders app runs on a Standard plan. Automatic backups already run every hour. You add a nightly custom backup to a storage account; the database uses its own backups. For inbound traffic, you add an access restriction that allows `203.0.113.0/24` at priority 100; all other public traffic is denied, and the scm site uses the same rules. For outbound traffic, you integrate the app with the `snet-integration` subnet, so it reaches the database through its private endpoint in another subnet. Later, to remove public access completely, you add a private endpoint for the app itself.
 
 ## Try it
 
@@ -58,7 +58,7 @@ A Standard plan bills by the hour while it exists, so finish with the clean-up s
    az group create --name rg-az104-labs --location eastus
    az appservice plan create --resource-group rg-az104-labs --name plan-web --sku S1 --is-linux
    az webapp create --resource-group rg-az104-labs --plan plan-web \
-     --name <unique-app-name> --runtime "NODE:20-lts"
+     --name <unique-app-name> --runtime "NODE:22-lts"
    ```
 2. Allow only one IP range:
    ```bash

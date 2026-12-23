@@ -62,11 +62,11 @@ CPU above 80% per computer:
 
     Perf
     | where TimeGenerated > ago(1h)
-    | where ObjectName == "Processor" and CounterName == "% Processor Time"
+    | where CounterName == "% Processor Time" and InstanceName == "_Total"
     | summarize AvgCpu = avg(CounterValue) by Computer, bin(TimeGenerated, 5m)
     | where AvgCpu > 80
 
-Drop the last line and add `| render timechart` to chart every computer instead.
+Counter names depend on what your data collection rule collects, so run `Perf | take 10` first to see which counters arrive. Drop the last line and add `| render timechart` to chart every computer instead.
 
 ## Scope, saving and alerts
 

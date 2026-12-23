@@ -56,11 +56,16 @@ az network nic update --resource-group rg-az104-labs --name nic-nva --ip-forward
 az network route-table route create --resource-group rg-az104-labs \
   --route-table-name rt-spoke1 --name to-spoke2 --address-prefix 10.2.0.0/16 \
   --next-hop-type VirtualAppliance --next-hop-ip-address 10.0.1.4
+az network route-table route create --resource-group rg-az104-labs \
+  --route-table-name rt-spoke2 --name to-spoke1 --address-prefix 10.1.0.0/16 \
+  --next-hop-type VirtualAppliance --next-hop-ip-address 10.0.1.4
+az network vnet peering update --resource-group rg-az104-labs \
+  --vnet-name vnet-spoke1 --name spoke1-to-hub --set allowForwardedTraffic=true
 az network vnet peering update --resource-group rg-az104-labs \
   --vnet-name vnet-spoke2 --name spoke2-to-hub --set allowForwardedTraffic=true
 ```
 
-Spoke 1 now reaches spoke 2 through the NVA.
+Spoke 1 and spoke 2 now reach each other through the NVA, in both directions.
 
 ## Try it
 

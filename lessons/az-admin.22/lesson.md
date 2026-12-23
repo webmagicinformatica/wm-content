@@ -17,7 +17,7 @@ A VM depends on other resources, and they must move **together**:
 | Network interface (NIC) | Attaches the VM to its network |
 | Public IP address | Attached to the NIC |
 | Network security group | Attached to the NIC or subnet |
-| Virtual network | Needed when the VM's network moves with it |
+| Virtual network | Must move with the VM for a **subscription** move, with everything in it; optional for a resource group move in the same subscription |
 
 If you move a virtual network, every resource that depends on it must move in the same operation.
 
@@ -59,7 +59,7 @@ A resource group or subscription move never changes the region. To run a VM in a
 
 ## Worked example
 
-The web server first moves to the finance subscription: you select the VM, its two disks, its NIC, its public IP and its network security group, and move them together to `rg-finance-web`. Validation passes, the VM keeps running, and you update the monitoring alerts to the new resource IDs. Later, Azure Resource Mover takes the same server to a second region: you add the VM, let Resource Mover add its dependencies, then prepare, initiate move, test, commit and delete the source.
+The web server first moves to the finance subscription: you select the VM, its two disks, its NIC, its public IP, its network security group and its virtual network (the web server is the only thing in it), and move them together to `rg-finance-web`. Validation passes, the VM keeps running, and you update the monitoring alerts to the new resource IDs. Later, Azure Resource Mover takes the same server to a second region: you add the VM, let Resource Mover add its dependencies, then prepare, initiate move, test, commit and delete the source.
 
 ## Try it
 
@@ -72,6 +72,7 @@ The web server first moves to the finance subscription: you select the VM, its t
 
 ## Exam tips
 
+- A VM's subscription move takes its virtual network and everything in that network with it. VMs in an availability set can't be moved one at a time.
 - Moving between resource groups or subscriptions doesn't change the region, and resource IDs change.
 - Subscriptions must share the same Microsoft Entra tenant; register the providers in the destination.
 - Move a VM with its disks, NIC and public IP together.

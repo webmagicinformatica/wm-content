@@ -7,7 +7,11 @@
 **Before you start:**
 
 - You need `rg-az104-labs` in East US. The vault must be in the **same region** as the storage account it protects.
-- Set a name: `NAME=stbak$RANDOM$RANDOM`.
+- Set a name (run `echo` on each and note the value; if Cloud Shell reconnects, set it again to that same value, not a new random one):
+
+```bash
+NAME=stbak$RANDOM$RANDOM
+```
 
 ## 1. Create a storage account, a share and two files
 
@@ -44,7 +48,7 @@ Set redundancy **before** you protect anything: after the first backup it can't 
 3. **Where is your workload running?**: **Azure**. **What do you want to back up?**: **Azure File Share**. Choose **Backup**.
 4. **Storage account**: choose **Select**, pick your account (`stbak...`) and choose **OK**. The vault registers the storage account.
 5. **File shares to backup**: choose **Add**, tick `labshare` and choose **Add**.
-6. **Policy**: choose **Create a new policy**. Name: `daily-7d`. Backup schedule: **Daily** at a time of your choice. Retention of daily backup point: **7** days. Choose **OK**.
+6. **Policy**: choose **Create a new policy**. Name: `daily-7d`. Backup tier, if asked: **Snapshot**. Backup schedule: **Daily** at a time of your choice. Retention of daily backup point: **7** days. Choose **OK**.
 7. Choose **Enable backup** and wait for the deployment to finish.
 
 ## 4. Run a backup now
@@ -100,4 +104,12 @@ az backup vault delete -g rg-az104-labs -n rsv-az104 --yes
 az storage account delete -n $NAME -g rg-az104-labs --yes
 ```
 
-If the vault won't delete, its error lists what's still inside (for example soft-deleted items); clear those and try again. Keep `rg-az104-labs`, or delete it if this was your last lab: `az group delete -n rg-az104-labs --yes`.
+If the storage account won't delete because of the `AzureBackupProtectionLock` delete lock that Backup adds, remove the lock and try again:
+
+```bash
+az lock delete -g rg-az104-labs -n AzureBackupProtectionLock \
+  --resource-type Microsoft.Storage/storageAccounts --resource $NAME
+az storage account delete -n $NAME -g rg-az104-labs --yes
+```
+
+If the vault won't delete because soft delete is keeping the deleted backup item: in the vault, open **Properties > Security settings** and turn soft delete off; open the item under **Backup items**, choose **Undelete**, then **Stop backup** with **Delete Backup Data** again; then delete the vault. Keep `rg-az104-labs`, or delete it if this was your last lab: `az group delete -n rg-az104-labs --yes`.

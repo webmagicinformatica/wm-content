@@ -35,7 +35,7 @@ An **availability zone** is a physically separate datacentre, or group of datace
 
 | Deployment | What it survives | SLA |
 |---|---|---|
-| Single VM | Nothing beyond the host's own resilience | Has its own SLA when all its disks are Premium SSD or better |
+| Single VM | Nothing beyond the host's own resilience | Has its own SLA, highest when all its disks are Premium SSD or better |
 | Two or more VMs in an availability set | A rack failure, planned maintenance | Higher |
 | Two or more VMs across availability zones | The loss of a datacentre | Highest of the three |
 

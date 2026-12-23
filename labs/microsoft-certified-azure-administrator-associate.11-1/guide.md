@@ -15,7 +15,14 @@ az provider register -n Microsoft.App --wait
 az provider register -n Microsoft.OperationalInsights --wait
 ```
 
-- Choose unique names: `ACR=acraz104$RANDOM` (5 to 50 letters and numbers) and `LABEL=aci-hello-$RANDOM` (a DNS label).
+- Choose unique names (run `echo $ACR $LABEL` and note the values; if Cloud Shell reconnects, set them again to those same values):
+
+```bash
+ACR=acraz104$RANDOM        # 5 to 50 letters and numbers
+LABEL=aci-hello-$RANDOM    # a DNS label
+```
+
+- ACR Tasks (`az acr build`) doesn't run on free-trial, student or credit-only subscriptions. If step 2 fails with `TasksOperationsNotAllowed`, use the import command shown there instead.
 
 ## 1. Create a Basic registry
 
@@ -33,6 +40,12 @@ az acr repository show-tags -n $ACR --repository hello -o tsv
 ```
 
 ACR Tasks clones the sample, builds its Dockerfile in Azure and pushes the image. The log streams to your shell and ends with **Run ID ... was successful**. The second command prints `v1`.
+
+If the build fails with `TasksOperationsNotAllowed` (free-trial, student or credit-only subscriptions), import the published sample image instead, then run the `show-tags` command again:
+
+```bash
+az acr import -n $ACR --source mcr.microsoft.com/azuredocs/aci-helloworld:latest --image hello:v1
+```
 
 ## 3. Run it in Azure Container Instances
 
@@ -82,10 +95,10 @@ Open the app URL again, then:
 
 ```bash
 az containerapp replica list -n ca-hello -g rg-az104-labs -o table
-az containerapp revision list -n ca-hello -g rg-az104-labs -o table
+az containerapp revision list -n ca-hello -g rg-az104-labs --all -o table
 ```
 
-You see one replica while there's traffic (after a few idle minutes, the list becomes empty). The revision list shows the revisions: the update in step 5 changed the template, so it created a new revision. In the portal, **ca-hello > Application > Revisions and replicas** shows the same.
+You see one replica while there's traffic (after a few idle minutes, the list becomes empty). The revision list (with `--all`, which includes inactive ones) shows two revisions: the update in step 5 changed the template, so it created a new revision. In the portal, **ca-hello > Application > Revisions and replicas** shows the same.
 
 ## Check your work
 

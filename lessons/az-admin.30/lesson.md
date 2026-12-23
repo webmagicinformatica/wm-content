@@ -4,7 +4,7 @@ Your company's new website runs on **Azure App Service** at `contoso-web.azurewe
 
 ## Default hostname and custom domains
 
-Every app gets a **default hostname** under `azurewebsites.net`, with a certificate already in place. A **custom domain** is a name you own, such as `www.contoso.com`. Custom domains need the **Basic tier or higher**; the Free tier can't use them.
+Every app gets a **default hostname** under `azurewebsites.net`, with a certificate already in place. A **custom domain** is a name you own, such as `www.contoso.com`. Custom domains need the **Shared tier or higher** (not Free), and binding a certificate for HTTPS, including a free managed certificate, needs **Basic or higher**. In practice, plan for Basic.
 
 ## Mapping a domain
 
@@ -56,7 +56,7 @@ You need a domain you own and a Basic plan, which bills by the hour, so finish w
    az group create --name rg-az104-labs --location eastus
    az appservice plan create --resource-group rg-az104-labs --name plan-web --sku B1 --is-linux
    az webapp create --resource-group rg-az104-labs --plan plan-web \
-     --name <unique-app-name> --runtime "NODE:20-lts"
+     --name <unique-app-name> --runtime "NODE:22-lts"
    ```
 2. Get the verification ID: `az webapp show --resource-group rg-az104-labs --name <unique-app-name> --query customDomainVerificationId -o tsv`.
 3. At your DNS provider, add a CNAME `www` to the app's default hostname and a TXT `asuid.www` with the ID.
@@ -73,7 +73,7 @@ You need a domain you own and a Basic plan, which bills by the hour, so finish w
 
 ## Exam tips
 
-- Custom domains need Basic or higher, not Free.
+- Custom domains need Shared or higher, not Free; TLS bindings and managed certificates need Basic or higher.
 - A subdomain uses a CNAME; a root domain uses an A record; both need the `asuid` TXT record.
 - The free managed certificate is renewed automatically but can't be exported.
 - SNI SSL is the default binding; IP-based SSL gives a dedicated IP.

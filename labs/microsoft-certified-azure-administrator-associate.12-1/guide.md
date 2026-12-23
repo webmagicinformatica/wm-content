@@ -7,7 +7,11 @@
 **Before you start:**
 
 - You need `rg-az104-labs`. Some free and student subscriptions can't create Standard plans; if the first command fails with a quota or SKU error, read the steps and watch the matching lesson instead.
-- Choose a globally unique app name: `APP=web-az104-$RANDOM`.
+- Choose a globally unique app name (run `echo` on each and note the value; if Cloud Shell reconnects, set it again to that same value, not a new random one):
+
+```bash
+APP=web-az104-$RANDOM
+```
 
 ## 1. Create the plan and the app
 

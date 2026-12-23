@@ -65,7 +65,7 @@ A Standard plan bills by the hour while it exists, so finish with the clean-up s
    az group create --name rg-az104-labs --location eastus
    az appservice plan create --resource-group rg-az104-labs --name plan-web --sku S1 --is-linux
    az webapp create --resource-group rg-az104-labs --plan plan-web \
-     --name <unique-app-name> --runtime "NODE:20-lts"
+     --name <unique-app-name> --runtime "NODE:22-lts"
    ```
 2. Create a staging slot: `az webapp deployment slot create --resource-group rg-az104-labs --name <unique-app-name> --slot staging`.
 3. Add a sticky setting: `az webapp config appsettings set --resource-group rg-az104-labs --name <unique-app-name> --slot staging --slot-settings ENVIRONMENT=staging`.

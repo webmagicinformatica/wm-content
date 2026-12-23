@@ -19,9 +19,9 @@ The tier decides what the plan can do. Higher tiers unlock features.
 
 | Tier | Compute | Scale out | Deployment slots | Notes |
 |---|---|---|---|---|
-| **Free** and **Shared** | Shared with other customers | No | No | Development and testing only |
-| **Basic** | Dedicated | Manual only | No | Custom domains and TLS |
-| **Standard** | Dedicated | Manual or autoscale | 5 | Backups |
+| **Free** and **Shared** | Shared with other customers | No | No | Development and testing only; Shared allows custom domains, but not TLS bindings |
+| **Basic** | Dedicated | Manual only | No | TLS bindings and managed certificates; backups |
+| **Standard** | Dedicated | Manual or autoscale | 5 | Rule-based autoscale |
 | **Premium v3** and **v4** | Dedicated, faster | More instances, automatic scaling | 20 | Zone redundancy |
 | **Isolated v2** | Dedicated, in an App Service Environment | Yes | 20 | Network isolation in your own virtual network |
 
@@ -70,7 +70,7 @@ A Standard plan bills by the hour while it exists, so finish with the clean-up s
    az appservice plan create --resource-group rg-az104-labs --name plan-web \
      --sku S1 --is-linux --number-of-workers 1
    az webapp create --resource-group rg-az104-labs --plan plan-web \
-     --name <unique-app-name> --runtime "NODE:20-lts"
+     --name <unique-app-name> --runtime "NODE:22-lts"
    ```
 3. Scale out by hand: `az appservice plan update --resource-group rg-az104-labs --name plan-web --number-of-workers 2`.
 4. Add autoscale with two rules:

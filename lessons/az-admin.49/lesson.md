@@ -46,7 +46,7 @@ A **recovery plan** fails over **groups of VMs in order**: databases first, then
 3. **Re-protect**: starts replicating back from the new region to the original one.
 4. **Fail back** when the original region is healthy, then re-protect again.
 
-A **planned failover** (for example ahead of a known event) shuts the source VMs down first, so no data is lost.
+Ahead of a known event, select **Shut down machines before beginning failover**: the source VMs stop first, so the latest changes replicate before failover.
 
 ## Networking after failover
 

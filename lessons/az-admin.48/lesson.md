@@ -27,7 +27,7 @@ On Monday morning, an application server won't boot after a bad update. On Tuesd
 
 ## Azure Blobs backup (Backup vault)
 
-- **Operational backup**: continuous, local protection inside the storage account using point-in-time restore. Great for undoing mistakes within the retention period.
+- **Operational backup**: continuous, local protection inside the storage account using point-in-time restore. Use it to undo mistakes within the retention period.
 - **Vaulted backup**: scheduled copies to the Backup vault, safe even if the account is deleted.
 
 ## Jobs and stopping protection

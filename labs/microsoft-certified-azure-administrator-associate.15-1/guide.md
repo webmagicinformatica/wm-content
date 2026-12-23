@@ -7,7 +7,11 @@
 **Before you start:**
 
 - You need `rg-az104-labs`.
-- You don't need to own a domain. Azure DNS will host any zone name you create; without delegation from the domain's registrar, only queries sent straight to Azure's name servers get answers, which is enough for this lab. Pick a name nobody would use: `ZONE=az104lab$RANDOM.com`.
+- You don't need to own a domain. Azure DNS will host any zone name you create; without delegation from the domain's registrar, only queries sent straight to Azure's name servers get answers, which is enough for this lab. Pick a name nobody would use (run `echo` on each and note the value; if Cloud Shell reconnects, set it again to that same value, not a new random one):
+
+```bash
+ZONE=az104lab$RANDOM.com
+```
 
 ## 1. Create a public zone
 

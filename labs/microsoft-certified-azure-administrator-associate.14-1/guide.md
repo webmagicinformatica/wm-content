@@ -7,7 +7,11 @@
 **Before you start:**
 
 - You need `rg-az104-labs` in East US (or your usual region).
-- Choose a unique storage account name: `NAME=stpe$RANDOM$RANDOM`.
+- Choose a unique storage account name (run `echo` on each and note the value; if Cloud Shell reconnects, set it again to that same value, not a new random one):
+
+```bash
+NAME=stpe$RANDOM$RANDOM
+```
 
 ## 1. Create the network
 

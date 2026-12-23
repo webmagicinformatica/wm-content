@@ -7,7 +7,12 @@
 **Before you start:**
 
 - You need `rg-az104-labs`.
-- Set names: `NAME=stmon$RANDOM$RANDOM` and `EMAIL=<your own email address>`.
+- Set names (run `echo` on each and note the value; if Cloud Shell reconnects, set it again to that same value, not a new random one):
+
+```bash
+NAME=stmon$RANDOM$RANDOM
+EMAIL="you@example.com"   # replace with your own email address
+```
 
 ## 1. Create a Log Analytics workspace
 
