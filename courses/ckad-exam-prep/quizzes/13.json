@@ -1,0 +1,116 @@
+{
+  "section": "Services and network policies",
+  "title": "Services and network policies: Section Quiz",
+  "questions": [
+    {
+      "question": "Which Service type is reachable from outside the cluster on a port of every node?",
+      "options": [
+        "Headless",
+        "NodePort",
+        "ClusterIP",
+        "ExternalName"
+      ],
+      "correct_index": 1,
+      "explanation": "NodePort opens the same port, 30000 to 32767 by default, on every node. LoadBalancer builds on it with a cloud load balancer."
+    },
+    {
+      "question": "A Service has port: 80 and targetPort: 8080. What does that mean?",
+      "options": [
+        "Both ports are open on every node",
+        "Clients use 8080; traffic goes to 80 on the Pods",
+        "Clients use port 80; traffic goes to 8080 on the Pods",
+        "The Service picks one of the two at random"
+      ],
+      "correct_index": 2,
+      "explanation": "port is the Service's own port, and targetPort the container port it forwards to. nodePort is a third, node-level port."
+    },
+    {
+      "question": "Service web has no endpoints, but its Pods are Running and Ready. What is the most likely cause?",
+      "options": [
+        "The Pods have no CPU or memory limits set",
+        "The cluster DNS Pods have crashed and restarted",
+        "Its selector doesn't match the Pods' labels",
+        "The namespace has no ResourceQuota defined"
+      ],
+      "correct_index": 2,
+      "explanation": "Endpoints come from Pods that match the selector and are ready. Compare the selector with kubectl get pods --show-labels."
+    },
+    {
+      "question": "How do you list the Pod addresses behind Service web?",
+      "options": [
+        "kubectl describe pods --selector-from=service/web",
+        "kubectl get endpointslices -l kubernetes.io/service-name=web",
+        "kubectl get endpoints-v2 web -o wide --all-addresses",
+        "kubectl get svc web -o wide --show-endpoints=true"
+      ],
+      "correct_index": 1,
+      "explanation": "EndpointSlices carry a label with their Service's name. The older Endpoints API is deprecated since v1.33."
+    },
+    {
+      "question": "A Pod in namespace shop must call Service db in namespace data. Which name works?",
+      "options": [
+        "data.db.svc.cluster.local",
+        "db.shop.svc.cluster.local",
+        "db.cluster.local/data",
+        "db.data.svc.cluster.local"
+      ],
+      "correct_index": 3,
+      "explanation": "The DNS name is service.namespace.svc.cluster.local. A bare db would resolve in the caller's own namespace, shop."
+    },
+    {
+      "question": "How do you test a Service from inside the cluster without leaving anything behind?",
+      "options": [
+        "kubectl exec -it svc/web --restart=Never -- wget -qO- http://localhost:80",
+        "kubectl port-forward svc/web 8080:80 --test --once --image=busybox:1.37",
+        "kubectl expose pod t --rm --test=web --port=80 --once --image=busybox:1.37",
+        "kubectl run t --rm -it --restart=Never --image=busybox:1.37 -- wget -qO- web"
+      ],
+      "correct_index": 3,
+      "explanation": "--rm deletes the temporary Pod when the command exits. Services can't be exec'd into."
+    },
+    {
+      "question": "Which NetworkPolicy denies all ingress to every Pod in a namespace?",
+      "options": [
+        "podSelector: {} with policyTypes: [Ingress] and no rules",
+        "An empty namespaceSelector with ingress: allow",
+        "podSelector: {} with ingress: [{}]",
+        "podSelector: none with policyTypes: [Egress]"
+      ],
+      "correct_index": 0,
+      "explanation": "An empty podSelector selects all Pods, and Ingress with no rules allows nothing in. ingress: [{}] would allow everything."
+    },
+    {
+      "question": "A from entry has namespaceSelector and podSelector in the same item. What does it allow?",
+      "options": [
+        "Matching Pods inside matching namespaces only",
+        "Any Pod in matching namespaces, or matching Pods anywhere",
+        "Matching Pods in the policy's namespace only",
+        "Everything, because the two selectors cancel out"
+      ],
+      "correct_index": 0,
+      "explanation": "In one item the selectors are ANDed. As two separate items, with a dash before each, they are ORed."
+    },
+    {
+      "question": "You add a default-deny egress policy and now nothing resolves names. What else must you allow?",
+      "options": [
+        "Egress to the cluster DNS on port 53, UDP and TCP",
+        "Ingress from the API server Pods on port 443, TCP",
+        "Egress to the kubelet on every node, port 10250",
+        "Ingress from kube-proxy on port 53, UDP and TCP"
+      ],
+      "correct_index": 0,
+      "explanation": "Pods look up names through the cluster DNS Pods, so allow egress to them on 53 UDP and TCP."
+    },
+    {
+      "question": "You apply a NetworkPolicy and traffic still flows. What should you check first?",
+      "options": [
+        "Whether kube-proxy is in IPVS mode",
+        "Whether the cluster's CNI enforces NetworkPolicy",
+        "Whether the policy's apiVersion is beta",
+        "Whether the Pods have resource limits"
+      ],
+      "correct_index": 1,
+      "explanation": "The API stores any policy, but only a CNI that supports it, such as Calico or Cilium, enforces it. On a plugin without policy support, policies are stored and ignored."
+    }
+  ]
+}

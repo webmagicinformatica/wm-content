@@ -1,0 +1,433 @@
+{
+  "course_slug": "ckad-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/ckad-exam-prep",
+  "lesson_title": "Choosing the right workload: Deployment, StatefulSet, DaemonSet, Job or CronJob",
+  "course_title": "CKAD: Certified Kubernetes Application Developer Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Choosing the right workload: Deployment, StatefulSet, DaemonSet, Job or CronJob",
+    "description": "Kubernetes has five workload resources for different jobs. This lesson explains when to use a Deployment, StatefulSet, DaemonSet, Job or CronJob, the clue words in a requirement that point to each, why a Deployment is the wrong choice for node agents, per-replica storage or one-off tasks, and how to create each from the command line.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/ckad-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #CKAD #WebMagicInformatica",
+    "tags": [
+      "Deployment vs StatefulSet vs DaemonSet",
+      "Kubernetes Job vs CronJob",
+      "choose Kubernetes workload",
+      "create DaemonSet kubectl",
+      "StatefulSet volumeClaimTemplates",
+      "Kubernetes workload resources",
+      "Kubernetes tutorial",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-dev-04",
+    "title": "Choosing the right workload: Deployment, StatefulSet, DaemonSet, Job or CronJob",
+    "subtitle": "Read the requirement, find the clue words, pick the resource",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Five requests arrive in one morning. A web API with four replicas. A log collector on every node. A three member database, each with its own data."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A one time resize of yesterday's uploads. And a summary email every weekday at nine. Each one needs a different workload resource."
+      },
+      {
+        "id": "c1",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "A Deployment keeps a number of identical, interchangeable Pods running, and rolls out new versions. It's the default for stateless apps."
+      },
+      {
+        "id": "c2",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "A StatefulSet gives each replica an identity: a stable name like db dash zero, an ordered start, and its own volume.",
+        "cap": "A StatefulSet gives each replica an identity: a stable name like db-0, an ordered start, and its own volume."
+      },
+      {
+        "id": "c3",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "A DaemonSet runs one Pod on every node, and adds one automatically when a node joins."
+      },
+      {
+        "id": "c4",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "A Job runs Pods until the work succeeds. A CronJob creates a Job on a schedule."
+      },
+      {
+        "id": "c5",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "And a bare Pod has no controller at all. If it dies, nothing brings it back, so keep it for quick experiments."
+      },
+      {
+        "id": "d1",
+        "scene": "details",
+        "emo": "calm",
+        "text": "A few details decide the edge cases. A DaemonSet can target only some nodes with a node selector, for example only nodes labelled for GPUs."
+      },
+      {
+        "id": "d2",
+        "scene": "details",
+        "emo": "calm",
+        "text": "Control plane nodes usually carry a taint, so a DaemonSet skips them unless its Pods tolerate that taint."
+      },
+      {
+        "id": "d3",
+        "scene": "details",
+        "emo": "calm",
+        "text": "A StatefulSet needs a headless Service. That gives each replica a stable DNS name, like db dash zero dot db, that clients and peers can rely on.",
+        "cap": "A StatefulSet needs a headless Service. That gives each replica a stable DNS name, like db-0.db, that clients and peers can rely on."
+      },
+      {
+        "id": "d4",
+        "scene": "details",
+        "emo": "calm",
+        "text": "And in Jobs and CronJobs, the Pod's restart policy must be Never or OnFailure, never Always."
+      },
+      {
+        "id": "k1",
+        "scene": "clues",
+        "emo": "calm",
+        "text": "Requirements usually carry clue words. Replicas, scale to, or rolling update point to a Deployment."
+      },
+      {
+        "id": "k2",
+        "scene": "clues",
+        "emo": "calm",
+        "text": "Stable identity, ordered, or each replica with its own storage point to a StatefulSet."
+      },
+      {
+        "id": "k3",
+        "scene": "clues",
+        "emo": "calm",
+        "text": "On every node, or node agent, points to a DaemonSet."
+      },
+      {
+        "id": "k4",
+        "scene": "clues",
+        "emo": "calm",
+        "text": "Once, until it completes, or batch points to a Job. Every night, every hour, or at nine on weekdays points to a CronJob."
+      },
+      {
+        "id": "w1",
+        "scene": "whynot",
+        "emo": "calm",
+        "text": "It helps to know why the others fail. A Deployment could run a log collector with one replica per node."
+      },
+      {
+        "id": "w2",
+        "scene": "whynot",
+        "emo": "calm",
+        "text": "But the scheduler might put two on one node and none on another, and a new node gets nothing. A DaemonSet guarantees one each."
+      },
+      {
+        "id": "w3",
+        "scene": "whynot",
+        "emo": "calm",
+        "text": "A Deployment with a volume claim gives every replica the same claim. A StatefulSet gives each replica its own, and keeps it when the Pod is replaced."
+      },
+      {
+        "id": "w4",
+        "scene": "whynot",
+        "emo": "calm",
+        "text": "And a Deployment running a one time task restarts it forever, because it expects Pods to keep running. A Job expects them to finish."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's the morning's work. The API is kubectl create deployment with four replicas.",
+        "say": "Here's the morning's work. The A P I is cube control create deployment with four replicas."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "The resize is create job, and the email is create cronjob, with a schedule of zero, nine, star, star, one to five.",
+        "cap": "The resize is create job, and the email is create cronjob, with a schedule of 0 9 * * 1-5."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "DaemonSets and StatefulSets have no create command. Generate a Deployment as YAML, change the kind to DaemonSet, and remove replicas and strategy.",
+        "say": "DaemonSets and StatefulSets have no create command. Generate a Deployment as yammel, change the kind to DaemonSet, and remove replicas and strategy."
+      },
+      {
+        "id": "e4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "For a StatefulSet, copy the example from the documentation, with its headless Service and claim templates, and change the names."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A security agent must run on every node, including nodes added next month. Which resource fits?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "A DaemonSet. It places exactly one Pod per node and adds one when a node joins. A Deployment can't promise either."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, Deployments for stateless replicas, and StatefulSets for identity and per replica storage."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "DaemonSets for one Pod per node, Jobs for work that finishes, and CronJobs for work on a schedule."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Find the clue words first, then pick the resource."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Take any app you know, and decide which workload each of its parts needs, and why."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Choosing the right workload",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "concept",
+        "template": "bullets",
+        "title": "Five workload resources",
+        "items": [
+          "**Deployment**: identical, replaceable Pods",
+          "**StatefulSet**: identity and own storage",
+          "**DaemonSet**: one Pod per node",
+          "**Job** and **CronJob**: work that finishes",
+          "Bare Pod: nothing recreates it"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "Deployment",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "StatefulSet",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "DaemonSet",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "Job",
+            "action": "show"
+          },
+          {
+            "line": "c5",
+            "keyword": "bare",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "clues",
+        "template": "compare",
+        "title": "Clue words",
+        "items": [
+          "The requirement says | Choose",
+          "replicas, rolling update | Deployment",
+          "stable identity, own storage | StatefulSet",
+          "every node, node agent | DaemonSet",
+          "once / every night | Job / CronJob"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "Replicas",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "Stable",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "every",
+            "action": "show"
+          },
+          {
+            "line": "k4",
+            "keyword": "Once",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "details",
+        "template": "bullets",
+        "title": "Edge cases",
+        "items": [
+          "DaemonSet + **nodeSelector**: some nodes",
+          "Tolerations to reach tainted nodes",
+          "StatefulSet needs a **headless** Service",
+          "Jobs: restartPolicy Never or OnFailure"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "selector",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "taint",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "headless",
+            "action": "show"
+          },
+          {
+            "line": "d4",
+            "keyword": "restart",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "whynot",
+        "template": "bullets",
+        "title": "Why not just a Deployment",
+        "items": [
+          "No **one per node** guarantee",
+          "Every replica shares **one claim**",
+          "A finished task restarts **forever**"
+        ],
+        "cues": [
+          {
+            "line": "w2",
+            "keyword": "scheduler",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "same",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "forever",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "The morning's work",
+        "items": [
+          "No generator for DaemonSet or StatefulSet",
+          "Convert, or copy the docs example"
+        ],
+        "code": "k create deployment api --image=nginx:1.27 --replicas=4\n\nk create job resize --image=busybox:1.37 -- sh -c 'echo resizing'\nk create cronjob summary --image=busybox:1.37 \\\n  --schedule='0 9 * * 1-5' -- sh -c 'echo summary'\n\nk create deployment logs --image=busybox:1.37 $do > logs.yaml\n# kind: DaemonSet; remove replicas and strategy",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "API",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "resize",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "DaemonSets",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A security agent must run on every node, including nodes added later. Which resource?",
+        "items": [
+          "Deployment with one replica per node",
+          "DaemonSet",
+          "StatefulSet",
+          "CronJob every minute"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "DaemonSet",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Deployment: stateless; StatefulSet: identity",
+          "DaemonSet, Job, CronJob by clue words",
+          "Clue words first, then the resource"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "Deployments",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "DaemonSets",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "clue",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

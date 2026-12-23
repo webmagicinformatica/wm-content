@@ -1,0 +1,488 @@
+{
+  "course_slug": "ckad-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/ckad-exam-prep",
+  "lesson_title": "CronJobs in depth: schedules, time zones, concurrency policy and history limits",
+  "course_title": "CKAD: Certified Kubernetes Application Developer Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "CronJobs in depth: schedules, time zones, concurrency policy and history limits",
+    "description": "A Kubernetes CronJob creates Jobs on a cron schedule. This lesson explains the five schedule fields, the timeZone field, concurrencyPolicy Allow, Forbid and Replace, startingDeadlineSeconds, suspend and the history limits, and how to test a CronJob at once with kubectl create job --from.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/ckad-exam-prep\n\nBrand: WebMagic Informatica\n\n#Kubernetes #CKAD #WebMagicInformatica",
+    "tags": [
+      "Kubernetes CronJob",
+      "CronJob timeZone",
+      "concurrencyPolicy Forbid Replace",
+      "successfulJobsHistoryLimit",
+      "kubectl create cronjob",
+      "kubectl create job from cronjob",
+      "Kubernetes scheduled jobs",
+      "Kubernetes tutorial",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "k8s-dev-06",
+    "title": "CronJobs in depth: schedules, time zones, concurrency policy and history limits",
+    "subtitle": "Scheduled work that runs on time, never overlaps by accident and cleans up after itself",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A report must be built every night at two in the morning, India time. Some nights it runs long."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "What happens when the next run is due and the last one is still going? A CronJob lets you decide, with a few fields."
+      },
+      {
+        "id": "c1",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "A CronJob creates a Job on a schedule. The Job creates the Pods that do the work."
+      },
+      {
+        "id": "c2",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "So the Job settings you already know, like the backoff limit and the deadline, go inside the CronJob's job template."
+      },
+      {
+        "id": "c3",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "The fastest start is kubectl create cronjob, with a schedule flag and the command after two dashes.",
+        "say": "The fastest start is cube control create cron job, with a schedule flag and the command after two dashes."
+      },
+      {
+        "id": "c4",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "Each Job it creates is named after the CronJob, with a number from the scheduled time added, so the list of Jobs is the history of runs."
+      },
+      {
+        "id": "s1",
+        "scene": "schedule",
+        "emo": "calm",
+        "text": "The schedule has five fields: minute, hour, day of the month, month, and day of the week."
+      },
+      {
+        "id": "s2",
+        "scene": "schedule",
+        "emo": "calm",
+        "text": "Star slash five in the first field means every five minutes. Zero, two, then three stars means every day at two.",
+        "cap": "*/5 in the first field means every five minutes. 0 2 * * * means every day at two."
+      },
+      {
+        "id": "s3",
+        "scene": "schedule",
+        "emo": "calm",
+        "text": "Thirty, nine, star, star, one to five means half past nine on weekdays. Macros like at hourly and at daily also work.",
+        "cap": "30 9 * * 1-5 means half past nine on weekdays. Macros like @hourly and @daily also work."
+      },
+      {
+        "cap": "A common slip is swapping the minute and hour fields. 2 0 * * * runs at two minutes past midnight, not at two in the morning.",
+        "id": "s4",
+        "scene": "schedule",
+        "emo": "calm",
+        "text": "A common slip is swapping the minute and hour fields. Two, zero, star, star, star runs at two minutes past midnight, not at two in the morning."
+      },
+      {
+        "id": "z1",
+        "scene": "timezone",
+        "emo": "calm",
+        "text": "Here's a trap. By default the schedule is read in the controller's time zone, which is often UTC.",
+        "say": "Here's a trap. By default the schedule is read in the controller's time zone, which is often U T C."
+      },
+      {
+        "id": "z2",
+        "scene": "timezone",
+        "emo": "calm",
+        "text": "Set the time zone field to an IANA name, like Asia slash Kolkata, and two means two in that zone.",
+        "cap": "Set the timeZone field to an IANA name, like Asia/Kolkata, and two means two in that zone.",
+        "say": "Set the time zone field to an I A N A name, like Asia slash Kolkata, and two means two in that zone."
+      },
+      {
+        "id": "z3",
+        "scene": "timezone",
+        "emo": "calm",
+        "text": "Don't write CRON underscore TZ inside the schedule itself. The API rejects it. Use the field.",
+        "cap": "Don't write CRON_TZ inside the schedule itself. The API rejects it. Use the field.",
+        "say": "Don't write cron T Z inside the schedule itself. The A P I rejects it. Use the field."
+      },
+      {
+        "id": "p1",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "Now the overlap. Concurrency policy decides what happens when a run is due and the previous Job is still running.",
+        "cap": "Now the overlap. concurrencyPolicy decides what happens when a run is due and the previous Job is still running."
+      },
+      {
+        "id": "p2",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "Allow, the default, starts another Job, so both run at once."
+      },
+      {
+        "id": "p3",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "Forbid skips the new run and lets the old one finish. That suits a backup that must never run twice."
+      },
+      {
+        "id": "p4",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "Replace stops the old Job and starts a new one. That suits a refresh where only the newest result matters."
+      },
+      {
+        "id": "p5",
+        "scene": "policy",
+        "emo": "calm",
+        "text": "Because Allow is the default, you get overlaps unless you decide otherwise. Choose on purpose, or set a deadline in the job template so a run can't outlast the gap."
+      },
+      {
+        "id": "h1",
+        "scene": "history",
+        "emo": "calm",
+        "text": "A few more fields finish the picture. Starting deadline seconds lets a late run still start within that window.",
+        "cap": "A few more fields finish the picture. startingDeadlineSeconds lets a late run still start within that window."
+      },
+      {
+        "id": "h2",
+        "scene": "history",
+        "emo": "calm",
+        "text": "Suspend set to true pauses the schedule. Running Jobs carry on, and no new ones start."
+      },
+      {
+        "id": "h3",
+        "scene": "history",
+        "emo": "calm",
+        "text": "The history limits keep three successful Jobs and one failed Job by default. Older ones are deleted with their Pods."
+      },
+      {
+        "id": "h4",
+        "scene": "history",
+        "emo": "calm",
+        "text": "When a scheduled run never seems to happen, check three things: is it suspended, is the time zone right, and does the schedule mean what you think."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's a full example: a nightly report in the Kolkata time zone, with Forbid and a short history."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Notice the nesting. Retries and the deadline sit in the job template, and the restart policy sits one level deeper, in the Pod template."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "To test it now, run kubectl create job with from cronjob slash report, then read its logs.",
+        "cap": "To test it now, run kubectl create job --from=cronjob/report, then read its logs.",
+        "say": "To test it now, run cube control create job with from cron job slash report, then read its logs."
+      },
+      {
+        "say": "Then cube control get cron job shows the schedule, the time zone, whether it is suspended, the active Jobs, and when it last ran.",
+        "id": "e4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Then kubectl get cronjob shows the schedule, the time zone, whether it is suspended, the active Jobs, and when it last ran."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A backup CronJob runs every hour, and one run takes ninety minutes. You never want two backups at once. Which policy do you set?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Forbid. The next run is skipped while the long one finishes. Replace would stop a backup halfway, which is worse."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, a CronJob creates Jobs on a five field schedule, and the time zone field fixes what the times mean."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Concurrency policy chooses Allow, Forbid or Replace when runs overlap.",
+        "cap": "concurrencyPolicy chooses Allow, Forbid or Replace when runs overlap."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "History limits clean up, and create job from cronjob lets you test without waiting."
+      },
+      {
+        "id": "r4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And when a run goes missing, check suspend, the time zone and the order of the fields."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it with a one minute schedule, a time zone and Forbid, and watch the history limit tidy up."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "CronJobs in depth",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "concept",
+        "template": "diagram",
+        "title": "CronJob, Job, Pods",
+        "items": [
+          "CronJob -> Job: on schedule",
+          "Job -> Pods: do the work",
+          "jobTemplate -> Job: settings"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "schedule",
+            "action": "show"
+          },
+          {
+            "line": "c1",
+            "keyword": "Pods",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "template",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "schedule",
+        "template": "bullets",
+        "title": "Five cron fields",
+        "items": [
+          "minute hour day-of-month month day-of-week",
+          "`*/5 * * * *`: every **5 minutes**",
+          "`0 2 * * *`: daily at **02:00**",
+          "`30 9 * * 1-5`: weekdays at 09:30"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "minute",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "every",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "daily",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "weekdays",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "timezone",
+        "template": "bullets",
+        "title": "Time zones",
+        "items": [
+          "Default: the **controller's** time zone",
+          "`timeZone: \"Asia/Kolkata\"`",
+          "No `CRON_TZ` inside the schedule"
+        ],
+        "cues": [
+          {
+            "line": "z1",
+            "keyword": "default",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "IANA",
+            "action": "show"
+          },
+          {
+            "line": "z3",
+            "keyword": "rejects",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "policy",
+        "template": "bullets",
+        "title": "concurrencyPolicy",
+        "items": [
+          "**Allow** (default): both run",
+          "**Forbid**: skip the new run",
+          "**Replace**: stop the old, start new"
+        ],
+        "cues": [
+          {
+            "line": "p2",
+            "keyword": "Allow",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "Forbid",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "Replace",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "history",
+        "template": "bullets",
+        "title": "Late runs, pausing and history",
+        "items": [
+          "`startingDeadlineSeconds`: late-start window",
+          "`suspend: true`: pause the schedule",
+          "Keep **3** successful, **1** failed by default",
+          "Missing run? Check **suspend**, zone, fields"
+        ],
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "Starting",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "Suspend",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "history",
+            "action": "show"
+          },
+          {
+            "line": "h4",
+            "keyword": "check",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "A nightly report",
+        "items": [
+          "Job settings in **jobTemplate**",
+          "Test now with `--from`"
+        ],
+        "code": "spec:\n  schedule: \"0 2 * * *\"\n  timeZone: \"Asia/Kolkata\"\n  concurrencyPolicy: Forbid\n  successfulJobsHistoryLimit: 2\n\n  jobTemplate:\n    spec:\n      backoffLimit: 2\n      template:\n        spec:\n          restartPolicy: OnFailure\n\nkubectl create job report-test --from=cronjob/report\nkubectl logs job/report-test",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "example",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "nesting",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "test",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "An hourly backup sometimes takes 90 minutes. Never two at once. Which policy?",
+        "items": [
+          "Allow",
+          "Forbid",
+          "Replace",
+          "suspend: true"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Forbid",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Five-field schedule plus **timeZone**",
+          "**Allow**, **Forbid** or **Replace** on overlap",
+          "History limits and `create job --from`",
+          "Missing run: suspend, zone, field order"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "schedule",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Concurrency",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "History",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "missing",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
