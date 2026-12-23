@@ -7,7 +7,7 @@
 **Before you start**
 
 - Sign in as your admin user (IAM Identity Center or IAM), not the root user.
-- Keep `helpdesk-agent`, `helpdesk-guardrail`, the knowledge base and its buckets from the earlier labs. The invocation logging lab later in this section uses them, then cleans up the course.
+- Keep the `helpdesk-agent` files in CloudShell, `helpdesk-guardrail`, the knowledge base and its buckets from the earlier labs. The invocation logging lab later in this section uses them, then cleans up the course.
 - You do not need model access for this lab, because the simulator evaluates permissions without calling the model.
 
 ## Find the two model ARNs

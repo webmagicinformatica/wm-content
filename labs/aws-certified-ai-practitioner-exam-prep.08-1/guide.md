@@ -1,107 +1,149 @@
 # Lab: Build a help-desk agent that answers from your knowledge base
 
-**Goal:** Create an Amazon Bedrock agent called `helpdesk-agent` that uses Amazon Nova Lite and your help-desk knowledge base. Ask it a VPN question, then read the trace to see how it reasoned, searched the knowledge base and answered.
+**Goal:** Build a help-desk agent called `helpdesk-agent` with Strands Agents, AWS's open-source agent SDK. It uses Amazon Nova Lite and a tool that searches your help-desk knowledge base. Ask it a VPN question, then read the agent's trace to see how it reasoned, searched the knowledge base and answered.
 
-**Where and cost:** You work in your own AWS account, in the AWS console in your browser, in US East (N. Virginia) us-east-1. The lab takes about 15 minutes. Bedrock Agents has no separate charge for building an agent. You pay for the model tokens and knowledge base queries from your few test questions, which should cost cents at most. Check the current Amazon Bedrock pricing page to confirm. Your vector store also keeps billing while it exists. If you chose Amazon OpenSearch Serverless in the knowledge base lab instead of Amazon S3 Vectors, it bills by the hour, so finish this lab in one sitting.
+**Where and cost:** You work in your own AWS account, in AWS CloudShell in the console, in US East (N. Virginia) us-east-1. The lab takes about 15 minutes. Strands Agents is free and open source. You pay for the model tokens and knowledge base queries from your few test questions, which should cost cents at most. Check the current Amazon Bedrock pricing page to confirm. Your vector store also keeps billing while it exists. If you chose Amazon OpenSearch Serverless in the knowledge base lab instead of Amazon S3 Vectors, it bills by the hour, so finish this lab in one sitting.
+
+**Why not the Bedrock Agents console?** Amazon Bedrock Agents is now Bedrock Agents Classic and has been closed to new accounts since 30 July 2026. The ideas in this lab are the same: instructions, a model, a knowledge base the agent decides to search, and a trace of each step.
 
 ## Before you start
 
-- Continue from the knowledge base lab. You need the help-desk knowledge base (password reset, VPN and laptop request documents), and its data source must show as synced.
+- Continue from the knowledge base lab. You need the help-desk knowledge base `helpdesk-kb` (password reset, VPN and laptop request documents), and its data source must show as synced.
 - Sign in as your admin user, not the root user.
 - Check that the Region in the console's top bar is **US East (N. Virginia)**.
-- You need access to Amazon Nova Lite, which you already used in earlier labs. If the console asks you to request access, do that first.
+- You need access to Amazon Nova Lite, which you already used in earlier labs.
 
-## Create the agent
+## Copy your knowledge base ID
 
-1. Open the **Amazon Bedrock** console.
-2. In the left navigation, choose **Agents**. It usually sits under a **Build** or **Builder tools** heading, and the layout changes over time. If you can't find it, check the current Bedrock documentation.
-3. Choose **Create agent**.
-4. Fill in the dialog:
-   - **Name:** `helpdesk-agent`
-   - **Description:** `IT help-desk assistant that answers from company documents`
-   - Leave multi-agent collaboration turned off.
-5. Choose **Create**. The **Agent builder** page opens.
-6. Under **Agent details**, set the following:
-   - **Agent resource role:** choose **Create and use a new service role**. This role lets the agent call the model and your knowledge base.
-   - **Select model:** choose **Amazon**, then **Nova Lite**. If Nova Lite is offered through a cross-Region inference profile (for example a "US" profile), choose that profile.
-   - **Instructions for the Agent:** paste this text. The field has a minimum length, and this text is long enough.
+1. Open the **Amazon Bedrock** console, choose **Knowledge Bases**, then `helpdesk-kb`.
+2. Copy the **Knowledge base ID** from the overview, a 10-character value such as `ABCDE12345`.
 
-   ```text
-   You are an IT help-desk assistant for company employees. Answer only from the company help-desk documents in your knowledge base. If the documents do not contain the answer, say that you don't know and suggest contacting the IT help desk. Keep answers short and give numbered steps where they help.
+## Set up CloudShell
+
+3. Choose the **CloudShell** icon in the console's top bar and wait for the prompt.
+4. Strands Agents needs Python 3.10 or later. Install Python 3.11 and create an environment for the course:
+
+   ```bash
+   sudo dnf install -y python3.11
+   python3.11 -m venv ~/helpdesk-env
+   source ~/helpdesk-env/bin/activate
+   pip install --quiet strands-agents boto3
+   mkdir -p ~/helpdesk-agent && cd ~/helpdesk-agent
    ```
 
-7. Leave **Additional settings** at their defaults.
+   CloudShell keeps your home folder between sessions, but not the Python install. If you come back later and `python agent.py` says python isn't found, run `sudo dnf install -y python3.11` again.
 
-## Add the knowledge base
+5. Save your knowledge base ID (replace the example value):
 
-8. Scroll to the **Knowledge bases** section and choose **Add**.
-9. Fill in the form:
-   - **Select knowledge base:** choose `helpdesk-kb`, the knowledge base you created in the knowledge base lab.
-   - **Knowledge base instructions for Agent:** paste the text below. The agent reads this description to decide when it should search the knowledge base, so be clear about what is in it.
-
-   ```text
-   Use this knowledge base for any employee IT question about password resets, VPN connection problems or laptop requests.
+   ```bash
+   export KB_ID=ABCDE12345
    ```
 
-10. Choose **Add**.
+## Write the agent
 
-## Save, prepare and test
+6. Create the file with `nano agent.py`, paste the code below, then save with **Ctrl+O**, **Enter** and **Ctrl+X**.
 
-11. At the top of the Agent builder page, choose **Save**. Wait for the success message.
-12. In the **Test** panel on the right, choose **Prepare**. Preparing packages your latest draft so it can be tested. Run Prepare again after every change you make.
-13. In the test message box, type `My VPN won't connect, what should I do?` and press Enter.
-14. Read the answer. It should repeat the steps from your VPN document, not generic VPN advice.
+   ```python
+   import os, sys
+   import boto3
+   from strands import Agent, tool
+   from strands.models import BedrockModel
+
+   KB_ID = os.environ["KB_ID"]
+   kb = boto3.client("bedrock-agent-runtime", region_name="us-east-1")
+
+   @tool
+   def search_helpdesk(query: str) -> str:
+       """Search the company IT help-desk documents about password resets,
+       VPN connection problems and laptop requests."""
+       resp = kb.retrieve(
+           knowledgeBaseId=KB_ID,
+           retrievalQuery={"text": query},
+           retrievalConfiguration={"vectorSearchConfiguration": {"numberOfResults": 3}},
+       )
+       chunks = []
+       for r in resp["retrievalResults"]:
+           source = r.get("location", {}).get("s3Location", {}).get("uri", "unknown")
+           chunks.append(f"[{source}]\n{r['content']['text']}")
+       return "\n\n".join(chunks) or "No matching documents."
+
+   model = BedrockModel(
+       model_id=os.environ.get("MODEL_ID", "us.amazon.nova-lite-v1:0"),
+       region_name="us-east-1",
+       temperature=0.2,
+   )
+
+   INSTRUCTIONS = (
+       "You are an IT help-desk assistant for company employees. Answer only from the "
+       "company help-desk documents, which you search with the search_helpdesk tool. If the "
+       "documents do not contain the answer, say that you don't know and suggest contacting "
+       "the IT help desk. Keep answers short and give numbered steps where they help."
+   )
+
+   agent = Agent(model=model, system_prompt=INSTRUCTIONS, tools=[search_helpdesk],
+                 callback_handler=None)
+
+   question = " ".join(sys.argv[1:]) or "My VPN won't connect, what should I do?"
+   result = agent(question)
+
+   print("=== Trace ===")
+   for msg in agent.messages:
+       for block in msg["content"]:
+           if "text" in block and msg["role"] == "assistant":
+               print(f"[model] {block['text'][:200]}")
+           if "toolUse" in block:
+               print(f"[tool call] {block['toolUse']['name']} {block['toolUse']['input']}")
+           if "toolResult" in block:
+               text = block["toolResult"]["content"][0].get("text", "")
+               print(f"[observation] {text[:200]}")
+   print("=== Answer ===")
+   print(result)
+   ```
+
+   The `search_helpdesk` docstring does the job of the old "knowledge base instructions for the agent". The model reads it to decide when to search.
+
+## Test the agent
+
+7. Run it:
+
+   ```bash
+   python agent.py "My VPN won't connect, what should I do?"
+   ```
+
+8. Read the **Answer**. It should repeat the steps from your VPN document, not generic VPN advice.
 
 ## Follow the trace
 
-15. Under the agent's answer, choose **Show trace**.
-16. Open the **Orchestration and knowledge base** part of the trace. Pre-processing and post-processing are turned off by default, so those parts may be empty. Step through the trace steps in order:
-    - **Rationale:** the agent's reasoning. It should mention searching the knowledge base for VPN steps.
-    - **Invocation input:** the knowledge base lookup and the search text the agent sent.
-    - **Observation:** the knowledge base output. The retrieved references should point to your VPN document.
-    - **Final response:** the answer you saw in the chat.
+9. Read the **Trace** section from the top. It shows the agent loop in order:
+   - **[model]:** the model's text before it acts. Nova Lite may show short reasoning here, or nothing before the tool call.
+   - **[tool call]:** `search_helpdesk` and the search text the agent chose, for example `{'query': 'VPN not connecting'}`.
+   - **[observation]:** what the knowledge base returned. The source should be your VPN document's S3 URI.
+   - **[model]:** the final answer, written from that observation.
 
-    Field names in the trace may differ slightly from these labels. The order is what matters: reason, then look up, then observe, then answer.
-17. Optionally, ask a question your documents don't cover, such as `How do I book a meeting room?`. Check that the agent says it doesn't know, as its instructions tell it to.
+   The order is what matters: reason, then look up, then observe, then answer. This is the same loop a Bedrock Agents trace shows.
+10. Optionally, ask a question your documents don't cover:
 
-## CLI fallback (optional)
+    ```bash
+    python agent.py "How do I book a meeting room?"
+    ```
 
-If you have the AWS CLI configured on your own computer, you can check the agent from the command line. First copy the agent ID from the **Agent overview** section in the console. Then replace the example value below and run the commands:
-
-```bash
-AGENT_ID=ABCDE12345
-
-aws bedrock-agent get-agent --agent-id "$AGENT_ID" --region us-east-1 --query "agent.agentStatus"
-
-aws bedrock-agent list-agent-knowledge-bases --agent-id "$AGENT_ID" --agent-version DRAFT --region us-east-1
-```
-
-What to expect:
-
-- The first command prints `"PREPARED"`.
-- The second command lists one knowledge base, with your description and a state of `ENABLED`.
-
-If you change the agent and need to prepare it again from the CLI, run:
-
-```bash
-aws bedrock-agent prepare-agent --agent-id "$AGENT_ID" --region us-east-1
-```
+    Check that the agent says it doesn't know, as its instructions tell it to.
 
 ## Check your work
 
 The lab is done when both of these are true:
 
-- `helpdesk-agent` answers "My VPN won't connect, what should I do?" with the steps from **your** VPN document.
-- The trace shows a **knowledge base lookup**, and its retrieved references point to that document.
+- `python agent.py "My VPN won't connect, what should I do?"` answers with the steps from **your** VPN document.
+- The trace shows a **`search_helpdesk` tool call**, and its observation points to that document.
 
 ## Clean up
 
-- **Keep** `helpdesk-agent`, `helpdesk-kb`, its vector store and the `helpdesk-docs-...` bucket. The guardrail lab attaches a guardrail to this agent.
+- **Keep** `~/helpdesk-agent`, `~/helpdesk-env`, `helpdesk-kb`, its vector store and the `helpdesk-docs-...` bucket. The guardrail lab adds a guardrail to this agent. The files in CloudShell cost nothing.
 - **If you stop the course here**, delete everything in this order:
-  1. **Bedrock > Agents:** select `helpdesk-agent`, choose **Delete** and confirm.
+  1. **CloudShell:** run `deactivate; rm -rf ~/helpdesk-agent ~/helpdesk-env`.
   2. **Bedrock > Knowledge Bases:** select `helpdesk-kb`, choose **Delete** and confirm.
   3. **The vector store:**
      - For S3 Vectors: in the S3 console, open **Vector buckets**, delete the index, then delete the vector bucket.
      - If you used OpenSearch Serverless: delete the collection. It bills by the hour.
   4. **S3 > General purpose buckets:** select your `helpdesk-docs-...` bucket, choose **Empty**, then **Delete**.
-  5. **Optional, in IAM > Roles:** delete the service roles the console created. Their names usually start with `AmazonBedrockExecutionRoleForAgents` and `AmazonBedrockExecutionRoleForKnowledgeBase`.
+  5. **Optional, in IAM > Roles:** delete the knowledge base service role the console created. Its name usually starts with `AmazonBedrockExecutionRoleForKnowledgeBase`.
