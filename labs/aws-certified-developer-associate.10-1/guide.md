@@ -14,7 +14,7 @@ sudo dnf install -y python3.12 python3.12-pip
 python3.12 --version
 ```
 
-Expected: `Python 3.12.x`. CloudShell has no Docker, so `sam build --use-container` and `sam local` are not available here.
+Expected: `Python 3.12.x`. This lab doesn't use Docker, so it builds with a local Python instead of `sam build --use-container`.
 
 ## 1. Create the project with sam init
 

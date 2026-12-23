@@ -53,20 +53,20 @@ Reading a parameter on every request costs time and can hit API throttling. Read
 
 ## Worked example
 
-One build of an orders function is deployed to dev and prod. Each alias has `STAGE=dev` or `STAGE=prod`, and the code loads `/myapp/$STAGE/` from Parameter Store at cold start. The database password lives in Secrets Manager with rotation on. A new checkout flow sits behind an AppConfig feature flag, rolled out to 20% of requests at a time; an error-rate alarm fires, and AppConfig rolls the flag back without a deployment.
+One build of an orders function is deployed to dev and prod. The code reads its stage from the alias it was invoked through (the last part of `context.invoked_function_arn`) and loads `/myapp/$STAGE/` from Parameter Store at cold start. The database password lives in Secrets Manager with rotation on. A new checkout flow sits behind an AppConfig feature flag, rolled out to 20% of requests at a time; an error-rate alarm fires, and AppConfig rolls the flag back without a deployment.
 
 ## Try it
 
-1. Create `/dva/dev/greeting` and `/dva/prod/greeting` as String parameters.
-2. In CloudShell, read them with `aws ssm get-parameters-by-path --path /dva/dev/` and then the prod path.
-3. Create a SecureString `/dva/dev/api-key` and read it with `--with-decryption`.
-4. Clean up: `aws ssm delete-parameters --names /dva/dev/greeting /dva/prod/greeting /dva/dev/api-key`.
+1. Create `/demo/dev/greeting` and `/demo/prod/greeting` as String parameters.
+2. In CloudShell, read them with `aws ssm get-parameters-by-path --path /demo/dev/` and then the prod path.
+3. Create a SecureString `/demo/dev/api-key` and read it with `--with-decryption`.
+4. Clean up: `aws ssm delete-parameters --names /demo/dev/greeting /demo/prod/greeting /demo/dev/api-key`.
 
 ## Exam tips
 
 - Rotation required: **Secrets Manager**. Plain or encrypted config, no rotation, low cost: **Parameter Store**.
 - Gradual configuration rollout with automatic rollback on an alarm: **AppConfig**.
-- Same code, different settings per environment: aliases plus environment variables, stage variables, or hierarchical parameters.
+- Same code, different settings per environment: aliases, stage variables, or hierarchical parameters per stage.
 - Throttled by Parameter Store calls: **cache** (for example the Parameters and Secrets extension), or raise the parameter throughput setting if you really need more calls.
 
 ## Key terms

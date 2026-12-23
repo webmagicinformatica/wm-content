@@ -145,7 +145,7 @@ done | sort | uniq -c
 ```
 
 3. Within about five minutes the alarm goes to **In alarm** and you get an email titled `ALARM: "dva-checkout-errors" in US East (N. Virginia)`.
-4. In the CloudWatch left menu, open **X-Ray traces > Trace map** (in some console versions it sits under **Application Signals**). You see a client node and the `dva-checkout` function. Open **X-Ray traces > Traces**, pick one trace, and read its timeline: the Lambda service segment, the function's initialization when it was a cold start, and the invocation. Traces with a fault mark the failed calls.
+4. In the CloudWatch left menu, open **X-Ray traces > Trace map** (Application Signals has a related **Application Map**). You see a client node and the `dva-checkout` function. Open **X-Ray traces > Traces**, pick one trace, and read its timeline: the Lambda service segment, the function's initialization when it was a cold start, and the invocation. Traces with a fault mark the failed calls.
 
 ## Check your work
 

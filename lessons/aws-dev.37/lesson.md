@@ -76,8 +76,8 @@ The 12-minute build moves its npm installs to CodeArtifact with an external conn
 
 ## Try it
 
-1. In CodeArtifact, create domain `dva-domain` and repository `dva-repo` with an external connection to public npm.
-2. In CloudShell, run `aws codeartifact login --tool npm --domain dva-domain --repository dva-repo`, then `npm install lodash` in an empty folder, and see the package appear in the repository.
+1. In CodeArtifact, create domain `dev-domain` and repository `dev-repo` with an external connection to public npm.
+2. In CloudShell, run `aws codeartifact login --tool npm --domain dev-domain --repository dev-repo`, then `npm install lodash` in an empty folder, and see the package appear in the repository.
 3. Clean up: delete the repository and the domain, and run `npm config delete registry`.
 
 ## Exam tips

@@ -77,9 +77,9 @@ A developer edits the handler, runs `sam build` and `sam local invoke -e events/
 
 ## Try it
 
-1. In CloudShell, run `sam init` with the Python hello-world template, then `sam build` and `sam deploy --guided` with stack name `dva-sam-try`.
-2. Call the API URL in the outputs, then run `sam logs --stack-name dva-sam-try --tail`.
-3. Clean up: `sam delete --stack-name dva-sam-try`.
+1. In CloudShell, install a matching Python first (`sudo dnf install -y python3.12 python3.12-pip`), run `sam init --runtime python3.12 --app-template hello-world --name dev-sam-try`, then `cd dev-sam-try`, `sam build` and `sam deploy --guided` with stack name `dev-sam-try`.
+2. Call the API URL in the outputs, then run `sam logs --stack-name dev-sam-try --tail`.
+3. Clean up: `sam delete --stack-name dev-sam-try`.
 
 ## Exam tips
 

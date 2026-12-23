@@ -11,7 +11,7 @@ With **IAM authorization** (`AWS_IAM` on REST APIs, IAM on HTTP and WebSocket AP
   "Resource": "arn:aws:execute-api:us-east-1:111122223333:a1b2c3d4e5/prod/GET/orders" }
 ```
 
-Best for **AWS-to-AWS** callers: Lambda functions, containers, other accounts' roles, or apps with temporary credentials from a Cognito identity pool. The AWS SDKs sign requests for you.
+Best for **AWS-to-AWS** callers: Lambda functions, containers, other accounts' roles, or apps with temporary credentials from a Cognito identity pool. The AWS SDKs sign requests for you. Cross-account callers also need the REST API's resource policy to allow them.
 
 ## Amazon Cognito user pool authorizers (REST APIs)
 

@@ -12,7 +12,7 @@ A pull request passes every unit test, then breaks in production because the fun
 
 Each event source sends a different JSON shape, so test with realistic events:
 
-- `sam local generate-event apigateway aws-proxy` (or `sqs receive-message`, `s3 put`, `eventbridge` events) prints a sample;
+- `sam local generate-event apigateway aws-proxy` (or `sqs receive-message`, `s3 put`, `dynamodb update` events) prints a sample;
 - the Lambda console stores **test events**, and **shareable test events** let the whole team use the same ones;
 - keep event files in the repository (`events/post-order.json`) and reuse them in unit tests and `sam local invoke`.
 
@@ -60,7 +60,7 @@ A team adds three things. Unit tests use saved event files and mock DynamoDB, ru
 
 1. Run `sam local generate-event sqs receive-message > event.json` in CloudShell and read the shape.
 2. Write a small Python handler that reads each record's body, and a pytest test that loads `event.json` and calls it.
-3. Run `python3 -m pytest`. Nothing is deployed, so there is nothing to clean up beyond the local files.
+3. Run `python3 -m pip install --user --quiet pytest`, then `python3 -m pytest`. Nothing is deployed, so there is nothing to clean up beyond the local files.
 
 ## Exam tips
 

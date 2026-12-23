@@ -67,7 +67,7 @@ An update fails with 6 events marked failed. Reading from the oldest, the first 
 ## Try it
 
 1. Write a template with a `Stage` parameter and one S3 bucket with `DeletionPolicy: Retain`, and an output with the bucket name.
-2. Deploy it with `aws cloudformation deploy --stack-name dva-cfn --template-file t.yaml --parameter-overrides Stage=dev`.
+2. Deploy it with `aws cloudformation deploy --stack-name dev-cfn --template-file t.yaml --parameter-overrides Stage=dev`.
 3. Add a tag to the bucket, create a change set in the console and read it.
 4. Clean up: delete the stack, then delete the retained bucket yourself.
 

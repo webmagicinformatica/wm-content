@@ -50,9 +50,13 @@ CDK code is code, so test it. The **assertions** module synthesises a stack and 
 const template = Template.fromStack(stack);
 template.resourceCountIs('AWS::DynamoDB::GlobalTable', 1);
 template.hasResourceProperties('AWS::DynamoDB::GlobalTable', {
-  PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true },
+  Replicas: Match.arrayWith([Match.objectLike({
+    PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true },
+  })]),
 });
 ```
+
+(`Template` and `Match` come from `aws-cdk-lib/assertions`. On a `TableV2`, point-in-time recovery is set per replica.)
 
 - **Fine-grained assertions** check particular properties (encryption on, recovery on).
 - **Snapshot tests** compare the whole template with a saved copy, so any unexpected change shows up in review.
@@ -73,7 +77,7 @@ A team writes a stack with a table, a function and a grant. A unit test asserts 
 
 1. In CloudShell, run `npx aws-cdk@latest init app --language typescript` in an empty folder, then `npx cdk bootstrap` once.
 2. Add an S3 bucket with versioning, run `npx cdk synth`, then `npx cdk deploy`.
-3. Clean up: set `removalPolicy: RemovalPolicy.DESTROY` and `autoDeleteObjects: true` on the bucket, then run `npx cdk destroy`. Bootstrap resources can stay; they cost almost nothing.
+3. Clean up: set `removalPolicy: RemovalPolicy.DESTROY` and `autoDeleteObjects: true` on the bucket, run `npx cdk deploy` again so the change takes effect, then run `npx cdk destroy`. Bootstrap resources can stay; they cost almost nothing.
 
 ## Exam tips
 

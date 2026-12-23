@@ -80,10 +80,10 @@ A team switches from `latest` to commit-SHA tags with tag immutability on. Their
 
 ## Try it
 
-1. Create a private repository `dva-images` in us-east-1 with tag immutability and scan on push turned on.
+1. Create a private repository `dev-images` in us-east-1 with tag immutability and scan on push turned on.
 2. On a machine with Docker (or a CodeBuild project in privileged mode), build a small image, tag it with a short SHA and push it. Read the scan results.
 3. Add a lifecycle rule that expires untagged images after 1 day, and preview it.
-4. Clean up: delete the repository with `aws ecr delete-repository --repository-name dva-images --force`.
+4. Clean up: delete the repository with `aws ecr delete-repository --repository-name dev-images --force`.
 
 ## Exam tips
 
