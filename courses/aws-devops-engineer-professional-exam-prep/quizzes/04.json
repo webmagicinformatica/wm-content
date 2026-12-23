@@ -1,0 +1,116 @@
+{
+  "section": "Artifacts and machine images",
+  "title": "Artifacts and machine images: Section Quiz",
+  "questions": [
+    {
+      "question": "What is the role of a CodeArtifact domain compared with a repository?",
+      "options": [
+        "A domain is a single package format such as npm, with one repository each",
+        "A domain groups repositories and stores each asset once with one KMS key",
+        "A domain is a public registry that each repository mirrors in full every night",
+        "A domain is the DNS name that clients use, with no storage or policy of its own"
+      ],
+      "correct_index": 1,
+      "explanation": "Repositories hold the packages clients use. The domain groups them, deduplicates storage across them, encrypts with one KMS key and can carry a domain-level permissions policy."
+    },
+    {
+      "question": "Developers should install npm packages through CodeArtifact, which fetches anything missing from the public npm registry. What do you set up?",
+      "options": [
+        "A Lambda function that copies the whole public registry into S3 every day",
+        "A VPC endpoint that lets builds reach the public registry without a proxy",
+        "A pull through cache rule in Amazon ECR that points to the npm registry",
+        "An external connection to npmjs on a repository used as an upstream"
+      ],
+      "correct_index": 3,
+      "explanation": "A repository with an external connection fetches and caches public packages. Team repositories list it as an upstream, so one endpoint serves both private and public packages."
+    },
+    {
+      "question": "An attacker publishes a public package with the same name as an internal one. Which CodeArtifact feature prevents builds from picking it up?",
+      "options": [
+        "An IAM policy that denies every read from the external connection",
+        "Repository tags that mark internal packages with an owner team",
+        "A CloudTrail rule that alerts when a public package is downloaded",
+        "Package origin controls that block upstream versions of that package"
+      ],
+      "correct_index": 3,
+      "explanation": "Package origin controls set whether a package may be published directly and whether versions may come from upstreams. Blocking upstream for internal names stops dependency substitution."
+    },
+    {
+      "question": "Build projects in three workload accounts must read packages from a CodeArtifact repository in a shared tools account. What is needed?",
+      "options": [
+        "Access keys for a tools-account IAM user stored in each build project",
+        "A copy of the repository created in each of the workload accounts",
+        "Domain and repository policies that allow the workload accounts' roles",
+        "An S3 bucket policy on the bucket that CodeArtifact uses for storage"
+      ],
+      "correct_index": 2,
+      "explanation": "CodeArtifact uses resource policies on the domain and the repository. Granting the workload accounts' build roles there lets them get tokens and read packages."
+    },
+    {
+      "question": "Images pushed to ECR in us-east-1 must also be available in eu-west-1 for a DR deployment. What is the simplest option?",
+      "options": [
+        "A pull through cache rule in eu-west-1 that points at us-east-1",
+        "An S3 Cross-Region Replication rule on the ECR storage bucket",
+        "A registry replication rule for the eu-west-1 Region",
+        "A pipeline stage that pulls and pushes each image to the second Region"
+      ],
+      "correct_index": 2,
+      "explanation": "ECR replication is configured at registry level and copies pushed images to other Regions or accounts automatically. You can filter which repositories replicate."
+    },
+    {
+      "question": "Builds often hit rate limits pulling base images from Docker Hub. What reduces this with the least effort?",
+      "options": [
+        "An ECR pull through cache rule for Docker Hub",
+        "A nightly job that mirrors every Docker Hub image into your own repository",
+        "An increase in the Docker Hub rate limit requested through AWS Support",
+        "A larger CodeBuild compute type for every project that pulls images"
+      ],
+      "correct_index": 0,
+      "explanation": "A pull through cache rule caches upstream images in your private registry on first pull and keeps them in sync, so builds pull from ECR instead of the public registry."
+    },
+    {
+      "question": "Production deployments reference the tag v2.3.1. How do you make sure the image behind that tag can never change?",
+      "options": [
+        "A lifecycle policy that keeps the last ten images in the repository",
+        "Tag immutability on the repository",
+        "Enhanced scanning on every push to the repository",
+        "A repository policy that denies the BatchDeleteImage action"
+      ],
+      "correct_index": 1,
+      "explanation": "With immutable tags, pushing an image with an existing tag fails, so a tag always points to the same image. Lifecycle policies only expire old images."
+    },
+    {
+      "question": "In EC2 Image Builder, what does an image recipe define?",
+      "options": [
+        "The Regions and accounts the finished image is shared with",
+        "The base image and the build and test components to apply",
+        "The instance type and subnet used to build and test the image",
+        "The schedule that decides when the pipeline runs again"
+      ],
+      "correct_index": 1,
+      "explanation": "A recipe combines a parent image with components. The infrastructure configuration sets the build instance, the distribution configuration sets Regions and accounts, and the pipeline sets the schedule."
+    },
+    {
+      "question": "A new golden AMI must be available in three Regions and launchable by all workload accounts. Where do you configure this in Image Builder?",
+      "options": [
+        "In the distribution configuration",
+        "In the infrastructure configuration of the pipeline",
+        "In the image recipe, as a list of Regions after the components",
+        "In an SSM document that the pipeline runs after the build"
+      ],
+      "correct_index": 0,
+      "explanation": "The distribution configuration copies the AMI to target Regions and sets launch permissions or copies for other accounts and organizational units."
+    },
+    {
+      "question": "A new golden AMI is ready. How should it reach a running Auto Scaling group with no downtime?",
+      "options": [
+        "Update the launch template, then start an instance refresh",
+        "Stop every instance, change the AMI on each one, and start them again",
+        "Terminate half of the instances and wait for scaling to replace them",
+        "Detach the instances from the group and register new ones manually"
+      ],
+      "correct_index": 0,
+      "explanation": "A new launch template version with the new AMI, followed by an instance refresh with a minimum healthy percentage, replaces instances gradually. Image Builder can publish the AMI ID to a Parameter Store parameter that the template references."
+    }
+  ]
+}

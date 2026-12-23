@@ -1,0 +1,116 @@
+{
+  "section": "Infrastructure as code with CloudFormation, SAM and the CDK",
+  "title": "Infrastructure as code with CloudFormation, SAM and the CDK: Section Quiz",
+  "questions": [
+    {
+      "question": "Why use cfn-init with AWS::CloudFormation::Init metadata instead of a long user data script?",
+      "options": [
+        "The configuration is declarative and cfn-hup can apply later changes",
+        "User data scripts can't install packages on Amazon Linux instances",
+        "cfn-init runs faster because it skips the operating system boot process",
+        "cfn-init removes the need for an instance profile on the instance"
+      ],
+      "correct_index": 0,
+      "explanation": "Init metadata declares packages, files, services and commands. User data runs once at first boot, while cfn-hup can detect metadata changes on stack updates and apply them again."
+    },
+    {
+      "question": "An Auto Scaling group's stack must not report CREATE_COMPLETE until three instances have finished configuring. What do you use?",
+      "options": [
+        "A CreationPolicy with a count of 3, and cfn-signal on each instance",
+        "A DependsOn attribute that points from the group to its launch template",
+        "An Auto Scaling lifecycle hook that publishes to an SNS topic",
+        "A WaitConditionHandle that CloudFormation signals itself after a delay"
+      ],
+      "correct_index": 0,
+      "explanation": "The CreationPolicy makes CloudFormation wait for the given number of success signals within a timeout. Each instance runs cfn-signal after cfn-init finishes."
+    },
+    {
+      "question": "A stack update changes the launch template of an Auto Scaling group. The team wants instances replaced two at a time, with at least four in service. What do you set?",
+      "options": [
+        "A DeletionPolicy of Retain on the group, with a PauseTime of five minutes",
+        "An UpdateReplacePolicy of Snapshot on the launch template and the group",
+        "A stack policy that denies Update:Replace on the group for two instances",
+        "AutoScalingRollingUpdate with MaxBatchSize 2, MinInstancesInService 4"
+      ],
+      "correct_index": 3,
+      "explanation": "The UpdatePolicy attribute with AutoScalingRollingUpdate controls batch size, minimum in service, pause time and whether to wait for resource signals."
+    },
+    {
+      "question": "When a stack is deleted, an RDS database must keep its data without keeping the running instance. Which DeletionPolicy fits?",
+      "options": [
+        "RetainExceptOnCreate",
+        "Delete",
+        "Retain",
+        "Snapshot"
+      ],
+      "correct_index": 3,
+      "explanation": "Snapshot creates a final snapshot before deleting the resource. Retain keeps the whole running database, which costs more."
+    },
+    {
+      "question": "A stack has been stuck in CREATE_IN_PROGRESS on a Lambda-backed custom resource for 40 minutes. What is the most likely cause?",
+      "options": [
+        "The template is missing an Outputs section for the resource",
+        "The function never sent a response to the pre-signed URL",
+        "The custom resource type name does not start with AWS::",
+        "The function's reserved concurrency is set too high"
+      ],
+      "correct_index": 1,
+      "explanation": "CloudFormation waits for a SUCCESS or FAILED response at the ResponseURL. If the function fails before responding, the stack waits until the custom resource times out."
+    },
+    {
+      "question": "A VPC stack exports subnet IDs that ten application stacks import. What happens if you try to change one of those exports?",
+      "options": [
+        "The importing stacks are updated automatically with the new value",
+        "CloudFormation refuses the update while any stack imports the export",
+        "The export is renamed and the old value kept for the importers",
+        "The importing stacks are deleted and created again with the change"
+      ],
+      "correct_index": 1,
+      "explanation": "An export can't be changed or deleted while another stack imports it. This coupling is why some teams prefer Parameter Store values or nested stacks for shared settings."
+    },
+    {
+      "question": "A template needs a database password without exposing it in the template or the console. What should it use?",
+      "options": [
+        "A dynamic reference to Secrets Manager",
+        "An output that reads the password from another stack",
+        "A mapping that holds the password for each environment",
+        "A parameter with a default value set to the password"
+      ],
+      "correct_index": 0,
+      "explanation": "A dynamic reference such as {{resolve:secretsmanager:MySecret:SecretString:password}} fetches the value at deployment time, and CloudFormation doesn't show it."
+    },
+    {
+      "question": "Security wants every S3 bucket created by any stack in the account to be checked for encryption before CloudFormation creates it. What fits?",
+      "options": [
+        "A drift detection schedule that runs on every stack in the account",
+        "A stack policy attached to each stack that uses S3 buckets",
+        "A CloudFormation Hook that fails on unencrypted buckets",
+        "An AWS Config rule that deletes unencrypted buckets later"
+      ],
+      "correct_index": 2,
+      "explanation": "Hooks run before resources are created, updated or deleted, and can fail or warn. AWS Config evaluates after the fact, and drift detection compares with the template, not with policy."
+    },
+    {
+      "question": "A baseline template must reach every account in two OUs, including accounts added later, without creating admin and execution roles by hand. What should you use?",
+      "options": [
+        "One pipeline per account, each with its own CloudFormation action",
+        "StackSets with service-managed permissions and automatic deployment",
+        "StackSets with self-managed permissions and a list of account IDs",
+        "Nested stacks in the management account that create resources remotely"
+      ],
+      "correct_index": 1,
+      "explanation": "Service-managed StackSets use AWS Organizations to create the roles they need and, with automatic deployment, deploy to accounts as they join the target OUs."
+    },
+    {
+      "question": "Someone changed a security group by hand that a stack manages. How do you find out what changed?",
+      "options": [
+        "Check the stack's Outputs tab in the console",
+        "Run a change set against the current template",
+        "Run drift detection on the stack",
+        "Look in the stack's last update events"
+      ],
+      "correct_index": 2,
+      "explanation": "Drift detection compares each supported resource's actual configuration with the template and shows the differences. It reports drift but doesn't fix it."
+    }
+  ]
+}
