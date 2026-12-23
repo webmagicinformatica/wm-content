@@ -1,0 +1,455 @@
+{
+  "course_slug": "llmops-running-ai-in-production",
+  "course_url": "https://webmagicinformatica.com/courses/llmops-running-ai-in-production",
+  "lesson_title": "Running inference on Kubernetes: GPUs, KServe, llm-d and the Inference Gateway",
+  "course_title": "LLMOps: Running AI in Production",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Running inference on Kubernetes: GPUs, KServe, llm-d and the Inference Gateway",
+    "description": "Serving LLMs on Kubernetes needs more than a Deployment and a Service. This lesson explains how GPUs are exposed to pods, a simple vLLM Deployment with probes, KServe's LLMInferenceService, the Gateway API Inference Extension with its InferencePool and endpoint picker, and when llm-d's prefix-aware routing and disaggregated serving pay off.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/llmops-running-ai-in-production\n\nBrand: WebMagic Informatica\n\n#LLMOps #Kubernetes #WebMagicInformatica",
+    "tags": [
+      "LLM inference on Kubernetes",
+      "Gateway API Inference Extension",
+      "InferencePool",
+      "KServe LLMInferenceService",
+      "llm-d",
+      "vLLM Kubernetes",
+      "nvidia.com/gpu",
+      "Kubernetes GPUs",
+      "LLMOps",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "llmops-k8s-inference",
+    "subtitle": "GPUs, KServe, the endpoint picker and llm-d",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Three vLLM pods sit behind an ordinary Kubernetes Service. One has twenty requests queued and a full KV cache, while its neighbour sits idle.",
+        "say": "Three v L L M pods sit behind an ordinary Kubernetes Service. One has twenty requests queued and a full K V cache, while its neighbour sits idle."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "The Service spreads requests round-robin, without knowing how busy each model server is. Serving LLMs on Kubernetes adds a few building blocks for exactly this."
+      },
+      {
+        "id": "g1",
+        "scene": "gpus",
+        "emo": "calm",
+        "text": "Start with GPUs. Kubernetes doesn't see them by default. The NVIDIA device plugin, usually installed by the GPU Operator, advertises them as a resource called nvidia dot com slash GPU.",
+        "cap": "Start with GPUs. Kubernetes doesn't see them by default. The NVIDIA device plugin, usually installed by the GPU Operator, advertises them as a resource called nvidia.com/gpu."
+      },
+      {
+        "id": "g2",
+        "scene": "gpus",
+        "emo": "calm",
+        "text": "Clusters group GPU machines into node pools by GPU type. GPU nodes carry a taint, so ordinary pods stay off expensive hardware, and inference pods carry the matching toleration."
+      },
+      {
+        "id": "g3",
+        "scene": "gpus",
+        "emo": "calm",
+        "text": "Pods request whole GPUs in their resource limits, and a node selector or affinity picks the GPU type they need, so a small model doesn't take the biggest card."
+      },
+      {
+        "id": "d1",
+        "scene": "deploy",
+        "emo": "calm",
+        "text": "A plain Deployment of vLLM is a valid start. The container runs the vLLM OpenAI-compatible server with a model, and you pin its image in production.",
+        "say": "A plain Deployment of v L L M is a valid start. The container runs the v L L M OpenAI-compatible server with a model, and you pin its image in production."
+      },
+      {
+        "id": "d2",
+        "scene": "deploy",
+        "emo": "calm",
+        "text": "It requests one GPU in its resource limits."
+      },
+      {
+        "id": "d3",
+        "scene": "deploy",
+        "emo": "calm",
+        "text": "And it has a readiness probe, so traffic arrives only after the model has loaded. Add a cache for the weights so restarts don't download them again."
+      },
+      {
+        "id": "d4",
+        "scene": "deploy",
+        "emo": "calm",
+        "text": "The labs do the same with Ollama on a kind cluster, without a GPU, with the prompt version in a config map."
+      },
+      {
+        "id": "k1",
+        "scene": "kserve",
+        "emo": "calm",
+        "text": "KServe is a model-serving platform on Kubernetes. You declare what to serve, and it creates the pods, routing and scaling. Its LLM Inference Service resource targets LLM serving with vLLM.",
+        "cap": "KServe is a model-serving platform on Kubernetes. You declare what to serve, and it creates the pods, routing and scaling. Its LLMInferenceService resource targets LLM serving with vLLM.",
+        "say": "K Serve is a model-serving platform on Kubernetes. You declare what to serve, and it creates the pods, routing and scaling. Its L L M Inference Service resource targets L L M serving with v L L M."
+      },
+      {
+        "id": "k2",
+        "scene": "kserve",
+        "emo": "calm",
+        "text": "For platform teams, that means one resource per model instead of hand-written pods, routes and autoscalers, which is easier to review and keep consistent."
+      },
+      {
+        "id": "p1",
+        "scene": "picker",
+        "emo": "calm",
+        "text": "It also integrates the Gateway API Inference Extension, the fix for our uneven queues. LLM requests aren't equal: prompts differ hugely in length, and servers differ in queue and free cache."
+      },
+      {
+        "id": "p2",
+        "scene": "picker",
+        "emo": "calm",
+        "text": "The extension adds an InferencePool, a group of model server pods serving the same model. It has been at version one since twenty twenty-five.",
+        "cap": "The extension adds an InferencePool, a group of model server pods serving the same model. It has been at v1 since 2025."
+      },
+      {
+        "id": "p3",
+        "scene": "picker",
+        "emo": "calm",
+        "text": "For each request, the gateway asks an endpoint picker, which chooses the pod with the shortest queue and the most free KV cache, instead of simply taking turns.",
+        "say": "For each request, the gateway asks an endpoint picker, which chooses the pod with the shortest queue and the most free K V cache, instead of simply taking turns."
+      },
+      {
+        "id": "p4",
+        "scene": "picker",
+        "emo": "calm",
+        "text": "The result is lower latency under load, and better use of expensive GPUs."
+      },
+      {
+        "id": "p5",
+        "scene": "picker",
+        "emo": "calm",
+        "text": "Where configured, the picker can also prefer a pod that already holds the prompt's prefix in cache, which saves prefill work."
+      },
+      {
+        "id": "l1",
+        "scene": "llmd",
+        "emo": "calm",
+        "text": "llm-d is an open-source distributed inference stack built on vLLM and the inference extension. It routes requests to pods that already hold their prompt prefix in the KV cache.",
+        "say": "L L M D is an open-source distributed inference stack built on v L L M and the inference extension. It routes requests to pods that already hold their prompt prefix in the K V cache."
+      },
+      {
+        "id": "l2",
+        "scene": "llmd",
+        "emo": "calm",
+        "text": "It can also split prefill and decode onto separate pods that scale independently. GKE Inference Gateway uses llm-d's endpoint picker.",
+        "say": "It can also split prefill and decode onto separate pods that scale independently. G K E Inference Gateway uses L L M D's endpoint picker."
+      },
+      {
+        "id": "l3",
+        "scene": "llmd",
+        "emo": "calm",
+        "text": "You don't need llm-d for a small deployment. It matters at scale, with many replicas and long shared prompts.",
+        "say": "You don't need L L M D for a small deployment. It matters at scale, with many replicas and long shared prompts."
+      },
+      {
+        "id": "s1",
+        "scene": "stages",
+        "emo": "calm",
+        "text": "So grow in stages. The lab runs Ollama and the helpdesk on kind. A first production setup runs vLLM on a GPU node pool, with KEDA scaling on waiting requests.",
+        "say": "So grow in stages. The lab runs Ollama and the helpdesk on kind. A first production setup runs v L L M on a G P U node pool, with keda scaling on waiting requests."
+      },
+      {
+        "id": "s2",
+        "scene": "stages",
+        "emo": "calm",
+        "text": "With growth, add KServe or an InferencePool with the endpoint picker. At large scale, consider llm-d. Each step adds complexity only when the previous one becomes the bottleneck.",
+        "say": "With growth, add K Serve or an InferencePool with the endpoint picker. At large scale, consider L L M D. Each step adds complexity only when the previous one becomes the bottleneck."
+      },
+      {
+        "id": "s3",
+        "scene": "stages",
+        "emo": "calm",
+        "text": "And watch GPU cost throughout: scale down idle replicas, share GPUs where it's safe, and keep a warm minimum only for interactive models."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. What does the Inference Gateway's endpoint picker do differently from a normal Service?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "It routes each request to the pod with the best current state, such as the shortest queue and most free KV cache, instead of round-robin.",
+        "say": "It routes each request to the pod with the best current state, such as the shortest queue and most free K V cache, instead of round-robin."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, GPUs appear as nvidia dot com slash GPU, on tainted node pools, and a plain vLLM Deployment with probes is a fine start.",
+        "cap": "So, GPUs appear as nvidia.com/gpu, on tainted node pools, and a plain vLLM Deployment with probes is a fine start.",
+        "say": "So, G P Us appear as nvidia dot com slash G P U, on tainted node pools, and a plain v L L M Deployment with probes is a fine start."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "KServe's LLM Inference Service and the InferencePool with its endpoint picker add LLM-aware routing.",
+        "cap": "KServe's LLMInferenceService and the InferencePool with its endpoint picker add LLM-aware routing.",
+        "say": "K Serve's L L M Inference Service and the InferencePool with its endpoint picker add LLM-aware routing."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "llm-d adds prefix-aware routing and split prefill and decode for large scale.",
+        "say": "L L M D adds prefix-aware routing and split prefill and decode for large scale."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at deployment strategies: rolling, blue green, canary and feature flags.",
+        "cap": "Next, we'll look at deployment strategies: rolling, blue/green, canary and feature flags."
+      }
+    ],
+    "title": "Running inference on Kubernetes: GPUs, KServe, llm-d and the Inference Gateway"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Running inference on Kubernetes: GPUs, KServe, llm-d and the Inference Gateway",
+        "items": [
+          "LLM-aware serving on Kubernetes"
+        ],
+        "cues": []
+      },
+      {
+        "id": "gpus",
+        "template": "bullets",
+        "title": "GPUs in Kubernetes",
+        "items": [
+          "**NVIDIA GPU Operator** and device plugin",
+          "Resource: `nvidia.com/gpu`",
+          "GPU **node pools**, **taints** and tolerations"
+        ],
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "NVIDIA",
+            "action": "show"
+          },
+          {
+            "line": "g1",
+            "keyword": "resource",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "taint",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "deploy",
+        "template": "code",
+        "title": "A plain vLLM Deployment",
+        "items": [
+          "**Cache** the weights",
+          "Lab: **Ollama** on **kind**"
+        ],
+        "code": "containers:\n  - name: vllm\n    image: vllm/vllm-openai          # pin a tag or digest\n    args: [\"--model\", \"Qwen/Qwen2.5-1.5B-Instruct\"]\n    ports:\n      - containerPort: 8000\n\n    resources:\n      limits:\n        nvidia.com/gpu: 1\n\n    readinessProbe:\n      httpGet: {path: /health, port: 8000}",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "container",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "GPU",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "readiness",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "kserve",
+        "template": "bullets",
+        "title": "KServe",
+        "items": [
+          "**KServe**: declare what to serve",
+          "**LLMInferenceService** for vLLM"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "declare",
+            "action": "show"
+          },
+          {
+            "line": "k1",
+            "keyword": "service",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "picker",
+        "template": "diagram",
+        "title": "The Inference Gateway",
+        "items": [
+          "Gateway -> Endpoint picker",
+          "Endpoint picker -> InferencePool",
+          "InferencePool -> vLLM pod A: short queue",
+          "InferencePool -> vLLM pod B: full KV cache"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "extension",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "InferencePool",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "picker",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "shortest",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "llmd",
+        "template": "bullets",
+        "title": "llm-d",
+        "items": [
+          "Built on **vLLM** and the extension",
+          "**Prefix-aware** routing",
+          "**Disaggregated** prefill and decode"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "vLLM",
+            "action": "show"
+          },
+          {
+            "line": "l1",
+            "keyword": "prefix",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "split",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "stages",
+        "template": "bullets",
+        "title": "Grow in stages",
+        "items": [
+          "Lab: **Ollama** on **kind**",
+          "**vLLM** on GPUs, **KEDA** scaling",
+          "**KServe** or InferencePool",
+          "**llm-d** at large scale"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "lab",
+            "action": "show"
+          },
+          {
+            "line": "s1",
+            "keyword": "production",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "KServe",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "llm-d",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "What does the endpoint picker do differently from a normal Service?",
+        "items": [
+          "Encrypts traffic between pods",
+          "Picks the pod with the best queue and cache",
+          "Downloads model weights in advance",
+          "Sends each request to every pod"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "routes",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "`nvidia.com/gpu`, taints, a plain **Deployment**",
+          "**KServe** and the **endpoint picker**",
+          "**llm-d** for large scale"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "GPUs",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "KServe",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "llm-d",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: deployment strategies"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}
