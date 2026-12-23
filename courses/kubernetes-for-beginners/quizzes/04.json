@@ -1,0 +1,116 @@
+{
+  "section": "Workload controllers: Deployments, DaemonSets, Jobs and StatefulSets",
+  "title": "Workload controllers: Deployments, DaemonSets, Jobs and StatefulSets: Section Quiz",
+  "questions": [
+    {
+      "question": "You update the image of a Deployment called `web`. What does the Deployment do with ReplicaSets?",
+      "options": [
+        "Creates a new ReplicaSet for the new template, scales it up and the old one down",
+        "Deletes the old ReplicaSet first and then creates a new one with all replicas at once",
+        "Asks each node's kubelet to pull the new image and restart the containers it already runs",
+        "Edits the Pods of the existing ReplicaSet in place, replacing one container at a time"
+      ],
+      "correct_index": 0,
+      "explanation": "Each Pod template gets its own ReplicaSet; a rollout shifts replicas from the old one to the new one. The old ReplicaSet is kept at zero replicas so the Deployment can roll back."
+    },
+    {
+      "question": "Which change to a Deployment starts a new rollout?",
+      "options": [
+        "Changing an environment variable in the Pod template",
+        "Changing the Deployment's `revisionHistoryLimit` from its default value",
+        "Scaling it from 3 to 5 replicas",
+        "Adding a new label to the Deployment object's own top-level metadata"
+      ],
+      "correct_index": 0,
+      "explanation": "Only changes to the Pod template, such as the image, environment or resources, create a new ReplicaSet and a rollout. Scaling and edits outside the template change the Deployment without replacing Pods."
+    },
+    {
+      "question": "A Deployment has 4 replicas with `maxSurge: 1` and `maxUnavailable: 0`. How does a rolling update proceed?",
+      "options": [
+        "It removes one old Pod first, then adds one new Pod, keeping 3 for a moment",
+        "It runs 8 Pods at once, 4 old and 4 new, and then deletes all of the old ones together",
+        "It adds one new Pod, waits until it is Ready, removes one old Pod, and repeats",
+        "It stops all 4 old Pods first, then starts 4 new Pods together"
+      ],
+      "correct_index": 2,
+      "explanation": "With no unavailable Pods allowed, the Deployment must surge first: at most 5 Pods exist, and an old Pod goes only after a new one is Ready. This keeps full capacity at the cost of one extra Pod."
+    },
+    {
+      "question": "A new release is misbehaving and you want the previous version back. Which commands help?",
+      "options": [
+        "`kubectl rollout pause` and then `kubectl scale --replicas=0` on the new ReplicaSet",
+        "`kubectl rollout history` to see revisions, `kubectl rollout undo` to return",
+        "`kubectl delete deployment`, then `kubectl apply` of an older copy kept on your laptop",
+        "`kubectl logs --previous` and then `kubectl rollout restart` on the same Deployment"
+      ],
+      "correct_index": 1,
+      "explanation": "`rollout history` lists the revisions and `rollout undo` (optionally `--to-revision`) scales an earlier ReplicaSet back up through a normal rolling update. Afterwards, update the manifest in Git too, or the next apply brings the bad version back."
+    },
+    {
+      "question": "You want to send 5% of real users to a new version and widen it only if its error rate stays low. Which strategy is this?",
+      "options": [
+        "A canary release",
+        "A blue/green switch of all traffic",
+        "A Recreate deployment strategy",
+        "A rolling update with default settings"
+      ],
+      "correct_index": 0,
+      "explanation": "A canary sends a small, controlled share of traffic to the new version and grows it while the metrics stay healthy. Blue/green switches all traffic at once between two complete environments."
+    },
+    {
+      "question": "Every node in your cluster needs one log collector Pod, including nodes added later. Which workload fits?",
+      "options": [
+        "A StatefulSet with one ordinal per node in the cluster",
+        "A DaemonSet",
+        "A CronJob that runs the collector on each node every minute",
+        "A Deployment with as many replicas as there are nodes today"
+      ],
+      "correct_index": 1,
+      "explanation": "A DaemonSet runs one Pod on every matching node and adds one automatically when a node joins. A Deployment's replica count doesn't follow the number of nodes, and the scheduler may place several replicas on one node."
+    },
+    {
+      "question": "A Job has `completions: 6`, `parallelism: 2`, `backoffLimit: 4` and `ttlSecondsAfterFinished: 3600`. What does this mean?",
+      "options": [
+        "2 successful runs are needed, 6 at a time; it waits 4 seconds between retries and keeps logs for an hour",
+        "The Job runs every 6 minutes on 2 nodes and is suspended after 4 failures for one hour",
+        "6 successful runs needed, 2 at a time; up to 4 retries; deleted an hour after finishing",
+        "6 Pods run at once, each retried up to 2 times, and the Job is deleted after 4 hours"
+      ],
+      "correct_index": 2,
+      "explanation": "`completions` is how many successful Pods the Job needs, `parallelism` how many run together, `backoffLimit` how many retries before it fails, and the TTL deletes the finished Job and its Pods. Scheduling by time is a CronJob's job."
+    },
+    {
+      "question": "A nightly report CronJob sometimes runs longer than the gap to its next run. You never want two copies running at once. Which setting do you use?",
+      "options": [
+        "`startingDeadlineSeconds: 0`",
+        "`successfulJobsHistoryLimit: 1`",
+        "`concurrencyPolicy: Allow`",
+        "`concurrencyPolicy: Forbid`"
+      ],
+      "correct_index": 3,
+      "explanation": "Forbid skips a new run while the previous one is still going; Replace would stop the old run and start the new one. Allow, the default, lets runs overlap."
+    },
+    {
+      "question": "What does a StatefulSet give each of its Pods that a Deployment does not?",
+      "options": [
+        "A public IP address for each Pod that stays exactly the same on every restart",
+        "A guarantee that each Pod never restarts or moves to another node",
+        "More CPU and memory than the same Pods in a Deployment",
+        "A stable name such as `db-0`, ordered start-up and its own volume claim"
+      ],
+      "correct_index": 3,
+      "explanation": "StatefulSet Pods keep an ordinal name and stable DNS name, start in order by default and each keep their own claim from the volume claim templates. They can still restart and be rescheduled; the identity follows them."
+    },
+    {
+      "question": "Which pairing of workload and controller is the best fit?",
+      "options": [
+        "A nightly backup in a DaemonSet; a web front end in a CronJob that runs hourly",
+        "A stateless web API in a Deployment; a one-off database migration in a Job",
+        "A stateless web API in a StatefulSet; a database migration in a DaemonSet",
+        "A node monitoring agent in a Job; a three-node database cluster in a Deployment"
+      ],
+      "correct_index": 1,
+      "explanation": "Deployments suit interchangeable, stateless Pods, and Jobs suit work that runs to completion. DaemonSets are for per-node agents, StatefulSets for apps that need stable identity and storage, and CronJobs for scheduled work."
+    }
+  ]
+}
