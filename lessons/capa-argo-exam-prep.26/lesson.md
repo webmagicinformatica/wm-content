@@ -10,7 +10,7 @@ Argo Rollouts and Argo Events are the two smaller CAPA domains, 18% and 12%. Tog
 
 **Blue-green.** `activeService` receives production traffic; `previewService` points at the new version for testing. `autoPromotionEnabled` defaults to **true**; set it to false to wait for `kubectl argo rollouts promote`. `scaleDownDelaySeconds` (default 30) keeps the old version briefly for a fast switch back. `prePromotionAnalysis` and `postPromotionAnalysis` check metrics around the switch.
 
-**Analysis.** An `AnalysisTemplate` (namespaced) or `ClusterAnalysisTemplate` (cluster-wide) defines metrics: a provider such as Prometheus or a Job, an `interval`, a `count`, a `successCondition` or `failureCondition` and a `failureLimit`. During a rollout, the controller creates an `AnalysisRun` from it. A **Successful** run lets the rollout continue, a **Failed** run aborts it, and an **Inconclusive** run pauses it. An `Experiment` runs versions side by side for a while, usually with analysis.
+**Analysis.** An `AnalysisTemplate` (namespaced) or `ClusterAnalysisTemplate` (cluster-wide) defines metrics: a provider such as Prometheus or a Job, an `interval`, a `count`, a `successCondition` or `failureCondition` and a `failureLimit`. During a rollout, the controller creates an `AnalysisRun` from it. A **Successful** run lets the rollout continue, a **Failed** run aborts it, an **Error** run (too many measurement errors in a row) also aborts it, and an **Inconclusive** run pauses it. An `Experiment` runs versions side by side for a while, usually with analysis.
 
 ## Argo Rollouts traps
 

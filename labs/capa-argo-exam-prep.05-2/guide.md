@@ -75,7 +75,7 @@ It should show `1/1` ready.
    argocd appset get guestbook-envs
    kubectl get deploy -A | grep guestbook
    ```
-   `argocd app list` shows the three apps. `argocd appset get` shows the ApplicationSet with its generated applications. A `guestbook-ui` Deployment runs in each of the three namespaces.
+   `argocd app list` shows the three apps. `argocd appset get` shows the ApplicationSet with its generated applications. A `guestbook-ui` Deployment runs in each of the three new namespaces, next to the one in `guestbook` from the earlier labs.
 6. See who owns the Applications:
    ```bash
    kubectl get application guestbook-dev -n argocd -o jsonpath='{.metadata.ownerReferences[0].kind}{"\n"}{.metadata.finalizers}{"\n"}'

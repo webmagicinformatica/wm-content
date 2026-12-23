@@ -127,7 +127,7 @@ In the steps, `my-user` is your GitHub user name.
     argocd app history guestbook
     ```
 
-    The history table has one row per sync, each with an `ID`, a date and the Git revision. You should see several rows: the first sync from the guestbook lab, your manual sync, the self-heal sync, the prune sync and the restore sync.
+    The history table has one row per sync, each with an `ID`, a date and the Git revision. You should see several rows: the syncs from the guestbook lab, your manual sync, the self-heal sync, the prune sync and the restore sync.
 
     Note: `argocd app rollback guestbook <ID>` is rejected now, because automated sync is on.
 

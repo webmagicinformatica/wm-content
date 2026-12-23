@@ -63,7 +63,7 @@ Automated sync has some rules worth knowing:
 
 - It only syncs an app that is **OutOfSync**.
 - It tries **one sync per commit** (and set of parameters). If the last sync of that commit already succeeded, it doesn't sync it again, unless self-heal finds drift.
-- If the sync of a commit **fails**, automated sync does not start a fresh sync for that same commit. The **retry policy** decides how many times the failed operation is retried. Set `syncPolicy.retry` with a `limit` and a `backoff` (`duration`, `factor`, `maxDuration`). In current versions, an automated sync without a `retry` field is retried a few times by default (the `application.sync.retry.limit` setting in `argocd-cm`); check the current documentation for your version.
+- If the sync of a commit **fails**, automated sync does not start a fresh sync for that same commit. The **retry policy** decides how many times the failed operation is retried. Set `syncPolicy.retry` with a `limit` and a `backoff` (`duration`, `factor`, `maxDuration`). In current versions, an automated sync without a `retry` field is retried 5 times by default; the `application.sync.retry.limit` setting in `argocd-cm` changes that default. Check the current documentation for your version.
 - After that, you fix the problem with a **new commit**, or sync by hand.
 
 ## Rollback

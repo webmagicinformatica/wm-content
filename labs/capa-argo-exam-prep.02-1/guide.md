@@ -93,7 +93,7 @@
     kubectl -n argocd delete secret argocd-initial-admin-secret
     ```
 
-12. In the browser, select **Log out** in the left menu and sign in again with the new password.
+12. In the browser, still on the **User Info** page, select **Log out** (top right) and sign in again with the new password.
 
 ## Look at what you installed
 

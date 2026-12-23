@@ -6,7 +6,7 @@ Argo Workflows and Argo CD together make up 70% of the CAPA exam. Most of their 
 
 **The spec.** A `Workflow` (`argoproj.io/v1alpha1`) usually uses `metadata.generateName` for a unique name, so you submit it with `argo submit` or `kubectl create`, not `kubectl apply`. `spec.entrypoint` names the first template; `spec.templates` lists them all; `spec.arguments.parameters` are workflow inputs you override with `argo submit -p name=value`.
 
-**Template types.** Templates that do work: `container`, `script` (a container plus inline source), `resource` (create, apply, patch or delete a Kubernetes object), `suspend` (wait for a resume or a duration), `http` (call an endpoint without a pod) and `plugin`. Templates that call others: `steps` and `dag`.
+**Template types.** Templates that do work: `container`, `script` (a container plus inline source), `resource` (create, apply, patch or delete a Kubernetes object), `suspend` (wait for a resume or a duration), `http` (call an endpoint without a pod), `plugin` and `containerSet` (several containers in one pod). Templates that call others: `steps` and `dag`.
 
 **Steps vs DAG.** A `steps` template is a list of lists: the outer lists run in sequence, the items inside each one run in parallel. A `dag` template lists tasks with `dependencies` or a `depends` expression such as `A.Succeeded && B.Failed`; Argo works out the order and runs independent tasks in parallel.
 
@@ -68,7 +68,7 @@ dag:
 
 ## Try it
 
-1. Without notes, write down the eight template types and the three Argo CD components.
+1. Without notes, write down the nine template types and the three Argo CD components.
 2. Write one line each for prune, selfHeal, refresh and hard refresh.
 3. Check your answers against this page, and add anything you missed to your gap list.
 

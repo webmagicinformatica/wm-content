@@ -28,7 +28,7 @@
 
    Expect `deployment "argo-rollouts" successfully rolled out`.
 
-3. Install the kubectl plugin. On Linux or in a Codespace (use `linux-arm64` instead of `linux-amd64` on an ARM machine):
+3. Install the kubectl plugin, if you didn't already install it in the first lab (if `kubectl argo rollouts version` works, skip to step 4). On Linux or in a Codespace (use `linux-arm64` instead of `linux-amd64` on an ARM machine):
 
    ```bash
    curl -LO https://github.com/argoproj/argo-rollouts/releases/latest/download/kubectl-argo-rollouts-linux-amd64
