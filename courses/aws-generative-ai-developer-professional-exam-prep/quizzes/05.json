@@ -1,0 +1,116 @@
+{
+  "section": "Embeddings and vector stores",
+  "title": "Embeddings and vector stores: Section Quiz",
+  "questions": [
+    {
+      "question": "A team embeds 40 million chunks with Amazon Titan Text Embeddings V2 at 1,024 dimensions, and vector memory is now the biggest cost. What happens if they re-embed at 256 dimensions?",
+      "options": [
+        "Vectors shrink to a quarter, with a small accuracy loss to test",
+        "The index size stays the same because the metric is unchanged",
+        "Accuracy rises, because shorter vectors carry less noise and fewer errors",
+        "Queries can stay at 1,024 dimensions while documents use 256"
+      ],
+      "correct_index": 0,
+      "explanation": "Fewer dimensions make each vector smaller, so the index needs less memory and storage, while keeping most (not all) of the accuracy, which you confirm on your own questions. Queries cannot stay at 1,024: documents and queries must use the same settings."
+    },
+    {
+      "question": "A developer switches the query side of a RAG app to a newer embedding model but leaves the stored document vectors as they are. What should they expect?",
+      "options": [
+        "An error from the vector store saying the model has changed",
+        "No change, as long as both models use the same number of dimensions",
+        "Slightly better results, because the newer model understands queries better",
+        "Unreliable matches, because the two models build different vector spaces"
+      ],
+      "correct_index": 3,
+      "explanation": "Each embedding model builds its own vector space, so vectors from two models can't be meaningfully compared, even at the same dimension count. Changing the model means re-embedding every document; the store will not detect the mismatch for you."
+    },
+    {
+      "question": "A legal archive holds about 1 billion contract chunks. Lawyers run a few hundred semantic searches a day and accept sub-second responses. Cost matters most. Which vector store fits best?",
+      "options": [
+        "Amazon Aurora PostgreSQL with the pgvector extension",
+        "Amazon S3 Vectors with vector buckets and indexes",
+        "Amazon OpenSearch Serverless with a vector search collection",
+        "Amazon ElastiCache with in-memory vector search"
+      ],
+      "correct_index": 1,
+      "explanation": "S3 Vectors scales to billions of vectors with sub-second semantic queries and is the lowest-cost option for large, rarely queried sets, since you pay for storage, uploads and queries. OpenSearch Serverless bills for capacity while the collection exists, even with few queries."
+    },
+    {
+      "question": "A bank keeps customer notes in Amazon Aurora PostgreSQL and wants one SQL query that filters by customer tier and sorts by semantic similarity. What should it use?",
+      "options": [
+        "Amazon DynamoDB, storing the vectors as item attributes",
+        "Amazon S3 Vectors, joined to Aurora in application code",
+        "The pgvector extension, with a vector column in the same table",
+        "Amazon Neptune Analytics, with the notes and tiers loaded as a graph"
+      ],
+      "correct_index": 2,
+      "explanation": "pgvector adds a vector column and distance operators to PostgreSQL, so one query can filter with a WHERE clause and order by vector distance next to the relational data. DynamoDB is not a vector index; it holds metadata beside one."
+    },
+    {
+      "question": "A shop's semantic search misses exact product codes such as HB-2291, which customers type often. Which option adds keyword matching to the same query?",
+      "options": [
+        "Hybrid search in Amazon OpenSearch Service",
+        "Semantic queries in Amazon S3 Vectors",
+        "A larger dimension setting in Amazon Titan Text Embeddings V2",
+        "Binary quantization of the stored vectors"
+      ],
+      "correct_index": 0,
+      "explanation": "OpenSearch hybrid search combines keyword scores with vector scores, so exact codes still match. S3 Vectors supports semantic search only, so it would not fix exact-term misses."
+    },
+    {
+      "question": "An HNSW index in Amazon OpenSearch Service answers quickly, but recall@10 against exact search is too low. Which change raises recall first, and what does it cost?",
+      "options": [
+        "Add replicas, at the cost of more storage",
+        "Raise ef_search, at the cost of higher query latency",
+        "Lower m, at the cost of slower indexing and more frequent rebuilds",
+        "Use binary vectors, at the cost of more memory"
+      ],
+      "correct_index": 1,
+      "explanation": "ef_search sets how many candidates a query keeps while walking the graph, so raising it improves recall and increases latency, and it can be changed at query time. Replicas add read throughput and resilience, not recall."
+    },
+    {
+      "question": "A vector index no longer fits in memory and the instances it needs are too expensive. Which approach cuts vector memory the most directly?",
+      "options": [
+        "Raise ef_construction when building the index from scratch",
+        "Store byte or binary vectors instead of 32-bit floats",
+        "Add a replica for every primary shard in the domain",
+        "Increase the number of primary shards across more nodes"
+      ],
+      "correct_index": 1,
+      "explanation": "Quantization stores each value in fewer bits: byte vectors use about a quarter of the memory of 32-bit floats and binary vectors even less, with some recall loss. More shards spread the same memory across nodes rather than reducing it."
+    },
+    {
+      "question": "A company assistant answers sales questions from engineering drafts because both use similar wording. Documents are in a Bedrock knowledge base. What improves precision?",
+      "options": [
+        "Raise the number of retrieved results",
+        "Lower the temperature of the generation model to zero",
+        "Add department metadata and filter on it at query time",
+        "Switch to a larger embedding model with more dimensions"
+      ],
+      "correct_index": 2,
+      "explanation": "A department attribute in each document's .metadata.json file lets retrieval filter during the search, so only matching chunks compete for the top results. Retrieving more results adds more of the same wrong chunks."
+    },
+    {
+      "question": "One policy file out of 10,000 in an Amazon S3 data source was updated. How do you make the knowledge base current at the lowest cost?",
+      "options": [
+        "Start a sync, which processes only changed files",
+        "Fine-tune the generation model on the new policy",
+        "Re-embed all documents with a full re-index",
+        "Delete and recreate the knowledge base with the same bucket"
+      ],
+      "correct_index": 0,
+      "explanation": "Knowledge base ingestion is incremental: it embeds added and changed files and removes vectors of deleted ones, leaving the rest untouched. A full re-index is only needed when the embedding model, its dimensions or the chunking strategy change."
+    },
+    {
+      "question": "New and deleted files in an Amazon S3 bucket must reach a vector store within minutes, without polling. What should trigger the update?",
+      "options": [
+        "A daily AWS Lambda function that lists the bucket",
+        "An Amazon CloudWatch alarm on the bucket size metric in S3",
+        "A nightly AWS Glue crawler that scans the whole bucket",
+        "EventBridge rules on S3 object events invoking Lambda"
+      ],
+      "correct_index": 3,
+      "explanation": "S3 event notifications sent to Amazon EventBridge fire when objects are created or deleted, and a Lambda target can start the update right away. A daily listing job is polling and leaves the store stale for up to a day."
+    }
+  ]
+}

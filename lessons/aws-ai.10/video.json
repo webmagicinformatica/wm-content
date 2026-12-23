@@ -1,0 +1,516 @@
+{
+  "course_slug": "aws-generative-ai-developer-professional-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/aws-generative-ai-developer-professional-exam-prep",
+  "lesson_title": "Calling Amazon Bedrock: InvokeModel, the Converse API and streaming",
+  "course_title": "AWS Certified Generative AI Developer - Professional (AIP-C01) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Calling Amazon Bedrock: InvokeModel, the Converse API and streaming",
+    "description": "Learn how to call foundation models on Amazon Bedrock with InvokeModel and the Converse API, and when each fits. See what goes into a Converse request, how to read stopReason and token usage, why Converse is stateless, how ConverseStream delivers text as it is generated, and how structured outputs return valid JSON.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/aws-generative-ai-developer-professional-exam-prep\n\nBrand: WebMagic Informatica\n\n#AmazonBedrock #GenerativeAI #Python #WebMagicInformatica",
+    "tags": [
+      "Amazon Bedrock Converse API",
+      "ConverseStream streaming",
+      "InvokeModel vs Converse",
+      "Bedrock stopReason max_tokens",
+      "boto3 bedrock-runtime",
+      "Bedrock structured outputs",
+      "Amazon Bedrock API keys",
+      "call LLM from Python",
+      "generative AI on AWS",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "aws-ai.10",
+    "title": "Calling Amazon Bedrock: InvokeModel, the Converse API and streaming",
+    "subtitle": "Two runtime APIs, one response to read, and streaming for faster first words",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You call one model on Amazon Bedrock. A month later you try a model from another provider, and your request code no longer fits."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Then users complain about a blank screen while they wait. Both problems come down to which runtime API you call, and how you read its answer."
+      },
+      {
+        "id": "s1",
+        "scene": "styles",
+        "emo": "calm",
+        "text": "Every model call goes to the Amazon Bedrock runtime, and it offers two styles."
+      },
+      {
+        "id": "s2",
+        "scene": "styles",
+        "emo": "calm",
+        "text": "InvokeModel sends each provider's own request body and returns each provider's own response. Switching providers means rewriting that code."
+      },
+      {
+        "id": "s3",
+        "scene": "styles",
+        "emo": "calm",
+        "text": "Converse uses one message format for every model, and one response format. Switching models is usually just a new model ID."
+      },
+      {
+        "id": "s4",
+        "scene": "styles",
+        "emo": "calm",
+        "text": "Both have streaming versions: InvokeModel with response stream, and ConverseStream."
+      },
+      {
+        "id": "s5",
+        "scene": "styles",
+        "emo": "calm",
+        "text": "So when would you still pick InvokeModel? When you need a provider specific feature the Converse format doesn't expose, or for models such as embeddings and image generation."
+      },
+      {
+        "id": "r1",
+        "scene": "request",
+        "emo": "calm",
+        "text": "A Converse request starts with a model ID. That can be a model ID or an inference profile ID, copied from the model catalog."
+      },
+      {
+        "id": "r2",
+        "scene": "request",
+        "emo": "calm",
+        "text": "Then a system prompt for role and rules, and a list of messages. Each message has a role, user or assistant, and content blocks of text, images or documents."
+      },
+      {
+        "id": "r3",
+        "scene": "request",
+        "emo": "calm",
+        "text": "Inference config sets max tokens, temperature, top p and stop sequences. Anything model specific, like top k, goes in additional model request fields."
+      },
+      {
+        "id": "r4",
+        "scene": "request",
+        "emo": "calm",
+        "text": "The response has the same shape for every model too, which is what makes swapping candidates during testing so cheap."
+      },
+      {
+        "id": "o1",
+        "scene": "response",
+        "emo": "calm",
+        "text": "The response gives you three things. First, the output message from the assistant."
+      },
+      {
+        "id": "o2",
+        "scene": "response",
+        "emo": "calm",
+        "text": "Second, the stop reason. End turn means the model finished. Max tokens means your limit cut it off."
+      },
+      {
+        "id": "o3",
+        "scene": "response",
+        "emo": "calm",
+        "text": "Stop sequence means your marker appeared, tool use means the model wants a tool run, and guardrail intervened means a guardrail stepped in."
+      },
+      {
+        "id": "o4",
+        "scene": "response",
+        "emo": "calm",
+        "text": "Third, usage: input and output tokens, the numbers you're billed on. Check the stop reason every time, because a cut off answer can look complete in a log."
+      },
+      {
+        "id": "o5",
+        "scene": "response",
+        "emo": "calm",
+        "text": "Usage also matters for cost tracking. Log it with every call, and you can work out cost per request and per user later."
+      },
+      {
+        "id": "h1",
+        "scene": "history",
+        "emo": "calm",
+        "text": "Here's a trap. Converse is stateless. Bedrock doesn't remember your earlier calls."
+      },
+      {
+        "id": "h2",
+        "scene": "history",
+        "emo": "calm",
+        "text": "So your app keeps the history. After each answer, it appends the assistant's message, adds the next user message, and sends the whole list again."
+      },
+      {
+        "id": "h3",
+        "scene": "history",
+        "emo": "calm",
+        "text": "Turns alternate between user and assistant. And the longer the history, the more input tokens you pay for, so long chats need trimming or summaries."
+      },
+      {
+        "id": "h4",
+        "scene": "history",
+        "emo": "calm",
+        "text": "In production, that history usually lives in a database keyed by session, not in memory, so any server can pick up the next turn."
+      },
+      {
+        "id": "k1",
+        "scene": "stream",
+        "emo": "calm",
+        "text": "Now the blank screen. With converse stream, text arrives while it's being generated.",
+        "cap": "Now the blank screen. With converse_stream, text arrives while it's being generated."
+      },
+      {
+        "id": "k2",
+        "scene": "stream",
+        "emo": "calm",
+        "text": "You loop over events. Content block delta events carry small pieces of text, and you print each one as it lands."
+      },
+      {
+        "id": "k3",
+        "scene": "stream",
+        "emo": "calm",
+        "text": "A message stop event gives the stop reason, and a final metadata event gives usage and latency."
+      },
+      {
+        "id": "k4",
+        "scene": "stream",
+        "emo": "calm",
+        "text": "Streaming doesn't make the full answer faster. It shortens the time to the first words, and that's what users feel."
+      },
+      {
+        "id": "k5",
+        "scene": "stream",
+        "emo": "calm",
+        "text": "Handle the end events too, so you still record the stop reason and token usage for every streamed answer."
+      },
+      {
+        "id": "j1",
+        "scene": "more",
+        "emo": "calm",
+        "text": "When code must parse the answer, use structured outputs. You add a JSON schema to the request, and the model must return JSON that matches it."
+      },
+      {
+        "id": "j2",
+        "scene": "more",
+        "emo": "calm",
+        "text": "Every object in the schema sets additional properties to false. Not every model supports it, so check the current documentation."
+      },
+      {
+        "id": "j2b",
+        "scene": "more",
+        "emo": "calm",
+        "text": "For models without structured outputs, a tool whose input schema is your JSON schema, with the tool choice forced, gives a similar result."
+      },
+      {
+        "id": "j3",
+        "scene": "more",
+        "emo": "calm",
+        "text": "Bedrock also offers OpenAI compatible endpoints, so code written for those APIs can call supported models with small changes.",
+        "cap": "Bedrock also offers OpenAI-compatible endpoints, so code written for those APIs can call supported models with small changes."
+      },
+      {
+        "id": "j4",
+        "scene": "more",
+        "emo": "calm",
+        "text": "And for tools that can't sign AWS requests, there are Amazon Bedrock API keys. Short term keys are recommended. Long term keys are for exploration only."
+      },
+      {
+        "id": "j5",
+        "scene": "more",
+        "emo": "calm",
+        "text": "Short term keys last up to twelve hours and carry the permissions of the identity that created them.",
+        "cap": "Short-term keys last up to 12 hours and carry the permissions of the identity that created them."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A chatbot built on Converse forgets the user's name after one turn. What's the most likely cause?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The app isn't sending the conversation history. Converse is stateless, so every call must include the earlier turns."
+      },
+      {
+        "id": "c1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, InvokeModel uses each provider's own format, while Converse uses one format for every model."
+      },
+      {
+        "id": "c2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Always read the stop reason and the usage block."
+      },
+      {
+        "id": "c3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Converse is stateless, so your application sends the history each turn."
+      },
+      {
+        "id": "c4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Converse stream shows the first words sooner, and structured outputs give you valid JSON.",
+        "cap": "ConverseStream shows the first words sooner, and structured outputs give you valid JSON."
+      },
+      {
+        "id": "e1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it yourself: make one call, then set max tokens to ten and watch the stop reason change."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Calling Amazon Bedrock: InvokeModel, the Converse API and streaming",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "styles",
+        "template": "compare",
+        "title": "Two API styles",
+        "items": [
+          "InvokeModel | Converse",
+          "Each provider's own body | One message format",
+          "Rewrite code to switch | Change the model ID",
+          "InvokeModelWithResponseStream | ConverseStream"
+        ],
+        "cues": [
+          {
+            "line": "s2",
+            "keyword": "InvokeModel",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "Switching",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "streaming",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "request",
+        "template": "code",
+        "title": "A Converse request",
+        "items": [
+          "**modelId**: model or inference profile ID",
+          "**system**, **messages**, **inferenceConfig**"
+        ],
+        "code": "response = client.converse(\n    modelId=\"<inference-profile-id>\",\n\n    system=[{\"text\": \"You are a concise assistant.\"}],\n    messages=[{\"role\": \"user\",\n               \"content\": [{\"text\": \"Suggest a title.\"}]}],\n\n    inferenceConfig={\"maxTokens\": 200, \"temperature\": 0.3},\n)",
+        "language": "python",
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "model",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "messages",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "Inference",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "response",
+        "template": "bullets",
+        "title": "Reading the response",
+        "items": [
+          "**Output** message from the assistant",
+          "**stopReason**: end_turn, max_tokens",
+          "...stop_sequence, tool_use, guardrail_intervened",
+          "**usage**: input and output tokens"
+        ],
+        "cues": [
+          {
+            "line": "o1",
+            "keyword": "output",
+            "action": "show"
+          },
+          {
+            "line": "o2",
+            "keyword": "stop",
+            "action": "show"
+          },
+          {
+            "line": "o3",
+            "keyword": "sequence",
+            "action": "show"
+          },
+          {
+            "line": "o4",
+            "keyword": "usage",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "history",
+        "template": "diagram",
+        "title": "Converse is stateless",
+        "items": [
+          "App -> Converse: turn 1",
+          "Converse -> App: assistant message",
+          "App -> History store: append both",
+          "History store -> Converse: full list, turn 2"
+        ],
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "stateless",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "history",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "appends",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "whole",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "stream",
+        "template": "code",
+        "title": "Streaming with ConverseStream",
+        "items": [
+          "Print each **delta** as it lands",
+          "**metadata** brings usage at the end"
+        ],
+        "code": "response = client.converse_stream(modelId=MODEL_ID, messages=messages)\n\nfor event in response[\"stream\"]:\n    if \"contentBlockDelta\" in event:\n        print(event[\"contentBlockDelta\"][\"delta\"].get(\"text\", \"\"), end=\"\")\n\n    elif \"messageStop\" in event:\n        print(\"\\n\", event[\"messageStop\"][\"stopReason\"])\n    elif \"metadata\" in event:\n        print(event[\"metadata\"][\"usage\"])",
+        "language": "python",
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "stream",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "Content",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "metadata",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "more",
+        "template": "bullets",
+        "title": "Structured output and other ways in",
+        "items": [
+          "**Structured outputs**: JSON that matches a schema",
+          "Every object: `additionalProperties: false`",
+          "**OpenAI-compatible** endpoints",
+          "**Bedrock API keys**: short-term preferred"
+        ],
+        "cues": [
+          {
+            "line": "j1",
+            "keyword": "structured",
+            "action": "show"
+          },
+          {
+            "line": "j2",
+            "keyword": "additional",
+            "action": "show"
+          },
+          {
+            "line": "j3",
+            "keyword": "OpenAI",
+            "action": "show"
+          },
+          {
+            "line": "j4",
+            "keyword": "keys",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A chatbot built on Converse forgets the user's name after one turn. What's the most likely cause?",
+        "items": [
+          "The model's context window is too small",
+          "The app isn't sending the history",
+          "Temperature is set too high",
+          "Streaming is turned off"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "history",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "InvokeModel: provider formats; **Converse**: one format",
+          "Always read **stopReason** and **usage**",
+          "Converse is **stateless**: send the history",
+          "Stream for speed, **structured outputs** for JSON"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "InvokeModel",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "stop",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "stateless",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "structured",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

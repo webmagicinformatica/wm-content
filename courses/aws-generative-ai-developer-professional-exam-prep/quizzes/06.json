@@ -1,0 +1,116 @@
+{
+  "section": "Retrieval Augmented Generation with Amazon Bedrock Knowledge Bases",
+  "title": "Retrieval Augmented Generation with Amazon Bedrock Knowledge Bases: Section Quiz",
+  "questions": [
+    {
+      "question": "A team wants to answer from its knowledge base but must use its own prompt template, route between two models and post-process the chunks before generation. Which API should it call?",
+      "options": [
+        "RetrieveAndGenerate, with the template in its session",
+        "Retrieve, then build the prompt and call the model",
+        "StartIngestionJob, then read the vectors from the store",
+        "Converse, with the knowledge base ID as a model ID"
+      ],
+      "correct_index": 1,
+      "explanation": "Retrieve returns ranked chunks with scores and sources, so your code controls the prompt, the model and any post-processing. RetrieveAndGenerate returns a finished, cited answer with the least code, but it builds the prompt and calls the model for you."
+    },
+    {
+      "question": "Policy questions match one short clause precisely, but the answers lose the paragraph that explains the clause. Which chunking strategy fixes this?",
+      "options": [
+        "Hierarchical chunking with parent and child chunks",
+        "No chunking, so that each file becomes one chunk",
+        "Default chunking with a higher number of results",
+        "Fixed-size chunking with a smaller maximum size"
+      ],
+      "correct_index": 0,
+      "explanation": "Hierarchical chunking searches small child chunks for a precise match and returns the larger parent chunk, which keeps the surrounding context. Smaller fixed-size chunks would make matching precise but lose even more context."
+    },
+    {
+      "question": "A team plans to switch a large document collection to semantic chunking because its topics shift at irregular points. What trade-off should it expect?",
+      "options": [
+        "Ingestion costs more because it uses extra model calls",
+        "It cannot be used with an Amazon S3 data source",
+        "Retrieval then returns parent chunks instead of child chunks",
+        "Every query then needs a reranker to work"
+      ],
+      "correct_index": 0,
+      "explanation": "Semantic chunking splits where the meaning changes, using a buffer and a breakpoint threshold, and it needs extra model calls during ingestion. Returning parent chunks is how hierarchical chunking works, not semantic chunking."
+    },
+    {
+      "question": "Questions about premium tables and charts in scanned insurance manuals come back wrong, while questions about plain text work. Which change fixes this at the source?",
+      "options": [
+        "Replace the embedding model with a larger text embedding model",
+        "Use Bedrock Data Automation or a foundation model as parser",
+        "Switch the knowledge base to fixed-size chunking with more overlap",
+        "Raise numberOfResults so that more chunks reach the model"
+      ],
+      "correct_index": 1,
+      "explanation": "The default parser extracts only text, so tables, charts and scanned pages lose their meaning before chunking even starts. Bedrock Data Automation or a foundation model as parser turns visual content into structured text; more chunks only pass on the same broken text."
+    },
+    {
+      "question": "A withdrawn product's manual was deleted from the S3 bucket a week ago, but answers still quote it. What explains this, and what fixes it?",
+      "options": [
+        "Vectors expire after a set time, so wait for them to age out",
+        "The embedding model cached it; change the embedding model",
+        "No sync has run since; a sync removes the deleted file's vectors",
+        "Deleted files are kept by design; recreate the knowledge base"
+      ],
+      "correct_index": 2,
+      "explanation": "A sync is incremental: it processes added, changed and deleted files and removes the vectors of deleted ones. Until a sync runs, the old chunks stay searchable; recreating the knowledge base works but is far more effort than needed."
+    },
+    {
+      "question": "Engineers search for part numbers such as X200, and the knowledge base returns chunks about similar parts such as X300. The store is Amazon OpenSearch Serverless. What should you change?",
+      "options": [
+        "Lower numberOfResults so fewer chunks come back",
+        "Turn on semantic chunking for the data source",
+        "Set the search type to hybrid for these queries",
+        "Use a larger embedding model with more dimensions"
+      ],
+      "correct_index": 2,
+      "explanation": "Vector search matches meaning and is weak on exact tokens such as part numbers. Hybrid search combines keyword and vector scores, so chunks that contain the exact code rank higher; it needs a supported store such as one based on OpenSearch."
+    },
+    {
+      "question": "The chunk that answers a question is usually somewhere in the top 20 results, but rarely in the top 3 that reach the prompt. What does adding a reranker do here?",
+      "options": [
+        "It re-embeds the chunks with a better embedding model",
+        "It scores each candidate and reorders them",
+        "It rewrites the question into a standalone search query",
+        "It splits the question into several smaller sub-questions"
+      ],
+      "correct_index": 1,
+      "explanation": "A reranker reads the question with each candidate chunk and scores how well it answers, so you retrieve wide, rerank and pass the best few. Rewriting the question is query expansion, which helps when retrieval finds nothing useful at all."
+    },
+    {
+      "question": "A user asks: 'Compare the warranty on the X200 and the X300, and say which covers water damage.' Retrieval returns general warranty chunks that name neither product. Which technique fits best?",
+      "options": [
+        "A lower temperature for the generation model",
+        "Hierarchical chunking with parent chunks",
+        "A semantic chunking breakpoint threshold",
+        "Query decomposition into sub-questions"
+      ],
+      "correct_index": 3,
+      "explanation": "Query decomposition splits a multi-part question into sub-questions, retrieves for each and combines the results. A single vector search for the long question lands between the topics, and generation settings cannot fix chunks that were never retrieved."
+    },
+    {
+      "question": "Documents carry a product attribute in their metadata. You want the system to read 'water damage cover for the X300' and restrict the search to product X300 without code that parses the question. What should you use?",
+      "options": [
+        "A separate knowledge base for each product",
+        "An explicit filter that your code builds for every query",
+        "Hybrid search with the product name as a keyword",
+        "Implicit filtering, where a model builds the filter"
+      ],
+      "correct_index": 3,
+      "explanation": "With implicit filtering you describe the metadata attributes, and a foundation model turns the question into a filter such as product = X300. Because the model can build a wrong filter, keep explicit filters for anything security-related."
+    },
+    {
+      "question": "A chat assistant, an agent built with Strands Agents and an IDE assistant must all search the same knowledge base, with no custom integration for each client. What is the best design?",
+      "options": [
+        "Wrap retrieval in an MCP server that every client connects to",
+        "Copy the retrieval code into each client and share a library",
+        "Run RetrieveAndGenerate in a nightly batch job for all clients",
+        "Give each client its own copy of the knowledge base"
+      ],
+      "correct_index": 0,
+      "explanation": "An MCP server exposes the search tool and its schema through a standard protocol, so any MCP-capable client discovers and uses it. Copying retrieval code into each client is how filters and access rules drift apart."
+    }
+  ]
+}
