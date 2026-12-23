@@ -1,0 +1,116 @@
+{
+  "section": "AI and ML in the architecture",
+  "title": "AI and ML in the architecture: Section Quiz",
+  "questions": [
+    {
+      "question": "Twenty product teams call Amazon Bedrock from their own accounts, each with its own logging and model choice. Security wants one place to apply logging, guardrails and model choice while teams keep their accounts. Which design fits?",
+      "options": [
+        "A fine-tuned copy of one model deployed in each workload account",
+        "A shared AI platform account with a gateway in front of Bedrock",
+        "An IAM user per team in the management account for Bedrock calls",
+        "One shared account where every team runs all of its workloads"
+      ],
+      "correct_index": 1,
+      "explanation": "A central AI platform account exposing a gateway gives one place for logging, guardrails, model choice and quotas, while workload accounts stay separate. Moving every team into one account removes the isolation that separate accounts provide."
+    },
+    {
+      "question": "Four teams call the same Bedrock model, and finance wants each team's token cost without building custom reports. What should you set up?",
+      "options": [
+        "A tagged application inference profile for each of the teams",
+        "A separate Region for each team to call the model from",
+        "One system-defined cross-Region profile shared by every team",
+        "Nightly parsing of invocation logs to estimate token prices"
+      ],
+      "correct_index": 0,
+      "explanation": "Each team calls its own application inference profile, tagged with the team name, so usage and cost appear per profile. Parsing logs yourself works but adds effort and only estimates the cost."
+    },
+    {
+      "question": "Across 200 accounts, only three approved models in two EU Regions may be used, and new accounts must follow the same rule automatically. What enforces this?",
+      "options": [
+        "A guardrail with a denied topic covering the unapproved models",
+        "An SCP that denies Bedrock calls on other models and Regions",
+        "An AWS Budgets alert on each account's monthly Bedrock spend",
+        "An IAM policy in each account that lists the approved models"
+      ],
+      "correct_index": 1,
+      "explanation": "A service control policy applies to every account in the OUs it is attached to, including new ones, and can deny unapproved model ARNs and Regions. If teams use a cross-Region inference profile, the SCP must also allow its destination Regions."
+    },
+    {
+      "question": "A team builds a RAG assistant over millions of documents that are queried a few times a day. It wants the lowest-cost vector store with no cluster or capacity to run. Which fits?",
+      "options": [
+        "Amazon S3 Vectors as the knowledge base's vector store",
+        "Amazon OpenSearch Serverless with a vector search collection",
+        "Amazon Aurora PostgreSQL with pgvector on provisioned instances",
+        "Amazon Neptune Analytics holding a graph of the documents"
+      ],
+      "correct_index": 0,
+      "explanation": "Amazon S3 Vectors charges for storage and queries rather than running capacity, which suits large, rarely queried vector sets. OpenSearch Serverless bills for capacity units every hour the collection exists, even with no queries."
+    },
+    {
+      "question": "A support assistant answers policy questions from a knowledge base. It must now look up a customer's order and start a refund in the order system. What should change?",
+      "options": [
+        "Sync the knowledge base more often so it includes order data",
+        "Fine-tune the model on the order data every night instead",
+        "Use larger chunks so more order context reaches the model",
+        "Add an agent that calls the order and refund APIs as tools"
+      ],
+      "correct_index": 3,
+      "explanation": "RAG grounds answers in documents, but taking actions in other systems needs an agent that plans steps and calls tools. Fine-tuning suits style or narrow language, not live data or actions."
+    },
+    {
+      "question": "A contract model takes about ten minutes per request, with inputs of several hundred MB. Requests come in bursts and the team wants no cost while nothing is queued. Which SageMaker AI option fits?",
+      "options": [
+        "A batch transform job started for each incoming request",
+        "Serverless inference with the largest memory size available",
+        "Asynchronous inference with a minimum of zero instances",
+        "A real-time endpoint with target tracking on invocations"
+      ],
+      "correct_index": 2,
+      "explanation": "Asynchronous inference queues requests, accepts payloads up to 1 GB and long processing, and can scale to zero when the queue is empty. Serverless inference scales to zero too, but it is for small payloads and short requests."
+    },
+    {
+      "question": "A fraud model on a real-time endpoint is being updated. A small share of traffic must reach the new model first, and the change must undo itself if latency rises. What should you use?",
+      "options": [
+        "A multi-model endpoint that loads both versions from S3",
+        "A blue/green canary shift with CloudWatch alarms attached",
+        "A shadow variant that returns its responses to a few users",
+        "A new endpoint and a manual DNS change after one full day"
+      ],
+      "correct_index": 1,
+      "explanation": "Deployment guardrails create a new fleet, shift a canary share of traffic first, and roll back automatically if an attached alarm fires during the shift or baking period. A shadow variant receives copied traffic, but its responses never go back to users."
+    },
+    {
+      "question": "An agent must call a third-party CRM with OAuth on behalf of the signed-in user, and no token may appear in agent code or prompts. What fits?",
+      "options": [
+        "AgentCore Identity's token vault with user-delegated OAuth",
+        "A CRM token stored in an environment variable of the agent",
+        "An agent execution role with administrator access attached",
+        "A token in the system prompt, protected by a guardrail filter"
+      ],
+      "correct_index": 0,
+      "explanation": "AgentCore Identity handles outbound authentication: tokens live in its token vault, and user-delegated OAuth lets the agent act with the user's own permissions in the tool. An environment variable still places a long-lived secret with the agent code."
+    },
+    {
+      "question": "An agent proposes refunds. Refunds above a set limit need a supervisor's approval, and if nobody answers within an hour the refund must be rejected. Which design fits?",
+      "options": [
+        "An SQS queue that the agent polls until a supervisor replies",
+        "A Lambda function that sleeps an hour, then issues the refund",
+        "A Step Functions task token step with a timeout that rejects",
+        "A Bedrock guardrail with a denied topic for large refunds"
+      ],
+      "correct_index": 2,
+      "explanation": "A .waitForTaskToken step pauses the workflow until the approval app calls SendTaskSuccess or SendTaskFailure, and a Catch on States.Timeout routes to a safe rejection. A guardrail filters content; it does not collect a person's decision."
+    },
+    {
+      "question": "Auditors want every Bedrock prompt and response on record, and personal data in prompts and responses must be detected and masked or blocked. Which pair meets both needs?",
+      "options": [
+        "AWS Config rules plus scheduled Bedrock model evaluation jobs",
+        "AgentCore Observability traces plus a CloudWatch metric filter",
+        "CloudTrail data events plus Amazon Macie scans of the bucket",
+        "Model invocation logging plus a guardrail with a PII filter"
+      ],
+      "correct_index": 3,
+      "explanation": "Model invocation logging records prompts and responses to CloudWatch Logs or S3 once you turn it on, and a guardrail's sensitive information filter masks or blocks personal data. CloudTrail records API calls, not prompt and response content."
+    }
+  ]
+}

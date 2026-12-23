@@ -579,7 +579,7 @@ S.append({
         R("aws-ai.17", exam=["D3"]),
     ],
     "labs": [
-        LAB("Lab: Cost allocation tags, a cost category and a budget action", 4, 25,
+        LAB("Lab: Cost allocation tags, a cost category and a team budget", 4, 25,
             ["Tag two resources you already have (for example an S3 bucket and a log group) with cost-center=research and cost-center=platform.",
              "In Billing and Cost Management, activate cost-center as a user-defined cost allocation tag (new tags can take up to 24 hours to appear).",
              "Create a cost category sap-teams with two rules: cost-center research -> Research, everything else -> Platform.",
