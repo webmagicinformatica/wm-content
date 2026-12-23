@@ -22,7 +22,7 @@ For on-demand use, Amazon Bedrock charges **per input token and per output token
 
 You no longer request each model one by one on a model access page. Serverless models in commercial Regions are available to an account whose **IAM permissions allow them**. Some providers ask for use-case details once before first use (Anthropic models are an example). Who may call which model is decided by:
 
-- **IAM policies**: actions such as `bedrock:InvokeModel` and `bedrock:Converse` on specific foundation model and inference profile ARNs
+- **IAM policies**: actions such as `bedrock:InvokeModel` (which also authorises Converse calls; there is no separate Converse action) on specific foundation model and inference profile ARNs
 - **Service control policies (SCPs)** in AWS Organizations: a guardrail that can deny models or Regions for every account below it
 
 ## One Region, model IDs and inference profile IDs
