@@ -32,7 +32,7 @@ spec:
     spec:
       containers:
       - name: agent
-        image: busybox:1.36
+        image: busybox:1.37
         command: ["sh", "-c", "while true; do echo log agent on $NODE_NAME; sleep 30; done"]
         env:
         - name: NODE_NAME
@@ -72,7 +72,7 @@ spec:
       restartPolicy: Never
       containers:
       - name: worker
-        image: busybox:1.36
+        image: busybox:1.37
         command: ["sh", "-c", "echo processing item $JOB_COMPLETION_INDEX; sleep 5"]
 ```
 
@@ -102,7 +102,7 @@ You see six lines, `processing item 0` to `processing item 5`. If the TTL has al
 Generate the skeleton, then add the fields `kubectl create cronjob` has no flags for:
 
 ```bash
-k create cronjob report --image=busybox:1.36 --schedule="*/5 * * * *" $do -- sh -c 'date; echo report done' > cj.yaml
+k create cronjob report --image=busybox:1.37 --schedule="*/5 * * * *" $do -- sh -c 'date; echo report done' > cj.yaml
 ```
 
 Edit `cj.yaml` so the `spec` looks like this (the complete file is shown):
@@ -126,7 +126,7 @@ spec:
           restartPolicy: OnFailure
           containers:
           - name: report
-            image: busybox:1.36
+            image: busybox:1.37
             command: ["sh", "-c", "date; echo report done"]
 ```
 

@@ -75,7 +75,7 @@ Start a 40-minute timer now. Work in any order. Each task has a time budget; if 
 | 7 | D5 Services and Networking | 5 min |
 | 8 | D1 Application Design and Build | 5 min |
 
-**Task 1 (namespace `mock-1`).** Create a Pod `logger`. Its container `app` (image `busybox:1.36`) appends the output of `date` to `/var/log/app.log` every 5 seconds. Add a native sidecar container `tailer` (image `busybox:1.36`) that follows that file and prints it to its standard output. Share the folder through an emptyDir volume `logs`.
+**Task 1 (namespace `mock-1`).** Create a Pod `logger`. Its container `app` (image `busybox:1.37`) appends the output of `date` to `/var/log/app.log` every 5 seconds. Add a native sidecar container `tailer` (image `busybox:1.37`) that follows that file and prints it to its standard output. Share the folder through an emptyDir volume `logs`.
 
 **Task 2 (namespace `mock-2`).** The Deployment `api` runs `nginx:1.26`. Change its rolling update so that no Pod is ever unavailable during an update and at most one extra Pod is created. Then update it to `nginx:1.27` and record the change cause `bump to 1.27`.
 
@@ -85,11 +85,11 @@ Start a 40-minute timer now. Work in any order. Each task has a time budget; if 
 
 **Task 5 (namespace `mock-5`).** Create a ServiceAccount `deployer` that can `get`, `list` and `create` Deployments in `mock-5` and nothing else. Use a Role named `deploy-manager` and a RoleBinding named `deployer-binding`.
 
-**Task 6 (namespace `mock-6`).** Create a Pod `secure` (image `busybox:1.36`, command `sleep 3600`) that runs as user 2000, cannot gain privileges, drops all capabilities, requests 100m CPU and 64Mi memory, and is limited to 128Mi memory.
+**Task 6 (namespace `mock-6`).** Create a Pod `secure` (image `busybox:1.37`, command `sleep 3600`) that runs as user 2000, cannot gain privileges, drops all capabilities, requests 100m CPU and 64Mi memory, and is limited to 128Mi memory.
 
 **Task 7 (namespace `mock-7`).** Expose the Deployment `shop` with a ClusterIP Service `shop` on port 8080 (the containers listen on 80). Create an Ingress `shop` with the class `traefik` that sends every path of the host `shop.mock.local` to that Service.
 
-**Task 8 (namespace `mock-8`).** Create a CronJob `backup` (image `busybox:1.36`, command `echo backup done`) that runs every 30 minutes, never runs two Jobs at once, and keeps only 1 successful Job. Then run it once now as a Job named `backup-now`.
+**Task 8 (namespace `mock-8`).** Create a CronJob `backup` (image `busybox:1.37`, command `echo backup done`) that runs every 30 minutes, never runs two Jobs at once, and keeps only 1 successful Job. Then run it once now as a Job named `backup-now`.
 
 ## Check your work
 
@@ -128,7 +128,7 @@ Score one point per passing task. Six or more out of eight is a good result at t
 
 Read these only after scoring. Each is one fast way; others can be equally correct.
 
-**Task 1.** Generate a Pod with `k run logger --image=busybox:1.36 $do > 1.yaml`, then edit it to:
+**Task 1.** Generate a Pod with `k run logger --image=busybox:1.37 $do > 1.yaml`, then edit it to:
 
 ```yaml
 apiVersion: v1
@@ -139,14 +139,14 @@ metadata:
 spec:
   initContainers:
   - name: tailer
-    image: busybox:1.36
+    image: busybox:1.37
     restartPolicy: Always
     command: ["sh", "-c", "tail -F /var/log/app.log"]
     volumeMounts:
     - {name: logs, mountPath: /var/log}
   containers:
   - name: app
-    image: busybox:1.36
+    image: busybox:1.37
     command: ["sh", "-c", "while true; do date >> /var/log/app.log; sleep 5; done"]
     volumeMounts:
     - {name: logs, mountPath: /var/log}
@@ -221,7 +221,7 @@ k create role deploy-manager --verb=get,list,create --resource=deployments
 k create rolebinding deployer-binding --role=deploy-manager --serviceaccount=mock-5:deployer
 ```
 
-**Task 6.** Generate with `k run secure --image=busybox:1.36 $do -- sleep 3600 > 6.yaml` and edit to:
+**Task 6.** Generate with `k run secure --image=busybox:1.37 $do -- sleep 3600 > 6.yaml` and edit to:
 
 ```yaml
 apiVersion: v1
@@ -234,7 +234,7 @@ spec:
     runAsUser: 2000
   containers:
   - name: secure
-    image: busybox:1.36
+    image: busybox:1.37
     args: ["sleep", "3600"]
     securityContext:
       allowPrivilegeEscalation: false
@@ -262,7 +262,7 @@ In `--rule`, a path ending in `*` becomes `pathType: Prefix`. `describe` shows t
 
 ```bash
 k config set-context --current --namespace=mock-8
-k create cronjob backup --image=busybox:1.36 --schedule="*/30 * * * *" -- sh -c 'echo backup done'
+k create cronjob backup --image=busybox:1.37 --schedule="*/30 * * * *" -- sh -c 'echo backup done'
 k patch cronjob backup -p '{"spec":{"concurrencyPolicy":"Forbid","successfulJobsHistoryLimit":1}}'
 k create job backup-now --from=cronjob/backup
 k wait --for=condition=complete job/backup-now --timeout=60s

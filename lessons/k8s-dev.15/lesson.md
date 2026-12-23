@@ -48,7 +48,7 @@ envFrom:
 - secretRef: {name: db}
 ```
 
-With `envFrom`, a key that isn't a valid variable name (for example `app.conf`) is skipped, and an event records it.
+With `envFrom`, every key becomes a variable on current Kubernetes (relaxed variable names are GA since v1.34), so use a prefix to keep them apart from the app's own, or pick single keys with `configMapKeyRef`.
 
 ## Consuming as files
 
@@ -86,7 +86,7 @@ To push new values into environment variables, restart the Pods: `kubectl rollou
 ## Immutable and optional
 
 - `immutable: true` on a ConfigMap or Secret blocks any change to its data. It protects against accidental edits, and the kubelet stops watching it, which lightens the load on the API server in big clusters. To change it, create a new object with a new name and point the Pods at it.
-- `optional: true` on a `configMapKeyRef`, `secretKeyRef`, `configMapRef` or volume lets the Pod start even when the object or key is missing. Without it, the container waits in `CreateContainerConfigError`.
+- `optional: true` on a `configMapKeyRef`, `secretKeyRef`, `configMapRef` or volume lets the Pod start even when the object or key is missing. Without it, a missing env reference leaves the container in `CreateContainerConfigError`, and a missing volume leaves the Pod in `ContainerCreating` with a `FailedMount` event.
 
 ## Try it
 

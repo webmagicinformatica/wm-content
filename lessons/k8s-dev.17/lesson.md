@@ -51,7 +51,7 @@ Service names resolve inside the cluster:
 Test from a temporary Pod:
 
 ```bash
-kubectl run tmp --rm -it --image=busybox:1.37 --restart=Never -- nslookup api.shop
+kubectl run tmp --rm -it --image=busybox:1.37 --restart=Never -- nslookup api.shop.svc.cluster.local
 kubectl run tmp --rm -it --image=busybox:1.37 --restart=Never -- wget -qO- -T 3 http://api.shop:8080
 ```
 
@@ -59,7 +59,7 @@ kubectl run tmp --rm -it --image=busybox:1.37 --restart=Never -- wget -qO- -T 3 
 
 ## Step 4: test from outside the chain
 
-`kubectl port-forward svc/api 8080:8080` sends local traffic through the Service to a Pod, and `kubectl port-forward pod/<name> 8080:8080` skips the Service entirely. If the Pod answers but the Service doesn't, the fault is in the Service (selector or ports). If neither answers, the fault is in the app.
+`kubectl port-forward svc/api 8080:8080` uses the Service's selector and targetPort to pick one Pod and connects to it directly (it doesn't go through the ClusterIP), and `kubectl port-forward pod/<name> 8080:8080` skips the Service entirely. If the Pod answers but the Service doesn't, the fault is in the Service (selector or ports). If neither answers, the fault is in the app.
 
 Finally, if a NetworkPolicy selects the Pods, traffic that it doesn't allow is dropped, which looks like a timeout. List policies with `kubectl get networkpolicy -n <namespace>`.
 

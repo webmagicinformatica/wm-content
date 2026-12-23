@@ -102,7 +102,7 @@ spec:
 ## Exam tips
 
 - "no matches for kind ... in version ..." means the `apiVersion` is wrong for this cluster: check `kubectl api-resources`.
-- Converting a Deployment to `apps/v1` often fails until you add `spec.selector.matchLabels` matching the template labels.
+- When you rewrite a Deployment to `apps/v1` by hand, add `spec.selector.matchLabels` matching the template labels; the API rejects it otherwise.
 - Use `kubectl explain <kind>` to see the served version and the new field names; `--dry-run=server` validates without creating.
 - Read deprecation warnings in `kubectl` output: a task may ask you to update a manifest so the warning goes away.
 

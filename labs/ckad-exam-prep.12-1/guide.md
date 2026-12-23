@@ -91,7 +91,7 @@ The answers are `yes`, `no` and `no`. A Role only grants access in its own names
      automountServiceAccountToken: false
      containers:
      - name: main
-       image: busybox:1.36
+       image: busybox:1.37
        command: ["sleep", "86400"]
    ```
 

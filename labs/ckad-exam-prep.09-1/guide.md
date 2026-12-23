@@ -39,7 +39,7 @@ spec:
     spec:
       containers:
       - name: worker
-        image: busybox:1.36
+        image: busybox:1.37
         command: ["sh", "-c", "echo starting; exit 1"]
 ---
 apiVersion: apps/v1
@@ -55,7 +55,7 @@ spec:
         image: nginx:1.27
         resources:
           requests:
-            memory: 64Gi
+            memory: 1Ti
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -104,7 +104,7 @@ Every Deployment shows `0/1` ready. Work through the Pods' STATUS column, then c
    k get events --sort-by=.lastTimestamp | grep FailedScheduling
    ```
 
-   The message says no node is available and gives `Insufficient memory`: no node has 64 GiB to offer.
+   The message says no node is available and gives `Insufficient memory`: no node has 1 TiB to offer.
 
 4. `bad-config` shows `CreateContainerConfigError`.
 
@@ -146,7 +146,7 @@ After 30 seconds or so, all four show `1/1` ready and `1` available.
 2. Attach an ephemeral busybox container that shares the app container's process namespace:
 
    ```bash
-   k debug -it quiet --image=busybox:1.36 --target=quiet -c debugger -- sh
+   k debug -it quiet --image=busybox:1.37 --target=quiet -c debugger -- sh
    ```
 
    At the busybox prompt, run:
@@ -163,7 +163,7 @@ After 30 seconds or so, all four show `1/1` ready and `1` available.
    k describe pod quiet | grep -A3 "Ephemeral Containers"
    ```
 
-   You see the `debugger` container with the `busybox:1.36` image. Ephemeral containers can't be removed from a Pod; they stay listed until the Pod is deleted.
+   You see the `debugger` container with the `busybox:1.37` image. Ephemeral containers can't be removed from a Pod; they stay listed until the Pod is deleted.
 
 ## Step 4: Convert old manifests with kubectl convert
 

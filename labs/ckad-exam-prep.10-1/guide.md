@@ -61,7 +61,7 @@ spec:
     spec:
       containers:
       - name: app
-        image: busybox:1.36
+        image: busybox:1.37
         command: ["sleep", "86400"]
         env:
         - name: MODE

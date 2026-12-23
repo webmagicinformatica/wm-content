@@ -29,6 +29,7 @@ k -n drill2 edit deploy shop
 ```bash
 k -n drill2 patch configmap app-cfg -p '{"data":{"MODE":"debug"}}'
 k -n drill2 rollout restart deploy shop
+k -n drill2 rollout status deploy shop
 k -n drill2 exec deploy/shop -- printenv MODE
 k -n drill2 exec deploy/shop -- cat /etc/sec/DB_PASSWORD
 ```
@@ -101,7 +102,7 @@ k -n drill2 get events --field-selector involvedObject.name=worker
 
 ## Task 5: a Service, a NetworkPolicy and an Ingress (weight 9%)
 
-*Service `web` in `drill2` has no endpoints. Fix it. Then allow ingress to the `web` Pods only from Pods labelled `role=frontend`, and route `shop.example.com/` to the Service with an Ingress of class `nginx`.*
+*Service `web` in `drill2` has no endpoints. Fix it. Then allow ingress to the `web` Pods only from Pods labelled `role=frontend`, and route `shop.example.com/` to the Service with an Ingress of class `nginx`.* (Use whatever class the task names; `kubectl get ingressclass` lists the ones the cluster has, and on your lab cluster it is `traefik`.)
 
 ```bash
 k -n drill2 get endpointslices -l kubernetes.io/service-name=web

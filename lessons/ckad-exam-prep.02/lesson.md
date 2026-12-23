@@ -84,7 +84,7 @@ The container name in `set image` must match the Deployment's container name: ch
 *Install the chart `podinfo` from `oci://ghcr.io/stefanprodan/charts/podinfo` as release `shop` in namespace `apps` with 2 replicas. Then, in `/opt/kust/overlays/prod`, set the image tag of `web` to `1.27` and apply the overlay.*
 
 ```bash
-helm install shop oci://ghcr.io/stefanprodan/charts/podinfo -n apps --create-namespace --set replicaCount=2
+helm install shop oci://ghcr.io/stefanprodan/charts/podinfo -n apps --create-namespace --set replicaCount=2   # add --version if the task names one
 helm -n apps list
 # in /opt/kust/overlays/prod/kustomization.yaml add (or extend) one images: list
 #   images:
@@ -101,7 +101,7 @@ If the standalone `kustomize` binary is installed, `kustomize edit set image web
 - **Task 2:** forgetting to quote the schedule, so the shell expands the asterisks into file names. `timeZone` takes an IANA name such as `Asia/Kolkata`, not an offset like `+05:30`.
 - **Task 3:** saving in the default format when the task asked for OCI, or writing the archive to the current directory instead of the exact path. Read the path twice and copy it from the task.
 - **Task 4:** using the image name as the container name in `set image`. They are often the same, but not always, and a wrong name leaves the Deployment unchanged with an error you might miss.
-- **Task 5:** a second `images:` key in the kustomization file. YAML keeps only one of them, so the edit silently disappears. Forgetting `-n apps` on `helm list` makes a correct install look missing.
+- **Task 5:** a second `images:` key in the kustomization file. Kustomize rejects the file with a duplicate key error; extend the one `images:` list instead. Forgetting `-n apps` on `helm list` makes a correct install look missing.
 
 ## Scoring yourself
 

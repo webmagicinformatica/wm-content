@@ -71,7 +71,7 @@ Admission runs in order: the LimitRange fills in missing values first, then the 
 
 ## Leave room for rollouts
 
-A quota counts every Pod that exists, including the extra Pods a rolling update creates. A Deployment of 4 replicas with `maxSurge: 1` briefly runs 5 Pods during an update. If the quota fits exactly 4, the new Pod is refused and the rollout stalls, waiting for room that never comes. When you size a quota, add the surge, plus any Jobs and debugging Pods the team runs in the same namespace. The same thinking applies to object counts: a `pods: 10` quota also limits how many completed Job Pods can sit in the namespace until they are cleaned up.
+A quota counts every Pod that exists, including the extra Pods a rolling update creates. A Deployment of 4 replicas with `maxSurge: 1` briefly runs 5 Pods during an update. If the quota fits exactly 4, the new Pod is refused and the rollout stalls, waiting for room that never comes. When you size a quota, add the surge, plus any Jobs and debugging Pods the team runs in the same namespace. The same thinking applies to object counts: a `pods: 10` quota counts running Job and debugging Pods too, while Pods that have completed no longer count.
 
 ## Try it
 

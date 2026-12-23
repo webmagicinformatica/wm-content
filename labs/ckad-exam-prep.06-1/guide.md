@@ -128,14 +128,14 @@ spec:
 
 ```bash
 k apply -f bluegreen.yaml
-k run probe --image=busybox:1.36 --restart=Never --rm -it -- sh -c 'wget -S -q -O /dev/null http://web 2>&1 | grep -i server'
+k run probe --image=busybox:1.37 --restart=Never --rm -it -- sh -c 'wget -S -q -O /dev/null http://web 2>&1 | grep -i server'
 ```
 
 The answer is `Server: nginx/1.26.x`: blue is live. Green is running too, but receives nothing. Now switch all traffic in one change:
 
 ```bash
 k patch service web -p '{"spec":{"selector":{"app":"bg","version":"green"}}}'
-k run probe --image=busybox:1.36 --restart=Never --rm -it -- sh -c 'wget -S -q -O /dev/null http://web 2>&1 | grep -i server'
+k run probe --image=busybox:1.37 --restart=Never --rm -it -- sh -c 'wget -S -q -O /dev/null http://web 2>&1 | grep -i server'
 ```
 
 Now the header says `nginx/1.27.x`. Switching back would be the same patch with `blue`.
@@ -191,7 +191,7 @@ spec:
 ```bash
 k apply -f canary.yaml
 k rollout status deployment/shop-stable && k rollout status deployment/shop-canary
-k run counter --image=busybox:1.36 --restart=Never --rm -it -- sh -c 'for i in $(seq 1 20); do wget -S -q -O /dev/null http://shop 2>&1 | grep -i server; done | sort | uniq -c'
+k run counter --image=busybox:1.37 --restart=Never --rm -it -- sh -c 'for i in $(seq 1 20); do wget -S -q -O /dev/null http://shop 2>&1 | grep -i server; done | sort | uniq -c'
 ```
 
 You get two counts, for example `16 Server: nginx/1.26.x` and `4 Server: nginx/1.27.x`. Five Pods sit behind the Service and one is the canary, so about one request in five reaches it; the exact split changes from run to run because each connection picks a Pod at random. To shift more traffic, you change replica counts, not the Service.

@@ -32,6 +32,8 @@ k -n traefik get svc traefik
 k get ingressclass
 ```
 
+The values file uses the chart's `ports.web.nodePort` and `service.type` keys. Chart majors have changed the values layout before: if the install rejects a key, compare with `helm show values traefik/traefik`, or pin the chart you tested with `--version` (list them with `helm search repo traefik/traefik --versions`). On kind the Ingress ADDRESS column may stay empty with a NodePort controller even when routing works, so test with `curl`.
+
 The Service shows `80:30080/TCP,443:30443/TCP`, and the IngressClass list includes `traefik`, the name you put in `ingressClassName`. Quick test: `curl -i http://localhost/` answers `404 page not found` from Traefik, because no route exists yet.
 
 If ports 80 and 443 are not mapped on your cluster, run `k -n traefik port-forward svc/traefik 8000:80 8443:443 &` and use ports 8000 and 8443 instead.
@@ -44,7 +46,7 @@ If ports 80 and 443 are not mapped on your cluster, run `k -n traefik port-forwa
    k create namespace ingress-lab
    k config set-context --current --namespace=ingress-lab
    for app in web api docs fallback; do
-     k create deployment $app --image=busybox:1.36 -- sh -c "mkdir -p /www && echo $app > /www/index.html && echo $app > /www/api && httpd -f -p 8080 -h /www"
+     k create deployment $app --image=busybox:1.37 -- sh -c "mkdir -p /www && echo $app > /www/index.html && echo $app > /www/api && httpd -f -p 8080 -h /www"
      k expose deployment $app --port=80 --target-port=8080
    done
    k get deploy,svc

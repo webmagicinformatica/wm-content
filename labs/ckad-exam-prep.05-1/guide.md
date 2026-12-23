@@ -55,13 +55,13 @@ metadata:
 spec:
   initContainers:
   - name: write-page
-    image: busybox:1.36
+    image: busybox:1.37
     command: ["sh", "-c", "echo '<h1>Written by the init container</h1>' > /html/index.html"]
     volumeMounts:
     - name: html
       mountPath: /html
   - name: log-shipper
-    image: busybox:1.36
+    image: busybox:1.37
     restartPolicy: Always
     command: ["sh", "-c", "tail -F /logs/access.log >> /data/access.log"]
     volumeMounts:

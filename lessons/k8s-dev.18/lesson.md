@@ -4,7 +4,7 @@ A shop runs three Services: the website, an API and the documentation. All three
 
 ## An Ingress needs a controller
 
-An Ingress object is only a set of rules. An **Ingress controller** running in the cluster reads them and does the routing. Without one, nothing happens: the Ingress is accepted, but its ADDRESS stays empty. A cluster can run several controllers; each one has an **IngressClass**, and the Ingress chooses one with `spec.ingressClassName`.
+An Ingress object is only a set of rules. An **Ingress controller** running in the cluster reads them and does the routing. Without one, nothing happens: the Ingress is accepted, and nothing routes it. Its ADDRESS usually stays empty too, though a controller exposed only as a NodePort, as on kind, may also leave it empty. A cluster can run several controllers; each one has an **IngressClass**, and the Ingress chooses one with `spec.ingressClassName`.
 
 ```bash
 kubectl get ingressclass          # NAME, CONTROLLER; one may be marked as the default
@@ -113,13 +113,13 @@ curl -H "Host: shop.example.com" http://<address>/api
 curl --resolve shop.example.com:80:<address> http://shop.example.com/api
 ```
 
-- **ADDRESS stays empty**: no controller has taken the Ingress. Check `ingressClassName` against `kubectl get ingressclass`.
+- **Nothing answers and ADDRESS is empty**: often no controller has taken the Ingress. Check `ingressClassName` against `kubectl get ingressclass`, the controller's logs and a `curl` test, since a NodePort controller may never fill in ADDRESS.
 - **404 from the controller**: no rule matched. Check the Host header, the path and the `pathType`.
 - **503 or bad gateway**: the rule matched, but the backend Service has no ready endpoints or the port is wrong. `kubectl describe ingress` shows the endpoints behind each backend.
 
 ## Try it
 
-1. Deploy `web`, `api` and `docs` with `kubectl create deployment` and `kubectl expose`, using the ports above.
+1. Deploy `web`, `api`, `docs` and `fallback` with `kubectl create deployment <name> --image=nginx:1.27` and `kubectl expose deployment <name> --port=80`, adjusting the ports in the rules above to 80.
 2. Generate the Ingress with the `kubectl create ingress` command above, using the IngressClass your cluster has, and apply it.
 3. Test each route with `curl -H "Host: ..."` against the controller's address.
 4. Request `shop.example.com/apiary` and see which backend answers.

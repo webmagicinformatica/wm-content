@@ -657,12 +657,12 @@ S.append({
     ],
     "labs": [
         LAB("Lab: Fix a broken Service and lock traffic down with NetworkPolicies", 4, 25,
-            ["Install Calico in a new kind cluster created with the default CNI disabled (lab guide config), so NetworkPolicies are enforced.",
+            ["Check that the kind cluster's default plugin (kindnet) is running, which enforces NetworkPolicies.",
              "Apply the lab's frontend, backend and db Deployments and the backend Service, find why the Service has no endpoints and fix both the selector and the targetPort.",
              "Add a default-deny ingress policy to the namespace, then allow frontend to backend on port 8080 and backend to db on 5432 only.",
              "Add an egress policy for backend that allows DNS on port 53 and db only, and prove each allowed and blocked path from temporary Pods."],
             "wget from frontend to backend works, wget from frontend to db times out, and backend can still resolve names and reach db.",
-            "Delete the namespace; delete this second kind cluster when done, or keep it for the next lab."),
+            "Delete the namespace; keep the cluster for the next lab."),
     ],
     "quiz": {"focus": [
         "ClusterIP, NodePort and LoadBalancer",
@@ -833,7 +833,7 @@ OUTLINE = {
     "sections": S,
     "notes": [
         "Built from the CNCF CKAD curriculum v1.37 (generator/inputs/exam-guides/ckad-exam-prep.md, read 23 Dec 2026): Application Design and Build 20%, Application Deployment 20%, Application Observability and Maintenance 15%, Application Environment, Configuration and Security 25%, Services and Networking 20%. The exam is performance-based on Kubernetes v1.37: show the kubectl command, the YAML it generates and how to verify it.",
-        "Labs run on a kind cluster on the learner's computer (lab 01-1), one control plane and two workers; the NetworkPolicy lab uses a second kind cluster with Calico. Every lab is an exam-style task with a check; the final lab is a timed mini mock exam.",
+        "Labs run on a kind cluster on the learner's computer (lab 01-1), one control plane and two workers; kind's default plugin (kindnet) enforces NetworkPolicies. Every lab is an exam-style task with a check; the final lab is a timed mini mock exam.",
         "Shared lessons (generator/inputs/k8s-shared.md): this course writes k8s-dev.01-.18 and reuses CB31's k8s-core.* and CB35's k8s-security.* lessons, plus core-exam.03, .05-.08 and core-containers.03, .06. Course lessons are ckad-exam-prep.NN.",
     ],
     "source": "planned in a Claude session from the CNCF CKAD curriculum v1.37; content written in Claude Code sessions (owner, 22 Dec)",
