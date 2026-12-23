@@ -39,7 +39,7 @@ The portal is **updated continuously** without downtime, and it runs in many Azu
 ## Beyond the browser
 
 - The **Azure mobile app** lets you check resources, get alerts, view Service Health and even restart a VM from your phone.
-- **Microsoft Copilot in Azure** lets you ask questions in plain language inside the portal, such as "what are my most expensive resources?" or "why is this VM slow?", and get guided answers.
+- **Azure Copilot** (formerly Microsoft Copilot in Azure) lets you ask questions in plain language inside the portal, such as "what are my most expensive resources?" or "why is this VM slow?", and get guided answers.
 
 ## When to use the portal
 

@@ -46,7 +46,7 @@ You need `rg-az900-labs` and your region (`<your-region>`). The clean-up at the 
     - **Lock type:** **Delete** (this is the CanNotDelete lock: you can read and change resources but not delete them)
     - **Notes:** `Protects the AZ-900 practice group`
 14. Select **OK**. The lock is listed.
-15. Check that `no-delete` is listed, then go to the group's **Overview**, select **Delete resource group**, type `rg-az900-labs` to confirm and select **Delete**.
+15. Refresh **Locks** and check that `no-delete` is listed. **If it isn't listed, stop here and don't try the delete.** Then go to the group's **Overview**, select **Delete resource group**, type `rg-az900-labs` to confirm and select **Delete**.
 16. The request is refused. The notification says the group can't be deleted because the scope is locked. Locks apply to everyone, including Owners: to delete the group you would first have to remove the lock.
 
 CLI fallback (Azure Cloud Shell, Bash) for the lock:

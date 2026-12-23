@@ -22,7 +22,7 @@ The resource keeps running where it is. Only the **management** comes from Azure
 |---|---|
 | **Servers** | Physical or virtual **Windows and Linux** servers anywhere |
 | **Kubernetes clusters** | Clusters on-premises or in other clouds |
-| **Azure data services** | **SQL Managed Instance** and **PostgreSQL** running on your own Kubernetes |
+| **Azure data services** | **SQL Managed Instance enabled by Azure Arc**, running on your own Kubernetes |
 | **SQL Server** | SQL Server instances outside Azure |
 | **Virtualisation platforms** | **VMware vSphere** and **System Center Virtual Machine Manager** environments |
 
@@ -38,9 +38,9 @@ For servers, you install the **Azure Connected Machine agent** on each machine. 
 - **Consistent access**: the same RBAC roles control who can manage them.
 - **GitOps for Kubernetes**: deploy configuration to many clusters from a Git repository.
 
-## Arc and the exam's hybrid scenarios
+## Arc in hybrid scenarios
 
-AZ-900 questions often describe a company that **can't move** some servers yet, because of regulation, latency to factory machines, or hardware it has just bought. The answer for **managing** those servers with Azure tools is Azure Arc. Related services you might see in the same question:
+A common scenario is a company that **can't move** some servers yet, because of regulation, latency to factory machines, or hardware it has just bought. The answer for **managing** those servers with Azure tools is Azure Arc. Related services you might see in the same question:
 
 - **Azure Migrate**: discover, assess and **move** servers to Azure.
 - **Azure ExpressRoute** or a **VPN gateway**: **connect** an on-premises network to Azure privately.
