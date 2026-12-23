@@ -4,7 +4,7 @@
 
 **Where and cost:** your own Azure subscription, in Azure Cloud Shell (Bash) and the Microsoft Foundry portal. About 20 minutes. Creating a Global Standard deployment is free; you pay only for the tokens of one test call. You delete the extra deployment at the end.
 
-**Before you start:** continue with `rg-ai103-labs`, your Foundry resource and `ready.py` from the lab that set up your environment. In Cloud Shell, run `source ~/ai103/bin/activate`.
+**Before you start:** continue with `rg-ai103-labs`, your Foundry resource and `ready.py` from the lab that set up your environment. In Cloud Shell, run `source ~/ai103/bin/activate`, and check that `PROJECT_ENDPOINT` and `MODEL_DEPLOYMENT` are set (`echo $PROJECT_ENDPOINT`); export them again if not.
 
 ## 1. Find your resource and its deployments
 

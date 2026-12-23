@@ -86,7 +86,7 @@ The warranty question failed. The team:
 
 ## Try it
 
-1. In the Azure portal, open your search service `ai103-xx-search` in `rg-ai103-labs` and choose **Indexes**, then `bikes-kb`. Note the document count and storage size.
+1. If you have a search service with an index (the RAG lab later creates `ai103-xx-search` with `bikes-kb`), open it in the Azure portal and choose **Indexes**, then the index. Note the document count and storage size.
 2. Open **Monitoring > Metrics** and chart search queries per second and search latency.
 3. In Cloud Shell, activate `~/ai103`, export `SEARCH_ENDPOINT`, and run the `get_index_statistics` part of the script for `bikes-kb`. If you created an indexer, also run the `get_indexer_status` part with its name.
 4. Write five questions with the document each should return, and check them in **Search explorer**.

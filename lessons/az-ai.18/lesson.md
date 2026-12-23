@@ -67,7 +67,7 @@ print("groundedness:", score)
 sys.exit(0 if score >= 4.0 else 1)
 ```
 
-Each line of `test_results.jsonl` holds a `query`, the `context` retrieved and the app's `response`. A non-zero exit code fails the pipeline step.
+Each line of `test_results.jsonl` holds a `query`, the `context` retrieved and the app's `response`. If the judge deployment is a reasoning model, pass `is_reasoning_model=True` to the quality evaluators. A non-zero exit code fails the pipeline step.
 
 ## Promotion
 

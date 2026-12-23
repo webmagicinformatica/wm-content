@@ -8,7 +8,7 @@
 
 ## 1. Build the dataset
 
-1. Create `make_eval.py`, which runs five questions through your app and writes one JSON object per line with `query`, `context` (the retrieved sources) and `response`. It adds a sixth row whose response invents a 60-day return window:
+1. Create `make_eval.py`, which runs five questions through your app and writes one JSON object per line with `query`, `context` (the retrieved sources) and `response`. It adds a sixth row whose response invents a 60-day return window (unless you pass `--no-fake`):
 
    ```bash
    cat > make_eval.py <<'PY'
@@ -27,10 +27,11 @@
        for q in QUESTIONS:
            text, context = answer(q)
            f.write(json.dumps({"query": q, "context": context, "response": text}) + "\n")
-       q = "How long do I have to return an unused item?"
-       context = "\n".join(f"[{t}] {c}" for t, c in retrieve(q))
-       f.write(json.dumps({"query": q, "context": context,
-                           "response": "You can return unused items within 60 days, no receipt needed."}) + "\n")
+       if "--no-fake" not in sys.argv:
+           q = "How long do I have to return an unused item?"
+           context = "\n".join(f"[{t}] {c}" for t, c in retrieve(q))
+           f.write(json.dumps({"query": q, "context": context,
+                               "response": "You can return unused items within 60 days, no receipt needed."}) + "\n")
    print("wrote", out)
    PY
    python make_eval.py eval_before.jsonl
@@ -62,7 +63,7 @@
    Every sentence must end with the title of the source that supports it in square brackets. If a fact isn't in the sources, don't state it.
    ```
 
-2. Rebuild the dataset without the invented row: open `make_eval.py`, delete the last three lines inside the `with` block (the invented row), and run `python make_eval.py eval_after.jsonl`. Download it.
+2. Rebuild the dataset without the invented row: run `python make_eval.py eval_after.jsonl --no-fake`. Download `eval_after.jsonl`.
 3. Create a second evaluation `rag-after` with the same evaluators and judge, and compare the two runs (select both and **Compare**, if offered, or note the averages side by side). Compare the five real questions only: exclude the invented row from `rag-before` in your arithmetic.
 
 ## Check your work

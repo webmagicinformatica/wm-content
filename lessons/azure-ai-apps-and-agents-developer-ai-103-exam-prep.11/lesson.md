@@ -24,6 +24,7 @@ from azure.ai.projects.telemetry import AIProjectInstrumentor
 from azure.monitor.opentelemetry import configure_azure_monitor
 from opentelemetry import trace
 
+os.environ["AZURE_EXPERIMENTAL_ENABLE_GENAI_TRACING"] = "true"  # opt in before instrument()
 project = AIProjectClient(endpoint=os.environ["PROJECT_ENDPOINT"], credential=DefaultAzureCredential())
 configure_azure_monitor(connection_string=project.telemetry.get_application_insights_connection_string())
 AIProjectInstrumentor().instrument()
@@ -57,7 +58,7 @@ Be careful with **message content**. Prompts and responses can contain personal 
 - which **model and version**, **agent version** and **guardrail** produced it;
 - which **sources** were retrieved and **cited**, with document IDs and versions.
 
-For generated media, Azure OpenAI image and video models add **content credentials** based on the **C2PA** standard. These are signed metadata inside the file that say it was AI-generated and by which service, so anyone downstream can check its origin.
+For generated images, Azure OpenAI image models add **content credentials** based on the **C2PA** standard. These are signed metadata inside the file that say it was AI-generated and by which service, so anyone downstream can check its origin. For video and other media, check the current documentation for which models add them.
 
 ## Approval workflows
 
@@ -87,8 +88,8 @@ The records show the agent followed policy and a person approved the booking. Th
 
 ## Try it
 
-1. In Cloud Shell, run `source ~/ai103/bin/activate && cd ~` and open `traced_rag.py` from the tracing lab. Add `app.agent_version` and `app.guardrail` attributes to the `rag-answer` span.
-2. Run it with one question, then open **Tracing** in the Foundry portal and find the attributes on your trace.
+1. Connect Application Insights to your project if it isn't connected yet. In Cloud Shell, run `source ~/ai103/bin/activate` and `pip install azure-monitor-opentelemetry`, then save the script above as `audit.py`.
+2. Run it, wait a few minutes, then open **Tracing** in the Foundry portal and find the `app.agent_version` and `app.guardrail` attributes on your trace.
 3. In the Azure portal, open the **Activity log** for `rg-ai103-labs` and find the operation that created a model deployment.
 4. Nothing new was created, so there is nothing to clean up.
 

@@ -95,9 +95,9 @@ After the incident, the shop's support agent is governed like this:
 
 ## Try it
 
-1. In the Foundry portal, open your `bike-support` agent in `ai103-project` and list its tools.
+1. In the Foundry portal, open an agent in `ai103-project` (after the agent labs, use `bike-support`) and list its tools.
 2. For each tool, ask: does this agent need it? Is it read or write? Does it need approval?
-3. Open the MCP tool and check its allowed tools and approval setting.
+3. If it has an MCP tool, check its allowed tools and approval setting.
 4. Add one line to the instructions listing the topics the agent may help with, and test an off-topic question.
 5. Clean up: keep the agent for later labs; undo the instruction change if you don't want it.
 

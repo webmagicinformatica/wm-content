@@ -2,7 +2,7 @@
 
 **Goal:** prepare everything the course labs use: a budget alert, one resource group, a Microsoft Foundry project with a chat model and an embedding model, and a Python environment in Azure Cloud Shell that calls the model with Microsoft Entra ID instead of an API key.
 
-**Where and cost:** your own Azure subscription, in the Azure portal, the Microsoft Foundry portal (https://ai.azure.com) and Azure Cloud Shell (Bash). About 25 minutes. The budget, the resource group and idle Global Standard deployments cost nothing; the test call costs a tiny fraction of a cent. Cloud Shell may ask to create a storage account: choose the option without one (ephemeral session) if you don't want to pay for storage.
+**Where and cost:** your own Azure subscription, in the Azure portal, the Microsoft Foundry portal (https://ai.azure.com) and Azure Cloud Shell (Bash). About 25 minutes. The budget, the resource group and idle Global Standard deployments cost nothing; the test call costs a tiny fraction of a cent. The first time you open Cloud Shell it asks how to store files: choose to **mount a storage account** and let it create one (a few cents a month). Later labs reuse the scripts and the Python environment in your Cloud Shell home folder, and an ephemeral session (no storage account) loses them when it ends. Delete that storage account when you finish the course.
 
 **Before you start:** sign in with an account that has **Owner** or **Contributor** on the subscription. Portal labels change from time to time: if a button has moved, look for the same words nearby.
 
@@ -64,6 +64,16 @@ Expect JSON with `"provisioningState": "Succeeded"`.
    export PROJECT_ENDPOINT="https://ai103-xx-foundry.services.ai.azure.com/api/projects/ai103-project"
    export MODEL_DEPLOYMENT="gpt-5.4-mini"
    export EMBEDDING_DEPLOYMENT="text-embedding-3-small"
+   ```
+
+   Cloud Shell forgets variables when a session ends. Save the same three `export` lines at the end of the environment's activate script, so `source ~/ai103/bin/activate` restores them in every later lab (replace the endpoint with yours again):
+
+   ```bash
+   cat >> ~/ai103/bin/activate <<'ENV'
+   export PROJECT_ENDPOINT="https://ai103-xx-foundry.services.ai.azure.com/api/projects/ai103-project"
+   export MODEL_DEPLOYMENT="gpt-5.4-mini"
+   export EMBEDDING_DEPLOYMENT="text-embedding-3-small"
+   ENV
    ```
 
 ## 5. Call the model without a key

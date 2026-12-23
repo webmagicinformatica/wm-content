@@ -84,7 +84,7 @@ The bike shop's agent handles about 500 conversations a day, each with three tur
 
 ## Try it
 
-1. In the Azure portal, open **Cost Management > Budgets** and check the budget you created for `rg-ai103-labs`.
+1. In the Azure portal, open **Cost Management > Budgets** and check the budget you created for your lab subscription.
 2. Open **Cost analysis**, scope it to `rg-ai103-labs`, and group by resource.
 3. In Cloud Shell, activate `~/ai103` and run the script above. Note the input, cached, output and reasoning token counts.
 4. Run it again with `"effort": "medium"` and compare the reasoning tokens.

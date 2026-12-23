@@ -4,7 +4,7 @@
 
 **Where and cost:** your own Azure subscription, in the Azure portal and Azure Cloud Shell (Bash). About 25 minutes. Twenty short requests cost well under a cent. Metrics are free; an alert rule has a small monthly charge, so you delete it if you create one.
 
-**Before you start:** continue with `rg-ai103-labs`, your Foundry resource and the `~/ai103` virtual environment from the earlier labs (`source ~/ai103/bin/activate`).
+**Before you start:** continue with `rg-ai103-labs`, your Foundry resource and the `~/ai103` virtual environment from the earlier labs (`source ~/ai103/bin/activate`, with `MODEL_DEPLOYMENT` set: check with `echo $MODEL_DEPLOYMENT`).
 
 ## 1. Check your role
 
@@ -12,12 +12,12 @@
 2. Look for **Foundry User** (or a role that includes it, such as **Foundry Owner**). Owner or Contributor alone manage the resource but are not data roles for calling models and agents.
 3. If you don't have a data role, select **Add** > **Add role assignment**, search for **Foundry User**, select it, choose **User, group, or service principal**, select yourself, and select **Review + assign**. Role assignments can take a few minutes to apply.
 
-CLI fallback:
+CLI fallback (the long ID is the Foundry User role; Microsoft recommends the ID while the renamed role names roll out):
 
 ```bash
 AI_ID=$(az cognitiveservices account show -g rg-ai103-labs -n ai103-xx-foundry --query id -o tsv)
 az role assignment create --assignee "$(az ad signed-in-user show --query id -o tsv)" \
-  --role "Foundry User" --scope "$AI_ID"
+  --role "53ca6127-db72-4b80-b1b0-d745d6d5456d" --scope "$AI_ID"
 ```
 
 ## 2. Call the model with a token, not a key
