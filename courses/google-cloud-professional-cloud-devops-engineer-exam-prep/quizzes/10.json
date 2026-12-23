@@ -1,0 +1,116 @@
+{
+  "section": "Logs: collect, analyse, route and protect",
+  "title": "Logs: collect, analyse, route and protect: Section Quiz",
+  "questions": [
+    {
+      "question": "A security reviewer asks which Cloud Audit Logs your project records without anyone having changed any settings. Which answer is correct?",
+      "options": [
+        "Admin Activity and System Event logs, plus Data Access logs for BigQuery",
+        "No audit logs until you enable them in IAM & Admin > Audit Logs",
+        "Only Data Access logs, because configuration changes are not audited",
+        "Admin Activity, System Event and Data Access logs for every service"
+      ],
+      "correct_index": 0,
+      "explanation": "Admin Activity and System Event audit logs are always on, and Data Access logs are off by default except for BigQuery. Data Access logs for every service would be very large, which is exactly why they are off unless you turn them on."
+    },
+    {
+      "question": "A Compute Engine VM runs a worker that writes to /var/log/worker.log. Nothing from that file appears in Cloud Logging, and there are no memory metrics for the VM. What should you do?",
+      "options": [
+        "Turn on VPC Flow Logs for the VM's subnet with a high sample rate so its traffic is recorded",
+        "Install the Ops Agent with a receiver for the file, and give the VM's service account Logs Writer and Monitoring Metric Writer",
+        "Create a log sink with an inclusion filter on the worker's log file path and route it to a bucket",
+        "Enable Data Access audit logs for Compute Engine in IAM & Admin > Audit Logs for the project"
+      ],
+      "correct_index": 1,
+      "explanation": "Google Cloud can't read inside a VM's operating system: the Ops Agent collects application log files and memory metrics, and its service account needs the writer roles. A sink only routes logs that already reached Cloud Logging, so it can't fetch a file from the VM."
+    },
+    {
+      "question": "Your Cloud Run service prints log lines with print(). Every entry arrives as plain text with no severity, so you can't filter for errors. What is the simplest fix?",
+      "options": [
+        "Install the Ops Agent in the container image",
+        "Route the service's logs to BigQuery and filter there",
+        "Print one JSON object per line with a severity and a message field",
+        "Create a log-based metric that guesses the severity"
+      ],
+      "correct_index": 2,
+      "explanation": "Cloud Run turns a single-line JSON object on standard output into a structured entry, and the severity and message fields become the entry's level and summary. The Ops Agent is for Compute Engine VMs, not for Cloud Run containers."
+    },
+    {
+      "question": "You need every error-level entry from the Cloud Run service checkout in the Logs Explorer. Which query is correct?",
+      "options": [
+        "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"checkout\" AND severity>=ERROR",
+        "resource.type=\"gce_instance\" AND resource.labels.service_name=\"checkout\" AND severity=ERROR",
+        "textPayload:\"checkout\" OR severity>=ERROR",
+        "service=\"checkout\" AND level=\"error\""
+      ],
+      "correct_index": 0,
+      "explanation": "The query narrows by the Cloud Run resource type and the service_name label, then keeps ERROR and anything worse. The OR version is tempting but returns every error in the project plus any text mentioning checkout."
+    },
+    {
+      "question": "An engineer wants a table of error counts per revision for every hour of the last week. Which tool fits best?",
+      "options": [
+        "Observability Analytics, querying the log bucket with SQL",
+        "Scrolling the Logs Explorer results for that week",
+        "The Logs Explorer histogram with a severity filter",
+        "A saved query shared with the team"
+      ],
+      "correct_index": 0,
+      "explanation": "Counting and grouping across many entries is a job for SQL, which Observability Analytics (formerly Log Analytics) runs over a log bucket with analytics turned on. The histogram shows volume over time, but it can't group counts by revision."
+    },
+    {
+      "question": "Auditors need a copy of all audit logs for seven years, read perhaps once a year, at the lowest storage cost. Which sink destination fits best?",
+      "options": [
+        "A BigQuery dataset with partitioned tables",
+        "A Pub/Sub topic read by a third-party tool",
+        "A Cloud Storage bucket using an archive storage class",
+        "The _Default log bucket with longer retention"
+      ],
+      "correct_index": 2,
+      "explanation": "Cloud Storage with an archive class is the cheapest home for data that is kept long and read rarely. BigQuery suits frequent SQL analysis, but costs more to keep data you almost never query."
+    },
+    {
+      "question": "You created a log sink to a BigQuery dataset with gcloud. A day later the dataset is still empty, and the sink shows an error. What is the most likely cause?",
+      "options": [
+        "The sink's inclusion filter is missing a severity comparison",
+        "The sink's writer identity lacks BigQuery Data Editor on the dataset",
+        "Observability Analytics is not turned on for the _Default bucket",
+        "The _Required bucket has reached its storage limit for the month"
+      ],
+      "correct_index": 1,
+      "explanation": "A sink writes as its own writer identity, which needs permission on the destination; with gcloud you grant it yourself. A missing severity in the filter would just include more entries, not stop writing."
+    },
+    {
+      "question": "Successful health check requests make up most of your log volume. You want to cut storage cost but still see a sample of them. What should you do?",
+      "options": [
+        "Set the _Default bucket's retention to one day so old entries are removed quickly",
+        "Run a nightly job that deletes the health check entries from the _Default bucket",
+        "Disable the _Required sink so that health checks stop being stored at all",
+        "Add an exclusion to the _Default sink with sample(insertId, 0.9) on successful requests"
+      ],
+      "correct_index": 3,
+      "explanation": "The exclusion drops 90% of matching entries before they are stored and keeps 10% to search. Shortening retention to one day would affect every log in the bucket, not just health checks, and the _Required sink can't be disabled."
+    },
+    {
+      "question": "A vendor application you can't modify writes customer emails and phone numbers into its logs. What keeps those values out of stored logs?",
+      "options": [
+        "Create a log view on _Default that hides the vendor application's logs from support",
+        "Route its logs through Pub/Sub to Dataflow with Sensitive Data Protection, and exclude the raw copy from _Default",
+        "Turn on CMEK for the _Default bucket with a key you rotate monthly in Cloud KMS",
+        "Shorten retention on the _Default bucket to seven days so the values expire sooner"
+      ],
+      "correct_index": 1,
+      "explanation": "Sensitive Data Protection finds and redacts or tokenises the values before the cleaned entries are stored, and the exclusion stops the raw copy. CMEK controls the encryption key, but the personal data would still be stored and readable by anyone with access."
+    },
+    {
+      "question": "The payments team must see only its own service's logs in a shared log bucket, while the platform team sees everything. What should you set up?",
+      "options": [
+        "Data Access audit logs on Cloud Logging to record who reads the bucket",
+        "An exclusion filter on the bucket's sink for each team's service logs",
+        "A separate project for each team's dashboards and alerting policies",
+        "A log view for the payments service, with the View Accessor role granted on it"
+      ],
+      "correct_index": 3,
+      "explanation": "A log view exposes only a subset of a bucket's entries, and granting access on that view limits what the team can read. Exclusions drop logs for everyone, so the platform team would lose them too."
+    }
+  ]
+}

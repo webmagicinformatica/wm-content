@@ -1,0 +1,212 @@
+[
+  {
+    "exam": 2,
+    "objective": "LVM storage",
+    "type": "single",
+    "prompt": "The volume group `vg_data` on host `node3` uses `/dev/sdb` and `/dev/sdc`, and `/dev/sdc` has enough free extents to hold everything on `/dev/sdb`. A task asks you to take `/dev/sdb` out of the volume group without losing data, while the logical volumes stay online. Which commands do that?",
+    "options": [
+      "`pvmove /dev/sdb`, then `vgreduce vg_data /dev/sdb`",
+      "`vgreduce vg_data /dev/sdb`, then `pvmove /dev/sdb`",
+      "`pvremove /dev/sdb`, then `vgreduce vg_data /dev/sdb`",
+      "`vgreduce --removemissing vg_data`, then `pvs`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`pvmove` moves all allocated extents off `/dev/sdb` to free space elsewhere in the volume group while the volumes stay in use; once the disk is empty, `vgreduce` removes it from the group. `pvremove /dev/sdb` can then wipe the LVM label.\n\n- `vgreduce` refuses to remove a physical volume that still holds extents, so it must come after `pvmove`.\n- `pvremove` refuses a physical volume that still belongs to a volume group.\n- `--removemissing` deals with physical volumes that have disappeared; `/dev/sdb` is still present.",
+    "references": [
+      {
+        "title": "pvmove(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/pvmove.8.html"
+      },
+      {
+        "title": "vgreduce(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/vgreduce.8.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Virtual filesystems",
+    "type": "single",
+    "prompt": "A task on host `db1` asks you to check which I/O scheduler the disk `sda` uses and to switch it to `mq-deadline` on the running system. Which file do you read and write?",
+    "options": [
+      "`/sys/block/sda/queue/scheduler`",
+      "`/proc/sys/block/sda/scheduler`",
+      "`/proc/partitions`",
+      "`/dev/sda/queue/scheduler`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "sysfs exposes block device settings under `/sys/block/<device>/queue/`. Reading `scheduler` lists the available schedulers with the active one in brackets, and `echo mq-deadline > /sys/block/sda/queue/scheduler` switches it. The change lasts until reboot; a udev rule makes it persistent.\n\n- There is no per-disk scheduler file under `/proc/sys`.\n- `/proc/partitions` only lists block devices and their sizes.\n- `/dev/sda` is a device node, not a directory.",
+    "references": [
+      {
+        "title": "Switching the I/O scheduler (kernel documentation)",
+        "url": "https://docs.kernel.org/block/switching-sched.html"
+      },
+      {
+        "title": "sysfs(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/sysfs.5.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Filesystems",
+    "type": "single",
+    "prompt": "On host `node2`, the kernel log reports errors on the ext4 filesystem on `/dev/vg_data/lv_home`, mounted at `/home`. A task asks you to check and repair it. Which approach is correct?",
+    "options": [
+      "Unmount `/home`, then run `e2fsck -f /dev/vg_data/lv_home`.",
+      "Keep `/home` mounted and run `e2fsck -f /dev/vg_data/lv_home`.",
+      "Unmount `/home`, then run `xfs_repair /dev/vg_data/lv_home`.",
+      "Unmount `/home`, then run `fsck -N /dev/vg_data/lv_home`."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`e2fsck` checks and repairs ext2/3/4 filesystems, and `-f` forces a full check even when the filesystem looks clean. It must run on an unmounted filesystem (for `/` that means a rescue boot).\n\n- Running it on a mounted, writable filesystem can cause further corruption; `e2fsck` warns before it does so.\n- `xfs_repair` is for XFS and does not understand ext4.\n- `fsck -N` only prints what it would run; nothing is checked.",
+    "references": [
+      {
+        "title": "e2fsck(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/e2fsck.8.html"
+      },
+      {
+        "title": "fsck(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/fsck.8.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Remote filesystems",
+    "type": "single",
+    "prompt": "On NFS server `nfs1`, `/etc/exports` contains the line below. After `exportfs -ra`, hosts outside `192.0.2.0/24` can mount `/srv/share` read-write, while hosts inside it can mount it only read-only. What is the most likely cause?\n\n```\n/srv/share 192.0.2.0/24 (rw,sync)\n```",
+    "options": [
+      "The space before `(rw,sync)` gives those options to every host; the subnet gets the defaults.",
+      "`sync` keeps the listed clients read-only until the export is changed to use `async`.",
+      "Re-exporting with `exportfs -ra` applies `root_squash`, which makes listed clients read-only.",
+      "Subnets must be written as `192.0.2.*`, because the NFS server ignores CIDR notation."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "In `/etc/exports`, options must follow the client with no space: `192.0.2.0/24(rw,sync)`. With a space, `192.0.2.0/24` gets the default options (including `ro`), and `(rw,sync)` becomes an entry for all hosts. Fix the line and run `exportfs -ra`; `exportfs -v` shows the result.\n\n- `sync` controls when writes are committed to disk, not read-only access.\n- `root_squash` maps the remote root user to an unprivileged user; it doesn't make an export read-only.\n- CIDR notation is valid for client networks.",
+    "references": [
+      {
+        "title": "exports(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/exports.5.html"
+      },
+      {
+        "title": "exportfs(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/exportfs.8.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Swap space",
+    "type": "single",
+    "prompt": "Host `node4` has two swap partitions: `/dev/nvme0n1p3` (fast) and `/dev/sdb2` (slow). A task asks that the fast one always be used before the slow one. Which `/etc/fstab` lines do that?",
+    "options": [
+      "```\n/dev/nvme0n1p3  none  swap  defaults,pri=10  0 0\n/dev/sdb2       none  swap  defaults,pri=1   0 0\n```",
+      "```\n/dev/nvme0n1p3  none  swap  defaults,pri=1   0 0\n/dev/sdb2       none  swap  defaults,pri=10  0 0\n```",
+      "```\n/dev/nvme0n1p3  none  swap  defaults,pri=10  0 0\n/dev/sdb2       none  swap  defaults,pri=10  0 0\n```",
+      "```\n/dev/nvme0n1p3  none  swap  defaults  0 1\n/dev/sdb2       none  swap  defaults  0 2\n```"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Swap areas with a higher priority are used first, and a lower-priority area is used only when the higher ones are full. `swapon --show` shows the `PRIO` column after `swapoff -a && swapon -a` or a reboot.\n\n- The second pair gives the slow disk the higher priority.\n- Equal priorities make the kernel spread pages across both areas in turn.\n- The last field sets the `fsck` order at boot, which doesn't apply to swap and doesn't set a priority.",
+    "references": [
+      {
+        "title": "swapon(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/swapon.8.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Filesystem automounters",
+    "type": "single",
+    "prompt": "A task on host `node2` asks that the NFS export `nfs.example.com:/export/archive` be mounted at `/archive` only when someone first accesses the directory, using systemd rather than autofs. Which `/etc/fstab` line does that?",
+    "options": [
+      "`nfs.example.com:/export/archive  /archive  nfs  noauto,x-systemd.automount,_netdev  0 0`",
+      "`nfs.example.com:/export/archive  /archive  nfs  noauto,_netdev  0 0`",
+      "`nfs.example.com:/export/archive  /archive  autofs  x-systemd.automount,_netdev  0 0`",
+      "`nfs.example.com:/export/archive  /archive  nfs  defaults,x-systemd.idle-timeout=600  0 0`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`x-systemd.automount` makes `systemd-fstab-generator` create an automount unit (`archive.automount`) that mounts the filesystem on first access; `noauto` stops the mount itself from being started at boot. Run `systemctl daemon-reload` and start `archive.automount` (or reboot) to activate it.\n\n- `noauto` without `x-systemd.automount` means the share is only mounted by hand.\n- The type must be the real filesystem type, `nfs`; `autofs` is not the type of the share.\n- `x-systemd.idle-timeout` only matters for automounts; without `x-systemd.automount` the share is mounted at boot.",
+    "references": [
+      {
+        "title": "systemd.mount (systemd documentation)",
+        "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.mount.html"
+      },
+      {
+        "title": "systemd.automount (systemd documentation)",
+        "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.automount.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Remote filesystems and network block devices",
+    "type": "single",
+    "prompt": "Host `node1` runs `nbd-server` with this `/etc/nbd-server/config`:\n\n```\n[generic]\n    user = nbd\n    group = nbd\n[disk1]\n    exportname = /srv/nbd/disk1.img\n```\n\nOn host `node2`, the `nbd` kernel module is loaded with `modprobe nbd`. A task asks you to attach the export as the block device `/dev/nbd0` on `node2`. Which command does that?",
+    "options": [
+      "`nbd-client node1 /dev/nbd0 -N disk1`",
+      "`nbd-client node1 /dev/nbd0 -N /srv/nbd/disk1.img`",
+      "`mount -t nbd node1:disk1 /mnt/disk1`",
+      "`nbd-client -d /dev/nbd0 node1 -N disk1`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Each section after `[generic]` in `/etc/nbd-server/config` defines one export, and the **section name** (`disk1`) is the export name a client asks for with `-N` (`-name`). Despite its name, `exportname =` is only the path of the file on the server. `nbd-client node1 /dev/nbd0 -N disk1` connects to `node1` on the default port 10809 and attaches the export as `/dev/nbd0`, which `lsblk` then shows and which you can format or mount like a local disk. To connect it at boot, add `nbd0 node1 disk1` to `/etc/nbdtab`.\n\n- The file path is not the export name, so the server has no export called `/srv/nbd/disk1.img`.\n- There is no `nbd` filesystem type: NBD provides a block device, which `nbd-client` must attach before anything can be mounted from it.\n- `-d` disconnects `/dev/nbd0`; it does not attach an export.",
+    "references": [
+      {
+        "title": "nbd-client(8) (Ubuntu manual pages)",
+        "url": "https://manpages.ubuntu.com/manpages/noble/man8/nbd-client.8.html"
+      },
+      {
+        "title": "nbd-server(5): /etc/nbd-server/config (Ubuntu manual pages)",
+        "url": "https://manpages.ubuntu.com/manpages/noble/man5/nbd-server.5.html"
+      },
+      {
+        "title": "Network Block Device (Linux kernel documentation)",
+        "url": "https://docs.kernel.org/admin-guide/blockdev/nbd.html"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "Storage performance",
+    "type": "multiple",
+    "prompt": "The disk on host `db1` is busy, and you need to know which processes are doing the reads and writes. Which TWO commands show disk I/O per process? (Choose two.)",
+    "options": [
+      "`iotop -o`",
+      "`pidstat -d 1`",
+      "`iostat -x 1`",
+      "`vmstat 1`",
+      "`df -h`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "`iotop -o` (run as root) shows only processes that are doing I/O, with their read and write rates. `pidstat -d 1` (from `sysstat`) prints read and write kilobytes per second for each process every second.\n\n- `iostat -x` reports per **device**, not per process.\n- `vmstat` reports system-wide figures.\n- `df -h` shows free space.",
+    "references": [
+      {
+        "title": "pidstat(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/pidstat.1.html"
+      },
+      {
+        "title": "iotop(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/iotop.8.html"
+      }
+    ]
+  }
+]

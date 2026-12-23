@@ -1,0 +1,116 @@
+{
+  "section": "Secrets, keys and a secure software supply chain",
+  "title": "Secrets, keys and a secure software supply chain: Section Quiz",
+  "questions": [
+    {
+      "question": "A bank's auditors require that the bank, not Google, can rotate and disable the key that protects a Cloud Storage bucket, and that every use of the key is logged. Which approach meets this with the least operational effort?",
+      "options": [
+        "Encrypt files in the application with a key stored in Secret Manager",
+        "Keep Google default encryption and enable Data Access logs on the bucket",
+        "Use a customer-managed encryption key (CMEK) in Cloud KMS",
+        "Use Cloud EKM with a key held in an on-premises key manager"
+      ],
+      "correct_index": 2,
+      "explanation": "CMEK keeps the key in Cloud KMS under the bank's control, with rotation, disabling and audit logs of key use. Default encryption leaves key management with Google, and Cloud EKM adds an external system that is only needed when the key must stay outside Google."
+    },
+    {
+      "question": "A symmetric Cloud KMS key used as CMEK for a bucket rotated automatically last night. What happens to the objects that were written before the rotation?",
+      "options": [
+        "They stay readable, because the old key version stays enabled",
+        "They are moved to the new key version on their next read",
+        "They are re-encrypted with the new primary version overnight",
+        "They become unreadable until they are rewritten to the bucket"
+      ],
+      "correct_index": 0,
+      "explanation": "Rotation creates a new primary version for new data but does not re-encrypt existing data, so older versions stay enabled to decrypt it. Re-encryption only happens if you rewrite the data yourself."
+    },
+    {
+      "question": "A team must store three things: a database password, a YAML file of feature flags and timeouts, and the TLS certificate for an external Application Load Balancer. Which mapping is best?",
+      "options": [
+        "Password and YAML in Cloud Storage with CMEK, certificate in Certificate Manager",
+        "Password in Secret Manager, YAML in Parameter Manager, certificate in Certificate Manager",
+        "All three in Secret Manager, each as its own secret with versions and IAM",
+        "Password in Parameter Manager, YAML in Secret Manager, certificate in Cloud KMS"
+      ],
+      "correct_index": 1,
+      "explanation": "Secret Manager is for sensitive values, Parameter Manager for versioned configuration (which can reference secrets), and Certificate Manager deploys certificates to load balancers. Putting everything in Secret Manager works but treats non-secret configuration as secret and doesn't deploy certificates to the load balancer."
+    },
+    {
+      "question": "A Cloud Build pipeline needs a token to download packages from a private registry during the build, and the token must not end up in the image. What should you do?",
+      "options": [
+        "Copy a .env file with the token into the image and remove it at startup",
+        "Store the token as a user-defined substitution on the build trigger",
+        "Read it through availableSecrets and secretEnv in only the step that needs it",
+        "Pass the token with docker build --build-arg and delete it in a later step"
+      ],
+      "correct_index": 2,
+      "explanation": "availableSecrets with secretEnv hands the Secret Manager value to one build step without writing it into the artifact. A build argument shows in the image history and a deleted file stays in its layer, so both leak the token."
+    },
+    {
+      "question": "A Cloud Run service reads an API key through an environment variable that references the secret version latest. You add a new secret version. What happens?",
+      "options": [
+        "Every running instance switches to the new value within a minute",
+        "The service fails until you pin it to the new version number",
+        "Nothing changes until the image is rebuilt and redeployed",
+        "Only instances that start after the change use the new value"
+      ],
+      "correct_index": 3,
+      "explanation": "Environment variables are resolved when an instance starts, so running instances keep the old value and new ones get the new value; that is why you pin a version for environment variables. To follow latest, mount the secret as a volume, which is read on each file read."
+    },
+    {
+      "question": "A team deploys to Google Cloud from GitHub Actions using a service account key stored as a repository secret. Security wants no long-lived credentials. What should they use?",
+      "options": [
+        "Store the key in Secret Manager and fetch it at the start of each job",
+        "Workload Identity Federation with a pool and a GitHub OIDC provider",
+        "A new service account key each week, rotated by a scheduled job",
+        "A personal access token for a project owner, stored in GitHub"
+      ],
+      "correct_index": 1,
+      "explanation": "Workload Identity Federation exchanges the job's signed OIDC token for a short-lived Google credential, so no key exists. Moving the key into Secret Manager or rotating it weekly still leaves a long-lived key that can be copied."
+    },
+    {
+      "question": "A pipeline builds an image in a step and must check it for critical vulnerabilities before pushing it to Artifact Registry. Which feature fits?",
+      "options": [
+        "On-demand scanning with the On-Demand Scanning API",
+        "Automatic scanning on push with the Container Scanning API",
+        "Continuous analysis of images already in the repository",
+        "A Binary Authorization policy in dry-run mode"
+      ],
+      "correct_index": 0,
+      "explanation": "On-demand scanning can scan an image when you ask, including one built locally in the pipeline before it is pushed. Automatic scanning only runs after the image is pushed, which is too late for this requirement."
+    },
+    {
+      "question": "A Binary Authorization policy requires an attestation from the attestor built-by-ci. An image digest has a valid attestation from that attestor. What does it prove?",
+      "options": [
+        "The image contains no known vulnerabilities at deploy time",
+        "The holder of the attestor's key approved that exact digest",
+        "The image passed every test the team has ever written",
+        "The image was built from the main branch of a trusted repository"
+      ],
+      "correct_index": 1,
+      "explanation": "An attestation is a signed statement that the attestor's key holder approved one image digest; its meaning depends on the checks the pipeline ran before signing. It does not by itself prove the image is free of vulnerabilities or which branch it came from."
+    },
+    {
+      "question": "An auditor asks you to show which source and which build platform produced an image running in production. Which record answers this?",
+      "options": [
+        "The build provenance generated by Cloud Build",
+        "The Binary Authorization policy for the production project",
+        "The Admin Activity audit log entry for the deployment",
+        "The image's vulnerability findings in Artifact Analysis"
+      ],
+      "correct_index": 0,
+      "explanation": "Build provenance records the image digest, the builder ID, the source and the build ID, signed by the build platform. Vulnerability findings describe known flaws, not where the image came from, and the deploy audit log shows who deployed, not how it was built."
+    },
+    {
+      "question": "A company wants to make sure that no single identity can change both staging and production, and that people cannot modify production directly. Which design fits best?",
+      "options": [
+        "One shared deployer service account, with a Cloud Deploy approval on the production target",
+        "Separate folders, with the Editor role granted to the whole team on both of them",
+        "One project with IAM Conditions that check an environment label on each resource",
+        "Separate projects and deployers, with viewer-only roles for people in production"
+      ],
+      "correct_index": 3,
+      "explanation": "Separate projects with a deployer per environment isolate IAM, and giving people only viewer roles in production removes human write access. A shared deployer can still change both environments, even with an approval step in front of production."
+    }
+  ]
+}

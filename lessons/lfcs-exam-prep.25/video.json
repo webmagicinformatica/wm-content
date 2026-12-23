@@ -1,0 +1,535 @@
+{
+  "course_slug": "lfcs-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/lfcs-exam-prep",
+  "lesson_title": "Packet filtering, port redirection and NAT with nftables",
+  "course_title": "Linux Foundation Certified System Administrator (LFCS) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Packet filtering, port redirection and NAT with nftables",
+    "description": "You will see how nftables sits under ufw and firewalld, and how tables, chains, hooks and rules decide what happens to each packet. You will write a filter that drops everything except what you allow, redirect a port, masquerade a private network and make the rules survive a reboot.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/lfcs-exam-prep\n\nBrand: WebMagic Informatica\n\n#nftables #LFCS #Linux #WebMagicInformatica",
+    "tags": [
+      "nftables tutorial",
+      "nft list ruleset",
+      "nftables port redirect",
+      "nftables masquerade",
+      "DNAT vs redirect",
+      "nftables.conf persistent",
+      "firewalld forward port",
+      "Linux firewall",
+      "LFCS networking",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "lfcs-nftables-filter-nat",
+    "subtitle": "Filter, redirect and masquerade, and keep it after a reboot",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Node2 must accept SSH, ping and port 8080, send port 80 traffic to 8080, and keep it all after a reboot. One rules file can do that.",
+        "say": "Node2 must accept S S H, ping and port eighty eighty, send port eighty traffic to eighty eighty, and keep it all after a reboot. One rules file can do that."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You'll see how nftables tables, chains and hooks fit together, then filter, redirect and masquerade traffic.",
+        "say": "You'll see how N F tables tables, chains and hooks fit together, then filter, redirect and masquerade traffic."
+      },
+      {
+        "id": "n1",
+        "scene": "layer",
+        "emo": "calm",
+        "text": "nftables is the packet filter in the current Linux kernel, and one command, nft, controls it.",
+        "say": "N F tables is the packet filter in the current Linux kernel, and one command, N F T, controls it."
+      },
+      {
+        "id": "n2",
+        "scene": "layer",
+        "emo": "calm",
+        "text": "firewalld on the RHEL family uses it as its backend. ufw calls iptables, which on current Ubuntu writes nftables rules too.",
+        "say": "firewalld on the rel family uses it as its backend. U F W calls iptables, which on current Ubuntu writes N F tables rules too."
+      },
+      {
+        "id": "n3",
+        "scene": "layer",
+        "emo": "calm",
+        "text": "So nft list ruleset shows every rule on the machine, whichever tool wrote it. That's where you look first.",
+        "say": "So N F T list ruleset shows every rule on the machine, whichever tool wrote it. That's where you look first."
+      },
+      {
+        "id": "n4",
+        "scene": "layer",
+        "emo": "calm",
+        "text": "To confirm, iptables dash capital V prints nf tables in brackets on such a system.",
+        "cap": "To confirm, iptables -V prints (nf_tables) on such a system."
+      },
+      {
+        "id": "h1",
+        "scene": "hooks",
+        "emo": "calm",
+        "text": "Think of chains as checkpoints on a road. Each rule is a guard's instruction, read from the top until one matches."
+      },
+      {
+        "id": "h2",
+        "scene": "hooks",
+        "emo": "calm",
+        "text": "A packet for this host passes the prerouting hook, then input. A packet the host routes passes prerouting, forward and postrouting."
+      },
+      {
+        "id": "h3",
+        "scene": "hooks",
+        "emo": "calm",
+        "text": "A packet the host sends itself passes output, then postrouting."
+      },
+      {
+        "id": "h4",
+        "scene": "hooks",
+        "emo": "calm",
+        "text": "A table holds chains, and the inet family covers IPv4 and IPv6 at once. A base chain attaches to a hook with a type, a priority and a policy.",
+        "say": "A table holds chains, and the inet family covers I P v four and I P v six at once. A base chain attaches to a hook with a type, a priority and a policy."
+      },
+      {
+        "id": "h5",
+        "scene": "hooks",
+        "emo": "calm",
+        "text": "Every base chain on a hook sees the packet, so an accept in one table can't save it from a drop in another. Run one firewall tool, not two."
+      },
+      {
+        "id": "f1",
+        "scene": "filter",
+        "emo": "calm",
+        "text": "Here's a filter for node2. The input chain has policy drop, so anything not accepted is dropped."
+      },
+      {
+        "id": "f2",
+        "scene": "filter",
+        "emo": "calm",
+        "text": "First, replies to connections the host started are accepted through connection tracking, and loopback is always allowed."
+      },
+      {
+        "id": "f3",
+        "scene": "filter",
+        "emo": "calm",
+        "text": "Then ICMP for both families. IPv6 needs ICMPv6 for neighbour discovery, so blocking it breaks IPv6.",
+        "say": "Then I C M P for both families. I P v six needs ICMPv6 for neighbour discovery, so blocking it breaks I P v six."
+      },
+      {
+        "id": "f4",
+        "scene": "filter",
+        "emo": "calm",
+        "text": "Finally the open ports, with a counter, so you can watch packets match when you test."
+      },
+      {
+        "id": "f5",
+        "scene": "filter",
+        "emo": "calm",
+        "text": "At the prompt, nft add rule appends a rule at once, and nft dash a list shows each rule's handle, which you need to delete one.",
+        "cap": "At the prompt, nft add rule appends a rule at once, and nft -a list shows each rule's handle, which you need to delete one.",
+        "say": "At the prompt, N F T add rule appends a rule at once, and N F T dash a list shows each rule's handle, which you need to delete one."
+      },
+      {
+        "id": "x1",
+        "scene": "redirect",
+        "emo": "calm",
+        "text": "Now port redirection. Destination NAT happens in a nat chain on the prerouting hook, before the routing decision.",
+        "say": "Now port redirection. Destination nat happens in a nat chain on the prerouting hook, before the routing decision."
+      },
+      {
+        "id": "x2",
+        "scene": "redirect",
+        "emo": "calm",
+        "text": "Redirect keeps the packet on this host and changes the port, so port eighty becomes eighty eighty.",
+        "cap": "Redirect keeps the packet on this host and changes the port, so port 80 becomes 8080."
+      },
+      {
+        "id": "x3",
+        "scene": "redirect",
+        "emo": "calm",
+        "text": "DNAT sends it to another address instead. The host then routes it, so it needs forwarding turned on."
+      },
+      {
+        "id": "x4",
+        "scene": "redirect",
+        "emo": "calm",
+        "text": "The input chain sees the packet after translation, so allow eighty eighty, not eighty. And test from another machine, because a local curl skips prerouting.",
+        "cap": "The input chain sees the packet after translation, so allow 8080, not 80. And test from another machine, because a local curl skips prerouting."
+      },
+      {
+        "id": "m1",
+        "scene": "masq",
+        "emo": "calm",
+        "text": "When a host routes a private network to the outside, masquerade rewrites the source address to the host's own address on the way out."
+      },
+      {
+        "id": "m2",
+        "scene": "masq",
+        "emo": "calm",
+        "text": "It goes in a nat chain on the postrouting hook, and it only works when the kernel forwards packets, so set ip forward to one, persistently.",
+        "cap": "It goes in a nat chain on the postrouting hook, and it only works when the kernel forwards packets, so set net.ipv4.ip_forward to 1, persistently."
+      },
+      {
+        "id": "p1",
+        "scene": "persist",
+        "emo": "calm",
+        "text": "Rules added with nft at the prompt are gone after a reboot. To keep them, put them in the rules file and enable the nftables service.",
+        "say": "Rules added with N F T at the prompt are gone after a reboot. To keep them, put them in the rules file and enable the N F tables service."
+      },
+      {
+        "id": "p2",
+        "scene": "persist",
+        "emo": "calm",
+        "text": "On Ubuntu the file is etc nftables dot conf. On the RHEL family it's in etc sysconfig.",
+        "cap": "On Ubuntu the file is /etc/nftables.conf. On the RHEL family it's /etc/sysconfig/nftables.conf.",
+        "say": "On Ubuntu the file is etc N F tables dot conf. On the rel family it's in etc sysconfig."
+      },
+      {
+        "id": "p3",
+        "scene": "persist",
+        "emo": "calm",
+        "text": "Check the file with nft dash c before you load it. With firewalld, use the permanent forward port and masquerade options, then reload.",
+        "cap": "Check the file with nft -c before you load it. With firewalld, use --permanent with --add-forward-port and --add-masquerade, then reload.",
+        "say": "Check the file with N F T dash c before you load it. With firewalld, use the permanent forward port and masquerade options, then reload."
+      },
+      {
+        "id": "p4",
+        "scene": "persist",
+        "emo": "calm",
+        "text": "Ubuntu's sample file starts by flushing the whole ruleset, which also removes container rules. Deleting only your own table is gentler."
+      },
+      {
+        "id": "p5",
+        "scene": "persist",
+        "emo": "calm",
+        "text": "With ufw, NAT rules go in a nat section at the top of the before rules file, in iptables syntax, followed by a ufw reload.",
+        "cap": "With ufw, NAT rules go in a *nat section at the top of /etc/ufw/before.rules, in iptables syntax, followed by ufw reload.",
+        "say": "With U F W, nat rules go in a nat section at the top of the before rules file, in iptables syntax, followed by a U F W reload."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A redirect from port eighty to eighty eighty is loaded, but curl to port eighty on the server itself still fails. Why?",
+        "cap": "Quick question. A redirect from port 80 to 8080 is loaded, but curl to port 80 on the server itself still fails. Why?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Local traffic skips the prerouting hook, so the redirect never sees it. Test from another machine."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, nftables sits under ufw and firewalld, and nft list ruleset shows it all.",
+        "say": "So, N F tables sits under U F W and firewalld, and N F T list ruleset shows it all."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Tables hold chains, chains attach to hooks, and rules are read from the top until one matches."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Redirect and DNAT happen at prerouting, and masquerade at postrouting with forwarding on."
+      },
+      {
+        "id": "r4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And persistence means the rules file plus an enabled nftables service.",
+        "say": "And persistence means the rules file plus an enabled N F tables service."
+      },
+      {
+        "id": "e1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll join and combine network interfaces with bridges and bonds."
+      }
+    ],
+    "title": "Packet filtering, port redirection and NAT with nftables"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Packet filtering, port redirection and NAT with nftables",
+        "items": [
+          "Filter, redirect and masquerade, and keep it after a reboot"
+        ],
+        "cues": []
+      },
+      {
+        "id": "layer",
+        "template": "bullets",
+        "title": "One engine underneath",
+        "items": [
+          "**nftables** in the kernel, `nft` to drive it",
+          "**firewalld** and **ufw** write into it",
+          "`nft list ruleset` shows **everything**"
+        ],
+        "cues": [
+          {
+            "line": "n1",
+            "keyword": "nftables",
+            "action": "show"
+          },
+          {
+            "line": "n2",
+            "keyword": "firewalld",
+            "action": "show"
+          },
+          {
+            "line": "n3",
+            "keyword": "list",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "hooks",
+        "template": "diagram",
+        "title": "A packet's path through the hooks",
+        "items": [
+          "Network -> Prerouting",
+          "Prerouting -> Input: for this host",
+          "Prerouting -> Forward: routed",
+          "Forward -> Postrouting",
+          "Output -> Postrouting: sent by this host"
+        ],
+        "cues": [
+          {
+            "line": "h2",
+            "keyword": "prerouting",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "input",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "forward",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "postrouting",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "output",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "filter",
+        "template": "code",
+        "title": "A filter that drops the rest",
+        "items": [
+          "`policy drop` on input",
+          "**Established** first",
+          "Keep **ICMPv6** for IPv6",
+          "`counter` to test"
+        ],
+        "code": "table inet filter {\n  chain input {\n    type filter hook input priority 0; policy drop;\n\n    ct state established,related accept\n    ct state invalid drop\n    iif \"lo\" accept\n\n    meta l4proto { icmp, ipv6-icmp } accept\n\n    tcp dport { 22, 8080 } counter accept\n  }\n}",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "input",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "replies",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "ICMP",
+            "action": "show"
+          },
+          {
+            "line": "f4",
+            "keyword": "ports",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "redirect",
+        "template": "compare",
+        "title": "Redirect vs DNAT",
+        "items": [
+          "Redirect | DNAT",
+          "Stays on this host | Goes to another host",
+          "`redirect to :8080` | `dnat ip to 10.99.0.1:8080`",
+          "No forwarding needed | Needs forwarding on",
+          "Input sees port 8080 | Forward hook must allow it"
+        ],
+        "cues": [
+          {
+            "line": "x2",
+            "keyword": "keeps",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "address",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "forwarding",
+            "action": "show"
+          },
+          {
+            "line": "x4",
+            "keyword": "input",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "masq",
+        "template": "code",
+        "title": "Masquerade a private network",
+        "items": [
+          "Runs at **postrouting**",
+          "Needs `ip_forward = 1`"
+        ],
+        "code": "chain postrouting {\n  type nat hook postrouting priority srcnat; policy accept;\n  ip saddr 10.99.0.0/24 oifname \"eth0\" masquerade\n}\n\n# /etc/sysctl.d/90-lfcs.conf\nnet.ipv4.ip_forward = 1",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "masquerade",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "forwards",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "persist",
+        "template": "bullets",
+        "title": "Keep the rules after a reboot",
+        "items": [
+          "Ubuntu: `/etc/nftables.conf`",
+          "Red Hat Enterprise Linux: `/etc/sysconfig/nftables.conf`",
+          "`systemctl enable nftables`",
+          "`nft -c -f` before loading",
+          "firewalld: `--permanent`, then `--reload`"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "enable",
+            "action": "show",
+            "item": 2
+          },
+          {
+            "line": "p2",
+            "keyword": "Ubuntu",
+            "action": "show",
+            "item": 0
+          },
+          {
+            "line": "p2",
+            "keyword": "RHEL",
+            "action": "show",
+            "item": 1
+          },
+          {
+            "line": "p3",
+            "keyword": "Check",
+            "action": "show",
+            "item": 3
+          },
+          {
+            "line": "p3",
+            "keyword": "firewalld",
+            "action": "show",
+            "item": 4
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A redirect from 80 to 8080 works from other hosts, but a local curl to port 80 fails. Why?",
+        "items": [
+          "The input chain drops port 80",
+          "Local traffic skips prerouting",
+          "Redirect needs ip_forward on",
+          "nat chains only work for IPv6"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Local",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**nftables** under ufw and firewalld",
+          "Tables, chains, **hooks**, rules from the top",
+          "Redirect and DNAT at **prerouting**, masquerade at postrouting",
+          "Rules file plus an **enabled** service"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "nftables",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Tables",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "Redirect",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "persistence",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: bridges and bonds"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}

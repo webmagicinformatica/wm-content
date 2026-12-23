@@ -1,0 +1,116 @@
+{
+  "section": "Storage: network filesystems, automount and performance",
+  "title": "Storage: network filesystems, automount and performance: Section Quiz",
+  "questions": [
+    {
+      "question": "Which /etc/exports line shares /srv/share read-write with node2 only?",
+      "options": [
+        "/srv/share (rw,sync) node2",
+        "/srv/share node2(rw,sync)",
+        "/srv/share node2 (rw,sync)",
+        "/srv/share *(rw,sync)"
+      ],
+      "correct_index": 1,
+      "explanation": "The options must follow the client directly, with no space. With a space, node2 gets the default options and everyone else gets rw, which is a classic mistake; the * line shares with every client."
+    },
+    {
+      "question": "On an NFS client, root writes a file to a share exported with default options. Who owns the file on the server?",
+      "options": [
+        "The first user account created on the server",
+        "root, because the client user was root",
+        "The user who owns the exported folder",
+        "nobody, because root_squash maps client root to it"
+      ],
+      "correct_index": 3,
+      "explanation": "root_squash is on by default and maps the client's root user to the unprivileged user nobody, so the file is owned by nobody. Only no_root_squash would let client root act as root on the server."
+    },
+    {
+      "question": "You edited /etc/exports on a running NFS server. What applies the change?",
+      "options": [
+        "showmount -e localhost",
+        "rpcinfo -p localhost",
+        "exportfs -rav",
+        "mount -a"
+      ],
+      "correct_index": 2,
+      "explanation": "exportfs -rav re-reads /etc/exports and re-exports everything, printing each export; no restart is needed. showmount -e only lists what is already exported, so it won't pick up the edit."
+    },
+    {
+      "question": "Why do NFS lines in /etc/fstab usually include the _netdev option?",
+      "options": [
+        "It marks the mount as needing the network to be up first",
+        "It encrypts the traffic between client and server",
+        "It mounts the share only when someone opens it",
+        "It makes the mount read-only over the network"
+      ],
+      "correct_index": 0,
+      "explanation": "_netdev tells the system the filesystem needs the network, so it is mounted after the network is up and unmounted before it goes down. Mounting on first use is what an automounter does, not _netdev."
+    },
+    {
+      "question": "Two web servers must read and write the same uploaded files at the same time. What should you give them?",
+      "options": [
+        "An LVM snapshot of the disk for each server",
+        "An NFS export mounted on both servers",
+        "One NBD disk formatted with ext4 for both",
+        "One iSCSI LUN with ext4 mounted on both"
+      ],
+      "correct_index": 1,
+      "explanation": "NFS shares files, and the server's filesystem handles many clients safely. A block device such as an NBD disk or iSCSI LUN with ext4 belongs to one client at a time; two clients mounting it would corrupt it."
+    },
+    {
+      "question": "node1 exports an NBD export named disk1. On node2 you ran modprobe nbd. Which command attaches it as /dev/nbd0?",
+      "options": [
+        "mount -t nbd node1:disk1 /dev/nbd0",
+        "nbd-client node1 /dev/nbd0 -N disk1",
+        "nbd-server node1 /dev/nbd0 disk1",
+        "nbd-client -d node1 /dev/nbd0"
+      ],
+      "correct_index": 1,
+      "explanation": "nbd-client takes the server, the local device and the export name with -N. The -d option disconnects a device instead, and nbd-server is the program that runs on the server side."
+    },
+    {
+      "question": "You add the file /etc/auto.master.d/nfs to configure autofs, restart the service, but nothing mounts. What is the most likely cause?",
+      "options": [
+        "The file name must end in .autofs",
+        "Map files must live in /etc/auto.master.d",
+        "autofs reads only the /etc/fstab file",
+        "autofs needs a reboot after every change"
+      ],
+      "correct_index": 0,
+      "explanation": "Files included from /etc/auto.master.d are read only when their names end in .autofs, so this file is ignored. Map files themselves can live anywhere the master line points, and a reload or restart is enough after a change."
+    },
+    {
+      "question": "What does adding x-systemd.automount to the options of an NFS line in /etc/fstab do?",
+      "options": [
+        "It copies the share to local disk for offline use",
+        "It lets ordinary users mount the share themselves",
+        "It mounts the share at boot and retries if it fails",
+        "It mounts the share on first access instead of at boot"
+      ],
+      "correct_index": 3,
+      "explanation": "systemd creates an automount unit for the line, so the share is mounted only when the path is first used, after a daemon-reload and a start of the unit or a reboot. It does not mount anything at boot, and it gives users no extra rights to mount."
+    },
+    {
+      "question": "You need fast scratch space in memory at /mnt/ram, limited to 256 MB. Which command creates it?",
+      "options": [
+        "mount -t tmpfs -o size=256M tmpfs /mnt/ram",
+        "mount -t sysfs -o size=256M sysfs /mnt/ram",
+        "mount -t proc -o size=256M proc /mnt/ram",
+        "mount --bind /dev/shm /mnt/ram -o size=256M"
+      ],
+      "correct_index": 0,
+      "explanation": "tmpfs keeps files in memory, and size= sets its limit; memory is used only as files are written. A bind mount only shows an existing folder at a second path, and proc and sysfs show kernel data, not storage."
+    },
+    {
+      "question": "During a slow period, iostat -xz 2 shows sdb at 99.8 %util with a w_await of 45 ms, while sda is nearly idle. What should you conclude?",
+      "options": [
+        "The first iostat report is the one to trust",
+        "sda is failing and slowing down sdb",
+        "sdb is saturated, so find the process writing to it",
+        "The CPU is the bottleneck, not the disks"
+      ],
+      "correct_index": 2,
+      "explanation": "High %util together with a long await means sdb is busy all the time and requests are waiting, so the next step is iotop -o or pidstat -d to find the writer. The first iostat report shows averages since boot, so the live figures come from the later reports."
+    }
+  ]
+}

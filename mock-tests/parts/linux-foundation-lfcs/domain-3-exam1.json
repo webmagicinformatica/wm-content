@@ -1,0 +1,208 @@
+[
+  {
+    "exam": 1,
+    "objective": "LVM storage",
+    "type": "single",
+    "prompt": "On host `node3`, the XFS filesystem mounted at `/app` sits on the logical volume `/dev/vg_data/lv_app`, and the volume group has 20 GiB free. A task asks you to grow the filesystem by 5 GiB while it stays mounted. Which command or commands do that?",
+    "options": [
+      "`lvextend -r -L +5G /dev/vg_data/lv_app`",
+      "`lvextend -L +5G /dev/vg_data/lv_app`, then `resize2fs /dev/vg_data/lv_app`",
+      "`lvextend -L 5G /dev/vg_data/lv_app`",
+      "`xfs_growfs /app`, then `lvextend -L +5G /dev/vg_data/lv_app`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`-L +5G` adds 5 GiB to the logical volume, and `-r` (`--resizefs`) then grows the filesystem on it; for XFS that runs `xfs_growfs`, which works while mounted. Running `lvextend -L +5G` followed by `xfs_growfs /app` is equivalent.\n\n- `resize2fs` is for ext2/3/4 and cannot grow XFS.\n- `-L 5G` without `+` sets the total size to 5 GiB instead of adding to it, and nothing grows the filesystem.\n- `xfs_growfs` before `lvextend` finds no new space; the order is volume first, filesystem second.",
+    "references": [
+      {
+        "title": "lvextend(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/lvextend.8.html"
+      },
+      {
+        "title": "xfs_growfs(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/xfs_growfs.8.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "LVM storage",
+    "type": "single",
+    "prompt": "On host `node3`, the volume group `vg_data` already holds some logical volumes and has 37 GiB free. A task asks you to create the logical volume `lv_logs` using all of the remaining free space in `vg_data`. Which command does that?",
+    "options": [
+      "`lvcreate -n lv_logs -l 100%FREE vg_data`",
+      "`lvcreate -n lv_logs --size 100%FREE vg_data`",
+      "`lvcreate -n lv_logs -L 37 vg_data`",
+      "`lvcreate -n lv_logs -l 100 vg_data`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Lower-case `-l` takes a number of extents or a percentage, and `100%FREE` means all free extents in the volume group. `lvs` and `vgs` confirm the result.\n\n- `--size` (`-L`) takes a size with a unit, such as `37G`; it does not accept percentages.\n- `-L 37` without a unit means 37 MiB (megabytes are the default unit), not 37 GiB.\n- `-l 100` means 100 extents (400 MiB with the default 4 MiB extent size), not 100 percent.",
+    "references": [
+      {
+        "title": "lvcreate(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/lvcreate.8.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Virtual filesystems",
+    "type": "single",
+    "prompt": "A task on host `node2` asks for a RAM-backed filesystem at `/scratch`, limited to 512 MiB and mounted at every boot. Which `/etc/fstab` line does that?",
+    "options": [
+      "`tmpfs  /scratch  tmpfs  size=512M  0 0`",
+      "`tmpfs  /scratch  ramfs  size=512M  0 0`",
+      "`/scratch  tmpfs  tmpfs  size=512M  0 0`",
+      "`tmpfs  /scratch  tmpfs  size=512  0 0`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`tmpfs` keeps files in memory (and swap), and its `size=` option caps how much it can hold; `512M` means 512 MiB. The fields are source, mount point, type, options, dump and fsck order. `findmnt /scratch` shows it after `mount -a` or a reboot.\n\n- `ramfs` has no size limit and ignores `size=`, so it could use all memory.\n- In the third line the mount point is in the first field, where the source belongs.\n- Without a unit, `size=512` means 512 bytes (rounded up to one page), not 512 MiB.",
+    "references": [
+      {
+        "title": "tmpfs(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/tmpfs.5.html"
+      },
+      {
+        "title": "fstab(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/fstab.5.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Filesystems",
+    "type": "single",
+    "prompt": "On host `node3`, the XFS filesystem on `/dev/vg_data/lv_reports` (mounted at `/reports`) is 20 GiB with 4 GiB used. A task asks you to reduce it to 10 GiB to free space in the volume group. Which approach works?",
+    "options": [
+      "Back up the data, unmount `/reports`, recreate the volume at 10 GiB with a new XFS filesystem, and restore.",
+      "Run `lvreduce -r -L 10G /dev/vg_data/lv_reports`, which shrinks the filesystem first and then the volume.",
+      "Unmount `/reports`, run `resize2fs /dev/vg_data/lv_reports 10G`, then run `lvreduce -L 10G` on it.",
+      "Run `lvreduce -L 10G /dev/vg_data/lv_reports` while mounted; XFS adjusts to the smaller device."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "XFS filesystems can grow but cannot be shrunk with the standard tools, so the way to make one smaller is to copy the data off (for example with `xfsdump` or `tar`), recreate a smaller volume and filesystem, and copy the data back.\n\n- `lvreduce -r` asks `fsadm` to shrink the filesystem first; for XFS that fails, so the volume is not reduced.\n- `resize2fs` works only on ext2/3/4.\n- Reducing the volume under a mounted filesystem cuts off part of it and destroys data.",
+    "references": [
+      {
+        "title": "xfs_growfs(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/xfs_growfs.8.html"
+      },
+      {
+        "title": "lvreduce(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/lvreduce.8.html"
+      },
+      {
+        "title": "RHEL 9: Managing file systems",
+        "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/managing_file_systems/index"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Remote filesystems",
+    "type": "single",
+    "prompt": "A task on host `node2` asks you to mount the NFS export `/export/projects` from `nfs.example.com` at `/mnt/projects` at every boot. Which `/etc/fstab` line does that?",
+    "options": [
+      "`nfs.example.com:/export/projects  /mnt/projects  nfs  defaults,_netdev  0 0`",
+      "`//nfs.example.com/export/projects  /mnt/projects  nfs  defaults,_netdev  0 0`",
+      "`/mnt/projects  nfs.example.com:/export/projects  nfs  defaults,_netdev  0 0`",
+      "`nfs.example.com/export/projects  /mnt/projects  nfs  defaults,_netdev  0 0`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "An NFS source is written `server:/path`, followed by the local mount point and the type `nfs`. `_netdev` marks it as needing the network. The NFS client package (`nfs-utils` on RHEL, `nfs-common` on Ubuntu) must be installed; `mount -a` and `findmnt /mnt/projects` test it.\n\n- `//server/share` is the syntax for SMB/CIFS shares.\n- The third line has the source and the mount point swapped.\n- Without the colon, `mount` cannot tell the server name from the path.",
+    "references": [
+      {
+        "title": "nfs(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/nfs.5.html"
+      },
+      {
+        "title": "fstab(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/fstab.5.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Swap space",
+    "type": "multiple",
+    "prompt": "On host `node3`, you created the logical volume `/dev/vg_data/lv_swap` and ran `mkswap /dev/vg_data/lv_swap`. A task asks for this swap space to be in use now and after every reboot. Which TWO steps are needed? (Choose two.)",
+    "options": [
+      "Run `swapon /dev/vg_data/lv_swap`.",
+      "Add `/dev/vg_data/lv_swap  none  swap  defaults  0 0` to `/etc/fstab`.",
+      "Run `mount -t swap /dev/vg_data/lv_swap /swap`.",
+      "Run `sysctl -w vm.swappiness=100`.",
+      "Add `/dev/vg_data/lv_swap` to the file `/proc/swaps`."
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "`swapon` activates the swap space now, and an `/etc/fstab` entry with type `swap` (and `none` as the mount point) activates it at every boot. `swapon --show` or `free -h` confirms it.\n\n- Swap is not mounted; `mount -t swap` fails.\n- `vm.swappiness` sets how eagerly the kernel swaps; it doesn't add swap space.\n- `/proc/swaps` is a read-only kernel view of the active swap areas.",
+    "references": [
+      {
+        "title": "swapon(8) manual page",
+        "url": "https://man7.org/linux/man-pages/man8/swapon.8.html"
+      },
+      {
+        "title": "fstab(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/fstab.5.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Filesystem automounters",
+    "type": "single",
+    "prompt": "On host `node2`, `/etc/auto.master` contains `/shares  /etc/auto.shares`. A task asks you to make autofs mount the NFS export `nfs.example.com:/export/projects` read-write at `/shares/projects` when it is first accessed. Which line in `/etc/auto.shares` does that?",
+    "options": [
+      "`projects  -fstype=nfs,rw  nfs.example.com:/export/projects`",
+      "`/shares/projects  -fstype=nfs,rw  nfs.example.com:/export/projects`",
+      "`projects  nfs.example.com:/export/projects  -fstype=nfs,rw`",
+      "`nfs.example.com:/export/projects  -fstype=nfs,rw  projects`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "In an indirect map each line is key, options (starting with `-`), then location, and the key is the subdirectory created under the master map's mount point (`/shares`). After `systemctl restart autofs`, `ls /shares/projects` triggers the mount.\n\n- A full path as the key belongs in a direct map (listed as `/-` in the master map), not an indirect one.\n- The options must come before the location.\n- The third line swaps the key and the location.",
+    "references": [
+      {
+        "title": "autofs(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/autofs.5.html"
+      },
+      {
+        "title": "auto.master(5) manual page",
+        "url": "https://man7.org/linux/man-pages/man5/auto.master.5.html"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "Storage performance",
+    "type": "single",
+    "prompt": "Users report slow writes on host `db1`, which has several disks. A task asks you to find which block device has high wait times and utilisation, sampled every second. Which command shows that per device?",
+    "options": [
+      "`iostat -xz 1`",
+      "`vmstat 1`",
+      "`df -h`",
+      "`lsblk -f`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`iostat -x` (from the `sysstat` package) prints extended statistics per device, including the average wait for reads and writes (`r_await`, `w_await`) and `%util`; `-z` hides idle devices and `1` repeats every second.\n\n- `vmstat` shows system-wide figures such as `wa` (I/O wait), not values per device.\n- `df -h` shows free space, not performance.\n- `lsblk -f` lists devices and their filesystems.",
+    "references": [
+      {
+        "title": "iostat(1) manual page",
+        "url": "https://man7.org/linux/man-pages/man1/iostat.1.html"
+      }
+    ]
+  }
+]
