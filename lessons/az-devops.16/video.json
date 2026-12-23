@@ -1,0 +1,501 @@
+{
+  "course_slug": "designing-and-implementing-microsoft-devops-solutions",
+  "course_url": "https://webmagicinformatica.com/courses/designing-and-implementing-microsoft-devops-solutions",
+  "lesson_title": "Service connections and workload identity federation",
+  "course_title": "Agentic DevOps Engineer Expert (AZ-401) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Service connections and workload identity federation",
+    "description": "Service connections let Azure Pipelines sign in to Azure and other services without credentials in YAML. You will see how workload identity federation replaces stored secrets with short-lived tokens from Microsoft Entra ID, how to secure connections with permissions and checks, and where personal access tokens and GitHub Actions OIDC fit.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/designing-and-implementing-microsoft-devops-solutions\n\nBrand: WebMagic Informatica\n\n#AzureDevOps #DevSecOps #WebMagicInformatica",
+    "tags": [
+      "workload identity federation",
+      "Azure DevOps service connection",
+      "Azure Resource Manager service connection",
+      "federated credential",
+      "personal access token",
+      "OIDC azure login",
+      "Microsoft Entra ID",
+      "Azure Pipelines security",
+      "Azure DevOps",
+      "DevOps security",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "az-devops-16-service-connections",
+    "title": "Service connections and workload identity federation",
+    "subtitle": "Sign in to Azure from a pipeline with no stored secret",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A pipeline deploys to Azure with a client secret that someone pasted in a year ago. One Friday it expires, and every deployment fails."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Or worse, it leaks. Let's see how service connections work, and how workload identity federation removes that secret altogether."
+      },
+      {
+        "id": "c1",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "A service connection stores how Azure Pipelines signs in to an outside service, such as an Azure subscription or a container registry."
+      },
+      {
+        "id": "c2",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "Your pipeline refers to the connection by name. The credential stays in Azure DevOps, and the YAML file never sees it."
+      },
+      {
+        "id": "c3",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "There are types for each kind of target: Azure Resource Manager, Docker Registry, Kubernetes, GitHub, and a generic type for anything with a URL and a password or token."
+      },
+      {
+        "id": "c4",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "A connection belongs to one project, and you can share it with other projects that need the same access."
+      },
+      {
+        "id": "f1",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "The most important type is Azure Resource Manager with workload identity federation. Federation means Microsoft Entra ID trusts tokens that Azure DevOps signs, so no secret is stored."
+      },
+      {
+        "id": "f2",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "When a job starts, Azure Pipelines creates a short-lived token that names the organization, the project and the service connection, and sends it to Microsoft Entra ID."
+      },
+      {
+        "id": "f3",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "Entra ID looks for a federated credential on an app registration or a managed identity. The token's issuer and subject must match what that credential expects."
+      },
+      {
+        "id": "f4",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "If they match, Entra ID returns a short-lived access token for Azure."
+      },
+      {
+        "id": "f5",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "The task calls Azure with that token. There's no secret to store, nothing to rotate, and nothing useful to leak."
+      },
+      {
+        "id": "m1",
+        "scene": "create",
+        "emo": "calm",
+        "text": "You can create the connection in two ways. With the automatic option, Azure DevOps creates the app registration, the federated credential and a role assignment for you."
+      },
+      {
+        "id": "m2",
+        "scene": "create",
+        "emo": "calm",
+        "text": "That needs rights to create app registrations and assign roles. If someone else manages identities, use the manual option."
+      },
+      {
+        "id": "m3",
+        "scene": "create",
+        "emo": "calm",
+        "text": "An administrator creates an app registration or a managed identity, adds a federated credential with the issuer and subject the connection shows, and assigns a role."
+      },
+      {
+        "id": "m4",
+        "scene": "create",
+        "emo": "calm",
+        "text": "Already have connections that use a secret? You can convert an existing one to federation, and for a limited time you can revert if something breaks."
+      },
+      {
+        "id": "s1",
+        "scene": "secure",
+        "emo": "calm",
+        "text": "A connection is a key to your cloud, so lock it down. When you create one, leave Grant access permission to all pipelines turned off."
+      },
+      {
+        "id": "s2",
+        "scene": "secure",
+        "emo": "calm",
+        "text": "Each pipeline must then be authorised on its first run, and you can see exactly which pipelines use the connection."
+      },
+      {
+        "id": "s3",
+        "scene": "secure",
+        "emo": "calm",
+        "text": "Next, add approvals and checks to the connection itself. They run before any job that uses it, in any pipeline."
+      },
+      {
+        "id": "s4",
+        "scene": "secure",
+        "emo": "calm",
+        "text": "A branch control check, for example, lets only the main branch use the production connection."
+      },
+      {
+        "id": "s5",
+        "scene": "secure",
+        "emo": "calm",
+        "text": "And give the identity least privilege: a role on one resource group, with a separate connection for each environment."
+      },
+      {
+        "id": "k1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's a worked example. A team has two federated connections, octo app dev and octo app prod, each with Contributor on its own resource group.",
+        "cap": "Here's a worked example. A team has two federated connections, octo-app-dev and octo-app-prod, each with Contributor on its own resource group."
+      },
+      {
+        "id": "k2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "In Azure Pipelines, the Azure CLI task names the connection, and the script runs signed in, with no secret anywhere in the YAML."
+      },
+      {
+        "id": "k3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "GitHub Actions follows the same pattern with OpenID Connect. The job asks for the id token write permission, and the Azure login action exchanges the token.",
+        "cap": "GitHub Actions follows the same pattern with OpenID Connect. The job asks for the id-token: write permission, and azure/login exchanges the token."
+      },
+      {
+        "id": "k4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "In Microsoft Entra ID, that federated credential's subject names the repository and the environment, such as production."
+      },
+      {
+        "id": "p1",
+        "scene": "pats",
+        "emo": "calm",
+        "text": "Personal access tokens are the other credential you'll meet. A PAT is scoped, so it carries only the access you choose, such as reading code.",
+        "say": "Personal access tokens are the other credential you'll meet. A pat is scoped, so it carries only the access you choose, such as reading code."
+      },
+      {
+        "id": "p2",
+        "scene": "pats",
+        "emo": "calm",
+        "text": "It has an expiry date, and you can revoke it at any time."
+      },
+      {
+        "id": "p3",
+        "scene": "pats",
+        "emo": "calm",
+        "text": "Organization administrators can set policies that restrict creating tokens, block full-access tokens and cap how long tokens last."
+      },
+      {
+        "id": "p4",
+        "scene": "pats",
+        "emo": "calm",
+        "text": "But a PAT is tied to a person. For automation, prefer Microsoft Entra tokens from a service principal or a managed identity.",
+        "say": "But a pat is tied to a person. For automation, prefer Microsoft Entra tokens from a service principal or a managed identity."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A pipeline deploys with a service connection whose client secret must be rotated every few months. What removes the secret completely?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The answer is C. Workload identity federation swaps the secret for a short-lived token that Microsoft Entra ID trusts, so nothing is stored."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, a service connection stores how a pipeline signs in, and the pipeline uses it by name."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Workload identity federation trades a short-lived token for Azure access, with no secret to rotate."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Lock connections down with pipeline permissions, approvals and checks, and least privilege."
+      },
+      {
+        "id": "r4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And for automation, prefer Microsoft Entra identities over personal access tokens."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it: find one service connection that still uses a client secret, and convert it to workload identity federation."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Service connections and workload identity federation",
+        "items": [
+          "Sign in to Azure from a pipeline with no stored secret"
+        ],
+        "cues": []
+      },
+      {
+        "id": "concept",
+        "template": "bullets",
+        "title": "What a service connection is",
+        "items": [
+          "Stores **how** a pipeline signs in",
+          "Pipelines use it **by name**",
+          "Types for Azure, Docker, Kubernetes, GitHub",
+          "Belongs to a **project**, can be shared"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "signs",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "name",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "types",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "project",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "flow",
+        "template": "diagram",
+        "title": "Signing in without a secret",
+        "items": [
+          "Azure Pipelines -> Microsoft Entra ID: short-lived token",
+          "Microsoft Entra ID -> Federated credential: issuer and subject match",
+          "Microsoft Entra ID -> Azure Pipelines: access token",
+          "Azure Pipelines -> Azure: call with the token"
+        ],
+        "cues": [
+          {
+            "line": "f2",
+            "keyword": "sends",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "federated",
+            "action": "show"
+          },
+          {
+            "line": "f4",
+            "keyword": "returns",
+            "action": "show"
+          },
+          {
+            "line": "f5",
+            "keyword": "calls",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "create",
+        "template": "compare",
+        "title": "Automatic or manual",
+        "items": [
+          "Automatic | Manual",
+          "Azure DevOps creates the identity | An admin creates the identity",
+          "Needs rights to create and assign | Federated credential added by hand",
+          "App registration | App registration or managed identity"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "automatic",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "rights",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "managed",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "secure",
+        "template": "bullets",
+        "title": "Locking a connection down",
+        "items": [
+          "**Grant access to all pipelines**: off",
+          "**Approvals and checks** on the connection",
+          "**Branch control**: only main for production",
+          "**Least privilege**: one resource group"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "Grant",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "approvals",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "branch",
+            "action": "show"
+          },
+          {
+            "line": "s5",
+            "keyword": "least",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "Using a federated connection",
+        "items": [
+          "`azureSubscription`: the connection name",
+          "`id-token: write` enables OIDC"
+        ],
+        "code": "# Azure Pipelines\n- task: AzureCLI@2\n  inputs:\n    azureSubscription: octo-app-prod\n    scriptType: bash\n    scriptLocation: inlineScript\n    inlineScript: az group show --name rg-octo-app-prod\n\n# GitHub Actions job\npermissions:\n  id-token: write\nsteps:\n  - uses: azure/login@v2\n    with:\n      client-id: ${{ vars.AZURE_CLIENT_ID }}\n      tenant-id: ${{ vars.AZURE_TENANT_ID }}\n      subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "k2",
+            "keyword": "names",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "same",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "pats",
+        "template": "bullets",
+        "title": "Personal access tokens",
+        "items": [
+          "**Scoped**: only the access needed",
+          "**Expiring** and revocable",
+          "**Policies** can restrict and cap them",
+          "Automation: prefer **Microsoft Entra** tokens"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "scoped",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "expiry",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "policies",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "automation",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A service connection's client secret must be rotated every few months. What removes the secret completely?",
+        "items": [
+          "A longer expiry date on the secret",
+          "A personal access token instead",
+          "Workload identity federation",
+          "A secret variable in the pipeline"
+        ],
+        "answer": "C",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Workload",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "A **service connection** is used by name",
+          "**Federation**: short-lived tokens, no secret",
+          "Pipeline permissions, checks, least privilege",
+          "Prefer **Microsoft Entra** identities to PATs"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "service",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "federation",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "Lock",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "automation",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
