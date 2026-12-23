@@ -19,7 +19,7 @@ You can't change or disable the `_Required` sink. You can edit the `_Default` si
 
 | Destination | Use it for |
 |---|---|
-| Log bucket (same or another project) | Search in the Logs Explorer and Log Analytics; central logging projects |
+| Log bucket (same or another project) | Search in the Logs Explorer and Observability Analytics (formerly Log Analytics); central logging projects |
 | BigQuery dataset | SQL analysis, long-term reporting, joining logs with other data |
 | Cloud Storage bucket | Cheap long-term archive and compliance copies |
 | Pub/Sub topic | Streaming to other tools (a SIEM, Splunk, a Dataflow pipeline) |

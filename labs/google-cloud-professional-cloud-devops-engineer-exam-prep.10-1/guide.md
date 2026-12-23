@@ -17,7 +17,19 @@
    echo $URL $CANARY_URL
    ```
 
-   If the second command fails with an `IndexError`, the tag is gone. List the revisions with `gcloud run revisions list --service hello-devops --region us-central1`, find the one running the `v3` image, and add the tag back with `gcloud run services update-traffic hello-devops --region us-central1 --set-tags canary=REVISION_NAME`. Then run the command again.
+   If the second command fails with an `IndexError`, the tag is gone. Re-create the failing revision with no traffic, then put the service template back to `v2` without the error rate:
+
+   ```bash
+   gcloud run deploy hello-devops --region us-central1 \
+     --image us-central1-docker.pkg.dev/$PROJECT_ID/devops-repo/hello-devops:v3 \
+     --update-env-vars ERROR_RATE=0.2 --no-traffic --tag canary
+   gcloud run deploy hello-devops --region us-central1 \
+     --image us-central1-docker.pkg.dev/$PROJECT_ID/devops-repo/hello-devops:v2 \
+     --remove-env-vars ERROR_RATE
+   gcloud run services update-traffic hello-devops --region us-central1 --to-latest
+   ```
+
+   Then run the `CANARY_URL=` command again.
 
 2. Send 50 requests to each URL and count the status codes. The identity token works whether or not the service is public:
 

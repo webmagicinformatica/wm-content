@@ -8,7 +8,7 @@ Create a `deployer` service account with only the roles a deployment pipeline ne
 
 - **Where**: your DevOps lab project, in Cloud Shell and the Google Cloud console.
 - **Time**: about 12 minutes.
-- **Cost**: service accounts, IAM changes and impersonation are free. Turning on Data Access audit logs for IAM adds a small amount of log ingestion; you turn it off again at the end.
+- **Cost**: service accounts, IAM changes and impersonation are free. Turning on Data Access audit logs for IAM and Cloud Run adds a small amount of log ingestion; you turn it off again at the end.
 
 ## Before you start
 
@@ -28,10 +28,10 @@ ME=$(gcloud config get-value account)
 
 ## Turn on audit logging for token requests
 
-Token requests are recorded as Data Access audit logs, which are off by default for IAM. Turn them on first so the later steps are logged.
+Token requests are recorded as Data Access audit logs, which are off by default for IAM. Read calls such as listing Cloud Run services are Data Access logs too (Admin read), so turn on both services first so the later steps are logged.
 
 1. In the console, go to **IAM & Admin > Audit Logs**.
-2. In the **Data Access audit logs configuration** table, filter for `Identity and Access Management (IAM) API` and tick its checkbox.
+2. In the **Data Access audit logs configuration** table, filter for `Identity and Access Management (IAM) API` and tick its checkbox. Then filter for `Cloud Run Admin API` and tick that one too.
 3. In the panel on the right, on the **Log types** tab, tick **Admin read**, **Data read** and **Data write**, then click **Save**.
 
 Changes can take a few minutes to apply.
@@ -118,7 +118,7 @@ protoPayload.serviceName="iamcredentials.googleapis.com"
 protoPayload.methodName="GenerateAccessToken"
 ```
 
-13. Expand an entry. Under `protoPayload.authenticationInfo.principalEmail` you see **your own account**: the person who asked for a token. The `resourceName` names the `deployer` service account.
+13. Expand an entry. Under `protoPayload.authenticationInfo.principalEmail` you see **your own account**: the person who asked for a token. The `resourceName` and `resource.labels.email_id` name the `deployer` service account.
 
 14. Now look at the Cloud Run call itself:
 
@@ -137,7 +137,7 @@ Replace `PROJECT_ID` with your project ID. In the entry, `principalEmail` is `de
 
 ## Clean up
 
-Keep `deployer` and its roles: later labs use it. To limit log volume, go back to **IAM & Admin > Audit Logs**, select **Identity and Access Management (IAM) API**, untick the three log types and click **Save**. When you finish the course, remove the service account with:
+Keep `deployer` and its roles: later labs use it. To limit log volume, go back to **IAM & Admin > Audit Logs**, select **Identity and Access Management (IAM) API** and **Cloud Run Admin API**, untick the three log types and click **Save**. When you finish the course, remove the service account with:
 
 ```bash
 gcloud iam service-accounts delete deployer@$PROJECT_ID.iam.gserviceaccount.com

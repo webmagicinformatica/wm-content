@@ -10,9 +10,11 @@
 
 1. In the console search bar, type **Recommendations** and open the **Recommendation Hub** (part of Active Assist). Make sure your lab project is selected at the top.
 2. Look at the categories (cost, security, performance, reliability, manageability, sustainability). A project that is only a few weeks old often shows few or none: recommenders need some days of usage data before they suggest anything. Note what you see, even if it is empty.
-3. gcloud has no command that lists every recommender. The full list of recommender IDs is in the Recommender documentation ("Recommenders"). Query three common ones in Cloud Shell:
+3. gcloud has no command that lists every recommender. The full list of recommender IDs is in the Recommender documentation ("Recommenders"). The commands use the Recommender API, which the first lab did not enable, so turn it on first (it is free), then query three common ones in Cloud Shell:
 
 ```bash
+gcloud services enable recommender.googleapis.com
+
 # IAM roles that are broader than what was used (global)
 gcloud recommender recommendations list --project=$PROJECT_ID \
   --location=global --recommender=google.iam.policy.Recommender

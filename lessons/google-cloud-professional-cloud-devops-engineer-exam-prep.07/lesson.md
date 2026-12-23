@@ -99,5 +99,5 @@ In Cloud Shell, with a project that has the Cloud Run API on (this costs nothing
 - **Parity**: environments that differ only in configuration.
 - **Ephemeral environment**: a short-lived environment for one change, deleted automatically.
 - **Overlay**: a Kustomize folder that patches a shared base.
-- **Revision tag**: a Cloud Run label that gives one revision its own URL.
+- **Revision tag**: a name attached to one Cloud Run revision that gives it its own URL.
 - **Parameter Manager**: a Google Cloud service for versioned configuration parameters.

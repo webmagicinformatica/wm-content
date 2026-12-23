@@ -121,27 +121,27 @@
     "exam": 2,
     "objective": "1.3 Security of CI/CD tooling",
     "type": "multiple",
-    "prompt": "A security audit of a company's Cloud Build setup found that all builds run with a service account that has broad project roles, and that a third-party registry token is stored as a plain-text substitution variable in several triggers. The company wants to reduce the impact of a compromised build. Which two actions should you take? (Choose two.)",
+    "prompt": "A security audit of a company's Cloud Build setup found that all builds run with one service account that has broad project roles, and that any developer who pushes to the `main` branch automatically starts the trigger that deploys to production, with no second person involved. The company wants to reduce the impact of a compromised build and to require a review before production deployments run. Which two actions should you take? (Choose two.)",
     "options": [
       "Configure each trigger to run with its own user-specified service account that has only the roles its build needs.",
-      "Store the registry token in Secret Manager and reference it from the build configuration with `availableSecrets`.",
+      "Require approval on the production trigger, and grant the Cloud Build Approver role only to the release managers.",
       "Grant the Editor role to the build service account so that builds no longer fail on missing permissions.",
-      "Move the registry token from the substitution variable into an `env` entry written directly in `cloudbuild.yaml`.",
-      "Allow builds from forked repositories to run automatically so that contributors get faster feedback on changes."
+      "Run the production builds in a private pool so that only reviewed builds can reach the production project.",
+      "Change the production trigger to a manual trigger that any developer in the project can run when needed."
     ],
     "correct": [
       0,
       1
     ],
-    "explanation": "A **user-specified service account** per trigger limits what a compromised build can do to only what that build needs. **Secret Manager** with `availableSecrets` keeps the token out of trigger and build definitions and exposes it only to the steps that use it.\n\n- Editor is broader still and increases the impact of a compromise.\n- An `env` entry in `cloudbuild.yaml` puts the token in source control, which is worse than a substitution.\n- Running builds from forks automatically lets untrusted code run with the build's credentials.",
+    "explanation": "A **user-specified service account** per trigger limits what a compromised build can do to only what that build needs. **Build approvals** make builds from the production trigger wait until a principal with the **Cloud Build Approver** role approves them, so a second person reviews every production deployment.\n\n- Editor is broader still and increases the impact of a compromise.\n- A private pool controls the network and machines that builds run on; it does not decide which builds are allowed to run.\n- A manual trigger that any developer can run still lets one person deploy to production without review.",
     "references": [
       {
         "title": "Configure user-specified service accounts",
         "url": "https://cloud.google.com/build/docs/securing-builds/configure-user-specified-service-accounts"
       },
       {
-        "title": "Use secrets from Secret Manager",
-        "url": "https://cloud.google.com/build/docs/securing-builds/use-secrets"
+        "title": "Gate builds on approval",
+        "url": "https://cloud.google.com/build/docs/securing-builds/gate-builds-on-approval"
       }
     ]
   },
@@ -149,21 +149,29 @@
     "exam": 2,
     "objective": "1.4 Ephemeral environments",
     "type": "single",
-    "prompt": "A web team runs its API on Cloud Run. For every pull request it wants a temporary environment with its own URL so that reviewers can test the change against the staging database, without sending any staging user traffic to it. The environment must be removed when the pull request closes. What should you do?",
+    "prompt": "A team runs 12 microservices on GKE and deploys them with Skaffold and Kustomize overlays. For every pull request, reviewers need an isolated preview of the whole application with the change applied, at its own hostname. Previews must not affect each other or the shared staging environment, must be removed when the pull request closes, and must run on the team's one non-production cluster to keep costs low. What should you do?",
     "options": [
-      "Create a new Google Cloud project for each pull request and deploy a full copy of the staging stack into it.",
-      "Deploy each pull request as a revision with a revision tag and no traffic, and remove the tag when it closes.",
-      "Deploy each pull request to the staging service and route 5 percent of the staging traffic to the new revision.",
-      "Build a container image for each pull request and ask reviewers to run it locally with the staging credentials."
+      "Create a new GKE cluster with Terraform for each pull request, and delete the cluster when the pull request closes.",
+      "Deploy each pull request into its own namespace with a resource quota, and delete the namespace when it closes.",
+      "Deploy each pull request into the staging namespace with its own image tag, and redeploy staging when it closes.",
+      "Have each reviewer run the application with Skaffold on a local Kubernetes cluster built from the pull request branch."
     ],
     "correct": [
       1
     ],
-    "explanation": "A Cloud Run **revision tag** gives a revision its own URL. Deploying with no traffic means the revision serves only requests to the tagged URL, and removing the tag when the pull request closes cleans up the environment.\n\n- A new project per pull request is slow to create and far more to manage and clean up than the team needs.\n- Sending 5 percent of staging traffic to an unreviewed revision exposes staging users to it.\n- Running images locally with staging credentials spreads secrets to laptops and gives no shared URL.",
+    "explanation": "A **namespace per pull request** on the shared non-production cluster isolates each preview's objects and names, a **resource quota** stops one preview from starving the others, and deleting the namespace when the pull request closes removes everything in it. The pipeline can render the same Kustomize overlay with a per-pull-request namespace and hostname.\n\n- A cluster per pull request is slow to create and adds the cost of many clusters, which the team wants to avoid.\n- Deploying into the staging namespace overwrites staging and lets previews collide with each other.\n- Local clusters give no shared hostname for reviewers and depend on each reviewer's machine.",
     "references": [
       {
-        "title": "Rollbacks, gradual rollouts, and traffic migration",
-        "url": "https://cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
+        "title": "Namespaces",
+        "url": "https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/"
+      },
+      {
+        "title": "Resource quotas",
+        "url": "https://kubernetes.io/docs/concepts/policy/resource-quotas/"
+      },
+      {
+        "title": "Enterprise multi-tenancy best practices",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/best-practices/enterprise-multitenancy"
       }
     ]
   },

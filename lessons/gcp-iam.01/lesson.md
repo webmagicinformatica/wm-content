@@ -75,7 +75,7 @@ Inside Google Kubernetes Engine (GKE), pods run as **Kubernetes service accounts
 
 ## Auditing service account use
 
-- **Cloud Audit Logs** record `GenerateAccessToken` calls and show who impersonated whom.
+- **Cloud Audit Logs** record `GenerateAccessToken` calls and show who impersonated whom. These are Data Access audit logs, which are off by default, so turn them on for IAM where you need this trail.
 - **Activity Analyzer** and service account insights show accounts and keys that have not been used recently.
 - Review **key age** for any keys that must exist, and disable unused service accounts before deleting them.
 

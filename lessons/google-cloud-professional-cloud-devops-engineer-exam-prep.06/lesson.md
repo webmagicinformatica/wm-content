@@ -15,7 +15,7 @@ Here a root module calls the Google network module from the public Terraform Reg
 ```hcl
 module "vpc" {
   source  = "terraform-google-modules/network/google"
-  version = "~> 9.0" # pin a major version; check the registry for the latest release
+  version = "~> 18.0" # pin a major version; check the registry for the latest release
 
   project_id   = var.project_id
   network_name = "prod-vpc"
@@ -35,7 +35,7 @@ output "network" {
 
 ### Pin module versions
 
-Without `version`, Terraform takes the newest release on every fresh `init`, and a new major version can change resources under you. Pin the version (`~> 9.0` allows 9.x updates but not 10.0), upgrade on purpose in a pull request, and read the plan. For Git sources, pin to a tag with `?ref=`. Commit `.terraform.lock.hcl` too: it pins the **provider** versions in the same way.
+Without `version`, Terraform takes the newest release on every fresh `init`, and a new major version can change resources under you. Pin the version (`~> 18.0` allows 18.x updates but not 19.0), upgrade on purpose in a pull request, and read the plan. For Git sources, pin to a tag with `?ref=`. Commit `.terraform.lock.hcl` too: it pins the **provider** versions in the same way.
 
 ## Google's blueprints
 
@@ -99,9 +99,9 @@ Modules and scripts are code. Keep them in Git, review every change, and test th
 
 This uses Cloud Shell and costs nothing.
 
-1. Install the client library: `pip install --user google-cloud-storage`.
-2. Save the script above as `labels.py` and run `python3 labels.py`. It lists buckets in your current project that have no `team` label (if you have no buckets yet, it prints nothing).
-3. Clean up: `rm labels.py`.
+1. Install the client library in a virtual environment: `python3 -m venv ~/labels-venv && ~/labels-venv/bin/pip install google-cloud-storage`.
+2. Save the script above as `labels.py` and run `~/labels-venv/bin/python labels.py`. It lists buckets in your current project that have no `team` label (if you have no buckets yet, it prints nothing).
+3. Clean up: `rm -rf labels.py ~/labels-venv`.
 
 ## Exam tips
 

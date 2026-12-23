@@ -41,7 +41,7 @@ In the console you can do the same on the **greeting** secret: open its **Permis
 
 ## Inject version 1 into the service
 
-5. Update the service. The canary lab left the service's template on the v3 image with `ERROR_RATE` set, so this command also sets the v2 image and removes that variable:
+5. Update the service. The canary lab's clean-up already put the service back on the v2 image without `ERROR_RATE`; this command sets both again anyway, so it works even if you skipped that clean-up:
 
 ```bash
 gcloud run services update hello-devops --region us-central1 \
@@ -51,7 +51,7 @@ gcloud run services update hello-devops --region us-central1 \
   --set-secrets GREETING=greeting:1
 ```
 
-6. The rollback in the canary lab pinned traffic to an older revision, so send traffic to the newest one:
+6. Make sure the newest revision serves all traffic. This does nothing if it already does, and fixes it if traffic is still pinned to an older revision from the canary lab:
 
 ```bash
 gcloud run services update-traffic hello-devops --region us-central1 --to-latest

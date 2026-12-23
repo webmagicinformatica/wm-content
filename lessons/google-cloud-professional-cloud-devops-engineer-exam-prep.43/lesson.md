@@ -11,7 +11,7 @@ A question describes a service that got slow after a release, logs that cost too
 | Who changed a resource | **Admin Activity** audit logs, always on |
 | Who read data | **Data Access** audit logs, off by default (except BigQuery), so turn them on |
 | Find errors from one service fast | Logs Explorer with `resource.type` and `severity>=ERROR`; Gemini Cloud Assist to explain entries |
-| SQL over logs | **Log Analytics** on a log bucket |
+| SQL over logs | **Observability Analytics** (formerly Log Analytics) on a log bucket |
 | Analyse exported logs with SQL | A sink to **BigQuery** |
 | Keep logs cheaply for years | A sink to **Cloud Storage** |
 | Stream logs to a third-party tool or a processor | A sink to **Pub/Sub** |
@@ -29,7 +29,7 @@ A question describes a service that got slow after a release, logs that cost too
 | Test a whole user journey, such as login | A **synthetic monitor** |
 | Combine and group time series | Metrics Explorer **aligners** and **reducers**, or PromQL |
 | A shared view for the team | A **dashboard** with filters, kept as JSON in Git, with a playbook |
-| Page the on-call engineer | An alert policy with a **PagerDuty** channel; Slack and Discord through webhooks |
+| Page the on-call engineer | An alert policy with a **PagerDuty** channel; Slack has its own channel type; Discord through a webhook |
 | Alerts nobody acts on | Alert on **symptoms** and SLO burn rate, add documentation |
 | Spending heads past plan | A **budget** alert |
 

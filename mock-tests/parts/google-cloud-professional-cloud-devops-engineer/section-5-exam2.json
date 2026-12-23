@@ -103,18 +103,22 @@
     "exam": 2,
     "objective": "5.2 Provisioned Throughput",
     "type": "single",
-    "prompt": "A bank's customer-facing chat agent sends a steady, high volume of real-time requests to a Gemini model all day. During busy periods, some requests fail with `429` errors because shared capacity is not available, and finance wants model costs to be predictable from month to month. What should you recommend?",
+    "prompt": "An insurance company runs a back-office agent that summarizes claim documents with a Gemini model on Agent Platform, and it has bought Provisioned Throughput sized for the agent's normal load. On busy days the monitoring dashboard shows spillover requests billed at pay-as-you-go rates. Finance requires that this agent's model spend never goes above the fixed subscription, and the agent's work queue can retry requests later. What should you do?",
     "options": [
-      "Send the requests through batch prediction so that they are processed in larger, cheaper groups.",
-      "Add client retries with exponential backoff so that requests that fail with `429` succeed later.",
-      "Purchase Provisioned Throughput for the model so that capacity is reserved at a fixed cost.",
-      "Switch the agent to a larger Gemini model so that each request is handled with more capacity."
+      "Create a Cloud Billing budget for the project with an alert at 100 percent of the Provisioned Throughput cost.",
+      "Send the agent's requests with the `dedicated` request type header so that they use only Provisioned Throughput.",
+      "Send the agent's requests with the `shared` request type header so that they bypass the Provisioned Throughput order.",
+      "Lower the maximum output tokens of the agent's requests so that each one uses less of the reserved throughput."
     ],
     "correct": [
-      2
+      1
     ],
-    "explanation": "Provisioned Throughput is a fixed-cost, fixed-term subscription that reserves throughput for a model. It suits steady, real-time production traffic such as chat agents: it removes capacity errors for traffic within the reservation and makes model costs predictable.\n\n- Batch prediction is for asynchronous jobs, not real-time chat responses.\n- Retries with backoff smooth brief errors but add latency and do not guarantee capacity or predict costs.\n- A larger model does not reserve capacity and usually costs more per request.",
+    "explanation": "By default, requests that exceed the Provisioned Throughput order **spill over** and are processed and billed as pay-as-you-go. Setting the `X-Vertex-AI-LLM-Request-Type` header to **`dedicated`** makes requests use only Provisioned Throughput: requests beyond the order return a `429` error instead of spilling over, and the queue retries them later, so spend stays at the fixed subscription.\n\n- A budget alert notifies people about spend; it does not stop requests from spilling over.\n- The `shared` value sends every request to pay-as-you-go, which raises spend instead of capping it.\n- Shorter outputs reduce usage but do not prevent spillover on busy days.",
     "references": [
+      {
+        "title": "Use Provisioned Throughput",
+        "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/use-provisioned-throughput"
+      },
       {
         "title": "Provisioned Throughput overview",
         "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/provisioned-throughput/overview"

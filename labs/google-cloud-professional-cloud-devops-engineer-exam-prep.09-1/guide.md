@@ -4,7 +4,7 @@
 
 **Where and cost:** your `devops-lab-<your initials>` project, in Cloud Shell and the Google Cloud console. About 12 minutes. A few thousand short requests stay well inside the Cloud Run free tier. The one setting that costs money while idle is **minimum instances above 0**: you set it to 1 for a moment in the last step and set it back to 0 straight away.
 
-**Before you start:** continue with the `hello-devops` service in `us-central1`, left healthy with all traffic on the latest revision at the end of the SLO lab. Open Cloud Shell; `PROJECT_ID` and `REGION` come from your `~/.bashrc`.
+**Before you start:** continue with the `hello-devops` service in `us-central1`, left healthy with all traffic on the latest revision at the end of the SLO lab. The `canary` tag on the failing `v3` revision stays as it is; this lab doesn't use it. Open Cloud Shell; `PROJECT_ID` and `REGION` come from your `~/.bashrc`.
 
 ## 1. Set concurrency 5, min 0, max 5
 
@@ -38,7 +38,7 @@ If the output pins traffic to an older revision name, run `gcloud run services u
    curl -s $URL
    ```
 
-   You see one line such as `hello from Secret Manager from hello-devops v3`.
+   You see `namaste from Secret Manager from hello-devops v2`.
 
 2. Send 2,000 requests, 50 at a time, and count the status codes:
 

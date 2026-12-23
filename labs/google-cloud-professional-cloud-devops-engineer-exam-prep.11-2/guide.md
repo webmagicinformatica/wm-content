@@ -8,7 +8,8 @@
 
 ```bash
 URL=$(gcloud run services describe hello-devops --region us-central1 --format='value(status.url)')
-CANARY_URL="https://canary---${URL#https://}"
+CANARY_URL=$(gcloud run services describe hello-devops --region us-central1 --format=json \
+  | jq -r '.status.traffic[] | select(.tag=="canary") | .url')
 ```
 
 If your organization blocks public access, add `-H "Authorization: Bearer $(gcloud auth print-identity-token)"` to each `curl`.
@@ -39,7 +40,7 @@ You now have three charts. Arrange them by dragging if you like.
 
 ## Part 3: Create the channel and the alert
 
-8. Open **Monitoring > Alerting** and click **Edit notification channels**. Next to **Email**, click **Add new**. **Email address:** your own address. **Display name:** `lab-email`. Click **Save**.
+8. You created the `lab-email` channel in the SLO lab; check that it is there in **Monitoring > Alerting > Edit notification channels**, under **Email**. If it is missing, click **Add new** next to **Email**, enter your own address with the **Display name** `lab-email`, and click **Save**.
 9. Back in **Alerting**, click **Create policy**.
 10. **Select a metric:** **Cloud Run Revision > Logs-based metrics > logging/user/hello_errors**, then **Apply**.
 11. Under **Transform data**: **Rolling window:** `5 min`; **Rolling window function:** `sum` (choose `delta` if `sum` is not listed); **Across time series > Time series aggregation:** `sum`. Click **Next**.
@@ -87,12 +88,11 @@ You see the dashboard's `displayName`, its layout and the widgets' queries. Keep
 
 ## Clean up
 
-Make the service clean for later labs. Remove the error setting from the service template, send traffic to the latest revision and drop the `canary` tag:
+Make the service clean for later labs: make sure all traffic is on the latest revision and drop the `canary` tag. The failing `v3` revision stays in the revision list, but nothing can reach it any more:
 
 ```bash
-gcloud run services update hello-devops --region us-central1 --remove-env-vars ERROR_RATE
 gcloud run services update-traffic hello-devops --region us-central1 --to-latest
 gcloud run services update-traffic hello-devops --region us-central1 --remove-tags canary
 ```
 
-`curl -s "$URL"` should still return the greeting. Keep the dashboard (it costs nothing), the `hello_errors` metric and the uptime check. Delete the alert policy at the end of the course in **Monitoring > Alerting** (select `hello_errors above 5` and click **Delete**), and the `lab-email` channel under **Edit notification channels**.
+`curl -s "$URL"` should still return `namaste from Secret Manager from hello-devops v2`. Keep the dashboard (it costs nothing), the `hello_errors` metric and the uptime check. Delete the alert policy at the end of the course in **Monitoring > Alerting** (select `hello_errors above 5` and click **Delete**), and the `lab-email` channel under **Edit notification channels**.

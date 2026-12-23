@@ -6,7 +6,7 @@ You have agreed an availability target for a web service: 99.9% of requests succ
 
 In Cloud Monitoring, every SLO belongs to a **service**. You manage them on the **SLOs** page of Monitoring in the Google Cloud console.
 
-- **Automatically detected services**: Cloud Monitoring finds some services for you, such as Cloud Run services, Google Kubernetes Engine (GKE) workloads and services in Cloud Service Mesh. For these it already knows the request metrics, so it can suggest availability and latency indicators. The list of detected types changes over time, so check the current documentation.
+- **Detected service candidates**: Cloud Monitoring identifies possible services for you, such as Cloud Run services, Google Kubernetes Engine (GKE) workloads and services in Cloud Service Mesh. It doesn't turn them all into services: you click **Define service** and pick the candidates you want. For these it already knows the request metrics, so it can suggest availability and latency indicators. The list of candidate types changes over time, so check the current documentation.
 - **Custom services**: for anything else (a group of VMs, a service on another cloud, a batch pipeline) you create a custom service and choose the metrics yourself.
 
 ## Request-based and windows-based SLOs
@@ -109,22 +109,22 @@ The SLI counts failed requests (server errors) against all requests, so the rati
 ## Try it
 
 1. Deploy any small Cloud Run service you already have, or use an existing one, and send it some requests.
-2. In the console, open **Monitoring > SLOs**. Find the service in the list, or use the option to define a service and pick it.
+2. In the console, open **Monitoring > SLOs**, click **Define service**, and pick your Cloud Run service from the **Service Candidates** tab.
 3. Create an SLO: **Availability**, **Request-based**, rolling **7 days**, goal **99%**.
 4. On the new SLO, choose **Create SLO alert**: lookback **60 minutes**, burn rate threshold **10**. Add a notification channel or leave it empty.
-5. Clean up: delete the alert policy and the SLO (and the test service if you created one). SLOs and alert policies cost nothing to keep, but a tidy project is easier to read.
+5. Clean up: delete the alert policy, the SLO and the service you defined in Monitoring (and the test Cloud Run service if you created one). SLOs and alert policies cost nothing to keep, but a tidy project is easier to read.
 
 ## Exam tips
 
 - Alert on **burn rate**, not on single errors or on "SLO missed", which is too late.
 - **Fast burn** = short lookback, high threshold, page. **Slow burn** = long lookback, low threshold, ticket.
-- Cloud Run, GKE and Cloud Service Mesh services can be **detected automatically**; anything else needs a **custom service**.
+- Cloud Run, GKE and Cloud Service Mesh services are **detected as candidates** you pick; anything else needs a **custom service**.
 - **Windows-based** SLOs count good minutes; **request-based** SLOs count good requests.
 - Keep SLOs and their alerts **as code** (Terraform or the API) so they are reviewed and repeatable.
 
 ## Key terms
 
-- **Service (Cloud Monitoring)**: the object an SLO is attached to; detected automatically or custom.
+- **Service (Cloud Monitoring)**: the object an SLO is attached to; picked from detected candidates or custom.
 - **Compliance period**: the rolling or calendar window an SLO is measured over.
 - **Error budget remaining**: the share of allowed failure still unspent.
 - **Burn rate**: how fast the error budget is being spent, compared with an even pace.

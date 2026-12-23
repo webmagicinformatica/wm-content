@@ -52,9 +52,9 @@ Access to logs is controlled with IAM on the bucket's project and on **log views
 
 This lets one central bucket serve many teams without everyone reading everything.
 
-## Log Analytics: logs with SQL
+## Observability Analytics: logs with SQL
 
-A log bucket upgraded to use **Log Analytics** (the `--enable-analytics` flag above) can be queried with SQL from the **Log Analytics** page:
+A log bucket upgraded for analytics (the `--enable-analytics` flag above) can be queried with SQL from the **Observability Analytics** page. Google renamed this feature from **Log Analytics** in 2026, so older pages and questions may still use that name:
 
 ```sql
 SELECT severity, COUNT(*) AS entries
@@ -72,7 +72,7 @@ A company with production and non-production folders sets up:
 
 - `obs-prod`: the **scoping project** for every production application project. Production dashboards, alerting policies, uptime checks and SLOs live here.
 - `obs-nonprod`: the same for non-production, so test alerts never page the on-call engineer.
-- `central-logging`: a log bucket per environment with Log Analytics, fed by an **aggregated sink** on each environment folder, and log views per team.
+- `central-logging`: a log bucket per environment with Observability Analytics, fed by an **aggregated sink** on each environment folder, and log views per team.
 
 Application teams keep full access to their own projects. The operations team works in two places instead of thirty.
 
@@ -89,7 +89,7 @@ Application teams keep full access to their own projects. The operations team wo
 - "All logs from every project in the organization to one place" points to an aggregated sink with `--include-children` on the organization or a folder.
 - If a new sink delivers nothing, check that its writer identity has permission on the destination.
 - "Team sees only its own logs in a central bucket" points to log views with `roles/logging.viewAccessor`.
-- "Query logs with SQL" points to Log Analytics on the bucket, with an optional linked BigQuery dataset.
+- "Query logs with SQL" points to Observability Analytics (formerly Log Analytics) on the bucket, with an optional linked BigQuery dataset.
 
 ## Key terms
 
@@ -99,4 +99,4 @@ Application teams keep full access to their own projects. The operations team wo
 - **Log view**: a filtered, access-controlled window onto a log bucket.
 - **Aggregated sink**: a folder or organization sink that routes logs from all child projects.
 - **Writer identity**: the service account a sink uses to write to its destination.
-- **Log Analytics**: SQL querying of logs in an upgraded log bucket.
+- **Observability Analytics**: SQL querying of logs in an upgraded log bucket; formerly called Log Analytics.

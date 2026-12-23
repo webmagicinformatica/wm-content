@@ -2,7 +2,7 @@
 
 Users report that checkout failed for about ten minutes. Your project holds millions of log entries from that hour. Scrolling won't find the answer; a precise query will, in seconds.
 
-This page covers the Logs Explorer, the Logging query language, saved and shared queries, Log Analytics for SQL, and how Gemini Cloud Assist can explain what you find.
+This page covers the Logs Explorer, the Logging query language, saved and shared queries, Observability Analytics (formerly Log Analytics) for SQL, and how Gemini Cloud Assist can explain what you find.
 
 ## The Logs Explorer at a glance
 
@@ -53,9 +53,9 @@ When a query is useful, keep it:
 - Saved queries can be **shared** with others in the project, so the whole team uses the same tested query.
 - **Copy link** (the share option) gives a URL that opens the Logs Explorer with the same query and time range. Paste it into an incident ticket so others see exactly what you saw.
 
-## Log Analytics: SQL over logs
+## Observability Analytics: SQL over logs
 
-The Logs Explorer is built to find entries. When you need to **aggregate** them, such as errors per revision per hour or the top ten slowest URLs, use **Log Analytics**. You upgrade a log bucket to use Log Analytics, then query it with SQL on the **Logging > Log Analytics** page. You can also link the bucket to a BigQuery dataset and query it from BigQuery.
+The Logs Explorer is built to find entries. When you need to **aggregate** them, such as errors per revision per hour or the top ten slowest URLs, use **Observability Analytics**, the SQL tool that Google renamed from Log Analytics in 2026 (older pages and exam material still use the old name). You turn on analytics for a log bucket (older documentation calls this upgrading the bucket to use Log Analytics), then query it with SQL on the **Observability Analytics** page. You can also link the bucket to a BigQuery dataset and query it from BigQuery. Check the current documentation for where the page sits in the console menu.
 
 ```sql
 SELECT
@@ -68,7 +68,7 @@ GROUP BY revision
 ORDER BY errors DESC
 ```
 
-Use the Logs Explorer to find and read entries. Use Log Analytics to count, group and join.
+Use the Logs Explorer to find and read entries. Use Observability Analytics to count, group and join.
 
 ## AI-assisted analysis with Gemini Cloud Assist
 
@@ -95,7 +95,7 @@ Checkout errors were reported between 14:00 and 14:15.
 ## Exam tips
 
 - Narrow by `resource.type` and labels first, then by severity or field.
-- To count or group log entries across many lines, the answer is Log Analytics (SQL), not the Logs Explorer.
+- To count or group log entries across many lines, the answer is Observability Analytics (formerly Log Analytics, SQL), not the Logs Explorer.
 - Fields inside a JSON log are under `jsonPayload`; HTTP details are under `httpRequest`.
 - Share a link to the query when others need to see the same evidence.
 
@@ -104,5 +104,5 @@ Checkout errors were reported between 14:00 and 14:15.
 - **Logs Explorer**: the console page for finding and reading log entries.
 - **Logging query language**: the filter syntax used by Logs Explorer, sinks and log-based metrics.
 - **Histogram**: the chart of matching entries over time.
-- **Log Analytics**: SQL queries over upgraded log buckets.
+- **Observability Analytics** (formerly Log Analytics): SQL queries over log buckets with analytics turned on.
 - **Gemini Cloud Assist**: the console's AI assistant for explaining and investigating issues.

@@ -72,7 +72,7 @@ gcloud artifacts docker images describe $IMG:v2-py313 --show-provenance --format
    - **Source**: because you ran `gcloud builds submit` from Cloud Shell, the source is an uploaded archive in a Cloud Storage bucket (`gs://..._cloudbuild/source/...tgz`), not a Git commit.
    - **Build ID**: the invocation or build ID. It matches the build's ID under **Cloud Build > History**.
 
-If no provenance is printed, the build didn't produce any. Add `requestedVerifyOption: VERIFIED` under `options` in `cloudbuild.yaml`, then repeat step 5 with `--region us-central1` added. With this option, the build fails instead of finishing without provenance. Check the current Cloud Build documentation if it still doesn't appear.
+If no provenance is printed, the build didn't produce any. Add `requestedVerifyOption: VERIFIED` under `options` in `cloudbuild.yaml`, then repeat step 5 with `--region us-central1` added (it now builds from the `python:3.12-slim` line you restored, which is fine for reading provenance), and read the provenance again. With this option, the build fails instead of finishing without provenance. Afterwards remove the `requestedVerifyOption` line again, so `cloudbuild.yaml` matches the later labs. Check the current Cloud Build documentation if provenance still doesn't appear.
 
 ## Look at the security insights
 

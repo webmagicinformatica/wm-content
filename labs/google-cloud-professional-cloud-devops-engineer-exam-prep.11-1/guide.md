@@ -6,21 +6,28 @@
 
 **Before you start:** continue in Cloud Shell in your `devops-lab-<your initials>` project, with `PROJECT_ID` and `REGION=us-central1` set by `~/.bashrc`, and the `hello-devops` Cloud Run service in `us-central1` from the earlier labs.
 
-## Part 1: Prepare a failing canary
+## Part 1: Find the failing canary
 
-You need some 500 responses to count. You will add a revision that fails 20% of requests, reachable only through a `canary` tag, so normal traffic stays healthy.
+You need some 500 responses to count. The canary lab left a `v3` revision that fails 20% of requests, reachable only through its `canary` tag, so normal traffic stays healthy.
 
 1. In Cloud Shell, run:
 
 ```bash
-gcloud run services update hello-devops --region us-central1 \
-  --no-traffic --tag canary --update-env-vars ERROR_RATE=0.2
 URL=$(gcloud run services describe hello-devops --region us-central1 --format='value(status.url)')
-CANARY_URL="https://canary---${URL#https://}"
+CANARY_URL=$(gcloud run services describe hello-devops --region us-central1 --format=json \
+  | jq -r '.status.traffic[] | select(.tag=="canary") | .url')
 echo "$URL"; echo "$CANARY_URL"
 ```
 
-The command creates a new revision with no traffic and prints two addresses. The canary address starts with `https://canary---`.
+It prints two addresses. The canary address starts with `https://canary---`. If the second line is empty, the tag is gone. Re-create the failing revision, put the template back to `v2` without the error rate, and run the commands above again:
+
+```bash
+IMG=us-central1-docker.pkg.dev/$PROJECT_ID/devops-repo/hello-devops
+gcloud run deploy hello-devops --region us-central1 --image $IMG:v3 \
+  --update-env-vars ERROR_RATE=0.2 --no-traffic --tag canary
+gcloud run deploy hello-devops --region us-central1 --image $IMG:v2 --remove-env-vars ERROR_RATE
+gcloud run services update-traffic hello-devops --region us-central1 --to-latest
+```
 
 2. Check both answer. Each prints a greeting (the canary may sometimes print `simulated failure`):
 

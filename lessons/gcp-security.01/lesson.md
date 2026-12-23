@@ -18,7 +18,7 @@ Choose CMEK when a regulation or contract says you must control the key. Choose 
 
 ## How keys are organised
 
-- **Key ring**: a named group of keys in one **location** (a region such as `us-central1`, a multi-region such as `us`, or `global`). The location is fixed. Key rings can't be deleted, so give them plain names.
+- **Key ring**: a named group of keys in one **location** (a region such as `us-central1`, a multi-region such as `us`, or `global`). The location is fixed. A key ring can only be deleted once every key in it has been deleted, and a key only once all its versions are destroyed and deleted, so give key rings plain names you are happy to keep.
 - **Key**: has a **purpose** (symmetric encryption, asymmetric signing, asymmetric decryption or MAC signing) and a **protection level**.
 - **Key version**: the actual key material. A key has one or more versions; for a symmetric key, the **primary** version is used to encrypt new data.
 
@@ -83,7 +83,7 @@ gcloud kms keys create image-signer --keyring lab-keys --location us-central1 \
 2. Run the worked example to create the key ring, the key and the bucket.
 3. Upload a file with `gcloud storage cp` and run `gcloud storage objects describe` on it. Look for the `kms_key` field.
 4. In the console, open **Security > Key Management**, select `data-key` and look at its versions and next rotation date.
-5. Clean up: delete the bucket with `gcloud storage rm --recursive gs://$PROJECT_ID-cmek-demo`, then destroy the key version with `gcloud kms keys versions destroy 1 --key data-key --keyring lab-keys --location us-central1`. The key ring stays, but destroyed versions are not charged.
+5. Clean up: delete the bucket with `gcloud storage rm --recursive gs://$PROJECT_ID-cmek-demo`, then destroy the key version with `gcloud kms keys versions destroy 1 --key data-key --keyring lab-keys --location us-central1`. Destroyed versions are not charged. The version is only scheduled for destruction (30 days by default), so the key and key ring stay for now; once destruction completes you can delete them too, after removing the key's rotation schedule. Check the current documentation for the deletion steps.
 
 ## Exam tips
 

@@ -4,22 +4,21 @@
 
 **Where and cost:** your `devops-lab-<your initials>` project, in Cloud Shell and the Google Cloud console. About 15 minutes. SLOs and alert policies cost nothing; the few hundred Cloud Run requests you send stay well inside the free tier.
 
-**Before you start:** you need the `hello-devops` Cloud Run service in `us-central1` from the continuous delivery labs, with images `v2` and `v3` in `devops-repo`. Open Cloud Shell; `PROJECT_ID` and `REGION` come from your `~/.bashrc`.
+**Before you start:** you need the `hello-devops` Cloud Run service in `us-central1` from the earlier labs. It serves `v2` as `hello-runtime` with the `greeting` secret, and the canary lab left a `canary` tag on a failing `v3` revision that gets no normal traffic. Open Cloud Shell; `PROJECT_ID` and `REGION` come from your `~/.bashrc`.
 
 ## 1. Put the service in a known, healthy state
 
-Earlier labs may have left a canary revision or pinned traffic. This step makes sure all traffic goes to a healthy latest revision.
+This step makes sure all normal traffic goes to the healthy latest revision. It does not create a new revision, and it keeps the `canary` tag.
 
 1. In Cloud Shell, run:
 
    ```bash
-   gcloud run services update hello-devops --region us-central1 --update-env-vars ERROR_RATE=0
    gcloud run services update-traffic hello-devops --region us-central1 --to-latest
    URL=$(gcloud run services describe hello-devops --region us-central1 --format='value(status.url)')
    curl -s $URL
    ```
 
-   The last command prints a line such as `hello from Secret Manager from hello-devops v3`. The version you see depends on what you deployed last; any healthy answer is fine.
+   The last command prints `namaste from Secret Manager from hello-devops v2`.
 
 2. If `curl` returns `403 Forbidden`, your organization blocks public access. Use this form for every `curl` in this lab instead:
 
@@ -27,7 +26,7 @@ Earlier labs may have left a canary revision or pinned traffic. This step makes 
    curl -s -H "Authorization: Bearer $(gcloud auth print-identity-token)" $URL
    ```
 
-Note: these changes are made directly with gcloud. The next Cloud Deploy release would replace them, which is fine for the lab.
+Note: traffic changes made directly with gcloud would be replaced by the next Cloud Deploy release, which is fine for the lab.
 
 ## 2. Send steady traffic
 
@@ -42,54 +41,64 @@ You see a stream of `200`. Leave it running until the end of the lab, then press
 ## 3. Create the SLO
 
 1. In the console, open **Monitoring > SLOs**.
-2. Find `hello-devops` in the list of services. Cloud Run services are usually detected automatically. If it is not listed, click **Define service** (the wording may differ slightly), choose **Cloud Run**, select `hello-devops` in `us-central1` and save.
+2. Monitoring lists your Cloud Run service as a candidate, but it is not a service with SLOs until you choose it. Click **Define service**, open the **Service Candidates** tab, click `hello-devops` (Cloud Run, `us-central1`) and click **Submit**. If `hello-devops` already appears in the **Services** list, skip this.
 3. Click the service name, then **Create SLO**.
-4. On **Set your service-level indicator**: choose **Availability** and **Request-based**. Click **Continue**.
-5. On the SLI details step, keep the suggested request metric. The preview chart shows recent availability. Click **Continue**.
-6. On **Set your service-level objective (SLO)**:
-   - Compliance period type: **Rolling**
+4. On **Set your SLI**: choose **Availability** and **Request-based**. Click **Continue**.
+5. On **Define SLI details**, there is nothing to set for a request-based availability SLI. The preview chart shows recent availability. Click **Continue**.
+6. On **Set your SLO**:
+   - Compliance period: **Rolling window**
    - Period length: **7 days**
    - Performance goal: **99%**
-7. Click **Continue**, give it the display name `99% availability - 7 day rolling`, then **Create SLO**.
+7. Click **Continue**, set the display name to `99% availability - 7 day rolling`, then click **Create SLO**.
 
 The SLO now shows a **current status** and an **error budget remaining** value. With little history, the numbers can look odd for the first few minutes.
 
 ## 4. Create the burn-rate alert
 
 1. If you don't have an email notification channel yet: open **Monitoring > Alerting**, click **Edit notification channels**, find **Email**, click **Add new**, enter your address and the display name `lab-email`, and save.
-2. Back on the SLO, click **Create SLO alert** (on the SLO's row or its alerts section).
-3. Set:
+2. Back on the service page, find the SLO in the **Current status** pane and click **Create SLO alert**.
+3. In **Set SLO alert conditions**, set:
+   - Display name: `hello-devops fast burn`
    - Lookback duration: **60 minutes**
    - Burn rate threshold: **10**
 4. Click **Next**, select the `lab-email` channel, and click **Next** again.
-5. Name the alert `hello-devops fast burn` and click **Save**.
+5. Skip the optional documentation and click **Save**.
 
 A burn rate of 10 means the budget would run out ten times faster than an even pace. On a 7-day SLO, that is the whole budget in under 17 hours.
 
 ## 5. Spend some error budget
 
-1. In Cloud Shell, deploy a failing revision that gets no normal traffic, only a tagged URL:
+1. In Cloud Shell, get the URL of the failing revision that the canary lab tagged `canary`. It gets no normal traffic, and about one request in five fails with a 500:
 
    ```bash
-   gcloud run deploy hello-devops --region us-central1 \
-     --image us-central1-docker.pkg.dev/$PROJECT_ID/devops-repo/hello-devops:v3 \
-     --update-env-vars ERROR_RATE=0.5 --no-traffic --tag canary
    CANARY_URL=$(gcloud run services describe hello-devops --region us-central1 --format=json \
      | jq -r '.status.traffic[] | select(.tag=="canary") | .url')
    echo $CANARY_URL
    ```
 
-   About half the requests to this revision fail with a 500.
-
-2. Send it traffic for about a minute:
+   If it prints nothing, the tag is gone. Re-create the failing revision, then put the service template back to `v2` without the error rate, so normal traffic stays healthy:
 
    ```bash
-   for i in $(seq 120); do curl -s -o /dev/null -w "%{http_code}\n" $CANARY_URL; sleep 0.5; done | sort | uniq -c
+   gcloud run deploy hello-devops --region us-central1 \
+     --image us-central1-docker.pkg.dev/$PROJECT_ID/devops-repo/hello-devops:v3 \
+     --update-env-vars ERROR_RATE=0.2 --no-traffic --tag canary
+   gcloud run deploy hello-devops --region us-central1 \
+     --image us-central1-docker.pkg.dev/$PROJECT_ID/devops-repo/hello-devops:v2 \
+     --remove-env-vars ERROR_RATE
+   gcloud run services update-traffic hello-devops --region us-central1 --to-latest
    ```
 
-   You see a mix of `200` and `500`.
+   Then run the `CANARY_URL=` command again.
 
-3. Wait a few minutes, then open the SLO again. The **error budget** chart drops, because requests to the tagged revision count for the whole service. With so little traffic, a minute of failures can spend a large share of a 99% budget, and the alert may fire and email you. Either outcome is fine.
+2. Send it traffic for about two minutes:
+
+   ```bash
+   for i in $(seq 240); do curl -s -o /dev/null -w "%{http_code}\n" $CANARY_URL; sleep 0.5; done | sort | uniq -c
+   ```
+
+   You see mostly `200` and about 50 `500`.
+
+3. Wait a few minutes, then open the SLO again. The **error budget** chart drops, because requests to the tagged revision count for the whole service. With so little traffic, a few dozen failures spend a large share of a 99% budget. The alert fires only if the burn rate over the last hour passes 10, so it may or may not email you. Either outcome is fine.
 
 ## 6. Save the SLO definition beside your code
 
@@ -122,11 +131,5 @@ The output shows your display name, `"goal": 0.99` and `"rollingPeriod": "604800
 ## Clean up
 
 1. Stop the traffic loop with **Ctrl+C**.
-2. Put the service back in a healthy state for the next lab:
-
-   ```bash
-   gcloud run services update hello-devops --region us-central1 --update-env-vars ERROR_RATE=0 --remove-tags canary
-   gcloud run services update-traffic hello-devops --region us-central1 --to-latest
-   ```
-
-3. Keep the SLO and the alert policy if you like: they cost nothing. Delete them at the end of the course (on the SLO, use the delete option; in **Monitoring > Alerting**, delete `hello-devops fast burn`), or in the final clean-up lab.
+2. Nothing else to reset: normal traffic is still 100% on the healthy latest revision. Keep the `canary` tag, because the logging and alerting labs send errors through it.
+3. Keep the SLO, the alert policy and the `lab-email` channel: they cost nothing, the alerting lab reuses the channel, and the final clean-up lab deletes them all.

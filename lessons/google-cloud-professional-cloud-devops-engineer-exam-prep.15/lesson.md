@@ -30,22 +30,22 @@ Other good practices:
 ```yaml
 steps:
   - id: fmt
-    name: hashicorp/terraform:1.9.8
+    name: hashicorp/terraform:1.17.3
     args: ["fmt", "-check", "-recursive"]
   - id: init
-    name: hashicorp/terraform:1.9.8
+    name: hashicorp/terraform:1.17.3
     args: ["init", "-input=false"]
   - id: validate
-    name: hashicorp/terraform:1.9.8
+    name: hashicorp/terraform:1.17.3
     args: ["validate"]
   - id: plan
-    name: hashicorp/terraform:1.9.8
+    name: hashicorp/terraform:1.17.3
     args: ["plan", "-input=false", "-out=tfplan"]
 options:
   logging: CLOUD_LOGGING_ONLY
 ```
 
-Pin the Terraform version your team uses. Each step fails the build on a problem, so a badly formatted or invalid configuration never reaches the plan.
+Pin the Terraform version your team uses (1.17.3 was current when this was written; check the latest release). Each step fails the build on a problem, so a badly formatted or invalid configuration never reaches the plan.
 
 ### Infrastructure Manager previews
 

@@ -198,10 +198,15 @@ If a rollout fails, click it and open the **Logs** link for the failed job. A mi
 
 ## Clean up
 
-Keep the pipeline, both services, `deploy-runner` and the `~/devops-lab/deploy` folder: the next labs use them. At the end of the course, remove them with:
+Keep the pipeline, its two targets, both services, `deploy-runner` and the `~/devops-lab/deploy` folder: the next labs use them. At the end of the course, remove them with:
 
 ```bash
 gcloud deploy delivery-pipelines delete hello-devops-pipeline --force --region us-central1
+gcloud deploy targets delete staging --region us-central1
+gcloud deploy targets delete prod --region us-central1
 gcloud run services delete hello-devops --region us-central1 --quiet
 gcloud run services delete hello-devops --region us-east1 --quiet
+gcloud iam service-accounts delete deploy-runner@$PROJECT_ID.iam.gserviceaccount.com --quiet
 ```
+
+Deleting the pipeline with `--force` also deletes its releases and rollouts, but targets are separate resources, so they are deleted on their own.
