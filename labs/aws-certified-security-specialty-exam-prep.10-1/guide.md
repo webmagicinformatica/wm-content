@@ -2,7 +2,7 @@
 
 **Goal:** build a VPC with a public and an isolated subnet, then use Network Access Analyzer to prove there is no path from the internet gateway into the isolated subnet. Add a wrong route on purpose, watch a path appear, remove it, and decide which control made the difference.
 
-**Where and cost:** your own AWS account, in the AWS console in your browser, Region **US East (N. Virginia) us-east-1**. About 25 minutes. The VPC, subnets, route tables, network ACL and network interface are free. An Elastic IP address is charged per hour as a public IPv4 address, and each Network Access Analyzer analysis is charged per network interface analysed. You run three analyses on one interface, so the total is small, but check the current Amazon VPC pricing page first.
+**Where and cost:** your own AWS account, in the AWS console in your browser, Region **US East (N. Virginia) us-east-1**. About 20 minutes. The VPC, subnets, route tables, network ACL and network interface are free. An Elastic IP address is charged per hour as a public IPv4 address, and each Network Access Analyzer analysis is charged per network interface analysed. You run three analyses on one interface, so the total is small, but check the current Amazon VPC pricing page first.
 
 **Before you start:**
 

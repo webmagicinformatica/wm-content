@@ -2,7 +2,7 @@
 
 **Goal**: turn on AWS Config for S3 buckets, let the managed rule `s3-bucket-versioning-enabled` find a bucket without versioning, and have Config fix it automatically with a Systems Manager Automation document. You finish by reading the bucket's configuration timeline.
 
-**Where and cost**: your own AWS account, in the AWS console and AWS CloudShell in your browser, Region **us-east-1** (N. Virginia). About 25 minutes. AWS Config charges per configuration item recorded and per rule evaluation. Recording S3 buckets only, for one short lab, should cost cents; check the current AWS Config pricing page. Stop recording at the end, or charges continue.
+**Where and cost**: your own AWS account, in the AWS console and AWS CloudShell in your browser, Region **us-east-1** (N. Virginia). About 20 minutes. AWS Config charges per configuration item recorded and per rule evaluation. Recording S3 buckets only, for one short lab, should cost cents; check the current AWS Config pricing page. Stop recording at the end, or charges continue.
 
 **Before you start**
 

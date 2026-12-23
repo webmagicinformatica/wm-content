@@ -2,7 +2,7 @@
 
 **Goal:** practise the first hour of an EC2 incident on a test instance: preserve it, isolate it with a quarantine security group, capture a tagged EBS snapshot and the instance metadata, and revoke its role's active sessions.
 
-**Where and cost:** your own AWS account, in the AWS console and AWS CloudShell, Region US East (N. Virginia) us-east-1. About 25 minutes. A t3.micro instance is covered by the free tier in many accounts; otherwise it costs a few cents for the time you run it. The snapshot of an 8 GiB volume costs very little for the short time you keep it. Check the current EC2 and EBS pricing pages, and finish the clean-up today.
+**Where and cost:** your own AWS account, in the AWS console and AWS CloudShell, Region US East (N. Virginia) us-east-1. About 20 minutes. A t3.micro instance is covered by the free tier in many accounts; otherwise it costs a few cents for the time you run it. The snapshot of an 8 GiB volume costs very little for the short time you keep it. Check the current EC2 and EBS pricing pages, and finish the clean-up today.
 
 **Before you start:** sign in as your admin user (not root) and check that the Region selector in the top bar shows **N. Virginia**. Nothing in this lab is really compromised; you are rehearsing the steps.
 

@@ -2,7 +2,7 @@
 
 **Goal:** create a customer managed AWS KMS key whose key policy separates a key administrator (you) from a key user (an application role), use it for direct and envelope encryption, prove that encryption context is enforced, and find every key use in CloudTrail.
 
-**Where and cost:** your own AWS account, in the AWS console and AWS CloudShell, Region US East (N. Virginia) us-east-1. About 25 minutes. A customer managed key has a monthly charge, prorated by the hour, plus a charge per request; a key that exists for a few days before deletion costs a few cents at most. Check the current AWS KMS pricing page. IAM roles and CloudTrail Event history are free.
+**Where and cost:** your own AWS account, in the AWS console and AWS CloudShell, Region US East (N. Virginia) us-east-1. About 20 minutes. A customer managed key has a monthly charge, prorated by the hour, plus a charge per request; a key that exists for a few days before deletion costs a few cents at most. Check the current AWS KMS pricing page. IAM roles and CloudTrail Event history are free.
 
 **Before you start:**
 

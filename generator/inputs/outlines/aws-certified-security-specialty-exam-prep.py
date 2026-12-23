@@ -263,7 +263,7 @@ S.append({
           "a map of the account with arrows leaving the zone of trust highlighted as findings, then a policy shrinking to what CloudTrail shows was used.", ["D4", "D6"]),
     ],
     "labs": [
-        LAB("Lab: Delegate role creation safely with a permissions boundary", 3, 25,
+        LAB("Lab: Delegate role creation safely with a permissions boundary", 3, 20,
             ["Create a customer managed policy scs-lab-boundary that allows only s3:* and logs:* actions.",
              "Create a role scs-lab-delegated-admin that your account can assume, with a policy that allows iam:CreateRole, iam:AttachRolePolicy and iam:PutRolePermissionsBoundary only when iam:PermissionsBoundary equals the boundary's ARN.",
              "Assume the role in CloudShell and try to create a role without the boundary (denied), then with the boundary (allowed).",
@@ -421,7 +421,7 @@ S.append({
              "Deploy the fixed template with aws cloudformation deploy and confirm the bucket's encryption and public access block settings."],
             "cfn-guard failed on the first template and passed on the fixed one, and the deployed bucket has encryption and all four public access block settings on.",
             "Empty and delete the stack's bucket by deleting the stack (aws cloudformation delete-stack); remove the local files if you like."),
-        LAB("Lab: Detect and auto-remediate a non-compliant S3 bucket with AWS Config", 5, 25,
+        LAB("Lab: Detect and auto-remediate a non-compliant S3 bucket with AWS Config", 5, 20,
             ["Turn on AWS Config recording in us-east-1 for S3 buckets only (to keep cost to cents), with a new delivery bucket.",
              "Add the managed rule s3-bucket-versioning-enabled.",
              "Create a test bucket without versioning and wait for the rule to mark it NON_COMPLIANT.",
@@ -500,7 +500,7 @@ S.append({
           "the same suspicious IP traced through Logs Insights, an Athena table and a Grafana panel.", ["D1", "D2"]),
     ],
     "labs": [
-        LAB("Lab: Create a protected CloudTrail trail and query it with Athena", 1, 25,
+        LAB("Lab: Create a protected CloudTrail trail and query it with Athena", 1, 20,
             ["Create a multi-Region trail scs-lab-trail with management events, log file validation on and SSE-KMS encryption with a new KMS key, delivering to a new S3 bucket.",
              "Make some activity (create and delete an S3 bucket), wait about 15 minutes and find the log and digest files in the bucket.",
              "Run aws cloudtrail validate-logs for the trail and time range.",
@@ -681,7 +681,7 @@ S.append({
           "a graph of connected entities expanding from one GuardDuty finding to an IAM role, two instances and an IP, with a timeline below.", ["D2", "D1"]),
     ],
     "labs": [
-        LAB("Lab: Contain a 'compromised' EC2 instance and capture evidence", 5, 25,
+        LAB("Lab: Contain a 'compromised' EC2 instance and capture evidence", 5, 20,
             ["Launch a t3.micro instance named scs-lab-victim with an instance profile role and a security group that allows outbound traffic.",
              "Tag it Status=Quarantined and enable termination protection and stop protection.",
              "Create a security group scs-lab-quarantine with no inbound and no outbound rules and replace the instance's security group with it.",
@@ -752,7 +752,7 @@ S.append({
           "a shield split in two, the standard half automatic and the advanced half with a response team, and an IoT device presenting a certificate.", ["D3", "D2"]),
     ],
     "labs": [
-        LAB("Lab: Put a private S3 site behind CloudFront with OAC and an AWS WAF rate limit", 3, 30,
+        LAB("Lab: Put a private S3 site behind CloudFront with OAC and an AWS WAF rate limit", 3, 20,
             ["Create a private S3 bucket (Block Public Access on) and upload an index.html page.",
              "Create a CloudFront distribution with the bucket as origin and origin access control, copy the generated bucket policy into the bucket, and set the default root object.",
              "Confirm the page loads through the CloudFront domain and is refused on the S3 URL.",
@@ -822,7 +822,7 @@ S.append({
           "a user reaching one app through a checkpoint that inspects both badge and laptop, and a map with an unexpected path highlighted.", ["D3"]),
     ],
     "labs": [
-        LAB("Lab: Build an isolated subnet and prove there is no path from the internet", 5, 25,
+        LAB("Lab: Build an isolated subnet and prove there is no path from the internet", 5, 20,
             ["Create a VPC scs-lab-vpc (10.20.0.0/16) with one public subnet (route to an internet gateway) and one isolated subnet (no route to the internet).",
              "Create a network ACL for the isolated subnet that allows inbound only from the VPC CIDR and outbound ephemeral ports to the VPC CIDR.",
              "In Network Access Analyzer, use the AWS-provided scope for internet ingress (or create one from the internet gateway to the isolated subnet) and run an analysis.",
@@ -919,7 +919,7 @@ S.append({
              "Export or view the image's SBOM if available."],
             "The pushed image shows Inspector findings with severities and fix versions.",
             "Delete the ECR repository (with the image). Deactivate Amazon Inspector before the trial ends if you don't want to pay; remove the local image in CloudShell."),
-        LAB("Lab: Shell into a private instance with Session Manager, IMDSv2 required and no SSH", 5, 25,
+        LAB("Lab: Shell into a private instance with Session Manager, IMDSv2 required and no SSH", 5, 20,
             ["Create an IAM role for EC2 with AmazonSSMManagedInstanceCore.",
              "Launch a t3.micro Amazon Linux 2023 instance with that instance profile, metadata version set to V2 only (hop limit 1), and a security group with no inbound rules.",
              "Start a session from Systems Manager > Session Manager (or EC2 > Connect > Session Manager) and run whoami and curl http://169.254.169.254/latest/meta-data/ (without a token: it fails).",
@@ -1067,7 +1067,7 @@ S.append({
           "a log line with an email and a card number passing through a filter and coming out masked with asterisks.", ["D5"]),
     ],
     "labs": [
-        LAB("Lab: Control a KMS key with a key policy and use envelope encryption", 2, 25,
+        LAB("Lab: Control a KMS key with a key policy and use envelope encryption", 2, 20,
             ["Create a symmetric customer managed key with alias alias/scs-lab, with your admin identity as key administrator and a new role scs-lab-app as key user (trusting your account).",
              "In CloudShell, encrypt a short file with aws kms encrypt and decrypt it again; then call generate-data-key and read the Plaintext and CiphertextBlob fields.",
              "Encrypt with an encryption context (app=scs) and show that decrypt without the same context fails.",

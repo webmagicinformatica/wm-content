@@ -2,7 +2,7 @@
 
 **Goal:** let a "delegated admin" role create new roles only when they carry a permissions boundary, then prove that even a new role with `AdministratorAccess` can't step outside that boundary.
 
-**Where and cost:** your own AWS account, in the AWS console and AWS CloudShell (us-east-1). About 25 minutes. IAM, AWS STS, CloudShell and the IAM Policy Simulator have no charge, and nothing in this lab creates a paid resource.
+**Where and cost:** your own AWS account, in the AWS console and AWS CloudShell (us-east-1). About 20 minutes. IAM, AWS STS, CloudShell and the IAM Policy Simulator have no charge, and nothing in this lab creates a paid resource.
 
 **Before you start:**
 

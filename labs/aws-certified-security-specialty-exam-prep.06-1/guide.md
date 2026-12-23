@@ -2,7 +2,7 @@
 
 **Goal:** create a multi-Region trail that encrypts its logs with your own KMS key and signs them with digest files, prove the logs are intact with `validate-logs`, and query recent events with Amazon Athena.
 
-**Where and cost:** your own AWS account, in the AWS console and AWS CloudShell, Region **US East (N. Virginia) us-east-1**. About 25 minutes of work, plus waiting time for log delivery. The first copy of management events in a trail has no CloudTrail charge. You pay a small amount for one customer managed KMS key (billed monthly, prorated, until it is deleted), KMS requests, a few kilobytes of S3 storage, and the data Athena scans. Check the current pricing pages; if you clean up the same day, the total is normally a few cents.
+**Where and cost:** your own AWS account, in the AWS console and AWS CloudShell, Region **US East (N. Virginia) us-east-1**. About 20 minutes of work, plus waiting time for log delivery. The first copy of management events in a trail has no CloudTrail charge. You pay a small amount for one customer managed KMS key (billed monthly, prorated, until it is deleted), KMS requests, a few kilobytes of S3 storage, and the data Athena scans. Check the current pricing pages; if you clean up the same day, the total is normally a few cents.
 
 **Before you start**
 
