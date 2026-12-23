@@ -88,14 +88,14 @@ The delete fails with a **ScopeLocked** error naming the lock. A CanNotDelete lo
 
 ## Clean up
 
-Remove the lock first, then the group, then both assignments:
+Remove the lock first, then the resource-group assignment, the group, and the subscription assignment:
 
 ```bash
 SUB_ID=$(az account show --query id -o tsv)
 az lock delete --name keep --resource-group rg-az104-notag
-az group delete -n rg-az104-notag --yes
 az policy assignment delete --name inherit-costcenter \
   --scope /subscriptions/$SUB_ID/resourceGroups/rg-az104-notag
+az group delete -n rg-az104-notag --yes
 az policy assignment delete --name require-costcenter-rg \
   --scope /subscriptions/$SUB_ID
 ```

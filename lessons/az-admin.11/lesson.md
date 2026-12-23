@@ -66,9 +66,9 @@ The partner gets a **service SAS** with write-only permission on `uploads`, link
 
 ## Try it
 
-1. Create a container and a stored access policy with read and list permissions (as above, with `--permissions rl`).
+1. Create a container, upload a small file to it, and create a stored access policy with read and list permissions (as above, with `--permissions rl`).
 2. Generate a SAS for a blob that references the policy and download the blob with `curl`.
-3. Delete the policy and run the same `curl`: it now returns 403.
+3. Delete the policy, wait about 30 seconds for the change to apply, and run the same `curl`: it now returns 403.
 4. Clean up: delete the container or the test account.
 
 ## Exam tips

@@ -49,7 +49,7 @@ The output lists one resource with **+ Create** and a summary like **Resource ch
 ## 3. Deploy
 
 ```bash
-az deployment group create -g rg-az104-labs --template-file main.bicep \
+az deployment group create -g rg-az104-labs --name deploy-1 --template-file main.bicep \
   --parameters storageName=$NAME --query properties.outputs
 ```
 
@@ -83,12 +83,12 @@ This time the storage account shows **~ Modify**, with a line like `sku.name: "S
 ## 5. Deploy the change and look at the history
 
 ```bash
-az deployment group create -g rg-az104-labs --template-file main.bicep \
+az deployment group create -g rg-az104-labs --name deploy-2 --template-file main.bicep \
   --parameters storageName=$NAME skuName=Standard_GRS --query properties.provisioningState
 az storage account show -n $NAME -g rg-az104-labs --query sku.name
 ```
 
-You see `"Succeeded"` and `"Standard_GRS"`. In the portal, open **rg-az104-labs > Settings > Deployments**. Both deployments are listed with the name `main`, or a timestamped name, and status **Succeeded**. Open one to see its inputs, outputs and **Template**.
+You see `"Succeeded"` and `"Standard_GRS"`. In the portal, open **rg-az104-labs > Settings > Deployments**. Both deployments are listed, as `deploy-1` and `deploy-2`, with status **Succeeded**. Without `--name`, both would get the default name `main`, and the second would replace the first in the history. Open one to see its inputs, outputs and **Template**.
 
 ## 6. Export the resource group and decompile it
 

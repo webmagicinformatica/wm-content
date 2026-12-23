@@ -17,7 +17,7 @@ A company keeps every invoice PDF in Blob Storage. Last month's invoices are ope
 | **Cold** | Rare access, still online | **90** | Lower again |
 | **Archive** | Compliance and long-term keep | **180** | **Offline**: must be rehydrated before reading |
 
-- The **default account access tier** is Hot or Cool; blobs inherit it unless set on the blob.
+- The **default account access tier** can be Hot, Cool or Cold (Hot unless you change it); blobs inherit it unless a tier is set on the blob.
 - Moving or deleting a blob before its minimum days ends brings an **early deletion charge** for the remaining days.
 - Archive is set **per blob**, not as the account default.
 

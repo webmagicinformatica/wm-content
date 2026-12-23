@@ -37,7 +37,7 @@ A user signs in to a domain-joined PC, opens `\\stfiles.file.core.windows.net\fi
 
 ## NFS shares
 
-**NFS** shares (on SSD, Premium file shares) don't use identity-based authentication. They're secured with **network** controls: a private endpoint or a virtual network rule, and secure transfer turned off for NFS.
+**NFS** shares (on SSD, Premium file shares) don't use identity-based authentication. They're secured with **network** controls: a private endpoint or a virtual network rule. Encryption in transit for NFS uses TLS through the **AzNFS** mount helper, controlled by the account's **Require encryption in transit for NFS** setting.
 
 ## Worked example
 

@@ -79,8 +79,8 @@ The team adds a parameter `appName`, a `Microsoft.Web/serverfarms` resource for 
 ## Try it
 
 1. In the portal, search for **Deploy a custom template** and choose **Build your own template in the editor**.
-2. Load the **Create a storage account** quickstart from the common templates list and read each section against the table above.
-3. Add an `allowedValues` list to the SKU parameter, save, and see the portal turn it into a drop-down.
+2. Choose **Quickstart template**, pick **storage-account-create**, then **Edit template**, and read each section against the table above.
+3. Add a new parameter, for example `accessTier` with `allowedValues` of `Hot` and `Cool`, use it in the resource's `properties`, save, and see the portal show it as a drop-down.
 4. Choose **Review + create** to see validation run, then cancel if you don't want the account. If you do deploy it, delete the resource group afterwards.
 
 ## Common mistakes

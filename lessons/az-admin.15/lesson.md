@@ -7,6 +7,7 @@ On a Friday afternoon, a script meant to clean a test container runs against pro
 - Deleted blobs (and their versions and snapshots) are kept in a **soft-deleted** state for a retention period of **1 to 365 days**.
 - You **undelete** them during that time; after it, they're gone for good.
 - Soft-deleted data is billed like active data.
+- With **versioning** on, deleting a blob doesn't soft-delete it: the current version becomes a **previous version**. You get it back by promoting that version; Undelete then applies to soft-deleted versions and snapshots.
 
 ## Container soft delete
 
@@ -41,8 +42,8 @@ For legal write-once, read-many (**WORM**) rules: **time-based retention** polic
 
 1. `prices.json` is written: **v1**.
 2. The script overwrites it: v1 is kept as a **previous version**; the empty file is current.
-3. The script deletes it: the blob is **soft-deleted**.
-4. The admin **undeletes** it, opens **Versions**, and **promotes v1**. The correct prices are back.
+3. The script deletes it: versioning keeps the empty file as a **previous version**, and there's no current version.
+4. The admin opens **Versions** and chooses **Make current version** on **v1**. The correct prices are back.
 
 ## Recommended baseline
 
@@ -59,7 +60,7 @@ az storage account blob-service-properties update -n stdata -g rg-data \
 
 1. On a test storage account, run the baseline command above (with your own names) to turn on versioning and both kinds of soft delete.
 2. Upload `prices.json`, then upload a different file with the same name. Open the blob's **Versions** tab and see the earlier version listed.
-3. Delete the blob. Turn on **Show deleted blobs** in the container view, select the blob and choose **Undelete**.
+3. Delete the blob. Turn on **Show deleted blobs** in the container view and select the blob: with versioning on, it appears with its previous versions.
 4. In **Versions**, select the first version and choose **Make current version**. Download it and check the original content.
 5. Clean up: delete the test container; with container soft delete on, it stays recoverable for the retention period and is then removed.
 

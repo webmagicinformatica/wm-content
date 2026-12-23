@@ -54,7 +54,7 @@ az resource move --destination-group rg-prod \
 | The portal **validates** the move first | Not every resource type supports moves; check the move support list |
 | Both resource groups are **locked** for writes during the move | No creates, updates or deletes there until it finishes |
 | The **resource ID changes** | Scripts, dashboards and alerts that use the old ID must be updated |
-| Dependent resources must move together | For a VM: its disks, NIC and public IP |
+| Move dependent resources together | For a VM: its disks, NIC and public IP (required when moving across subscriptions) |
 | The resource stays in its **region** | A region move is a different process (Azure Resource Mover) |
 
 ## Deleting

@@ -8,7 +8,7 @@ The **Create storage account** wizard asks for:
 
 - **Name**: 3 to 24 lowercase letters and digits, unique across Azure (it becomes `<name>.blob.core.windows.net`).
 - **Region**, **performance** (Standard on HDD-backed media, or Premium on SSD for block blobs, file shares or page blobs) and **redundancy**.
-- **Advanced**: secure transfer required, minimum TLS version, allow or disallow anonymous blob access, allow storage account key access, hierarchical namespace (Data Lake Storage), access tier default (Hot or Cool).
+- **Advanced**: secure transfer required, minimum TLS version, allow or disallow anonymous blob access, allow storage account key access, hierarchical namespace (Data Lake Storage), access tier default (Hot, Cool or Cold).
 - **Networking**, **Data protection** (soft delete, versioning, change feed) and **Encryption**.
 
 ```bash
@@ -21,8 +21,9 @@ az storage account create -n stcontosodocs -g rg-data -l centralindia \
 
 | Change | How |
 |---|---|
-| LRS to GRS or RA-GRS (and back) | Change the setting; no downtime |
-| To or from **ZRS** or **GZRS** | A **conversion**: request it on the **Redundancy** page (customer-initiated conversion) or migrate the data manually; it takes time |
+| Add or remove geo-replication or read access: LRS to GRS or RA-GRS, ZRS to GZRS or RA-GZRS (and back) | Change the setting; no downtime |
+| Add or remove **zone redundancy**: LRS to **ZRS**, GRS to **GZRS** (and back) | A **conversion**: request it on the **Redundancy** page (customer-initiated conversion) or migrate the data manually; it takes time |
+| LRS to GZRS | Two steps: a conversion and a setting change |
 | Premium accounts | No geo-redundant options (locally or zone-redundant only, depending on the account type) |
 
 **Failover** applies to geo-redundant accounts (GRS, RA-GRS, GZRS, RA-GZRS). In a **customer-managed failover** the secondary region becomes the primary. Replication to the secondary is asynchronous, so data written after the **Last Sync Time** can be lost. After an unplanned failover the account is **locally redundant** in the new primary region; re-enable geo-redundancy afterwards. Check the current documentation for planned failover options.
@@ -67,7 +68,7 @@ The proof-of-concept account is converted from LRS to **ZRS** to survive a zone 
 
 ## Exam tips
 
-- LRS to GRS is a setting change; anything involving **ZRS** is a **conversion**.
+- Adding or removing geo-replication (LRS to GRS, ZRS to GZRS) is a setting change; adding or removing **zone redundancy** (LRS to ZRS, GRS to GZRS) is a **conversion**.
 - Customer-managed keys need a Key Vault with **soft delete and purge protection** and a **managed identity**.
 - **Infrastructure encryption** can only be enabled when the account is created.
 - Object replication needs **versioning** on both accounts and **change feed** on the source, and only copies block blobs.
@@ -75,7 +76,7 @@ The proof-of-concept account is converted from LRS to **ZRS** to survive a zone 
 
 ## Key terms
 
-- **Conversion**: changing an account to or from zone-redundant storage.
+- **Conversion**: adding or removing zone redundancy on a storage account.
 - **Last Sync Time**: the point up to which geo-replicated data is safely in the secondary.
 - **Customer-managed key**: an encryption key you control in Key Vault.
 - **Encryption scope**: a key boundary for a container or blob.

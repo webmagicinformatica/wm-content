@@ -42,7 +42,7 @@ Run:
 az account show --output table
 ```
 
-You see one row with your subscription's name, its ID, the state `Enabled` and `IsDefault` set to `True`. If you have several subscriptions, pick the lab one with `az account set --subscription "<name or id>"`.
+You see one row with your subscription's name, its state `Enabled` and `IsDefault` set to `True`. (Table output hides ID fields; run `az account show --query id -o tsv` to see the subscription ID.) If you have several subscriptions, pick the lab one with `az account set --subscription "<name or id>"`.
 
 List some physical region names:
 

@@ -12,7 +12,7 @@ An administrator puts a **ReadOnly** lock on a production resource group "to be 
 - A lock on a subscription or resource group is **inherited** by every resource inside, including resources created later.
 - When locks overlap, the **most restrictive** one wins.
 - Locks apply to **everyone**, including Owners. To do the blocked operation, someone must remove the lock first, then put it back.
-- Creating or deleting locks needs `Microsoft.Authorization/locks/*`, which only **Owner** and **User Access Administrator** have among the built-in roles (or a custom role you create).
+- Creating or deleting locks needs `Microsoft.Authorization/locks/*`, which **Owner** and **User Access Administrator** have, as do a few specialised built-in roles, or a custom role you create.
 
 ```bash
 az lock create --name keep --lock-type CanNotDelete --resource-group rg-prod
@@ -74,7 +74,7 @@ The ReadOnly lock is replaced with **CanNotDelete** on the production resource g
 
 - **ReadOnly** blocks POST operations such as listing keys, scaling an App Service plan and restarting a VM.
 - Locks are inherited and the most restrictive wins; they apply to Owners too.
-- Only **Owner** and **User Access Administrator** (among built-in roles) can manage locks.
+- **Owner** and **User Access Administrator** can manage locks (as can a few specialised built-in roles and custom roles); Contributor can't.
 - Tags are **not inherited**; use Azure Policy (Modify) to copy them.
 - Use `--operation Merge` to add tags without removing existing ones.
 

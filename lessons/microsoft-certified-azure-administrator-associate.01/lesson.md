@@ -9,7 +9,7 @@ An Azure administrator who works in a team with networking, security, database, 
 ## Format
 
 - **100 minutes**, proctored, online or at a test centre.
-- Usually around **40 to 60 questions**. Microsoft doesn't publish an exact number.
+- Microsoft doesn't publish the number of questions; expect a few dozen, and plan your time per question.
 - Question types include **multiple choice** (one or several answers), **drag and drop**, **hot area** (choose values in a picture or a command), **case studies**, and **series of questions** that share one scenario, where you **can't go back** after answering.
 - The exam may include **interactive components**.
 - Most questions cover generally available features; a few may cover commonly used preview features.

@@ -17,7 +17,7 @@ Think of it this way: **ARM JSON is the assembly language of Azure deployments; 
 @maxLength(24)
 param storageName string
 param location string = resourceGroup().location
-@allowed(['Standard_LRS', 'Standard_ZRS'])
+@allowed(['Standard_LRS', 'Standard_GRS'])
 param sku string = 'Standard_LRS'
 
 resource st 'Microsoft.Storage/storageAccounts@2023-05-01' = {
@@ -74,7 +74,7 @@ A **`.bicepparam`** file starts with `using './main.bicep'` and sets values with
 ## Modifying a Bicep file
 
 - **Add a parameter**: `param tier string = 'Hot'`, then use it: `accessTier: tier`.
-- **Change a property**: edit the value, for example `sku: { name: 'Standard_ZRS' }`.
+- **Change a property**: edit the value, for example `sku: { name: 'Standard_GRS' }`.
 - **Add a resource that references another**: use the other's symbolic name, such as `serverFarmId: plan.id`, and the dependency comes for free.
 
 ## Worked example
@@ -86,7 +86,7 @@ The team rewrites its client environment as `main.bicep` plus a `webapp.bicep` m
 1. In Cloud Shell, create `main.bicep` with the storage account above (`code main.bicep` opens an editor).
 2. Run `az bicep build --file main.bicep` and open the `main.json` it creates. Compare the length and spot the `parameters()` expressions Bicep wrote for you.
 3. Deploy with `az deployment group create -g <rg> --template-file main.bicep --parameters storageName=<unique name>`.
-4. Add `param sku string = 'Standard_LRS'` with an `@allowed` decorator, use it in the resource, and deploy again with `sku=Standard_ZRS` to see validation reject or accept the value.
+4. Deploy again with `sku=Standard_GRS`, which the `@allowed` list accepts, then try `sku=Premium_LRS` and see validation reject it before anything is deployed.
 5. Clean up: delete the resource group.
 
 ## Common mistakes

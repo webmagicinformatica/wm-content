@@ -10,8 +10,8 @@ A deployment targets one scope, and the template must be written for it:
 |---|---|---|---|
 | **Resource group** | Most resources | `az deployment group create -g <rg>` | `New-AzResourceGroupDeployment` |
 | **Subscription** | Resource groups, policy and role assignments | `az deployment sub create -l <region>` | `New-AzSubscriptionDeployment` |
-| **Management group** | Policy definitions and assignments for many subscriptions | `az deployment mg create` | `New-AzManagementGroupDeployment` |
-| **Tenant** | Management groups themselves | `az deployment tenant create` | `New-AzTenantDeployment` |
+| **Management group** | Policy definitions and assignments for many subscriptions | `az deployment mg create --management-group-id <id> -l <region>` | `New-AzManagementGroupDeployment` |
+| **Tenant** | Management groups themselves | `az deployment tenant create -l <region>` | `New-AzTenantDeployment` |
 
 In Bicep, `targetScope = 'subscription'` at the top of a file sets its scope; the default is resource group. Subscription and higher deployments need a **location** to store the deployment data.
 
@@ -30,10 +30,10 @@ az deployment group create -g rg-web \
 
 `az deployment group what-if` (or `--confirm-with-what-if` on create) shows what would change, without changing anything:
 
-- **+ Create** (green)
-- **~ Modify** (orange), with the properties that change
-- **- Delete** (red), only in complete mode
-- **= NoChange** and **Ignore**
+- **+ Create**
+- **~ Modify**, with the properties that change
+- **- Delete**, only in complete mode
+- **= NoChange**, **Ignore**, and **Deploy** or **NoEffect** for resources whose changes can't be predicted in detail
 
 Run it before every production deployment and read every delete line.
 
@@ -60,6 +60,14 @@ Run it before every production deployment and read every delete line.
 ## Worked example
 
 The admin exports the resource group as a template, decompiles it to `main.bicep`, and cleans up the generated names into parameters. Before the next change they run **what-if**: it shows one **Modify** on the web app and nothing else, because the deployment uses **incremental** mode. The hand-made storage accounts stay. Later, the team adds them to the Bicep file so the template describes everything in the group.
+
+## Try it
+
+1. In Cloud Shell, save any small Bicep file (for example a storage account) as `main.bicep`.
+2. Run `az deployment group what-if -g <your lab resource group> --template-file main.bicep` and read the change types.
+3. Deploy it with `--name try-1`, then open the resource group's **Deployments** page and the deployment's **Template**.
+4. On the resource group, open **Automation > Export template** and compare the export with your file.
+5. Clean up: delete what you deployed.
 
 ## Common mistakes
 
