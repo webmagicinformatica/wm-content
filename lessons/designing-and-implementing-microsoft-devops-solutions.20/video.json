@@ -1,0 +1,489 @@
+{
+  "course_slug": "designing-and-implementing-microsoft-devops-solutions",
+  "course_url": "https://webmagicinformatica.com/courses/designing-and-implementing-microsoft-devops-solutions",
+  "lesson_title": "Ordered dependency deployments, hotfix paths and resilient rollouts",
+  "course_title": "Agentic DevOps Engineer Expert (AZ-401) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Ordered dependency deployments, hotfix paths and resilient rollouts",
+    "description": "Learn how to deploy infrastructure, databases, APIs and front ends in dependency order with health checks between stages, and how to keep downtime low with draining, slot swaps and backward-compatible database changes. See how a release flow hotfix goes upstream first, and how health probes, automatic rollback, retries, multiple regions and kill switches make rollouts resilient.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/designing-and-implementing-microsoft-devops-solutions\n\nBrand: WebMagic Informatica\n\n#AZ401 #AzurePipelines #DevOps #WebMagicInformatica",
+    "tags": [
+      "ordered dependency deployment",
+      "hotfix path release flow",
+      "upstream first cherry-pick",
+      "Azure Pipelines stages dependsOn",
+      "slot swap warm-up",
+      "expand and contract database",
+      "automatic rollback",
+      "AZ-401 exam",
+      "Azure DevOps",
+      "DevOps",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "az401-ordered-hotfix-resilience",
+    "title": "Ordered dependency deployments, hotfix paths and resilient rollouts",
+    "subtitle": "Dependency order, a hotfix path and a way back",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "The new front end and API go live together, but the database migration they need runs two minutes later. For two minutes, every request fails."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Then an urgent fix has to ship within the hour, and nobody knows which branch to fix. Let's plan the order, the hotfix path and the fallback in advance."
+      },
+      {
+        "id": "d1",
+        "scene": "order",
+        "emo": "calm",
+        "text": "Deploy each part after the things it depends on. Infrastructure comes first, from infrastructure as code."
+      },
+      {
+        "id": "d2",
+        "scene": "order",
+        "emo": "calm",
+        "text": "Then the database changes, such as schema migrations. Then the API that reads that database."
+      },
+      {
+        "id": "d3",
+        "scene": "order",
+        "emo": "calm",
+        "text": "And the front end last, after the API it calls."
+      },
+      {
+        "id": "d4",
+        "scene": "order",
+        "emo": "calm",
+        "text": "Between each step, put a health check, so the next part starts only when the previous one is running and healthy, not just deployed."
+      },
+      {
+        "id": "c1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "In Azure Pipelines, you express the order with stages and depends on. The database stage runs the migration first.",
+        "cap": "In Azure Pipelines, you express the order with stages and dependsOn. The database stage runs the migration first."
+      },
+      {
+        "id": "c2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "The API stage depends on the database stage, deploys the API, and then calls its health endpoint, with retries."
+      },
+      {
+        "id": "c3",
+        "scene": "code",
+        "emo": "calm",
+        "text": "The web stage depends on the API stage. If the health check fails, the web stage never starts. In GitHub Actions, needs does the same job."
+      },
+      {
+        "id": "c4",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Stages already run in order by default, but writing depends on makes the dependency explicit, so it survives when someone reorders the file.",
+        "cap": "Stages already run in order by default, but writing dependsOn makes the dependency explicit, so it survives when someone reorders the file."
+      },
+      {
+        "id": "m1",
+        "scene": "downtime",
+        "emo": "calm",
+        "text": "Next, keep downtime close to zero. Drain an instance from the load balancer before you update it, and roll out a few instances at a time."
+      },
+      {
+        "id": "m2",
+        "scene": "downtime",
+        "emo": "calm",
+        "text": "In Azure App Service, deploy to a staging slot. The swap warms up the new code before it takes production traffic."
+      },
+      {
+        "id": "m3",
+        "scene": "downtime",
+        "emo": "calm",
+        "text": "And make database changes backward compatible with expand and contract: add the new column, deploy code that works with both, and remove the old column in a later release."
+      },
+      {
+        "id": "m4",
+        "scene": "downtime",
+        "emo": "calm",
+        "text": "With both columns in place, old and new code can run side by side, and a rollback doesn't break on the schema."
+      },
+      {
+        "id": "h1",
+        "scene": "hotfix",
+        "emo": "calm",
+        "text": "Now the hotfix path. Microsoft's release flow follows a rule called upstream first. You fix main first, never only the release."
+      },
+      {
+        "id": "h2",
+        "scene": "hotfix",
+        "emo": "calm",
+        "text": "Create a topic branch from main, fix the bug, and open a pull request into main, with the usual branch policies."
+      },
+      {
+        "id": "h3",
+        "scene": "hotfix",
+        "emo": "calm",
+        "text": "After it merges, cherry-pick that commit into the release branch through a second pull request. Azure Repos has a cherry-pick action on the completed pull request."
+      },
+      {
+        "id": "h4",
+        "scene": "hotfix",
+        "emo": "calm",
+        "text": "Then run a shortened pipeline that is still gated: build, unit tests, scans, a staging smoke test and the production approval. Skip only the long nightly suites."
+      },
+      {
+        "id": "h6",
+        "scene": "hotfix",
+        "emo": "calm",
+        "text": "Then deploy, and tag the release with a new patch version."
+      },
+      {
+        "id": "h5",
+        "scene": "hotfix",
+        "emo": "calm",
+        "text": "Because main was fixed first, the bug can't come back in the next release. If you ship from tags, create a release branch from the tag, then cherry-pick into it."
+      },
+      {
+        "id": "r1",
+        "scene": "resilience",
+        "emo": "calm",
+        "text": "Then build in resiliency. Health probes take unhealthy instances out of service."
+      },
+      {
+        "id": "r2",
+        "scene": "resilience",
+        "emo": "calm",
+        "text": "Automatic rollback redeploys the previous artifact or swaps the slot back when a post-deployment check fails."
+      },
+      {
+        "id": "r3",
+        "scene": "resilience",
+        "emo": "calm",
+        "text": "Retries with backoff absorb short, temporary failures. Deploying to two regions behind Azure Front Door, one at a time, limits the blast radius."
+      },
+      {
+        "id": "r4",
+        "scene": "resilience",
+        "emo": "calm",
+        "text": "And a feature flag kill switch turns a new feature off without any deployment at all."
+      },
+      {
+        "id": "r5",
+        "scene": "resilience",
+        "emo": "calm",
+        "text": "Each of these limits how many users a bad release can reach, and for how long."
+      },
+      {
+        "id": "p1",
+        "scene": "resilience",
+        "emo": "calm",
+        "text": "After each deployment, watch Azure Monitor alerts and Application Insights availability tests for a set period before you call it done."
+      },
+      {
+        "id": "p2",
+        "scene": "resilience",
+        "emo": "calm",
+        "text": "Finally, practise the rollback, not only the release. A rollback you've never run is a guess. Time it in staging, and fix what was slow."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A security fix must ship from the release branch today. Following release flow, what do you do first?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The answer is C. Fix main through a pull request first, then cherry-pick the commit into the release branch and run the gated pipeline."
+      },
+      {
+        "id": "x1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "To recap: deploy infrastructure, database, API, then front end, with health checks between stages."
+      },
+      {
+        "id": "x2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Drain, roll, swap with warm-up, and keep database changes backward compatible."
+      },
+      {
+        "id": "x3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Hotfixes go upstream first: fix main, then cherry-pick into the release branch."
+      },
+      {
+        "id": "x4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Combine probes, rollback, retries, regions and kill switches, and practise the rollback."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at deploying containers, binaries and scripts to Azure from a pipeline."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Ordered deployments, hotfixes and resilient rollouts",
+        "items": [
+          "Dependency order, a hotfix path and a way back"
+        ],
+        "cues": []
+      },
+      {
+        "id": "order",
+        "template": "diagram",
+        "title": "Deploy in dependency order",
+        "items": [
+          "Infrastructure -> Database",
+          "Database -> API",
+          "API -> Front end",
+          "API -> Health check: before the next stage"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "Infrastructure",
+            "action": "show",
+            "item": 0
+          },
+          {
+            "line": "d2",
+            "keyword": "database",
+            "action": "show",
+            "item": 1
+          },
+          {
+            "line": "d3",
+            "keyword": "front",
+            "action": "show",
+            "item": 2
+          },
+          {
+            "line": "d4",
+            "keyword": "health",
+            "action": "show",
+            "item": 3
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "Stages with dependsOn",
+        "items": [
+          "A failed **health check** stops the web stage"
+        ],
+        "code": "stages:\n- stage: database\n  jobs:\n  - job: migrate\n    steps:\n    - script: ./deploy/migrate.sh\n\n- stage: api\n  dependsOn: database\n  jobs:\n  - job: deploy_api\n    steps:\n    - script: ./deploy/api.sh\n    - script: curl --fail --retry 5 https://api.example.com/health\n\n- stage: web\n  dependsOn: api\n  jobs:\n  - job: deploy_web\n    steps:\n    - script: ./deploy/web.sh",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "database",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "API",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "web",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "downtime",
+        "template": "bullets",
+        "title": "Keep downtime near zero",
+        "items": [
+          "**Drain** and roll a few at a time",
+          "**Slot swap** with warm-up",
+          "**Expand and contract** database changes"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "Drain",
+            "action": "show",
+            "item": 0
+          },
+          {
+            "line": "m2",
+            "keyword": "swap",
+            "action": "show",
+            "item": 1
+          },
+          {
+            "line": "m3",
+            "keyword": "expand",
+            "action": "show",
+            "item": 2
+          }
+        ]
+      },
+      {
+        "id": "hotfix",
+        "template": "diagram",
+        "title": "Hotfix: upstream first",
+        "items": [
+          "Topic branch -> main: pull request",
+          "main -> Release branch: cherry-pick",
+          "Release branch -> Gated pipeline: shortened",
+          "Gated pipeline -> Production"
+        ],
+        "cues": [
+          {
+            "line": "h2",
+            "keyword": "topic",
+            "action": "show",
+            "item": 0
+          },
+          {
+            "line": "h3",
+            "keyword": "cherry-pick",
+            "action": "show",
+            "item": 1
+          },
+          {
+            "line": "h4",
+            "keyword": "shortened",
+            "action": "show",
+            "item": 2
+          },
+          {
+            "line": "h6",
+            "keyword": "deploy",
+            "action": "show",
+            "item": 3
+          }
+        ]
+      },
+      {
+        "id": "resilience",
+        "template": "bullets",
+        "title": "Resilient rollouts",
+        "items": [
+          "**Health probes** and automatic **rollback**",
+          "**Retries** and two regions behind **Azure Front Door**",
+          "A **kill switch** feature flag",
+          "**Application Insights** availability tests",
+          "**Practise** the rollback"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "probes",
+            "action": "show",
+            "item": 0
+          },
+          {
+            "line": "r3",
+            "keyword": "Retries",
+            "action": "show",
+            "item": 1
+          },
+          {
+            "line": "r4",
+            "keyword": "kill",
+            "action": "show",
+            "item": 2
+          },
+          {
+            "line": "p1",
+            "keyword": "availability",
+            "action": "show",
+            "item": 3
+          },
+          {
+            "line": "p2",
+            "keyword": "practise",
+            "action": "show",
+            "item": 4
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A security fix must ship from the release branch today. With release flow, what comes first?",
+        "items": [
+          "Commit the fix straight to the release branch",
+          "Deploy the fix by hand, then open a pull request",
+          "Fix main by pull request, then cherry-pick",
+          "Create a new release branch from main"
+        ],
+        "answer": "C",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "answer",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Infrastructure, database, API, **front end**",
+          "Drain, roll, **swap**, expand and contract",
+          "Hotfix **upstream first**",
+          "Probes, rollback, **kill switches**"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "front",
+            "action": "show",
+            "item": 0
+          },
+          {
+            "line": "x2",
+            "keyword": "swap",
+            "action": "show",
+            "item": 1
+          },
+          {
+            "line": "x3",
+            "keyword": "upstream",
+            "action": "show",
+            "item": 2
+          },
+          {
+            "line": "x4",
+            "keyword": "switches",
+            "action": "show",
+            "item": 3
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Next: deploying containers, binaries and scripts",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
