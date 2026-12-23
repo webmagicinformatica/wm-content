@@ -1,0 +1,467 @@
+{
+  "course_slug": "aws-certified-security-specialty-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/aws-certified-security-specialty-exam-prep",
+  "lesson_title": "Responding to a compromised EC2 instance: contain, capture evidence and recover",
+  "course_title": "AWS Certified Security – Specialty (SCS-C03) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Responding to a compromised EC2 instance: contain, capture evidence and recover",
+    "description": "Terminating a compromised EC2 instance destroys the evidence you need. You will see the right order: save metadata and protect the instance, isolate it with a quarantine security group and a network ACL, cut its credentials, capture memory, snapshots and logs with a chain of custody, and rebuild from a known-good image.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/aws-certified-security-specialty-exam-prep\n\nBrand: WebMagic Informatica\n\n#AWSSecurity #IncidentResponse #DigitalForensics #WebMagicInformatica",
+    "tags": [
+      "compromised EC2 instance",
+      "quarantine security group",
+      "connection tracking security group",
+      "EBS snapshot forensics",
+      "revoke role sessions",
+      "chain of custody",
+      "AWS incident response",
+      "AWS Certified Security Specialty",
+      "cloud security",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "scs-ir-compromised-ec2",
+    "title": "Responding to a compromised EC2 instance: contain, capture evidence and recover",
+    "subtitle": "Preserve, contain, capture, then rebuild",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "GuardDuty says a web server is talking to a known crypto-mining pool. Your first instinct is to terminate it and launch a clean one."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "That stops the mining, and destroys every clue about how the attacker got in. Here's the right order: preserve, contain, capture, then rebuild."
+      },
+      {
+        "id": "f0",
+        "scene": "first",
+        "emo": "calm",
+        "text": "Why not terminate? Termination wipes the memory, and root volumes are usually deleted with the instance, so the evidence goes with them."
+      },
+      {
+        "id": "f1",
+        "scene": "first",
+        "emo": "calm",
+        "text": "Before you change anything, save the instance's metadata with describe-instances. It records the image, addresses, security groups, role and launch time."
+      },
+      {
+        "id": "f2",
+        "scene": "first",
+        "emo": "calm",
+        "text": "Tag the instance, for example Status Quarantined and a case ID, so people and automation know it's part of an incident."
+      },
+      {
+        "id": "f3",
+        "scene": "first",
+        "emo": "calm",
+        "text": "Then turn on termination protection and stop protection, so nobody, including an Auto Scaling group, destroys the evidence."
+      },
+      {
+        "id": "c1",
+        "scene": "contain",
+        "emo": "calm",
+        "text": "Now contain it. Replace all its security groups with a quarantine group that has no inbound and no outbound rules. A new group allows all outbound traffic by default, so delete that rule."
+      },
+      {
+        "id": "c2",
+        "scene": "contain",
+        "emo": "calm",
+        "text": "Here's the trap. Security groups are stateful and track connections, so changing the rules doesn't necessarily cut a connection that's already open."
+      },
+      {
+        "id": "c3",
+        "scene": "contain",
+        "emo": "calm",
+        "text": "To stop traffic at once, add network ACL deny rules on the subnet. NACLs are stateless and check every packet, but they affect every instance in that subnet.",
+        "say": "To stop traffic at once, add network ACL deny rules on the subnet. network A C Ls are stateless and check every packet, but they affect every instance in that subnet."
+      },
+      {
+        "id": "c4",
+        "scene": "contain",
+        "emo": "calm",
+        "text": "Detach the instance from its Auto Scaling group, so the group doesn't terminate it as unhealthy. Detaching also takes it out of the load balancer, and the group launches a clean replacement."
+      },
+      {
+        "id": "c5",
+        "scene": "contain",
+        "emo": "calm",
+        "text": "Then cut its credentials. Revoke the role's active sessions in IAM, which adds a deny for every credential issued before now, on every instance using that role."
+      },
+      {
+        "id": "c6",
+        "scene": "contain",
+        "emo": "calm",
+        "text": "But the instance can still fetch fresh credentials from the metadata service, so also remove the instance profile from it."
+      },
+      {
+        "id": "e1",
+        "scene": "evidence",
+        "emo": "calm",
+        "text": "Next, capture evidence, the most volatile first. Memory goes first, because it's lost when the instance stops."
+      },
+      {
+        "id": "e1b",
+        "scene": "evidence",
+        "emo": "calm",
+        "text": "A memory capture tool usually runs through Systems Manager Run Command, if you can still trust the agent, and writes the image straight to the forensics account."
+      },
+      {
+        "id": "e2",
+        "scene": "evidence",
+        "emo": "calm",
+        "text": "Then take EBS snapshots of every volume, tagged with the case ID, the time and the analyst.",
+        "say": "Then take E B S snapshots of every volume, tagged with the case ID, the time and the analyst."
+      },
+      {
+        "id": "e3",
+        "scene": "evidence",
+        "emo": "calm",
+        "text": "Copy the relevant CloudTrail, flow, DNS and application logs to the evidence bucket in the forensics account."
+      },
+      {
+        "id": "e4",
+        "scene": "evidence",
+        "emo": "calm",
+        "text": "Hash every artifact and record the chain of custody: who collected it, when, and where it's stored."
+      },
+      {
+        "id": "e5",
+        "scene": "evidence",
+        "emo": "calm",
+        "text": "To analyse a disk, share the snapshot with the forensics account, using a customer managed key, and attach a volume from it to an analysis instance in the isolated VPC."
+      },
+      {
+        "id": "k1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Here are the first commands. Create tags marks the instance as quarantined, with its case ID."
+      },
+      {
+        "id": "k2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Modify instance attribute, run twice, turns on termination protection and stop protection."
+      },
+      {
+        "id": "k3",
+        "scene": "code",
+        "emo": "calm",
+        "text": "And detach instances removes it from the group without lowering the desired capacity, so a clean instance takes its place."
+      },
+      {
+        "id": "r1",
+        "scene": "recover",
+        "emo": "calm",
+        "text": "Now eradicate and recover. Don't clean in place. Rebuild from a known-good image or your image pipeline."
+      },
+      {
+        "id": "r2",
+        "scene": "recover",
+        "emo": "calm",
+        "text": "Fix the way in: patch the vulnerability, close the port, tighten the role. Rotate every secret the instance could read."
+      },
+      {
+        "id": "r3",
+        "scene": "recover",
+        "emo": "calm",
+        "text": "Restore data from backups taken before the compromise, and check that they're clean. Then watch the new instance closely, in case the same behaviour comes back."
+      },
+      {
+        "id": "r4",
+        "scene": "recover",
+        "emo": "calm",
+        "text": "And if many instances are involved, work at the network level: NACLs for whole subnets, Network Firewall to drop traffic to the attacker, and DNS Firewall to block their domains.",
+        "say": "And if many instances are involved, work at the network level: network A C Ls for whole subnets, Network Firewall to drop traffic to the attacker, and DNS Firewall to block their domains."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. You've swapped in a quarantine security group, but the attacker's open session is still active. What stops it at once?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "A network ACL deny rule on the subnet. NACLs are stateless and check every packet, while the security group may still allow the tracked connection.",
+        "say": "A network ACL deny rule on the subnet. network A C Ls are stateless and check every packet, while the security group may still allow the tracked connection."
+      },
+      {
+        "id": "s1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, don't terminate. Save metadata, tag the instance and turn on termination and stop protection."
+      },
+      {
+        "id": "s2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Contain it with a quarantine group, a NACL if connections persist, detaching it, and cutting its credentials.",
+        "say": "Contain it with a quarantine group, a network A C L if connections persist, detaching it, and cutting its credentials."
+      },
+      {
+        "id": "s3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Capture memory first, then snapshots and logs, with hashes and a chain of custody."
+      },
+      {
+        "id": "s4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And recover by rebuilding from a known-good image, fixing the way in and rotating secrets."
+      },
+      {
+        "id": "x1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at responding to compromised credentials and exposed data."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Responding to a compromised EC2 instance: contain, capture evidence and recover",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "first",
+        "template": "bullets",
+        "title": "First: don't terminate",
+        "items": [
+          "Save the **metadata**",
+          "**Tag** it with a case ID",
+          "**Termination** and **stop** protection"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "metadata",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "Tag",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "termination",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "contain",
+        "template": "bullets",
+        "title": "Contain",
+        "items": [
+          "**Quarantine** security group, no rules",
+          "Tracked connections may **persist**",
+          "**NACL** deny cuts traffic at once",
+          "**Detach** from the Auto Scaling group",
+          "**Revoke** sessions, remove the profile"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "quarantine",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "connections",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "deny",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "Detach",
+            "action": "show"
+          },
+          {
+            "line": "c5",
+            "keyword": "Revoke",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "evidence",
+        "template": "diagram",
+        "title": "Capture evidence, most volatile first",
+        "items": [
+          "Memory -> Evidence bucket",
+          "EBS snapshots -> Evidence bucket",
+          "Logs -> Evidence bucket",
+          "Evidence bucket -> Hashes and custody record",
+          "Shared snapshot -> Analysis instance"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "Memory",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "snapshots",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "logs",
+            "action": "show"
+          },
+          {
+            "line": "e4",
+            "keyword": "hash",
+            "action": "show"
+          },
+          {
+            "line": "e5",
+            "keyword": "analyse",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "Preserve and take out of service",
+        "items": [
+          "**Tags** mark the case",
+          "**Protection** against termination and stop",
+          "A **replacement** launches"
+        ],
+        "code": "aws ec2 create-tags --resources i-0abc1234def567890 \\\n  --tags Key=Status,Value=Quarantined Key=CaseId,Value=IR-042\n\naws ec2 modify-instance-attribute --instance-id i-0abc1234def567890 --disable-api-termination\naws ec2 modify-instance-attribute --instance-id i-0abc1234def567890 --disable-api-stop\n\naws autoscaling detach-instances --instance-ids i-0abc1234def567890 \\\n  --auto-scaling-group-name web-asg --no-should-decrement-desired-capacity",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "tags",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "attribute",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "detach",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "recover",
+        "template": "bullets",
+        "title": "Eradicate and recover",
+        "items": [
+          "**Rebuild** from a known-good image",
+          "**Patch** the way in, **rotate** secrets",
+          "**Restore** from clean backups",
+          "Many instances: **NACLs**, Network Firewall, DNS Firewall"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "Rebuild",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "patch",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "Restore",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "many",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "After swapping in a quarantine security group, the attacker's open session is still active. What stops it at once?",
+        "items": [
+          "Delete the old security group",
+          "A network ACL deny rule",
+          "Revoke the role's sessions",
+          "Detach the instance from its group"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "network",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Don't terminate: **tag** and **protect**",
+          "**Isolate**, detach and cut credentials",
+          "**Memory** first, then snapshots and logs",
+          "**Rebuild**, patch and rotate"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "terminate",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "Contain",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "memory",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "rebuilding",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: compromised credentials and exposed data"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}

@@ -14,7 +14,7 @@ identified). Question types in the guide: multiple choice (one correct of four),
 correct of five or more), ordering (3-5 responses placed in order) and matching (3-7 prompts); the certification
 page says "multiple choice or multiple response". 170 minutes. Scaled score 100 to 1,000, pass mark **750**; scoring
 is compensatory (no per-domain pass needed); unanswered questions count as wrong and there is no penalty for
-guessing. US00 (see AWS's exam pricing page for local currency; 50% off with a voucher from an earlier AWS
+guessing. US$300 (see AWS's exam pricing page for local currency; 50% off with a voucher from an earlier AWS
 certification). Pearson VUE test centre or online proctored. English, Japanese, Korean, Portuguese (Brazil),
 Simplified Chinese and Spanish (Latin America) (the last three retire after 31 Dec 2026). Valid for 3 years;
 recertify by passing the latest version.
