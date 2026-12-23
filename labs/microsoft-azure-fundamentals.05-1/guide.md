@@ -25,7 +25,7 @@ You need `rg-az900-labs` and the budget from the lab that prepared your Azure ac
    - **Availability options:** **No infrastructure redundancy required**
    - **Security type:** leave the default (**Trusted launch virtual machines**)
    - **Image:** **Ubuntu Server 24.04 LTS - x64 Gen2**
-   - **Size:** select **See all sizes**, search for `B1s`, select **Standard_B1s** and then **Select**. If B1s is not offered in your region, pick the smallest B-series size in the list.
+   - **Size:** select **See all sizes**, search for `B1s`, select **Standard_B1s** and then **Select**. If B1s is not offered in your region, choose **Standard_B2ats_v2** (an x64 size that runs the Ubuntu image) and check the price shown on **Review + create**.
 3. Under **Administrator account**:
    - **Authentication type:** **SSH public key**
    - **Username:** `azureuser`

@@ -25,7 +25,7 @@ A **storage account** is the container for your Azure Storage data: blobs, file 
 | **Standard general-purpose v2** | Standard (HDD-based) | Blobs, files, queues and tables; the recommended choice for most scenarios |
 | **Premium block blobs** | Premium (SSD) | High transaction rates, small objects, low latency |
 | **Premium file shares** | Premium (SSD) | Enterprise and high-performance file shares |
-| **Premium page blobs** | Premium (SSD) | Page blobs only (for example unmanaged VM disks) |
+| **Premium page blobs** | Premium (SSD) | Page blobs only, for high-performance page blob scenarios |
 
 **Standard** is cheaper per gigabyte; **premium** gives lower, more consistent latency.
 

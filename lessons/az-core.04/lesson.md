@@ -26,7 +26,7 @@ A subscription gives you two kinds of boundary:
 
 | Boundary | What it controls |
 |---|---|
-| **Billing** | Azure produces a separate bill and invoice for each subscription, so you can see costs per subscription. |
+| **Billing** | Costs are tracked per subscription, so you can see and report costs for each one separately. |
 | **Access control** | You can apply access policies and roles at the subscription level; they apply to everything inside. |
 
 Each subscription also has **limits and quotas**, for example how many vCPUs of a VM family you can run in a region. Many are soft limits you can ask to raise.
@@ -44,7 +44,7 @@ An account can have many subscriptions, and each subscription trusts one tenant.
 
 A small company sets up Azure like this:
 
-1. Two subscriptions: **Production** and **Development**. The finance team sees a separate bill for each.
+1. Two subscriptions: **Production** and **Development**. The finance team sees the costs of each one separately.
 2. In Development, each project gets its own resource group, such as `rg-booking-test`.
 3. A developer is given the Contributor role on `rg-booking-test` only, so they can create anything inside it and nothing outside it.
 4. When the project ends, the team deletes `rg-booking-test`. Every VM, disk, network and database in it is gone, and the costs stop.

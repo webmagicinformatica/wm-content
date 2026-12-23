@@ -44,7 +44,7 @@ You will start the Create a virtual machine form only to read its lists. Don't s
 CLI fallback: in Azure Cloud Shell (Bash), this lists the zones in which a small VM size is offered in a region (an empty **Zones** column means no zones):
 
 ```bash
-az vm list-skus --location <your-region> --size Standard_B1s --zone --output table
+az vm list-skus --location <your-region> --size Standard_B2ats_v2 --zone --output table
 ```
 
 ## Create and delete a resource group

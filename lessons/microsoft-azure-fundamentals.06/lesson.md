@@ -20,7 +20,7 @@ Serverless code is **event-driven**: it runs **in response to an event**, called
 
 ## Scales automatically, even to zero
 
-On a **consumption** plan, the platform **adds instances** automatically when many events arrive at once, and **removes** them when things go quiet, **down to zero**. When nothing runs, **you pay nothing** for compute. You're billed for **executions** and the **resources used while running**.
+On a **consumption** plan (**Flex Consumption** is the one Microsoft now recommends for Azure Functions), the platform **adds instances** automatically when many events arrive at once, and **removes** them when things go quiet, **down to zero**. When nothing runs, **you pay nothing** for compute. You're billed for **executions** and the **resources used while running**.
 
 ## Serverless in Azure
 
@@ -47,7 +47,7 @@ Serverless isn't right for everything:
 | You manage | OS, runtime, app | App and settings | Just the code or workflow |
 | Runs | All the time | All the time | Only when triggered |
 | Scaling | You configure | Rules you set | Automatic, to zero |
-| Billing | Per hour running | Per plan | Per execution |
+| Billing | Per second while running | Per plan | Per execution |
 
 ## A worked example
 

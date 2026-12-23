@@ -50,7 +50,7 @@ There are two kinds of zone:
 
 ## Try it
 
-1. In Azure Cloud Shell, create two small virtual networks with different address spaces and peer them (the networking lab walks through this).
+1. In Azure Cloud Shell, create two small virtual networks with different address spaces and peer them with `az network vnet peering create`.
 2. Or in the portal, open a virtual network, select **Peerings > Add**, and read the options without saving.
 3. Delete anything you created.
 

@@ -45,7 +45,7 @@ You attach an NSG to a **subnet**, to a **network interface**, or both. Every NS
 
 ## Name resolution
 
-Resources in a VNet find each other by name using **Azure-provided DNS**, or you can point the VNet at your own DNS servers. Azure DNS private zones (covered with peering and DNS) give custom names.
+Resources in a VNet find each other by name using **Azure-provided DNS**, or you can point the VNet at your own DNS servers. Azure DNS private zones give custom names inside linked virtual networks.
 
 ## A worked example
 

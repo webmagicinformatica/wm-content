@@ -16,7 +16,7 @@ Public endpoints are simple and fine for many workloads. Some organisations, how
 
 A **private endpoint** is a **network interface with a private IP address from your virtual network** that connects you privately to a service, using **Azure Private Link**.
 
-- The service appears **inside your virtual network**, at an address like `10.0.4.5`.
+- The service appears **inside your virtual network**, at an address like `10.0.3.10`.
 - Traffic between your virtual network and the service travels over the **Microsoft backbone network**, never the public internet.
 - You can then **disable public network access** on the service, so the internet can't reach it at all.
 - On-premises networks connected by VPN or ExpressRoute can reach the private endpoint too.

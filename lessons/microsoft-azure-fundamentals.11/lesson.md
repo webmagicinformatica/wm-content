@@ -47,7 +47,7 @@ In the portal's create and delete panes you can choose to **delete the disks, NI
 
 ## A worked example
 
-A learner creates `vm-test` with Ubuntu, size `Standard_B1s`, a Standard SSD OS disk, a new virtual network, no public inbound ports and **Delete public IP and NIC when VM is deleted** ticked. Later they stop the VM to save money: the compute charge stops, but the disk still costs a little. When they are finished, they delete the VM with its disk, then the virtual network and NSG, or simply delete the resource group.
+A learner creates `vm-test` with Ubuntu, a small size such as `Standard_B2ats_v2`, a Standard SSD OS disk, a new virtual network, no public inbound ports and **Delete public IP and NIC when VM is deleted** ticked. Later they stop the VM to save money: the compute charge stops, but the disk still costs a little. When they are finished, they delete the VM with its disk, then the virtual network and NSG, or simply delete the resource group.
 
 ## Try it
 

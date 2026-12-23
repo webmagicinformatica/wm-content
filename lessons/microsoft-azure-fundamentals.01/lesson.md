@@ -32,7 +32,7 @@ The **20 July 2026** update was **minor**. The three groups and their weights st
 
 - **Time**: about **45 minutes** to answer the questions.
 - **Passing score**: **700** on a scale of 1 to 1,000. It's a scaled score, not a percentage.
-- **Questions**: mostly about **generally available** features. Expect multiple choice, multiple select and scenario questions, and possibly interactive items.
+- **Questions**: mostly about **generally available** features, though commonly used preview features can appear. Expect multiple choice, multiple select and scenario questions, and possibly interactive items.
 - **Price**: depends on your country. It was **US$99** in the United States at the time of writing.
 - **Retakes**: if you don't pass, you can retake after **24 hours**; longer waits apply after further attempts.
 - **Renewal**: fundamentals certifications **don't expire**.

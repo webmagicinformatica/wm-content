@@ -35,7 +35,7 @@ Availability sets cost nothing extra. For new workloads, Microsoft recommends **
 
 **Azure Virtual Desktop** is a desktop and application virtualisation service that runs in Azure. Users connect to a full Windows desktop, or to individual apps, from almost any device: a Windows or Mac computer, a tablet, a phone or a web browser.
 
-- **Windows 11 and Windows 10 multi-session:** several users share one VM, which lowers cost.
+- **Windows 11 multi-session:** several users share one VM, which lowers cost.
 - **Central management and security:** company data stays in Azure, not on the user's device; Microsoft Entra ID and multifactor authentication protect sign-in.
 - Suits remote and hybrid workers, contractors, and staff who need specialised software.
 

@@ -14,7 +14,7 @@ An **availability zone** is a physically separate location within an Azure regio
 
 - A region that supports zones has **at least three** availability zones.
 - Not every region supports availability zones, and not every service in a zone-enabled region does. Check the documentation for your region and service.
-- Data moving between zones in a region can be charged, which is a small cost for a lot of resilience.
+- Azure doesn't charge for data moving between availability zones in the same region; data moving between regions is charged.
 
 ## Zonal and zone-redundant services
 
