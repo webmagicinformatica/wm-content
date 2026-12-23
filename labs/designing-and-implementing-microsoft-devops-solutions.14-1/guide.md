@@ -125,4 +125,4 @@ The first shows counts for 200 and 500, the second draws a chart, and the third 
 
 ## Clean up
 
-Delete the web app, its App Service plan, the availability test and `az401-ai` (and the Log Analytics workspace if you created one just for this lab). Keep the resource group.
+The next lab queries this data, so keep `az401-ai` and its Log Analytics workspace until you finish it. Then delete the web app, its App Service plan, the availability test, the alert rule and action group, `az401-ai`, and the workspace if you created it just for these labs. Keep the resource group.
