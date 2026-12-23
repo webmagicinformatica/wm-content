@@ -1,0 +1,326 @@
+[
+  {
+    "objective": "3.1.1 sharing AMIs",
+    "type": "multiple",
+    "prompt": "An encrypted AMI built in a central account must be used to launch instances in a workload account. The AMI's snapshots are encrypted with a customer managed KMS key. Which two steps are required? (Choose two.)",
+    "options": [
+      "Share the AMI with the workload account by adding its account ID to the AMI's launch permissions",
+      "Allow the workload account to use the KMS key in the key policy, and grant its users permission to use it",
+      "Make the AMI and its snapshots public, then remove public access after the instances are launched",
+      "Copy the AMI to the workload account with the default aws/ebs key from the central account",
+      "Create a VPC peering connection between the accounts so that the workload account can see the AMI"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "To launch from a shared encrypted AMI, the AMI's launch permissions must include the account, and the account must be allowed to use the customer managed key (in the key policy plus the account's own IAM policies). AMIs with encrypted snapshots can't be made public, the aws/ebs key can't be shared across accounts, and networking doesn't affect AMI access.",
+    "references": [
+      {
+        "title": "Share an AMI with specific AWS accounts",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/sharingamis-explicit.html"
+      },
+      {
+        "title": "Amazon EBS encryption",
+        "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.1.2 drift",
+    "type": "single",
+    "prompt": "Someone changed a security group's inbound rules directly in the console, although the group is managed by a CloudFormation stack. The team wants to find all such out-of-band changes in its stacks. What should they use?",
+    "options": [
+      "CloudFormation drift detection on the stacks",
+      "A CloudFormation change set for each stack",
+      "A stack policy on each of the production stacks",
+      "CloudFormation termination protection on the stacks"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Drift detection compares the actual configuration of supported resources with the stack template and reports properties that differ. Change sets preview template updates, stack policies limit which updates are allowed, and termination protection prevents deletion.",
+    "references": [
+      {
+        "title": "Detect unmanaged configuration changes to stacks and resources with drift detection",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.1.2 CreationPolicy",
+    "type": "single",
+    "prompt": "A CloudFormation stack launches an EC2 instance whose user data installs an application. The stack reports CREATE_COMPLETE before the installation finishes, and dependent resources fail. What should be used so that the stack waits until the installation succeeds?",
+    "options": [
+      "A CreationPolicy on the instance, with cfn-signal sent from the user data when installation succeeds",
+      "A DependsOn attribute on the instance that points at the dependent resources in the same template",
+      "A DeletionPolicy of Retain on the instance, so that the stack keeps it while installation finishes",
+      "A stack policy that blocks updates to the instance until its application installation has finished"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A CreationPolicy makes CloudFormation wait for a number of success signals within a timeout; the user data runs `cfn-signal` when the install succeeds, and the stack fails if no signal arrives. DependsOn only orders resource creation, and DeletionPolicy and stack policies don't affect creation.",
+    "references": [
+      {
+        "title": "CreationPolicy attribute",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-attribute-creationpolicy.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.1.2 stack protection",
+    "type": "single",
+    "prompt": "A production CloudFormation stack contains a database that must never be replaced or deleted by a stack update, while other resources in the stack may still be updated. What should be configured?",
+    "options": [
+      "A stack policy that denies Update:Replace and Update:Delete on the database resource",
+      "Termination protection on the stack together with a DeletionPolicy of Delete",
+      "An IAM policy that denies cloudformation:UpdateStack to every user and role",
+      "Drift detection on the stack, run on a schedule after every update to it"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A stack policy controls which update actions are allowed on which resources, so it can protect the database while allowing other updates. Termination protection only blocks stack deletion, denying UpdateStack blocks all updates, and drift detection only reports differences.",
+    "references": [
+      {
+        "title": "Prevent updates to stack resources",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/protect-stack-resources.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.1.3 quotas",
+    "type": "single",
+    "prompt": "A CloudFormation stack that launches 40 large instances fails with `You have requested more vCPU capacity than your current vCPU limit`. What should the operations team do?",
+    "options": [
+      "Request an increase to the On-Demand instances vCPU quota for that instance family in Service Quotas",
+      "Move the instances to a larger subnet with more free IP addresses in the same Availability Zone",
+      "Add a DependsOn attribute so that CloudFormation launches the instances one at a time instead",
+      "Grant the CloudFormation service role the ec2:RunInstances permission for all instance types"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "On-Demand instance limits are expressed in vCPUs per instance family group, and Service Quotas is where increases are requested (and where CloudWatch alarms on usage can be set). Subnet size, launch ordering and IAM permissions don't change the vCPU quota.",
+    "references": [
+      {
+        "title": "What is Service Quotas?",
+        "url": "https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html"
+      },
+      {
+        "title": "Troubleshoot Amazon EC2 instance launch issues",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/troubleshooting-launch.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.1.3 rollback failure",
+    "type": "single",
+    "prompt": "A CloudFormation stack is stuck in UPDATE_ROLLBACK_FAILED because a resource that the rollback needed was deleted manually outside CloudFormation. What should the team do to bring the stack back to a working state?",
+    "options": [
+      "Continue the update rollback, skipping the resource that can't be rolled back",
+      "Delete the stack's change sets, then run drift detection on the whole stack",
+      "Turn on termination protection, then run the same update again on the stack",
+      "Create a new stack policy that allows all actions, then retry the update"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "From UPDATE_ROLLBACK_FAILED you can continue the rollback (`continue-update-rollback`), fixing the cause or listing resources to skip, so the stack returns to UPDATE_ROLLBACK_COMPLETE. Change sets, drift detection, termination protection and stack policies don't release a failed rollback.",
+    "references": [
+      {
+        "title": "Troubleshooting CloudFormation",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/troubleshooting.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.1.4 Service Catalog",
+    "type": "single",
+    "prompt": "Application teams need to launch approved, pre-configured environments (a VPC, an Auto Scaling group and a database) without receiving IAM permissions to create those resources directly. Which service fits?",
+    "options": [
+      "AWS Service Catalog with a portfolio of products and a launch constraint role",
+      "AWS RAM with resource shares for each environment's underlying resources",
+      "AWS Config conformance packs deployed to each application team's account",
+      "IAM Identity Center permission sets with the AdministratorAccess policy"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Service Catalog lets administrators publish approved CloudFormation products in portfolios; a launch constraint role creates the resources, so end users only need permission to launch the product. RAM shares existing resources, conformance packs check compliance, and administrator access is the opposite of what is wanted.",
+    "references": [
+      {
+        "title": "What is AWS Service Catalog?",
+        "url": "https://docs.aws.amazon.com/servicecatalog/latest/adminguide/introduction.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.1.4 cross-Region AMI",
+    "type": "single",
+    "prompt": "A disaster recovery plan needs the application's AMI in us-west-2, but it was built in us-east-1. Instances in us-west-2 fail to launch with the AMI ID from us-east-1. What should the team do?",
+    "options": [
+      "Copy the AMI to us-west-2 and use the new AMI ID that the copy returns",
+      "Share the AMI with us-west-2 by adding the Region to its launch permissions",
+      "Create a VPC peering connection from the us-east-1 VPC to the us-west-2 VPC",
+      "Make the AMI public so that every Region can launch instances from the same ID"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "AMIs are Regional resources; copying one to another Region creates a new AMI with its own ID there. Launch permissions are shared with accounts, not Regions, networking doesn't move AMIs, and public AMIs are still Regional.",
+    "references": [
+      {
+        "title": "Copy an Amazon EC2 AMI",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/CopyingAMIs.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.1.5 blue/green",
+    "type": "single",
+    "prompt": "A team wants to release a new application version on new EC2 instances, test it, then switch all traffic at once and be able to switch back within seconds if a problem appears. Which deployment strategy fits?",
+    "options": [
+      "Blue/green, with a second environment and a listener or DNS switch",
+      "In-place rolling, updating 25% of the current instances at a time",
+      "All-at-once in place, updating every current instance in one step",
+      "Canary through a feature flag inside the existing application code"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Blue/green creates a separate environment with the new version; traffic is switched at the load balancer or DNS, and switching back is just as quick because the old environment still runs. Rolling and all-at-once change the existing instances, so going back needs another deployment, and a feature flag doesn't release new instances.",
+    "references": [
+      {
+        "title": "AWS CodeDeploy deployment configurations",
+        "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.1.5 AppConfig",
+    "type": "single",
+    "prompt": "A team wants to change a feature flag in a running application without redeploying code, roll the change out gradually over 20 minutes, and roll it back automatically if a CloudWatch alarm fires. What should they use?",
+    "options": [
+      "AWS AppConfig with a deployment strategy and a CloudWatch alarm monitor",
+      "Systems Manager Parameter Store with a parameter policy for expiration",
+      "AWS CloudFormation with a stack update that changes an environment variable",
+      "AWS Secrets Manager with automatic rotation on a 20-minute schedule"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "AppConfig deploys configuration and feature flags gradually using deployment strategies, validates them, and rolls back automatically when an associated alarm fires. Parameter Store stores values but doesn't roll them out gradually, stack updates redeploy resources, and Secrets Manager rotation is for credentials.",
+    "references": [
+      {
+        "title": "What is AWS AppConfig?",
+        "url": "https://docs.aws.amazon.com/appconfig/latest/userguide/what-is-appconfig.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.2.1 State Manager",
+    "type": "single",
+    "prompt": "Every EC2 instance in an account must always run the CloudWatch agent with the approved configuration. If someone stops the agent or an instance is launched without it, it must be fixed automatically within 30 minutes. What should be used?",
+    "options": [
+      "A Systems Manager State Manager association that applies the configuration every 30 minutes",
+      "A one-time Run Command invocation that installs the agent on all current instances",
+      "An EventBridge scheduled rule that sends an email to the team every 30 minutes",
+      "An AWS Config managed rule that records whether each instance has the agent installed"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "State Manager associations apply a desired configuration to targets on a schedule, including new instances that match the targets, so drift is corrected automatically. A one-time Run Command misses later changes and new instances, an email isn't a fix, and Config alone only reports.",
+    "references": [
+      {
+        "title": "AWS Systems Manager State Manager",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-state.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.2.2 EventBridge and S3",
+    "type": "single",
+    "prompt": "Several teams want to react to new objects in one S3 bucket: one team with a Lambda function, another with a Step Functions workflow, and a third with an SQS queue, each filtering on different object key patterns, and more teams later. What is the best approach?",
+    "options": [
+      "Turn on Amazon EventBridge notifications for the bucket and give each team an EventBridge rule",
+      "Create one S3 Event Notification with an SNS topic per team and overlapping prefix filters",
+      "Have each team poll the bucket with ListObjectsV2 every minute to find the new objects",
+      "Create a CloudTrail trail for the bucket and give each team access to its log files"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "With EventBridge turned on for the bucket, S3 sends events to the default bus, and each team can create its own rule with advanced filtering and many target types. S3 Event Notifications can't have overlapping filters for the same event type, polling is wasteful, and reading CloudTrail logs is slow and custom.",
+    "references": [
+      {
+        "title": "Using EventBridge with Amazon S3",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventBridge.html"
+      },
+      {
+        "title": "What is Amazon EventBridge?",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.2.1 Run Command",
+    "type": "multiple",
+    "prompt": "An engineer must run a shell command on 200 managed Linux instances right now to collect a configuration file's checksum, without opening SSH, and see the output for each instance. Which two Systems Manager features are involved? (Choose two.)",
+    "options": [
+      "Run Command with the AWS-RunShellScript document and tag targets",
+      "Command output sent to an S3 bucket or CloudWatch Logs for each instance",
+      "Session Manager port forwarding to each instance's port 22 in turn",
+      "Automation with an aws:approve step before the command runs on each instance",
+      "Patch Manager with a custom patch baseline that runs the command"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Run Command runs a document such as `AWS-RunShellScript` on targets chosen by tag or ID, with rate control, and its output can be viewed per instance or sent to S3 or CloudWatch Logs. Port forwarding to SSH defeats the goal, an approval step isn't needed, and Patch Manager is for patches.",
+    "references": [
+      {
+        "title": "AWS Systems Manager Run Command",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/run-command.html"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.1.6 Git-based deployment",
+    "type": "single",
+    "prompt": "A team keeps its CloudFormation templates in a Git repository. They want every merge to the main branch to update the production stack automatically, with no engineer running deployments from a laptop. What should they set up?",
+    "options": [
+      "CloudFormation Git sync for the stack, linked to the repository and branch through a connection",
+      "A cron job on an engineer's laptop that pulls the repository and runs deploy every hour",
+      "An S3 bucket with versioning that holds the templates, with a lifecycle rule for old versions",
+      "A Systems Manager Parameter Store parameter holding the template body for each stack"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "CloudFormation Git sync watches a branch in a connected Git repository (GitHub, GitLab, Bitbucket or Azure DevOps) and updates the stack when the template or deployment file changes; a CI/CD pipeline is another option. A laptop job is what the team wants to avoid, and versioned buckets or parameters store templates without deploying them.",
+    "references": [
+      {
+        "title": "What is AWS CloudFormation?",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html"
+      }
+    ],
+    "exam": 2
+  }
+]
