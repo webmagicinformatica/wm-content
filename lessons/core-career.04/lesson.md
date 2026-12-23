@@ -37,7 +37,7 @@ Following a tutorial is a fine way to learn. To turn it into evidence, make it y
 
 - **Change the app.** Use a different domain, data or purpose that you care about.
 - **Add a feature** the tutorial did not have, such as a health check endpoint, a test or a second environment.
-- **Explain why** you chose each tool. "I used GitHub Actions because the code already lives on GitHub and public repositories get hosted runners" is a decision. "The tutorial used it" is not.
+- **Explain why** you chose each tool. "I used GitHub Actions because the code already lives on GitHub and public repositories get free use of GitHub-hosted runners" is a decision. "The tutorial used it" is not.
 
 ## Small and finished beats large and broken
 

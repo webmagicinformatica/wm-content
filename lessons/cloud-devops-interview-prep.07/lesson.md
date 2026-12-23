@@ -1,6 +1,6 @@
 # Referrals and networking: messages that get replies
 
-You find a DevOps role at a product company in Hyderabad that fits your skills map well. You apply through the careers page, and the application joins hundreds of others in the applicant tracking system. Then you notice that a former classmate works on the platform team there. One short message to her could put your resume in front of a person instead of a filter. What you write in that message decides whether she replies.
+You find a DevOps role at a product company in Hyderabad that fits your skills map well. You apply through the careers page, and the application joins many others in the applicant tracking system. Then you notice that a former classmate works on the platform team there. One short message to her could put your resume in front of a person instead of a filter. What you write in that message decides whether she replies.
 
 ## Why referrals help
 

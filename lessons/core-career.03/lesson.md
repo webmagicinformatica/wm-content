@@ -75,7 +75,9 @@ Nothing in the new profile is invented. It simply uses the words recruiters sear
 4. Add one item to Featured, such as your best repository or portfolio site.
 5. Reorder your skills so the most relevant ones come first.
 6. Set a custom profile URL and check your location and open-to-work choices.
-7. Open your profile on your phone and read it from top to bottom. Nothing needs cleaning up; keep improving it as you finish projects.
+7. Open your profile on your phone and read it from top to bottom. Keep improving it as you finish projects.
+
+Nothing to clean up.
 
 ## Common mistakes
 

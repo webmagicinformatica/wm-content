@@ -33,9 +33,11 @@ The name matters: a repository named `<your-username>.github.io` publishes at th
    title: Asha Rao
    description: DevOps engineer in training
    theme: minima
+   header_pages:
+     - index.md
    ```
 
-   `minima` is a simple theme that GitHub Pages supports and that works well on phones.
+   `minima` is a simple theme that GitHub Pages supports and that works well on phones. `header_pages` keeps the menu to your home page, so the repository's README doesn't show up as a page link.
 
 4. Select **Commit changes...**, enter **Commit message:** `Add site config`, keep **Commit directly to the `main` branch**, and select **Commit changes**.
 5. Select **Add file > Create new file** again. **Name your file:** `index.md`

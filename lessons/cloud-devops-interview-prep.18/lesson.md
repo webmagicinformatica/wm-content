@@ -97,7 +97,7 @@ This is a guide, not a rule. Follow the interviewer's questions.
 ## Try it
 
 1. Open a terminal, such as a Codespace on your `devops-portfolio-app` repository.
-2. Run `dig example.com A +short` and note the address.
+2. Run `dig example.com A +short` and note the address. If `dig` is missing, install it first with `sudo apt-get update && sudo apt-get install -y dnsutils`.
 3. Run `curl -v https://example.com/ -o /dev/null`. Find the line where it connects, the TLS lines and certificate, and the `HTTP/` status line.
 4. Run `sudo ss -tlnp` and `df -h`, and say out loud what each column means.
 5. Nothing to clean up; stop the Codespace if you opened one.

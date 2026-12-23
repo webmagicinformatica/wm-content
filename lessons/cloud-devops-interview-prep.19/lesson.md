@@ -1,6 +1,6 @@
 # Cloud questions: identity, networks, compute, storage and cost
 
-An interviewer draws a box on the whiteboard: "This app server must stay private, but it still needs to download updates, and users reach it only through a load balancer. How would you build it?" Questions like this come up in almost every cloud and DevOps round. They test a handful of ideas that every provider shares under different names.
+An interviewer draws a box on the whiteboard: "This app server must stay private, but it still needs to download updates, and users reach it only through a load balancer. How would you build it?" Questions like this often come up in cloud and DevOps rounds. They test a handful of ideas that every provider shares under different names.
 
 The habit that works: explain the general idea first, then name the service on the provider the job uses. If you know one provider well, say so, and map the idea to the others.
 
@@ -19,7 +19,7 @@ The habit that works: explain the general idea first, then name the service on t
 ## Networks
 
 - A **virtual network** is your private address range in the cloud: a VPC on AWS and Google Cloud, a virtual network (VNet) on Azure. You split it into **subnets**.
-- A **public subnet** has a route to the internet through an internet gateway. A **private subnet** has no route in from the internet.
+- A **public subnet** has a route to the internet (through an internet gateway on AWS). A **private subnet** has no route in from the internet.
 - **Route tables** decide where traffic goes.
 - A **NAT gateway** lets private servers start connections out (for updates) and receive the replies, but nobody on the internet can start a connection to them. AWS has NAT gateway, Azure has NAT Gateway, Google Cloud has Cloud NAT.
 

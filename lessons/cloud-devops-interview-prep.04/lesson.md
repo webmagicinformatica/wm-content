@@ -78,7 +78,7 @@ One page suits most early-career resumes. Two pages are fine when you have sever
 
 ## Worked example: a fresher's page
 
-Karthik is a final-year student targeting junior DevOps roles. His page reads, top to bottom: name and contact with GitHub and LinkedIn links; a two-line summary; grouped skills; three projects with links (a containerised app with a pipeline, a monitoring stack, a Terraform example); a six-week internship with two bullets; one certification; his degree. It fits on one page and every tool listed appears in a project.
+Karthik is a final-year student targeting junior DevOps roles. His page reads, top to bottom: name and contact with GitHub and LinkedIn links; a two-line summary; grouped skills; three projects with links (a containerised app with a pipeline, a monitoring stack, a Terraform example); his degree; one certification; a six-week internship with two bullets. It fits on one page and every tool listed appears in a project.
 
 ## Try it
 

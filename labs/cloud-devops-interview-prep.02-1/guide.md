@@ -13,7 +13,7 @@
 
 1. Open `career-kit` on github.com and click **Add file > Create new file**.
 2. In **Name your file...**, type `resume.md`.
-3. Paste this skeleton. It uses the order for freshers and career switchers (projects before experience). If you have relevant cloud or DevOps experience, move the `## Experience` block above `## Projects`.
+3. Paste this skeleton. It uses the career-switcher order (projects before experience). If you are a fresher, move the `## Education` block up to sit right after `## Projects`. If you have relevant cloud or DevOps experience, move the `## Experience` block above `## Projects`.
 
 ```markdown
 # Your Name
