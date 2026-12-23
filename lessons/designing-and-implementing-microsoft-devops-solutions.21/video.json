@@ -1,0 +1,519 @@
+{
+  "course_slug": "designing-and-implementing-microsoft-devops-solutions",
+  "course_url": "https://webmagicinformatica.com/courses/designing-and-implementing-microsoft-devops-solutions",
+  "lesson_title": "Deploying containers, binaries and scripts to Azure from a pipeline",
+  "course_title": "Agentic DevOps Engineer Expert (AZ-401) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Deploying containers, binaries and scripts to Azure from a pipeline",
+    "description": "See how a pipeline deploys three kinds of output to Azure: container images through a registry to Azure Container Apps, App Service or Azure Kubernetes Service, zip packages to App Service, and Azure CLI or PowerShell scripts. Learn why images are tagged with the commit SHA, how to sign in without a stored secret, and how a smoke test proves each deployment worked.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/designing-and-implementing-microsoft-devops-solutions\n\nBrand: WebMagic Informatica\n\n#AZ401 #AzurePipelines #GitHubActions #WebMagicInformatica",
+    "tags": [
+      "deploy container to Azure Container Apps",
+      "AzureWebApp zip deploy",
+      "AzureCLI task",
+      "azure login OIDC",
+      "image tag commit SHA",
+      "Kubernetes environment Azure Pipelines",
+      "smoke test after deployment",
+      "AZ-401 exam",
+      "Azure DevOps",
+      "DevOps",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "az401-deploy-containers-binaries-scripts",
+    "title": "Deploying containers, binaries and scripts to Azure from a pipeline",
+    "subtitle": "Three lanes from one pipeline",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your build makes three things: a container image for the API, a zip file for the admin site, and an Azure CLI script that has to create a storage account first."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Each one reaches Azure a different way. Let's walk through all three lanes, and the checks that prove each deploy worked."
+      },
+      {
+        "id": "p1",
+        "scene": "pattern",
+        "emo": "calm",
+        "text": "Start with the pattern they share. Build once, and store the output: an image in a registry, or a zip as a pipeline artifact."
+      },
+      {
+        "id": "p2",
+        "scene": "pattern",
+        "emo": "calm",
+        "text": "Then sign in to Azure without a stored secret. In Azure Pipelines that's a service connection with workload identity federation."
+      },
+      {
+        "id": "p3",
+        "scene": "pattern",
+        "emo": "calm",
+        "text": "In GitHub Actions, the azure login action signs in with OpenID Connect, which needs the id-token write permission.",
+        "cap": "In GitHub Actions, azure/login signs in with OpenID Connect, which needs the id-token: write permission."
+      },
+      {
+        "id": "p4",
+        "scene": "pattern",
+        "emo": "calm",
+        "text": "Then deploy that exact output, and finish with a smoke test that calls the running app."
+      },
+      {
+        "id": "d1",
+        "scene": "lanes",
+        "emo": "calm",
+        "text": "Here are the three lanes. Containers: Docker at two builds and pushes the image, and a deploy step points Azure Container Apps at the new tag.",
+        "cap": "Here are the three lanes. Containers: Docker@2 builds and pushes the image, and a deploy step points Azure Container Apps at the new tag."
+      },
+      {
+        "id": "d2",
+        "scene": "lanes",
+        "emo": "calm",
+        "text": "Binaries: Azure Web App at one, or the web apps deploy action in GitHub, zip deploys a package to App Service.",
+        "cap": "Binaries: AzureWebApp@1, or azure/webapps-deploy in GitHub, zip deploys a package to App Service."
+      },
+      {
+        "id": "d3",
+        "scene": "lanes",
+        "emo": "calm",
+        "text": "Scripts: Azure CLI at two, Azure PowerShell, or the azure cli action run your commands already signed in, against a resource group.",
+        "cap": "Scripts: AzureCLI@2, Azure PowerShell, or azure/cli run your commands already signed in, against a resource group."
+      },
+      {
+        "id": "c1",
+        "scene": "containers",
+        "emo": "calm",
+        "text": "For containers, push to Azure Container Registry or GitHub Container Registry. For GitHub's registry, the built-in token can push when the job has packages write.",
+        "cap": "For containers, push to Azure Container Registry or GitHub Container Registry. For GitHub's registry, the built-in token can push when the job has packages: write."
+      },
+      {
+        "id": "c2",
+        "scene": "containers",
+        "emo": "calm",
+        "text": "Tag every image with something unique: the commit SHA, or the build number."
+      },
+      {
+        "id": "c3",
+        "scene": "containers",
+        "emo": "calm",
+        "text": "Never deploy latest to production. It changes under you, you can't tell which code is running, and a rollback has nothing fixed to return to."
+      },
+      {
+        "id": "c3b",
+        "scene": "containers",
+        "emo": "calm",
+        "text": "Then deploy that exact tag: update the container app, the App Service container setting, or the Kubernetes deployment."
+      },
+      {
+        "id": "c4",
+        "scene": "containers",
+        "emo": "calm",
+        "text": "For Azure Kubernetes Service, keep manifests or a Helm chart in the repository, and apply them from the pipeline with the Kubernetes manifest task or a helm upgrade step."
+      },
+      {
+        "id": "c5",
+        "scene": "containers",
+        "emo": "calm",
+        "text": "In Azure Pipelines, add the namespace as a Kubernetes resource on an environment. You get deployment history per namespace, and the environment's approvals and checks."
+      },
+      {
+        "id": "b1",
+        "scene": "binaries",
+        "emo": "calm",
+        "text": "For binaries, build the zip once and publish it as an artifact. Every stage deploys that same file."
+      },
+      {
+        "id": "b2",
+        "scene": "binaries",
+        "emo": "calm",
+        "text": "A deployment job in Azure Pipelines downloads the current run's artifacts automatically. In GitHub Actions, a later job uses the download artifact action.",
+        "cap": "A deployment job in Azure Pipelines downloads the current run's artifacts automatically. In GitHub Actions, a later job uses actions/download-artifact."
+      },
+      {
+        "id": "b3",
+        "scene": "binaries",
+        "emo": "calm",
+        "text": "For scripts, make them safe to run twice: create or update, rather than fail when the resource already exists."
+      },
+      {
+        "id": "w1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's a worked example in GitHub Actions. After checkout, azure login signs in with OIDC, using a client ID, tenant ID and subscription ID. No secret is stored.",
+        "cap": "Here's a worked example in GitHub Actions. After checkout, azure/login signs in with OIDC, using a client ID, tenant ID and subscription ID. No secret is stored."
+      },
+      {
+        "id": "w2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Next, it signs in to the registry, builds the image, and pushes it with the commit SHA as the tag."
+      },
+      {
+        "id": "w3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Then the Azure CLI step updates the container app to run that exact image."
+      },
+      {
+        "id": "w4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Finally, curl calls the health endpoint with retries, and fails the job if the app doesn't answer."
+      },
+      {
+        "id": "w5",
+        "scene": "example",
+        "emo": "calm",
+        "text": "For this to work, the managed identity behind that client ID needs a role that can push to the registry and update the container app."
+      },
+      {
+        "id": "v1",
+        "scene": "verify",
+        "emo": "calm",
+        "text": "A green deploy step only tells you the upload worked. It doesn't tell you the app is healthy."
+      },
+      {
+        "id": "v2",
+        "scene": "verify",
+        "emo": "calm",
+        "text": "So call a health endpoint and a key page after every deploy, and fail the stage if they don't answer."
+      },
+      {
+        "id": "v3",
+        "scene": "verify",
+        "emo": "calm",
+        "text": "Then watch Application Insights and Azure Monitor alerts for a while before you promote to the next stage."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A production rollback fails because nobody can tell which image was running before. What should the pipeline have done?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The answer is B. Tag each image with the commit SHA or build number, and deploy that tag. Then the previous version is always one known tag away."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "To recap: containers go to a registry, then to Container Apps, App Service or Kubernetes."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Zip packages are built once and deployed with Azure Web App at one or the web apps deploy action.",
+        "cap": "Zip packages are built once and deployed with AzureWebApp@1 or azure/webapps-deploy."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Scripts run signed in through a service connection or OIDC, with no stored secret."
+      },
+      {
+        "id": "r4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And every deploy ends with a smoke test against a health endpoint."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at database changes in a pipeline: DACPAC, migrations and safe rollouts.",
+        "say": "Next, we'll look at database changes in a pipeline: dack pack, migrations and safe rollouts."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Deploying containers, binaries and scripts to Azure",
+        "items": [
+          "Three lanes from one pipeline"
+        ],
+        "cues": []
+      },
+      {
+        "id": "pattern",
+        "template": "bullets",
+        "title": "One pattern for every lane",
+        "items": [
+          "**Build once**, store the output",
+          "Sign in with **no stored secret**",
+          "Deploy the **exact** output",
+          "Finish with a **smoke test**"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "Build",
+            "action": "show",
+            "item": 0
+          },
+          {
+            "line": "p2",
+            "keyword": "secret",
+            "action": "show",
+            "item": 1
+          },
+          {
+            "line": "p4",
+            "keyword": "exact",
+            "action": "show",
+            "item": 2
+          },
+          {
+            "line": "p4",
+            "keyword": "smoke",
+            "action": "show",
+            "item": 3
+          }
+        ]
+      },
+      {
+        "id": "lanes",
+        "template": "diagram",
+        "title": "Three lanes into Azure",
+        "items": [
+          "Pipeline -> Azure Container Apps: Docker@2 then deploy",
+          "Pipeline -> Azure App Service: AzureWebApp@1",
+          "Pipeline -> Resource group: AzureCLI@2 or azure/cli"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "Containers",
+            "action": "show",
+            "item": 0
+          },
+          {
+            "line": "d2",
+            "keyword": "Binaries",
+            "action": "show",
+            "item": 1
+          },
+          {
+            "line": "d3",
+            "keyword": "Scripts",
+            "action": "show",
+            "item": 2
+          }
+        ]
+      },
+      {
+        "id": "containers",
+        "template": "bullets",
+        "title": "Containers: registry, tag, deploy",
+        "items": [
+          "**Azure Container Registry** or GHCR",
+          "Tag with the **commit SHA** or build number",
+          "Never `latest` in **production**",
+          "**Azure Kubernetes Service**: manifests or Helm",
+          "Kubernetes **resource** on an environment"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "Registry",
+            "action": "show",
+            "item": 0
+          },
+          {
+            "line": "c2",
+            "keyword": "SHA",
+            "action": "show",
+            "item": 1
+          },
+          {
+            "line": "c3",
+            "keyword": "latest",
+            "action": "show",
+            "item": 2
+          },
+          {
+            "line": "c4",
+            "keyword": "Helm",
+            "action": "show",
+            "item": 3
+          },
+          {
+            "line": "c5",
+            "keyword": "resource",
+            "action": "show",
+            "item": 4
+          }
+        ]
+      },
+      {
+        "id": "binaries",
+        "template": "bullets",
+        "title": "Binaries and scripts",
+        "items": [
+          "Build the **zip** once, deploy it everywhere",
+          "Deployment jobs **download** artifacts",
+          "Scripts safe to **run twice**"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "zip",
+            "action": "show",
+            "item": 0
+          },
+          {
+            "line": "b2",
+            "keyword": "downloads",
+            "action": "show",
+            "item": 1
+          },
+          {
+            "line": "b3",
+            "keyword": "twice",
+            "action": "show",
+            "item": 2
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "Worked example: a container to Container Apps",
+        "items": [
+          "**OIDC** sign-in, no secret",
+          "Tag = **commit SHA**"
+        ],
+        "code": "- uses: azure/login@v2\n  with:\n    client-id: ${{ vars.AZURE_CLIENT_ID }}\n    tenant-id: ${{ vars.AZURE_TENANT_ID }}\n    subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}\n\n- run: |\n    az acr login --name octoacr\n    docker build -t octoacr.azurecr.io/octo-app:${{ github.sha }} .\n    docker push octoacr.azurecr.io/octo-app:${{ github.sha }}\n\n- uses: azure/cli@v2\n  with:\n    inlineScript: |\n      az containerapp update --name octo-app --resource-group rg-octo \\\n        --image octoacr.azurecr.io/octo-app:${{ github.sha }}\n\n- run: curl --fail --retry 5 https://octo-app.example.com/health",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "OIDC",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "pushes",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "updates",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "health",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "verify",
+        "template": "bullets",
+        "title": "Verify after every deploy",
+        "items": [
+          "Green step = **upload** worked",
+          "Call a **health endpoint**, fail if silent",
+          "Watch **Application Insights** and alerts"
+        ],
+        "cues": [
+          {
+            "line": "v1",
+            "keyword": "upload",
+            "action": "show",
+            "item": 0
+          },
+          {
+            "line": "v2",
+            "keyword": "health",
+            "action": "show",
+            "item": 1
+          },
+          {
+            "line": "v3",
+            "keyword": "Application",
+            "action": "show",
+            "item": 2
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A rollback fails: nobody knows which image ran before. What should the pipeline have done?",
+        "items": [
+          "Pushed every image with the tag latest",
+          "Tagged images with the commit SHA or build number",
+          "Rebuilt the image again during each rollback",
+          "Kept one registry for each environment"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "answer",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Images: registry, then **Container Apps**, App Service or AKS",
+          "Zip packages built **once**",
+          "Scripts signed in with **no secret**",
+          "Every deploy ends with a **smoke test**"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "registry",
+            "action": "show",
+            "item": 0
+          },
+          {
+            "line": "r2",
+            "keyword": "once",
+            "action": "show",
+            "item": 1
+          },
+          {
+            "line": "r3",
+            "keyword": "Scripts",
+            "action": "show",
+            "item": 2
+          },
+          {
+            "line": "r4",
+            "keyword": "smoke",
+            "action": "show",
+            "item": 3
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Next: database changes in a pipeline",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
