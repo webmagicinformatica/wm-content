@@ -41,7 +41,7 @@ With a **provisioned** deployment you reserve throughput, measured in **provisio
 
 ## Batch: cheap and patient
 
-A **batch** deployment takes a file of many requests, processes them asynchronously and returns the results within a **24-hour target**, at about **50% of the standard price**. Nobody waits for an answer, so it suits overnight jobs, and it is the wrong choice when a person is waiting in a chat window: classifying, summarising or translating large collections of documents.
+A **batch** deployment takes a file of many requests, processes them asynchronously and returns the results within a **24-hour target**, at about **50% of the standard price**. Nobody waits for each answer, so it suits overnight work such as classifying, summarising or translating large collections of documents. It is the wrong choice when a person is waiting in a chat window.
 
 ## Worked example
 

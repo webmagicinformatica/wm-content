@@ -103,7 +103,7 @@ What it does:
 
 **If it fails:**
 
-- **401 or 403**: your account lacks a role. In the Azure portal, open the Foundry resource in `rg-ai901-labs`, select **Access control (IAM)** > **Add** > **Add role assignment**, choose **Foundry User**, add your account under **Members**, then **Review + assign**. Wait a few minutes and try again.
+- **401 or 403**: your account lacks a role. In the Azure portal, open the Foundry resource in `rg-ai901-labs`, select **Access control (IAM)** > **Add** > **Add role assignment**, choose **Foundry User**, add your account under **Members**, then **Review + assign**. Wait a few minutes and try again. Assigning roles needs **Owner** (or **User Access Administrator**); with only Contributor, ask the subscription owner.
 - **404**: check `echo $PROJECT_ENDPOINT $AGENT_NAME` against the portal.
 - **KeyError**: run the `export` lines again in this session.
 

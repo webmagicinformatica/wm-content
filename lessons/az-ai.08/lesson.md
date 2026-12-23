@@ -92,7 +92,7 @@ Both routes use the same `responses.create` call. The Foundry SDK route adds Ent
 
 ## What replaced what
 
-The **Responses API** is the current way to call models and agents. The older **Assistants API** (threads and runs) and the `azure-ai-inference` package were retired in August 2026, and new code shouldn't use older Chat Completions samples either. If you find a tutorial that uses them, treat it as out of date.
+The **Responses API** is the current way to call models and agents. The older **Assistants API** (threads and runs) and the `azure-ai-inference` package were retired in August 2026. The Chat Completions API still works with many models, but new code should use the Responses API. If you find a tutorial that uses them, treat it as out of date.
 
 ## Try it
 

@@ -26,7 +26,7 @@
    pip install "azure-ai-projects>=2.3.0" azure-identity openai
    ```
 
-   The prompt now starts with `(.venv)`, and pip ends with `Successfully installed ...`. If you come back to Cloud Shell later, run `cd ~/chat-client && source .venv/bin/activate` again.
+   The prompt now starts with `(.venv)`, and pip ends with `Successfully installed ...`. An ephemeral Cloud Shell session doesn't keep files: if the session ends (for example after about 20 minutes without activity), the folder is gone and you repeat these commands. Within the same session, run `cd ~/chat-client && source .venv/bin/activate` to get back.
 
 ## 2. Set the endpoint and deployment name
 
@@ -74,7 +74,7 @@
 
 **If it fails:**
 
-- **401 or 403**: your account lacks a role on the Foundry resource. In the Azure portal, open the Foundry resource in `rg-ai901-labs`, select **Access control (IAM)** > **Add** > **Add role assignment**, choose **Foundry User**, select **Next**, add your own account under **Members**, then **Review + assign**. Wait a few minutes and run it again.
+- **401 or 403**: your account lacks a role on the Foundry resource. In the Azure portal, open the Foundry resource in `rg-ai901-labs`, select **Access control (IAM)** > **Add** > **Add role assignment**, choose **Foundry User**, select **Next**, add your own account under **Members**, then **Review + assign**. Wait a few minutes and run it again. Assigning roles needs **Owner** (or **User Access Administrator**); with only Contributor, ask the subscription owner to assign the role for you.
 - **404**: the endpoint or `MODEL_DEPLOYMENT` is wrong. Check both with `echo $PROJECT_ENDPOINT $MODEL_DEPLOYMENT`.
 - **KeyError**: an environment variable isn't set in this session. Run the `export` lines again.
 
@@ -148,4 +148,4 @@ You are done when `chat.py`:
 
 ## Clean up
 
-Nothing new to delete in Azure: the app uses your existing deployment. If you like, delete the folder with `rm -rf ~/chat-client`, or keep it to reuse the virtual environment in the agent client lab. Keep the Foundry project and the gpt-5.4-mini deployment for the next labs.
+Nothing new to delete in Azure: the app uses your existing deployment. If you like, delete the folder with `rm -rf ~/chat-client`. In an ephemeral session it disappears when the session ends anyway; the agent client lab shows how to recreate it. Keep the Foundry project and the gpt-5.4-mini deployment for the next labs.
