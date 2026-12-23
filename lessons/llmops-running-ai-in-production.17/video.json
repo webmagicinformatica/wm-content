@@ -1,0 +1,437 @@
+{
+  "course_slug": "llmops-running-ai-in-production",
+  "course_url": "https://webmagicinformatica.com/courses/llmops-running-ai-in-production",
+  "lesson_title": "Evals in CI: gating prompt and model changes",
+  "course_title": "LLMOps: Running AI in Production",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Evals in CI: gating prompt and model changes | LLMOps: Running AI in Production",
+    "description": "Evals belong in CI, running on every pull request that touches prompts, model config, retrieval data or code. This lesson covers smoke and full suites, gates on pass rates per tag and must-refuse cases, how to handle non-determinism with thresholds, keeping keys in CI secrets, and a GitHub Actions job that runs promptfoo against a local model.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/llmops-running-ai-in-production\n\nBrand: WebMagic Informatica\n\n#LLMOps #GitHubActions #WebMagicInformatica",
+    "tags": [
+      "evals in CI",
+      "LLM CI/CD",
+      "promptfoo GitHub Actions",
+      "eval gate",
+      "prompt regression testing",
+      "non-deterministic tests",
+      "Ollama service container",
+      "LLMOps",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "llmops-evals-in-ci",
+    "subtitle": "Run evals on every change and block the ones that make quality worse",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A teammate opens a pull request that tidies the helpdesk prompt and removes one line about refusing off-topic questions. The code review looks fine. Nobody notices the missing rule."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "An eval suite running in CI would notice, in minutes, before the change is merged. Here is how to set that gate up so it is useful, affordable and not flaky.",
+        "say": "An eval suite running in C I would notice, in minutes, before the change is merged. Here is how to set that gate up so it is useful, affordable and not flaky."
+      },
+      {
+        "id": "w1",
+        "scene": "when",
+        "emo": "calm",
+        "text": "First, decide when the suite runs. Run it on pull requests that touch anything that changes answers: prompts, model configuration, retrieval data, and the application code."
+      },
+      {
+        "id": "w2",
+        "scene": "when",
+        "emo": "calm",
+        "text": "A change to the help articles is a change to the system under test, just like a code change. So is a new temperature setting."
+      },
+      {
+        "id": "w3",
+        "scene": "when",
+        "emo": "calm",
+        "text": "Run it on the pull request itself, not after the merge, so the author sees the result while the change is still fresh."
+      },
+      {
+        "id": "s1",
+        "scene": "suites",
+        "emo": "calm",
+        "text": "Then split the suite in two. A small smoke set runs on every pull request. It covers the critical cases and finishes in minutes."
+      },
+      {
+        "id": "s2",
+        "scene": "suites",
+        "emo": "calm",
+        "text": "The full set runs nightly, or before a release. It is slower and costs more, so it doesn't block every small change."
+      },
+      {
+        "id": "s3",
+        "scene": "suites",
+        "emo": "calm",
+        "text": "Many teams also run the full suite on any pull request that changes the model, because a model change affects every case."
+      },
+      {
+        "id": "g1",
+        "scene": "gates",
+        "emo": "calm",
+        "text": "Next, the gates: the rules that decide whether the check passes. Start with a minimum pass rate overall."
+      },
+      {
+        "id": "g2",
+        "scene": "gates",
+        "emo": "calm",
+        "text": "Add a minimum per critical tag, so a good average can't hide a weak area. And allow no new failures on must-refuse cases at all."
+      },
+      {
+        "id": "g3",
+        "scene": "gates",
+        "emo": "calm",
+        "text": "Finally, add budgets for latency and cost per answer, so a change that doubles the tokens fails even when its answers are good."
+      },
+      {
+        "id": "n1",
+        "scene": "nondet",
+        "emo": "calm",
+        "text": "Model outputs vary between runs, so CI needs care, or the check becomes flaky and people stop trusting it.",
+        "say": "Model outputs vary between runs, so C I needs care, or the check becomes flaky and people stop trusting it."
+      },
+      {
+        "id": "n2",
+        "scene": "nondet",
+        "emo": "calm",
+        "text": "Use a low temperature for eval runs. For cases known to be flaky, run several samples and score the majority."
+      },
+      {
+        "id": "n3",
+        "scene": "nondet",
+        "emo": "calm",
+        "text": "And use thresholds rather than all-or-nothing rules. Requiring every single case to pass every time will fail for reasons that have nothing to do with your change."
+      },
+      {
+        "id": "n4",
+        "scene": "nondet",
+        "emo": "calm",
+        "text": "And keep a list of flaky cases. Fix their scorers or their labels, instead of re-running the job until it turns green."
+      },
+      {
+        "id": "c1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Here is the shape of a workflow in GitHub Actions. It runs on pull requests that change the helpdesk code, its config or the evals."
+      },
+      {
+        "id": "c2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Ollama runs as a service container, so the job can pull a small model and test against it, with no API key and no token bill."
+      },
+      {
+        "id": "c3",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Then promptfoo runs the smoke suite. A failed gate fails the job, and the pull request shows a red check.",
+        "say": "Then prompt foo runs the smoke suite. A failed gate fails the job, and the pull request shows a red check."
+      },
+      {
+        "id": "c4",
+        "scene": "code",
+        "emo": "calm",
+        "text": "If you test against a hosted provider instead, keep its key in the CI system's encrypted secrets. Never put keys in the repository, and use a small, cheap model for smoke tests.",
+        "say": "If you test against a hosted provider instead, keep its key in the C I system's encrypted secrets. Never put keys in the repository, and use a small, cheap model for smoke tests."
+      },
+      {
+        "id": "p1",
+        "scene": "publish",
+        "emo": "calm",
+        "text": "Last, publish the results where reviewers look: in the pull request itself."
+      },
+      {
+        "id": "p2",
+        "scene": "publish",
+        "emo": "calm",
+        "text": "A good summary reads like this: evals, forty-six of fifty passed, refuse cases ten of ten. Reviewers can see what changed without opening a dashboard.",
+        "cap": "A good summary reads like this: evals, 46/50 passed, refuse cases 10/10. Reviewers can see what changed without opening a dashboard."
+      },
+      {
+        "id": "p3",
+        "scene": "publish",
+        "emo": "calm",
+        "text": "When the teammate removes the refusal line, the refuse cases drop, the gate fails, and the pull request is blocked until the rule is back."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Your eval gate requires all fifty cases to pass on every run, and it fails randomly about once a week. What is the better design?",
+        "cap": "Quick question. Your eval gate requires all 50 cases to pass on every run, and it fails randomly about once a week. What is the better design?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Use thresholds: a minimum pass rate overall and per critical tag, zero failures on must-refuse cases, low temperature, and several samples for flaky cases."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, run evals on pull requests that touch prompts, model config, retrieval data or code: a smoke set every time, the full set nightly."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Gate on pass rates overall and per tag, zero must-refuse failures, and latency and cost budgets."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Handle non-determinism with low temperature, samples and thresholds; keep keys in CI secrets; and publish results in the pull request.",
+        "say": "Handle non-determinism with low temperature, samples and thresholds; keep keys in C I secrets; and publish results in the pull request."
+      },
+      {
+        "id": "o9",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at monitoring and observability: metrics, logs and traces."
+      }
+    ],
+    "title": "Evals in CI: gating prompt and model changes"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Evals in CI: gating prompt and model changes",
+        "items": [
+          "Block changes that make quality worse"
+        ],
+        "cues": []
+      },
+      {
+        "id": "when",
+        "template": "bullets",
+        "title": "When evals run",
+        "items": [
+          "Pull requests touching **prompts**",
+          "**Model config** and parameters",
+          "**Retrieval data** and code"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "prompts",
+            "action": "show"
+          },
+          {
+            "line": "w1",
+            "keyword": "model",
+            "action": "show"
+          },
+          {
+            "line": "w1",
+            "keyword": "retrieval",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "suites",
+        "template": "compare",
+        "title": "Smoke suite vs full suite",
+        "items": [
+          "Smoke suite | Full suite",
+          "Every pull request | Nightly or before release",
+          "Critical cases | The whole dataset",
+          "Minutes | Slower and costlier"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "every",
+            "action": "show"
+          },
+          {
+            "line": "s1",
+            "keyword": "critical",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "slower",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "gates",
+        "template": "bullets",
+        "title": "Gates",
+        "items": [
+          "Minimum **pass rate** overall",
+          "Minimum per **critical tag**",
+          "**Zero** must-refuse failures",
+          "**Latency** and **cost** budgets"
+        ],
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "pass",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "critical",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "no",
+            "action": "show"
+          },
+          {
+            "line": "g3",
+            "keyword": "budgets",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "nondet",
+        "template": "bullets",
+        "title": "Handling non-determinism",
+        "items": [
+          "**Low temperature** for evals",
+          "**Several samples** for flaky cases",
+          "**Thresholds**, not all-or-nothing"
+        ],
+        "cues": [
+          {
+            "line": "n2",
+            "keyword": "low",
+            "action": "show"
+          },
+          {
+            "line": "n2",
+            "keyword": "several",
+            "action": "show"
+          },
+          {
+            "line": "n3",
+            "keyword": "thresholds",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "A smoke eval job in GitHub Actions",
+        "items": [
+          "**Ollama** service: no API key",
+          "Hosted keys only in **CI secrets**"
+        ],
+        "code": "on:\n  pull_request:\n    paths: [\"helpdesk/**\", \"config/**\", \"evals/**\"]\n\njobs:\n  evals:\n    runs-on: ubuntu-latest\n    services:\n      ollama:\n        image: ollama/ollama\n        ports: [\"11434:11434\"]\n\n    steps:\n      - uses: actions/checkout@v5\n      - run: docker exec ${{ job.services.ollama.id }} ollama pull qwen2.5:0.5b\n      - run: npx promptfoo@latest eval -c evals/promptfooconfig.yaml",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "pull",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "Ollama",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "promptfoo",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "publish",
+        "template": "diagram",
+        "title": "Results in the pull request",
+        "items": [
+          "Pull request -> Evals check: 46/50, refuse 10/10",
+          "Prompt without refusal rule -> Evals check -> Blocked: refuse cases drop"
+        ],
+        "cues": [
+          {
+            "line": "p2",
+            "keyword": "summary",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "removes",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "An all-50-must-pass gate fails randomly once a week. Better design?",
+        "items": [
+          "Remove the eval gate from CI entirely",
+          "Thresholds per tag, zero refuse failures, samples",
+          "Raise the temperature to vary answers",
+          "Re-run the job until it turns green"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "thresholds",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**Smoke set** per pull request, **full set** nightly",
+          "Gate on **pass rates**, refuse cases, budgets",
+          "**Thresholds**, secrets in CI, results in the PR"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "smoke",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "gate",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "non-determinism",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: monitoring and observability"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}
