@@ -1,0 +1,260 @@
+[
+  {
+    "exam": 2,
+    "objective": "1.3 Tracing: finding the slow call",
+    "type": "single",
+    "prompt": "Checkout requests became slow, and the 99th percentile latency of the checkout service is rising. Checkout calls five downstream services for each request, and each of them shows a normal average latency. The team needs to find which downstream call is slow in the affected requests. Which signal is designed to answer this?",
+    "options": [
+      "Distributed traces, whose spans show the timing of each downstream call within one request",
+      "Per-service request counters, which show how many calls each downstream service handled",
+      "Checkout's application logs, sampled at one plain-text line for every hundred requests",
+      "Node exporter host metrics, which show CPU and memory use on each downstream machine"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **trace** records one request as a tree of spans with start times and durations, so the waterfall of a slow checkout request shows directly which downstream call took the time, even when that service's averages look normal.\n\n- Request counters show volume, not which call delayed a particular request.\n- Sampled plain-text logs without trace context cannot reliably tie downstream timings to one request.\n- Host resource metrics describe machines, not the path of a single request.",
+    "references": [
+      {
+        "title": "Traces (OpenTelemetry)",
+        "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.1 Metrics: the four golden signals",
+    "type": "single",
+    "prompt": "An image-processing service accepts jobs into an internal queue that is handled by a fixed pool of 32 workers. The team graphs the number of queued jobs and the share of busy workers, and wants to alert before the service becomes overloaded. In the four golden signals, which signal do these measurements represent?",
+    "options": [
+      "Saturation",
+      "Traffic",
+      "Latency",
+      "Errors"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Saturation** describes how full a service is, with emphasis on its most constrained resource; a growing queue and a pool of workers that is nearly all busy are classic saturation measures and often predict trouble before latency rises.\n\n- Traffic is the demand placed on the system, such as jobs or requests received per second, not how much of the capacity is used.\n- Latency is the time taken to serve a request; queue length can cause it but is not the same measurement.\n- Errors count failed requests, which these measurements do not record.",
+    "references": [
+      {
+        "title": "Monitoring distributed systems: the four golden signals (Google SRE book)",
+        "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.2 Logs and events vs metrics",
+    "type": "multiple",
+    "prompt": "A team is deciding what to record as Prometheus metrics and what to record as log events for a database-backed web service. They want metrics for aggregate trends and alerts, and logs for detail about individual occurrences. Which two items are better recorded as log events than as Prometheus metrics? (Choose two.)",
+    "options": [
+      "The full SQL statement and parameters of each query that took over two seconds",
+      "The stack trace of each unhandled exception, with the request that triggered it",
+      "The number of HTTP requests served, broken down by method and status code",
+      "The resident memory used by the process, sampled at each scrape of the service",
+      "The distribution of request durations, grouped into a fixed set of buckets"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "**Logs** record individual events with arbitrary detail, such as the text of a slow query or a stack trace, which are unique per occurrence and would be unbounded if used as metric labels. **Metrics** are numeric values aggregated over time with a bounded set of labels.\n\n- Requests by method and status code is a counter with a small, bounded set of label values: a typical metric.\n- Process memory is a gauge sampled at each scrape, which is exactly what metrics are for.\n- A request duration distribution with fixed buckets is a histogram metric and supports percentile queries in PromQL.",
+    "references": [
+      {
+        "title": "Instrumentation best practices",
+        "url": "https://prometheus.io/docs/practices/instrumentation/"
+      },
+      {
+        "title": "Observability primer (OpenTelemetry)",
+        "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.3 Tracing: sampling",
+    "type": "single",
+    "prompt": "A company records distributed traces for a high-traffic API. Storing every trace is too expensive, so it plans to keep only a fraction. The requirement is to keep every trace that contains an error or is slower than two seconds, plus a small random share of the rest. Which sampling approach meets this requirement?",
+    "options": [
+      "Tail sampling in a collector, after all spans of a trace have arrived",
+      "Head sampling in each SDK, decided at random when the root span starts",
+      "Head sampling in each SDK, decided from the HTTP method of the request",
+      "Fixed-rate sampling in the backend, keeping one trace in every hundred"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Tail sampling** makes the keep-or-drop decision after the spans of a trace have been collected, so it can look at the whole trace, including errors and total duration, and keep all the interesting traces plus a random share of the rest.\n\n- Random head sampling decides when the root span starts, before anyone knows whether the request will fail or be slow, so it drops many error traces.\n- Head sampling on the HTTP method is still decided before the outcome is known.\n- Keeping one trace in a hundred is blind to errors and latency, so most failing traces would be lost.",
+    "references": [
+      {
+        "title": "Sampling (OpenTelemetry)",
+        "url": "https://opentelemetry.io/docs/concepts/sampling/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.3 Tracing: spans, attributes and events",
+    "type": "single",
+    "prompt": "A developer is instrumenting a function that loads a product from a cache and falls back to the database. Inside the function's span, she wants to record the exact moment a cache miss happened, together with the cache key, so it appears on the span's timeline in the tracing UI. What should she add to the span?",
+    "options": [
+      "A span event named `cache_miss` with the cache key as an attribute",
+      "A span attribute `cache_miss=true` set on the span when it is created",
+      "A new trace with its own trace ID that starts at the moment of the miss",
+      "A baggage entry `cache_miss` that is propagated to downstream services"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **span event** is a named, timestamped record inside a span, with its own attributes, so it marks a precise moment on the span's timeline, which is what the developer wants.\n\n- A span attribute describes the span as a whole and has no timestamp of its own, so it cannot show when the miss happened.\n- Starting a new trace breaks the connection to the request; the miss would no longer appear inside the original span.\n- Baggage carries key-value context to downstream services; it is not recorded as a point on the span's timeline.",
+    "references": [
+      {
+        "title": "Traces: span events and attributes (OpenTelemetry)",
+        "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.3 Tracing: context propagation",
+    "type": "multiple",
+    "prompt": "A developer inspects an HTTP request between two services instrumented with OpenTelemetry and finds the header `traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01`. Which two pieces of information does this header carry to the downstream service? (Choose two.)",
+    "options": [
+      "The trace ID shared by every span of the request across all services",
+      "The span ID of the calling span, which becomes the parent of the next span",
+      "The name of the calling service and the HTTP route it was handling",
+      "The duration of the calling span so far, in microseconds since it started",
+      "The user ID and tenant of the caller, for use as attributes downstream"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "The W3C Trace Context `traceparent` header has four fields: version (`00`), the 16-byte **trace ID**, the 8-byte **parent ID** (the span ID of the caller's span) and trace flags (`01` means sampled). The receiving service starts its span in the same trace, with the caller's span as parent.\n\n- Service names and routes are span or resource attributes sent to the tracing backend, not propagated in `traceparent`.\n- A span's duration is recorded when it ends and is never propagated.\n- Application context such as a user or tenant can travel in the separate `baggage` header, not in `traceparent`.",
+    "references": [
+      {
+        "title": "Context propagation (OpenTelemetry)",
+        "url": "https://opentelemetry.io/docs/concepts/context-propagation/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.4 Push vs pull: network boundaries",
+    "type": "single",
+    "prompt": "A retailer runs services in 50 stores. Each store network allows outgoing HTTPS connections but blocks all incoming connections, so the central Prometheus server cannot scrape store targets. The team wants metrics from every store in central storage with minimal resources in each store and without the Pushgateway. What should they do?",
+    "options": [
+      "Run Prometheus in agent mode in each store and `remote_write` to central storage",
+      "Run a federation job on the central server that scrapes each store's targets",
+      "Raise `scrape_timeout` on the central server so the scrapes can reach the stores",
+      "Run Alertmanager in each store and forward its notifications to the central server"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Agent mode** (`--agent`) runs a lightweight Prometheus that scrapes local targets and forwards the samples with **remote write**, without local querying or long-term storage. Because the store opens the outgoing connection, it works through a firewall that only allows outbound traffic; the central side can be a Prometheus server with the remote-write receiver enabled or another remote-write-compatible store.\n\n- Federation is still a pull from the central server, which the store firewall blocks.\n- A longer scrape timeout does not help when the connection is refused outright.\n- Alertmanager routes alert notifications; it does not collect or forward metrics.",
+    "references": [
+      {
+        "title": "Prometheus agent mode",
+        "url": "https://prometheus.io/docs/prometheus/latest/prometheus_agent/"
+      },
+      {
+        "title": "Remote write tuning",
+        "url": "https://prometheus.io/docs/practices/remote_write/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.5 Service discovery: target address from metadata",
+    "type": "single",
+    "prompt": "Pods in a Kubernetes cluster serve metrics on different ports, and each pod records its metrics port in the annotation `prometheus.io/port`. With pod-role Kubernetes discovery, many targets are scraped on the wrong port and fail. How should the team make every target use the annotated port?",
+    "options": [
+      "Add a `relabel_configs` rule with `action: replace` that combines `__address__` and the port annotation's meta label into `__address__`",
+      "Add a `metric_relabel_configs` rule that rewrites the `instance` label to use the port from the annotation",
+      "Add `params: {port: [...]}` to the scrape job so that Prometheus appends the annotated port to each scrape URL",
+      "Add `honor_labels: true` so that each pod's annotation can override the port Prometheus discovered for it"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The scrape address of a target is the `__address__` label, and **target relabeling** (`relabel_configs`) can rewrite it before the scrape. A `replace` rule with `source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]`, `regex: ([^:]+)(?::\\d+)?;(\\d+)` and `replacement: $1:$2` sets each target to its annotated port.\n\n- `metric_relabel_configs` runs after the scrape, so the wrong port has already been used; changing `instance` only renames the series.\n- `params` adds URL query parameters, not the port.\n- `honor_labels` resolves label conflicts between scraped and target labels; it does not change where Prometheus connects.",
+    "references": [
+      {
+        "title": "Configuration: relabel_config",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/configuration/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.5 Service discovery: DNS",
+    "type": "single",
+    "prompt": "A company runs a legacy service on virtual machines outside Kubernetes. Its instances are published in DNS as SRV records under `_metrics._tcp.legacy.example.com`, and different instances listen on different ports. The team wants Prometheus to follow these records as instances change. What should it configure?",
+    "options": [
+      "`dns_sd_configs` with type `SRV`, which gives each target's host and port",
+      "`dns_sd_configs` with type `A` and a single `port` value for every target",
+      "`static_configs` listing each instance hostname with its port from the SRV records",
+      "`file_sd_configs` pointing at the zone file that holds the SRV records"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**DNS-based service discovery** re-queries the names periodically, and with type `SRV` each record supplies both the target host and its port, which fits instances that listen on different ports.\n\n- An `A` query returns only addresses, so every target gets the same configured port, which is wrong when ports differ.\n- Static configuration copies today's records and must be edited by hand when instances change.\n- File-based discovery expects Prometheus's JSON or YAML target format, not a DNS zone file.",
+    "references": [
+      {
+        "title": "Configuration: dns_sd_config",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/configuration/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.6 SLIs: choosing an indicator",
+    "type": "single",
+    "prompt": "A payments API team is defining its first availability SLI. Leadership wants a number that reflects what customers actually experience when they call the API, so that the SLO built on it is meaningful. Which SLI should the team choose?",
+    "options": [
+      "The ratio of successful valid requests to all valid requests at the load balancer",
+      "The average CPU utilisation of the API servers, measured over each five-minute interval",
+      "The number of API pods in the Running state, divided by the number of desired replicas",
+      "The share of time each API server's operating system is up, as reported by the hypervisor"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A good **SLI** measures the service from the user's point of view. The ratio of good events to valid events, here successful requests out of all valid requests measured as close to the user as practical, reflects what callers experience and can be compared directly with an SLO such as 99.9%.\n\n- CPU utilisation is a resource metric; the API can fail at low CPU or succeed at high CPU.\n- Running pods versus desired replicas shows capacity, but requests can fail even when every pod is running.\n- Operating system uptime says nothing about whether the API answers requests correctly.",
+    "references": [
+      {
+        "title": "Service level objectives (Google SRE book)",
+        "url": "https://sre.google/sre-book/service-level-objectives/"
+      },
+      {
+        "title": "Implementing SLOs (Google SRE workbook)",
+        "url": "https://sre.google/workbook/implementing-slos/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "1.6 Error budgets: burn rate",
+    "type": "single",
+    "prompt": "A service has a 99.9% availability SLO over 30 days. Over the last six hours, 0.6% of its requests failed. The team alerts on burn rate, the speed at which the service consumes its error budget relative to a steady rate that would use the budget exactly at the end of the window. What is the current burn rate?",
+    "options": [
+      "60",
+      "6",
+      "0.6",
+      "0.06"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The **burn rate** is the observed error ratio divided by the error ratio the SLO allows. The SLO allows 100% - 99.9% = 0.1% errors, so the burn rate is 0.6% / 0.1% = **6**. At that rate a 30-day budget would be gone in 5 days, and six hours consume 5% of it, which is why 6 over six hours is a common paging threshold.\n\n- 0.6 is the error percentage itself, not divided by the allowed error ratio.\n- 60 comes from treating the allowed error ratio as 0.01%, and 0.06 from treating it as 10%.",
+    "references": [
+      {
+        "title": "Alerting on SLOs (Google SRE workbook)",
+        "url": "https://sre.google/workbook/alerting-on-slos/"
+      }
+    ]
+  }
+]

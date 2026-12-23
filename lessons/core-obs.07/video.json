@@ -1,0 +1,435 @@
+{
+  "course_slug": "prometheus-certified-associate-pca-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/prometheus-certified-associate-pca-exam-prep",
+  "lesson_title": "Push vs pull: how metrics reach the monitoring system",
+  "course_title": "Prometheus Certified Associate (PCA) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Push vs pull: how metrics reach the monitoring system",
+    "description": "Learn the difference between pull, where the monitoring server scrapes each target over HTTP, and push, where targets send metrics to a collector. See why pull makes a dead target obvious through the up metric, when pushing is the right choice, and how the Pushgateway, remote write and the OTLP receiver fit into Prometheus.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/prometheus-certified-associate-pca-exam-prep\n\nBrand: WebMagic Informatica\n\n#Prometheus #Observability #WebMagicInformatica",
+    "tags": [
+      "push vs pull monitoring",
+      "Prometheus scraping",
+      "up metric",
+      "Pushgateway",
+      "batch job monitoring",
+      "remote write",
+      "OTLP receiver",
+      "StatsD",
+      "monitoring architecture",
+      "observability basics",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "core-obs-push-vs-pull",
+    "subtitle": "Why a dead target should never look quiet",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A server crashed at three in the morning, and nobody noticed until breakfast. It had been sending metrics to a collector, and when it died, it just went quiet."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "How metrics travel from a target to the monitoring system decides whether a dead target is obvious or invisible."
+      },
+      {
+        "id": "c1",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "There are two ways to collect metrics. With pull, the monitoring server keeps a list of targets and fetches each one's metrics over HTTP on a schedule."
+      },
+      {
+        "id": "c2",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "That's called scraping, and it's how Prometheus works. Each target exposes a page, usually slash metrics, and the server reads it at every scrape interval.",
+        "cap": "That's called scraping, and it's how Prometheus works. Each target exposes a page, usually /metrics, and the server reads it at every scrape interval."
+      },
+      {
+        "id": "c3",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "With push, each target sends its metrics to a collector. StatsD and Graphite work this way, and OpenTelemetry SDKs commonly push over OTLP.",
+        "say": "With push, each target sends its metrics to a collector. Stats D and Graphite work this way, and Open Telemetry SDKs commonly push over O T L P."
+      },
+      {
+        "id": "c4",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "So the key difference is who starts the connection: the server, or the target."
+      },
+      {
+        "id": "c5",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "Either way, the data ends up in the same kind of store. What changes is how failures and load are handled."
+      },
+      {
+        "id": "d1",
+        "scene": "dead",
+        "emo": "calm",
+        "text": "Now let one target die. With pull, the next scrape fails, and Prometheus records a metric called up with the value zero for that target."
+      },
+      {
+        "id": "d2",
+        "scene": "dead",
+        "emo": "calm",
+        "text": "That's an explicit failure you can alert on. With push, the dead target simply stops sending."
+      },
+      {
+        "id": "d3",
+        "scene": "dead",
+        "emo": "calm",
+        "text": "Silence looks just like nothing to report, so you need extra logic to tell a quiet target from a dead one."
+      },
+      {
+        "id": "b0",
+        "scene": "benefits",
+        "emo": "calm",
+        "text": "The first benefit is the one you've just seen: pull detects dead targets through up."
+      },
+      {
+        "id": "b1",
+        "scene": "benefits",
+        "emo": "calm",
+        "text": "Pull has more benefits. You can check any target by hand, by opening its metrics page in a browser and seeing exactly what the server sees."
+      },
+      {
+        "id": "b2",
+        "scene": "benefits",
+        "emo": "calm",
+        "text": "Targets need no knowledge of the server, so there's nothing to configure in the application about where to send data."
+      },
+      {
+        "id": "b3",
+        "scene": "benefits",
+        "emo": "calm",
+        "text": "High availability is simple: run a second, identical server that scrapes the same targets. And the server controls how often it scrapes, so a noisy target can't flood it."
+      },
+      {
+        "id": "p1",
+        "scene": "push",
+        "emo": "calm",
+        "text": "Push still has its place. A cron job that runs for five seconds can finish between two scrapes and never be seen."
+      },
+      {
+        "id": "p2",
+        "scene": "push",
+        "emo": "calm",
+        "text": "Devices behind NAT or a firewall can connect out, but they can't accept a scrape from outside. And some data arrives as events, not as a state you can sample.",
+        "say": "Devices behind nat or a firewall can connect out, but they can't accept a scrape from outside. And some data arrives as events, not as a state you can sample."
+      },
+      {
+        "id": "p2b",
+        "scene": "push",
+        "emo": "calm",
+        "text": "In those cases, waiting for a scrape either misses the data or can't reach the target at all."
+      },
+      {
+        "id": "p3",
+        "scene": "push",
+        "emo": "calm",
+        "text": "Prometheus has documented push paths for these cases. The Pushgateway is for service-level batch jobs. The job pushes its results, and Prometheus scrapes the Pushgateway."
+      },
+      {
+        "id": "p4",
+        "scene": "push",
+        "emo": "calm",
+        "text": "Pushed metrics stay there until you delete them, and up now describes the Pushgateway, not the job."
+      },
+      {
+        "id": "p5",
+        "scene": "push",
+        "emo": "calm",
+        "text": "Prometheus can also receive data through remote write, and Prometheus three can accept OpenTelemetry metrics through its OTLP receiver.",
+        "cap": "Prometheus can also receive data through remote write, and Prometheus 3 can accept OpenTelemetry metrics through its OTLP receiver.",
+        "say": "Prometheus can also receive data through remote write, and Prometheus three can accept Open Telemetry metrics through its O T L P receiver."
+      },
+      {
+        "id": "p6",
+        "scene": "push",
+        "emo": "calm",
+        "text": "These paths send data into Prometheus. They don't change how it scrapes everything else."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's a real case. A nightly backup job runs for a few seconds, so it pushes the time of its last success to a Pushgateway with curl."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "The monitoring server scrapes the Pushgateway, and an alert fires when that last success is more than twenty-five hours old.",
+        "cap": "The monitoring server scrapes the Pushgateway, and an alert fires when that last success is more than 25 hours old."
+      },
+      {
+        "id": "e2b",
+        "scene": "example",
+        "emo": "calm",
+        "text": "The URL path sets the job label of the pushed group, here nightly backup.",
+        "cap": "The URL path sets the job label of the pushed group, here nightly_backup."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Notice the trick. The job pushes when it succeeded, so if it stops running, the value gets older and the alert still fires. Silence is still detected."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A five-second cron job never shows up in your pull-based monitoring. What's the usual fix?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Push its results to a Pushgateway, which the server then scrapes. Scraping the job more often wouldn't help, because it's gone before the next scrape. Adding it as a static target has the same problem."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, with pull, the server scrapes each target, and a dead target shows up as up equals zero."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Pull also lets you check targets by hand and run a second server for high availability."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Push fits short-lived jobs, unreachable targets and event data, and in Prometheus the Pushgateway is for batch jobs."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Remember the two clues: a target that died unnoticed points to pull, and a job that lives for seconds needs a push path."
+      }
+    ],
+    "title": "Push vs pull: how metrics reach the monitoring system"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Push vs pull: how metrics reach the monitoring system",
+        "items": [
+          "Why a dead target should never look quiet"
+        ],
+        "cues": []
+      },
+      {
+        "id": "concept",
+        "template": "diagram",
+        "title": "Pull and push",
+        "items": [
+          "Server -> Target A: scrape",
+          "Server -> Target B: scrape",
+          "Target C -> Collector: push"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "pull",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "scraping",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "push",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "dead",
+        "template": "compare",
+        "title": "When a target dies",
+        "items": [
+          "Pull | Push",
+          "Scrape fails | Target goes quiet",
+          "**up** becomes 0 | Silence looks normal",
+          "Alert right away | Needs extra logic"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "fails",
+            "action": "show"
+          },
+          {
+            "line": "d1",
+            "keyword": "zero",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "extra",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "benefits",
+        "template": "bullets",
+        "title": "Why pull works well",
+        "items": [
+          "Detects **dead targets** with up",
+          "Check a target **by hand**",
+          "Targets need **no server config**",
+          "Easy **high availability**"
+        ],
+        "cues": [
+          {
+            "line": "b0",
+            "keyword": "detects",
+            "action": "show"
+          },
+          {
+            "line": "b1",
+            "keyword": "hand",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "knowledge",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "availability",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "push",
+        "template": "bullets",
+        "title": "When push is right",
+        "items": [
+          "**Short-lived** jobs",
+          "Targets behind **NAT or firewalls**",
+          "**Pushgateway** for batch jobs",
+          "**Remote write** and the **OTLP receiver**"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "cron",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "firewall",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "Pushgateway",
+            "action": "show"
+          },
+          {
+            "line": "p5",
+            "keyword": "remote",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "A batch job pushes its last success",
+        "items": [
+          "Push the **last success** time",
+          "Alert when it is **25 hours** old"
+        ],
+        "code": "# A nightly batch job records its success, then exits\necho \"backup_last_success_timestamp_seconds $(date +%s)\" \\\n  | curl --data-binary @- \\\n    http://pushgateway.example.com:9091/metrics/job/nightly_backup\n\n# The monitoring server scrapes the Pushgateway; alert when\n# time() - backup_last_success_timestamp_seconds > 90000",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "backup",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "alert",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A five-second cron job never appears in pull-based monitoring. Usual fix?",
+        "items": [
+          "Scrape every second",
+          "Push to a Pushgateway",
+          "Raise the scrape timeout",
+          "Add it as a static target"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Pushgateway",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Pull: dead target means **up = 0**",
+          "Check by hand, easy **HA**",
+          "Push for **short-lived** and unreachable targets"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "pull",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "hand",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "Push",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

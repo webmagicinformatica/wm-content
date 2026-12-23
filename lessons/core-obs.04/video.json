@@ -1,0 +1,476 @@
+{
+  "course_slug": "prometheus-certified-associate-pca-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/prometheus-certified-associate-pca-exam-prep",
+  "lesson_title": "Distributed tracing and OpenTelemetry in one picture",
+  "course_title": "Prometheus Certified Associate (PCA) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Distributed tracing and OpenTelemetry in one picture",
+    "description": "Learn what traces and spans are, how the W3C traceparent header carries the trace id between services, and how to read a trace waterfall to find the slow span on the critical path. See the difference between head-based and tail-based sampling, where OpenTelemetry and its Collector fit, and how exemplars link Prometheus histograms to traces.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/prometheus-certified-associate-pca-exam-prep\n\nBrand: WebMagic Informatica\n\n#Observability #OpenTelemetry #WebMagicInformatica",
+    "tags": [
+      "distributed tracing",
+      "traces and spans",
+      "W3C traceparent",
+      "trace context propagation",
+      "head-based vs tail-based sampling",
+      "OpenTelemetry Collector",
+      "Jaeger",
+      "Grafana Tempo",
+      "exemplars",
+      "observability basics",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "core-obs-tracing-opentelemetry",
+    "subtitle": "Follow one request through every service",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A checkout request passes through five services, and today it takes two seconds. Every service's own metrics look normal."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "So which one is slow? A distributed trace answers that, by following one request through every service it touches."
+      },
+      {
+        "id": "c1",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "A trace is the whole journey of one request through your system."
+      },
+      {
+        "id": "c2",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "A span is one unit of work inside it, like handling a request, calling another service, or running a database query."
+      },
+      {
+        "id": "c3",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "Every span has a name, a start time and a duration, plus attributes, which are key value details like the status code."
+      },
+      {
+        "id": "c4",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "Each span also records the trace id and its parent span. The first span has no parent, and it's called the root span."
+      },
+      {
+        "id": "c5",
+        "scene": "concept",
+        "emo": "calm",
+        "text": "The shared trace id groups the spans into one trace, and the parent links arrange them into a tree."
+      },
+      {
+        "id": "p1",
+        "scene": "propagation",
+        "emo": "calm",
+        "text": "For that to work across services, the trace id has to travel with the request. This is called context propagation."
+      },
+      {
+        "id": "p2",
+        "scene": "propagation",
+        "emo": "calm",
+        "text": "Over HTTP, the standard is the W3C traceparent header. It has four parts, separated by hyphens.",
+        "say": "Over H T T P, the standard is the W 3 C trace parent header. It has four parts, separated by hyphens."
+      },
+      {
+        "id": "p3",
+        "scene": "propagation",
+        "emo": "calm",
+        "text": "First a version. Then the trace id, thirty-two hex characters. Then the parent span id, sixteen hex characters. And finally the flags, where zero one means sampled.",
+        "cap": "First a version. Then the trace id, 32 hex characters. Then the parent span id, 16 hex characters. And finally the flags, where 01 means sampled."
+      },
+      {
+        "id": "p4",
+        "scene": "propagation",
+        "emo": "calm",
+        "text": "Each service reads the header, creates its own span as a child, and passes an updated header, with its own span id, on every call it makes."
+      },
+      {
+        "id": "p5",
+        "scene": "propagation",
+        "emo": "calm",
+        "text": "A second header, tracestate, can carry vendor-specific data alongside it.",
+        "say": "A second header, trace state, can carry vendor-specific data alongside it."
+      },
+      {
+        "id": "w1",
+        "scene": "waterfall",
+        "emo": "calm",
+        "text": "Trace tools draw this as a waterfall: one bar per span, indented under its parent, on a shared time axis."
+      },
+      {
+        "id": "w2",
+        "scene": "waterfall",
+        "emo": "calm",
+        "text": "Here, the root checkout span takes one point nine seconds. The cart call takes forty milliseconds.",
+        "cap": "Here, the root checkout span takes 1.9 seconds. The cart call takes 40 milliseconds."
+      },
+      {
+        "id": "w3",
+        "scene": "waterfall",
+        "emo": "calm",
+        "text": "The payment call takes one point seven five seconds, almost all of it. Then saving the order to the database takes sixty milliseconds.",
+        "cap": "The payment call takes 1.75 seconds, almost all of it. Then saving the order to the database takes 60 milliseconds."
+      },
+      {
+        "id": "w4",
+        "scene": "waterfall",
+        "emo": "calm",
+        "text": "Look for the longest span, then follow the critical path: the chain of spans that sets the total time. Speeding up a span that isn't on it won't help."
+      },
+      {
+        "id": "w5",
+        "scene": "waterfall",
+        "emo": "calm",
+        "text": "In this trace the three calls run one after another, so all of them are on the critical path, and payment is the one worth fixing."
+      },
+      {
+        "id": "s1",
+        "scene": "sampling",
+        "emo": "calm",
+        "text": "Busy systems handle millions of requests, and most traces look alike. Keeping all of them costs a lot, so tracing systems sample."
+      },
+      {
+        "id": "s2",
+        "scene": "sampling",
+        "emo": "calm",
+        "text": "Head-based sampling decides at the start, for example keep ten percent. It's cheap, but it can drop the rare slow or failed trace."
+      },
+      {
+        "id": "s2b",
+        "scene": "sampling",
+        "emo": "calm",
+        "text": "With head-based sampling, the sampled flag in the header tells every later service whether this trace is being kept."
+      },
+      {
+        "id": "s3",
+        "scene": "sampling",
+        "emo": "calm",
+        "text": "Tail-based sampling decides after the trace is complete, so it can keep every error and every slow trace. It needs a component that buffers whole traces."
+      },
+      {
+        "id": "o1",
+        "scene": "otel",
+        "emo": "calm",
+        "text": "OpenTelemetry is a vendor-neutral CNCF project for producing telemetry: traces, metrics and logs.",
+        "say": "Open Telemetry is a vendor-neutral C N C F project for producing telemetry: traces, metrics and logs."
+      },
+      {
+        "id": "o2",
+        "scene": "otel",
+        "emo": "calm",
+        "text": "It gives you APIs and SDKs for many languages, and a protocol called OTLP for sending the data.",
+        "say": "It gives you APIs and SDKs for many languages, and a protocol called O T L P for sending the data."
+      },
+      {
+        "id": "o3",
+        "scene": "otel",
+        "emo": "calm",
+        "text": "The OpenTelemetry Collector receives telemetry, processes it, for example with tail sampling, and exports it to backends.",
+        "say": "The Open Telemetry Collector receives telemetry, processes it, for example with tail sampling, and exports it to backends."
+      },
+      {
+        "id": "o4",
+        "scene": "otel",
+        "emo": "calm",
+        "text": "OpenTelemetry doesn't store traces. Backends such as Jaeger or Grafana Tempo do, and you can switch backends without changing your code.",
+        "say": "Open Telemetry doesn't store traces. Backends such as Yayger or Grafana Tempo do, and you can switch backends without changing your code."
+      },
+      {
+        "id": "o5",
+        "scene": "otel",
+        "emo": "calm",
+        "text": "Traces also connect to metrics. A Prometheus histogram can carry exemplars, the trace id of one request in a bucket, so a slow point on a chart opens a real slow trace."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Two services report spans for the same request. What links those spans into one trace?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The shared trace id, carried between the services in the traceparent header, together with each span's parent id. Service names and timestamps can match by chance, so they can't link anything.",
+        "say": "The shared trace id, carried between the services in the trace parent header, together with each span's parent id. Service names and timestamps can match by chance, so they can't link anything."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, a trace is one request's journey, and a span is one timed step in it, with a parent."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "The traceparent header carries the trace id from service to service.",
+        "say": "The trace parent header carries the trace id from service to service."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Find the longest span on the critical path, and sample, because you can't keep every trace."
+      },
+      {
+        "id": "r4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "OpenTelemetry produces the data, and backends like Jaeger or Tempo store it.",
+        "say": "Open Telemetry produces the data, and backends like Yayger or Tempo store it."
+      },
+      {
+        "id": "x1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next time a request is slow, open its trace and look for the longest span on the critical path first."
+      }
+    ],
+    "title": "Distributed tracing and OpenTelemetry in one picture"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Distributed tracing and OpenTelemetry in one picture",
+        "items": [
+          "Follow one request through every service"
+        ],
+        "cues": []
+      },
+      {
+        "id": "concept",
+        "template": "bullets",
+        "title": "Traces and spans",
+        "items": [
+          "A **trace**: one request's journey",
+          "A **span**: one unit of work",
+          "Name, **duration**, attributes",
+          "Each span has a **parent**",
+          "One trace id, one **tree**"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "trace",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "span",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "duration",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "parent",
+            "action": "show"
+          },
+          {
+            "line": "c5",
+            "keyword": "tree",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "propagation",
+        "template": "code",
+        "title": "Context propagation",
+        "items": [
+          "W3C **traceparent** header",
+          "Trace id travels with the request",
+          "Each service adds a **child span**"
+        ],
+        "code": "traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01\n\n# 00                                version\n# 4bf92f3577b34da6a3ce929d0e0e4736  trace id (32 hex characters)\n# 00f067aa0ba902b7                  parent span id (16 hex characters)\n# 01                                flags: sampled",
+        "language": "text",
+        "cues": [
+          {
+            "line": "p2",
+            "keyword": "standard",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "version",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "waterfall",
+        "template": "diagram",
+        "title": "Reading a checkout waterfall",
+        "items": [
+          "Checkout 1.9 s -> Cart 40 ms",
+          "Checkout 1.9 s -> Payment 1.75 s: slowest span",
+          "Checkout 1.9 s -> Database 60 ms"
+        ],
+        "cues": [
+          {
+            "line": "w2",
+            "keyword": "cart",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "payment",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "database",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "critical",
+            "action": "highlight",
+            "item": 1
+          }
+        ]
+      },
+      {
+        "id": "sampling",
+        "template": "compare",
+        "title": "Head vs tail sampling",
+        "items": [
+          "Head-based | Tail-based",
+          "Decides at the **start** | Decides at the **end**",
+          "Keep a fixed share | Keep errors and slow traces",
+          "Cheap and simple | Buffers whole traces"
+        ],
+        "cues": [
+          {
+            "line": "s2",
+            "keyword": "start",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "ten",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "cheap",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "buffers",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "otel",
+        "template": "diagram",
+        "title": "OpenTelemetry in one picture",
+        "items": [
+          "Service: SDK -> Collector: OTLP",
+          "Collector -> Jaeger or Tempo",
+          "Collector -> Metrics backend",
+          "Histogram -> Trace: exemplar"
+        ],
+        "cues": [
+          {
+            "line": "o2",
+            "keyword": "SDKs",
+            "action": "show"
+          },
+          {
+            "line": "o4",
+            "keyword": "Jaeger",
+            "action": "show"
+          },
+          {
+            "line": "o3",
+            "keyword": "exports",
+            "action": "show"
+          },
+          {
+            "line": "o5",
+            "keyword": "exemplars",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Two services report spans for one request. What links them into one trace?",
+        "items": [
+          "The same service name",
+          "The shared trace id and parent ids",
+          "Matching start timestamps",
+          "The same span attributes"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "shared",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**Trace** = journey, **span** = timed step",
+          "**traceparent** carries the trace id",
+          "Longest span on the **critical path**; sample",
+          "**OpenTelemetry** produces, backends store"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "trace",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "header",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "longest",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "produces",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

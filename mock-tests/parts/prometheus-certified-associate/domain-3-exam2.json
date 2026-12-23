@@ -1,0 +1,418 @@
+[
+  {
+    "exam": 2,
+    "objective": "3.1 Selecting data: staleness",
+    "type": "single",
+    "prompt": "A team scales a Kubernetes deployment from 10 pods to 4. On a dashboard that plots `up{job=\"orders\"}`, the lines of the six removed pods end at the next evaluation instead of continuing for several minutes. The lookback delta is the default 5 minutes. What explains this behaviour?",
+    "options": [
+      "Prometheus writes staleness markers for the series of removed targets.",
+      "The lookback delta is shortened to the scrape interval for missing targets.",
+      "The TSDB deletes the series of removed targets during the next compaction.",
+      "The `up` metric is excluded from the lookback delta because it is synthetic."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "When a target is removed, or a scrape no longer returns a series that was present before, Prometheus marks those series as stale. A query then stops returning them right away instead of reusing the last sample for up to the lookback delta. The lookback delta itself does not change per target. Compaction does not delete series that are still within retention, and the `up` series follows the same staleness and lookback rules as any other series.",
+    "references": [
+      {
+        "title": "Querying basics",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/basics/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.1 Selecting data: range vectors in graphs",
+    "type": "single",
+    "prompt": "A new engineer enters `node_network_receive_bytes_total{device=\"eth0\"}[5m]` in the graph view of the Prometheus UI and gets an error, although the same expression works in the table view. They want a graph of received bytes per second. What should they do?",
+    "options": [
+      "Wrap the expression in `rate()`, because a graph needs an instant vector or scalar.",
+      "Shorten the range to `[1m]`, because a graph rejects ranges above the step width.",
+      "Add `offset 5m`, because a range vector in a graph needs a fixed past starting time.",
+      "Use `sum()` around it, because a graph needs one series rather than a range vector."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A range query, which the graph view runs, can only return an instant vector or a scalar, while a range vector can only be shown as raw samples in an instant query. `rate(...[5m])` turns the range vector into an instant vector of per-second rates, which is what the engineer wants. The length of the range is not the problem, and `offset` only shifts the selection in time, so the result is still a range vector. Aggregation operators such as `sum()` accept only instant vectors, so wrapping a range vector in `sum()` is itself an error.",
+    "references": [
+      {
+        "title": "Querying basics",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/basics/"
+      },
+      {
+        "title": "Query API",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/api/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.1 Selecting data: left-open ranges in Prometheus 3",
+    "type": "single",
+    "prompt": "After an upgrade from Prometheus 2.x to 3.x, a recording rule that uses the subquery `rate(jobs_processed_total[1m:1m])` returns no data, although the counter is scraped normally. The team wants to understand the change before rewriting the rule. What is the most likely cause?",
+    "options": [
+      "Range selectors are now left-open, so the `[1m:1m]` subquery returns only one point.",
+      "The default lookback delta is now 1 minute, so the subquery steps miss the samples.",
+      "Subqueries now ignore an explicit resolution and use the global evaluation interval.",
+      "`rate()` now needs at least four samples, so a one-minute window returns nothing."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "In Prometheus 3, range selectors and the lookback are left-open: a sample exactly on the left boundary is excluded. Subquery points are aligned to multiples of the resolution, so `[1m:1m]` now yields a single point, and `rate()` needs at least two, which gives No Data; the migration guide suggests widening the window, for example to `[2m:1m]`. The default lookback delta is still 5 minutes. An explicit subquery resolution is still honoured; only an omitted one defaults to the global evaluation interval. `rate()` still needs only two samples.",
+    "references": [
+      {
+        "title": "Migrating to Prometheus 3",
+        "url": "https://prometheus.io/docs/prometheus/latest/migration/"
+      },
+      {
+        "title": "Querying basics",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/basics/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.1 Selecting data: @ modifier",
+    "type": "single",
+    "prompt": "A dashboard shows request rates per series over the last 24 hours. Because `topk(5, rate(http_requests_total[5m]))` lets the set of series change at every step, the team wants a graph that always shows the same five series: those with the highest rate at the end of the time range. Which query should they use?",
+    "options": [
+      "`rate(http_requests_total[5m]) and topk(5, rate(http_requests_total[5m] @ end()))`",
+      "`rate(http_requests_total[5m]) and topk(5, rate(http_requests_total[5m] @ start()))`",
+      "`rate(http_requests_total[5m]) and topk(5, rate(http_requests_total[5m] offset 24h))`",
+      "`rate(http_requests_total[5m] @ end()) and topk(5, rate(http_requests_total[5m]))`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`@ end()` pins the inner selection to the end of the range query for every step, so `topk(5, ...)` picks the same five series everywhere, and `and` keeps the normal, per-step rate only for those series. `@ start()` also gives a fixed set, but it is the top five at the start of the range, not the end. `offset 24h` only shifts each step back by a day, so the top five still change from step to step. Putting `@ end()` on the left side draws a flat line of end values, while the selection on the right still changes per step.",
+    "references": [
+      {
+        "title": "Querying basics",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/basics/"
+      },
+      {
+        "title": "Operators",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/operators/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.2 Derivatives: delta for gauges",
+    "type": "single",
+    "prompt": "A data centre team tracks room temperature in the gauge `room_temperature_celsius`. They need a panel that shows how much the temperature changed over the last 2 hours, as a positive or negative number of degrees. Which query should they use?",
+    "options": [
+      "`delta(room_temperature_celsius[2h])`",
+      "`increase(room_temperature_celsius[2h])`",
+      "`deriv(room_temperature_celsius[2h])`",
+      "`rate(room_temperature_celsius[2h]) * 7200`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`delta()` returns the difference between the first and last values of a gauge over the range, extrapolated to the whole range, so it can be negative. `increase()` and `rate()` are counter functions: they treat every drop as a counter reset, so a falling temperature is reported as a large rise. `deriv()` returns a per-second slope from linear regression, not a change in degrees over the 2 hours.",
+    "references": [
+      {
+        "title": "Query functions",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.2 Rates: extrapolation in increase",
+    "type": "single",
+    "prompt": "A batch counter `exports_completed_total` goes up by exactly 1 for each export, and a reviewer confirms that exactly three exports finished in the last hour. Yet `increase(exports_completed_total[1h])` returns 3.03. Scrapes succeed every 30 seconds and the target did not restart. What is the most likely reason?",
+    "options": [
+      "`increase()` extrapolates the first-to-last change to cover the whole range.",
+      "`increase()` subtracts the value of the first sample from every sample in range.",
+      "`increase()` averages the counter values, so integer steps produce decimals.",
+      "`increase()` uses only the last two samples, so it estimates the hourly total."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`increase()` works on the samples inside the range, whose first and last timestamps do not line up exactly with the range edges, and it extrapolates the observed change to the full range. The result can therefore be a non-integer even when the counter only moves in whole steps — usually slightly above the true count, because the observed change is stretched to the full range. It is effectively `rate()` multiplied by the range in seconds. It does not average the counter values and uses all samples in the range, not only the last two, which is how `irate()` behaves.",
+    "references": [
+      {
+        "title": "Query functions",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.3 Aggregating over time: peak values",
+    "type": "single",
+    "prompt": "A Kubernetes team needs, for each container, the highest memory working set reached during the last 24 hours, to size memory limits. The gauge is `container_memory_working_set_bytes`. Which query should they use?",
+    "options": [
+      "`max_over_time(container_memory_working_set_bytes[24h])`",
+      "`max(container_memory_working_set_bytes)`",
+      "`max(container_memory_working_set_bytes offset 24h)`",
+      "`increase(container_memory_working_set_bytes[24h])`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`max_over_time()` returns, for each series, the largest sample in the range, which is the per-container peak over 24 hours. `max()` aggregates across series at a single instant, so it returns one value, the largest container right now. Adding `offset 24h` only moves that single instant a day back. `increase()` is a counter function; it treats drops in memory as resets and does not return a peak.",
+    "references": [
+      {
+        "title": "Query functions",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.3 Aggregating over time: sparse samples",
+    "type": "single",
+    "prompt": "A custom exporter refreshes the gauge `inventory_items` only every 10 minutes and exposes it with its own timestamps, so the stored samples are 10 minutes apart. A dashboard that queries `inventory_items` shows gaps between the updates. The team wants each step to show the most recent value from the last 15 minutes. Which query should they use?",
+    "options": [
+      "`last_over_time(inventory_items[15m])`",
+      "`max_over_time(inventory_items[1h])`",
+      "`inventory_items offset 15m`",
+      "`avg_over_time(inventory_items[15m])`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "An instant selector only finds a sample within the lookback delta, 5 minutes by default, so with samples 10 minutes apart some steps find nothing. `last_over_time()` looks back over the whole range and returns the newest sample in it, which fills the gaps with the latest value. `max_over_time()` over an hour returns the largest value of the hour rather than the latest one. `offset 15m` only shifts the same lookback window into the past. `avg_over_time()` mixes old and new values instead of showing the latest one.",
+    "references": [
+      {
+        "title": "Query functions",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/"
+      },
+      {
+        "title": "Querying basics",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/basics/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.4 Aggregating over dimensions: distinct values",
+    "type": "single",
+    "prompt": "Each instance of an application exposes `app_build_info` with the value 1 and a `version` label. During a rollout, the release manager wants a single number that says how many different versions are running at the moment. Which query should they use?",
+    "options": [
+      "`count(count by (version) (app_build_info))`",
+      "`count by (version) (app_build_info)`",
+      "`count(app_build_info)`",
+      "`count_values(\"version\", app_build_info)`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The inner `count by (version)` produces one series per distinct version, and the outer `count()` counts those series, which gives the number of versions. `count by (version)` alone returns the number of instances per version, one series each. `count(app_build_info)` counts instances, not versions. `count_values()` groups by sample value, and since every sample is 1 it returns a single series labelled `version=\"1\"` with the number of instances.",
+    "references": [
+      {
+        "title": "Operators",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/operators/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.4 Aggregating over dimensions: syntax",
+    "type": "multiple",
+    "prompt": "A developer writes a recording rule that sums the request rate of `http_requests_total` per `job`. A reviewer asks for an expression that is valid PromQL and gives the per-job sum. Which two expressions meet this requirement? (Choose two.)",
+    "options": [
+      "`sum by (job) (rate(http_requests_total[5m]))`",
+      "`sum(rate(http_requests_total[5m])) by (job)`",
+      "`sum by job (rate(http_requests_total[5m]))`",
+      "`sum(rate(http_requests_total[5m]), by (job))`",
+      "`sum(by (job) rate(http_requests_total[5m]))`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "The grouping clause of an aggregation operator can be written before or after the parenthesised expression, so `sum by (job) (...)` and `sum(...) by (job)` are equivalent.\n\n- The label list must be in parentheses, so `by job` is a syntax error.\n- The clause is not a function argument, so it cannot follow a comma inside the parentheses.\n- It also cannot appear inside the parentheses before the expression.",
+    "references": [
+      {
+        "title": "Operators",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/operators/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.5 Set operators and missing data: or vector(0)",
+    "type": "single",
+    "prompt": "A dashboard panel shows `sum(rate(payment_failures_total[5m]))`. When no payment has failed since the pods started, the counter series do not exist yet and the panel shows \"No data\" instead of 0, which confuses on-call staff. Which query shows 0 in that case and the real rate otherwise?",
+    "options": [
+      "`sum(rate(payment_failures_total[5m])) or vector(0)`",
+      "`sum(rate(payment_failures_total[5m])) and vector(0)`",
+      "`sum(rate(payment_failures_total[5m])) + vector(0)`",
+      "`sum(rate(payment_failures_total[5m])) unless vector(0)`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`or` returns all elements of the left side plus the elements of the right side whose label sets do not appear on the left. Both `sum(...)` and `vector(0)` have no labels, so the 0 appears only when the left side is empty. `and` returns left-side elements only when the right side has a match, so it still shows nothing when the series are missing. `+` needs a match on both sides, so an empty left side gives an empty result. `unless` removes the left result whenever `vector(0)` exists, which is always, so the panel would always be empty.",
+    "references": [
+      {
+        "title": "Operators",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/operators/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.5 Set operators: unless",
+    "type": "single",
+    "prompt": "A team alerts with `instance:cpu_utilisation:ratio > 0.9`. During maintenance, an operator sets the gauge `maintenance_mode` to 1 for the affected instances; both metrics carry an `instance` label but their other labels differ. The alert must not return instances that are in maintenance. Which expression should they use?",
+    "options": [
+      "`instance:cpu_utilisation:ratio > 0.9 unless on(instance) maintenance_mode == 1`",
+      "`instance:cpu_utilisation:ratio > 0.9 and on(instance) maintenance_mode == 1`",
+      "`instance:cpu_utilisation:ratio > 0.9 unless maintenance_mode == 1`",
+      "`instance:cpu_utilisation:ratio > 0.9 or on(instance) maintenance_mode == 0`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`unless` keeps the left-side elements that have no match on the right, and `on(instance)` makes the match use only the `instance` label, so busy instances in maintenance are removed. `and` keeps only the instances that are in maintenance, the opposite of the goal. Without `on(instance)`, set operators match on the full label sets, which differ here, so nothing is removed. `or` adds the series of instances not in maintenance to the result instead of filtering anything out.",
+    "references": [
+      {
+        "title": "Operators",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/operators/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.5 Binary operators: vector arithmetic and comparison",
+    "type": "multiple",
+    "prompt": "An alert must fire for each node whose available memory is below 10% of its total memory. Both `node_memory_MemAvailable_bytes` and `node_memory_MemTotal_bytes` have exactly the same labels for each node. Which two expressions meet this requirement? (Choose two.)",
+    "options": [
+      "`node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.1`",
+      "`100 * node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 10`",
+      "`node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < bool 0.1`",
+      "`node_memory_MemAvailable_bytes / sum(node_memory_MemTotal_bytes) < 0.1`",
+      "`node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes > 0.9`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Division between two vectors with identical label sets is one-to-one matching, and comparing the result with a scalar filters it, so only nodes below 10% remain. Multiplying by 100 first and comparing with 10 returns the same nodes.\n\n- With `bool`, every node returns a series (0 or 1), so an alerting rule fires for all nodes.\n- `sum(...)` has no labels, so it matches no node series and the result is empty.\n- `> 0.9` selects nodes with more than 90% memory available, the opposite of the goal.",
+    "references": [
+      {
+        "title": "Operators",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/operators/"
+      },
+      {
+        "title": "Alerting rules",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.6 Histograms: average latency",
+    "type": "multiple",
+    "prompt": "A service exposes the classic histogram `http_request_duration_seconds`. The team needs the mean request duration over the last 5 minutes for each `job`, across all instances. Which two queries return this value? (Choose two.)",
+    "options": [
+      "`sum by (job) (rate(http_request_duration_seconds_sum[5m])) / sum by (job) (rate(http_request_duration_seconds_count[5m]))`",
+      "`sum by (job) (increase(http_request_duration_seconds_sum[5m])) / sum by (job) (increase(http_request_duration_seconds_count[5m]))`",
+      "`sum by (job) (http_request_duration_seconds_sum) / sum by (job) (http_request_duration_seconds_count)`",
+      "`histogram_quantile(0.5, sum by (job, le) (rate(http_request_duration_seconds_bucket[5m])))`",
+      "`sum by (job) (rate(http_request_duration_seconds_sum[5m])) / count by (job) (http_request_duration_seconds_count)`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "The `_sum` series holds the total observed duration and `_count` the number of observations, so the rate of `_sum` divided by the rate of `_count` is the mean duration over the window. Using `increase()` on both sides multiplies numerator and denominator by the same range, so the ratio is the same.\n\n- Dividing the raw counters gives the average since each process started, not over the last 5 minutes.\n- `histogram_quantile(0.5, ...)` estimates the median, which is not the mean.\n- Dividing by `count by (job)` divides by the number of series, not the number of requests, so the result is request time per second per instance, not a duration per request.",
+    "references": [
+      {
+        "title": "Histograms and summaries",
+        "url": "https://prometheus.io/docs/practices/histograms/"
+      },
+      {
+        "title": "Query functions",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.6 Histograms: quantile in the top bucket",
+    "type": "single",
+    "prompt": "A latency histogram has the bucket bounds 0.1, 0.25, 0.5, 1, 2.5 and `+Inf` seconds. During an incident, `histogram_quantile(0.99, sum by (le) (rate(api_latency_seconds_bucket[5m])))` stays exactly at 2.5 although users report requests taking 10 seconds. What is the most likely explanation?",
+    "options": [
+      "The quantile falls in the `+Inf` bucket, so the next-highest bucket bound is returned.",
+      "The quantile falls in the `+Inf` bucket, so the result is capped at the configured timeout.",
+      "`histogram_quantile()` never extrapolates, so values above the median bucket are clipped.",
+      "`sum by (le)` merges the top buckets, so all slow requests are counted at 2.5 seconds."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "When the requested quantile lies in the highest bucket, whose upper bound is `+Inf`, `histogram_quantile()` returns the upper bound of the second-highest bucket, here 2.5. More than 1% of requests are slower than 2.5 seconds, so the 99th percentile cannot be estimated better with these buckets; adding higher bucket bounds would fix it. The function knows nothing about timeouts, it does interpolate inside buckets below the top one, and `sum by (le)` keeps each bucket separate.",
+    "references": [
+      {
+        "title": "Query functions",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/"
+      },
+      {
+        "title": "Histograms and summaries",
+        "url": "https://prometheus.io/docs/practices/histograms/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.6 Histograms: summaries versus histograms",
+    "type": "single",
+    "prompt": "A service uses a summary, `rpc_duration_seconds`, with client-side quantiles exposed as `quantile=\"0.99\"` series on 40 instances. The team now needs the 99th percentile across all instances for an SLO. What should they do?",
+    "options": [
+      "Switch to a histogram and use `histogram_quantile()` on the summed bucket rates.",
+      "Use `avg(rpc_duration_seconds{quantile=\"0.99\"})` to combine the instances.",
+      "Use `max(rpc_duration_seconds{quantile=\"0.99\"})` to get the fleet's worst case.",
+      "Use `histogram_quantile(0.99, rate(rpc_duration_seconds_count[5m]))` on the summary."
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Summary quantiles are computed inside each process, and quantiles from different instances cannot be aggregated into a correct overall quantile. A histogram exposes bucket counters that can be summed across instances, so `histogram_quantile()` can estimate the fleet-wide percentile. Averaging the per-instance 99th percentiles is statistically meaningless, and the maximum is only the slowest instance's percentile, not the percentile of all requests. A summary has no `le` buckets, so `histogram_quantile()` cannot use its `_count` series.",
+    "references": [
+      {
+        "title": "Histograms and summaries",
+        "url": "https://prometheus.io/docs/practices/histograms/"
+      },
+      {
+        "title": "Metric types",
+        "url": "https://prometheus.io/docs/concepts/metric_types/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "3.7 Timestamp metrics: process uptime",
+    "type": "single",
+    "prompt": "An on-call dashboard must show, for each instance, how long the process has been running, in seconds. The Go client library exposes `process_start_time_seconds`, the Unix time when the process started. Which query should the team use?",
+    "options": [
+      "`time() - process_start_time_seconds`",
+      "`timestamp(process_start_time_seconds)`",
+      "`process_start_time_seconds - time()`",
+      "`changes(process_start_time_seconds[1h])`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`time()` returns the evaluation time as Unix seconds, and subtracting the start time gives the uptime for each instance. `timestamp()` returns when the sample was scraped, which says nothing about when the process started. Reversing the subtraction gives a negative number. `changes()` counts how often the start time changed in the last hour, which shows restarts, not uptime.",
+    "references": [
+      {
+        "title": "Query functions",
+        "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/"
+      },
+      {
+        "title": "Writing exporters",
+        "url": "https://prometheus.io/docs/instrumenting/writing_exporters/"
+      }
+    ]
+  }
+]

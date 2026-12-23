@@ -1,0 +1,250 @@
+[
+  {
+    "exam": 2,
+    "objective": "5.4 Pages versus tickets",
+    "type": "single",
+    "prompt": "A storage team's alert predicts that a data volume will be full in about four days. It currently pages the on-call engineer at night, who can do nothing useful until the capacity team starts work in the morning. The team wants the issue tracked without waking anyone. What should the team do?",
+    "options": [
+      "Route it to a ticket queue or chat channel instead of the pager",
+      "Delete the alert and check the volume's free space by hand once a week",
+      "Keep paging but add `for: 4h` so that the page arrives later in the night",
+      "Keep paging but raise the threshold so that it fires only at 99% full"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Pages should be urgent and actionable now. A problem that can wait days still needs attention, so it belongs in a lower-urgency channel such as a ticket or chat, typically by giving it a `severity` label that routes it away from the pager receiver.\n\n- Removing the alert loses the early warning and relies on a manual check.\n- A `for` delay still wakes someone, just later.\n- Raising the threshold to 99% turns an easy, planned fix into an emergency page.",
+    "references": [
+      {
+        "title": "Alerting best practices",
+        "url": "https://prometheus.io/docs/practices/alerting/"
+      },
+      {
+        "title": "Monitoring distributed systems (SRE Book)",
+        "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.2 keep_firing_for",
+    "type": "single",
+    "prompt": "An alert on a queue backlog is correct, but the backlog metric briefly dips below the threshold for a single evaluation every few minutes. Each dip resolves the alert and the next evaluation fires it again, so on-call gets a stream of resolved and firing notifications. The team wants the alert to stay firing through such short dips. Which rule field should the team add?",
+    "options": [
+      "`keep_firing_for: 5m`, so a firing alert stays active after a dip",
+      "`for: 5m`, so the alert waits five minutes in the pending state before it fires",
+      "`labels: {flapping: \"true\"}`, so that Alertmanager ignores its resolutions",
+      "`annotations: {resolve_after: 5m}`, so that it resolves only after a delay"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`keep_firing_for` tells Prometheus to keep an alert firing for the given duration after its condition was last met, which smooths over brief gaps and stops resolve-and-refire noise.\n\n- `for` only delays the move from pending to firing; once firing, the alert still resolves at the first evaluation where the condition is false.\n- Alertmanager has no special meaning for a `flapping` label.\n- Annotations are informational text and have no effect on alert state.",
+    "references": [
+      {
+        "title": "Alerting rules",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.2 Labels versus annotations",
+    "type": "single",
+    "prompt": "A team writes this rule and finds that Alertmanager keeps reporting new alerts and resolving old ones even though latency stays high the whole time:\n\n```yaml\n- alert: HighLatency\n  expr: job:request_latency_seconds:p99 > 0.5\n  labels:\n    severity: page\n    current: '{{ $value }}'\n```\n\nWhat is the most likely cause?",
+    "options": [
+      "A changing `$value` in a label gives each alert a new identity",
+      "The `severity` label is not one of the label names Alertmanager accepts",
+      "The rule has no `for` clause, so Alertmanager drops each alert at once",
+      "The expression uses a recording rule, which alerting rules cannot read"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "An alert's identity is its set of labels. Templating `$value` into a label creates a different label set whenever the value changes, so the old alert resolves and a new one fires. Values that change, and text such as summaries or runbook links, belong in **annotations**.\n\n- `severity` is an ordinary user-chosen label that routes can match on.\n- Without `for`, an alert fires at the first evaluation where the condition is true; it is not dropped.\n- Alerting rules can query series produced by recording rules like any other series.",
+    "references": [
+      {
+        "title": "Alerting rules",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/"
+      },
+      {
+        "title": "Alerting best practices",
+        "url": "https://prometheus.io/docs/practices/alerting/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.3 Routing tree and continue",
+    "type": "single",
+    "prompt": "Alertmanager routes alerts with `team=\"database\"` to the `db-oncall` receiver through a child route. A new compliance requirement says these alerts must also be sent to an `audit-archive` receiver, and all other alerts must keep their current routing. A second child route for `team=\"database\"` was added below the first, but it never receives anything. What should the team change?",
+    "options": [
+      "Set `continue: true` on the first database route so later routes are checked",
+      "Move the `audit-archive` route to the top level as the tree's default receiver",
+      "Add `group_by: ['team']` to the second database route so it forms a group",
+      "Add an inhibition rule with `db-oncall` as source and `audit-archive` as target"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Alertmanager walks child routes in order and, by default, stops at the first match. Setting `continue: true` on the first matching route lets the alert carry on to the following sibling routes, so it is delivered to both receivers.\n\n- Making `audit-archive` the default receiver sends it every alert that no child route matches, not the database alerts.\n- `group_by` controls batching inside a route; it does not make an unreached route match.\n- Inhibition matches alerts, not receivers, and mutes notifications instead of adding a destination.",
+    "references": [
+      {
+        "title": "Alertmanager configuration",
+        "url": "https://prometheus.io/docs/alerting/latest/configuration/"
+      },
+      {
+        "title": "Alertmanager",
+        "url": "https://prometheus.io/docs/alerting/latest/alertmanager/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.3 repeat_interval and group_interval",
+    "type": "single",
+    "prompt": "A team's `DiskSpaceLow` group stays firing for days with no new alerts joining it. Engineers receive the same notification again roughly every four hours and want it resent only twice a day, while new alerts that join the group should still be reported within the usual few minutes. Which route setting should the team change?",
+    "options": [
+      "Set `repeat_interval: 12h` on the route that handles these alerts",
+      "Set `group_interval: 12h` on the route that handles these alerts",
+      "Set `group_wait: 12h` on the route that handles these alerts first",
+      "Set `resolve_timeout: 12h` in the global section of the configuration"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`repeat_interval` (default 4h) is how long Alertmanager waits before resending a notification for a group that has not changed, which is exactly the four-hour repeat the team sees.\n\n- `group_interval` (default 5m) is the wait before notifying about changes to a group, such as new alerts joining it; setting it to 12 hours would delay those updates.\n- `group_wait` (default 30s) only delays the first notification for a new group.\n- `resolve_timeout` concerns alerts that arrive without an end time; Prometheus sets one, and it does not control repeats.",
+    "references": [
+      {
+        "title": "Alertmanager configuration",
+        "url": "https://prometheus.io/docs/alerting/latest/configuration/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.3 Time intervals",
+    "type": "single",
+    "prompt": "A small team does not run a night shift. Alerts with `severity=\"warning\"` should notify only between 08:00 and 18:00 on weekdays in the team's time zone, while `severity=\"critical\"` alerts must notify at any time. The team wants this to repeat every week without anyone creating anything by hand. What should the team configure in Alertmanager?",
+    "options": [
+      "A named time interval, used by the warning route's `active_time_intervals`",
+      "A weekly silence for `severity=\"warning\"` created every Friday by the on-call",
+      "An inhibition rule that uses the critical alerts to mute the warning alerts",
+      "A `repeat_interval` of 14h on the warning route so nights stay quiet"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Alertmanager's `time_intervals` define recurring periods (weekdays, times, time zone). A route can reference one in `active_time_intervals` to notify only during it, or in `mute_time_intervals` to stay quiet during it, so the warning route follows business hours every week automatically.\n\n- Silences are one-off and need someone to create them each time.\n- Inhibition depends on other alerts firing, not on the time of day.\n- `repeat_interval` only spaces out resends; a new warning at night would still notify.",
+    "references": [
+      {
+        "title": "Alertmanager configuration",
+        "url": "https://prometheus.io/docs/alerting/latest/configuration/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.2 Connecting rules to Alertmanager",
+    "type": "multiple",
+    "prompt": "A team sets up a new Prometheus server with alerting rules in `/etc/prometheus/rules/*.yml` and an Alertmanager at `alertmanager.example.com:9093`. The rules are never evaluated and nothing reaches Alertmanager. Which two settings in `prometheus.yml` must the team add? (Choose two.)",
+    "options": [
+      "A `rule_files` entry that matches `/etc/prometheus/rules/*.yml`",
+      "An `alerting.alertmanagers` block that targets the Alertmanager",
+      "A `receivers` block that names the team's on-call integrations",
+      "A `route` block with `group_by` for the new alerting rules",
+      "A scrape job that collects metrics from the Alertmanager itself"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Prometheus loads rules only from files listed under `rule_files`, and it sends firing alerts only to the Alertmanagers configured under `alerting.alertmanagers` (static targets or service discovery).\n\n- `receivers` and `route` are Alertmanager settings and do not belong in `prometheus.yml`.\n- Scraping Alertmanager's own metrics is useful for monitoring it, but it does not deliver alerts to it.",
+    "references": [
+      {
+        "title": "Prometheus configuration",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/configuration/"
+      },
+      {
+        "title": "Alerting rules",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.1 Grafana and rate intervals",
+    "type": "single",
+    "prompt": "A Grafana panel uses `rate(http_requests_total[$__interval])` against a Prometheus data source with a 30-second scrape interval. When users zoom into a short time range, the graph shows gaps or no data at all. The team wants `rate()` to always get enough samples at any zoom level. What should the team change?",
+    "options": [
+      "Use `$__rate_interval` as the range so it is at least four scrape intervals",
+      "Use `irate()` with `$__interval` so that only the last two samples are needed",
+      "Set the panel's Max data points to 10 so that every step covers more time",
+      "Set the data source scrape interval to 5s so that more samples look present"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`$__interval` follows the zoom level and can drop below twice the scrape interval, leaving `rate()` with fewer than two samples in a range. Grafana's `$__rate_interval` is designed for `rate()` and similar functions: it is never less than four times the data source's scrape interval.\n\n- `irate()` still needs two samples inside the range, so it has the same problem at small ranges.\n- Forcing very few data points hides detail and does not fix the variable that causes it.\n- Telling Grafana the scrape interval is 5s when Prometheus scrapes every 30s makes `$__rate_interval` too small and the gaps return.",
+    "references": [
+      {
+        "title": "Grafana: Prometheus data source",
+        "url": "https://grafana.com/docs/grafana/latest/datasources/prometheus/"
+      },
+      {
+        "title": "Grafana support for Prometheus",
+        "url": "https://prometheus.io/docs/visualization/grafana/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.1 Fast dashboards with recording rules",
+    "type": "single",
+    "prompt": "A team's overview dashboard shows the 99th percentile latency of every service, computed from a histogram with thousands of series. The panel takes many seconds to load, and it gets slower when ten people open the dashboard during an incident. The team wants the dashboard fast without losing the metric. What should the team do?",
+    "options": [
+      "Add a recording rule for the per-service quantile and query it",
+      "Switch the panel from a time series graph to a stat visualization",
+      "Increase the Prometheus scrape interval for the service's histograms",
+      "Remove the `le` label from the histogram series in the panel's query"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Recording rules** precompute an expensive expression at each evaluation and store the result as a new, much smaller series (for example `job:http_request_duration_seconds:p99_rate5m`), so dashboards read a few series instead of aggregating thousands every time.\n\n- Changing the visualization changes only how the result is drawn; the same expensive query still runs.\n- A longer scrape interval reduces resolution but not the number of series the query aggregates.\n- `histogram_quantile()` needs the `le` label, so dropping it breaks the calculation.",
+    "references": [
+      {
+        "title": "Recording rules",
+        "url": "https://prometheus.io/docs/prometheus/latest/configuration/recording_rules/"
+      },
+      {
+        "title": "Recording rules best practices",
+        "url": "https://prometheus.io/docs/practices/rules/"
+      }
+    ]
+  },
+  {
+    "exam": 2,
+    "objective": "5.4 SLO-based alerting",
+    "type": "multiple",
+    "prompt": "A service has a 99.9% availability SLO over 30 days. The team currently pages whenever the 5-minute error ratio exceeds 0.1%, and gets many short pages that need no action. They want to follow the SRE Workbook's guidance on alerting on SLOs. Which two changes should they make? (Choose two.)",
+    "options": [
+      "Page on fast burn rates checked over both a long and a short window",
+      "Send slow, steady budget burn over days to a ticket, not to the pager",
+      "Keep the 0.1% threshold but add `for: 1h` to every error ratio alert",
+      "Lower the threshold to 0.05% so that the team gets an earlier warning",
+      "Page on CPU and memory saturation instead of on the error ratio"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "The Workbook recommends alerting on **error budget burn rate**: page when the budget is burning fast (for example 14.4x over 1 hour, or 6x over 6 hours), each checked with a short window as well so the alert resets quickly, and open a ticket for slow burns (for example 1x over 3 days).\n\n- A long `for` on the raw threshold detects slowly and misses problems that come and go; the Workbook lists it as a weaker approach.\n- A lower threshold creates even more pages for insignificant errors.\n- Resource saturation is a cause, not the user-facing symptom that the SLO measures.",
+    "references": [
+      {
+        "title": "Alerting on SLOs (SRE Workbook)",
+        "url": "https://sre.google/workbook/alerting-on-slos/"
+      }
+    ]
+  }
+]

@@ -1,0 +1,116 @@
+{
+  "section": "Authorization: IAM policies, evaluation and least privilege",
+  "title": "Authorization: IAM policies, evaluation and least privilege: Section Quiz",
+  "questions": [
+    {
+      "question": "A developer's IAM role has a policy that allows s3:DeleteObject on a bucket. The bucket policy in the same account has a statement that denies s3:DeleteObject to everyone. What happens when the developer deletes an object?",
+      "options": [
+        "It is denied, because an explicit deny in any policy wins",
+        "It is allowed, because the identity policy is more specific",
+        "It is allowed, because both policies are in the same account",
+        "It is denied only if the developer has a permissions boundary"
+      ],
+      "correct_index": 0,
+      "explanation": "An explicit deny in any applicable policy ends evaluation, whatever any other policy allows. Being in the same account only means one allow can be enough; it never overrides a deny."
+    },
+    {
+      "question": "An SCP attached to a member account allows all Amazon S3 actions. A new IAM user in that account has no policies attached. A bucket in the account has no bucket policy. Can the user read objects from the bucket?",
+      "options": [
+        "Yes, but only from the management account",
+        "No, because SCPs block access to S3 by default",
+        "Yes, because the SCP allows all S3 actions",
+        "No, because an SCP only limits and never grants"
+      ],
+      "correct_index": 3,
+      "explanation": "SCPs are guardrails that set the maximum permissions; they never grant access. With no identity-based or resource-based policy allowing the action, the request ends in an implicit deny."
+    },
+    {
+      "question": "An application role in account A must read objects from an S3 bucket in account B, without switching roles. Which policies must allow the request?",
+      "options": [
+        "The identity policy in A and the bucket policy in B",
+        "Only the role's identity policy in account A",
+        "An SCP in account B that allows principals from account A",
+        "Only the bucket policy in account B, naming the role"
+      ],
+      "correct_index": 0,
+      "explanation": "A cross-account request needs both sides: the caller's identity-based policy in its own account and the resource-based policy in the resource's account. A bucket policy alone is enough only within one account, and an SCP never grants access."
+    },
+    {
+      "question": "You let developers create IAM roles for their Lambda functions. You must stop them from creating a role with more permissions than an approved boundary policy. What should their policy include?",
+      "options": [
+        "Allow iam:CreateRole only when iam:PermissionsBoundary equals the boundary ARN",
+        "Allow iam:CreateRole and attach the boundary policy to the developers' IAM group",
+        "A session policy that removes iam:AttachRolePolicy from every role session",
+        "An SCP that allows iam:CreateRole only for the developers' account"
+      ],
+      "correct_index": 0,
+      "explanation": "The iam:PermissionsBoundary condition forces every new role to carry the boundary, so nothing they create can exceed it. Permissions boundaries can't be set on groups, and an SCP that allows an action doesn't limit what the new role can do."
+    },
+    {
+      "question": "A third-party monitoring service assumes a role in each customer's account. You worry that another customer could give the service your role's ARN. What should your role's trust policy require?",
+      "options": [
+        "An aws:PrincipalOrgID condition for your organization",
+        "An sts:ExternalId condition with your unique value",
+        "A permissions boundary that matches the vendor role",
+        "An aws:SourceIp condition with the vendor's range"
+      ],
+      "correct_index": 1,
+      "explanation": "This is the confused deputy problem, and the fix is the external ID the vendor issues uniquely to each customer. aws:PrincipalOrgID would not work because the vendor is outside your organization."
+    },
+    {
+      "question": "A shared artifacts bucket must be readable by every account in your AWS organization, including accounts added next year, with no policy edits. What should the bucket policy use?",
+      "options": [
+        "A Principal list with every account ID",
+        "A Principal set to the management account",
+        "A condition on aws:PrincipalOrgID",
+        "A condition on aws:SourceAccount"
+      ],
+      "correct_index": 2,
+      "explanation": "aws:PrincipalOrgID matches any caller from an account in the organization, so joiners gain access and leavers lose it automatically. aws:SourceAccount is for AWS services acting on your behalf, not for member accounts."
+    },
+    {
+      "question": "Each developer's session carries a project tag from IAM Identity Center. Instances are tagged with a project too. Which single policy condition lets developers stop only their own project's instances?",
+      "options": [
+        "ForAllValues:StringEquals aws:TagKeys with the value project",
+        "StringEquals aws:RequestTag/project with ${aws:PrincipalTag/project}",
+        "StringEquals aws:ResourceTag/project with ${aws:PrincipalTag/project}",
+        "StringEquals aws:PrincipalTag/project with the value developers"
+      ],
+      "correct_index": 2,
+      "explanation": "ABAC compares the tag on the resource being accessed with the caller's own tag through a policy variable. aws:RequestTag checks the tags sent in a request, such as when creating or tagging a resource, not the tags already on the instance."
+    },
+    {
+      "question": "Servers in your own data centre call AWS APIs with long-term access keys stored in scripts. You want short-lived credentials with low operational overhead. What should you use?",
+      "options": [
+        "An Amazon Cognito user pool for each server",
+        "IAM Roles Anywhere with X.509 certificates",
+        "Monthly rotation of the access keys by a script",
+        "Amazon Verified Permissions with Cedar"
+      ],
+      "correct_index": 1,
+      "explanation": "IAM Roles Anywhere exchanges a certificate from a trusted CA for temporary role credentials, so the access keys can be deleted. Verified Permissions decides actions inside your own application, not access to AWS APIs."
+    },
+    {
+      "question": "A call fails with: 'not authorized to perform: ec2:RunInstances with an explicit deny in a service control policy'. What is the right next step?",
+      "options": [
+        "Remove the user's permissions boundary",
+        "Review the SCPs on the account, its OUs and the root",
+        "Add ec2:RunInstances to the user's identity policy",
+        "Add an allow for the user to the EC2 resource policy"
+      ],
+      "correct_index": 1,
+      "explanation": "The message says an SCP explicitly denied the call, and an explicit deny can't be overridden by any allow. The fix is in the organization's SCPs, at whichever level the deny is attached, or the request must meet the SCP's conditions."
+    },
+    {
+      "question": "The security team wants a list of IAM roles and access keys that nobody has used for months. A colleague suggests checking the existing external access analyzer. What should you do?",
+      "options": [
+        "Run custom policy checks on every role in the account",
+        "Change the external analyzer's zone to the organization",
+        "Add an archive rule so idle roles show in the external analyzer",
+        "Create an unused access analyzer for those findings"
+      ],
+      "correct_index": 3,
+      "explanation": "Unused access findings (idle roles, keys, passwords and permissions) come from a separate, paid unused access analyzer. An external access analyzer only reports resources shared outside the zone of trust, whatever zone you choose."
+    }
+  ]
+}

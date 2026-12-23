@@ -1,0 +1,474 @@
+{
+  "course_slug": "github-administration-gh-100-exam-prep",
+  "course_url": "https://webmagicinformatica.com/courses/github-administration-gh-100-exam-prep",
+  "lesson_title": "Integrating third-party vaults with GitHub Actions",
+  "course_title": "GitHub Administration (GH-100) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Integrating third-party vaults with GitHub Actions | GitHub Administration (GH-100) Exam Prep",
+    "description": "You will understand why teams keep secrets in an external vault and how a GitHub Actions job fetches them at run time with an OIDC token instead of a stored credential. You will see the pattern with HashiCorp Vault, Azure Key Vault and AWS Secrets Manager, how to mask fetched values, and the trust settings an administrator owns.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/github-administration-gh-100-exam-prep\n\nBrand: WebMagic Informatica\n\n#GitHubActions #DevSecOps #WebMagicInformatica",
+    "tags": [
+      "HashiCorp Vault GitHub Actions",
+      "vault-action OIDC",
+      "Azure Key Vault GitHub Actions",
+      "AWS Secrets Manager GitHub Actions",
+      "OIDC subject claim",
+      "add-mask",
+      "secrets management CI/CD",
+      "GitHub Actions security",
+      "GitHub Actions",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "gh-actions-third-party-vaults",
+    "title": "Integrating third-party vaults with GitHub Actions",
+    "subtitle": "Fetch secrets at run time with OIDC",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your company keeps every database password in one vault, with rotation and an audit trail. Now thirty pipelines need some of those passwords."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Copying them into GitHub secrets breaks rotation and the audit trail. Here you'll see how workflows fetch them from the vault at run time instead."
+      },
+      {
+        "id": "w1",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Why keep secrets in a vault? First, one source of truth. A password changes once, in one place."
+      },
+      {
+        "id": "w2",
+        "scene": "why",
+        "emo": "calm",
+        "text": "The vault can rotate values on a schedule, and it logs every read, with the identity that asked."
+      },
+      {
+        "id": "w3",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Some vaults go further, and create short-lived credentials on demand that expire minutes later."
+      },
+      {
+        "id": "w4",
+        "scene": "why",
+        "emo": "calm",
+        "text": "And a vault can serve every organization, which matters because GitHub Actions secrets have no enterprise level."
+      },
+      {
+        "id": "w5",
+        "scene": "why",
+        "emo": "calm",
+        "text": "The goal is simple. Each secret has one home, and every workflow borrows it for a few minutes, with proof of who it is."
+      },
+      {
+        "id": "p1",
+        "scene": "pattern",
+        "emo": "calm",
+        "text": "Here's the pattern. The job asks GitHub for an OIDC token, which needs the id token write permission.",
+        "say": "Here's the pattern. The job asks GitHub for an O I D C token, which needs the id token write permission."
+      },
+      {
+        "id": "p2",
+        "scene": "pattern",
+        "emo": "calm",
+        "text": "GitHub signs a short-lived token whose claims describe the run: the repository, the branch or tag, the environment, the workflow."
+      },
+      {
+        "id": "p3",
+        "scene": "pattern",
+        "emo": "calm",
+        "text": "The job sends it to the vault. The vault trusts GitHub's issuer and checks those claims against a role you defined."
+      },
+      {
+        "id": "p4",
+        "scene": "pattern",
+        "emo": "calm",
+        "text": "If they match, it returns only the secrets that role may read. Nothing long-lived was ever stored in GitHub."
+      },
+      {
+        "id": "p5",
+        "scene": "pattern",
+        "emo": "calm",
+        "text": "The token itself is short-lived and tied to one run, so a leaked copy is of little use for long."
+      },
+      {
+        "id": "h1",
+        "scene": "vault",
+        "emo": "calm",
+        "text": "With HashiCorp Vault, you enable the JWT auth method and create a role bound to a repository and a branch.",
+        "say": "With HashiCorp Vault, you enable the J W T auth method and create a role bound to a repository and a branch."
+      },
+      {
+        "id": "h2",
+        "scene": "vault",
+        "emo": "calm",
+        "text": "In the workflow, the permissions block allows the id token. Then the Vault action logs in with the jwt method and that role."
+      },
+      {
+        "id": "h3",
+        "scene": "vault",
+        "emo": "calm",
+        "text": "The secrets input maps a vault path to an environment variable. Later steps read it, and it's masked in the log."
+      },
+      {
+        "id": "h4",
+        "scene": "vault",
+        "emo": "calm",
+        "text": "Pull request branches don't match the role's branch, so Vault refuses them, and its audit log shows each read with the repository and run."
+      },
+      {
+        "id": "c1",
+        "scene": "cloud",
+        "emo": "calm",
+        "text": "The cloud vaults use the same idea. For Azure Key Vault, the Azure login action signs in with a federated credential, with no client secret."
+      },
+      {
+        "id": "c2",
+        "scene": "cloud",
+        "emo": "calm",
+        "text": "That identity gets read access to the key vault, and a step reads the value with the Azure command line."
+      },
+      {
+        "id": "c3",
+        "scene": "cloud",
+        "emo": "calm",
+        "text": "For AWS Secrets Manager, the credentials action assumes a role whose trust policy checks the subject claim, and then reads the secret."
+      },
+      {
+        "id": "c4",
+        "scene": "cloud",
+        "emo": "calm",
+        "text": "In both cases the IDs you pass are not secrets. Only the trust policy decides what the token can reach."
+      },
+      {
+        "id": "m1",
+        "scene": "mask",
+        "emo": "calm",
+        "text": "One catch. GitHub masks values it knows are secrets, but a value you fetch with a command line tool is new to it."
+      },
+      {
+        "id": "m2",
+        "scene": "mask",
+        "emo": "calm",
+        "text": "So mask it yourself with the add mask workflow command before anything can print it, and keep it out of artifacts and caches."
+      },
+      {
+        "id": "m3",
+        "scene": "mask",
+        "emo": "calm",
+        "text": "And fetch each value in the job that uses it, as late as possible, so it lives in the runner for the shortest time."
+      },
+      {
+        "id": "a1",
+        "scene": "admin",
+        "emo": "calm",
+        "text": "As an administrator, you own the standards. Bind every vault role to a repository and a branch or environment, never to a whole organization."
+      },
+      {
+        "id": "a2",
+        "scene": "admin",
+        "emo": "calm",
+        "text": "For production, bind the role to an environment with required reviewers, so the token is only issued after approval."
+      },
+      {
+        "id": "a3",
+        "scene": "admin",
+        "emo": "calm",
+        "text": "If you customize the organization's subject claim format, every vault and cloud trust policy must change to match."
+      },
+      {
+        "id": "a4",
+        "scene": "admin",
+        "emo": "calm",
+        "text": "And add the approved vault actions to your allowed actions list, pinned where your policy requires it."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A workflow on a pull request branch asks Vault for production secrets, and the role is bound to the main branch. What happens?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Vault refuses. The token's ref claim names the pull request branch, so it doesn't match the role's bound claims."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, leave secrets in the vault and fetch them at run time."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "The job proves who it is with an OIDC token, and the vault checks repository, branch and environment claims.",
+        "say": "The job proves who it is with an O I D C token, and the vault checks repository, branch and environment claims."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Mask what you fetch, and bind roles tightly."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Before you connect a vault, write down which repository, branch and environment should be allowed to read each secret."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Integrating third-party vaults with GitHub Actions",
+        "items": [
+          "Fetch secrets at run time with OIDC"
+        ],
+        "cues": []
+      },
+      {
+        "id": "why",
+        "template": "bullets",
+        "title": "Why use a vault",
+        "items": [
+          "One **source of truth**",
+          "**Rotation** and an audit of every read",
+          "**Short-lived** credentials on demand",
+          "Shared across **organizations**"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "source",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "rotate",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "short-lived",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "organization",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "pattern",
+        "template": "diagram",
+        "title": "The OIDC pattern",
+        "items": [
+          "Job -> GitHub: request OIDC token",
+          "Job -> Secrets vault: send token",
+          "Secrets vault: check claims",
+          "Secrets vault -> Job: short-lived secrets"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "token",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "vault",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "claims",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "returns",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "vault",
+        "template": "code",
+        "title": "HashiCorp Vault in a workflow",
+        "items": [
+          "Role bound to **repository** and **branch**",
+          "Masked in the log"
+        ],
+        "code": "permissions:\n  id-token: write\n  contents: read\n\nsteps:\n  - uses: hashicorp/vault-action@v3\n    with:\n      url: https://vault.example.com\n      method: jwt\n      role: payments-ci\n\n      secrets: |\n        secret/data/payments/db password | DB_PASSWORD",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "role",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "workflow",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "secrets",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "cloud",
+        "template": "compare",
+        "title": "Cloud vaults",
+        "items": [
+          "Azure Key Vault | AWS Secrets Manager",
+          "`azure/login` with federated credential | `configure-aws-credentials` assumes a role",
+          "Identity reads the key vault | Trust policy checks the subject"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "Azure",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "AWS",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "mask",
+        "template": "bullets",
+        "title": "Handle fetched values",
+        "items": [
+          "Fetched by a CLI: **not masked** yet",
+          "Use `::add-mask::` before printing",
+          "Keep out of **artifacts** and caches"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "fetch",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "mask",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "artifacts",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "admin",
+        "template": "bullets",
+        "title": "The administrator's part",
+        "items": [
+          "Bind roles to **repository** and branch",
+          "Production: **environment** with reviewers",
+          "Custom **subject claim**: update trust policies",
+          "Vault actions in the **allow list**"
+        ],
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "Bind",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "production",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "subject",
+            "action": "show"
+          },
+          {
+            "line": "a4",
+            "keyword": "allowed",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A pull request branch asks HashiCorp Vault for secrets from a role bound to main. What happens?",
+        "items": [
+          "Vault returns the secrets with a warning",
+          "Vault refuses, because the ref claim doesn't match",
+          "GitHub blocks the OIDC token request",
+          "The secrets are returned but not masked"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "refuses",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Secrets stay in the **vault**",
+          "OIDC token, checked against **claims**",
+          "Mask fetched values; bind roles **tightly**"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "vault",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "claims",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "Mask",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
