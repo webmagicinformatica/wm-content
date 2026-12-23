@@ -31,7 +31,7 @@ Size subnets for growth. Some services use many addresses: **Amazon EKS** gives 
 
 ## IPv6 on AWS
 
-IPv6 removes address scarcity. By default a VPC gets an **Amazon-provided /56** IPv6 block, and each subnet gets a **/64**. You can also bring your own IPv6 addresses or allocate from an IPAM pool.
+IPv6 removes address scarcity. When you add an **Amazon-provided** IPv6 block, a VPC gets a **/56**, and each subnet gets a **/64**. You can also bring your own IPv6 addresses or allocate from an IPAM pool.
 
 - IPv6 addresses are **globally unique and public**; there is no NAT. A resource with an IPv6 address and a route to an internet gateway is reachable unless security groups and network ACLs block it.
 - For outbound-only access from private subnets, use an **egress-only internet gateway**: it allows connections that start inside the VPC and blocks connections that start outside.

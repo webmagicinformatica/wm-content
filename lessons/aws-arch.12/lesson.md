@@ -43,7 +43,7 @@ Publish once and push to many: a producer publishes an alert to Amazon SNS or Am
 
 ## A worked example
 
-The news site uses a CloudFront Function with KeyValueStore to redirect by country, Lambda@Edge on origin request to add a subscriber segment fetched from a profile service, and AppSync Events channels per topic to push breaking news to open browsers.
+The news site uses a CloudFront Function with KeyValueStore to redirect by country, Lambda@Edge on viewer request to add a subscriber-segment header fetched from a profile service, with the cache policy including that header in the cache key so each segment gets the right cached page, and AppSync Events channels per topic to push breaking news to open browsers.
 
 ## Try it
 

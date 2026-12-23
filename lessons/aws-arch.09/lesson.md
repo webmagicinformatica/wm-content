@@ -22,7 +22,7 @@ The safe assumption is simple: every consumer will, sooner or later, see a dupli
 | SQS FIFO queue | Strict order **within a message group ID** |
 | SNS FIFO topic | Strict order within a message group, delivered to SQS FIFO subscribers |
 | Kinesis Data Streams | Strict order **within a shard**; the partition key picks the shard |
-| EventBridge | No ordering guarantee |
+| EventBridge | Classic buses: no ordering guarantee. Enhanced custom event bus: strict order within an event group for FIFO subscribers |
 
 The important detail is the *scope* of the order. A FIFO queue does not order every message globally in a useful way: it orders the messages that share a **message group ID**. If you use the customer ID as the group ID, each customer's orders are processed in sequence, while different customers are processed in parallel. Kinesis works the same way with the **partition key**: records with the same key land on the same shard and stay in order.
 
@@ -34,7 +34,7 @@ That helps with a producer that retries a send. It does not protect you from eve
 
 - a duplicate that arrives after the 5-minute window;
 - a consumer that processes a message, then fails before deleting it, so the message becomes visible again;
-- services with no deduplication at all, such as SNS standard topics or EventBridge.
+- services with no deduplication at all, such as SNS standard topics or EventBridge classic buses.
 
 So the real protection lives in the consumer. An **idempotent** consumer gives the same result whether it handles a message once or five times.
 
@@ -80,7 +80,7 @@ Ordering costs throughput. FIFO queues have lower request limits than standard q
 
 - "Must not process a payment twice" points to an **idempotent consumer**, not only to a FIFO queue.
 - Order per customer, account or device: **SQS FIFO with that ID as the message group ID**, or Kinesis with it as the partition key.
-- EventBridge and SQS standard give no ordering guarantee; don't pick them when order matters.
+- SQS standard queues and EventBridge classic buses give no ordering guarantee; for ordered events on EventBridge, use an enhanced custom event bus with a FIFO subscriber and an event group ID.
 - FIFO deduplication covers **5 minutes**; longer protection needs your own idempotency store.
 
 ## Key terms

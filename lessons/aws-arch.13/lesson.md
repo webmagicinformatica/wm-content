@@ -64,7 +64,7 @@ A bank has a central data account and three business accounts.
 ## Try it
 
 1. In the Amazon S3 console, create a bucket for the example, and set it as the Amazon Athena query result location (or use an existing workgroup setting).
-2. In the Athena query editor, run `CREATE DATABASE demo_lake;`, then:
+2. In the Athena query editor, run `CREATE DATABASE demo_lake;`, then the statement below. Replace `amzn-s3-demo-bucket` with the name of the bucket you created in step 1.
 
 ```sql
 CREATE TABLE demo_lake.orders (order_id string, amount double)

@@ -48,7 +48,7 @@ An attacker with administrator access in a workload account must not be able to 
 1. Take both **practice exams** under real timing: 75 questions in 180 minutes.
 2. Keep a **gap list**: every wrong or guessed answer, with the reason the right one wins.
 3. Review the gap list, not whole sections.
-4. Pace at about **2 minutes 20 seconds** per question; flag and move on.
+4. Pace at about **2 minutes 24 seconds** per question; flag and move on.
 5. Sleep. A rested reader spots constraint words a tired one misses.
 
 ## Try it

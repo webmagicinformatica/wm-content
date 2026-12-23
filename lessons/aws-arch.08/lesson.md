@@ -30,10 +30,12 @@ In a pooled system, every request must carry *which tenant* it belongs to, in a 
 ```json
 "Condition": {
   "ForAllValues:StringLike": {
-    "dynamodb:LeadingKeys": ["${aws:PrincipalTag/TenantID}*"]
+    "dynamodb:LeadingKeys": ["${aws:PrincipalTag/TenantID}#*"]
   }
 }
 ```
+
+Use a delimiter after the tenant ID in the key, such as `acme#order-1`, so one tenant ID can't be a prefix of another.
 
 ## Siloing at the account level
 

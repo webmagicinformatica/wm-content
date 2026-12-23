@@ -46,7 +46,7 @@ Sovereignty goes further than location: the customer must control who can read t
 | AWS's own compliance reports and agreements (for example ISO and SOC reports) | **AWS Artifact** |
 | Continuous collection of evidence from your accounts against a framework | **AWS Audit Manager** |
 | Rules that check configuration continuously, grouped by standard | **AWS Config** conformance packs |
-| Security posture against standards | **AWS Security Hub** |
+| Security posture against standards | **AWS Security Hub CSPM** |
 
 ## A worked example
 

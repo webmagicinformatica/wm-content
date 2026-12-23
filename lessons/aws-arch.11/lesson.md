@@ -4,6 +4,8 @@ A company runs forty workload accounts. The security team wants every GuardDuty 
 
 ## Buses, rules and targets
 
+This lesson describes the **custom event bus – classic**, which uses rules and targets. Since September 2026 EventBridge also offers an **enhanced custom event bus**, where subscribers replace rules and add ordering per event group, deduplication, built-in retention and sharing through AWS RAM; check the current documentation when you design a new bus.
+
 - An **event bus** receives events. Every account has a **default bus** for AWS service events, and you can create **custom buses** for your own applications.
 - A **rule** on a bus matches events with an **event pattern** and sends them to up to five **targets**, such as AWS Lambda, Amazon SQS, AWS Step Functions or another event bus.
 - A target can be an **event bus in another account or another Region**. That is the building block for central processing.

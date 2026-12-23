@@ -10,7 +10,7 @@ The target candidate has **two or more years** of experience designing and deplo
 
 - **75 questions**: 65 scored and **10 unscored** questions that AWS is testing for future use. Unscored questions are not marked, so treat every question as if it counts.
 - **Multiple choice** (one correct answer) and **multiple response** (two or more correct answers; the question says how many).
-- **180 minutes**, which is about **2 minutes 20 seconds per question**. Professional questions are long, so pacing matters.
+- **180 minutes**, which is about **2 minutes 24 seconds per question**. Professional questions are long, so pacing matters.
 - A **scaled score from 100 to 1,000**; **750 passes**.
 - **Compensatory scoring**: you pass on the overall score, not on each domain.
 - **No penalty for guessing**, so never leave a question blank.
@@ -58,7 +58,7 @@ A learner with three weeks left plans like this: one section a day with its quiz
 
 ## Exam tips
 
-- 75 questions in 180 minutes: about **2 minutes 20 seconds** each. Flag long questions and come back.
+- 75 questions in 180 minutes: about **2 minutes 24 seconds** each. Flag long questions and come back.
 - **750** passes, scoring is **compensatory**, and there is **no penalty for guessing**.
 - Read the **constraint words** before the scenario.
 
