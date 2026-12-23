@@ -257,8 +257,8 @@
           "domain": "Architecture Design and Implementation Built for the Cloud",
           "prompt": "A company must inspect all traffic between its VPCs, and between VPCs and the internet, with stateful rules and domain-name filtering, managed from one place. The VPCs connect through AWS Transit Gateway. Which design meets the requirement with the least operational overhead? (Choose two.)",
           "options": [
-            "Deploy AWS Network Firewall in a central inspection VPC",
-            "Turn on appliance mode for the inspection VPC attachment",
+            "Attach AWS Network Firewall directly to the transit gateway",
+            "Route VPC and internet traffic to the firewall attachment",
             "Enable VPC Flow Logs in every VPC",
             "Add a deny rule to every security group for unknown domains",
             "Run open-source firewalls on EC2 in each VPC"
@@ -267,15 +267,15 @@
             0,
             1
           ],
-          "explanation": "A central inspection VPC with Network Firewall gives managed stateful inspection and domain filtering, with Transit Gateway route tables sending traffic through it. Appliance mode keeps both directions of a flow on the same Availability Zone so stateful inspection works. Security groups cannot filter by domain, firewalls on EC2 add patching and scaling work, and Flow Logs record traffic without inspecting it.",
+          "explanation": "A transit gateway-attached Network Firewall gives managed stateful inspection and domain filtering without an inspection VPC to run, and appliance mode is enabled automatically for symmetric routing. Transit gateway route tables steer traffic through the attachment. Security groups cannot filter by domain, firewalls on EC2 add patching and scaling work, and Flow Logs record traffic without inspecting it.",
           "references": [
             {
               "title": "AWS Network Firewall",
               "url": "https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html"
             },
             {
-              "title": "Transit gateway appliance mode",
-              "url": "https://docs.aws.amazon.com/vpc/latest/tgw/transit-gateway-appliance-scenario.html"
+              "title": "Transit gateway-attached firewalls",
+              "url": "https://docs.aws.amazon.com/network-firewall/latest/developerguide/tgw-firewall.html"
             }
           ],
           "choose": 2
@@ -304,7 +304,7 @@
         {
           "type": "single",
           "domain": "Security, Compliance, and Governance",
-          "prompt": "A company with 60 AWS accounts uses an external identity provider for all employees. Joiners and leavers are frequent, and access to accounts must follow group membership in the identity provider automatically, with single sign-on to the AWS console and CLI. What should the solutions architect implement?",
+          "prompt": "A company with 60 AWS accounts uses an external identity provider for all employees. Joiners and leavers are frequent, and access to accounts must follow group membership in the identity provider automatically, with single sign-on to the AWS console and CLI, and the least ongoing administration. What should the solutions architect implement?",
           "options": [
             "An IAM SAML identity provider created separately in each account",
             "IAM users in each account synchronized by a nightly script",
@@ -314,7 +314,7 @@
           "correct": [
             2
           ],
-          "explanation": "IAM Identity Center federates with the external provider over SAML 2.0 and uses SCIM to provision users and groups automatically, then assigns permission sets to groups across accounts. IAM users and scripts create long-term credentials to manage. Per-account SAML providers work but need many roles and trust setups to maintain, and Cognito is for application users, not workforce access to AWS accounts.",
+          "explanation": "IAM Identity Center federates with the external provider over SAML 2.0 and uses SCIM to provision users and groups automatically. IAM users and scripts create long-term credentials to manage. Per-account SAML providers work but need many roles and trust setups to maintain, and Cognito is for application users, not workforce access to AWS accounts.",
           "references": [
             {
               "title": "What is IAM Identity Center?",
@@ -1050,7 +1050,7 @@
           "domain": "Security, Compliance, and Governance",
           "prompt": "A regulated company must keep a tamper-resistant record of all API activity in every account and a record of every prompt and response sent to Amazon Bedrock models. Logs must be stored centrally where workload administrators can't change them. Which actions meet these requirements? (Choose two.)",
           "options": [
-            "Enable Amazon Bedrock model invocation logging to a central S3 bucket",
+            "Enable Bedrock model invocation logging in each account, replicated to the log archive",
             "Create a CloudTrail trail in each account that writes to its own bucket",
             "Enable VPC Flow Logs for every VPC",
             "Create an organization trail in AWS CloudTrail delivering to a log archive account bucket with S3 Object Lock",
@@ -1060,7 +1060,7 @@
             0,
             3
           ],
-          "explanation": "An organization trail records API activity for every account into a bucket in the log archive account, and Object Lock prevents changes. Bedrock model invocation logging captures request and response content, which CloudTrail does not. Flow Logs record network traffic, per-account trails can be altered by local administrators, and Config records resource configurations.",
+          "explanation": "An organization trail records API activity for every account into a bucket in the log archive account, and Object Lock prevents changes. Bedrock model invocation logging captures request and response content, which CloudTrail does not; it writes to a bucket in the same account and Region, and S3 Replication copies the logs to the log archive bucket. Flow Logs record network traffic, per-account trails can be altered by local administrators, and Config records resource configurations.",
           "references": [
             {
               "title": "Creating a trail for an organization",
@@ -1426,22 +1426,22 @@
           "prompt": "An insurance company's claims process calls four internal services, waits up to ten days for an adjuster's decision, and must never run a step twice. Auditors want to see each claim's execution history visually. Which design meets these requirements with the least custom code?",
           "options": [
             "An Amazon SQS delay queue between each pair of services",
-            "An AWS Step Functions Standard workflow using a task token callback",
+            "An AWS Step Functions Standard workflow",
             "An AWS Step Functions Express workflow with a Wait state",
             "A Lambda function that polls a DynamoDB table every hour"
           ],
           "correct": [
             1
           ],
-          "explanation": "Standard workflows run for up to a year with exactly-once workflow execution and keep a visual execution history. The `.waitForTaskToken` integration pauses until the adjuster's application returns the token. Express workflows last at most five minutes. Polling with Lambda or chaining delay queues needs custom state handling, and SQS delays are limited to 15 minutes.",
+          "explanation": "Standard workflows run for up to a year with exactly-once workflow execution and keep a visual execution history, so the workflow can wait ten days for the adjuster. Express workflows last at most five minutes. Polling with Lambda or chaining delay queues needs custom state handling, and SQS delays are limited to 15 minutes.",
           "references": [
             {
               "title": "AWS Step Functions",
               "url": "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html"
             },
             {
-              "title": "Wait for a callback with a task token",
-              "url": "https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html"
+              "title": "Choosing workflow type in Step Functions",
+              "url": "https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html"
             }
           ]
         },
@@ -1718,14 +1718,14 @@
           "domain": "Cost-Optimized Architecture Design",
           "prompt": "A company wants an email when a sandbox account's spend is forecast to exceed US$500 in a month, and it wants new EC2 instances blocked automatically in that account if actual spend passes US$600. It also wants to be told about unusual spending spikes in any service. Which features should the solutions architect use? (Choose two.)",
           "options": [
-            "S3 Storage Lens dashboards",
             "AWS Cost Anomaly Detection with an AWS services monitor",
+            "AWS Trusted Advisor cost optimization checks",
             "AWS Budgets with a forecasted alert and a budget action that applies an SCP or IAM policy",
             "Amazon CloudWatch alarms on EC2 CPU utilization",
-            "AWS Trusted Advisor cost optimization checks"
+            "S3 Storage Lens dashboards"
           ],
           "correct": [
-            1,
+            0,
             2
           ],
           "explanation": "Budgets sends forecasted alerts and budget actions can apply an IAM policy or SCP to stop new spending at a threshold. Cost Anomaly Detection uses machine learning to flag unusual spend by service. Trusted Advisor gives recommendations, CPU alarms don't track spend, and Storage Lens covers S3 usage.",
@@ -1746,10 +1746,10 @@
           "domain": "Architecture Design and Implementation Built for the Cloud",
           "prompt": "A bank already uses Apache Kafka on premises with Kafka Connect and Kafka Streams applications. It wants to move streaming to AWS without rewriting producers or consumers and without managing brokers or ZooKeeper. Which service should it choose?",
           "options": [
-            "Amazon SQS",
             "Amazon Data Firehose",
+            "Amazon Kinesis Data Streams",
             "Amazon MSK",
-            "Amazon Kinesis Data Streams"
+            "Amazon SQS"
           ],
           "correct": [
             2
@@ -1767,13 +1767,13 @@
           "domain": "Architecture Design and Implementation Built for the Cloud",
           "prompt": "A company is moving a Java application that uses an on-premises Apache ActiveMQ broker with JMS and STOMP. It wants to move without rewriting messaging code and without managing broker servers. What should the solutions architect recommend?",
           "options": [
-            "Amazon Kinesis Data Streams",
             "Amazon MQ for ActiveMQ",
-            "Amazon SQS FIFO queues",
-            "Amazon EventBridge custom buses"
+            "Amazon EventBridge custom buses",
+            "Amazon Kinesis Data Streams",
+            "Amazon SQS FIFO queues"
           ],
           "correct": [
-            1
+            0
           ],
           "explanation": "Amazon MQ runs managed ActiveMQ and RabbitMQ brokers that support standard protocols such as JMS, AMQP, MQTT and STOMP, so existing code keeps working. SQS, EventBridge and Kinesis use AWS APIs and would require code changes.",
           "references": [
@@ -1788,13 +1788,13 @@
           "domain": "Cost-Optimized Architecture Design",
           "prompt": "A company runs 400 Java microservices on Amazon ECS with EC2 instances based on x86. The services are built in a CI pipeline that can produce multi-architecture images. Leadership wants better price performance without changing application code. What should the solutions architect recommend?",
           "options": [
-            "Move every service to Dedicated Instances for steady performance",
             "Move to burstable T-family instances with unlimited mode",
             "Move to AWS Graviton-based instances with multi-architecture images",
+            "Move every service to Dedicated Instances for steady performance",
             "Move to larger x86 instances to reduce the number of tasks"
           ],
           "correct": [
-            2
+            1
           ],
           "explanation": "Graviton-based instances generally give better price performance, and Java services usually run unchanged once multi-architecture images are built. Larger instances don't improve price performance by themselves, Dedicated Instances cost more, and burstable instances with unlimited mode can cost more under sustained load.",
           "references": [
@@ -1809,13 +1809,13 @@
           "domain": "Cost-Optimized Architecture Design",
           "prompt": "A company replicates an entire 900 TB S3 bucket to another Region for disaster recovery. Only the `/contracts/` prefix, about 40 TB, is needed for recovery, and the replicas are rarely read. How can the company reduce replication cost?",
           "options": [
-            "Replicate the whole bucket to S3 Standard in two more Regions",
             "Replicate only `/contracts/`, into a Glacier storage class",
+            "Replicate the whole bucket with S3 Replication Time Control",
             "Copy the whole bucket nightly with a Lambda function",
-            "Replicate the whole bucket with S3 Replication Time Control"
+            "Replicate the whole bucket to S3 Standard in two more Regions"
           ],
           "correct": [
-            1
+            0
           ],
           "explanation": "A replication rule filtered to the needed prefix cuts data transfer and storage, and setting a colder storage class for replicas lowers storage cost further. Replication Time Control adds cost, nightly Lambda copies move all data again, and more Regions multiply cost.",
           "references": [
@@ -1830,25 +1830,25 @@
           "domain": "Resilience, Migration, and Business Continuity",
           "prompt": "A company wants to know how long its application takes to recover when traffic is shifted away from one Availability Zone, and to practice the procedure regularly without a real outage. Which approach should the solutions architect recommend? (Choose two.)",
           "options": [
-            "Use ARC zonal shift to move load balancer traffic away from one Availability Zone",
             "Turn off health checks on the load balancer",
+            "Use ARC zonal shift to move load balancer traffic away from one Availability Zone",
+            "Delete the application's subnets in one Availability Zone",
             "Disable Auto Scaling in all Availability Zones",
-            "Use an AWS FIS experiment that simulates an Availability Zone power interruption",
-            "Delete the application's subnets in one Availability Zone"
+            "Enable zonal autoshift practice runs with outcome alarms"
           ],
           "correct": [
-            0,
-            3
+            1,
+            4
           ],
-          "explanation": "FIS can simulate an Availability Zone failure in a controlled experiment, and ARC zonal shift moves load balancer traffic away from a zone, so the team can measure recovery and practice the response. Deleting subnets is destructive, and turning off health checks or Auto Scaling removes the recovery mechanisms being tested.",
+          "explanation": "Zonal shift moves load balancer traffic away from a zone on demand, and zonal autoshift practice runs regularly shift traffic away from a zone and stop if the outcome alarms fire, so the team measures recovery without a real outage. Deleting subnets is destructive, and turning off health checks or Auto Scaling removes the recovery mechanisms being tested.",
           "references": [
-            {
-              "title": "AWS FIS scenario library",
-              "url": "https://docs.aws.amazon.com/fis/latest/userguide/scenario-library.html"
-            },
             {
               "title": "Zonal shift in ARC",
               "url": "https://docs.aws.amazon.com/r53recovery/latest/dg/arc-zonal-shift.html"
+            },
+            {
+              "title": "Zonal autoshift in ARC",
+              "url": "https://docs.aws.amazon.com/r53recovery/latest/dg/arc-zonal-autoshift.html"
             }
           ],
           "choose": 2
@@ -1858,13 +1858,13 @@
           "domain": "Operational Excellence and Automation",
           "prompt": "A platform team publishes CDK construct libraries used by 50 teams. It wants every S3 bucket defined in any team's CDK app to have versioning and encryption enabled, and synthesis to fail with an error otherwise, before anything is deployed. What should the solutions architect recommend?",
           "options": [
-            "An AWS Config rule that checks buckets after deployment",
+            "A CDK aspect that adds an error to non-compliant buckets",
             "A weekly manual review of each team's CDK code",
-            "An Amazon EventBridge rule on CreateBucket API calls",
-            "A CDK aspect that adds an error to non-compliant buckets"
+            "An AWS Config rule that checks buckets after deployment",
+            "An Amazon EventBridge rule on CreateBucket API calls"
           ],
           "correct": [
-            3
+            0
           ],
           "explanation": "CDK aspects visit every construct in a scope during synthesis and can add errors or fix properties, so non-compliant buckets fail before deployment. A Config rule finds problems only after deployment, manual reviews miss changes, and an EventBridge rule reacts after the API call.",
           "references": [
@@ -1879,10 +1879,10 @@
           "domain": "Operational Excellence and Automation",
           "prompt": "A team deploys a CloudFormation StackSet to 300 accounts in four Regions. A bad template once broke every account at the same time. The team wants deployments to roll out gradually and stop automatically if too many stack instances fail. What should the solutions architect configure?",
           "options": [
-            "Termination protection on each stack instance",
+            "Manual approval for every account in the console",
             "Operation preferences for concurrency and failure tolerance",
             "A separate StackSet for every individual account in the organization",
-            "Manual approval for every account in the console"
+            "Termination protection on each stack instance"
           ],
           "correct": [
             1
@@ -1900,13 +1900,13 @@
           "domain": "Operational Excellence and Automation",
           "prompt": "An operations team runs 15 Amazon EKS clusters. It wants cluster, node, pod and container CPU, memory and network metrics, plus curated dashboards and container logs, with minimal setup through a managed add-on. What should the solutions architect recommend?",
           "options": [
-            "Amazon Inspector scanning turned on for each cluster",
             "VPC Flow Logs on every subnet used by the nodes",
+            "Container Insights via the CloudWatch Observability add-on",
             "AWS Trusted Advisor checks for each EKS cluster",
-            "Container Insights via the CloudWatch Observability add-on"
+            "Amazon Inspector scanning turned on for each cluster"
           ],
           "correct": [
-            3
+            1
           ],
           "explanation": "Container Insights, installed through the Amazon CloudWatch Observability EKS add-on, collects cluster to container metrics and logs and provides curated dashboards. Flow Logs show network flows only, Trusted Advisor doesn't monitor workloads, and Inspector finds vulnerabilities.",
           "references": [
@@ -1921,19 +1921,19 @@
           "domain": "Resilience, Migration, and Business Continuity",
           "prompt": "A research institute must move 4 PB of archived instrument data to Amazon S3 within six weeks. Its internet link is 500 Mbps and is needed for daily work. What should the solutions architect recommend?",
           "options": [
+            "A Site-to-Site VPN with two tunnels",
             "AWS DataSync over the existing internet link",
             "S3 Transfer Acceleration from the archive servers",
-            "AWS Snowball Edge devices shipped in batches",
-            "A Site-to-Site VPN with two tunnels"
+            "Upload portable storage at an AWS Data Transfer Terminal"
           ],
           "correct": [
-            2
+            3
           ],
-          "explanation": "At 500 Mbps, 4 PB would take more than two years online, so Snowball Edge devices that are filled locally and shipped to AWS are the practical option. DataSync, Transfer Acceleration and a VPN all depend on the same slow link.",
+          "explanation": "At 500 Mbps, 4 PB would take about two years online. AWS Data Transfer Terminal lets the institute bring its own storage devices to an AWS facility and upload over high-bandwidth connections straight to AWS. DataSync, Transfer Acceleration and a VPN all depend on the same slow link.",
           "references": [
             {
-              "title": "What is AWS Snowball Edge?",
-              "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html"
+              "title": "AWS Data Transfer Terminal",
+              "url": "https://aws.amazon.com/data-transfer-terminal/"
             }
           ]
         },
@@ -1942,15 +1942,15 @@
           "domain": "Cost-Optimized Architecture Design",
           "prompt": "A non-production environment on Amazon ECS with AWS Fargate runs 24 hours a day, but developers only use it from 08:00 to 20:00 on weekdays. Tasks can tolerate interruption. Which actions reduce cost the most? (Choose two.)",
           "options": [
-            "Increase the task CPU and memory to finish work faster",
-            "Run the tasks on Fargate Spot through a capacity provider strategy",
-            "Move the environment to a second Region with lower latency",
+            "Buy Compute Savings Plans for the full 24-hour usage",
             "Use scheduled scaling to set the services to zero tasks outside working hours",
-            "Buy Compute Savings Plans for the full 24-hour usage"
+            "Run the tasks on Fargate Spot through a capacity provider strategy",
+            "Increase the task CPU and memory to finish work faster",
+            "Move the environment to a second Region with lower latency"
           ],
           "correct": [
             1,
-            3
+            2
           ],
           "explanation": "Scheduled scaling removes tasks when nobody uses the environment, and Fargate Spot runs interruption-tolerant tasks at a large discount. A Savings Plan sized for 24-hour usage commits to spend you're about to remove, bigger tasks cost more, and moving Regions doesn't address idle time.",
           "references": [
@@ -1970,13 +1970,13 @@
           "domain": "Cost-Optimized Architecture Design",
           "prompt": "A support assistant sends every request to an Amazon Bedrock model with the same 6,000-token system prompt and product manual, followed by a short user question. Input token costs are high. What should the solutions architect recommend to reduce cost with the least change?",
           "options": [
-            "Increase the maximum output tokens for each response",
-            "Switch every request to Provisioned Throughput",
             "Move the manual into the user question for each request",
-            "Turn on prompt caching for the repeated prompt prefix"
+            "Increase the maximum output tokens for each response",
+            "Turn on prompt caching for the repeated prompt prefix",
+            "Switch every request to Provisioned Throughput"
           ],
           "correct": [
-            3
+            2
           ],
           "explanation": "Prompt caching stores the repeated prefix so later requests read it at a reduced rate and with lower latency, for supported models. Provisioned Throughput is a capacity commitment, moving the manual doesn't reduce tokens, and more output tokens raise cost.",
           "references": [
@@ -1991,14 +1991,14 @@
           "domain": "Security, Compliance, and Governance",
           "prompt": "A mobile app needs customer sign-up and sign-in with email, social logins and MFA. After sign-in, the app must upload photos directly to a per-user prefix in Amazon S3 with temporary AWS credentials. Which combination should the solutions architect use? (Choose two.)",
           "options": [
-            "IAM users created for each customer",
-            "An Amazon Cognito identity pool that exchanges tokens for temporary IAM credentials",
             "IAM Identity Center users for each customer",
             "An S3 bucket policy that allows anonymous uploads",
-            "An Amazon Cognito user pool for sign-up, sign-in and social federation"
+            "An Amazon Cognito user pool for sign-up, sign-in and social federation",
+            "IAM users created for each customer",
+            "An Amazon Cognito identity pool that exchanges tokens for temporary IAM credentials"
           ],
           "correct": [
-            1,
+            2,
             4
           ],
           "explanation": "Cognito user pools handle customer directories, social and SAML federation and MFA, and identity pools exchange their tokens for temporary credentials scoped with policy variables to each user's prefix. IAM users and Identity Center are for workforce access, not millions of customers, and anonymous uploads are insecure.",
@@ -2019,13 +2019,13 @@
           "domain": "Security, Compliance, and Governance",
           "prompt": "A security team wants to find IAM roles, access keys and permissions in all accounts that have not been used for 90 days, so it can remove them, with findings in one place. What should the solutions architect enable?",
           "options": [
+            "Amazon GuardDuty Extended Threat Detection in every account",
             "IAM Access Analyzer unused access analysis at the organization level",
             "AWS Trusted Advisor cost optimization checks for each account",
-            "AWS Config recording of IAM resource types in every account",
-            "Amazon GuardDuty Extended Threat Detection in every account"
+            "AWS Config recording of IAM resource types in every account"
           ],
           "correct": [
-            0
+            1
           ],
           "explanation": "Access Analyzer's unused access analyzer reports unused roles, access keys, passwords and permissions across the organization. GuardDuty detects threats, Config records configuration without usage, and Trusted Advisor's cost checks don't analyze IAM usage.",
           "references": [
@@ -2041,9 +2041,9 @@
           "prompt": "A company is worried that traffic captured today could be decrypted later by quantum computers (harvest now, decrypt later). It wants to protect calls from its applications to AWS KMS and AWS Secrets Manager with the least change. What should the solutions architect recommend?",
           "options": [
             "Re-create every KMS key with RSA 4096 key material instead",
-            "Rotate every secret in Secrets Manager once an hour",
+            "Move the applications into a VPC with no internet access at all",
             "Use an SDK and TLS setting with hybrid post-quantum ML-KEM key exchange",
-            "Move the applications into a VPC with no internet access at all"
+            "Rotate every secret in Secrets Manager once an hour"
           ],
           "correct": [
             2
@@ -2061,13 +2061,13 @@
           "domain": "Security, Compliance, and Governance",
           "prompt": "Engineers use IAM Identity Center. A team needs read-only access to production accounts and administrator access to development accounts, managed from one place and changed by editing group membership. What should the solutions architect configure?",
           "options": [
-            "IAM users with different policies in each account",
-            "One administrator role shared by all engineers",
             "Permission sets assigned to groups for each account",
-            "Separate identity providers for each environment"
+            "One administrator role shared by all engineers",
+            "Separate identity providers for each environment",
+            "IAM users with different policies in each account"
           ],
           "correct": [
-            2
+            0
           ],
           "explanation": "Permission sets define access, and assigning them to identity provider groups for specific accounts gives each team the right access everywhere, updated through group membership. IAM users are long-term credentials to manage, a shared administrator role breaks least privilege, and separate identity providers add complexity.",
           "references": [
@@ -2082,13 +2082,13 @@
           "domain": "Security, Compliance, and Governance",
           "prompt": "A government agency must keep encryption keys under its own control outside AWS and be able to stop AWS from decrypting its data at any time by withdrawing access to the keys. Which approach should the solutions architect recommend?",
           "options": [
-            "A multi-Region KMS key replicated to a second Region",
             "S3 server-side encryption with Amazon S3 managed keys",
             "An AWS KMS external key store backed by the agency's HSMs",
-            "AWS KMS customer managed keys with automatic rotation"
+            "AWS KMS customer managed keys with automatic rotation",
+            "A multi-Region KMS key replicated to a second Region"
           ],
           "correct": [
-            2
+            1
           ],
           "explanation": "An external key store keeps key material in the customer's HSMs outside AWS, reached through a proxy, so the customer can deny all cryptographic operations by cutting access. Rotation, multi-Region keys and SSE-S3 all keep the key material inside AWS.",
           "references": [
@@ -2103,10 +2103,10 @@
           "domain": "Security, Compliance, and Governance",
           "prompt": "An S3 bucket in a data account is encrypted with a customer managed KMS key. An analytics role in another account has an IAM policy allowing `s3:GetObject` and `kms:Decrypt`, but reads fail with an access denied error from KMS. What must be added?",
           "options": [
-            "Automatic key rotation turned on for the existing key",
             "A second KMS key created in the analytics account",
+            "S3 Bucket Keys turned on for the encrypted bucket",
             "A key policy statement in the data account that allows the other account to use the key",
-            "S3 Bucket Keys turned on for the encrypted bucket"
+            "Automatic key rotation turned on for the existing key"
           ],
           "correct": [
             2
@@ -2124,13 +2124,13 @@
           "domain": "Security, Compliance, and Governance",
           "prompt": "Before launching a new payments platform, a company wants to identify likely threats to its architecture and decide which mitigations matter most, as part of the design rather than after deployment. What should the solutions architect do?",
           "options": [
-            "Enable every AWS security service in all Regions at launch",
             "Threat model the design and map a mitigation to each threat",
+            "Enable every AWS security service in all Regions at launch",
             "Wait for the penetration test results after the launch",
             "Subscribe to AWS Shield Advanced for all public resources"
           ],
           "correct": [
-            1
+            0
           ],
           "explanation": "Threat modeling during design identifies what can go wrong, ranks the risks and maps controls to them, so effort goes to the threats that matter. Enabling everything doesn't prioritize, post-launch testing is too late to shape the design, and Shield Advanced covers DDoS only.",
           "references": [
@@ -2145,13 +2145,13 @@
           "domain": "Operational Excellence and Automation",
           "prompt": "A company runs several Amazon Bedrock applications. Operations wants alarms when model latency rises or throttling increases, and finance wants to watch input and output token counts by model. What is the simplest source for these metrics?",
           "options": [
-            "Bedrock runtime metrics published to CloudWatch",
-            "Custom metrics computed from application logs with Lambda",
             "AWS Cost and Usage Report queried every hour",
-            "VPC Flow Logs from the application subnets"
+            "Custom metrics computed from application logs with Lambda",
+            "VPC Flow Logs from the application subnets",
+            "Bedrock runtime metrics published to CloudWatch"
           ],
           "correct": [
-            0
+            3
           ],
           "explanation": "Bedrock publishes runtime metrics such as invocations, invocation latency, throttles and input and output token counts to CloudWatch by model, ready for dashboards and alarms. Custom log processing duplicates this, the Cost and Usage Report is not a near-real-time operational source, and Flow Logs have no model data.",
           "references": [
@@ -2166,13 +2166,13 @@
           "domain": "Resilience, Migration, and Business Continuity",
           "prompt": "An internal reporting system has an RTO of four hours and an RPO of one hour. The company wants the cheapest DR design that meets these targets in a second Region, with data replicated but almost nothing running. Which strategy fits?",
           "options": [
-            "Pilot light with replicated data and infrastructure as code",
             "Warm standby running at full production capacity",
             "Multi-site active-active across both of the Regions",
-            "Backup and restore with weekly cross-Region backups"
+            "Backup and restore with weekly cross-Region backups",
+            "Pilot light with replicated data and infrastructure as code"
           ],
           "correct": [
-            0
+            3
           ],
           "explanation": "Pilot light keeps data replicated and core components ready, starting compute from templates during a disaster, which meets hours of RTO cheaply. Active-active and warm standby cost more than needed, and weekly backups can't meet a one-hour RPO.",
           "references": [
@@ -2187,13 +2187,13 @@
           "domain": "Resilience, Migration, and Business Continuity",
           "prompt": "A company runs an active-passive web application in two Regions. It wants Route 53 to send traffic to the passive Region automatically when the primary Region's application endpoint stops responding. What should the solutions architect configure?",
           "options": [
+            "Failover routing records with a health check on the primary endpoint",
             "Simple routing with both endpoints in one record",
-            "Weighted records with equal weights and no health checks",
             "Geolocation routing with a default record",
-            "Failover routing records with a health check on the primary endpoint"
+            "Weighted records with equal weights and no health checks"
           ],
           "correct": [
-            3
+            0
           ],
           "explanation": "Failover routing sends traffic to the primary record while its health check passes and to the secondary when it fails. Equal weights split traffic to both Regions, simple routing returns both values without health awareness, and geolocation routes by user location, not health.",
           "references": [
@@ -2208,10 +2208,10 @@
           "domain": "Security, Compliance, and Governance",
           "prompt": "An auditor requires that S3 buckets without default encryption or with public access are fixed automatically within minutes in every account, and that the fixes are recorded. What should the solutions architect implement?",
           "options": [
-            "A monthly AWS Trusted Advisor report sent to bucket owners",
+            "An Amazon Inspector scan of each bucket in every account",
             "Amazon Macie sensitive data discovery jobs on every bucket",
             "AWS Config rules with automatic remediation through Automation",
-            "An Amazon Inspector scan of each bucket in every account"
+            "A monthly AWS Trusted Advisor report sent to bucket owners"
           ],
           "correct": [
             2
@@ -2230,14 +2230,14 @@
           "prompt": "A media company renders video frames in a batch job that runs for several hours each night. Each frame is independent, failed frames can be retried, and the job may finish later than planned. The company wants the lowest compute cost. What should the solutions architect recommend?",
           "options": [
             "On-Demand Instances of a single type in one Availability Zone",
-            "Dedicated Hosts sized for the largest render night",
-            "Spot Instances across many instance types, capacity-optimized",
-            "Standard Reserved Instances for the nightly peak capacity"
+            "Standard Reserved Instances for the nightly peak capacity",
+            "Spot Instances across many types, price-capacity-optimized",
+            "Dedicated Hosts sized for the largest render night"
           ],
           "correct": [
             2
           ],
-          "explanation": "Interruptible, retryable batch work suits Spot, which offers large discounts, and diversifying instance types with a capacity-optimized allocation strategy reduces interruptions. On-Demand costs more, Reserved Instances for a nightly peak sit idle by day, and Dedicated Hosts add cost for no benefit here.",
+          "explanation": "Interruptible, retryable batch work suits Spot, which offers large discounts, and diversifying instance types with the price-capacity-optimized allocation strategy lowers interruption risk and cost. On-Demand costs more, Reserved Instances for a nightly peak sit idle by day, and Dedicated Hosts add cost for no benefit here.",
           "references": [
             {
               "title": "Amazon EC2 Spot Instances",
@@ -2246,32 +2246,25 @@
           ]
         },
         {
-          "type": "multiple",
+          "type": "single",
           "domain": "Security, Compliance, and Governance",
-          "prompt": "An insurer's claims assistant calls Amazon Bedrock models and AgentCore tools. Regulators require seven years of tamper-resistant records of who invoked which model and what each prompt and response contained. What should the solutions architect implement? (Choose two.)",
+          "prompt": "Auditors want to run SQL queries over seven years of API activity from every account in the organization without building and operating an S3 and Athena pipeline. What should the solutions architect set up?",
           "options": [
-            "Amazon CloudWatch metrics for model latency",
-            "Bedrock model invocation logging to an S3 bucket with Object Lock and lifecycle rules",
-            "CloudTrail management and data events delivered to an S3 bucket with Object Lock",
-            "An Amazon SNS topic for each invocation",
-            "Bedrock Guardrails with a denied topic"
+            "VPC Flow Logs from every account delivered to CloudWatch Logs",
+            "AWS Config advanced queries run from a delegated administrator account",
+            "A CloudTrail trail in each account queried with CloudWatch Logs Insights",
+            "An organization event data store in CloudTrail Lake with seven-year retention"
           ],
           "correct": [
-            1,
-            2
+            3
           ],
-          "explanation": "CloudTrail records who called which API, and model invocation logging records prompt and response content; storing both in S3 with Object Lock makes them tamper-resistant, and lifecycle rules move them to cheaper storage over seven years. Metrics, notifications and guardrails don't create the required audit records.",
+          "explanation": "CloudTrail Lake stores organization-wide events in an event data store with configurable long retention and supports SQL queries without separate storage or query infrastructure. Logs Insights on per-account trails isn't organization-wide, Config queries cover resource configuration rather than API activity, and Flow Logs record network traffic.",
           "references": [
             {
-              "title": "Monitor model invocation using CloudWatch Logs and Amazon S3",
-              "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html"
-            },
-            {
-              "title": "Locking objects with Object Lock",
-              "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html"
+              "title": "Working with AWS CloudTrail Lake",
+              "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-lake.html"
             }
-          ],
-          "choose": 2
+          ]
         },
         {
           "type": "single",
@@ -2328,12 +2321,12 @@
           "prompt": "A company has 900 S3 buckets and does not know which contain personal data such as passport numbers. The privacy team needs an automated inventory of sensitive data across all accounts. What should the solutions architect enable?",
           "options": [
             "S3 Storage Lens dashboards for the organization",
-            "Amazon Macie automated sensitive data discovery",
             "AWS Config managed rules for every S3 bucket",
-            "S3 Inventory reports delivered for each bucket"
+            "S3 Inventory reports delivered for each bucket",
+            "Amazon Macie automated sensitive data discovery"
           ],
           "correct": [
-            1
+            3
           ],
           "explanation": "Macie uses managed and custom data identifiers to discover and report sensitive data such as personal information across S3 buckets in the organization. Storage Lens reports usage and activity, Config checks configuration, and Inventory lists objects without inspecting content.",
           "references": [
@@ -2377,12 +2370,12 @@
           "prompt": "A company wants to be told automatically about AWS scheduled maintenance and service events that affect its own resources in any account, and to open a ticket and run a runbook when an EC2 instance is scheduled for retirement. What should the solutions architect set up?",
           "options": [
             "A weekly check of the public AWS status page",
-            "AWS Health events via EventBridge to tickets and a runbook",
             "Amazon CloudWatch alarms on CPU utilization for every instance",
+            "AWS Health events via EventBridge to tickets and a runbook",
             "AWS Trusted Advisor checks emailed each month"
           ],
           "correct": [
-            1
+            2
           ],
           "explanation": "AWS Health publishes account-specific events, including scheduled retirements, to EventBridge, where rules can create tickets and start Systems Manager Automation; an organizational view covers all accounts. The public status page isn't account-specific, CPU alarms don't report maintenance, and monthly Trusted Advisor emails are too late.",
           "references": [
@@ -2398,12 +2391,12 @@
           "prompt": "Instances behind an Application Load Balancer sometimes hang while still passing EC2 status checks, so users get errors until someone replaces them. The company wants unhealthy instances replaced automatically. What should the solutions architect configure?",
           "options": [
             "Turn on EC2 detailed monitoring for every instance",
-            "Turn on ELB health checks for the Auto Scaling group",
             "Add a CloudWatch dashboard for the target group",
+            "Turn on ELB health checks for the Auto Scaling group",
             "Use a larger instance type in the Auto Scaling group"
           ],
           "correct": [
-            1
+            2
           ],
           "explanation": "When the Auto Scaling group uses ELB health checks, an instance that fails the load balancer's application health check is marked unhealthy and replaced. Larger instances don't fix hangs, and dashboards or detailed monitoring only show the problem.",
           "references": [
@@ -2419,12 +2412,12 @@
           "prompt": "A company's Bedrock knowledge base answers questions about long legal contracts. Answers often miss context because relevant clauses are split across chunks. The team wants retrieval to return larger surrounding context while still matching on precise passages. Which change should the solutions architect recommend?",
           "options": [
             "Remove metadata from the documents",
-            "Use hierarchical chunking with parent and child chunks",
             "Switch the data source from S3 to a web crawler",
-            "Increase the model's temperature"
+            "Increase the model's temperature",
+            "Use hierarchical chunking with parent and child chunks"
           ],
           "correct": [
-            1
+            3
           ],
           "explanation": "Hierarchical chunking matches queries on small child chunks and returns the larger parent chunk, giving the model surrounding context. Temperature changes randomness, not retrieval. Removing metadata loses filtering ability, and changing the data source doesn't change how documents are chunked.",
           "references": [
@@ -2437,25 +2430,25 @@
         {
           "type": "single",
           "domain": "Cost-Optimized Architecture Design",
-          "prompt": "A shared-services VPC exposes one API to 200 consumer VPCs. Each consumer VPC is attached to a transit gateway only for this API, and transit gateway attachment and data processing charges are high. The API is the only thing consumers need. What is the more cost-effective design?",
+          "prompt": "A three-tier application runs web, application and cache instances spread evenly across three Availability Zones. The tiers exchange many small requests, and the monthly bill shows large inter-AZ data transfer charges. The cache can be rebuilt quickly if a zone fails. What should the solutions architect recommend to reduce these charges?",
           "options": [
-            "Replace the transit gateway with a NAT gateway in each consumer VPC",
-            "Peer every consumer VPC with every other consumer VPC",
-            "Add a second transit gateway to spread the data processing",
-            "Expose the API with AWS PrivateLink and remove the transit gateway attachments"
+            "Add a NAT gateway in each Availability Zone for tier traffic",
+            "Replace the Application Load Balancer with a Network Load Balancer",
+            "Move every tier into a single Availability Zone with no standby",
+            "Keep chatty tiers zone-local, routing each request within its own AZ"
           ],
           "correct": [
             3
           ],
-          "explanation": "When consumers need only one service, PrivateLink interface endpoints replace per-VPC transit gateway attachments and their data processing, often at lower total cost. A second transit gateway doubles charges, NAT gateways don't reach a private API, and full-mesh peering adds no value for one service.",
+          "explanation": "Data transfer between Availability Zones is charged in each direction, so keeping tightly coupled tiers talking within their own zone, for example with zone-aware routing or by turning off cross-zone load balancing where resilience allows, removes most of it while the application stays in three zones. One zone gives up resilience, NAT gateways add charges, and changing load balancer type doesn't stop cross-zone calls on its own.",
           "references": [
             {
-              "title": "AWS PrivateLink pricing",
-              "url": "https://aws.amazon.com/privatelink/pricing/"
+              "title": "Overview of data transfer costs for common architectures",
+              "url": "https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/"
             },
             {
-              "title": "AWS Transit Gateway pricing",
-              "url": "https://aws.amazon.com/transit-gateway/pricing/"
+              "title": "Cross-zone load balancing",
+              "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html"
             }
           ]
         },
@@ -2465,12 +2458,12 @@
           "prompt": "A fraud team needs to find rings of accounts that share devices, addresses and phone numbers several hops apart, with queries that must return in milliseconds as the data grows to billions of relationships. Which database fits best?",
           "options": [
             "Amazon Redshift",
+            "Amazon Neptune",
             "Amazon RDS for MySQL",
-            "Amazon Timestream",
-            "Amazon Neptune"
+            "Amazon Timestream"
           ],
           "correct": [
-            3
+            1
           ],
           "explanation": "Neptune is a graph database built for traversing relationships many hops deep with low latency. Redshift is for analytical aggregates, multi-hop joins in MySQL slow down sharply as data grows, and Timestream is for time-series data.",
           "references": [
@@ -2485,13 +2478,13 @@
           "domain": "Architecture Design and Implementation Built for the Cloud",
           "prompt": "A retailer and a consumer goods brand want to measure how many shared customers saw an advertising campaign. Neither company may see the other's raw customer records, and only approved aggregate queries may run. What should the solutions architect recommend?",
           "options": [
+            "AWS Clean Rooms collaboration with analysis rules",
             "A shared S3 bucket encrypted with a shared KMS key",
             "Redshift data sharing in both directions",
-            "Lake Formation cross-account grants on both tables",
-            "AWS Clean Rooms collaboration with analysis rules"
+            "Lake Formation cross-account grants on both tables"
           ],
           "correct": [
-            3
+            0
           ],
           "explanation": "Clean Rooms lets parties analyze combined data while raw records stay with each owner, and analysis rules restrict queries to approved aggregations with minimum thresholds. A shared bucket, Lake Formation grants and Redshift data sharing all give each party direct access to the other's rows.",
           "references": [
@@ -2507,12 +2500,12 @@
           "prompt": "A company with 300 VPCs across 12 Regions keeps running into overlapping CIDR ranges when teams create VPCs, which blocks routing through its transit gateways. What should the solutions architect implement?",
           "options": [
             "Secondary CIDR blocks added to every VPC",
-            "Amazon VPC IPAM with Regional pools and allocation rules",
             "A Config rule that deletes any overlapping VPC",
+            "Amazon VPC IPAM with Regional pools and allocation rules",
             "A shared spreadsheet of CIDR ranges per team"
           ],
           "correct": [
-            1
+            2
           ],
           "explanation": "VPC IPAM plans, tracks and allocates non-overlapping CIDRs from pools, can enforce allocation rules, and can be required when creating VPCs. Spreadsheets are error-prone, deleting VPCs automatically is destructive, and secondary CIDRs don't stop overlaps.",
           "references": [
@@ -2529,11 +2522,11 @@
           "options": [
             "Amazon CloudFront with two origins",
             "Route 53 failover records with health checks",
-            "AWS Global Accelerator with endpoint groups in both Regions",
-            "A Network Load Balancer in each Region with public DNS"
+            "A Network Load Balancer in each Region with public DNS",
+            "AWS Global Accelerator with endpoint groups in both Regions"
           ],
           "correct": [
-            2
+            3
           ],
           "explanation": "Global Accelerator gives two static anycast IP addresses, routes TCP and UDP traffic over the AWS network to the nearest healthy Region, and fails over without waiting for DNS caches. Route 53 failover depends on DNS TTLs, CloudFront is for HTTP content, and separate NLBs give no global static IPs or automatic failover.",
           "references": [
@@ -2548,13 +2541,13 @@
           "domain": "Security, Compliance, and Governance",
           "prompt": "An AI agent on Amazon Bedrock AgentCore must read each user's calendar from a third-party SaaS API on that user's behalf, using OAuth, without the agent code ever storing users' tokens. What should the solutions architect use?",
           "options": [
-            "AgentCore Identity with an OAuth credential provider",
             "An IAM user with access keys for each end user",
+            "AgentCore Identity with an OAuth credential provider",
             "One shared API key in the agent's environment variables",
             "Static user tokens embedded in the agent's prompt"
           ],
           "correct": [
-            0
+            1
           ],
           "explanation": "AgentCore Identity manages agent identities and OAuth flows, storing and supplying users' tokens to the agent through its token vault so the code doesn't hold them. A shared key can't act per user, IAM users don't authorize third-party APIs, and tokens in prompts leak easily.",
           "references": [
@@ -2569,13 +2562,13 @@
           "domain": "Resilience, Migration, and Business Continuity",
           "prompt": "A company uses AWS Elastic Disaster Recovery for 120 servers. Auditors require proof twice a year that recovery works without affecting production or interrupting replication. What should the solutions architect recommend?",
           "options": [
-            "Launch Elastic Disaster Recovery drill instances in an isolated VPC",
             "Review the replication settings for every server in the console",
+            "Launch Elastic Disaster Recovery drill instances in an isolated VPC",
             "Fail production over to AWS for real every six months",
             "Restore yesterday's EBS snapshots by hand and check they boot"
           ],
           "correct": [
-            0
+            1
           ],
           "explanation": "Elastic Disaster Recovery supports drills that launch recovery instances while replication continues, which can be tested in an isolated VPC and then terminated. A real failover disrupts production, snapshot restores don't test the DR tool, and reviewing settings proves nothing.",
           "references": [
@@ -2612,12 +2605,12 @@
           "prompt": "During a portfolio assessment, a company finds that 15 percent of its 900 applications have had no users for over a year, and another group must stay on premises for two more years because of a hardware contract. How should these two groups be classified in the migration plan?",
           "options": [
             "Rehost both groups in the very first migration wave",
-            "Retire the unused ones and retain the contract-bound ones",
             "Refactor both groups into new serverless applications",
-            "Repurchase both groups as SaaS products"
+            "Repurchase both groups as SaaS products",
+            "Retire the unused ones and retain the contract-bound ones"
           ],
           "correct": [
-            1
+            3
           ],
           "explanation": "The 7 Rs migration strategies include retire for applications that are no longer needed and retain for those that must stay where they are for now. Rehosting, refactoring or repurchasing unused applications wastes effort, and contract-bound applications can't move yet.",
           "references": [
@@ -2674,13 +2667,13 @@
           "domain": "Operational Excellence and Automation",
           "prompt": "Users report that some checkout requests take eight seconds, but every service's average latency looks normal. The request passes through API Gateway, three Lambda functions and DynamoDB. The team wants to see where time is spent for the slow requests. What should the solutions architect enable?",
           "options": [
-            "Distributed tracing across all of the services",
             "Detailed monitoring on the API Gateway stage only",
             "VPC Flow Logs for the Lambda functions' subnets",
+            "Distributed tracing across all of the services",
             "A larger memory size for every Lambda function"
           ],
           "correct": [
-            0
+            2
           ],
           "explanation": "Tracing follows each request across services and shows the time spent in every segment, so slow requests can be traced to the service or call responsible. Stage metrics show totals, more memory is a guess without evidence, and Flow Logs don't show application timing.",
           "references": [
@@ -2696,12 +2689,12 @@
           "prompt": "A factory runs a quality-inspection application that must respond within a few milliseconds to machines on the shop floor, and regulations require the data to stay on site. The company wants the same AWS APIs and tools it uses in the Region. What should the solutions architect recommend?",
           "options": [
             "A larger instance in the parent Region",
+            "AWS Outposts racks installed at the factory",
             "An AWS Local Zone in the nearest city",
-            "Amazon CloudFront in front of the Regional application",
-            "AWS Outposts racks installed at the factory"
+            "Amazon CloudFront in front of the Regional application"
           ],
           "correct": [
-            3
+            1
           ],
           "explanation": "Outposts brings AWS infrastructure and APIs into the customer's site, giving very low local latency and keeping data on premises. A Local Zone is still an AWS facility away from the factory, a Regional instance adds network distance, and CloudFront caches content rather than running local processing.",
           "references": [
@@ -2717,12 +2710,12 @@
           "prompt": "A regulator requires that a company's encryption keys live in HSMs that only the company controls, but the company wants AWS services such as S3 and EBS to keep integrating with its keys through AWS KMS. What should the solutions architect use?",
           "options": [
             "KMS customer managed keys with imported key material",
+            "An AWS KMS custom key store backed by an AWS CloudHSM cluster",
             "AWS managed keys in KMS for each integrated service",
-            "Secrets Manager secrets that hold the raw key bytes",
-            "An AWS KMS custom key store backed by an AWS CloudHSM cluster"
+            "Secrets Manager secrets that hold the raw key bytes"
           ],
           "correct": [
-            3
+            1
           ],
           "explanation": "A CloudHSM key store keeps key material in the customer's own CloudHSM cluster while services use the keys through the normal KMS API. AWS managed keys and imported key material still live in KMS's shared HSMs, and storing keys as secrets gives no HSM protection or service integration.",
           "references": [
@@ -2822,12 +2815,12 @@
           "prompt": "A genomics team runs thousands of compute nodes that read the same 200 TB dataset from S3 and need hundreds of GB/s of throughput with a POSIX file system during a two-week analysis. Results must end up back in S3. Which storage should the solutions architect recommend?",
           "options": [
             "Amazon S3 mounted through a file gateway",
-            "Amazon FSx for Lustre linked to the S3 bucket",
             "Amazon EBS gp3 volumes on each node",
-            "Amazon EFS in General Purpose mode"
+            "Amazon EFS in General Purpose mode",
+            "Amazon FSx for Lustre linked to the S3 bucket"
           ],
           "correct": [
-            1
+            3
           ],
           "explanation": "FSx for Lustre is a high-performance parallel file system that can be linked to S3, loading data on access and exporting results back, with very high aggregate throughput. EFS is for general shared files at lower throughput, EBS volumes can't be shared by thousands of nodes, and a file gateway is for on-premises access to S3.",
           "references": [
@@ -2842,13 +2835,13 @@
           "domain": "Operational Excellence and Automation",
           "prompt": "A news site's traffic rises sharply every weekday at 07:00, and its EC2 Auto Scaling group lags behind because instances take eight minutes to be ready. The daily pattern has been stable for months. What should the solutions architect add?",
           "options": [
-            "A predictive scaling policy that launches ahead of demand",
             "A longer health check grace period on the group",
             "A step scaling policy with a larger CPU threshold",
+            "A predictive scaling policy that launches ahead of demand",
             "Manual scaling by the on-call engineer each morning"
           ],
           "correct": [
-            0
+            2
           ],
           "explanation": "Predictive scaling forecasts load from daily and weekly patterns and launches capacity in advance, covering long warm-up times, and works alongside dynamic scaling. A higher threshold reacts even later, a longer grace period doesn't add capacity, and manual scaling is error-prone.",
           "references": [
@@ -2864,12 +2857,12 @@
           "prompt": "A gaming company stores player profiles in DynamoDB and launches in three Regions. Players must read and write their profile with low latency in their nearest Region, and the company wants the data replicated automatically with no application replication code. What should the solutions architect use?",
           "options": [
             "A single table in one Region behind CloudFront",
-            "Nightly DynamoDB exports to S3 in each Region",
             "DynamoDB global tables with replicas in all three Regions",
+            "Nightly DynamoDB exports to S3 in each Region",
             "DynamoDB Streams with a Lambda function copying items"
           ],
           "correct": [
-            2
+            1
           ],
           "explanation": "Global tables replicate a table across Regions and accept reads and writes in each replica, with replication managed by DynamoDB. Streams with Lambda means writing and operating replication code, exports are daily and read-only, and CloudFront can't cache writes.",
           "references": [
@@ -2933,13 +2926,13 @@
           "domain": "Architecture Design and Implementation Built for the Cloud",
           "prompt": "A media company keeps 300 TB of files on an on-premises NAS. It wants to copy them to Amazon S3 over its 10 Gbps Direct Connect link with integrity checks, then keep new files synchronized every night until the old NAS is retired. What should the solutions architect use?",
           "options": [
+            "AWS DataSync with a scheduled task",
             "AWS Transfer Family SFTP endpoints",
             "Amazon S3 Transfer Acceleration",
-            "AWS DataSync with a scheduled task",
             "AWS Snowball Edge devices every night"
           ],
           "correct": [
-            2
+            0
           ],
           "explanation": "DataSync moves large file datasets to S3 over the network with integrity verification, and scheduled tasks copy only changes. Transfer Family is for partners sending files over SFTP, Transfer Acceleration speeds internet uploads but doesn't sync a NAS, and nightly Snowball shipments are impractical when a fast link exists.",
           "references": [
@@ -2954,13 +2947,13 @@
           "domain": "Architecture Design and Implementation Built for the Cloud",
           "prompt": "An order service publishes one event per order. Five downstream services need the events, but the fraud service only wants orders over US$1,000, and each service must be able to fall behind without losing messages. What design meets these requirements?",
           "options": [
+            "An SNS topic, an SQS queue per service, and a filter policy for fraud",
             "One SQS queue that all five services read from in turn",
             "Five direct synchronous HTTP calls made by the order service",
-            "An SNS topic, an SQS queue per service, and a filter policy for fraud",
             "A DynamoDB table that each service scans once every minute"
           ],
           "correct": [
-            2
+            0
           ],
           "explanation": "SNS fan-out to one SQS queue per subscriber buffers messages so each service can lag independently, and a filter policy on the fraud subscription delivers only matching orders. A single shared queue delivers each message to one consumer only, synchronous calls couple the services, and scanning a table is costly and slow.",
           "references": [
@@ -2975,19 +2968,17 @@
           ]
         },
         {
-          "type": "multiple",
+          "type": "single",
           "domain": "Architecture Design and Implementation Built for the Cloud",
-          "prompt": "A product catalogue on DynamoDB serves read-heavy traffic with the same popular items read thousands of times a second. The team wants microsecond reads for those items without changing the application's DynamoDB API calls. What should they add? (Choose two.)",
+          "prompt": "A product catalogue on DynamoDB serves read-heavy traffic with the same popular items read thousands of times a second. The team wants microsecond reads for those items without changing the application's DynamoDB API calls. What should they add?",
           "options": [
-            "Eventually consistent reads, which DAX can cache",
-            "DynamoDB Streams to rebuild the cache nightly",
-            "A DynamoDB global secondary index for each attribute",
-            "Strongly consistent reads for every request",
-            "DynamoDB Accelerator (DAX) in front of the table"
+            "DynamoDB Streams to rebuild a cache every night",
+            "Strongly consistent reads for every single request",
+            "DynamoDB Accelerator (DAX) in front of the table",
+            "A DynamoDB global secondary index for each attribute"
           ],
           "correct": [
-            0,
-            4
+            2
           ],
           "explanation": "DAX is an in-memory cache with a DynamoDB-compatible API, giving microsecond reads for repeated items, and it caches eventually consistent reads; strongly consistent reads pass through to the table. Extra indexes don't reduce read latency for the same item, and a nightly rebuild from Streams is unnecessary because DAX is write-through.",
           "references": [
@@ -2995,8 +2986,7 @@
               "title": "In-memory acceleration with DAX",
               "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html"
             }
-          ],
-          "choose": 2
+          ]
         },
         {
           "type": "single",
@@ -3024,15 +3014,15 @@
           "domain": "Security, Compliance, and Governance",
           "prompt": "A company has 30 teams building generative AI applications on Amazon Bedrock. The responsible AI office wants the same content filters and denied topics applied to every model call in every account, including teams that forget to configure them. What should the solutions architect recommend?",
           "options": [
-            "Review a random sample of prompts from each team every month",
+            "Use a larger and safer foundation model for every team",
             "Enforce a Bedrock guardrail centrally through AWS Organizations",
             "Ask each team to add the guardrail ID to every call in its code",
-            "Use a larger and safer foundation model for every team"
+            "Review a random sample of prompts from each team every month"
           ],
           "correct": [
             1
           ],
-          "explanation": "Bedrock supports enforcing guardrails across accounts through an organization policy, so calls are filtered even when a team doesn't configure them; check the current documentation for supported features. Relying on each team is not enforcement, sampling reviews are after the fact, and model size doesn't apply content controls.",
+          "explanation": "An Amazon Bedrock policy in AWS Organizations enforces a chosen guardrail on model calls in member accounts, so calls are filtered even when a team doesn't configure one. Relying on each team is not enforcement, sampling reviews are after the fact, and model size doesn't apply content controls.",
           "references": [
             {
               "title": "Amazon Bedrock Guardrails",
@@ -3045,11 +3035,11 @@
           "domain": "Security, Compliance, and Governance",
           "prompt": "A company runs 3,000 EC2 instances and Lambda functions across 40 accounts. It needs continuous discovery of software vulnerabilities and automatic patching of instances on a defined schedule, with findings and patch compliance visible centrally. Which services should the solutions architect use? (Choose two.)",
           "options": [
-            "AWS Systems Manager Patch Manager with patch policies",
-            "Amazon Detective",
-            "AWS Shield Advanced",
             "Amazon Inspector with a delegated administrator",
-            "Amazon GuardDuty Runtime Monitoring"
+            "AWS Shield Advanced",
+            "Amazon GuardDuty Runtime Monitoring",
+            "AWS Systems Manager Patch Manager with patch policies",
+            "Amazon Detective"
           ],
           "correct": [
             0,
@@ -3073,15 +3063,15 @@
           "domain": "Operational Excellence and Automation",
           "prompt": "Engineers sometimes change security group rules in the console on resources that are managed by CloudFormation stacks. The platform team wants to find these out-of-band changes across stacks and bring resources back to the template's definition. What should the solutions architect recommend?",
           "options": [
-            "Delete and recreate every stack every night from its template",
+            "Turn on termination protection for every stack in each account",
             "Enable CloudTrail Insights on the management account only",
-            "Run drift detection and update stacks back to the template",
-            "Turn on termination protection for every stack in each account"
+            "Drift detection, then drift-aware change sets that revert it",
+            "Delete and recreate every stack every night from its template"
           ],
           "correct": [
             2
           ],
-          "explanation": "Drift detection compares live resources with the stack's template and reports differences, and the team can then update the stack or resource to bring it back in line; denying console changes with an SCP prevents new drift. Nightly recreation causes outages, termination protection only stops stack deletion, and CloudTrail Insights spots unusual API volumes.",
+          "explanation": "Drift detection compares live resources with the stack's template and reports differences, and a drift-aware change set compares the template, the last deployment and the live state so it can bring drifted resources back to the template; denying console changes with an SCP prevents new drift. Nightly recreation causes outages, termination protection only stops stack deletion, and CloudTrail Insights spots unusual API volumes.",
           "references": [
             {
               "title": "Detect unmanaged configuration changes to stacks and resources",
@@ -3094,8 +3084,8 @@
           "domain": "Operational Excellence and Automation",
           "prompt": "A team stores code in a Git repository and wants each push to the main branch to run unit tests in a managed build environment, build a container image, push it to Amazon ECR and deploy it to Amazon ECS, with no build servers to manage. What should the solutions architect design?",
           "options": [
-            "Manual builds on developer laptops pushed straight to ECR",
             "An S3 bucket that triggers Lambda to compile the code",
+            "Manual builds on developer laptops pushed straight to ECR",
             "CodePipeline with a CodeBuild stage and an ECS deploy action",
             "A cron job on an EC2 instance that runs build scripts hourly"
           ],
@@ -3119,17 +3109,17 @@
           "domain": "Operational Excellence and Automation",
           "prompt": "One slow downstream partner API ties up all worker threads in a shared service, so requests to every other partner also fail. The team wants a failure with one partner to stay contained. Which patterns should the solutions architect recommend? (Choose two.)",
           "options": [
-            "Bulkheads: separate connection pools or queues for each partner",
-            "Removing timeouts so slow calls eventually finish",
-            "Synchronous retries without limits for every partner",
+            "Short timeouts on each partner call so slow calls release threads",
             "One larger shared thread pool for all partners",
-            "A circuit breaker that stops calling a partner after repeated failures"
+            "Synchronous retries without limits for every partner",
+            "Bulkheads: separate connection pools or queues for each partner",
+            "Removing timeouts so slow calls eventually finish"
           ],
           "correct": [
             0,
-            4
+            3
           ],
-          "explanation": "Bulkheads give each partner its own resources so one can't exhaust the rest, and a circuit breaker stops calls to a failing partner so threads are freed. A larger shared pool only delays exhaustion, removing timeouts keeps threads blocked, and unlimited retries add load.",
+          "explanation": "Bulkheads give each partner its own resources so one can't exhaust the rest, and short timeouts free threads from slow calls instead of letting them pile up. A larger shared pool only delays exhaustion, removing timeouts keeps threads blocked, and unlimited retries add load.",
           "references": [
             {
               "title": "Reliability pillar: implement graceful degradation",
@@ -3148,9 +3138,9 @@
           "prompt": "A team runs 25 services in one Amazon ECS cluster in a single account. Services call each other by short names, and the team wants retries, outlier detection and per-call metrics without running its own proxy fleet or service registry. AWS App Mesh is no longer an option. What should they use?",
           "options": [
             "Amazon ECS Service Connect",
-            "Route 53 public hosted zone records for each service",
             "An internal Application Load Balancer per service",
-            "AWS Transit Gateway between task subnets"
+            "AWS Transit Gateway between task subnets",
+            "Route 53 public hosted zone records for each service"
           ],
           "correct": [
             0
@@ -3168,9 +3158,9 @@
           "domain": "Cost-Optimized Architecture Design",
           "prompt": "A FinOps team wants hourly, resource-level billing data with tags and cost categories for all accounts, stored in S3 and queried with SQL, to build its own dashboards. What should the solutions architect set up?",
           "options": [
-            "AWS Budgets reports emailed to the team",
-            "Monthly invoices downloaded from the Billing console",
             "Cost Explorer screenshots shared weekly",
+            "Monthly invoices downloaded from the Billing console",
+            "AWS Budgets reports emailed to the team",
             "A CUR 2.0 export from Data Exports, queried with Athena"
           ],
           "correct": [
@@ -3191,8 +3181,8 @@
           "options": [
             "Blue/green, shifting ALB traffic between target groups",
             "In-place stop and start of all tasks at once",
-            "A new ECS cluster created by hand for each release",
-            "Rolling update that replaces tasks one at a time"
+            "Rolling update that replaces tasks one at a time",
+            "A new ECS cluster created by hand for each release"
           ],
           "correct": [
             0
@@ -3212,8 +3202,8 @@
           "options": [
             "Convert the tables to Apache Iceberg format in the Glue Data Catalog",
             "Store the files as CSV with versioning enabled",
-            "Copy the data into Amazon DynamoDB",
-            "Move the data to Amazon EFS for in-place editing"
+            "Move the data to Amazon EFS for in-place editing",
+            "Copy the data into Amazon DynamoDB"
           ],
           "correct": [
             0
@@ -3233,8 +3223,8 @@
           "options": [
             "An asynchronous inference endpoint",
             "A serverless inference endpoint",
-            "A batch transform job every five minutes",
-            "A real-time endpoint on a GPU instance"
+            "A real-time endpoint on a GPU instance",
+            "A batch transform job every five minutes"
           ],
           "correct": [
             1
@@ -3252,9 +3242,9 @@
           "domain": "Resilience, Migration, and Business Continuity",
           "prompt": "A bank wants to modernize COBOL batch and online applications from its mainframe to Java on AWS. It wants AI-assisted analysis of the code base and automated refactoring rather than a manual rewrite. What should the solutions architect recommend?",
           "options": [
-            "AWS Transform MGN rehosting of the mainframe",
             "AWS DMS migration of the COBOL programs",
             "Amazon Q Developer code completion only",
+            "AWS Transform MGN rehosting of the mainframe",
             "AWS Transform for mainframe"
           ],
           "correct": [
@@ -3273,15 +3263,15 @@
           "domain": "Architecture Design and Implementation Built for the Cloud",
           "prompt": "A Lambda function that processes uploads shares an account with a customer-facing API. During a bulk upload the upload function used all the account's concurrency, and the API was throttled. What should the solutions architect configure? (Choose two.)",
           "options": [
-            "A shorter timeout on the API functions",
+            "Reserved concurrency on the API functions to guarantee them capacity",
             "Reserved concurrency on the upload function to cap it",
             "A larger memory size for the upload function",
-            "Reserved concurrency on the API functions to guarantee them capacity",
+            "A shorter timeout on the API functions",
             "A dead-letter queue on the API functions"
           ],
           "correct": [
-            1,
-            3
+            0,
+            1
           ],
           "explanation": "Reserved concurrency both caps a function and sets aside capacity that other functions can't use, so capping the upload function and reserving capacity for the API isolates them. More memory makes the upload function faster but not less concurrent, a shorter timeout doesn't free concurrency for the API, and a dead-letter queue captures failures rather than preventing throttling.",
           "references": [
@@ -3298,9 +3288,9 @@
           "prompt": "A security team needs one view of resource configurations and compliance with AWS Config rules across 150 accounts and all Regions, and wants to run SQL-like queries against that view. What should the solutions architect set up?",
           "options": [
             "An AWS Config aggregator in a delegated administrator account",
-            "The AWS Health organizational view in the management account",
+            "CloudTrail Lake event data store queries in each account",
             "AWS Config recorders reviewed one account at a time",
-            "CloudTrail Lake event data store queries in each account"
+            "The AWS Health organizational view in the management account"
           ],
           "correct": [
             0
@@ -3319,9 +3309,9 @@
           "prompt": "A mobile game sends 20,000 small JSON events a second. Analysts want the data in Amazon S3 as compressed Parquet files, partitioned by hour, and queryable with SQL within a few minutes, with no servers to manage. What should the solutions architect design?",
           "options": [
             "Kinesis Data Streams into Firehose with Parquet conversion, queried by Athena",
+            "Direct PutObject calls from each phone into one S3 prefix",
             "An EC2 fleet that batches the events into CSV files on EBS volumes",
-            "Amazon SQS standard queues drained nightly by AWS Glue jobs",
-            "Direct PutObject calls from each phone into one S3 prefix"
+            "Amazon SQS standard queues drained nightly by AWS Glue jobs"
           ],
           "correct": [
             0
@@ -3343,13 +3333,13 @@
           "domain": "Security, Compliance, and Governance",
           "prompt": "Employees use several internal web applications through a corporate VPN. The company wants to remove the VPN and grant access per request based on the user's identity provider groups and the device's security posture. What should the solutions architect recommend?",
           "options": [
+            "Security groups that allow only the office IP range",
             "A Client VPN endpoint with split tunnelling turned on",
             "AWS Verified Access in front of the applications",
-            "Public load balancers that use basic authentication",
-            "Security groups that allow only the office IP range"
+            "Public load balancers that use basic authentication"
           ],
           "correct": [
-            1
+            2
           ],
           "explanation": "Verified Access evaluates each request against policies using identity and device-posture context, giving VPN-less access to internal applications. IP-based rules and Client VPN keep network-level trust, and basic authentication on public load balancers is weak.",
           "references": [
@@ -3364,13 +3354,13 @@
           "domain": "Operational Excellence and Automation",
           "prompt": "A team serves a fraud model on an Amazon SageMaker AI real-time endpoint. Months after launch, accuracy is falling because customer behaviour has changed. The team wants to detect when live input data starts to differ from the training data and be alerted automatically. What should the solutions architect use?",
           "options": [
+            "A larger instance type for the endpoint",
             "SageMaker Model Monitor with a baseline and CloudWatch alarms",
             "Auto scaling for the endpoint based on invocations",
-            "CloudWatch CPU utilization alarms on the endpoint instances",
-            "A larger instance type for the endpoint"
+            "CloudWatch CPU utilization alarms on the endpoint instances"
           ],
           "correct": [
-            0
+            1
           ],
           "explanation": "Model Monitor captures endpoint data, compares it with a baseline from training data to detect data and model quality drift, and publishes metrics that CloudWatch alarms can act on. CPU alarms, larger instances and auto scaling address performance and capacity, not drift.",
           "references": [
