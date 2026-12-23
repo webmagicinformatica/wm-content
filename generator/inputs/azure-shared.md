@@ -54,3 +54,49 @@ architect or DevOps lessons build on these under their own keys.
 | `az-core.31` | Azure Advisor: recommendations for cost, security, reliability, performance and operations | 5 |
 | `az-core.32` | Azure Service Health: Azure status, service health and resource health | 5 |
 | `az-core.33` | Azure Monitor: metrics, Log Analytics, alerts and Application Insights | 7 |
+
+## `az-devops.*`: planned by CB28 (AZ-400), written by the CB28 session
+
+DevOps depth on Azure DevOps, GitHub-to-Azure delivery, deployment, identity for automation and monitoring. Current
+names as of Dec 2026, 5-8 minutes, course-neutral (no course name, no "in this course", no exam domain names in the
+script). They build on `az-core.*` (RBAC `az-core.19`, Defender for Cloud `.21`, IaC `.30`, Azure Monitor `.33`).
+The rows marked "general" are useful beyond DevOps (AZ-104, AZ-305, AZ-204): reuse them instead of writing another.
+
+| Key | Title | Minutes | Note |
+|---|---|---|---|
+| `az-devops.01` | Azure DevOps services: Boards, Repos, Pipelines, Test Plans and Artifacts | 6 | |
+| `az-devops.02` | Azure DevOps organizations, projects and teams, and access levels: Basic, Stakeholder and Visual Studio subscribers | 7 | |
+| `az-devops.03` | Azure DevOps permissions: security groups, inheritance, allow and deny | 7 | |
+| `az-devops.04` | Azure Boards: process templates, work item types, backlogs and sprints | 7 | |
+| `az-devops.05` | Azure Boards queries, charts and dashboards | 6 | |
+| `az-devops.06` | Linking work and code: Azure Boards with GitHub, AB# mentions and traceability | 6 | |
+| `az-devops.07` | Project wikis: Markdown, Mermaid diagrams and publishing code as a wiki | 6 | |
+| `az-devops.08` | Azure Repos: Git repositories, branch policies and pull requests | 7 | |
+| `az-devops.09` | Azure Pipelines YAML: stages, jobs, steps and tasks | 7 | |
+| `az-devops.10` | Pipeline triggers: CI, pull request, scheduled and pipeline-completion triggers | 6 | |
+| `az-devops.11` | Agents and parallel jobs: Microsoft-hosted, self-hosted, scale set agents and Managed DevOps Pools | 7 | |
+| `az-devops.12` | Variables, variable groups, runtime parameters and expressions | 7 | |
+| `az-devops.13` | Reusable pipelines: step, job and stage templates, extends templates and task groups | 7 | |
+| `az-devops.14` | Multi-stage pipelines: dependsOn, conditions, parallel jobs and matrix | 6 | |
+| `az-devops.15` | Environments, deployment jobs, checks and approvals | 7 | |
+| `az-devops.16` | Service connections and workload identity federation | 7 | |
+| `az-devops.17` | Secrets in Azure Pipelines: secret variables, Azure Key Vault and secure files | 6 | |
+| `az-devops.18` | Azure Artifacts: feeds, views, upstream sources and package versioning | 7 | |
+| `az-devops.19` | Tests and code coverage in Azure Pipelines, and Azure Test Plans | 7 | |
+| `az-devops.20` | Pipeline artifacts, retention policies and pipeline health analytics | 6 | |
+| `az-devops.21` | From classic to YAML: release pipelines, task groups and migration | 6 | |
+| `az-devops.22` | Building GitHub repositories with Azure Pipelines | 6 | |
+| `az-devops.23` | GitHub Advanced Security for Azure DevOps | 7 | |
+| `az-devops.24` | Microsoft Defender for Cloud DevOps security: connecting Azure DevOps and GitHub | 6 | |
+| `az-devops.25` | Notifications, service hooks and Microsoft Teams integration | 6 | |
+| `az-devops.26` | Service principals and managed identities: system-assigned and user-assigned | 7 | general |
+| `az-devops.27` | Azure Key Vault for applications and pipelines: secrets, keys, certificates and access | 7 | general |
+| `az-devops.28` | Azure App Service deployment slots: staging, swap, auto swap and slot settings | 7 | general |
+| `az-devops.29` | Feature flags with Azure App Configuration | 6 | general |
+| `az-devops.30` | Application Insights: requests, dependencies, distributed tracing and availability | 7 | general |
+| `az-devops.31` | KQL basics: where, project, summarize, render and joins | 7 | general |
+| `az-devops.32` | Insights for infrastructure: VM insights, Container insights, storage and network monitoring | 6 | general |
+| `az-devops.33` | Desired state on Azure: Azure Machine Configuration, Automation State Configuration and Bicep | 6 | |
+| `az-devops.34` | Azure Deployment Environments: on-demand environments from templates | 6 | |
+| `az-devops.35` | Container deployments to Azure: Azure Container Registry, Azure Container Apps and Azure Kubernetes Service | 7 | general |
+| `az-devops.36` | Database changes in a pipeline: DACPAC, migrations and safe rollouts | 6 | |
