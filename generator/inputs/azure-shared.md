@@ -54,3 +54,17 @@ architect or DevOps lessons build on these under their own keys.
 | `az-core.31` | Azure Advisor: recommendations for cost, security, reliability, performance and operations | 5 |
 | `az-core.32` | Azure Service Health: Azure status, service health and resource health | 5 |
 | `az-core.33` | Azure Monitor: metrics, Log Analytics, alerts and Application Insights | 7 |
+
+## `az-arch.*`: planned and written by CB27 (AZ-305)
+
+Architecture lessons at design depth (how to choose, trade-offs, the clue words that point to each answer),
+course-neutral, current names as of Dec 2026. Other Azure courses may list them where a design overview fits.
+
+| Key | Title | Minutes |
+|---|---|---|
+| `az-arch.01` | Azure Well-Architected Framework: the five pillars and their trade-offs | 7 |
+| `az-arch.02` | Cloud Adoption Framework for Azure: strategy, plan, ready, adopt, govern, secure and manage | 6 |
+| `az-arch.03` | Azure landing zones: platform and application landing zones | 7 |
+| `az-arch.04` | Recovery objectives: RTO, RPO, SLAs and composite availability | 6 |
+| `az-arch.05` | Messaging and events compared: Azure Service Bus, Queue Storage, Event Hubs and Event Grid | 7 |
+| `az-arch.06` | Choosing a load-balancing and routing service: Load Balancer, Application Gateway, Front Door and Traffic Manager | 7 |
