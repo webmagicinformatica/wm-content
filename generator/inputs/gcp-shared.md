@@ -127,4 +127,31 @@ these with its own `exam` tags. These are the hands-on "how" lessons; the matchi
 
 ## Planned by CB40 (Associate Cloud Engineer)
 
-(CB40 adds its `gcp-ace.*` rows here.)
+Written by CB40 on branch `claude/cb40-gcp-ace` (lands with the course). Administrator depth beyond the `gcp-core.*`
+foundation; course-neutral, so any Google Cloud course can list them.
+
+| Key | Title | Minutes |
+|---|---|---|
+| `gcp-ace.01` | The gcloud CLI in depth: configurations, properties, output formats and filters | 7 |
+| `gcp-ace.02` | Cloud Identity administration: users, groups, directory sync and standalone organizations | 7 |
+| `gcp-ace.03` | Workforce Identity Federation: sign in to Google Cloud with your own identity provider | 6 |
+| `gcp-ace.04` | Service APIs and quotas: enabling services, reading quotas and requesting increases | 6 |
+| `gcp-ace.05` | Cloud Asset Inventory and Gemini Cloud Assist: finding and analysing your resources | 6 |
+| `gcp-ace.06` | Images for Compute Engine: custom images, image families and machine images | 6 |
+| `gcp-ace.07` | VM Manager in practice: OS patch management, OS inventory and OS policies | 6 |
+| `gcp-ace.08` | Attaching GPUs and TPUs: VMs, GKE node pools and quotas | 6 |
+| `gcp-ace.09` | kubectl for GKE: installing it, getting credentials and viewing cluster inventory | 6 |
+| `gcp-ace.10` | GKE node pools in operation: add, change, autoscale, upgrade and remove | 6 |
+| `gcp-ace.11` | Pod autoscaling on GKE: HPA, VPA and Autopilot resource requests | 6 |
+| `gcp-ace.12` | Notebooks on Google Cloud: Agent Platform Workbench, Colab Enterprise and BigQuery | 6 |
+| `gcp-ace.13` | File storage on Google Cloud: Filestore, NetApp Volumes and Managed Lustre | 6 |
+| `gcp-ace.14` | Loading data: gcloud storage, BigQuery loads and Storage Transfer Service | 6 |
+| `gcp-ace.15` | AlloyDB, Spanner, Firestore and Bigtable: querying, backing up and restoring | 7 |
+| `gcp-ace.16` | BigQuery and Dataflow jobs: running queries, checking job status and estimating cost | 6 |
+| `gcp-ace.17` | Managed Service for Apache Kafka and Memorystore: deploying managed streaming and caching | 6 |
+| `gcp-ace.18` | Database Center and multi-region redundancy across data services | 6 |
+| `gcp-ace.19` | Network operations: expanding subnets, reserving IP addresses and adding custom routes | 6 |
+| `gcp-ace.20` | Cloud Foundation Fabric and FAST: a landing zone from ready-made Terraform | 6 |
+| `gcp-ace.21` | Diagnosing applications: Cloud Profiler, Query Insights and index advisor | 6 |
+| `gcp-ace.22` | IAM in practice: reading policies with gcloud and troubleshooting access | 6 |
+| `gcp-ace.23` | Google-managed service accounts and service agents, and managing who can use a service account | 6 |
