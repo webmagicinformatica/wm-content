@@ -1,0 +1,486 @@
+{
+  "course_slug": "microsoft-certified-azure-developer-associate",
+  "course_url": "https://webmagicinformatica.com/courses/microsoft-certified-azure-developer-associate",
+  "lesson_title": "RAG with PostgreSQL: semantic retrieval with metadata filters",
+  "course_title": "Azure AI Cloud Developer (AI-200) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "RAG with PostgreSQL: semantic retrieval with metadata filters",
+    "description": "Learn how to build the retrieval step of a RAG application on PostgreSQL, combining pgvector similarity search with tenant and metadata filters. See why strict filters can return too few rows from an approximate index and how iterative index scans help, plus hybrid search, the azure_ai extension and row-level security.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/microsoft-certified-azure-developer-associate\n\nBrand: WebMagic Informatica\n\n#RAG #PostgreSQL #Azure #WebMagicInformatica",
+    "tags": [
+      "RAG with PostgreSQL",
+      "pgvector metadata filter",
+      "hnsw.iterative_scan",
+      "hybrid search reciprocal rank fusion",
+      "azure_ai extension",
+      "PostgreSQL row-level security",
+      "Azure Database for PostgreSQL",
+      "retrieval-augmented generation",
+      "Azure developer",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "postgresql-rag-metadata-filters",
+    "title": "RAG with PostgreSQL: semantic retrieval with metadata filters",
+    "subtitle": "Similarity search that respects tenants, products and versions",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A customer asks your support assistant how to reset their router. You sell three routers, serve hundreds of customers, and keep old and current manuals."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "The answer must come from the right manual, from documents this customer may see. In PostgreSQL, that's one query: similarity search with metadata filters.",
+        "say": "The answer must come from the right manual, from documents this customer may see. In postgres Q L, that's one query: similarity search with metadata filters."
+      },
+      {
+        "id": "f1",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "Here's the retrieval step. The question is embedded with the same model you used for the chunks."
+      },
+      {
+        "id": "f2",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "A filtered vector query then returns the five closest chunks for this tenant and this product."
+      },
+      {
+        "id": "f3",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "Those chunks, with their sources, go into the prompt, and the model writes an answer that cites them."
+      },
+      {
+        "id": "f4",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "Ingestion happened earlier: documents were split into chunks, each chunk embedded, and stored with its metadata."
+      },
+      {
+        "id": "f5",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "If the right chunk isn't retrieved, the model can't use it. So the retrieval query deserves most of your care."
+      },
+      {
+        "id": "c1",
+        "scene": "sql",
+        "emo": "calm",
+        "text": "Now the query itself. The where clause filters on tenant, and the metadata must contain the product and current status."
+      },
+      {
+        "id": "c2",
+        "scene": "sql",
+        "emo": "calm",
+        "text": "Order by cosine distance to the question's embedding, and limit to five. The join brings back each document's title for the citation."
+      },
+      {
+        "id": "c3",
+        "scene": "sql",
+        "emo": "calm",
+        "text": "Every value is a parameter. The question and the filters come from users, so they never go into the SQL text.",
+        "say": "Every value is a parameter. The question and the filters come from users, so they never go into the sequel text."
+      },
+      {
+        "id": "c3b",
+        "scene": "sql",
+        "emo": "calm",
+        "text": "In Python, register the vector type, then pass the question embedding and a Jsonb filter as parameters.",
+        "say": "In Python, register the vector type, then pass the question embedding and a Jason B filter as parameters."
+      },
+      {
+        "id": "c4",
+        "scene": "sql",
+        "emo": "calm",
+        "text": "A GIN index on metadata, and a B-tree index on tenant, help the filters when they're selective.",
+        "say": "A gin index on metadata, and a B tree index on tenant, help the filters when they're selective."
+      },
+      {
+        "id": "p1",
+        "scene": "filters",
+        "emo": "calm",
+        "text": "There's a catch with approximate indexes. The index finds a limited set of near candidates, and then the filter removes the ones that don't match."
+      },
+      {
+        "id": "p2",
+        "scene": "filters",
+        "emo": "calm",
+        "text": "With a strict filter, most candidates are removed. You can get fewer than five rows, or none, even though matching chunks exist."
+      },
+      {
+        "id": "p3",
+        "scene": "filters",
+        "emo": "calm",
+        "text": "pgvector version zero point eight added iterative index scans. Set hnsw.iterative_scan, and the scan keeps going until enough rows pass the filter.",
+        "cap": "pgvector 0.8 added iterative index scans. Set hnsw.iterative_scan, and the scan keeps going until enough rows pass the filter.",
+        "say": "P G vector version zero point eight added iterative index scans. Set H N S W dot iterative scan, and the scan keeps going until enough rows pass the filter."
+      },
+      {
+        "id": "p3b",
+        "scene": "filters",
+        "emo": "calm",
+        "text": "Relaxed order is faster but may return results slightly out of order, so re-sort them if that matters."
+      },
+      {
+        "id": "p4",
+        "scene": "filters",
+        "emo": "calm",
+        "text": "Partial indexes for a common filter, or partitions per tenant, also help. Each search then uses a smaller index."
+      },
+      {
+        "id": "p5",
+        "scene": "filters",
+        "emo": "calm",
+        "text": "And for one small tenant, an exact search over its rows, using a B-tree index on tenant, can be fast and complete.",
+        "say": "And for one small tenant, an exact search over its rows, using a B tree index on tenant, can be fast and complete."
+      },
+      {
+        "id": "h1",
+        "scene": "hybrid",
+        "emo": "calm",
+        "text": "Vector search finds meaning, but it can miss exact words, like product codes or error numbers. Full-text search finds those."
+      },
+      {
+        "id": "h2",
+        "scene": "hybrid",
+        "emo": "calm",
+        "text": "Hybrid search runs both. A tsvector query ranks chunks by keywords, and the vector query ranks them by meaning.",
+        "say": "Hybrid search runs both. A T S vector query ranks chunks by keywords, and the vector query ranks them by meaning."
+      },
+      {
+        "id": "h3",
+        "scene": "hybrid",
+        "emo": "calm",
+        "text": "Reciprocal rank fusion then merges the two lists by position, so a chunk found by both rises to the top."
+      },
+      {
+        "id": "h4",
+        "scene": "hybrid",
+        "emo": "calm",
+        "text": "That catches questions where the user types an exact code that the embedding treats as noise."
+      },
+      {
+        "id": "a1",
+        "scene": "azureai",
+        "emo": "calm",
+        "text": "You can also embed inside the database. The azure_ai extension lets SQL call Azure OpenAI.",
+        "say": "You can also embed inside the database. The azure A I extension lets sequel call Azure open A I."
+      },
+      {
+        "id": "a2",
+        "scene": "azureai",
+        "emo": "calm",
+        "text": "Its create embeddings function turns text into a vector, which is handy for back-filling embeddings without a separate job."
+      },
+      {
+        "id": "a3",
+        "scene": "azureai",
+        "emo": "calm",
+        "text": "Each call goes to the model, so watch its rate limits and cost."
+      },
+      {
+        "id": "s1",
+        "scene": "secure",
+        "emo": "calm",
+        "text": "Finally, security. Filter by tenant on every query, and make the tenant a required argument of your retrieval function."
+      },
+      {
+        "id": "s2",
+        "scene": "secure",
+        "emo": "calm",
+        "text": "Row-level security adds a second guard. A policy in the database hides other tenants' rows, even if a query forgets the filter."
+      },
+      {
+        "id": "s2b",
+        "scene": "secure",
+        "emo": "calm",
+        "text": "Connect as a role that doesn't own the table, because owners bypass policies unless you force them."
+      },
+      {
+        "id": "s3",
+        "scene": "secure",
+        "emo": "calm",
+        "text": "And keep the prompt to retrieved text only. Tell the model to answer from the chunks, cite them, and say when they don't contain the answer."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A filtered vector query with an HNSW index sometimes returns two rows instead of five, though more matching chunks exist. What helps?",
+        "say": "Quick question. A filtered vector query with an H N S W index sometimes returns two rows instead of five, though more matching chunks exist. What helps?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Turn on iterative index scans, so the scan continues until enough rows pass the filter. Raising the limit alone doesn't fix the filtered-out candidates."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, embed the question, filter by tenant and metadata, order by distance, and limit to k.",
+        "say": "So, embed the question, filter by tenant and metadata, order by distance, and limit to K."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Strict filters can starve an approximate index. Iterative scans, partial indexes or partitions fix it."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Hybrid search adds keywords, and tenant filters plus row-level security keep each customer's data separate."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it yourself: make a filter very strict, count the rows returned, then turn on iterative scans and count again."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "RAG with PostgreSQL: semantic retrieval with metadata filters",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "flow",
+        "template": "diagram",
+        "title": "From question to grounded answer",
+        "items": [
+          "Question -> Embedding",
+          "Embedding -> PostgreSQL: filtered top 5",
+          "PostgreSQL -> Prompt: chunks and sources",
+          "Prompt -> Model -> Answer with citations"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "embedded",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "filtered",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "prompt",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "answer",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "sql",
+        "template": "code",
+        "title": "A filtered similarity query",
+        "items": [
+          "Filters on **tenant** and **metadata**",
+          "Every value is a **parameter**"
+        ],
+        "code": "SELECT c.id, c.content, d.title\nFROM chunks c JOIN documents d ON d.id = c.document_id\nWHERE c.tenant_id = %s\n  AND c.metadata @> %s\n\nORDER BY c.embedding <=> %s\nLIMIT 5;",
+        "language": "sql",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "where",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "Order",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "filters",
+        "template": "bullets",
+        "title": "Filters and approximate indexes",
+        "items": [
+          "Index finds candidates, **filter** removes some",
+          "Strict filters: **fewer than k** rows",
+          "**hnsw.iterative_scan** keeps going",
+          "**Partial indexes** or partitions"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "filter",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "fewer",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "iterative",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "Partial",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "hybrid",
+        "template": "bullets",
+        "title": "Hybrid search",
+        "items": [
+          "**Full-text** finds exact words",
+          "**Vector** search finds meaning",
+          "**Reciprocal rank fusion** merges them"
+        ],
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "Full-text",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "vector",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "Reciprocal",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "azureai",
+        "template": "bullets",
+        "title": "Embedding inside the database",
+        "items": [
+          "**azure_ai** extension calls **Azure OpenAI**",
+          "`azure_openai.create_embeddings`"
+        ],
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "azure_ai",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "embeddings",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "secure",
+        "template": "bullets",
+        "title": "Keep tenants apart",
+        "items": [
+          "Tenant filter on **every** query",
+          "**Row-level security** as a second guard",
+          "Prompt with **retrieved text** only"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "every",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "Row-level",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "retrieved",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A filtered HNSW query returns two rows instead of five, though more matches exist. What helps?",
+        "items": [
+          "Raise the LIMIT to fifty",
+          "Turn on iterative index scans",
+          "Drop the GIN index on metadata",
+          "Switch to the L2 operator"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "iterative",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Filter, **order by distance**, limit k",
+          "Strict filters: **iterative scans**",
+          "**Hybrid** search adds keywords",
+          "Tenant filters and **row-level security**"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "order",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Iterative",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "Hybrid",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "tenant",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,480 @@
+{
+  "course_slug": "microsoft-certified-azure-developer-associate",
+  "course_url": "https://webmagicinformatica.com/courses/microsoft-certified-azure-developer-associate",
+  "lesson_title": "Event Grid delivery: retries, dead-lettering, validation and idempotent handlers",
+  "course_title": "Azure AI Cloud Developer (AI-200) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Event Grid delivery: retries, dead-lettering, validation and idempotent handlers",
+    "description": "Learn how Azure Event Grid delivers events at least once, retrying with exponential back-off and dead-lettering failed events to Blob Storage. See how webhook validation works and how to write idempotent handlers that cope with duplicates and out-of-order events.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/microsoft-certified-azure-developer-associate\n\nBrand: WebMagic Informatica\n\n#AzureEventGrid #Azure #WebMagicInformatica",
+    "tags": [
+      "Event Grid retry policy",
+      "Event Grid dead-lettering",
+      "webhook validation handshake",
+      "SubscriptionValidationEvent",
+      "idempotent event handler",
+      "at-least-once delivery",
+      "Azure Event Grid",
+      "Azure developer",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "event-grid-delivery-retries",
+    "title": "Event Grid delivery: retries, dead-lettering, validation and idempotent handlers",
+    "subtitle": "What happens when a handler fails, and how to stay safe",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your webhook for order events was down for an hour during a deployment. What happened to the events published in that hour?"
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "With Azure Event Grid, the answer depends on a few settings: retries, dead-lettering, and how your handler copes with duplicates."
+      },
+      {
+        "id": "a1",
+        "scene": "atleast",
+        "emo": "calm",
+        "text": "Event Grid delivers each event to each subscription at least once. When your handler answers with a success code, such as two hundred OK, the event is accepted.",
+        "cap": "Event Grid delivers each event to each subscription at least once. When your handler answers with a success code, such as 200 OK, the event is accepted."
+      },
+      {
+        "id": "a2",
+        "scene": "atleast",
+        "emo": "calm",
+        "text": "Any other answer, or a timeout, is a failure, and Event Grid will retry the delivery later."
+      },
+      {
+        "id": "a3",
+        "scene": "atleast",
+        "emo": "calm",
+        "text": "At least once also means duplicates are possible. If your handler succeeds but its answer is lost, the same event comes again."
+      },
+      {
+        "id": "a4",
+        "scene": "atleast",
+        "emo": "calm",
+        "text": "And the order of delivery is not guaranteed, so a later event can arrive first."
+      },
+      {
+        "id": "r1",
+        "scene": "retry",
+        "emo": "calm",
+        "text": "Here's the path of an event that fails. The first attempt to reach the handler returns an error."
+      },
+      {
+        "id": "r2",
+        "scene": "retry",
+        "emo": "calm",
+        "text": "Event Grid waits, using exponential back-off. Each wait is longer than the one before."
+      },
+      {
+        "id": "r3",
+        "scene": "retry",
+        "emo": "calm",
+        "text": "Then it retries. By default, it keeps going for up to twenty four hours or thirty attempts, whichever comes first.",
+        "cap": "Then it retries. By default, it keeps going for up to 24 hours or 30 attempts, whichever comes first."
+      },
+      {
+        "id": "r4",
+        "scene": "retry",
+        "emo": "calm",
+        "text": "When the last attempt fails, the event is written to a blob container, if you configured dead-lettering. If you didn't, the event is dropped."
+      },
+      {
+        "id": "s1",
+        "scene": "settings",
+        "emo": "calm",
+        "text": "You set the policy on each event subscription. Here's one that sends events to a webhook."
+      },
+      {
+        "id": "s2",
+        "scene": "settings",
+        "emo": "calm",
+        "text": "Max delivery attempts can be from one to thirty, and the event time to live from one to one thousand four hundred and forty minutes. Delivery stops at whichever limit comes first.",
+        "cap": "Max delivery attempts can be from 1 to 30, and the event time to live from 1 to 1,440 minutes. Delivery stops at whichever limit comes first."
+      },
+      {
+        "id": "s3",
+        "scene": "settings",
+        "emo": "calm",
+        "text": "The dead-letter endpoint points to a container in a storage account. Event Grid can write there with a managed identity that has Storage Blob Data Contributor."
+      },
+      {
+        "id": "s4",
+        "scene": "settings",
+        "emo": "calm",
+        "text": "Some errors aren't retried at all, such as four hundred bad request, or four thirteen, request too large. Those go straight to dead-letter, or are dropped.",
+        "cap": "Some errors aren't retried at all, such as 400 Bad Request, or 413, request too large. Those go straight to dead-letter, or are dropped."
+      },
+      {
+        "id": "d1",
+        "scene": "deadletter",
+        "emo": "calm",
+        "text": "Each dead-lettered event lands in the container as a blob, so you read it like any other blob, for example with the storage SDK for Python."
+      },
+      {
+        "id": "d2",
+        "scene": "deadletter",
+        "emo": "calm",
+        "text": "Next to the event itself, you'll find fields that explain the failure, such as the dead-letter reason and the number of delivery attempts."
+      },
+      {
+        "id": "d3",
+        "scene": "deadletter",
+        "emo": "calm",
+        "text": "Fix the cause first. Then republish the events you still need to the topic, so they flow through the normal path again."
+      },
+      {
+        "id": "d4",
+        "scene": "deadletter",
+        "emo": "calm",
+        "text": "And set an alert on the dead-lettered event count, so failures don't sit unnoticed in storage."
+      },
+      {
+        "id": "v1",
+        "scene": "validate",
+        "emo": "calm",
+        "text": "Before Event Grid pushes to a webhook, the endpoint must prove it wants the events. This stops anyone using Event Grid to flood someone else's address."
+      },
+      {
+        "id": "v2",
+        "scene": "validate",
+        "emo": "calm",
+        "text": "With the Event Grid schema, it posts a subscription validation event. Your code echoes the validation code back in a two hundred response.",
+        "cap": "With the Event Grid schema, it posts a subscription validation event. Your code echoes the validation code back in a 200 response."
+      },
+      {
+        "id": "v3",
+        "scene": "validate",
+        "emo": "calm",
+        "text": "With CloudEvents, it sends an HTTP OPTIONS request, and you reply with a header that allows its origin.",
+        "say": "With Cloud Events, it sends an H T T P options request, and you reply with a header that allows its origin."
+      },
+      {
+        "id": "v4",
+        "scene": "validate",
+        "emo": "calm",
+        "text": "The Azure Functions Event Grid trigger does this handshake for you."
+      },
+      {
+        "id": "i1",
+        "scene": "idem",
+        "emo": "calm",
+        "text": "Because duplicates happen, make the handler idempotent. Check the event ID first, and skip events you've already processed.",
+        "say": "Because duplicates happen, make the handler idempotent. Check the event I D first, and skip events you've already processed."
+      },
+      {
+        "id": "i2",
+        "scene": "idem",
+        "emo": "calm",
+        "text": "Then do the work and record the ID. Make the work itself safe to repeat too, with upserts instead of inserts.",
+        "say": "Then do the work and record the I D. Make the work itself safe to repeat too, with upserts instead of inserts."
+      },
+      {
+        "id": "i3",
+        "scene": "idem",
+        "emo": "calm",
+        "text": "Answer quickly. If the work is slow, put it on a queue and return success, so Event Grid doesn't time out and retry."
+      },
+      {
+        "id": "i4",
+        "scene": "idem",
+        "emo": "calm",
+        "text": "For high volume, a subscription can also deliver events in batches, and delivery properties can add custom headers, such as a secret your webhook checks."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A webhook handler was down for two days, and no dead-letter destination was set. What happened to the events?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "They were dropped. Retries stop after twenty four hours by default, and without dead-lettering there's nowhere to keep them. A topic doesn't store events for later.",
+        "cap": "They were dropped. Retries stop after 24 hours by default, and without dead-lettering there's nowhere to keep them. A topic doesn't store events for later."
+      },
+      {
+        "id": "c1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, Event Grid retries with exponential back-off, and you can tune the attempts and the time to live."
+      },
+      {
+        "id": "c2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Configure dead-lettering to a blob container, or failed events are dropped."
+      },
+      {
+        "id": "c3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Webhooks must pass a validation handshake, and every handler should be idempotent and not depend on order."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it yourself: point a subscription at a failing endpoint with one delivery attempt, and find the event in your dead-letter container."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Event Grid delivery: retries, dead-lettering, validation and idempotent handlers",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "atleast",
+        "template": "bullets",
+        "title": "At-least-once delivery",
+        "items": [
+          "Success code: **accepted**",
+          "Error or timeout: **retry**",
+          "Duplicates are **possible**",
+          "Order is **not guaranteed**"
+        ],
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "accepted",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "retry",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "duplicates",
+            "action": "show"
+          },
+          {
+            "line": "a4",
+            "keyword": "order",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "retry",
+        "template": "diagram",
+        "title": "Retries, then dead-letter",
+        "items": [
+          "Event -> Handler: attempt fails",
+          "Handler -> Back-off: wait longer",
+          "Back-off -> Handler: retry",
+          "Back-off -> Blob container: last attempt fails"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "error",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "back-off",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "retries",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "blob",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "settings",
+        "template": "code",
+        "title": "Setting the policy",
+        "items": [
+          "Attempts: **1 to 30**",
+          "Time-to-live: **1 to 1,440** minutes"
+        ],
+        "code": "az eventgrid event-subscription create \\\n  --name orders-webhook \\\n  --source-resource-id <topic-resource-id> \\\n  --endpoint https://api.example.com/events \\\n\n  --max-delivery-attempts 10 \\\n  --event-ttl 120 \\\n\n  --deadletter-endpoint <storage-id>/blobServices/default/containers/deadletters",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "subscription",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "Max",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "dead-letter",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "deadletter",
+        "template": "bullets",
+        "title": "Reading dead-lettered events",
+        "items": [
+          "One **blob** per failed delivery",
+          "Fields: **reason**, delivery attempts",
+          "Fix the handler, then **republish**",
+          "**Alert** on dead-lettered events"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "blob",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "reason",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "republish",
+            "action": "show"
+          },
+          {
+            "line": "d4",
+            "keyword": "alert",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "validate",
+        "template": "compare",
+        "title": "Proving a webhook wants events",
+        "items": [
+          "Event Grid schema | CloudEvents schema",
+          "SubscriptionValidationEvent | HTTP OPTIONS request",
+          "Echo the validationCode | Reply with WebHook-Allowed-Origin",
+          "Functions trigger: automatic | Functions trigger: automatic"
+        ],
+        "cues": [
+          {
+            "line": "v2",
+            "keyword": "validation",
+            "action": "show"
+          },
+          {
+            "line": "v3",
+            "keyword": "OPTIONS",
+            "action": "show"
+          },
+          {
+            "line": "v4",
+            "keyword": "handshake",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "idem",
+        "template": "code",
+        "title": "An idempotent handler",
+        "items": [
+          "Skip by **event id**",
+          "Upserts, not inserts",
+          "Return success **quickly**"
+        ],
+        "code": "def handle(event: dict) -> None:\n    if seen.exists(event[\"id\"]):\n        return\n\n    process(event)\n    seen.add(event[\"id\"])",
+        "language": "python",
+        "cues": [
+          {
+            "line": "i1",
+            "keyword": "skip",
+            "action": "show"
+          },
+          {
+            "line": "i2",
+            "keyword": "work",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A handler was down for two days. No dead-letter destination was set. What happened to the events?",
+        "items": [
+          "They wait in the topic until it returns",
+          "They were dropped after retries ended",
+          "They moved to a Service Bus queue",
+          "They were delivered to another handler"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "dropped",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Retries with **back-off**: 24 hours or 30 attempts",
+          "**Dead-letter** to a blob container",
+          "Webhooks must pass **validation**",
+          "Handlers **idempotent**, order not guaranteed"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "back-off",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "dead-lettering",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "validation",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "idempotent",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

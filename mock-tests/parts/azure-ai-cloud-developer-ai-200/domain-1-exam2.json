@@ -1,0 +1,286 @@
+[
+  {
+    "objective": "1.1 ACR quick tasks",
+    "type": "single",
+    "prompt": "A pipeline runs on a small hosted agent that has the Azure CLI but no Docker engine. It must build an image from the repository's Dockerfile and push it to Azure Container Registry as `api:` followed by the build number. What should you do?",
+    "options": [
+      "Run `az acr build --registry myregistry --image api:$BUILD_ID .` to build in Azure and push the result",
+      "Run `az acr import --name myregistry --source ./Dockerfile --image api:$BUILD_ID` to create the image",
+      "Run `az acr login --name myregistry` and then `docker push myregistry.azurecr.io/api:$BUILD_ID`",
+      "Run `az acr run --registry myregistry --cmd 'docker build .' /dev/null` to build inside a container"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`az acr build` is an ACR Tasks **quick task**: it uploads the build context, builds the Dockerfile on Azure compute and pushes the image, so no local Docker is needed.\n\n- `az acr import` copies existing images from another registry; it doesn't build from a Dockerfile.\n- `docker push` needs a local Docker engine and an image that was already built.\n- `az acr run --cmd` runs a command in a container from an image, and `/dev/null` means no build context is uploaded, so there is nothing to build.",
+    "references": [
+      {
+        "title": "Automate container image builds with ACR Tasks",
+        "url": "https://learn.microsoft.com/azure/container-registry/container-registry-tasks-overview"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.1 ACR multi-step tasks",
+    "type": "single",
+    "prompt": "You want ACR Tasks to build an image, run the unit tests that ship inside it, and push the image only if the tests pass. Which task file meets the requirement?",
+    "options": [
+      "```yaml\nversion: v1.1.0\nsteps:\n  - build: -t $Registry/web:$ID .\n  - cmd: $Registry/web:$ID python -m pytest\n  - push: [\"$Registry/web:$ID\"]\n```",
+      "```yaml\nversion: v1.1.0\nsteps:\n  - build: -t $Registry/web:$ID .\n  - push: [\"$Registry/web:$ID\"]\n  - cmd: $Registry/web:$ID python -m pytest\n```",
+      "```yaml\nversion: v1.1.0\nsteps:\n  - cmd: $Registry/web:$ID python -m pytest\n  - build: -t $Registry/web:$ID .\n  - push: [\"$Registry/web:$ID\"]\n```",
+      "```yaml\nversion: v1.1.0\nsteps:\n  - build: -t $Registry/web:$ID .\n  - cmd: $Registry/web:$ID python -m pytest\n```"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Steps in a multi-step task run in order, and a failing step stops the task. Building first, then running the tests with a `cmd` step, then pushing means the push happens only after the tests pass.\n\n- Pushing before the tests puts an untested image in the registry.\n- Running the tests before the build uses an image that doesn't exist yet.\n- Without a `push` step, the tested image never reaches the registry.",
+    "references": [
+      {
+        "title": "Run multi-step build, test and patch tasks in ACR Tasks",
+        "url": "https://learn.microsoft.com/azure/container-registry/container-registry-tasks-multi-step"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.1 Image tags and digests",
+    "type": "single",
+    "prompt": "A Kubernetes Deployment references `myregistry.azurecr.io/web:latest`. When a node restarted, a replica pulled a newer build than the one that was tested, although nobody deployed anything. The team needs every replica to run exactly the tested image. What should you do?",
+    "options": [
+      "Reference the image by its digest, `web@sha256:<digest>`, or by a unique tag that is never reused",
+      "Keep the `latest` tag and set `imagePullPolicy: IfNotPresent` on every container in the Deployment",
+      "Keep the `latest` tag and enable the base image update trigger on the ACR task that builds it",
+      "Reference a stable major-version tag such as `web:1` that moves only when version 1 is patched"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Tags are pointers that can move; a **digest** identifies one manifest and can never point at another. Deploying a digest, or a unique tag that is never reused, means a restart or scale-out pulls exactly what was tested.\n\n- `IfNotPresent` only avoids a pull on nodes that already have some image under that tag; a new node still pulls whatever `latest` points to now.\n- A base image trigger rebuilds images more often, so `latest` moves even more.\n- A stable tag such as `web:1` still moves with each patch build.",
+    "references": [
+      {
+        "title": "Recommendations for tagging and versioning container images",
+        "url": "https://learn.microsoft.com/azure/container-registry/container-registry-image-tag-version"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.1 Registry clean-up",
+    "type": "single",
+    "prompt": "A registry's storage keeps growing because a nightly build moves the `web:dev` tag, leaving many untagged manifests behind. You need a scheduled clean-up that deletes untagged manifests and tags older than 30 days in the `web` repository, while keeping images that are locked. What should you do?",
+    "options": [
+      "Create an ACR task with a timer trigger that runs `acr purge --filter 'web:.*' --ago 30d --untagged`",
+      "Create an ACR task with a timer trigger that runs `az acr repository delete --repository web --yes`",
+      "Run `az acr repository untag` for every tag older than 30 days from a scheduled pipeline job",
+      "Run `az acr import --force` nightly so that each tag is replaced and older manifests are dropped"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`acr purge`, run inside ACR Tasks, deletes tags older than `--ago` and, with `--untagged`, removes manifests left without tags. It skips locked images. A timer trigger runs it on a schedule.\n\n- `az acr repository delete --repository` removes the entire repository, including current images.\n- `untag` removes tags but leaves the manifests, so storage isn't freed.\n- Importing with `--force` overwrites tags and leaves the old manifests untagged, which is the original problem.",
+    "references": [
+      {
+        "title": "Automatically purge images from an Azure container registry",
+        "url": "https://learn.microsoft.com/azure/container-registry/container-registry-auto-purge"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.1 App Service Key Vault references",
+    "type": "single",
+    "prompt": "A container web app on App Service has the app setting `DB_PASSWORD=@Microsoft.KeyVault(VaultName=my-vault;SecretName=db-password)`. The vault uses the Azure RBAC permission model. The app reads `DB_PASSWORD` and receives the literal text `@Microsoft.KeyVault(...)` instead of the password. The web app's system-assigned identity has no role on the vault. What should you do?",
+    "options": [
+      "Assign the web app's managed identity the Key Vault Secrets User role on the vault",
+      "Assign the web app's managed identity the Key Vault Reader role on the resource group",
+      "Rewrite the reference with `SecretUri=` because the `VaultName=` form isn't supported",
+      "Mark `DB_PASSWORD` as a deployment slot setting so that App Service resolves it on swap"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "App Service resolves Key Vault references with the app's **managed identity**, which needs **Key Vault Secrets User** on the vault under the RBAC model. When a reference can't be resolved, the app receives the reference text itself.\n\n- Key Vault Reader allows reading vault metadata, not secret values.\n- Both the `SecretUri=` and the `VaultName=...;SecretName=...` forms are supported.\n- A slot setting controls whether the setting moves during a swap; it doesn't affect resolution.",
+    "references": [
+      {
+        "title": "Use Key Vault references in App Service and Azure Functions",
+        "url": "https://learn.microsoft.com/azure/app-service/app-service-key-vault-references"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.1 App Service deployment slots",
+    "type": "single",
+    "prompt": "A container web app on a Standard App Service plan has a `staging` deployment slot. Each slot must use its own database: the `DB_HOST` setting in staging must never move into production when you swap the new image into production. What should you do?",
+    "options": [
+      "Mark `DB_HOST` as a deployment slot setting in both slots",
+      "Store `DB_HOST` as an environment variable in the Dockerfile",
+      "Use swap with preview, then edit `DB_HOST` before completing",
+      "Move the staging slot to a separate App Service plan first"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A setting marked as a **deployment slot setting** (sticky) stays with its slot during a swap, so each slot keeps its own `DB_HOST`.\n\n- A value baked into the image moves with the image, so production would get the staging host.\n- Swap with preview applies the target slot's settings for testing, but editing settings manually on every swap is error-prone and is not how sticky settings work.\n- The plan a slot runs on has nothing to do with which settings move during a swap.",
+    "references": [
+      {
+        "title": "Set up staging environments in Azure App Service",
+        "url": "https://learn.microsoft.com/azure/app-service/deploy-staging-slots"
+      },
+      {
+        "title": "Configure a custom container for Azure App Service",
+        "url": "https://learn.microsoft.com/azure/app-service/configure-custom-container"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.2 Container Apps revision labels",
+    "type": "single",
+    "prompt": "A container app runs in multiple revision mode. Revision `web--v150` has 0% of the traffic. Testers need a stable address that always reaches `web--v150` before any production traffic is sent to it. What should you do?",
+    "options": [
+      "Add a revision label such as `staging` to `web--v150` and give testers the label's address",
+      "Set `web--v150` to 1% of the traffic so that testers eventually reach it from the main address",
+      "Change the app's ingress from external to internal so that only testers can reach the new revision",
+      "Restart `web--v150` with `az containerapp revision restart` so that it becomes the active revision"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **revision label** gives one revision its own stable address, `<app>---<label>.<environment domain>`, even when it has 0% of the main traffic.\n\n- A 1% weight sends random production users to the new revision and gives testers no reliable way to reach it.\n- Internal ingress changes reachability for the whole app, not for one revision.\n- Restarting a revision doesn't change traffic routing or give it an address.",
+    "references": [
+      {
+        "title": "Traffic splitting in Azure Container Apps",
+        "url": "https://learn.microsoft.com/azure/container-apps/traffic-splitting"
+      },
+      {
+        "title": "Update and deploy changes in Azure Container Apps (revisions)",
+        "url": "https://learn.microsoft.com/azure/container-apps/revisions"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.2 Container Apps secrets from Key Vault",
+    "type": "multiple",
+    "prompt": "A container app must read a database password that is stored in Azure Key Vault as `db-password`. The password must not appear in the image or in the app's template, and the app already has a user-assigned managed identity with the Key Vault Secrets User role on the vault. Which two actions should you perform? (Choose two.)",
+    "options": [
+      "Add an app secret whose value is a `keyvaultref:` to the vault secret, with `identityref:` set to the identity",
+      "Set an environment variable whose value is `secretref:` followed by the name of the app secret",
+      "Set an environment variable whose value is `@Microsoft.KeyVault(VaultName=my-vault;SecretName=db-password)`",
+      "Add the password to the Dockerfile as a build argument and pass it with `az acr build --build-arg`",
+      "Grant the identity the AcrPull role on the vault so that the platform can read the secret at start-up"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "In Azure Container Apps, an **app secret** can hold a Key Vault reference (`keyvaultref:` plus `identityref:`), read with the managed identity. An environment variable then points at that secret with **`secretref:`**, so the value never appears in the template.\n\n- The `@Microsoft.KeyVault(...)` syntax belongs to App Service and Azure Functions app settings, not to Container Apps environment variables.\n- A build argument bakes the password into the image history.\n- AcrPull is a registry role and grants nothing on a key vault.",
+    "references": [
+      {
+        "title": "Manage secrets in Azure Container Apps",
+        "url": "https://learn.microsoft.com/azure/container-apps/manage-secrets"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.2 KEDA scaling behaviour",
+    "type": "single",
+    "prompt": "A container app has min replicas 0, max replicas 4, and this scale rule: `--scale-rule-type azure-servicebus --scale-rule-metadata \"queueName=jobs\" \"namespace=sb-demo\" \"messageCount=10\"`. During a burst, 60 messages are waiting in the queue. How many replicas does the app run?",
+    "options": [
+      "4, because KEDA targets about 6 replicas for 60 messages and the maximum caps the result",
+      "6, because KEDA targets one replica per 10 messages and the maximum applies only to HTTP rules",
+      "1, because `messageCount` is the total number of messages one replica must finish before scaling",
+      "10, because `messageCount` sets the number of replicas that start whenever the queue is not empty"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`messageCount` is the **target per replica**, so 60 messages ask for about 6 replicas. The revision's **maximum replicas** (4) still caps the result, so the app runs 4.\n\n- The min and max replica settings apply to every rule type, not only HTTP rules.\n- `messageCount` is not a total that one replica must finish first.\n- `messageCount` is not a replica count.",
+    "references": [
+      {
+        "title": "Set scaling rules in Azure Container Apps",
+        "url": "https://learn.microsoft.com/azure/container-apps/scale-app"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.2 AKS rolling updates",
+    "type": "single",
+    "prompt": "You changed the image tag in `deployment.yaml` from `web:1.1.0` to `web:1.2.0` and ran `kubectl apply`. The rollout finished, but the new version returns errors. You need to return to version 1.1.0 as quickly as possible, using the Deployment's revision history. What should you run?",
+    "options": [
+      "`kubectl rollout undo deployment/web -n shop`",
+      "`kubectl delete deployment web -n shop --now`",
+      "`kubectl scale deployment/web --replicas=0 -n shop`",
+      "`kubectl rollout restart deployment/web -n shop`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`kubectl rollout undo` rolls the Deployment back to its previous revision with a rolling update, so the app stays available. Afterwards, change the tag back in the manifest so that the file stays the source of truth.\n\n- Deleting the Deployment stops the app entirely.\n- Scaling to zero causes an outage and doesn't change the image.\n- `rollout restart` restarts Pods with the current, faulty template.",
+    "references": [
+      {
+        "title": "Kubernetes core concepts for AKS: deployments",
+        "url": "https://learn.microsoft.com/azure/aks/concepts-clusters-workloads"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.2 Pending Pods",
+    "type": "single",
+    "prompt": "A new Deployment on AKS requests `cpu: 2` and `memory: 8Gi` per Pod. Its Pods stay `Pending`, and `kubectl describe pod` shows `FailedScheduling: 0/3 nodes are available: 3 Insufficient memory.` The cluster has one node pool with the cluster autoscaler disabled. Which action resolves the problem?",
+    "options": [
+      "Lower the Pods' memory requests, or add nodes with enough memory, for example by enabling the cluster autoscaler",
+      "Grant the cluster's kubelet identity the AcrPull role on the registry so that the nodes can pull the image",
+      "Add a liveness probe to the container so that the kubelet restarts Pods that fail to start in time",
+      "Raise the Pods' memory limits above the requests so that the scheduler can place them on any node"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`Insufficient memory` in a **FailedScheduling** event means no node has enough unreserved memory for the Pod's **requests**. Lower the requests, or add capacity, for example by enabling the cluster autoscaler or adding a larger node pool.\n\n- AcrPull fixes image pull errors, but a Pending Pod hasn't been scheduled yet.\n- A liveness probe applies to running containers.\n- Scheduling uses requests, not limits, so raising limits doesn't help.",
+    "references": [
+      {
+        "title": "Cluster autoscaling in AKS",
+        "url": "https://learn.microsoft.com/azure/aks/cluster-autoscaler"
+      },
+      {
+        "title": "Core Kubernetes concepts for Azure Kubernetes Service",
+        "url": "https://learn.microsoft.com/azure/aks/concepts-clusters-workloads"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "1.2 AKS monitoring with Container insights",
+    "type": "multiple",
+    "prompt": "Container insights sends an AKS cluster's data to a Log Analytics workspace. You need to investigate yesterday's incident: what the `orders` containers wrote to stdout, and which Kubernetes events (such as failed pulls and scheduling failures) occurred. Which two tables should you query? (Choose two.)",
+    "options": [
+      "ContainerLogV2",
+      "KubeEvents",
+      "AppRequests",
+      "ContainerAppSystemLogs_CL",
+      "AzureActivity"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "With Container insights, container stdout and stderr lines are in **ContainerLogV2**, and Kubernetes events such as `Failed`, `BackOff` and `FailedScheduling` are in **KubeEvents**.\n\n- AppRequests holds Application Insights request telemetry, not container output.\n- ContainerAppSystemLogs_CL belongs to Azure Container Apps.\n- AzureActivity records control-plane operations on Azure resources, not Kubernetes events.",
+    "references": [
+      {
+        "title": "Query logs from Container insights",
+        "url": "https://learn.microsoft.com/azure/azure-monitor/containers/container-insights-log-query"
+      },
+      {
+        "title": "Container insights overview",
+        "url": "https://learn.microsoft.com/azure/azure-monitor/containers/container-insights-overview"
+      }
+    ],
+    "exam": 2
+  }
+]

@@ -1,0 +1,116 @@
+{
+  "section": "Secrets and configuration: Azure Key Vault and App Configuration",
+  "title": "Secrets and configuration: Azure Key Vault and App Configuration: Section Quiz",
+  "questions": [
+    {
+      "question": "Your app reads database passwords from Key Vault with Azure RBAC. Which role is the least it needs?",
+      "options": [
+        "Key Vault Administrator",
+        "Key Vault Secrets Officer",
+        "Key Vault Secrets User",
+        "Key Vault Contributor"
+      ],
+      "correct_index": 2,
+      "explanation": "Key Vault Secrets User can read secret values. Secrets Officer can also create and delete them, and Key Vault Contributor manages the vault but can't read secrets."
+    },
+    {
+      "question": "Your code must read the previous version of a secret during a rotation. How do you get it?",
+      "options": [
+        "Call get_secret with the name and that version's ID",
+        "Call get_secret with the secret name only",
+        "Purge the latest version first, then call get_secret",
+        "Call list_deleted_secrets and pick the older one"
+      ],
+      "correct_index": 0,
+      "explanation": "get_secret(name, version) returns a specific version; without a version you get the latest."
+    },
+    {
+      "question": "A busy API calls Key Vault for its database password on every request and starts getting throttled. What is the right fix?",
+      "options": [
+        "Cache the secret in memory and refresh it on a schedule",
+        "Give the API Key Vault Administrator",
+        "Create one vault per request thread",
+        "Move the secret to an app setting in plain text"
+      ],
+      "correct_index": 0,
+      "explanation": "Key Vault has throttling limits; cache secrets and refresh them periodically or on an event. Plain-text settings remove the protection."
+    },
+    {
+      "question": "You want a function to rotate a secret automatically shortly before it expires. What starts the function?",
+      "options": [
+        "A change to the vault's access policies or role assignments",
+        "An Event Grid SecretNearExpiry event from the vault",
+        "A Service Bus dead-letter message from the vault",
+        "A timer trigger that runs every minute and checks dates"
+      ],
+      "correct_index": 1,
+      "explanation": "Key Vault publishes SecretNearExpiry events to Event Grid, which can trigger a rotation function. A timer works but wastes runs and may miss the moment."
+    },
+    {
+      "question": "How do you rotate a database password with no downtime?",
+      "options": [
+        "Keep two credentials: switch apps to the second, then reset the first",
+        "Turn off soft delete on the vault before changing the password",
+        "Store the password in each container image and redeploy them",
+        "Change the password, then restart every app at the same moment"
+      ],
+      "correct_index": 0,
+      "explanation": "With two credentials, apps move to the second while the first is rotated, so there is always a valid one. Changing a single password causes errors until every app reloads."
+    },
+    {
+      "question": "An App Service setting is @Microsoft.KeyVault(SecretUri=https://kv-demo.vault.azure.net/secrets/db-password/) with no version. What happens after you add a new secret version?",
+      "options": [
+        "The app keeps both versions in one variable",
+        "The app picks up the new version within a day or on restart",
+        "The old version is deleted at once",
+        "The app never sees it until you edit the setting"
+      ],
+      "correct_index": 1,
+      "explanation": "A reference without a version follows the latest version, refreshed periodically (up to every 24 hours) or when the app restarts. A pinned version never changes."
+    },
+    {
+      "question": "The same key app:color must have different values in development and production. What App Configuration feature do you use?",
+      "options": [
+        "Read-only locks on the key",
+        "Two separate stores per key",
+        "Labels such as dev and prod",
+        "Content types"
+      ],
+      "correct_index": 2,
+      "explanation": "Labels give one key several values; the app selects the label for its environment."
+    },
+    {
+      "question": "Your app loads settings with azure-appconfiguration-provider, and one value is a Key Vault reference. What must the app supply?",
+      "options": [
+        "The vault's access policy copied into the configuration store",
+        "A content type of text/plain on the Key Vault reference key",
+        "The secret's current value as a fallback in the settings",
+        "A keyvault_credential, and its identity needs Key Vault Secrets User"
+      ],
+      "correct_index": 3,
+      "explanation": "The provider resolves Key Vault references with the credential you pass, so that identity needs read access to the secret in the vault."
+    },
+    {
+      "question": "You want running apps to pick up changed settings without a restart, but only when you are ready. What do you set up?",
+      "options": [
+        "A timer that restarts the app every hour to reload everything",
+        "A read-only lock on every key so values only change on restart",
+        "A new label for every change, selected by the app at start-up",
+        "A sentinel key watched with refresh_on, then change it last"
+      ],
+      "correct_index": 3,
+      "explanation": "The provider checks the sentinel key on its refresh interval; when it changes, all settings reload. Changing it last makes the update atomic."
+    },
+    {
+      "question": "Which item belongs in Key Vault rather than App Configuration?",
+      "options": [
+        "The name of a feature flag",
+        "The password of a database user",
+        "The colour of the site theme",
+        "The batch size of a worker"
+      ],
+      "correct_index": 1,
+      "explanation": "Secrets such as passwords belong in Key Vault; App Configuration holds non-secret settings and can reference Key Vault secrets."
+    }
+  ]
+}
