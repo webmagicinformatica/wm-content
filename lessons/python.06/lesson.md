@@ -59,7 +59,7 @@ inventory | monitored   # either
 
 ## Two names, one list
 
-Assignment never copies. After `b = a`, both names point at the same list, so `b.append(3)` also changes `a`. Make a real copy with `list(a)`, `a.copy()` or `a[:]`. The same applies to functions: a function that changes a list it was given changes the caller's list.
+Assignment never copies. After `b = a`, both names point at the same list, so `b.append(3)` also changes `a`. Make a real copy with `list(a)`, `a.copy()` or `a[:]`. This isn't a bug: it is what makes passing big lists around cheap, because nothing is copied unless you ask. The same applies to functions: a function that changes a list it was given changes the caller's list.
 
 Never use a list as a default argument value (`def f(items=[])`): the same list is shared between every call. Use `None` and create the list inside.
 

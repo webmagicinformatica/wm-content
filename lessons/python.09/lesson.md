@@ -78,7 +78,7 @@ Before you install a package, check whether the standard library already does th
 
 ## Lazy imports
 
-Importing many large modules at the top of a command-line tool slows down every start, even `--help`. Python 3.15 added the **`lazy import`** statement: `lazy import json` records the import but only loads the module the first time the name is used. It is allowed only at the top level of a module, and an import that fails is reported at first use rather than at start-up. Use it for heavy modules that only some commands need.
+Importing many large modules at the top of a command-line tool slows down every start, even `--help`. Python 3.15 added the **`lazy import`** statement: `lazy import json` records the import but only loads the module the first time the name is used. It is allowed only at the top level of a module, and an import that fails is reported at first use rather than at start-up. Use it for heavy modules that only some commands need. The `from` form works too: `lazy from pathlib import Path`.
 
 ## Third-party packages
 

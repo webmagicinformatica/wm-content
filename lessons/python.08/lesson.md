@@ -53,6 +53,8 @@ def add_tag(tag, tags=None):    # fix
     return tags
 ```
 
+Linters warn about the shared-list pattern, and you'll see the `None` default everywhere in well-written Python code.
+
 ## Scope
 
 Names created inside a function are **local**: they exist only while the function runs and don't clash with names elsewhere. A function can read names defined at the top of the module (**global** names), but changing them from inside a function needs the `global` keyword, and that is almost always a sign the design is off. Pass values in as arguments and return results instead. Functions that only depend on their inputs and only affect their return value are called **pure**, and they are the easiest to test and reuse.

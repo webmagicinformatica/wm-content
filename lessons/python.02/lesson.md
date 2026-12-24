@@ -19,7 +19,7 @@ This works, but you must remember to activate the environment, and a plain `requ
 
 ## uv: one tool for Python versions and projects
 
-**uv** is a fast Python package and project manager written in Rust. It installs Python itself, creates the virtual environment for you, resolves dependency versions and installs them, usually in a few seconds.
+**uv** is a fast Python package and project manager written in Rust. It installs Python itself, creates the virtual environment for you, resolves dependency versions and installs them, usually in a few seconds, because it caches what it has already downloaded.
 
 | Command | What it does |
 |---|---|
@@ -28,7 +28,7 @@ This works, but you must remember to activate the environment, and a plain `requ
 | `uv add httpx` | Adds a dependency, updates the lockfile and installs it |
 | `uv add --dev pytest` | Adds a development-only dependency (tests, linters) |
 | `uv run python app.py` | Runs a command inside the project environment, syncing it first |
-| `uv sync` | Makes `.venv` match the lockfile exactly |
+| `uv sync` | Makes `.venv` match the lockfile (it re-locks first only if `pyproject.toml` changed; `uv sync --locked` fails instead) |
 | `uv remove httpx` | Removes a dependency |
 
 With `uv run` you never activate anything: uv finds the project, makes sure `.venv` is up to date, and runs the command in it.
@@ -75,7 +75,7 @@ uv add --dev pytest
 uv run log-tool
 ```
 
-`uv run log-tool` creates `.venv`, installs httpx, PyYAML and pytest at the versions in `uv.lock`, and prints the starter greeting. A colleague who clones the repository runs `uv sync` and gets the same environment.
+The first `uv add` creates `.venv` and `uv.lock` and installs the packages. `uv run log-tool` then checks the environment still matches the lockfile and runs the project's command, which prints the starter greeting. A colleague who clones the repository runs `uv sync` and gets the same environment.
 
 ## Try it
 

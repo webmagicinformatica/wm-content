@@ -1,6 +1,6 @@
 # Values, variables and types: numbers, strings, booleans and None
 
-A monitoring script reads a disk threshold of `80` from a config file and compares it with the current usage, `91`. The alert never fires. The reason: the threshold arrived as the text `"80"`, not the number 80, and Python refuses to compare text with a number. Knowing what type a value has, and converting it on purpose, prevents a whole class of quiet bugs.
+A monitoring script reads a disk threshold of `80` from a config file and compares it with the current usage, `91`. The threshold arrived as the text `"80"`, not the number 80, so Python refuses to compare it with a number: the script stops with a TypeError and the alert never fires. Knowing what type a value has, and converting it on purpose, prevents a whole class of bugs.
 
 ## Variables are names for objects
 

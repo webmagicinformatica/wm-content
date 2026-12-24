@@ -55,7 +55,7 @@ One small toolkit, **opsctl**, grows through the labs. It starts as a first scri
 
 - You work in **your own private GitHub repository**, opened in a **GitHub Codespace**: a cloud development environment in your browser with an editor and a terminal. Nothing needs installing on your laptop.
 - **uv** installs Python 3.15 and manages the project.
-- **No cloud account and no card** are needed. The cloud labs use a local fake AWS and test doubles for Azure and Google Cloud. The AI lab has an offline mode, and a real API key is optional.
+- **No cloud account and no card** are needed. The cloud labs use a local fake AWS and test doubles for Azure and Google Cloud. The AI lab has an offline mode, and a real API key is optional. When a lab could cost money, it says so first; in these labs the only optional cost is a few cents for one real AI call.
 - Personal GitHub accounts include a monthly free allowance of Codespaces usage. Stop the Codespace when you take a break, and check GitHub's current billing page for the details.
 
 ## How to study

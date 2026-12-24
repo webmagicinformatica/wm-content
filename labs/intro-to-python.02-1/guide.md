@@ -29,7 +29,7 @@
    cat data/inventory.txt
    ```
 
-   The file has a comment line, seven servers and one blank line. Each server line holds a name, a region, a state, a number of vCPUs and the memory in GB. A later lab reads this file from disk; today the script keeps a copy of the same text in a string.
+   The file has a comment line, seven servers and one blank line. Each server line holds a name, a region, a state, a number of vCPUs and the memory in GB. The script keeps a copy of the same text in a string.
 
 ## Write the parser
 

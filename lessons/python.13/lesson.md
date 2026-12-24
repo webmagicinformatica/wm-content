@@ -37,7 +37,7 @@ import re
 LINE = re.compile(r"^(?P<ts>\S+) (?P<level>ERROR|WARN|INFO) (?P<service>[\w-]+) (?P<msg>.*)$")
 
 m = LINE.match("2026-12-20T10:15:02Z ERROR api-7 timeout after 30s")
-m["level"]        # 'ERROR'
+m["level"]        # 'ERROR', the same as m.group("level")
 m["service"]      # 'api-7'
 m.groupdict()     # {'ts': '...', 'level': 'ERROR', 'service': 'api-7', 'msg': 'timeout after 30s'}
 ```

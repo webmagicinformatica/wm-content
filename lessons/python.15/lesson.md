@@ -91,7 +91,7 @@ Logs are copied, shipped and kept for a long time, and many people can read them
 1. Save the `basicConfig` example as `lg.py` and run it. Then run `LOG_LEVEL=DEBUG python3 lg.py` after adding a `log.debug(...)` line.
 2. Run `python3 lg.py > out.txt` and notice the log line still appears in the terminal while `out.txt` stays empty.
 3. Add a `try` block that divides by zero and call `log.exception("calculation failed")` in the `except`.
-4. Switch to the `JsonFormatter` and pipe the output through `python3 -m json.tool` line by line, or just read it.
+4. Switch to the `JsonFormatter` and run `python3 lg.py 2>&1 | python3 -m json.tool --json-lines` (the `2>&1` sends standard error into the pipe).
 5. Clean up: delete `lg.py` and `out.txt`.
 
 ## Common mistakes

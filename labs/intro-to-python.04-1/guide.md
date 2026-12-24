@@ -186,13 +186,14 @@
 
 ## Break the config on purpose
 
-8. Open `config.yaml` and put a **tab** at the start of the `output_dir` line (in the editor, press **Tab** before `output_dir`). Save, then run:
+8. Put a **tab** at the start of the `output_dir` line. Do it from the terminal: the editor turns the Tab key into spaces in YAML files.
 
    ```bash
+   sed -i 's/^output_dir/\t&/' config.yaml
    uv run analyse.py
    ```
 
-   You see one line: `config.yaml line 3: found character '\t' that cannot start any token`. YAML allows spaces for indentation, never tabs. Remove the tab and save.
+   You see one line: `config.yaml line 3: found character '\t' that cannot start any token`. YAML allows spaces for indentation, never tabs. Remove the tab with `sed -i 's/^\t//' config.yaml`.
 
 9. Now delete the `log_dir: logs` line, save and run the script again. You see `config file config.yaml is missing 'log_dir'`. Put the line back, save, and run `uv run analyse.py` once more to check it works.
 

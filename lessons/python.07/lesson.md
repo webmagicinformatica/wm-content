@@ -78,7 +78,7 @@ for service, n in sorted(errors.items(), key=lambda kv: kv[1], reverse=True)[:2]
 
 ## frozendict
 
-Python 3.15 added a built-in **`frozendict`**: a dictionary that can't be changed after it is created. Because it can't change, it is **hashable**, so it can be a set member or a key in another dictionary, and it is safe to share as a constant.
+Python 3.15 added a built-in **`frozendict`**: a dictionary that can't be changed after it is created. Because it can't change, it is **hashable** (as long as its values are), so it can be a set member or a key in another dictionary, and it is safe to share as a constant.
 
 ```python
 DEFAULTS = frozendict(region="eu-west", env="dev")
@@ -108,4 +108,4 @@ A `frozendict` is not a subclass of `dict`, so `isinstance(x, dict)` is `False` 
 - **`KeyError`**: the error for a missing key read with square brackets.
 - **`Counter`**: a dictionary that counts occurrences.
 - **`defaultdict`**: a dictionary that creates a default value for new keys.
-- **`frozendict`**: an immutable, hashable dictionary (Python 3.15).
+- **`frozendict`**: an immutable dictionary, hashable when its values are (Python 3.15).

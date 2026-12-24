@@ -49,7 +49,7 @@ A `while` loop repeats as long as a condition is true. Use it when you don't kno
 ```python
 import time
 
-for attempt in range(1, 6):          # at most 5 tries
+for attempt in range(1, 6):          # at most 5 tries, about 10 seconds in all
     if service_is_ready():
         break
     time.sleep(2)

@@ -101,7 +101,7 @@ Write them with `f.write(json.dumps(event) + "\n")`.
 
 ## Common mistakes
 
-- Mixing up `load` and `loads`: `loads` takes a string, `load` takes a file.
+- Mixing up `load` and `loads`: `loads` takes a string, `load` takes a file. It is the most common JSON mistake of all.
 - Writing JSON by joining strings yourself instead of calling `json.dumps`.
 - Using `default=str` for data that another program must parse back.
 - Reading a whole JSON Lines file with one `json.load` call.

@@ -26,7 +26,7 @@ finally:
 - **`else`**: code that should run only when the `try` block succeeded.
 - **`finally`**: clean-up that must always run, such as removing a temporary file. A `with` block often does this job for you.
 
-Never write a bare `except:` or `except Exception: pass`. They swallow everything, including typos in your own code and the user pressing Ctrl+C, and the script carries on in a broken state with no trace of why.
+Never write a bare `except:`: it swallows everything, including typos in your own code and the user pressing Ctrl+C. `except Exception: pass` is nearly as bad, because it hides every bug in your own code. Either way, the script carries on in a broken state with no trace of why.
 
 ## Raising your own exceptions
 

@@ -41,7 +41,7 @@ TIMEOUT = env_int("TIMEOUT", 10)
 DRY_RUN = env_bool("DRY_RUN")
 ```
 
-`SystemExit` with a message prints it and ends the program with exit status 1. Pydantic models, covered later, do the same job for larger sets of settings.
+`SystemExit` with a message prints it and ends the program with exit status 1. Libraries such as Pydantic do the same job for larger sets of settings.
 
 ## .env files for local development
 
@@ -77,10 +77,10 @@ GitHub **secret scanning** detects many kinds of known tokens in repositories, a
 
 ## Try it
 
-1. In an empty folder, create `.gitignore` containing `.env`, then create `.env` with `TIMEOUT=15`.
-2. Install python-dotenv (`uv add python-dotenv` in a project, or `pip install python-dotenv`) and save the start-up example above as `cfg.py`, with `load_dotenv()` and a `print(TIMEOUT, DRY_RUN)` at the end.
-3. Run it, then run `TIMEOUT=30 DRY_RUN=yes python3 cfg.py` and see that the real environment wins.
-4. Run `TIMEOUT=abc python3 cfg.py` and read the clear error.
+1. Create a project with `uv init cfgtest` and `cd cfgtest`. Add `.env` to `.gitignore`, then create `.env` with `TIMEOUT=15`.
+2. Run `uv add python-dotenv` and save the start-up example above as `cfg.py`, with `load_dotenv()` and a `print(TIMEOUT, DRY_RUN)` at the end.
+3. Run `uv run cfg.py`, then `TIMEOUT=30 DRY_RUN=yes uv run cfg.py`, and see that the real environment wins.
+4. Run `TIMEOUT=abc uv run cfg.py` and read the clear error.
 5. Clean up: delete the folder.
 
 ## Common mistakes

@@ -27,7 +27,7 @@ config = yaml.safe_load(Path("config.yaml").read_text(encoding="utf-8"))
 | `python: 3.10` | `3.1` (a float) | It looks like a number |
 | `country: NO` | `False` | YAML 1.1 treats yes/no/on/off as booleans |
 | `enabled: on` | `True` | Same rule |
-| `port: 08080` | a string or an error, depending on the parser | Leading zeros |
+| `mode: 0755` | `493` (an integer) | YAML 1.1 reads a leading 0 as octal |
 | a tab for indentation | `ScannerError` | YAML forbids tabs for indentation |
 
 The cure is the same for all of them: **quote values that must stay text**, such as `python: "3.10"` and `country: "NO"`. Indent with spaces only, and read errors from the bottom: PyYAML reports the line and column where parsing failed.
@@ -84,7 +84,7 @@ The `|` merge lets the file override defaults, the environment overrides both, a
 2. Load a two-document string (`"a: 1\n---\nb: 2\n"`) with `safe_load_all` and print both documents.
 3. Read your own `pyproject.toml` with `tomllib` and print the project name.
 4. Copy `load_config` into a file, create a small `config.yaml`, and run it with and without `OUT_DIR` set.
-5. Put a tab at the start of a line in `config.yaml` and read the error. Then fix it.
+5. Put a tab at the start of a line in `config.yaml` from the terminal (`sed -i 's/^/\t/' config.yaml`, since editors usually turn Tab into spaces in YAML files) and read the error. Then remove it.
 6. Clean up: delete the files you created.
 
 ## Common mistakes

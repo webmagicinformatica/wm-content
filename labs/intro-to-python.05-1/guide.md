@@ -172,7 +172,7 @@
    DISK_MAX_PERCENT=lots uv run python -m opsctl.health
    ```
 
-   The first prints `health check failed: missing commands: no-such-tool`. The second prints `health check failed: DISK_MAX_PERCENT must be a whole number, got 'lots'`. Both exit with status 2 and show no traceback.
+   The first logs the disk check, then prints `health check failed: missing commands: no-such-tool`. The second prints `health check failed: DISK_MAX_PERCENT must be a whole number, got 'lots'`. Both exit with status 2 and show no traceback.
 
 8. Change the logging for one run each:
 
