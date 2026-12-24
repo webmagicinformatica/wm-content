@@ -122,7 +122,7 @@ these with its own `exam` tags. These are the hands-on "how" lessons; the matchi
 | `gcp-core.30` | Google Kubernetes Engine: Autopilot and Standard, regional and private clusters, node pools | 7 |
 | `gcp-core.31` | Running apps on GKE: Artifact Registry, Services, Pod autoscaling and Workload Identity Federation for GKE | 7 |
 | `gcp-core.32` | Cloud Monitoring: dashboards, uptime checks and alerting policies | 7 |
-| `gcp-core.33` | Routing logs: the Log Router, sinks, log buckets and Log Analytics | 6 |
+| `gcp-core.33` | Routing logs: the Log Router, sinks, log buckets and Observability Analytics | 6 |
 | `gcp-core.34` | Infrastructure as code on Google Cloud: Terraform, Infrastructure Manager and Config Connector | 7 |
 | `gcp-core.35` | Help from the platform: Gemini Cloud Assist, Cloud Hub, Personalized Service Health and Active Assist | 6 |
 | `gcp-core.36` | Security foundations: shared responsibility, Security Command Center and VPC Service Controls | 7 |
