@@ -293,8 +293,8 @@ S.append({
     "labs": [
         LAB("Lab: Launch a small Linux virtual machine on AWS, connect from the browser and delete it", 2, 25,
             ["In the AWS Management Console, pick a region near you and open EC2 > Launch instance.",
-             "Name it cloudfund-vm, add the tag project=cloudfund, choose the Amazon Linux image and a free-plan-eligible small size, create no key pair (use EC2 Instance Connect), and allow SSH only from your IP address.",
-             "Launch it, then Connect with EC2 Instance Connect and run: uname -a, df -h and curl -s http://169.254.169.254/ -o /dev/null -w '%{http_code}\\n' (the instance metadata service may answer 401 because IMDSv2 needs a token; that is expected).",
+             "Name it cloudfund-vm, add the tag project=cloudfund, choose the Amazon Linux image and a free-plan-eligible small size, create no key pair (use EC2 Instance Connect), and allow SSH only from the EC2 Instance Connect address range for your region (its managed prefix list), not from anywhere.",
+             "Launch it, then Connect with EC2 Instance Connect and run: uname -a, df -h and ec2-metadata --instance-type --availability-zone.",
              "Stop the instance and see that its EBS volume is still listed, then terminate the instance and confirm the volume is deleted with it."],
             "You connected to the VM in the browser, ran the commands, then terminated it and its volume is gone.",
             "Terminate the instance (not just stop) and check EC2 > Volumes and Elastic IPs show nothing left with the tag project=cloudfund.",
