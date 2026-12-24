@@ -1,0 +1,116 @@
+{
+  "section": "Azure Database for PostgreSQL and pgvector",
+  "title": "Azure Database for PostgreSQL and pgvector: Section Quiz",
+  "questions": [
+    {
+      "question": "Your Python app connects to PostgreSQL flexible server with Microsoft Entra authentication. What does it use as the password?",
+      "options": [
+        "The server administrator password shown when the server was created",
+        "The object ID of the app's managed identity in Microsoft Entra ID",
+        "A shared access signature generated for the server's endpoint",
+        "An access token for the scope https://ossrdbms-aad.database.windows.net/.default"
+      ],
+      "correct_index": 3,
+      "explanation": "With Entra authentication the app gets an access token for the PostgreSQL scope from DefaultAzureCredential and sends it as the password. Tokens expire, so new connections need fresh ones."
+    },
+    {
+      "question": "CREATE EXTENSION vector fails on your flexible server with a message that the extension isn't allowed. What do you do?",
+      "options": [
+        "Move the database to a new server with more memory",
+        "Restart the server in single-user mode and try again",
+        "Install pgvector with pip on the client machine",
+        "Add vector to the azure.extensions server parameter"
+      ],
+      "correct_index": 3,
+      "explanation": "Flexible server only allows extensions listed in the azure.extensions parameter. After adding vector, CREATE EXTENSION works."
+    },
+    {
+      "question": "Chunks of text carry flexible metadata, such as product, language and tags, that you filter on. Which column type fits the metadata?",
+      "options": [
+        "jsonb with a GIN index",
+        "varchar(255) holding the values as one comma-separated string",
+        "bytea holding the metadata as a serialised binary object",
+        "integer[] holding numeric codes for each metadata value"
+      ],
+      "correct_index": 0,
+      "explanation": "jsonb stores flexible key-value metadata, and a GIN index speeds up containment filters such as metadata @> '{...}'."
+    },
+    {
+      "question": "Which pgvector operator returns cosine distance in ORDER BY embedding ... $1?",
+      "options": [
+        "<+>",
+        "<#>",
+        "<=>",
+        "<->"
+      ],
+      "correct_index": 2,
+      "explanation": "<=> is cosine distance, <-> is Euclidean (L2) distance and <#> is negative inner product."
+    },
+    {
+      "question": "You need the best recall and query speed for a table that changes slowly, and the build time doesn't matter. Which index fits?",
+      "options": [
+        "IVFFlat",
+        "Hash",
+        "HNSW",
+        "B-tree"
+      ],
+      "correct_index": 2,
+      "explanation": "HNSW gives the best speed and recall trade-off but takes longer to build and more memory. IVFFlat builds faster but needs data loaded first and usually has lower recall."
+    },
+    {
+      "question": "You created an HNSW index with vector_l2_ops, but your queries order by embedding <=> $1. What happens?",
+      "options": [
+        "The index is still used, but the results have lower recall",
+        "The planner can't use the index, so the query scans the table",
+        "The query fails with an error about the operator class",
+        "The index switches itself to cosine distance on first use"
+      ],
+      "correct_index": 1,
+      "explanation": "The operator class must match the distance in the query; vector_l2_ops serves <->, not <=>. Create the index with vector_cosine_ops for cosine queries."
+    },
+    {
+      "question": "A filtered vector query with LIMIT 5 on an HNSW index sometimes returns only two rows. Why?",
+      "options": [
+        "The index finds the nearest candidates first, and the filter then removes most of them",
+        "The connection pool is too small to return more than two rows",
+        "Cosine distance can't be combined with a WHERE clause in pgvector",
+        "The table holds duplicate embeddings that are removed from the result"
+      ],
+      "correct_index": 0,
+      "explanation": "Approximate indexes return a fixed number of candidates and the WHERE clause filters them afterwards. Iterative index scans, a larger ef_search or partial indexes help."
+    },
+    {
+      "question": "Vector query latency jumps once the table grows past a certain size, while CPU stays low. What is a likely fix?",
+      "options": [
+        "Switch from Microsoft Entra to password authentication",
+        "Move to a tier with more memory so the index fits in memory",
+        "Lower max_connections so each query gets more of the CPU",
+        "Turn off storage autogrow so the disk stays the same size"
+      ],
+      "correct_index": 1,
+      "explanation": "Vector indexes perform best when they fit in memory; when they spill to disk, latency rises. A Memory Optimized tier or a smaller index (halfvec, quantization) helps."
+    },
+    {
+      "question": "You turn on the built-in PgBouncer on a flexible server. How do apps connect through it?",
+      "options": [
+        "On port 5432 with a different user",
+        "On port 6432, usually in transaction pooling mode",
+        "With a connection string from Key Vault only",
+        "Through a private endpoint only"
+      ],
+      "correct_index": 1,
+      "explanation": "The built-in PgBouncer listens on port 6432 and pools in transaction mode. Port 5432 still goes straight to PostgreSQL."
+    },
+    {
+      "question": "An API opens a new PostgreSQL connection for every request and is slow. Why?",
+      "options": [
+        "Each new connection needs a TLS handshake, authentication and a new server process",
+        "Opening a connection makes the server rebuild the vector indexes",
+        "New connections are always routed to a read replica in another zone",
+        "PostgreSQL lets each connection run only one query in its lifetime"
+      ],
+      "correct_index": 0,
+      "explanation": "A new connection costs a TLS handshake, authentication and a server process. A pool reuses open connections."
+    }
+  ]
+}

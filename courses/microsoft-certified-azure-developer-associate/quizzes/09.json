@@ -1,0 +1,116 @@
+{
+  "section": "Azure Managed Redis for caching and vector search",
+  "title": "Azure Managed Redis for caching and vector search: Section Quiz",
+  "questions": [
+    {
+      "question": "A team still uses Azure Cache for Redis Standard. Which service should they move to?",
+      "options": [
+        "Azure Front Door caching",
+        "Azure Cosmos DB for Table",
+        "Azure Database for PostgreSQL",
+        "Azure Managed Redis"
+      ],
+      "correct_index": 3,
+      "explanation": "Azure Managed Redis replaces Azure Cache for Redis; the Basic, Standard and Premium tiers retire on 30 September 2028."
+    },
+    {
+      "question": "Your app reads product details from a database. Which steps describe the cache-aside pattern?",
+      "options": [
+        "Read the database first on every request, then overwrite the cache",
+        "Read the cache; on a miss read the database, then store the result in the cache with an expiry",
+        "Load the whole database into the cache once, when the app starts",
+        "Write to the cache only, and copy everything to the database each night"
+      ],
+      "correct_index": 1,
+      "explanation": "In cache-aside the app checks the cache, and on a miss reads the database and fills the cache, usually with a TTL. The database stays the source of truth."
+    },
+    {
+      "question": "Which redis-py call stores a value that expires after 300 seconds?",
+      "options": [
+        "r.expire('k')",
+        "r.setnx('k', v, 300)",
+        "r.set('k', v, ex=300)",
+        "r.set('k', v, ttl=300)"
+      ],
+      "correct_index": 2,
+      "explanation": "set with ex=300 stores the value with a 300-second expiry, like SET k v EX 300. expire needs a time, and set has no ttl argument."
+    },
+    {
+      "question": "The cache is full and you want Redis to remove the least recently used keys that have an expiry set. Which eviction policy is that?",
+      "options": [
+        "allkeys-random",
+        "noeviction",
+        "allkeys-lfu",
+        "volatile-lru"
+      ],
+      "correct_index": 3,
+      "explanation": "volatile-lru evicts the least recently used keys among those with a TTL. noeviction refuses writes when memory is full."
+    },
+    {
+      "question": "A product's price changes in the database, but users still see the old price from the cache. What is the simplest fix?",
+      "options": [
+        "Raise the cache's memory so more prices fit in it",
+        "Delete or overwrite the cached key when the price is updated",
+        "Move the cache to the same region as the users",
+        "Turn on clustering so keys are spread across shards"
+      ],
+      "correct_index": 1,
+      "explanation": "Invalidating the key on update means the next read loads the new price. More memory or clustering doesn't change stale values."
+    },
+    {
+      "question": "A popular key expires and hundreds of requests hit the database at once. How do you reduce this stampede?",
+      "options": [
+        "Let one request refresh the value while others wait, or add jitter to TTLs",
+        "Turn off expiration for every key in the cache",
+        "Give every key exactly the same TTL so they all refresh together",
+        "Set the eviction policy to noeviction so keys never leave"
+      ],
+      "correct_index": 0,
+      "explanation": "A lock so only one request refreshes, or randomised TTLs, spreads the load. Identical TTLs make keys expire together."
+    },
+    {
+      "question": "You want to run vector similarity search in Azure Managed Redis. When must RediSearch be enabled?",
+      "options": [
+        "Only on the client with redis-py",
+        "Whenever the cache restarts",
+        "When the cache is created",
+        "After the first vector is stored"
+      ],
+      "correct_index": 2,
+      "explanation": "Modules such as RediSearch are chosen when an Azure Managed Redis instance is created. The client can't add them later."
+    },
+    {
+      "question": "Which values does a VECTOR field in an FT.CREATE schema need?",
+      "options": [
+        "A time-to-live for each vector and an eviction policy",
+        "An algorithm such as HNSW, the type, the dimensions and the distance metric",
+        "Only the field name, because the rest is detected",
+        "The embedding model's name and its version number"
+      ],
+      "correct_index": 1,
+      "explanation": "A VECTOR field names the algorithm (FLAT or HNSW), TYPE (for example FLOAT32), DIM and DISTANCE_METRIC."
+    },
+    {
+      "question": "You want the 5 nearest documents that also have the tag docs. Which query shape fits?",
+      "options": [
+        "(@category:{docs})=>[KNN 5 @embedding $vec AS score]",
+        "KNN 5 FROM docs WHERE category = 'docs' ORDER BY score",
+        "GET docs:embedding LIMIT 5 WITHSCORES",
+        "SCAN 0 MATCH docs:* COUNT 5 TYPE vector"
+      ],
+      "correct_index": 0,
+      "explanation": "A filter in parentheses before => narrows the search, and KNN 5 returns the nearest five. SCAN and GET don't compare vectors."
+    },
+    {
+      "question": "How does a semantic cache reduce calls to a language model?",
+      "options": [
+        "It returns a stored answer when a new prompt's embedding is close enough to a cached prompt",
+        "It compresses every prompt before it is sent to the model",
+        "It stores the model's weights in Redis so the model runs there",
+        "It queues prompts and sends them to the model in one batch at night"
+      ],
+      "correct_index": 0,
+      "explanation": "A semantic cache embeds each prompt and looks for a similar one within a distance threshold; a hit returns the saved answer without calling the model."
+    }
+  ]
+}
