@@ -57,12 +57,12 @@ provider "docker" {
 }
 
 resource "docker_image" "nginx" {
-  name = "nginx:latest"
+  name = "nginx:1.29"
 }
 
 resource "docker_image" "nginx_edge" {
   provider = docker.edge
-  name     = "nginx:latest"
+  name     = "nginx:1.29"
 }
 ```
 

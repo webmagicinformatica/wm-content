@@ -115,7 +115,7 @@ With `web` on 8080 and `api` on 8081, they give `["web", "api"]`, `{ api = 8081,
 
 ## Try it
 
-1. Declare `variable "names"` (a list of strings) and `variable "env"` (default `"dev"`) in an empty folder and run `terraform init`.
+1. Declare `variable "names"` (a list of strings, `default = ["web", "api", "docs"]`) and `variable "env"` (default `"dev"`) in an empty folder and run `terraform init`.
 2. In `terraform console`, try `var.env == "prod" ? 3 : 1`.
 3. Try `[for s in var.names : upper(s)]` and then add `if s != "api"`.
 4. Try `"%{for n in var.names}${n} %{endfor}"`.

@@ -69,7 +69,7 @@ Terraform ignores the locked versions, picks the newest versions that still meet
 
 ## Hashes for other platforms
 
-The lock file records hashes for the platform you ran init on. If teammates use another operating system or processor, add theirs:
+A registry install records an `h1:` hash for the platform you ran init on, plus `zh:` hashes of the published packages for every platform. Provider caches and mirrors check `h1:` hashes, so if teammates use another operating system or processor, add theirs:
 
 ```bash
 terraform providers lock -platform=linux_amd64 -platform=darwin_arm64

@@ -10,7 +10,7 @@ Everything in HCL is built from **blocks** and **arguments**.
 # A resource block: type "docker_container", local name "web"
 resource "docker_container" "web" {
   name  = "demo-web" // an argument: name = value
-  image = "nginx:latest"
+  image = "nginx:1.29"
 
   ports { # a nested block
     internal = 80
@@ -20,7 +20,7 @@ resource "docker_container" "web" {
 ```
 
 - The **block type** comes first: here `resource`.
-- **Labels** follow in quotes. A resource block has two: the resource type (`docker_container`) and a local name you choose (`web`). Other block types have one label or none.
+- **Labels** follow in quotes. A resource block has two: the resource type (`docker_container`) and a local name you choose (`web`). `data` blocks also have two; `variable`, `output`, `provider` and `module` blocks have one; `terraform` and `locals` blocks have none.
 - The **body** sits between curly braces.
 - **Arguments** set values: `name = "demo-web"`.
 - **Nested blocks** group related settings inside a block, like `ports { ... }`. Some can repeat.
@@ -76,7 +76,7 @@ A teammate pushes this:
 ```hcl
 resource "docker_container" "web" {
 name = "demo-web"
-  image    = "nginx:latest"
+  image    = "nginx:1.29"
     restart = "unless-stopped"
 }
 ```
@@ -85,10 +85,10 @@ The pipeline runs `terraform fmt -check` and fails. Locally, `terraform fmt -dif
 
 ```diff
 -name = "demo-web"
--  image    = "nginx:latest"
+-  image    = "nginx:1.29"
 -    restart = "unless-stopped"
 +  name    = "demo-web"
-+  image   = "nginx:latest"
++  image   = "nginx:1.29"
 +  restart = "unless-stopped"
 ```
 
@@ -100,7 +100,7 @@ The teammate commits the formatted file, and the check passes.
 2. Run `terraform fmt -check` and then `echo $?` to see the non-zero exit code.
 3. Run `terraform fmt -diff` and read the changes.
 4. Run `terraform fmt -check` again: it now prints nothing and returns zero.
-5. Move the block into a file called `web.tf` and run `terraform validate` after `terraform init`: the name made no difference.
+5. Move the block into a file called `web.tf`. Add a `versions.tf` with a `terraform` block whose `required_providers` sets `docker = { source = "kreuzwerker/docker", version = "~> 4.7" }`, then run `terraform init` and `terraform validate`: the file name made no difference.
 6. Clean up: delete the folder.
 
 ## Common mistakes

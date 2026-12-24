@@ -124,7 +124,7 @@ A module for a web container accepts a `ports` variable. The default publishes o
 
 You need Terraform and Docker.
 
-1. Save the `ports` variable and the container above, plus a `docker_image` for `nginx:latest` and a `terraform` block requiring `kreuzwerker/docker` `~> 4.7`. Run `terraform init`.
+1. Save the `ports` variable and the container above, plus a `docker_image` for `nginx:1.29` and a `terraform` block requiring `kreuzwerker/docker` `~> 4.7`. Run `terraform init`.
 2. Run `terraform plan` and find the two `ports` blocks.
 3. Add `iterator = p` and change `ports.value` to `p.value`. Run `terraform validate`.
 4. Run `terraform plan -var 'ports=[]'` and confirm no ports are published.

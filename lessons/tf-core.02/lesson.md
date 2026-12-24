@@ -26,7 +26,7 @@ terraform {
 
 ## The licence change
 
-Until 1.5, Terraform was published under the **Mozilla Public License 2.0 (MPL 2.0)**, an open source licence. Since **Terraform 1.6 (August 2023)**, it is published under the **Business Source License 1.1 (BUSL 1.1)**.
+Up to and including 1.5, Terraform was published under the **Mozilla Public License 2.0 (MPL 2.0)**, an open source licence. Since **Terraform 1.6 (August 2023)**, it is published under the **Business Source License 1.1 (BUSL 1.1)**.
 
 What that means in practice:
 

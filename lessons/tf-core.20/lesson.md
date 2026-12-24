@@ -82,7 +82,7 @@ A team's first apply of a new service often fails: the app starts before its acc
 
 You need Terraform and Docker.
 
-1. Save the `local_file` and container example above, plus a `docker_image` for `nginx:latest`, with `kreuzwerker/docker` `~> 4.7` and `hashicorp/local` `~> 2.9`. Run `terraform init`.
+1. Save the `local_file` and container example above, plus a `docker_image` for `nginx:1.29`, with `kreuzwerker/docker` `~> 4.7` and `hashicorp/local` `~> 2.9`. Run `terraform init`.
 2. Run `terraform graph` and find the two arrows from the container.
 3. Remove the `depends_on` line and run `terraform graph` again. One arrow is gone.
 4. Put it back and run `terraform apply`. Watch the creation order.

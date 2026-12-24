@@ -72,7 +72,7 @@ Since Terraform 1.14, a lifecycle block can also contain `action_trigger` blocks
 
 ## Literal values only
 
-Lifecycle settings are read before Terraform evaluates expressions, so they must be **literal values**. A variable fails:
+Lifecycle arguments are read before Terraform evaluates expressions, so they can't use variables or computed expressions: `create_before_destroy` and `prevent_destroy` must be literal `true` or `false`, and `ignore_changes` and `replace_triggered_by` list attribute or resource references. A variable fails:
 
 ```text
 Error: Variables not allowed

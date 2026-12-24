@@ -201,7 +201,7 @@
 
 ## Check your work
 
-- `terraform providers` listed four providers, matching the versions in `.terraform.lock.hcl`.
+- `terraform providers` listed four providers with the constraints from `versions.tf`, and `.terraform.lock.hcl` records the exact version chosen for each.
 - The `web` container's label holds the subnet read by the `docker_network` data source.
 - The `edge` container was created through `provider = docker.edge`.
 - Destroy left no `web-` or `edge-` containers (`docker ps` shows none).

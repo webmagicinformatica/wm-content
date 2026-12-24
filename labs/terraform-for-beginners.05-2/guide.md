@@ -249,7 +249,7 @@
     cd /workspaces/tf-lab && git add 05-fleet && git commit -m "Lab 5b: lifecycle and conditions" && git push
     ```
 
-    The apply puts the canary back on its default image (create before destroy again) and the release back to `1.0.0`. The fleet keeps running.
+    The apply puts the canary back on its default image (create before destroy again) and the release back to `1.0.0`. Because the release changed, `replace_triggered_by` also replaces the three service containers, so the plan shows several replacements: that is expected. The fleet is running again when the apply ends.
 
 ## Check your work
 

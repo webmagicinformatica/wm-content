@@ -4,7 +4,7 @@ A web stack has three services. Each needs an image, a port and, sometimes, a nu
 
 ## Primitive types
 
-- `string`: text, such as `"nginx:latest"`.
+- `string`: text, such as `"nginx:1.29"`.
 - `number`: whole or decimal numbers, such as `8080`.
 - `bool`: `true` or `false`.
 
@@ -41,8 +41,8 @@ variable "services" {
     replicas = optional(number, 1)
   }))
   default = {
-    web = { image = "nginx:latest", port = 8080, replicas = 2 }
-    api = { image = "nginx:latest", port = 8081 }
+    web = { image = "nginx:1.29", port = 8080, replicas = 2 }
+    api = { image = "nginx:1.29", port = 8081 }
   }
 }
 ```

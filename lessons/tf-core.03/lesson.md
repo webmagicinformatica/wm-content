@@ -72,7 +72,7 @@ The second plan reports no changes because configuration, state and reality now 
 
 You need Terraform and Docker.
 
-1. In an empty folder, write a `main.tf` that uses the `kreuzwerker/docker` provider to pull `nginx:latest` and run a container.
+1. In an empty folder, write a `main.tf` that uses the `kreuzwerker/docker` provider to pull `nginx:1.29` and run a container.
 2. Run `terraform validate` before init and read the "Missing required provider" error, then run `terraform init` and validate again.
 3. Run `terraform plan` and read the summary line.
 4. Run `terraform apply` and answer `no`. Check that nothing was created with `docker ps`.

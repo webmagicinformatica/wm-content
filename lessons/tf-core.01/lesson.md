@@ -58,7 +58,7 @@ terraform {
 }
 
 resource "docker_image" "nginx" {
-  name = "nginx:latest"
+  name = "nginx:1.29"
 }
 
 resource "docker_container" "web" {

@@ -67,8 +67,9 @@ Besides the provider's own arguments, every resource accepts **meta-arguments** 
 - `depends_on`: an extra, explicit dependency;
 - `count` and `for_each`: several instances from one block;
 - `provider`: choose an aliased provider configuration;
-- `lifecycle`: change how Terraform creates, replaces and protects the object;
-- `provisioner` and `connection`: run scripts, as a last resort.
+- `lifecycle`: change how Terraform creates, replaces and protects the object.
+
+Separate from the meta-arguments, `provisioner` and `connection` blocks run scripts, as a last resort.
 
 ## Worked example
 
@@ -78,7 +79,7 @@ data "docker_network" "bridge" {
 }
 
 resource "docker_image" "nginx" {
-  name = "nginx:latest"
+  name = "nginx:1.29"
 }
 
 resource "docker_container" "web" {

@@ -8,7 +8,7 @@ Each large cloud has its own declarative template language:
 
 - **AWS CloudFormation** for AWS;
 - **Azure Bicep** and **ARM templates** for Azure (Bicep is the more readable language that compiles to ARM templates);
-- **Google Cloud Infrastructure Manager** for Google Cloud.
+- on Google Cloud, **Infrastructure Manager** is different: a Google-managed service that runs Terraform configurations for you (Google's older native tool, Deployment Manager, is deprecated).
 
 Their strength is **depth in one cloud**. They are made by the cloud provider, cover its services thoroughly and often support new services early. The cloud itself keeps track of what each deployment created, so there is no separate state file for you to store. Their limit is the other side of the same coin: they manage **one cloud only**.
 

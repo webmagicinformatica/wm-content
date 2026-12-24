@@ -86,7 +86,7 @@ You need Terraform.
 2. Run `terraform apply -var release=1.1.0` and read `deploy.log`.
 3. Change the first command to `exit 1`, run `terraform apply -var release=1.2.0`, and then `terraform plan`. Find the word "tainted".
 4. Put the command back and apply again.
-5. Clean up: run `terraform destroy -var release=1.2.0` and delete `deploy.log`.
+5. Clean up: run `terraform destroy` and delete `deploy.log`.
 
 ## Common mistakes
 

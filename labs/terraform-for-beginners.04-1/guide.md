@@ -187,7 +187,7 @@
     terraform output
     terraform output -raw url
     curl -s "$(terraform output -raw url)" | grep '<title>'
-    docker inspect shop-dev-web --format '{{.Config.Env}}' | tr ' ' '\n' | grep APP_
+    docker inspect shop-dev-web --format '{{range .Config.Env}}{{println .}}{{end}}' | grep APP_
     ```
 
     `-raw` prints the value with no quotes, so it works inside `$( )`. curl prints `<title>Welcome to nginx!</title>`, and the container has `APP_ENV=dev` and `APP_NAME=shop-dev`.
