@@ -52,7 +52,7 @@ Checked against the Cloud Digital Leader exam guide launched 12 Aug 2026. 5-6 mi
 | `gcp-cdl.14` | Cloud Storage and its storage classes: Standard, Nearline, Coldline, Archive and Autoclass |
 | `gcp-cdl.15` | BigQuery: the serverless data warehouse |
 | `gcp-cdl.16` | Moving databases to the cloud: migrate, then modernise |
-| `gcp-cdl.17` | Looker: business intelligence for everyone, on BigQuery |
+| `gcp-cdl.17` | Looker: business intelligence for everyone, on BigQuery (also Data Studio, formerly Looker Studio) |
 | `gcp-cdl.18` | Streaming analytics and data pipelines: Pub/Sub, Dataflow and Managed Service for Apache Spark |
 | `gcp-cdl.19` | What machine learning is for: replacing rules, finding insight and scaling decisions |
 | `gcp-cdl.20` | Agentic AI at work: how agents are changing industries and jobs |
@@ -79,6 +79,8 @@ Checked against the Cloud Digital Leader exam guide launched 12 Aug 2026. 5-6 mi
 | `gcp-cdl.41` | Google Cloud Observability: Monitoring, Logging, Trace, Profiler and Error Reporting |
 | `gcp-cdl.42` | Reliable and resilient: high availability, redundancy, backups and the four golden signals |
 | `gcp-cdl.43` | DevOps and SRE for leaders: SLIs, SLOs, SLAs and error budgets |
+| `gcp-cdl.44` | Data quality for AI: completeness, uniqueness, timeliness, validity, accuracy and consistency |
+| `gcp-cdl.45` | Responsible and explainable AI: what it means for a business |
 
 ## Planned by CB38 (Google Cloud Foundation), written by the CB38 session
 
@@ -127,4 +129,31 @@ these with its own `exam` tags. These are the hands-on "how" lessons; the matchi
 
 ## Planned by CB40 (Associate Cloud Engineer)
 
-(CB40 adds its `gcp-ace.*` rows here.)
+Written by CB40 on branch `claude/cb40-gcp-ace` (lands with the course). Administrator depth beyond the `gcp-core.*`
+foundation; course-neutral, so any Google Cloud course can list them.
+
+| Key | Title | Minutes |
+|---|---|---|
+| `gcp-ace.01` | The gcloud CLI in depth: configurations, properties, output formats and filters | 7 |
+| `gcp-ace.02` | Cloud Identity administration: users, groups, directory sync and standalone organizations | 7 |
+| `gcp-ace.03` | Workforce Identity Federation: sign in to Google Cloud with your own identity provider | 6 |
+| `gcp-ace.04` | Service APIs and quotas: enabling services, reading quotas and requesting increases | 6 |
+| `gcp-ace.05` | Cloud Asset Inventory and Gemini Cloud Assist: finding and analysing your resources | 6 |
+| `gcp-ace.06` | Images for Compute Engine: custom images, image families and machine images | 6 |
+| `gcp-ace.07` | VM Manager in practice: OS patch management, OS inventory and OS policies | 6 |
+| `gcp-ace.08` | Attaching GPUs and TPUs: VMs, GKE node pools and quotas | 6 |
+| `gcp-ace.09` | kubectl for GKE: installing it, getting credentials and viewing cluster inventory | 6 |
+| `gcp-ace.10` | GKE node pools in operation: add, change, autoscale, upgrade and remove | 6 |
+| `gcp-ace.11` | Pod autoscaling on GKE: HPA, VPA and Autopilot resource requests | 6 |
+| `gcp-ace.12` | Notebooks on Google Cloud: Agent Platform Workbench, Colab Enterprise and BigQuery | 6 |
+| `gcp-ace.13` | File storage on Google Cloud: Filestore, NetApp Volumes and Managed Lustre | 6 |
+| `gcp-ace.14` | Loading data: gcloud storage, BigQuery loads and Storage Transfer Service | 6 |
+| `gcp-ace.15` | AlloyDB, Spanner, Firestore and Bigtable: querying, backing up and restoring | 7 |
+| `gcp-ace.16` | BigQuery and Dataflow jobs: running queries, checking job status and estimating cost | 6 |
+| `gcp-ace.17` | Managed Service for Apache Kafka and Memorystore: deploying managed streaming and caching | 6 |
+| `gcp-ace.18` | Database Center and multi-region redundancy across data services | 6 |
+| `gcp-ace.19` | Network operations: expanding subnets, reserving IP addresses and adding custom routes | 6 |
+| `gcp-ace.20` | Cloud Foundation Fabric and FAST: a landing zone from ready-made Terraform | 6 |
+| `gcp-ace.21` | Diagnosing applications: Cloud Profiler, Query Insights and index advisor | 6 |
+| `gcp-ace.22` | IAM in practice: reading policies with gcloud and troubleshooting access | 6 |
+| `gcp-ace.23` | Google-managed service accounts and service agents, and managing who can use a service account | 6 |
