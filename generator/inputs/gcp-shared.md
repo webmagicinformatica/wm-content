@@ -18,6 +18,7 @@ Agent Platform, not Vertex AI; Managed Service for Apache Spark, not Dataproc, w
 | `gcp-core.*` | CB38 Google Cloud Foundation | hands-on foundations: console, gcloud, IAM in practice, VPC, Compute Engine, GKE, Cloud Run, storage and databases in practice |
 | `gcp-cdl.*` | CB39 Cloud Digital Leader | the business and concept view: cloud and transformation concepts, data and AI value, product-choice overviews, security and trust concepts, cost governance and reliability concepts |
 | `gcp-ace.*` | CB40 Associate Cloud Engineer | administrator depth: setting up projects and billing, planning and deploying, operations, access and security tasks |
+| `gcp-pca.*` | CB41 Professional Cloud Architect | architect depth: requirements, availability and DR, design choices, migration, AI architecture, security and compliance design, processes and operations |
 
 Already written before wave 8 (reuse as written): `gcp-start.01` (lab project, budget alerts, Cloud Shell, gcloud),
 `gcp-start.02` (resource hierarchy), `gcp-iam.01`, `gcp-security.01`-`.02` (Cloud KMS; Secret Manager),
@@ -157,3 +158,48 @@ foundation; course-neutral, so any Google Cloud course can list them.
 | `gcp-ace.21` | Diagnosing applications: Cloud Profiler, Query Insights and index advisor | 6 |
 | `gcp-ace.22` | IAM in practice: reading policies with gcloud and troubleshooting access | 6 |
 | `gcp-ace.23` | Google-managed service accounts and service agents, and managing who can use a service account | 6 |
+
+## Planned by CB41 (Professional Cloud Architect)
+
+Written by CB41 on branch `claude/cb41-gcp-pca` (lands with the course). Architect-level design lessons beyond the
+`gcp-core.*` and `gcp-ace.*` foundation: requirements, availability and DR, design choices, migration, AI architecture,
+security and compliance design, processes and operations. Course-neutral, so any Google Cloud course can list them.
+
+| Key | Title | Minutes |
+|---|---|---|
+| `gcp-pca.01` | The Google Cloud Well-Architected Framework: six pillars and how architects use them | 7 |
+| `gcp-pca.02` | From business needs to requirements: functional, non-functional, KPIs and ROI | 6 |
+| `gcp-pca.03` | Design trade-offs, workload disposition and future-proofing | 6 |
+| `gcp-pca.04` | High availability and failover design: zonal, regional and multi-region architectures | 7 |
+| `gcp-pca.05` | Backup and disaster recovery: RTO, RPO, DR patterns and testing the plan | 7 |
+| `gcp-pca.06` | Scalability and performance: autoscaling, caching, content delivery and latency | 6 |
+| `gcp-pca.07` | Choosing compute resources: custom machine types, Spot VMs, sole-tenant nodes and reservations | 7 |
+| `gcp-pca.08` | GKE architecture for production: multi-cluster, fleets and container networking | 7 |
+| `gcp-pca.09` | Choosing data processing solutions: BigQuery, Dataflow, Pub/Sub, Spark and Data Fusion | 7 |
+| `gcp-pca.10` | Moving data: Storage Transfer Service, Transfer Appliance, Database Migration Service and Datastream | 6 |
+| `gcp-pca.11` | Hybrid and multicloud connectivity: Cloud Interconnect, HA VPN, Cross-Cloud Interconnect and Network Connectivity Center | 7 |
+| `gcp-pca.12` | Designing global front ends: Application Load Balancer, Cloud CDN, Cloud Armor and Service Extensions | 6 |
+| `gcp-pca.13` | Network security at scale: hierarchical firewall policies, intrusion prevention and Secure Web Proxy | 6 |
+| `gcp-pca.14` | Migration Center: discovery, assessment, TCO and planning migration waves | 6 |
+| `gcp-pca.15` | Migrating workloads: Migrate to Virtual Machines, Migrate to Containers, VMware Engine and Bare Metal Solution | 7 |
+| `gcp-pca.16` | Licensing and the financial impact of a migration: BYOL, licence-included images and TCO | 6 |
+| `gcp-pca.17` | AI in business workflows: Gemini Enterprise agents, Gemini Notebook and models from Model Garden | 6 |
+| `gcp-pca.18` | End-to-end ML on Agent Platform: pipelines, data integration and MLOps | 7 |
+| `gcp-pca.19` | Training and serving at scale: GPUs, TPUs, consumption models and where to run them | 6 |
+| `gcp-pca.20` | Separation of duties and a secure resource hierarchy | 6 |
+| `gcp-pca.21` | Encryption choices: default encryption, CMEK, Autokey, Cloud HSM, Cloud EKM and Confidential Computing | 7 |
+| `gcp-pca.22` | Secure remote access: Identity-Aware Proxy, Chrome Enterprise Premium and context-aware access | 6 |
+| `gcp-pca.23` | VPC Service Controls in depth: perimeters, access levels, bridges and dry-run mode | 6 |
+| `gcp-pca.24` | Designing for compliance: health records, children's privacy, payment cards and SOC 2 | 7 |
+| `gcp-pca.25` | Data residency and sovereignty: Assured Workloads, resource locations and sovereign cloud options | 6 |
+| `gcp-pca.26` | Audit logging for compliance: Cloud Audit Logs, Access Transparency, retention and evidence | 6 |
+| `gcp-pca.27` | Testing and validating software and infrastructure: load, integration and policy tests | 6 |
+| `gcp-pca.28` | Troubleshooting and root cause analysis: a method, the tools and blameless postmortems | 6 |
+| `gcp-pca.29` | Service catalogs and governed self-service: Service Catalog, Application Design Center and Infrastructure Manager | 6 |
+| `gcp-pca.30` | Stakeholders, change management and team readiness | 7 |
+| `gcp-pca.31` | API management with Apigee: proxies, products, security and analytics | 6 |
+| `gcp-pca.32` | Developer tools: Cloud Shell Editor, Cloud Code and local emulators | 6 |
+| `gcp-pca.33` | Calling Google APIs well: client libraries, credentials, retries and quotas | 6 |
+| `gcp-pca.34` | The operational excellence pillar: readiness, incidents, automation and continuous improvement | 6 |
+| `gcp-pca.35` | Supporting solutions in production: Customer Care, Service Health and escalation | 6 |
+| `gcp-pca.36` | Quality and reliability in production: chaos engineering, load testing and penetration testing | 6 |
