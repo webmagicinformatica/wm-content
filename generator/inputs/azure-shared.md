@@ -1,4 +1,4 @@
-# Shared Azure lessons for the Azure courses (CB26 AZ-104, CB27 AZ-305, CB28 AZ-400, CB30 AZ-900, CB37 AI-200)
+# Shared Azure lessons for the Azure courses (CB26 AZ-104, CB27 AZ-305, CB28 AZ-400, CB30 AZ-900, CB36 SC-500, CB37 AI-200)
 
 Wave 6 (23 Dec 2026) builds four Azure exam courses at the same time. They share one set of Azure fundamentals
 lessons instead of four copies (one lesson, one video, many courses: README "One lesson, many courses"). This file
@@ -212,3 +212,77 @@ Key Vault, Application Insights, App Configuration), `az-arch.05` (messaging com
 | `az-dev.29` | Azure App Configuration from code: keys, labels, Key Vault references and dynamic refresh | 7 |
 | `az-dev.30` | Tracing Python apps with OpenTelemetry and the Azure Monitor OpenTelemetry Distro | 7 |
 | `az-dev.31` | KQL for application telemetry: requests, dependencies, traces, exceptions and metrics | 7 |
+
+## `azure-sec.*`: planned and written by CB36 (SC-500; was AZ-500)
+
+Security-engineer depth: how to configure, enforce and monitor a security control on Azure, Microsoft Entra and
+Microsoft 365, which licence or Defender plan it needs, and the traps. Covers Entra authentication methods, Conditional
+Access, PIM, app consent, Key Vault, custom roles, Azure Policy, backup protection, storage and SQL hardening,
+Virtual Network Manager, private endpoints, Azure Firewall, Virtual WAN, VPN, Entra Private Access, AI security
+(AI gateway, Foundry guardrails, Defender for AI Services, Entra Agent ID, Purview DSPM for AI, SharePoint
+oversharing, agents in Microsoft 365), VM, container and app platform security, Defender for Cloud, Microsoft Sentinel
+and Security Copilot. Current names as of Dec 2026, 6-8 minutes, course-neutral (no course name, no "in this
+course", no exam domain names in the script). They build on `az-core.12/.16-.18/.20/.21/.29`, `az-admin.04/.05/.07/
+.08/.11/.12/.25/.36-.38/.43/.46/.47`, `az-devops.25/.26` and `az-ai.04/.20/.21` (reused as written, not repeated).
+
+| Key | Title | Minutes |
+|---|---|---|
+| `azure-sec.01` | Authentication methods in Microsoft Entra ID: the authentication methods policy, MFA, passkeys and authentication strengths | 7 |
+| `azure-sec.02` | Conditional Access policies in practice: assignments, conditions, grant and session controls, report-only and What If | 8 |
+| `azure-sec.03` | Privileged Identity Management: eligible and active assignments, activation settings, approvals and access reviews | 8 |
+| `azure-sec.04` | App registrations, service principals and enterprise applications: credentials, owners and user assignment | 7 |
+| `azure-sec.05` | OAuth permissions and consent: delegated and application permissions, user consent settings and the admin consent workflow | 7 |
+| `azure-sec.06` | Deploying and configuring Azure Key Vault: Azure RBAC vs access policies, soft delete, purge protection and networking | 8 |
+| `azure-sec.07` | Managing keys, secrets and certificates in Key Vault: versions, rotation policies, expiry and certificate renewal | 7 |
+| `azure-sec.08` | Defender for Key Vault and secrets scanning with Defender CSPM | 6 |
+| `azure-sec.09` | Custom roles: Azure custom roles and Microsoft Entra custom roles | 7 |
+| `azure-sec.10` | Finding and fixing overprivileged access with Azure RBAC: Owner sprawl, access reviews and least-privilege recommendations | 7 |
+| `azure-sec.11` | Protecting backups: soft delete, immutable vaults, multi-user authorization and encryption in Azure Backup | 7 |
+| `azure-sec.12` | Custom Azure Policy definitions for security: policy rules, aliases, effects and initiatives | 8 |
+| `azure-sec.13` | Security controls as infrastructure as code: secure Bicep defaults, deployment stacks and IaC scanning | 7 |
+| `azure-sec.14` | Defender for Cloud security standards and recommendations: the Microsoft cloud security benchmark, custom standards, exemptions and governance rules | 7 |
+| `azure-sec.15` | Regulatory compliance in Defender for Cloud: adding standards, reading assessments and exporting reports | 6 |
+| `azure-sec.16` | Hardening storage accounts: Microsoft Entra authorization, Shared Key, anonymous access, TLS and customer-managed keys | 8 |
+| `azure-sec.17` | Defender for Storage: activity monitoring, malware scanning and sensitive data threat detection | 6 |
+| `azure-sec.18` | Azure SQL platform security: Microsoft Entra-only authentication, firewall rules, private access, TDE and Always Encrypted | 8 |
+| `azure-sec.19` | Auditing Azure SQL Database and Azure SQL Managed Instance | 6 |
+| `azure-sec.20` | Defender for Databases: Azure SQL, SQL servers on machines, open-source relational databases and Azure Cosmos DB | 6 |
+| `azure-sec.21` | Azure Virtual Network Manager security admin rules: network groups, rule actions and deployment | 7 |
+| `azure-sec.22` | Private endpoints and Private Link service in depth: DNS, network policies and approval | 8 |
+| `azure-sec.23` | Azure Firewall: SKUs, firewall policy, rule processing, threat intelligence, IDPS and TLS inspection | 8 |
+| `azure-sec.24` | Securing Azure Virtual WAN: secured virtual hubs, routing intent and Azure Firewall Manager | 6 |
+| `azure-sec.25` | Securing VPN connections: IPsec and IKE policies, point-to-site with Microsoft Entra ID authentication | 7 |
+| `azure-sec.26` | Microsoft Entra Private Access: Global Secure Access, Quick Access and per-app access | 7 |
+| `azure-sec.27` | AI gateway in Azure API Management for Microsoft Foundry: token limits, managed identity, content safety and logging | 7 |
+| `azure-sec.28` | Guardrails for agents in Microsoft Foundry: intervention points, Prompt Shields, task adherence and tool controls | 6 |
+| `azure-sec.29` | Defender for AI Services and the Data and AI security dashboard in Defender for Cloud | 7 |
+| `azure-sec.30` | Microsoft Entra Agent ID: agent identities, blueprints, sponsors and managing access | 7 |
+| `azure-sec.31` | Conditional Access for agent identities and risk-based protection for agents | 6 |
+| `azure-sec.32` | Blast radius of agent identities with Microsoft Defender XDR and Security Exposure Management | 6 |
+| `azure-sec.33` | Data overexposure in SharePoint: data access governance reports, site access reviews and Restricted Content Discovery | 6 |
+| `azure-sec.34` | Microsoft Purview DSPM for AI: discovering Copilot and AI app risks and acting on them | 7 |
+| `azure-sec.35` | Agents in Microsoft 365: managing agents in the Microsoft 365 admin center and real-time protection for Copilot Studio agents | 7 |
+| `azure-sec.36` | VM security features: Trusted Launch, secure boot, vTPM, integrity monitoring and confidential VMs | 7 |
+| `azure-sec.37` | Disk encryption for VMs: server-side encryption with customer-managed keys, encryption at host, confidential disk encryption and Azure Disk Encryption | 6 |
+| `azure-sec.38` | Just-in-time VM access: policies, requests and enforcing its use | 6 |
+| `azure-sec.39` | Defender for Servers: Plan 1 and Plan 2, and onboarding Azure, hybrid and multicloud servers | 7 |
+| `azure-sec.40` | Defender for Servers settings: endpoint detection and response, vulnerability assessment and agentless scanning | 7 |
+| `azure-sec.41` | Azure Machine Configuration: auditing and enforcing settings inside servers | 6 |
+| `azure-sec.42` | Defender for Containers: posture, vulnerability assessment, runtime protection and gated deployment | 7 |
+| `azure-sec.43` | Securing AKS clusters: Microsoft Entra ID and Azure RBAC, private clusters, network policies, workload identity and Azure Policy | 8 |
+| `azure-sec.44` | Securing Azure Container Registry, Container Instances and Container Apps | 7 |
+| `azure-sec.45` | Securing App Service and Azure Functions: authentication, managed identities, access restrictions and private endpoints | 8 |
+| `azure-sec.46` | Securing Azure Logic Apps: managed identities, trigger access, secure inputs and outputs, and network isolation | 6 |
+| `azure-sec.47` | Azure Web Application Firewall on Application Gateway and Front Door: rule sets, modes, custom rules and bot protection | 7 |
+| `azure-sec.48` | Protecting back-end APIs with API Management: JWT validation, rate limits, IP filters, client certificates and managed identities | 7 |
+| `azure-sec.49` | Defender CSPM: cloud security explorer, attack path analysis and risk prioritization | 7 |
+| `azure-sec.50` | Defender for Cloud plans and multicloud connectors: enabling workload protection and connecting AWS and GCP | 7 |
+| `azure-sec.51` | Defender Vulnerability Management for Azure VMs and Defender External Attack Surface Management | 7 |
+| `azure-sec.52` | Microsoft Sentinel workspaces in the Defender portal: onboarding, workspace design, roles and the data lake | 7 |
+| `azure-sec.53` | Content hub solutions and Microsoft data connectors for Azure resources | 6 |
+| `azure-sec.54` | Collecting syslog, CEF and Windows Security events with the Azure Monitor Agent and data collection rules | 8 |
+| `azure-sec.55` | Custom log tables, table plans and data retention in Microsoft Sentinel | 7 |
+| `azure-sec.56` | Automation rules and playbooks in Microsoft Sentinel | 7 |
+| `azure-sec.57` | Querying Microsoft Purview Audit in Microsoft Defender XDR | 6 |
+| `azure-sec.58` | Microsoft Security Copilot: workspaces, capacity, roles and permissions | 7 |
+| `azure-sec.59` | Security Copilot plugins, Microsoft agents and Security Store agents | 6 |
