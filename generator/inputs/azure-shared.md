@@ -1,4 +1,4 @@
-# Shared Azure lessons for the Azure courses (CB26 AZ-104, CB27 AZ-305, CB28 AZ-400, CB30 AZ-900)
+# Shared Azure lessons for the Azure courses (CB26 AZ-104, CB27 AZ-305, CB28 AZ-400, CB30 AZ-900, CB37 AI-200)
 
 Wave 6 (23 Dec 2026) builds four Azure exam courses at the same time. They share one set of Azure fundamentals
 lessons instead of four copies (one lesson, one video, many courses: README "One lesson, many courses"). This file
@@ -168,3 +168,47 @@ The rows marked "general" are useful beyond DevOps (AZ-104, AZ-305, AZ-204): reu
 | `az-devops.28` | Application Insights: requests, dependencies, distributed tracing and availability | 7 | general |
 | `az-devops.29` | Configuration management for application infrastructure: Azure App Configuration, Key Vault references and Azure Machine Configuration | 6 | general |
 | `az-devops.30` | Database changes in a pipeline: DACPAC, migrations and safe rollouts | 6 | |
+
+## `az-dev.*`: planned and written by CB37 (AI-200; was AZ-204)
+
+Developer depth for AI back ends on Azure in Python: SDKs and credentials, ACR Tasks and image versioning, containers on
+App Service, Container Apps and AKS, Cosmos DB for NoSQL (queries, RUs, vector search, change feed), PostgreSQL with
+pgvector, Azure Managed Redis, Service Bus, Event Grid, Azure Functions (Python v2 model), Key Vault and App
+Configuration from code, OpenTelemetry and KQL for application telemetry. Current names as of Dec 2026, 6-7 minutes,
+course-neutral (no course name, no "in this course", no exam domain names in the script). They build on `az-admin.25`
+(ACR), `.27` (Container Apps), `.28`/`.29` (App Service), `.43` (KQL), `az-devops.25`/`.26`/`.28`/`.29` (identities,
+Key Vault, Application Insights, App Configuration), `az-arch.05` (messaging compared) and `core-ai.07`/`.08`.
+
+| Key | Title | Minutes |
+|---|---|---|
+| `az-dev.01` | Azure SDKs for Python: client libraries, DefaultAzureCredential and retries | 7 |
+| `az-dev.02` | ACR Tasks: quick builds, quick runs, automatic triggers and multi-step tasks | 7 |
+| `az-dev.03` | Versioning container images: tags, digests, immutable tags, import and purge | 6 |
+| `az-dev.04` | Deploying a container to Azure App Service: image pull, app settings and secrets | 7 |
+| `az-dev.05` | Container Apps in practice: environments, revisions, traffic splitting and secrets | 7 |
+| `az-dev.06` | Event-driven scaling with KEDA in Azure Container Apps | 7 |
+| `az-dev.07` | Deploying to AKS with manifest files: clusters, ACR integration and kubectl apply | 7 |
+| `az-dev.08` | Troubleshooting AKS and Container Apps: logs, events and end-to-end connectivity | 7 |
+| `az-dev.09` | Azure Cosmos DB for NoSQL with the Python SDK: accounts, containers, items and queries | 7 |
+| `az-dev.10` | Request units, indexing policies and consistency levels in Azure Cosmos DB | 7 |
+| `az-dev.11` | Vector search in Azure Cosmos DB for NoSQL: vector policies, indexes and VectorDistance | 7 |
+| `az-dev.12` | The Azure Cosmos DB change feed and the change feed processor | 6 |
+| `az-dev.13` | Connecting to Azure Database for PostgreSQL flexible server from Python | 7 |
+| `az-dev.14` | Modelling PostgreSQL schemas for AI workloads: tables, data types and indexes | 7 |
+| `az-dev.15` | pgvector indexes: HNSW, IVFFlat, DiskANN and cutting query latency | 7 |
+| `az-dev.16` | Sizing PostgreSQL flexible server for vector workloads: compute, memory and storage | 6 |
+| `az-dev.17` | RAG with PostgreSQL: semantic retrieval with metadata filters | 7 |
+| `az-dev.18` | Connection optimization for PostgreSQL: pooling, PgBouncer and latency | 6 |
+| `az-dev.19` | Azure Managed Redis: caching patterns, expiration and invalidation | 7 |
+| `az-dev.20` | Vector similarity search in Azure Managed Redis: indexes and semantic caching | 6 |
+| `az-dev.21` | Azure Service Bus queues from Python: sending, receiving, peek-lock and settlement | 7 |
+| `az-dev.22` | Service Bus topics, subscriptions, filters and dead-letter queues | 7 |
+| `az-dev.23` | Azure Event Grid: system topics, custom topics, event schemas and filters | 7 |
+| `az-dev.24` | Event Grid delivery: retries, dead-lettering, validation and idempotent handlers | 6 |
+| `az-dev.25` | Azure Functions in Python: the v2 programming model, triggers and bindings | 7 |
+| `az-dev.26` | Building serverless APIs with HTTP-triggered functions | 6 |
+| `az-dev.27` | Configuring and deploying function apps: hosting plans, settings and identity-based connections | 7 |
+| `az-dev.28` | Azure Key Vault from code: retrieving secrets, caching and rotation | 7 |
+| `az-dev.29` | Azure App Configuration from code: keys, labels, Key Vault references and dynamic refresh | 7 |
+| `az-dev.30` | Tracing Python apps with OpenTelemetry and the Azure Monitor OpenTelemetry Distro | 7 |
+| `az-dev.31` | KQL for application telemetry: requests, dependencies, traces, exceptions and metrics | 7 |
