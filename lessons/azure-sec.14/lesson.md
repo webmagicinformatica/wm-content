@@ -1,6 +1,6 @@
 # Defender for Cloud security standards and recommendations: the Microsoft cloud security benchmark, custom standards, exemptions and governance rules
 
-Defender for Cloud shows about 300 open recommendations for your subscriptions. Some are critical, some don't apply, and many have sat untouched for months because nobody knew whose job they were. Recommendations only improve security when they are prioritised, owned and either fixed or consciously excused. This lesson covers the pieces that make that happen.
+Defender for Cloud shows about 300 open recommendations for your subscriptions. Some are critical, some don't apply, and many have sat untouched for months because nobody knew whose job they were. Recommendations only improve security when they are prioritised, owned and either fixed or consciously excused.
 
 ## Standards, controls and recommendations
 

@@ -42,7 +42,7 @@ Storage, databases and networking carries the most weight. The other three are c
 - **Delivery**: proctored, online or at a test centre, scheduled through Pearson VUE. The exam may include interactive components as well as multiple-choice and case-study questions.
 - **Score**: a scaled score from 1 to 1,000. You need **700** to pass. A scaled score is not a percentage, so 700 does not mean 70% of questions correct.
 - **Languages**: ten, including English, Japanese, Chinese (Simplified and Traditional), Korean, German, French, Italian, Portuguese (Brazil) and Spanish. If the exam is not in your language, you can ask for 30 extra minutes.
-- **Features tested**: most questions cover **generally available** features. Preview features can appear if they are commonly used, so this course labels preview features clearly.
+- **Features tested**: most questions cover **generally available** features. Preview features can appear if they are commonly used, so the lessons label preview features clearly.
 - **Price**: depends on your country or region. Check the exam page.
 
 ## Practice, retakes and renewal
@@ -62,7 +62,7 @@ Microsoft expects you to bring:
 - **strong** familiarity with Microsoft Entra ID;
 - familiarity with Microsoft 365 administration, which matters for the Copilot, SharePoint and agent topics.
 
-## How this course maps to the exam
+## How the lessons map to the exam
 
 Each part of the course follows one skill area, in the exam guide's order.
 

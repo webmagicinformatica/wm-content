@@ -6,7 +6,7 @@ A security review of Contoso's production subscription finds fourteen Owners. So
 
 - **Many Owners or Contributors** at subscription or management group scope.
 - **Assignments to individual users** instead of groups, which are hard to review and forget to leave when people move.
-- **Former classic administrators**: when Co-Administrator and Service Administrator roles retired in August 2024, Azure gave remaining holders the **Owner** role at subscription scope, so old classic admins may now appear as Owners.
+- **Former classic administrators**: the Co-Administrator and Service Administrator roles retired in August 2024, and from December 2025 Azure converted the remaining holders to the **Owner** role at subscription scope, so old classic admins may now appear as Owners.
 - **Service principals with Owner or Contributor**, especially ones that haven't signed in for months.
 - **External and guest accounts** with write or owner permissions.
 - **Standing** access to privileged roles that people use once a month.
