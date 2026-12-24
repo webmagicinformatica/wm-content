@@ -2,7 +2,7 @@
 
 **Goal:** see basic and predefined IAM roles, grant and remove a role, find both actions in the audit logs, and look at Security Command Center.
 
-**Where and cost:** your own Google Cloud project with the free trial or billing, in the Google Cloud console. Nothing in this lab costs money. About 30 minutes.
+**Where and cost:** your own Google Cloud project with the free trial or billing, in the Google Cloud console. Nothing in this lab costs money if you keep Security Command Center on its Standard tier. About 30 minutes.
 
 **Before you start**
 
@@ -50,7 +50,7 @@ These are **Admin Activity audit logs**. They are always on and record who chang
 ## Look at Security Command Center
 
 1. In the search bar, type `Security Command Center` and open it.
-2. If you are asked to activate it, choose the **Standard** tier if it is offered. If activation needs an organisation or isn't available for your project, read the product's overview page instead.
+2. If you are asked to activate it, choose the **Standard** tier only. **Don't start a Premium or Enterprise trial**: trials of paid tiers can lead to charges. If activation needs an organisation or isn't available for your project, read the product's overview page instead.
 3. Open the **Overview** or **Findings** page and read two **findings** or recommendations, for example a public bucket or a missing setting. If there are none, read the posture summary.
 
 ## Write three lines

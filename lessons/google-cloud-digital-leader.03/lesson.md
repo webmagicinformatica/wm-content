@@ -1,4 +1,4 @@
-# Final review: digital transformation, data and AI (sections 1 to 3)
+# Final review: digital transformation, data and AI
 
 The first three sections of the Cloud Digital Leader exam cover digital transformation, data transformation and
 artificial intelligence. Together they make up a little over half of the exam. Questions are usually short business

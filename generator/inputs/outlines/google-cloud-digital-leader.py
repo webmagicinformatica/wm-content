@@ -481,7 +481,7 @@ S.append({
         R("gcp-ai.10", "AI-optimised infrastructure: AI Hypercomputer, TPUs and GPUs", exam=["D3"]),
     ],
     "labs": [
-        LAB("Lab: Match AI solutions to business problems in Google AI Studio", 4, 25,
+        LAB("Lab: Match AI solutions to business problems in Google AI Studio", 5, 25,
             ["Open Google AI Studio (aistudio.google.com) with a personal Google account and start a new chat with a fast Gemini model.",
              "Paste five short made-up customer reviews and ask for the sentiment of each and the main complaint; check the answers yourself.",
              "Upload a public image (for example a photo of a street or a product) and ask what objects and text it contains.",
@@ -865,7 +865,7 @@ S.append({
 S.append({
     "title": "Final review and exam readiness",
     "lessons": [
-        L("Final review: digital transformation, data and AI (sections 1 to 3)", 7,
+        L("Final review: digital transformation, data and AI", 7,
           "Recall the most tested ideas of the first three exam sections and spot the distractors.",
           ["section 1: cloud benefits, transformation drivers and hurdles, Google Cloud differentiators, private, hybrid and multicloud, regions, zones and edge, IaaS, PaaS and SaaS",
            "section 2: database vs warehouse vs lake, data types, the data supply chain, governance; picking Cloud SQL, AlloyDB, Spanner, Bigtable, Firestore, BigQuery and Cloud Storage classes; Looker, Pub/Sub, Dataflow",
@@ -873,7 +873,7 @@ S.append({
            "common traps: BigQuery is not a transactional database; colder storage costs more to read; hybrid is not the same as multicloud; a pre-trained API beats a custom model for common tasks",
            "how to read a scenario: find the business goal and the constraint first"],
           "three columns of flash cards, each flipping to show a key fact and a trap.", ["D1", "D2", "D3"]),
-        L("Final review: infrastructure, security and operations (sections 4 to 6)", 7,
+        L("Final review: infrastructure, security and operations", 7,
           "Recall the most tested ideas of the last three exam sections and spot the distractors.",
           ["section 4: the six Rs, compute terms, Compute Engine, GKE, Cloud Run and functions, hybrid and multicloud products, APIs and Apigee",
            "section 5: threats, shared responsibility, CIA, zero trust, least privilege, authentication vs authorization vs auditing, encryption states; Google Threat Intelligence, Security Command Center, Google Security Operations, Model Armor, AI Protection, Cloud Armor, IAP, Confidential Computing, trust and sovereignty",

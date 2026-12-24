@@ -35,7 +35,9 @@ Remember: a budget alerts you; it doesn't stop resources or spending by itself.
 3. Select **Add to estimate** and add:
    - **Cloud SQL**: a small instance in a region near you, with a small amount of storage.
    - **Cloud Run**: a service with a modest number of requests per month.
+   - **Compute Engine**: one small VM for a batch job that runs each night.
 4. Note the **total estimated monthly cost**. Prices change, so treat the number as an estimate for comparison only.
+5. Save the estimate: use the calculator's **Share** option (or copy the page link) and paste the link into your notes.
 
 ## Change one choice and compare
 

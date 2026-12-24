@@ -5,6 +5,13 @@ virtual machines overnight. In the second month, an AI training job needs a batc
 for capacity it only needed for a few days. Neither problem needs a new policy document. Each needs the right control:
 a limit, an alert, better visibility or a cheaper way to buy capacity.
 
+## Where controls attach: the resource hierarchy
+
+Budgets, quotas and policies attach to the **resource hierarchy**: the organisation node, folders, projects and
+resources. The hierarchy brings four benefits: **access control** set once and **inherited** by everything below,
+**security and compliance** policies applied consistently, and **visibility and auditing**, because costs and logs
+can be viewed per project or folder.
+
 ## Quotas: limits on use
 
 **Quotas** cap how much of a resource a project can use, for example the number of virtual CPUs or GPUs in a region.

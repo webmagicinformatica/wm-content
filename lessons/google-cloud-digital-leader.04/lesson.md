@@ -1,4 +1,4 @@
-# Final review: infrastructure, security and operations (sections 4 to 6)
+# Final review: infrastructure, security and operations
 
 The last three sections of the Cloud Digital Leader exam cover modernising infrastructure and applications, trust and
 security, and scaling with Google Cloud operations. Together they make up a little under half of the exam. As before,

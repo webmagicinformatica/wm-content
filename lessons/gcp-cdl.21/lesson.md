@@ -16,7 +16,8 @@ From the least effort to the most:
 2. **Pre-trained APIs**: ready models for common tasks, such as speech to text, translation, reading documents and
    understanding images. Call them from an application.
 3. **Foundation models you prompt and ground**: large models such as **Gemini**, guided with prompts and connected to
-   your own data (grounding) so answers use your information.
+   your own data (grounding) so answers use your information. Applications call these models, and the pre-trained
+   models, through APIs, including the **Agent Platform API**.
 4. **Models you tune**: adapt a foundation model with your own examples for a specialised style or task.
 5. **Models you build**: train custom models on your data, for example with **AutoML** (little code) or fully custom
    training on **Agent Platform**.

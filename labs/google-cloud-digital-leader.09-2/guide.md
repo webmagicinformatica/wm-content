@@ -38,11 +38,11 @@ Command-line fallback, in Cloud Shell:
 ```bash
 gcloud run deploy hello \
   --image=us-docker.pkg.dev/cloudrun/container/hello \
-  --region=us-central1 \
+  --region=REGION \
   --allow-unauthenticated
 ```
 
-The command prints a **Service URL** when it finishes.
+Replace `REGION` with the region you chose, for example `europe-west1`. The command prints a **Service URL** when it finishes.
 
 ## Use it and watch the metrics
 
@@ -70,5 +70,5 @@ Your service answered at its URL, you saw its metrics and two revisions, and you
 ## Clean up
 
 1. In Cloud Run, select the `hello` service and select **Delete**. Confirm.
-   Fallback: `gcloud run services delete hello --region=us-central1`
+   Fallback: `gcloud run services delete hello --region=REGION`, using the region you deployed to.
 2. If you created the project only for this lab and won't use it for the security and cost labs, go to **IAM and Admin** > **Settings** > **Shut down**. Otherwise keep the project and its budget.

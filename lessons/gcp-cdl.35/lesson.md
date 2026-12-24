@@ -28,6 +28,8 @@ Organisations are deploying models, agents and AI applications quickly, sometime
 - **Assess** risks: misconfigurations, weak access controls and exposed sensitive data around those assets.
 - **Detect** threats against AI workloads and respond to them.
 
+Model Armor, described next, is the part of AI Protection that protects running AI applications.
+
 ## Model Armor
 
 **Model Armor** sits between users and a model. It screens **prompts** before they reach the model and **responses**

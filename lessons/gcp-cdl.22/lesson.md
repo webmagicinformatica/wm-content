@@ -16,26 +16,14 @@ BigQuery.
 - **No new language**: analysts who know SQL can experiment with machine learning.
 - **Fast experiments**: try an idea on your own data in hours rather than months.
 
-## How it works, in three statements
+## How it works, in three steps
 
-```sql
--- 1. Train a model on past customers
-CREATE OR REPLACE MODEL `my_dataset.churn_model`
-OPTIONS (model_type = 'logistic_reg', input_label_cols = ['churned']) AS
-SELECT plan, months_active, support_tickets, churned
-FROM `my_dataset.customers_history`;
+1. **Train**: a `CREATE MODEL` statement trains a model on historical data where the outcome is known, such as which
+   past customers cancelled.
+2. **Evaluate**: `ML.EVALUATE` reports how accurate the model is.
+3. **Predict**: `ML.PREDICT` adds a prediction to each new row, such as a churn score for every current customer.
 
--- 2. Check how good it is
-SELECT * FROM ML.EVALUATE(MODEL `my_dataset.churn_model`);
-
--- 3. Score current customers
-SELECT customer_id, predicted_churned, predicted_churned_probs
-FROM ML.PREDICT(MODEL `my_dataset.churn_model`,
-  (SELECT customer_id, plan, months_active, support_tickets FROM `my_dataset.customers_current`));
-```
-
-**CREATE MODEL** trains the model on historical data where the outcome is known. **ML.EVALUATE** reports how accurate
-it is. **ML.PREDICT** adds predictions to new rows.
+Each step is an ordinary SQL query, so it can run in the BigQuery console, on a schedule, or from an application.
 
 ## Model types
 

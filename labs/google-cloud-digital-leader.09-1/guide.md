@@ -42,18 +42,18 @@ In **Decision**, choose one for each workload, and write one reason in **Reason*
 | **Retire** | Switch it off; nobody needs it |
 | **Retain** | Keep it where it is for now |
 | **Rehost** | Lift and shift: move it as it is, usually to virtual machines |
-| **Replatform** | Lift and optimise: small changes to use a managed service |
+| **Replatform** | Move and improve: small changes to use a managed service |
 | **Refactor** | Change the code to use cloud-native services |
 | **Reimagine** | Rethink the process, often replacing the system completely |
 
 A reasonable starting point:
 
 - Email server: **reimagine** or replace with Google Workspace, because email is a common service best bought, not run.
-- Old HR system: **retire**, because a SaaS product replaces it soon.
+- Old HR system: **reimagine**, because it is being replaced by a SaaS HR product.
 - Customer website: **refactor** to containers, because it changes often and has traffic spikes.
 - Oracle database: **replatform** or modernise, for example to a PostgreSQL-compatible database such as AlloyDB, to cut licence costs; or **rehost** first if time is short.
 - Mainframe batch job: **retain** for now, because it is tightly coupled and regulated.
-- File share: **rehost** or replatform to Cloud Storage.
+- File share: **rehost** to a VM, or **replatform** to Cloud Storage.
 - Internal wiki: **rehost** to a virtual machine, because it is small and rarely changes.
 - Data warehouse: **replatform** to BigQuery.
 
@@ -61,7 +61,7 @@ Your answers can differ. What matters is a clear reason linked to your discovery
 
 ## Name the Google Cloud target
 
-For every workload you move, fill in **Google Cloud target**, for example: Compute Engine, Cloud SQL, AlloyDB, Cloud Run, GKE, Cloud Storage, BigQuery or Google Workspace. Leave it blank for retired and retained workloads.
+For every workload you move, fill in **Google Cloud target**, for example: Compute Engine, Cloud SQL, AlloyDB, Cloud Run, GKE, Cloud Storage, BigQuery or Google Workspace. Leave it blank for retired and retained workloads; for the HR system, the target is the SaaS product rather than a Google Cloud service.
 
 ## Ask Gemini to challenge your plan
 

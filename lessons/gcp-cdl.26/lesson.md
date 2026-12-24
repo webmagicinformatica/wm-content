@@ -29,7 +29,7 @@ Modern application development combines three practices:
 
 Microservices usually run in **containers**, and **Kubernetes** is the open-source system that runs containers across
 many machines. Kubernetes started at Google, and **Google Kubernetes Engine (GKE)** is Google Cloud's managed Kubernetes
-service, one of the most mature in the industry.
+service.
 
 In GKE, Google runs the **control plane**, the part of Kubernetes that makes decisions about the cluster. Google also
 handles **upgrades** and **security patches** for it. Your team deploys and manages its containerised applications.
