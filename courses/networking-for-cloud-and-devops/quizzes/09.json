@@ -1,0 +1,116 @@
+{
+  "section": "Networking on AWS",
+  "title": "Networking on AWS: Section Quiz",
+  "questions": [
+    {
+      "question": "What makes a subnet in an AWS VPC public?",
+      "options": [
+        "Its 0.0.0.0/0 route goes to an internet gateway",
+        "It has a CIDR block from a public address range",
+        "Its instances use the Amazon-provided DNS resolver",
+        "Its network ACL allows all inbound traffic"
+      ],
+      "correct_index": 0,
+      "explanation": "A subnet is public when its route table sends 0.0.0.0/0 to an internet gateway; its instances also need a public IPv4 or Elastic IP address. VPC ranges are private ranges either way, so the CIDR block doesn't decide it."
+    },
+    {
+      "question": "Private subnets in two Availability Zones share one NAT gateway in the first zone. What is the risk, and the fix?",
+      "options": [
+        "Instances in the second zone can't resolve DNS; add a resolver",
+        "One zone's failure cuts both off; use a NAT gateway per zone",
+        "The NAT gateway blocks IPv6; add an internet gateway route",
+        "NAT gateways can't serve two subnets; add a second VPC for one"
+      ],
+      "correct_index": 1,
+      "explanation": "If the shared NAT gateway's zone fails, every private subnet loses outbound access, and traffic from the other zone pays cross-zone charges. One NAT gateway per Availability Zone, with each private subnet pointing at its own zone's, avoids both."
+    },
+    {
+      "question": "Instances in a private subnet have IPv6 addresses. They must reach the internet over IPv6 but not accept inbound connections. What do you route ::/0 to?",
+      "options": [
+        "A gateway VPC endpoint",
+        "An egress-only internet gateway",
+        "The internet gateway, with no other change",
+        "A NAT gateway with an Elastic IP"
+      ],
+      "correct_index": 1,
+      "explanation": "An egress-only internet gateway allows outbound IPv6 and the replies, but blocks connections started from the internet. Routing ::/0 to the internet gateway would make the instances reachable inbound if their rules allowed it."
+    },
+    {
+      "question": "What is the main difference between a security group and a network ACL in AWS?",
+      "options": [
+        "Security groups apply to subnets; network ACLs to instances",
+        "Security groups are stateful; network ACLs are stateless",
+        "Network ACLs are stateful and replace security groups",
+        "Security groups can deny traffic; network ACLs can only allow it"
+      ],
+      "correct_index": 1,
+      "explanation": "A security group is stateful and attached to network interfaces, with allow rules only; a network ACL is stateless, applies to a subnet and has numbered allow and deny rules. That is the opposite of the first option's claim."
+    },
+    {
+      "question": "An application in a private subnet reads from Amazon S3 and from Amazon SQS without using the NAT gateway. Which endpoints do you create?",
+      "options": [
+        "Gateway endpoints for both S3 and Amazon SQS",
+        "An interface endpoint for S3 and a NAT gateway for SQS",
+        "A VPC peering connection to each service's VPC",
+        "Gateway for S3, interface endpoint for SQS"
+      ],
+      "correct_index": 3,
+      "explanation": "Gateway endpoints exist only for Amazon S3 and DynamoDB and work by adding a route; other services such as SQS use interface endpoints, powered by AWS PrivateLink, with a private IP in your subnet. SQS has no gateway endpoint."
+    },
+    {
+      "question": "Twelve VPCs, and a VPN to the office, all need to reach each other. Why is AWS Transit Gateway a better fit than VPC peering?",
+      "options": [
+        "Peering isn't transitive, so it needs many links",
+        "Peering only works for IPv6 traffic between VPCs",
+        "Peering requires every VPC to use the same CIDR block",
+        "Peering can't connect VPCs in the same account"
+      ],
+      "correct_index": 0,
+      "explanation": "Peering is not transitive, so every pair needs its own peering and the count grows quickly; Transit Gateway is one hub that routes between many VPCs and VPNs. Peering also needs non-overlapping ranges, not identical ones."
+    },
+    {
+      "question": "A security team wants third-party firewall appliances inline for all traffic entering a VPC. Which load balancer fits?",
+      "options": [
+        "A Network Load Balancer",
+        "A Classic Load Balancer",
+        "An Application Load Balancer",
+        "A Gateway Load Balancer"
+      ],
+      "correct_index": 3,
+      "explanation": "A Gateway Load Balancer distributes traffic across inline appliances, using GENEVE on port 6081, and returns the inspected traffic the same way. An Application Load Balancer is for HTTP routing, and a Network Load Balancer for TCP and UDP at layer 4."
+    },
+    {
+      "question": "What is a Route 53 alias record?",
+      "options": [
+        "A Route 53 record that points at an AWS resource",
+        "A record that copies another hosted zone's records",
+        "A CNAME record that also works at the zone apex",
+        "A TXT record that lists a domain's other names"
+      ],
+      "correct_index": 0,
+      "explanation": "An alias record is a Route 53 extension that points a name, including the zone apex, at an AWS resource such as a load balancer or CloudFront distribution, and uses the target's TTL. It isn't a CNAME, which can't be used at the apex."
+    },
+    {
+      "question": "You run an app in two Regions and want users sent to the secondary only when the primary is unhealthy. Which routing policy?",
+      "options": [
+        "Weighted, with weights of 100 and 0",
+        "Latency-based, with both Regions active",
+        "Failover, with a health check on primary",
+        "Simple, with both addresses in one A record"
+      ],
+      "correct_index": 2,
+      "explanation": "Failover routing answers with the primary while its health check passes and switches to the secondary when it fails, which is active-passive. Latency-based routing sends users to both Regions all the time."
+    },
+    {
+      "question": "Why reference the app tier's security group in the database's inbound rule instead of the app subnet's CIDR?",
+      "options": [
+        "Security group references are evaluated before network ACLs",
+        "CIDR rules don't work for TCP port 5432 traffic",
+        "It allows exactly the app instances",
+        "CIDR rules are charged per rule, and references are free"
+      ],
+      "correct_index": 2,
+      "explanation": "A security group reference allows exactly the instances in that group, whatever their addresses, so it keeps working as instances scale and doesn't let in other machines that share the subnet's range. Pricing has nothing to do with it."
+    }
+  ]
+}
