@@ -1,4 +1,4 @@
-# Routing logs: the Log Router, sinks, log buckets and Log Analytics
+# Routing logs: the Log Router, sinks, log buckets and Observability Analytics
 
 Your security team wants every audit log from every project sent to their SIEM (security information and event management) tool. Your developers want error logs kept for a year so they can study trends. Finance wants the logging bill to stop growing because of noisy debug messages. All three are settled in one place: the **Log Router**.
 
@@ -46,11 +46,11 @@ An **aggregated sink** is created at the **organization** or **folder** level wi
 
 Check the current pricing page for log storage and retention costs.
 
-## User-defined buckets and Log Analytics
+## User-defined buckets and Observability Analytics (formerly Log Analytics)
 
 You can create your own log buckets with their own **retention** and **region**, for example to keep EU logs in the EU.
 
-A bucket **upgraded to use Log Analytics** lets you query logs with **SQL** in the console's **Log Analytics** page. You can also create a **linked BigQuery dataset**, so BigQuery can query the same logs without copying them.
+A bucket **upgraded to use Observability Analytics** lets you query logs with **SQL** in the console's **Observability Analytics** page. You can also create a **linked BigQuery dataset**, so BigQuery can query the same logs without copying them.
 
 ```sql
 SELECT severity, COUNT(*) AS entries
@@ -75,7 +75,7 @@ gcloud logging sinks create org-audit-to-siem \
 gcloud logging sinks update _Default --add-exclusion=name=drop-debug,filter='severity<INFO'
 ```
 
-1. A user-defined bucket `app-logs` keeps errors for 365 days, with Log Analytics on.
+1. A user-defined bucket `app-logs` keeps errors for 365 days, with Observability Analytics on.
 2. A sink routes errors into it.
 3. An aggregated sink at the organization sends every audit log to a Pub/Sub topic that feeds the SIEM. Its writer identity, shown by `gcloud logging sinks describe`, gets Pub/Sub Publisher on the topic.
 4. An exclusion on the `_Default` sink drops debug logs.
@@ -90,7 +90,7 @@ gcloud logging sinks update _Default --add-exclusion=name=drop-debug,filter='sev
 ## Exam tips
 
 - Logs from every project in an organization: an aggregated sink at the organization or folder level.
-- Logs to an external SIEM: a sink to Pub/Sub. Long-term cheap archive: Cloud Storage. SQL analysis: BigQuery or Log Analytics.
+- Logs to an external SIEM: a sink to Pub/Sub. Long-term cheap archive: Cloud Storage. SQL analysis: BigQuery or Observability Analytics.
 - A sink that delivers nothing usually means its writer identity lacks permission on the destination.
 - `_Required` keeps Admin Activity audit logs for 400 days and can't be changed; Data Access logs are off by default except BigQuery.
 
@@ -101,4 +101,4 @@ gcloud logging sinks update _Default --add-exclusion=name=drop-debug,filter='sev
 - **Writer identity**: the service account a sink writes with.
 - **Log bucket**: storage for logs with its own retention.
 - **Aggregated sink**: a sink that includes all child projects.
-- **Log Analytics**: SQL queries over upgraded log buckets.
+- **Observability Analytics**: SQL queries over upgraded log buckets.
