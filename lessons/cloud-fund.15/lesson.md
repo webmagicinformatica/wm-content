@@ -39,7 +39,7 @@ On Azure and Google Cloud, one subnet can therefore serve several zones of a reg
 
 ## Public and private subnets
 
-- A **public subnet** has a route to the internet. On AWS, that means a route to an **internet gateway**. On Azure and Google Cloud, a default system route to the internet already exists, and a resource also needs a public IP address to be reached from outside. (Azure is moving newer virtual networks towards private subnets by default; check the current documentation.)
+- A **public subnet** has a route to the internet. On AWS, that means a route to an **internet gateway**. On Google Cloud, a default route to the internet exists, and a VM also needs an external IP address to be reached. On Azure, subnets in new virtual networks are private by default: resources need a public IP address, a NAT gateway or a load balancer to reach the internet.
 - A **private subnet** has no direct route in from the internet. Resources there reach out, for updates for example, through **NAT** (network address translation): a **NAT gateway** on AWS, **Azure NAT Gateway**, or **Cloud NAT** on Google Cloud. NAT allows outgoing connections but not incoming ones.
 
 ## Route tables

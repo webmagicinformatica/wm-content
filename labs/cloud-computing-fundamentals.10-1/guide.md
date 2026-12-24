@@ -16,7 +16,7 @@ Write down the app you will price. Use the same values on every calculator:
 
 | Item | Value |
 |---|---|
-| Region | One region near you, available on all three (for example Mumbai, Frankfurt or Northern Virginia / Iowa) |
+| Region | One region near you, available on all three (for example Mumbai: AWS Asia Pacific (Mumbai), Azure Central India, Google asia-south1) |
 | Virtual machines | 2 small Linux VMs with 2 vCPUs and 4 to 8 GB of memory each, running all month (730 hours) |
 | Object storage | 100 GB, standard (hot) class |
 | Data out to the internet | 50 GB per month |
@@ -42,9 +42,9 @@ The numbers you get will differ by region and change over time. What matters is 
 ## 3. Google Cloud Pricing Calculator
 
 11. Open cloud.google.com/products/calculator and select **Add to estimate**.
-12. Choose **Compute Engine**. Set **Number of instances** `2`, operating system **Free: Debian, CentOS…** (or another Linux image with no licence charge), a machine type with 2 vCPUs and 4 to 8 GB (for example `e2-standard-2` or `e2-medium`-class), your **Region**, 730 hours a month, provisioning model **Regular**.
+12. Choose **Compute Engine**. Set **Number of instances** `2`, operating system **Free: Debian, CentOS…** (or another Linux image with no licence charge), a machine type with 2 vCPUs and 4 to 8 GB (for example `e2-standard-2` or `e2-medium`), your **Region**, 730 hours a month, provisioning model **Regular**.
 13. Add **Cloud Storage**: **Standard** storage class, your region, `100` GB.
-14. Add network egress (in the Compute Engine or networking section): `50` GB to the internet.
+14. Search the calculator for **Networking** (data transfer / internet egress), add it, and enter `50` GB from your region to the internet.
 15. Note the **estimated monthly cost**.
 
 ## 4. Try a commitment

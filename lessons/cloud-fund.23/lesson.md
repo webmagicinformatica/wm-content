@@ -30,7 +30,7 @@ If you know you will use a certain amount of compute for **one or three years**,
 |---|---|---|---|
 | Flexible spend commitment | Savings Plans | Azure savings plan for compute | Committed use discounts (spend-based) |
 | Commitment to specific resources | Reserved Instances | Azure Reservations | Committed use discounts (resource-based) |
-| Automatic discount | No | No | Sustained use discounts on some VM types, for running most of a month |
+| Automatic discount | No | No | Sustained use discounts on some VM types: the longer a VM runs in a month, the bigger the automatic discount |
 
 A flexible spend commitment keeps applying when you change machine sizes, which makes it a safer first step. You pay for the commitment whether you use it or not, so commit only to the steady base of your usage, not your peaks. This is like a year's lease: cheaper per night, but you pay even when you are away.
 

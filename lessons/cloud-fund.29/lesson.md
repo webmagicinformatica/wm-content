@@ -1,6 +1,6 @@
 # Cloud careers and certifications: roles, the three providers' paths and your next steps
 
-You now know what the cloud is, what its building blocks are and how the big providers compare. The next question is personal: what job could this lead to, and what should you do in the next three months? This lesson maps the main roles, the first certifications on each cloud, and a practical plan.
+Once you know what the cloud is and what its building blocks are, the next question is personal: what job could this lead to, and what should you do in the next three months? Here are the main roles, the first certifications on each cloud, and a practical plan.
 
 ## The main cloud roles
 

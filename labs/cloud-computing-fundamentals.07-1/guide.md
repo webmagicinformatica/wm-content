@@ -19,9 +19,9 @@ Use the resource group `rg-cloudfund` (create it if needed: **Resource groups** 
 1. Search `Virtual networks` and select **+ Create**.
 2. **Basics** tab: Resource group `rg-cloudfund`, Virtual network name `vnet-cloudfund`, Region: your region.
 3. Select **Next** until you reach the **IP addresses** tab.
-4. Change the address space to `10.10.0.0/16`. Delete the default subnet if one is listed (select the bin icon).
-5. Select **+ Add a subnet**: Name `snet-web`, Starting address `10.10.1.0`, Size `/24`. Select **Add**.
-6. Select **+ Add a subnet** again: Name `snet-data`, Starting address `10.10.2.0`, Size `/24`. Select **Add**.
+4. Delete the default subnet if one is listed (select the bin icon), then change the address space to `10.10.0.0/16`.
+5. Select **+ Add a subnet**: Name `snet-web`, Starting address `10.10.1.0`, Size `/24`. Leave **Enable private subnet** as the portal sets it; it doesn't affect this lab. Select **Add**.
+6. Select **+ Add a subnet** again: Name `snet-data`, Starting address `10.10.2.0`, Size `/24`. Leave **Enable private subnet** as the portal sets it; it doesn't affect this lab. Select **Add**.
 7. Select **Review + create**, then **Create**, then **Go to resource**.
 
 ## 2. Read the subnets

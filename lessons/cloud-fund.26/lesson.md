@@ -75,8 +75,8 @@ A team writes its environment once in Terraform: a network, subnets, a load bala
 
 ## Try it
 
-1. Open AWS CloudShell, Azure Cloud Shell or Cloud Shell on Google Cloud; Terraform is available in Azure Cloud Shell and in Cloud Shell on Google Cloud.
-2. Run `terraform version` to confirm it is installed.
+1. Open Azure Cloud Shell or Cloud Shell on Google Cloud, where Terraform is preinstalled. (AWS CloudShell doesn't include it.)
+2. Run `terraform version`.
 3. Read the quickstart for your cloud's native tool and note its plan or preview command.
 4. Nothing was created, so there is nothing to clean up.
 

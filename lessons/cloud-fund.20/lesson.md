@@ -26,12 +26,12 @@ You don't need to build a model to use AI. Each cloud offers **pre-trained AI se
 
 | Task | AWS | Microsoft Azure | Google Cloud |
 |---|---|---|---|
-| Images and video | Amazon Rekognition | Azure AI Vision | Vision AI |
-| Documents and forms | Amazon Textract | Azure AI Document Intelligence | Document AI |
-| Speech to text | Amazon Transcribe | Azure AI Speech | Speech-to-Text |
-| Translation | Amazon Translate | Azure AI Translator | Cloud Translation |
+| Images and video | Amazon Rekognition | Azure Vision | Vision AI |
+| Documents and forms | Amazon Textract | Azure Document Intelligence | Document AI |
+| Speech to text | Amazon Transcribe | Azure Speech | Speech-to-Text |
+| Translation | Amazon Translate | Azure Translator | Cloud Translation |
 
-These are the quickest way to add a capability such as reading invoices or captioning audio. You send a file or audio and get back structured results, such as the text, the fields of a form or the objects in a photo.
+On Azure these are part of **Foundry Tools** (formerly Azure AI services). These are the quickest way to add a capability such as reading invoices or captioning audio. You send a file or audio and get back structured results, such as the text, the fields of a form or the objects in a photo.
 
 ## Generative AI platforms
 

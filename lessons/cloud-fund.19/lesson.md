@@ -34,7 +34,7 @@ Neither type is better in general: they solve different problems, and many appli
 | Standard engines | Amazon RDS (MySQL, PostgreSQL, MariaDB, SQL Server, Oracle) | Azure SQL Database, Azure SQL Managed Instance, Azure Database for PostgreSQL and for MySQL | Cloud SQL (MySQL, PostgreSQL, SQL Server) |
 | Cloud-built, high performance | Amazon Aurora (MySQL and PostgreSQL compatible) | Azure SQL Database Hyperscale tier | AlloyDB for PostgreSQL |
 
-Azure SQL Managed Instance is close to a full SQL Server, which helps when moving existing applications. Spanner is a relational database that can span regions with strong consistency.
+Azure SQL Managed Instance is close to a full SQL Server, which helps when moving existing applications. On Google Cloud, Spanner is a relational database that can span regions with strong consistency.
 
 ## Managed NoSQL and caches
 

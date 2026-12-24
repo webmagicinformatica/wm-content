@@ -25,7 +25,7 @@ These are general reputations, not rankings. Each provider is good at much more 
 | **Microsoft Azure** | Organisations already using Microsoft: Windows Server, SQL Server, Microsoft 365 and Microsoft Entra ID; hybrid management with Azure Arc; enterprise agreements; OpenAI models in Microsoft Foundry |
 | **Google Cloud** | Data and analytics with BigQuery; Kubernetes (Google created Kubernetes) and Google Kubernetes Engine; AI with Gemini models and TPUs; a large private global network |
 
-Market shares change every quarter, so this lesson gives no percentages. The order has been the same for years: AWS largest, then Microsoft, then Google.
+Market shares change every quarter, so check a current report for percentages. The order has been the same for years: AWS largest, then Microsoft, then Google.
 
 ## How to choose
 
@@ -47,7 +47,7 @@ Many organisations use more than one cloud. **Multicloud on purpose** means pick
 Three people, three answers:
 
 - **Riya, a student.** Job adverts in her city mention AWS most, then Azure. She learns the concepts once, goes deep on AWS with free-tier labs, and maps the same ideas to Azure later.
-- **A start-up building an AI product.** It compares the generative AI platforms and data services it needs, prices its real workload on all three calculators and picks the one that fits its product and credits.
+- **A start-up building an AI product.** It compares the generative AI platforms and data services it needs, prices its real workload on all three calculators and picks Google Cloud for BigQuery and Gemini models, after comparing all three on price.
 - **A bank with many Microsoft systems.** It already signs in with Microsoft Entra ID and owns Windows Server and SQL Server licences, so Azure is a natural first choice, with hybrid management for what stays on premises.
 
 ## Try it
