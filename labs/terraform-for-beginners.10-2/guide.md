@@ -237,16 +237,20 @@
 
 ## 5. A second change through review
 
-15. Back in the Codespace, change the number of replicas on a new branch:
+15. Back in the Codespace, change the number of replicas on a new branch. The test asserts the default, so update it in the same change and run the tests before you push:
 
     ```bash
     cd /workspaces/tf-lab
     git checkout main && git pull
     git checkout -b more-replicas
     sed -i 's/  default     = 2/  default     = 3/' 10-capstone/main.tf
+    sed -i 's/var.replicas == 2/var.replicas == 3/; s/run 2 replicas by default/run 3 replicas by default/' 10-capstone/tests/capstone.tftest.hcl
+    cd 10-capstone && terraform init && terraform test && rm -rf .terraform && cd ..
     git commit -am "Capstone: 3 replicas"
     git push -u origin more-replicas
     ```
+
+    `terraform test` ends with `3 passed, 0 failed.` If you skip the test change, the `prod_defaults` run fails: exactly what a test should catch.
 
 16. Open a pull request for `more-replicas` and open the speculative plan from its check. It shows only `module.stack.terraform_data.app` changing, with `replicas` going from `2` to `3`, and nothing added or destroyed. Merge it, then confirm and apply the run in HCP Terraform as before. The output `replicas` becomes `3`.
 

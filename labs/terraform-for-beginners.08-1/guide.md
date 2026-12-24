@@ -24,12 +24,12 @@
 
 ## 2. Import the volume and the network
 
-2. Create the folder, the provider requirements and two import blocks. For these two resource types, the import ID is the object's name (each resource's documentation on the Terraform Registry gives its import ID format):
+2. Create the folder, the provider requirements and two import blocks. Each resource's documentation on the Terraform Registry gives its import ID format: a volume's ID is its name, and a network's is its full ID, which `docker network inspect` prints. The heredoc below is unquoted, so the shell fills the ID in:
 
    ```bash
    mkdir -p /workspaces/tf-lab/08-import && cd /workspaces/tf-lab/08-import
    cp ../04-config/versions.tf .
-   cat > imports.tf <<'EOF'
+   cat > imports.tf <<EOF
    import {
      to = docker_volume.reports
      id = "reports-data"
@@ -37,9 +37,10 @@
 
    import {
      to = docker_network.reports
-     id = "reports-net"
+     id = "$(docker network inspect -f '{{.Id}}' reports-net)"
    }
    EOF
+   cat imports.tf
    terraform init
    ```
 

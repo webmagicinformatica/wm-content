@@ -34,7 +34,7 @@ Policies are grouped into **policy sets** applied to workspaces or projects. Eac
 
 ## Run tasks and health
 
-**Run tasks** call external tools during a run, for example a security scanner or a cost tool, and can pass or fail the run based on the answer.
+**Run tasks** call external tools during a run, for example a security scanner or a cost tool, and can pass or fail the run based on the answer. A task can be attached before the plan, after the plan, before the apply or after the apply.
 
 **Health assessments** run on a schedule in the background:
 

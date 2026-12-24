@@ -83,7 +83,7 @@
    terraform apply
    ```
 
-   Type `yes`. The output shows `db_password = <sensitive>`.
+   Type `yes`. The output shows `db_password = <sensitive>`. The apply also warns `Deprecated value used` with `Deprecated. Please use new Ephemeral KVV2 Secret resource`: the provider itself steers you away from this data source, and the next steps show why.
 
 6. Now look for the password:
 
@@ -212,7 +212,7 @@
     cd /workspaces/tf-lab && git add 09-secrets && git commit -m "Lab 9: secrets with Vault" && git push
     ```
 
-    Destroy deletes the two secrets Terraform wrote (`app/db` and `app/api-key`). Removing the dev container deletes everything else, because the dev server keeps nothing on disk.
+    Destroy marks the latest versions of the two secrets Terraform wrote (`app/db` and `app/api-key`) as deleted. Removing the dev container deletes everything else, because the dev server keeps nothing on disk.
 
 ## Check your work
 

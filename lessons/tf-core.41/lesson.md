@@ -32,7 +32,7 @@ Workspace variables come in two **categories**:
 
 Either can be marked **sensitive**: the value becomes write-only in the interface, so nobody can read it back, though runs can use it.
 
-**Variable sets** share variables across many workspaces, scoped to the whole organization or to a project, so common settings and credentials are defined once.
+**Variable sets** share variables across many workspaces, applied to the whole organization, to projects or to chosen workspaces, so common settings and credentials are defined once.
 
 ## Execution modes
 

@@ -45,7 +45,7 @@ run "rejects_low_port" {
 }
 ```
 
-- `command = plan` or `command = apply` decides what the run does. Plan is the default.
+- `command = plan` or `command = apply` decides what the run does. Apply is the default, so set `command = plan` for fast checks.
 - `variables` set inputs for the whole file or for one run.
 - Each `assert` has a `condition` and an `error_message`, like custom conditions.
 - `expect_failures` lists checkable objects, such as a variable with validation, that are **expected** to fail. The run passes only if they do. It can't point at a resource inside a child module; target variables, outputs or check blocks instead.

@@ -49,13 +49,14 @@ Pipelines and other tools can drive HCP Terraform through its **API**: upload a 
 
 ## Run stages
 
-Every run passes through the same stages:
+Every run has a plan and an apply, with optional checks around them:
 
 1. **Plan**: what will change.
-2. **Cost estimation**: for supported resources, the expected change in monthly cost.
-3. **Policy checks**: policies that can warn or block.
-4. **Run tasks**: calls to external tools, such as security scanners.
-5. **Apply**: after manual confirmation, or automatically with auto-apply.
+2. **Checks between plan and apply**:
+   - **Run tasks**: calls to external tools, such as security scanners. A run task can be attached before the plan, after the plan, before the apply or after the apply; tasks after the plan run before the policy checks.
+   - **Cost estimation**: for supported resources, the expected change in monthly cost.
+   - **Policy checks**: policies that can warn or block.
+3. **Apply**: after manual confirmation, or automatically with auto-apply.
 
 Which stages appear depends on the workspace's settings and your plan.
 

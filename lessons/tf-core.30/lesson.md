@@ -45,7 +45,7 @@ This module is not yet installed. Run "terraform init" to install all modules
 required by this configuration.
 ```
 
-`terraform init` prints `- web in modules/web` and records the module in `.terraform/modules`.
+`terraform init` prints `- web in modules/web` and records the module in `.terraform/modules`. A local module is read in place, so later edits to its files are picked up at the next plan with no new init; init is needed again only when you add a module block or change its `source`.
 
 ## Why use modules
 

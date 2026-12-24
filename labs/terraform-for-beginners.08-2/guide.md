@@ -150,8 +150,11 @@
 5. Run the tests in this file:
 
    ```bash
+   terraform init
    terraform test -filter=tests/web.tftest.hcl
    ```
+
+   Run `terraform init` again first: the test file calls a new module (`tests/setup`), and init installs it (`- test.tests.web.setup_network in tests/setup`). Without it, the test fails with `Module not installed`.
 
    Each run prints `pass`: `names_and_port`, `no_port_when_null`, `rejects_low_port`, `setup_network`, `serves_the_page`. Then the file is torn down, and the summary reads `5 passed, 0 failed.`
 
