@@ -1,0 +1,230 @@
+[
+  {
+    "exam": 1,
+    "objective": "4.1 Viewing and creating IAM policies",
+    "type": "single",
+    "prompt": "You must give `dev-team@example.com` the Compute Viewer role on project `my-project` without changing any other bindings. Which command should you run?",
+    "options": [
+      "`gcloud projects add-iam-policy-binding my-project --member=group:dev-team@example.com --role=roles/compute.viewer`",
+      "`gcloud projects set-iam-policy my-project --member=group:dev-team@example.com --role=roles/compute.viewer`",
+      "`gcloud iam roles create compute.viewer --project=my-project --member=group:dev-team@example.com`",
+      "`gcloud projects get-iam-policy my-project --add-member=group:dev-team@example.com --role=compute.viewer`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`add-iam-policy-binding` adds one member to a role in the existing policy and leaves the other bindings alone. `set-iam-policy` replaces the whole policy from a file and could remove other bindings. `gcloud iam roles create` defines custom roles. `get-iam-policy` only reads the policy.",
+    "references": [
+      {
+        "title": "Manage access to projects, folders and organizations",
+        "url": "https://cloud.google.com/iam/docs/granting-changing-revoking-access"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1 Attaching roles and policy inheritance in the Organization hierarchy",
+    "type": "single",
+    "prompt": "A user has Storage Admin granted on the `Data` folder. On one project inside that folder, you grant them only Storage Object Viewer. What access do they have to buckets in that project?",
+    "options": [
+      "Storage Admin, because allow policies are inherited and the effective access is the union of all grants",
+      "Storage Object Viewer, because the grant closest to the resource replaces the inherited one",
+      "No access, because conflicting grants at two levels cancel each other out",
+      "Storage Admin on existing buckets and Storage Object Viewer on new buckets"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Allow policies are inherited down the hierarchy and combine, so the user's effective access is the union of the folder and project grants. A lower-level allow policy can't take away access granted higher up. To block access granted at a higher level, you need a deny policy or a change to the higher grant.",
+    "references": [
+      {
+        "title": "Policy inheritance",
+        "url": "https://cloud.google.com/iam/docs/resource-hierarchy-access-control"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1 Attaching roles and policy inheritance in the Organization hierarchy",
+    "type": "single",
+    "prompt": "Nobody except a break-glass group may delete projects anywhere in the organization, even if they hold the Owner role on a project. What should you use?",
+    "options": [
+      "An organization deny policy on `resourcemanager.projects.delete`, excepting break-glass",
+      "An allow policy on each project that grants Owner only to the break-glass group",
+      "An organization policy constraint that hides the delete button in the console",
+      "A custom role without the delete permission granted at the organization level"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Deny policies are checked before allow policies, so they block a permission even for principals who hold a role that includes it, and they can list exceptions. Allow policies only add access, so they can't remove Owner granted elsewhere. Organization policies constrain resource configuration rather than IAM permissions. Granting a custom role doesn't remove permissions from other roles.",
+    "references": [
+      {
+        "title": "Deny policies",
+        "url": "https://cloud.google.com/iam/docs/deny-overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.1 Managing the various role types and defining custom IAM roles",
+    "type": "single",
+    "prompt": "Auditors need to read the configuration of Compute Engine and Cloud SQL resources but must not read data or change anything. No predefined role matches exactly. What should you do?",
+    "options": [
+      "A custom role at the organization with only `get` and `list` permissions",
+      "Grant the Viewer basic role at the organization, because it can't read any data",
+      "Create a custom role at a folder, because custom roles are defined at the folder that uses them",
+      "Grant the Security Reviewer role and the Editor role together at the organization"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Custom roles let you combine exactly the permissions needed, and they can be defined at the organization or project level, not at a folder. Granting it to a group follows least privilege. The Viewer role can read some data in many services, so it's broader than needed. Editor allows changes.",
+    "references": [
+      {
+        "title": "Create and manage custom roles",
+        "url": "https://cloud.google.com/iam/docs/creating-custom-roles"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Assigning service accounts to resources",
+    "type": "multiple",
+    "prompt": "A developer must create VMs that run as the service account `app-sa`, but must not be able to use any other service account. What should you grant them? (Choose two.)",
+    "options": [
+      "Compute Instance Admin (v1) on the project",
+      "Service Account User on `app-sa` only",
+      "Service Account User on the project",
+      "Service Account Admin on `app-sa`",
+      "Service Account Token Creator on the project"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "To create a VM that runs as a service account, a user needs permission to create the VM and the `iam.serviceAccounts.actAs` permission on that service account, which Service Account User gives. Granting it on the one service account limits them to it. Granting it on the project covers every service account there. Service Account Admin manages service accounts rather than allowing their use, and Token Creator allows impersonation everywhere in the project.",
+    "references": [
+      {
+        "title": "Attach service accounts to resources",
+        "url": "https://cloud.google.com/iam/docs/attach-service-accounts"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Managing service account impersonation",
+    "type": "single",
+    "prompt": "An administrator wants to run gcloud commands as the service account `deploy-sa` for a short time to test its permissions, without downloading a key. What should they do?",
+    "options": [
+      "Get Service Account Token Creator on `deploy-sa` and run commands with `--impersonate-service-account`",
+      "Create a key for `deploy-sa` and run `gcloud auth activate-service-account` with it",
+      "Grant their user account the same roles as `deploy-sa` for the test",
+      "Add `deploy-sa` as a member of their user account's Google group"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Impersonation lets a principal with Service Account Token Creator on a service account get short-lived credentials for it, and gcloud does this with `--impersonate-service-account` or the `auth/impersonate_service_account` property. Keys are long-lived and risky. Copying roles to the user doesn't test the service account itself. Adding a service account to a group doesn't let a user act as it.",
+    "references": [
+      {
+        "title": "Service account impersonation",
+        "url": "https://cloud.google.com/iam/docs/service-account-impersonation"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Creating and managing short-lived service account credentials",
+    "type": "single",
+    "prompt": "A script needs an OAuth 2.0 access token for a service account that lasts at most one hour, created on demand. Which approach fits?",
+    "options": [
+      "Call the Service Account Credentials API's `generateAccessToken` method",
+      "Create a service account key and set its expiry time to one hour",
+      "Use the Compute Engine metadata server from the developer's laptop",
+      "Ask the service account's owner to share their own access token"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The Service Account Credentials API creates short-lived credentials, including access tokens that last one hour by default, for callers with the Service Account Token Creator role. Service account keys can be given an expiry time with an organization policy, but they are still long-lived files to manage. The metadata server is only reachable from inside Google Cloud resources. Sharing personal tokens breaks accountability.",
+    "references": [
+      {
+        "title": "Create short-lived credentials for a service account",
+        "url": "https://cloud.google.com/iam/docs/create-short-lived-credentials-direct"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Using a Google Cloud service account with a GKE application",
+    "type": "single",
+    "prompt": "Pods in namespace `shop` on GKE must read from Cloud Storage, and you don't want keys in Kubernetes Secrets. What should you do?",
+    "options": [
+      "Workload Identity Federation for GKE, granting a role to the Pods' service account",
+      "Store a service account key in a Kubernetes Secret and mount it in the Pods",
+      "Grant the storage role to the node pool's service account so that every Pod inherits it",
+      "Grant the storage role to `allAuthenticatedUsers` on the bucket"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Workload Identity Federation for GKE lets Kubernetes service accounts get Google Cloud credentials, so you can grant IAM roles to the Kubernetes service account principal directly, or link it to an IAM service account. No keys are needed. A key in a Secret is what you're trying to avoid. Granting to the node service account gives every Pod on the node the access. `allAuthenticatedUsers` is any Google account.",
+    "references": [
+      {
+        "title": "Workload Identity Federation for GKE",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/concepts/workload-identity"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Provisioning Workload Identity Federation",
+    "type": "multiple",
+    "prompt": "A GitHub Actions workflow must deploy to Google Cloud without a stored service account key, and only workflows from the repository `example-org/app` may do so. What should you configure? (Choose two.)",
+    "options": [
+      "A workload identity pool with an OIDC provider for GitHub and an attribute condition on the repository",
+      "An IAM binding that lets principals from that repository impersonate the deploy service account or use the needed roles",
+      "A workforce identity pool with GitHub as the identity provider",
+      "A service account key stored as an encrypted GitHub secret",
+      "An organization policy that allows only GitHub's IP ranges"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Workload Identity Federation lets external workloads exchange their own tokens, here GitHub's OIDC tokens, for Google Cloud credentials. An attribute condition limits which repositories can use the provider, and IAM bindings on principals from the pool grant access, directly or through service account impersonation. Workforce pools are for people. Stored keys are what the design avoids. IP restrictions don't authenticate workflows.",
+    "references": [
+      {
+        "title": "Configure Workload Identity Federation with deployment pipelines",
+        "url": "https://cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines"
+      },
+      {
+        "title": "Workload Identity Federation",
+        "url": "https://cloud.google.com/iam/docs/workload-identity-federation"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "4.2 Creating service accounts, including Google-managed service accounts",
+    "type": "single",
+    "prompt": "You enable the Cloud Run API in a project and notice a new service account named like `service-PROJECT_NUMBER@serverless-robot-prod.iam.gserviceaccount.com`. What is it?",
+    "options": [
+      "A service agent that Google manages so that Cloud Run can act on resources in your project",
+      "A user-managed service account that you should delete to follow least privilege",
+      "The Compute Engine default service account, renamed for Cloud Run",
+      "A key-based account created for the person who enabled the API"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Service agents are Google-managed service accounts that let a Google Cloud service access your resources on your behalf. They're created when you enable or use a service and are granted roles such as a service agent role automatically. You shouldn't delete them or remove their roles, or the service may stop working. They aren't default service accounts or user accounts.",
+    "references": [
+      {
+        "title": "Service agents",
+        "url": "https://cloud.google.com/iam/docs/service-account-types#service-agents"
+      }
+    ]
+  }
+]

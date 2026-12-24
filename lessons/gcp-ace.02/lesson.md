@@ -30,10 +30,10 @@ With single sign-on, users still sign in with their company password at the iden
 
 ## Standalone organizations
 
-Not every new customer has Cloud Identity or a domain. A **standalone organization** is an organization resource that needs neither. Google Cloud creates it automatically for new free-trial customers when they first accept the terms, and makes that user its **Organization Owner**.
+Not every new customer has Cloud Identity or a domain. A **standalone organization** is an organization resource that needs neither. Google Cloud creates it automatically for new free-trial customers when they first accept the terms, and makes that user its **Organization Owner** and **Organization Administrator**.
 
 - Organization Owners are managed on the **Organization details** page, outside IAM. Owners can invite other owners by email, and the invitee has 30 days to accept.
-- With Workforce Identity Federation set up, you can invite federated users by their `principal://` identifier.
+- With Workforce Identity Federation set up, you can invite federated users by their `principal://` identifier (this also needs Essential Contacts set up).
 - At least one owner must always be an active Google Account, and service accounts can't be owners.
 - Later, a Cloud Identity super administrator with a verified domain can find and **claim** standalone organizations created by users of that domain. Claiming is permanent.
 

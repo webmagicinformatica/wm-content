@@ -43,7 +43,7 @@ Queries can match fields such as `labels.env:prod`, `location:us-central1` or `s
 
 ## Who can access what
 
-**Policy Analyzer** (`gcloud asset analyze-iam-policy`) works out effective access through the hierarchy and groups. Ask "which resources can this user reach?" or "who can delete objects in this bucket?". It expands group membership and inherited bindings for you.
+**Policy Analyzer** (`gcloud asset analyze-iam-policy`) works out effective access through the hierarchy and groups. Ask "which resources can this user reach?" or "who can delete objects in this bucket?". It works through inherited bindings, and with `--expand-groups` it also expands group membership.
 
 ## Gemini Cloud Assist
 

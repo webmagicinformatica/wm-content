@@ -12,7 +12,7 @@ gcloud services enable compute.googleapis.com container.googleapis.com
 gcloud services disable translate.googleapis.com
 ```
 
-Enabling an API doesn't cost anything by itself; you pay for what you then create or call. Some APIs depend on others and enable them too. Disabling an API that has resources in use is refused unless you force it, so check before you switch one off. When a command fails because an API is off, the error usually names the exact service to enable.
+Enabling an API doesn't cost anything by itself; you pay for what you then create or call. Some APIs depend on others and enable them too. Disabling an API is refused if other enabled services depend on it or it was used recently; `--force` overrides that and disables the dependent services too, so check before you switch one off. When a command fails because an API is off, the error usually names the exact service to enable.
 
 ## Is the product available where you need it?
 
@@ -45,7 +45,7 @@ Quotas come in two kinds:
 
 - Console: **IAM & Admin > Quotas & system limits**. Filter by service, metric and location, and sort by usage percentage.
 - `gcloud compute project-info describe` shows global Compute Engine quotas; `gcloud compute regions describe REGION` shows regional ones with their usage.
-- The **Cloud Quotas API** (the `gcloud beta quotas` commands) lists quota information for any service and lets you file requests in code.
+- The **Cloud Quotas API** (the `gcloud quotas` commands) lists quota information for any service and lets you file requests in code, for example `gcloud quotas info list --service=compute.googleapis.com --project=my-project`.
 - Cloud Monitoring has quota metrics, so you can create an alerting policy that fires when usage passes, for example, 80% of a quota.
 
 ## Requesting an increase

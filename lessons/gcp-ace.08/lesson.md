@@ -6,7 +6,7 @@ A data scientist asks for "a GPU machine for a week" to fine-tune a model, and a
 
 There are two ways to get GPUs on a VM:
 
-- **Accelerator-optimized machine types** come with GPUs built in. Examples: the **G2** series with NVIDIA L4 GPUs for inference and graphics, the **A3** series with NVIDIA H100 GPUs and the **A4** series with NVIDIA B200 GPUs for large-scale training. The machine type decides the number of GPUs.
+- **Accelerator-optimized machine types** come with GPUs built in. Examples: the **G2** series with NVIDIA L4 GPUs for inference and graphics, the **G4** series with NVIDIA RTX PRO 6000 Blackwell GPUs for inference, graphics and simulation, the **A3** series with NVIDIA H100 GPUs and the **A4** series with NVIDIA B200 GPUs for large-scale training. The machine type decides the number of GPUs.
 - **N1 general-purpose VMs** with attached GPUs, such as NVIDIA T4, where you choose the GPU type and count yourself.
 
 ```bash

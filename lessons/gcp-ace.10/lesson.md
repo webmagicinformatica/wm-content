@@ -23,7 +23,7 @@ gcloud container node-pools create spot-pool \
 
 - **Resize** by hand: `gcloud container clusters resize prod-cluster --node-pool=spot-pool --num-nodes=2 --location=us-central1`.
 - **Update in place**: labels, taints, autoscaling limits and several other settings with `gcloud container node-pools update`.
-- **Machine type or disk**: changing these recreates the nodes. The safe pattern is a new pool with the new settings, moving workloads over, then deleting the old pool.
+- **Machine type or disk**: `gcloud container node-pools update --machine-type` (or `--disk-type`, `--disk-size`) recreates the nodes using the pool's upgrade strategy. For full control, or to change CPU architecture, create a new pool, move workloads over, then delete the old pool.
 
 ## Autoscaling
 
@@ -46,7 +46,7 @@ GKE upgrades the control plane and nodes automatically, following the cluster's 
 | **Surge upgrade** (default) | Adds up to `max-surge` new nodes and takes down up to `max-unavailable` old ones at a time | Most pools; cheap and gradual |
 | **Blue-green upgrade** | Creates a full new set of nodes, moves workloads, keeps the old set for a soak time so you can roll back | Sensitive workloads that need a quick rollback |
 
-You can also start an upgrade yourself with `gcloud container clusters upgrade prod-cluster --node-pool=spot-pool`.
+You can also start an upgrade yourself with `gcloud container clusters upgrade prod-cluster --node-pool=spot-pool --location=us-central1`.
 
 ## Removing a pool safely
 

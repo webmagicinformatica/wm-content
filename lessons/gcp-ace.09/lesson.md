@@ -52,7 +52,7 @@ Check the current context before any change, just as you check the active `gclou
 | What runs in every namespace? | `kubectl get pods -A` |
 | Which Services, with external IPs? | `kubectl get services -A` |
 | Deployments and StatefulSets? | `kubectl get deployments,statefulsets -n NAMESPACE` |
-| Why is a Pod unhappy? | `kubectl describe pod NAME -n NAMESPACE` and `kubectl logs NAME` |
+| Why is a Pod unhappy? | `kubectl describe pod NAME -n NAMESPACE` and `kubectl logs NAME -n NAMESPACE` |
 
 The console shows the same under **Kubernetes Engine > Workloads**, **Gateways, Services & Ingress** and the cluster's **Nodes** tab, and `gcloud container clusters list` and `node-pools list` show the infrastructure side.
 

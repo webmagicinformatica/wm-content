@@ -41,7 +41,7 @@ A **patch job** applies updates to a set of VMs once. A **patch deployment** run
 You choose:
 
 - **Targets**: all VMs, or VMs filtered by zone, name prefix, or label (for example `env=prod`).
-- **What to patch**: all available updates, security updates only, or named packages; and per-OS settings for apt, yum, zypper or Windows Update.
+- **What to patch**: all available updates, security updates only (yum, zypper and Windows), or named packages; and per-OS settings for apt, yum, zypper or Windows Update.
 - **Reboot**: default (reboot if the update needs it), always or never.
 - **Rollout**: zone by zone or all at once, with a disruption budget, such as at most 10% of VMs at a time.
 - **Pre-patch and post-patch scripts**: for example, drain a node from a load balancer first.
@@ -49,7 +49,7 @@ You choose:
 ```bash
 gcloud compute os-config patch-jobs execute \
   --instance-filter-group-labels="env=prod" \
-  --apt-type=dist --reboot-config=default \
+  --apt-dist --reboot-config=default \
   --rollout-mode=zone-by-zone --rollout-disruption-budget-percent=10 \
   --display-name="openssl-fix"
 ```
@@ -70,7 +70,7 @@ Each assignment is per zone and rolls out with a disruption budget. In **validat
 ## Worked example: the OpenSSL bulletin
 
 1. Use OS inventory to list VMs with the old OpenSSL package.
-2. Run a patch job on `env=staging` first, security updates only, then check the dashboard.
+2. Run a patch job on `env=staging` first that updates only the OpenSSL packages (`--apt-exclusive-packages=openssl,libssl3`), then check the dashboard.
 3. Run it on `env=prod` zone by zone with a 10% disruption budget and a pre-patch script that removes each VM from the load balancer.
 4. Add a weekly patch deployment so the next fix is applied automatically.
 

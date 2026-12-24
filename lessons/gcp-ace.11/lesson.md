@@ -22,7 +22,7 @@ spec:
 
 - **Resource metrics**: CPU and memory, as a percentage of the Pods' **requests**. Without requests, utilisation can't be calculated, so set them.
 - **Custom and external metrics**: for example requests per second from the app, or the number of undelivered messages in a Pub/Sub subscription, read from Cloud Monitoring.
-- A quick way to create a CPU-based HPA is `kubectl autoscale deployment api --min=2 --max=20 --cpu=60%`. Check it with `kubectl get hpa` and `kubectl describe hpa api`.
+- A quick way to create a CPU-based HPA is `kubectl autoscale deployment api --min=2 --max=20 --cpu=60%`. Check it with `kubectl get hpa`, and run `kubectl describe hpa api` to see scaling events and why it did or didn't scale. The console's workload details page also shows GKE's request recommendations.
 
 ## Vertical Pod Autoscaler (VPA)
 

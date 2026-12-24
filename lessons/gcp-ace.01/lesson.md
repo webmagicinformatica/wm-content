@@ -45,6 +45,8 @@ The SDK installs extra tools as **components**, for example `kubectl` and the `g
 
 Commands come in release tracks: GA (`gcloud compute ...`), `gcloud beta ...` and `gcloud alpha ...`. Beta and alpha commands can change, so prefer GA in scripts.
 
+Every command returns exit code 0 on success and a non-zero code on failure, so scripts can use `set -e` or `if`. To discover commands, use `gcloud help compute instances`, or `gcloud alpha interactive` for auto-completion with inline help.
+
 ## Shaping output with --format
 
 Every list or describe command accepts `--format`:

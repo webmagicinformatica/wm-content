@@ -1,0 +1,348 @@
+[
+  {
+    "exam": 1,
+    "objective": "3.1 Remotely connecting to a Compute Engine instance",
+    "type": "multiple",
+    "prompt": "A VM has no external IP address and you need to SSH to it from your laptop without a VPN or bastion host. What should you do? (Choose two.)",
+    "options": [
+      "Create a firewall rule that allows TCP 22 from the IAP range 35.235.240.0/20 to the VM",
+      "Run `gcloud compute ssh VM --tunnel-through-iap` as a user with the IAP-secured Tunnel User role",
+      "Assign an ephemeral external IP address only while you are connected",
+      "Create a Cloud NAT gateway so that inbound SSH reaches the VM",
+      "Add your laptop's public key to the project-wide metadata and connect to the internal IP"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "IAP TCP forwarding tunnels SSH through Identity-Aware Proxy, so the VM needs no external IP. The firewall must allow ingress from IAP's range, and the user needs the IAP-secured Tunnel User role plus the right to sign in to the VM. An external IP defeats the requirement. Cloud NAT handles outbound connections only. An internal IP isn't reachable from a laptop outside the network.",
+    "references": [
+      {
+        "title": "Connect to Linux VMs using Identity-Aware Proxy",
+        "url": "https://cloud.google.com/compute/docs/connect/ssh-using-iap"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Working with snapshots and images",
+    "type": "single",
+    "prompt": "You must take a snapshot of a VM's data disk every day at 02:00 and keep each snapshot for 14 days. What is the right approach?",
+    "options": [
+      "Create a snapshot schedule resource policy and attach it to the disk",
+      "Create a Cloud Scheduler job that runs `gcloud compute images create` every day",
+      "Set a lifecycle rule on the disk that deletes snapshots older than 14 days",
+      "Create a machine image of the VM every day with a cron job inside the guest"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A snapshot schedule is a resource policy that sets the time, frequency and retention of snapshots, and you attach it to one or more disks. Compute Engine then creates and deletes the snapshots for you. An image is a different resource meant for creating boot disks. Disks have no lifecycle rules; those are a Cloud Storage feature. A cron job inside the guest needs credentials and custom clean-up.",
+    "references": [
+      {
+        "title": "Create schedules for disk snapshots",
+        "url": "https://cloud.google.com/compute/docs/disks/scheduled-snapshots"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Configuring GKE to access Artifact Registry",
+    "type": "single",
+    "prompt": "Pods on a GKE Standard cluster fail with `ImagePullBackOff` for an image in an Artifact Registry repository in another project of the same organization. What should you fix?",
+    "options": [
+      "Grant the Artifact Registry Reader role on the repository to the service account used by the cluster's nodes",
+      "Make the repository public by granting Artifact Registry Reader to `allUsers`",
+      "Copy the image into Container Registry in the cluster's project",
+      "Grant Artifact Registry Writer on the repository to every developer who deploys to the cluster"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Nodes pull images with the node service account's identity, so it needs read access, such as Artifact Registry Reader, on a repository in another project. Making the repository public exposes your images. Container Registry has been replaced by Artifact Registry. Developers' roles don't affect what the nodes can pull.",
+    "references": [
+      {
+        "title": "Pull images from Artifact Registry in GKE",
+        "url": "https://cloud.google.com/artifact-registry/docs/integrate-gke"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Working with GKE node pools",
+    "type": "single",
+    "prompt": "A GKE Standard cluster needs a few nodes with more memory for one workload, without changing the existing nodes. What should you do?",
+    "options": [
+      "Add a new node pool with a high-memory machine type and schedule the workload onto it with a node selector or affinity",
+      "Change the machine type of the existing node pool, which updates the nodes in place without recreating them",
+      "Resize the existing node pool to more nodes, which gives each node more memory",
+      "Create a second cluster with high-memory nodes and join it to the first cluster"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Node pools are groups of nodes with the same configuration, so you add a pool with the machine type you need and use a node selector, affinity or taints to place the workload. Changing a pool's machine type recreates its nodes, which affects every workload on them. Adding nodes doesn't add memory per node. Clusters can't be joined into one.",
+    "references": [
+      {
+        "title": "Add and manage node pools",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/how-to/node-pools"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Managing horizontal and vertical Pod autoscaling configurations",
+    "type": "single",
+    "prompt": "A Deployment named `web` should run between 2 and 10 replicas, adding replicas when average CPU use passes 60% of requests. Which command does this?",
+    "options": [
+      "`kubectl autoscale deployment web --cpu-percent=60 --min=2 --max=10`",
+      "`kubectl scale deployment web --replicas=10 --cpu-percent=60`",
+      "`gcloud container clusters update CLUSTER --enable-autoscaling --min-nodes=2 --max-nodes=10`",
+      "`kubectl set resources deployment web --limits=cpu=60%`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`kubectl autoscale` creates a HorizontalPodAutoscaler for the Deployment with a CPU target and replica limits. `kubectl scale` sets a fixed replica count and has no CPU flag. The cluster autoscaler changes the number of nodes, not Pods. `kubectl set resources` changes requests and limits, not scaling.",
+    "references": [
+      {
+        "title": "Horizontal Pod autoscaling",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Managing GKE Autopilot Pod resource requests",
+    "type": "single",
+    "prompt": "On a GKE Autopilot cluster, a team deploys Pods without CPU or memory requests and is surprised by the bill and the Pod sizes. What should you tell them?",
+    "options": [
+      "Autopilot applies default requests when none are set and bills for requests, so they should set requests that match their workloads",
+      "Autopilot bills for the nodes in the cluster, so they should reduce the node count in the default node pool",
+      "Autopilot ignores requests and sizes Pods from live usage, so they should lower the replica count",
+      "Autopilot charges only for limits, so they should remove the limits and keep the requests"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "In Autopilot you pay for the resources your Pods request, and if you don't set requests, Autopilot applies defaults that may be larger or smaller than you need. Setting requests that fit the workload controls both cost and placement. You don't manage node pools or pay for nodes in Autopilot, and billing is based on requests, not limits.",
+    "references": [
+      {
+        "title": "Resource requests in Autopilot",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/concepts/autopilot-resource-requests"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Adjusting application traffic splitting parameters",
+    "type": "single",
+    "prompt": "You deployed revision `api-00042` of a Cloud Run service with no traffic. You now want 10% of requests to go to it and the rest to stay on the current revision. Which command should you run?",
+    "options": [
+      "`gcloud run services update-traffic api --to-revisions=api-00042=10`",
+      "`gcloud run deploy api --image IMAGE --revision-suffix=00042 --traffic=10`",
+      "`gcloud run services update api --max-instances=10 --revision=api-00042`",
+      "`gcloud run revisions update api-00042 --percent=10`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`gcloud run services update-traffic` with `--to-revisions` assigns a percentage of traffic to named revisions, and the rest stays with the other revisions. Deploying again creates another revision. `--max-instances` limits scaling, not traffic. There's no revisions update command for traffic.",
+    "references": [
+      {
+        "title": "Rollbacks, gradual rollouts and traffic migration",
+        "url": "https://cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Configuring autoscaling for a Cloud Run application",
+    "type": "multiple",
+    "prompt": "A Cloud Run service has slow cold starts that hurt the first requests each morning, and a downstream database can accept at most 50 connections. What should you configure? (Choose two.)",
+    "options": [
+      "A minimum number of instances greater than zero",
+      "A maximum number of instances that keeps total connections within the database's limit",
+      "A request timeout of 60 minutes",
+      "CPU always allocated with zero minimum instances",
+      "A concurrency of 1000 requests per instance"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Minimum instances keep some instances warm, which avoids cold starts at the cost of paying for idle instances. Maximum instances cap scaling, which protects a downstream service with limited connections. A longer timeout doesn't reduce cold starts. CPU allocation without minimum instances still scales to zero. Very high concurrency doesn't limit total connections.",
+    "references": [
+      {
+        "title": "Set minimum instances",
+        "url": "https://cloud.google.com/run/docs/configuring/min-instances"
+      },
+      {
+        "title": "About instance autoscaling in Cloud Run services",
+        "url": "https://cloud.google.com/run/docs/about-instance-autoscaling"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Managing developer environments",
+    "type": "single",
+    "prompt": "Developers need ready-made, secure cloud development environments with the same tools for everyone, that stop when idle to save cost, and source code must stay off their laptops. What should you use?",
+    "options": [
+      "Cloud Workstations with a shared workstation configuration and an idle timeout",
+      "Cloud Shell, with each developer installing the tools in their home directory",
+      "One Compute Engine VM per developer created from a public image",
+      "Colab Enterprise notebooks shared with the development team"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Cloud Workstations provides managed development environments built from a configuration that admins control, including the container image, machine type and idle timeout, and code stays in the cloud. Cloud Shell is a personal, temporary tool environment with limited resources and isn't centrally configured. Individual VMs need patching and setup by hand. Notebooks are for data work, not general development environments.",
+    "references": [
+      {
+        "title": "Cloud Workstations overview",
+        "url": "https://cloud.google.com/workstations/docs/overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Setting object lifecycle management policies for Cloud Storage buckets",
+    "type": "single",
+    "prompt": "Log files in a bucket should move to Coldline after 90 days and be deleted after 365 days. What should you configure?",
+    "options": [
+      "Lifecycle rules: `SetStorageClass` to Coldline at age 90, `Delete` at age 365",
+      "Object Versioning with a limit of 365 noncurrent versions",
+      "A retention policy of 365 days and a default storage class of Coldline",
+      "A Cloud Scheduler job that runs `gcloud storage mv` on old files every night"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Object Lifecycle Management applies rules to objects that match conditions such as age, with actions such as changing the storage class or deleting. Versioning keeps old versions but doesn't move or delete by age. A retention policy prevents deletion before a period ends, and making Coldline the default class affects new uploads from day one. A scheduled script needs code and permissions to maintain.",
+    "references": [
+      {
+        "title": "Object Lifecycle Management",
+        "url": "https://cloud.google.com/storage/docs/lifecycle"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Backing up and restoring database instances",
+    "type": "single",
+    "prompt": "Someone deleted rows from a Cloud SQL for MySQL table at 14:05. Automated backups and point-in-time recovery are enabled. How do you get the data back with the least loss?",
+    "options": [
+      "Clone the instance to a point in time before 14:05 and copy the rows back",
+      "Restore last night's automated backup over the production instance",
+      "Promote a read replica, because replicas keep deleted rows for seven days",
+      "Export the instance to Cloud Storage and filter out the delete statements"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Point-in-time recovery uses backups and transaction logs to create a new instance as of a chosen moment, so you can recover data from just before the mistake without overwriting production. Restoring last night's backup loses every change since then. Read replicas apply the delete too. An export of the current state no longer has the rows.",
+    "references": [
+      {
+        "title": "Use point-in-time recovery",
+        "url": "https://cloud.google.com/sql/docs/mysql/backup-recovery/pitr"
+      },
+      {
+        "title": "About Cloud SQL backups",
+        "url": "https://cloud.google.com/sql/docs/mysql/backup-recovery/backups"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Resizing a subnet's IPv4 address range",
+    "type": "single",
+    "prompt": "A subnet with the range 10.10.0.0/24 is running out of addresses. Which command expands it without recreating VMs?",
+    "options": [
+      "`gcloud compute networks subnets expand-ip-range SUBNET --prefix-length 22`",
+      "`gcloud compute networks subnets update SUBNET --range 10.10.0.0/26`",
+      "`gcloud compute networks subnets create SUBNET-2 --range 10.10.0.0/22`",
+      "`gcloud compute networks update NETWORK --subnet-mode auto --range 10.10.0.0/22`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`expand-ip-range` widens a subnet's primary range by lowering the prefix length, without affecting existing VMs, as long as the new range doesn't overlap another subnet. A /26 is smaller, and ranges can't be shrunk. A new overlapping subnet isn't allowed. Changing a custom network to auto mode isn't possible.",
+    "references": [
+      {
+        "title": "Expand a subnet's primary IPv4 range",
+        "url": "https://cloud.google.com/vpc/docs/create-modify-vpc-networks#expand-subnet"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 Using Cloud DNS and Cloud NAT",
+    "type": "single",
+    "prompt": "VMs without external IPs in a private subnet need to download packages from the internet, and nothing on the internet should be able to start connections to them. What should you configure?",
+    "options": [
+      "A Cloud NAT gateway on a Cloud Router in the subnet's region",
+      "An external IP address on each VM with a deny-all ingress firewall rule",
+      "A static route to the internet with the VMs as next hop",
+      "Private Google Access on the subnet"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Cloud NAT lets VMs without external IPs make outbound connections to the internet and allows only responses back in, not new inbound connections. It's configured per region on a Cloud Router. External IPs on every VM add exposure. Routes don't translate addresses. Private Google Access reaches Google APIs, not general internet sites.",
+    "references": [
+      {
+        "title": "Cloud NAT overview",
+        "url": "https://cloud.google.com/nat/docs/overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.4 Creating Cloud Monitoring alerts based on resource metrics",
+    "type": "single",
+    "prompt": "The on-call team must be paged when any VM's CPU use stays above 90% for 10 minutes. What should you create?",
+    "options": [
+      "An alerting policy: CPU above 90% for 10 minutes, notifying the on-call channel",
+      "A log-based metric that counts log entries containing `CPU` and an email to the team",
+      "An uptime check on each VM's external IP address",
+      "A dashboard with a CPU chart that the on-call team keeps open"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "An alerting policy evaluates a metric condition, here CPU utilisation above a threshold for a set duration, and notifies channels such as PagerDuty, email or SMS. Logs don't reliably contain CPU use. Uptime checks test reachability, not CPU. A dashboard needs someone watching it.",
+    "references": [
+      {
+        "title": "Alerting overview",
+        "url": "https://cloud.google.com/monitoring/alerts"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.4 Configuring audit logs",
+    "type": "single",
+    "prompt": "Security needs a record of who read objects in Cloud Storage buckets in a project. Admin Activity audit logs don't show these reads. What should you do?",
+    "options": [
+      "Enable Data Access audit logs for Cloud Storage in the project",
+      "Enable VPC Flow Logs on the subnets that host the clients",
+      "Turn on Object Versioning on each bucket",
+      "Create a log sink that routes Admin Activity logs to BigQuery"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Admin Activity audit logs record configuration changes and are always on. Reads of data are recorded in Data Access audit logs, which are off by default for most services and are enabled per service in the audit configuration. They can be large, so consider cost. Flow Logs record network flows, not object reads. Versioning keeps old object versions. Routing Admin Activity logs doesn't add the missing entries.",
+    "references": [
+      {
+        "title": "Enable Data Access audit logs",
+        "url": "https://cloud.google.com/logging/docs/audit/configure-data-access"
+      },
+      {
+        "title": "Cloud Audit Logs overview",
+        "url": "https://cloud.google.com/logging/docs/audit"
+      }
+    ]
+  }
+]

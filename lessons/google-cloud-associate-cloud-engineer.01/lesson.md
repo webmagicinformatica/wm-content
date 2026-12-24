@@ -23,7 +23,7 @@ These come from the official certification page and can change, so check it befo
 
 Google doesn't publish a pass mark or a per-section score; you receive a pass or fail result.
 
-**Renewing:** from 180 days before your certification expires, you can take a shorter **renewal exam** (1 hour, 20 questions, US$75, English and Japanese) or the standard exam again. The renewal exam leaves out the setting-up section of the guide.
+**Renewing:** from 180 days before your certification expires, you can take a shorter **renewal exam** (1 hour, 20 questions, US$75, English and Japanese) or the standard exam again. The renewal exam leaves out the setting-up section of the guide. Once you choose the renewal path or the standard exam for a renewal, you stay on that path.
 
 ## The four sections and their weights
 
@@ -45,6 +45,7 @@ If you studied from older material, these topics are new or more prominent:
 - **Identity**: Workforce Identity Federation and standalone organizations.
 - **Infrastructure**: Hyperdisk, VM Manager, GPUs and TPUs, Cloud NGFW policies with secure Tags.
 - **Data**: AlloyDB, Managed Service for Apache Kafka, NetApp Volumes, Managed Lustre and Database Center.
+- **Retired**: Cloud Deployment Manager reached end of support on 31 March 2026; the guide uses Terraform and Infrastructure Manager instead.
 - **Operations**: Personalized Service Health, Cloud Hub, Managed Service for Prometheus and Active Assist.
 
 ## What the questions look like

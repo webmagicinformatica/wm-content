@@ -23,7 +23,8 @@ When you create an instance (console: **Agent Platform > Workbench**, or `gcloud
 
 ```bash
 gcloud workbench instances create ml-dev \
-  --location=us-central1-a --machine-type=e2-standard-4
+  --location=us-central1-a --machine-type=e2-standard-4 \
+  --disable-public-ip --metadata=idle-timeout-seconds=3600
 gcloud workbench instances list --location=us-central1-a
 gcloud workbench instances stop ml-dev --location=us-central1-a
 ```
@@ -32,7 +33,7 @@ You can upgrade an instance to a newer environment version, and back up the data
 
 ## Colab Enterprise
 
-Colab Enterprise gives each user a **runtime** created from a **runtime template**. Administrators create templates that fix the machine type, network, subnet and idle shutdown, so users can't start a large public machine by accident. Notebooks are stored in the project and shared with IAM; users need a role such as **Colab Enterprise User** (`roles/aiplatform.colabEnterpriseUser`). You can also **schedule** a notebook to run, for example every morning.
+Colab Enterprise gives each user a **runtime** created from a **runtime template**. Administrators create templates that fix the machine type, network, subnet and idle shutdown, so users can't start a large public machine by accident. Notebooks are stored in the project and shared with IAM; users need a role such as **Colab Enterprise User** (`roles/aiplatform.colabEnterpriseUser`). For Workbench, the roles are **Notebooks Admin** (`roles/notebooks.admin`) and **Notebooks Runner** (`roles/notebooks.runner`). You can also **schedule** a notebook to run, for example every morning.
 
 ## BigQuery notebooks
 
