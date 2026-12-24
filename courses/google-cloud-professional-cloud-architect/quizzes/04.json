@@ -1,0 +1,116 @@
+{
+  "section": "Designing storage, databases and data processing",
+  "title": "Designing storage, databases and data processing: Section Quiz",
+  "questions": [
+    {
+      "question": "A payments company needs a relational database for a global ledger. Writes come from three continents, every read must see the latest committed write, and the system must scale horizontally with very high availability. Which service fits?",
+      "options": [
+        "Spanner in a multi-region configuration",
+        "Cloud SQL with cross-region read replicas",
+        "Firestore in a multi-region location mode",
+        "Bigtable with replication between regions"
+      ],
+      "correct_index": 0,
+      "explanation": "Spanner is a globally distributed, strongly consistent relational database that scales horizontally, and multi-region configurations offer up to 99.999% availability. Cloud SQL writes go to one primary in one region, and its replicas are asynchronous."
+    },
+    {
+      "question": "A team stores audit exports that are kept for seven years and read perhaps once a year during an audit. They want the lowest storage price. Which storage class fits, and what should they remember?",
+      "options": [
+        "Standard, because only it offers millisecond access",
+        "Nearline, because it has the cheapest storage price",
+        "Archive, with a 365-day minimum storage duration",
+        "Coldline, with no minimum storage duration at all"
+      ],
+      "correct_index": 2,
+      "explanation": "Archive has the lowest storage price for data kept for years and rarely read, with a 365-day minimum duration. All classes give the same millisecond access, so Standard is not needed for access speed."
+    },
+    {
+      "question": "An engineer deleted a folder of reports by mistake two days ago, and compliance also requires that invoices can't be deleted for five years, permanently. Which features cover both needs?",
+      "options": [
+        "Lifecycle rules to restore the reports, and object versioning for invoices",
+        "Soft delete to restore the reports, and a locked retention policy for invoices",
+        "Signed URLs to restore the reports, and public access prevention for invoices",
+        "Autoclass to restore the reports, and fine-grained ACLs to protect the invoices"
+      ],
+      "correct_index": 1,
+      "explanation": "Soft delete is on by default with a 7-day window, so two-day-old deletions can be restored. A retention policy stops deletion until objects reach an age, and bucket lock makes it permanent, which some regulations require."
+    },
+    {
+      "question": "A research group runs AI training that reads a very large dataset on every pass from thousands of clients at once, and needs the highest parallel throughput. Which file service fits?",
+      "options": [
+        "Managed Lustre",
+        "Filestore Basic HDD",
+        "NetApp Volumes with SMB shares",
+        "Cloud Storage FUSE on each VM"
+      ],
+      "correct_index": 0,
+      "explanation": "Managed Lustre is a parallel file system that spreads data across many servers for very high throughput, built for AI training and HPC. NetApp Volumes fits SMB and ONTAP-based enterprise shares, not this throughput need."
+    },
+    {
+      "question": "An order database must survive a regional outage with no loss of committed writes and automatic failover. A catalogue database on Cloud SQL can accept losing a few recent writes. What should you recommend?",
+      "options": [
+        "Firestore multi-region for the catalogue; a Cloud SQL high availability instance for the orders",
+        "Spanner multi-region for orders; a Cloud SQL cross-region replica for the catalogue",
+        "Cloud SQL cross-region replicas for both, promoted automatically by Google when a region fails",
+        "A dual-region bucket with turbo replication for orders; Bigtable replication for the catalogue"
+      ],
+      "correct_index": 1,
+      "explanation": "Spanner multi-region replicates synchronously and fails over automatically, so committed writes aren't lost. Cloud SQL cross-region replicas are asynchronous and must be promoted by you or an automation, which suits the catalogue's looser target."
+    },
+    {
+      "question": "A company already has dozens of Spark jobs and a team skilled in Spark. They want to move these jobs to Google Cloud with minimal changes. Which processing service fits?",
+      "options": [
+        "Cloud Data Fusion visual pipelines",
+        "BigQuery SQL transformations (ELT)",
+        "Dataflow with Apache Beam pipelines",
+        "Managed Service for Apache Spark"
+      ],
+      "correct_index": 3,
+      "explanation": "Existing Spark code and skills point to Managed Service for Apache Spark (formerly Dataproc), so jobs move without a rewrite. Dataflow is the choice for new pipelines, especially streaming, but would mean rewriting the jobs in Beam."
+    },
+    {
+      "question": "Store sales events must appear on live dashboards within seconds, and the point-of-sale systems must not slow down when downstream processing is slow. Which design fits?",
+      "options": [
+        "Write events straight to Cloud SQL and query them from the dashboards",
+        "Publish events to Pub/Sub, process with Dataflow, write to BigQuery",
+        "Drop events into a bucket and run a nightly bq load into partitioned tables",
+        "Send events by SFTP to a VM that runs batch scripts every fifteen minutes"
+      ],
+      "correct_index": 1,
+      "explanation": "Pub/Sub decouples the senders from the processing, and a Dataflow streaming pipeline writes to BigQuery in near real time. A nightly load cannot meet a within-seconds requirement."
+    },
+    {
+      "question": "A BigQuery orders table grows by millions of rows a day, and most queries filter on order date and customer ID. On-demand query costs keep rising. What should you change?",
+      "options": [
+        "Move the table into Cloud SQL and add an index on the date column",
+        "Turn on Autoclass for the dataset so old rows move to a colder class",
+        "Use SELECT * with a LIMIT clause so queries return fewer rows",
+        "Partition the table by order date and cluster it by customer ID"
+      ],
+      "correct_index": 3,
+      "explanation": "On-demand cost depends on bytes scanned; partitioning by date reads only matching partitions, and clustering lets filters on customer ID skip blocks. A LIMIT clause reduces rows returned but not the bytes scanned."
+    },
+    {
+      "question": "A media company must move 600 TB of archived video over a shared 1 Gbps link before a data-centre lease ends, then keep syncing new files until cut-over. Which approach fits?",
+      "options": [
+        "Transfer Appliance for the bulk, then Storage Transfer Service to sync",
+        "Database Migration Service with continuous replication of the media files",
+        "Storage Transfer Service alone over the shared link for the whole archive",
+        "gcloud storage rsync from one on-premises server for the entire archive"
+      ],
+      "correct_index": 0,
+      "explanation": "At realistic speeds on a shared 1 Gbps link, 600 TB would take months, so ship the bulk on Transfer Appliance. Storage Transfer Service with on-premises agents then keeps new files in sync until cut-over."
+    },
+    {
+      "question": "A busy MySQL database must move to Cloud SQL for MySQL with no more than a few minutes of downtime. What should you recommend?",
+      "options": [
+        "Datastream from MySQL straight into BigQuery tables",
+        "Transfer Appliance with a full copy of the data files",
+        "Database Migration Service with continuous replication",
+        "A nightly mysqldump to Cloud Storage, then a full import"
+      ],
+      "correct_index": 2,
+      "explanation": "Database Migration Service copies the data, keeps applying changes, and lets you cut over after a short write freeze, so downtime is minutes. Datastream streams changes for analytics into BigQuery or Cloud Storage; it is not a database migration to Cloud SQL."
+    }
+  ]
+}
