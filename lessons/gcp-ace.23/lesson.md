@@ -57,8 +57,8 @@ gcloud iam service-accounts add-iam-policy-binding \
 ## Lifecycle and keys
 
 - **Disable** an account to stop it at once without losing its bindings: `gcloud iam service-accounts disable`. Enable it again if something breaks.
-- **Delete** when you are sure. You can **undelete** it for up to 30 days with `gcloud iam service-accounts undelete` and its unique numeric ID, but bindings that referred to it may need checking.
-- **Keys**: downloaded keys are long-lived secrets. The organization policy **`iam.disableServiceAccountKeyCreation`** blocks key creation; use attached service accounts, impersonation or Workload Identity Federation instead.
+- **Delete** when you are sure. For up to 30 days you can **undelete** it with `gcloud iam service-accounts undelete` and its unique numeric ID. Undelete restores the account with its roles. It fails if a new account with the same name now exists, and it works only with gcloud or the API.
+- **Keys**: downloaded keys are long-lived secrets. The organization policy **`iam.managed.disableServiceAccountKeyCreation`** (or the legacy `iam.disableServiceAccountKeyCreation`) blocks key creation, and newer organizations enforce it by default. Use attached service accounts, impersonation or Workload Identity Federation instead.
 
 ## Worked example
 
@@ -77,7 +77,7 @@ A team's VMs run as the Compute Engine default account with Editor. You create `
 - Service agents are Google-managed; grant them access for CMEK or cross-project pulls, but don't remove their own roles.
 - "Let an engineer deploy VMs that run as a service account" points to Service Account User on that account; "let them impersonate it" points to Token Creator.
 - Replace the Compute Engine default service account with dedicated, least-privilege accounts.
-- Block downloadable keys with `iam.disableServiceAccountKeyCreation`.
+- Block downloadable keys with `iam.managed.disableServiceAccountKeyCreation` (legacy: `iam.disableServiceAccountKeyCreation`); newer organizations enforce it by default.
 
 ## Key terms
 

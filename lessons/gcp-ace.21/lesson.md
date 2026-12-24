@@ -37,11 +37,11 @@ Enable the Cloud Profiler API and give the app's service account the **Cloud Pro
 
 ## Index advisor
 
-**Index advisor** studies the queries your database runs and recommends **indexes** that would make slow queries faster, with the `CREATE INDEX` statement and an estimate of the improvement. It is available for Cloud SQL and AlloyDB; check the documentation for which engines and editions. For BigQuery, Active Assist gives **partitioning and clustering recommendations** for large tables.
+**Index advisor** studies the queries your database runs and recommends **indexes** that would make slow queries faster, with the `CREATE INDEX` statement and an estimate of the improvement. It is available for AlloyDB, Cloud SQL for MySQL and PostgreSQL, and Spanner; check the documentation for edition details. For BigQuery, Active Assist gives **partitioning and clustering recommendations** for large tables.
 
 ## Spanner and BigQuery
 
-- **Spanner** has **query insights**, **lock insights** and **transaction insights**, which show the costliest queries and which rows or keys cause lock contention.
+- **Spanner** has **query insights**, **lock insights** and **transaction insights**, which show the costliest queries and which rows or keys cause lock contention. Spanner also has its own index advisor.
 - **BigQuery** shows an **execution graph** for each query, with stages, the time each took and rows read, so you can spot a slow join or a skewed stage.
 
 ## Acting on what you find, safely

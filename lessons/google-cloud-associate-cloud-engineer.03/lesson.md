@@ -22,7 +22,7 @@ The last two exam sections, ensuring successful operation and configuring access
 - **SSH**: `gcloud compute ssh VM --tunnel-through-iap` reaches a VM with no external IP through IAP; allow IAP's source range in the firewall. OS Login ties SSH access to IAM.
 - **Snapshots and images**: `gcloud compute snapshots create` or `gcloud compute disks snapshot`; a **snapshot schedule** is a resource policy attached to a disk; `gcloud compute images create --source-disk` makes an image for new VMs.
 - **Node pools**: `gcloud container node-pools create`, `update` and `delete`, with `--enable-autoscaling --min-nodes --max-nodes`.
-- **Pod autoscaling**: the **HPA** adds Pods on a metric (`kubectl autoscale deployment web --cpu-percent=60 --min=2 --max=10`); the **VPA** adjusts requests. In **Autopilot**, you pay for Pod resource requests, so set them carefully.
+- **Pod autoscaling**: the **HPA** adds Pods on a metric (`kubectl autoscale deployment web --cpu=60% --min=2 --max=10`); the **VPA** adjusts requests. In **Autopilot**, you pay for Pod resource requests, so set them carefully.
 - **Cloud Run**: `gcloud run deploy` creates a new revision; `--no-traffic` deploys without sending users; `gcloud run services update-traffic --to-revisions=REV=10` splits traffic; `--min-instances`, `--max-instances` and `--concurrency` tune autoscaling.
 - **Accelerators**: attach GPUs to Compute Engine VMs, GKE node pools or Cloud Run services.
 - **AI and developer tools**: deploy agents to **Agent Runtime** on Gemini Enterprise Agent Platform; run notebooks in **Agent Platform Workbench** or BigQuery; give developers **Cloud Workstations**.
@@ -49,7 +49,7 @@ The last two exam sections, ensuring successful operation and configuring access
 
 - **Alerts**: alerting policies on resource metrics, with notification channels.
 - **Custom metrics** from applications (for example with OpenTelemetry) and **log-based metrics** (`gcloud logging metrics create`).
-- **Audit logs**: Admin Activity logs are always on; Data Access logs must be turned on for most services. **VPC Flow Logs** are enabled per subnet, and **firewall rules logging** per rule.
+- **Audit logs**: Admin Activity logs are always on; Data Access logs must be turned on for most services. **VPC Flow Logs** are set per subnet or per network, and **firewall rules logging** per rule.
 - **Routing**: `gcloud logging sinks create` to BigQuery, Cloud Storage, Pub/Sub or a log bucket; **log buckets** set retention and location; **Log Analytics** queries logs with SQL.
 - **Agents and Prometheus**: the **Ops Agent** collects VM logs and metrics; **Managed Service for Prometheus** collects Prometheus metrics from GKE.
 - **Diagnosis**: Cloud Trace, Cloud Profiler, Query Insights and index advisor.

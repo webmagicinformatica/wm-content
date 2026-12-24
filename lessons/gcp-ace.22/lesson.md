@@ -18,7 +18,7 @@ gcloud projects get-iam-policy my-proj \
 ## Changing a policy safely
 
 ```bash
-gcloud projects add-iam-policy-binding my-proj \
+gcloud storage buckets add-iam-policy-binding gs://reports \
   --member="group:reports-writers@example.com" \
   --role="roles/storage.objectCreator"
 
@@ -63,7 +63,7 @@ Use it for audits, such as "who can delete buckets anywhere in the organization"
 
 ## Custom roles in practice
 
-When no predefined role fits least privilege, create a **custom role** in a project or the organization.
+When no predefined role fits least privilege, create a **custom role** in a project or the organization. For example, a group that should upload and list objects, but not read or delete them, has no exact predefined role.
 
 ```yaml
 # role.yaml
@@ -97,7 +97,15 @@ You need the Service Account Token Creator role on that service account to imper
 
 ## Worked example
 
-You flatten the project policy and filter for the developer: no binding. The folder policy has none either. Policy Troubleshooter shows that the developer's group has `roles/storage.objectViewer` only, so `storage.objects.create` is missing. You add the custom Report Uploader role for the group on the bucket, and the developer's upload works.
+You flatten the project policy and filter for the developer: no binding. The folder policy has none either. Policy Troubleshooter shows that the developer's group has `roles/storage.objectViewer` only, so `storage.objects.create` is missing. You grant the group the predefined Storage Object Creator role on the bucket:
+
+```bash
+gcloud storage buckets add-iam-policy-binding gs://reports \
+  --member="group:reports-writers@example.com" \
+  --role="roles/storage.objectCreator"
+```
+
+The developer's upload works. A custom role such as Report Uploader is a separate case, for when the group needs exactly upload plus list and no predefined role matches.
 
 ## Try it
 

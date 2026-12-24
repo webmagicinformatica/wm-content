@@ -37,7 +37,7 @@ gcloud compute addresses create db-ip --region=us-central1 \
 
 - **Regional** external addresses attach to VMs and regional load balancers; **global** ones attach to global external load balancers.
 - Internal static addresses keep a VM or internal load balancer at a known private address.
-- **Unused static external addresses are charged.** List them and release the ones you don't need:
+- **Static and in-use external IPv4 addresses are charged; check the current pricing page.** Reserved addresses that nothing uses still cost money, so list them and release the ones you don't need:
 
 ```bash
 gcloud compute addresses list --filter="status=RESERVED"
@@ -70,7 +70,7 @@ gcloud compute networks update prod-vpc --bgp-routing-mode=global
 
 ## Checking reachability
 
-**Connectivity Tests** in Network Intelligence Center simulates a packet from a source to a destination and reports each hop, the firewall rules and routes it matched, and where it would be dropped. Run one before and after a change.
+**Connectivity Tests** in Network Intelligence Center simulate a packet from a source to a destination and reports each hop, the firewall rules and routes it matched, and where it would be dropped. Run one before and after a change.
 
 ## Worked example
 

@@ -38,7 +38,7 @@ Creating a cluster takes a while, so add `--async` to return at once. Check the 
 
 Memorystore is managed in-memory data storage for caching and fast lookups. The options:
 
-- **Memorystore for Valkey**: Valkey is the open-source fork of Redis; this is the default choice for new caches, with cluster mode for scaling out.
+- **Memorystore for Valkey**: Valkey is the open-source fork of Redis; this is a good choice for new caches, with cluster mode for scaling out.
 - **Memorystore for Redis Cluster**: a sharded Redis cluster that scales by adding shards.
 - **Memorystore for Redis**: a single primary, in the Basic tier (no replica) or the Standard tier (a replica in another zone with automatic failover).
 - **Memorystore for Memcached**: simple key-value caching with no persistence.

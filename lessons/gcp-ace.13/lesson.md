@@ -16,9 +16,9 @@ Choose file storage when many clients need the same files at once with normal fi
 
 Filestore is managed NFS. You create an instance with a file share, then mount it from VMs or GKE.
 
-- **Tiers**: Basic HDD and Basic SSD for general file shares; Zonal for higher performance in one zone; Regional for a share that survives a zone failure; Enterprise for critical workloads. Each tier has its own capacity range and price, so check the current documentation.
-- **Performance scales with capacity**: a bigger instance gets more throughput and IOPS. To go faster, you often grow the instance.
-- **Data protection**: backups copy a share to a regional backup you can restore to a new or the same instance; snapshots on the higher tiers give quick in-place recovery points.
+- **Tiers**: Basic HDD and Basic SSD (legacy) with fixed performance; Zonal for higher performance in one zone; Regional for a share that survives a zone failure; Enterprise for critical workloads. Zonal and Regional are the current general choices. Each tier has its own capacity range and price, so check the current documentation.
+- **Performance scales with capacity** on the Zonal, Regional and Enterprise tiers: a bigger instance gets more throughput and IOPS. To go faster, you often grow the instance.
+- **Data protection**: backups, on every tier, copy a share to a regional backup you can restore to a new or the same instance; snapshots on the Zonal, Regional and Enterprise tiers give quick in-place recovery points. The Basic tiers support backups but not snapshots.
 
 ```bash
 gcloud filestore instances create nfs-1 \
@@ -27,11 +27,13 @@ gcloud filestore instances create nfs-1 \
   --network=name=default
 ```
 
+`BASIC_HDD` is the cheapest choice for a test, but it is a legacy tier; prefer Zonal or Regional for new shares.
+
 ## Google Cloud NetApp Volumes
 
 NetApp Volumes is a managed service built on NetApp ONTAP technology. It serves **NFS and SMB**, so it fits Windows file shares and enterprise apps that were built around NetApp on premises.
 
-- You create a **storage pool** with a **service level** (such as Standard, Premium or Extreme) and capacity, then carve **volumes** out of the pool.
+- You create a **storage pool** with a **service level** (such as Flex, Standard, Premium or Extreme) and capacity, then carve **volumes** out of the pool.
 - Snapshots, backups and volume **replication** to another region come built in.
 - Choose it for SMB shares joined to Active Directory, or when a lifted app expects ONTAP features.
 
@@ -82,7 +84,7 @@ Ten web VMs need a shared `uploads` folder, and a GKE batch job reads the same i
 - "Windows SMB shares" or "an app that used NetApp on premises" points to NetApp Volumes.
 - "AI training or HPC needing very high parallel throughput" points to Managed Lustre.
 - In GKE, shared `ReadWriteMany` storage comes from the Filestore CSI driver.
-- Filestore performance grows with capacity, so the fix for a slow share is often a larger instance or a higher tier.
+- On the Zonal, Regional and Enterprise tiers, Filestore performance scales with capacity, so the fix for a slow share is often a larger instance or a higher tier.
 
 ## Key terms
 

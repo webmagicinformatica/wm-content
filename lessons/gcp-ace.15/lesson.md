@@ -49,6 +49,8 @@ gcloud firestore backups schedules create --database='(default)' \
 gcloud firestore export gs://my-backups/firestore
 ```
 
+For a weekly schedule, use `--recurrence=weekly` and add `--day-of-week`, for example `--day-of-week=SUN`.
+
 ## Bigtable
 
 A Bigtable **instance** contains one or more **clusters**, and tables live in the instance. Performance depends on the **row key**: a well-spread key avoids hot spots, and reads by key or key range are fast.

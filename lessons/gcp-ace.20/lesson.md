@@ -16,11 +16,11 @@ A company is about to move dozens of teams onto Google Cloud. Before the first w
 
 | Stage | What it creates |
 |---|---|
-| Bootstrap | Organization-level IAM and policies, billing roles, an automation project, the service accounts and the Cloud Storage buckets that hold Terraform state, audit log sinks |
-| Resource management | The folder hierarchy, and a service account and state bucket for each later stage; a project factory for creating projects from simple files |
-| Security | Centralised Cloud KMS keys and related security settings |
-| Networking | Shared VPC hosts, subnets, Cloud NAT, DNS, firewall policies and hybrid connectivity such as Cloud VPN |
-| Project and application stages | Projects for teams and workloads, for example GKE or data platforms |
+| Organization setup (0) | Organization-level IAM and policies, an automation project, the service accounts and Cloud Storage buckets that hold Terraform state, log sinks, and the folder hierarchy |
+| VPC Service Controls (1, optional) | Service perimeters around sensitive projects |
+| Security (2) | Centralised Cloud KMS keys and Certificate Authority Service (CAS) |
+| Networking (2) | Shared VPC hosts, subnets, Cloud NAT, DNS, firewall policies and hybrid connectivity such as Cloud VPN |
+| Project factory (2) | Projects for teams and workloads, created from YAML files |
 
 Stage names, numbering and contents change between FAST releases, so read the FAST README for the release you use.
 
@@ -34,16 +34,14 @@ Stage names, numbering and contents change between FAST releases, so read the FA
 
 - An **organization** (from Cloud Identity or Google Workspace).
 - A **billing account**.
-- An **administrator** with organization-level roles who runs the **bootstrap stage once** with their own credentials. After that, stages run as the automation service accounts through impersonation, and the administrator's broad access can be reduced.
+- An **administrator** with organization-level roles who runs the **organization setup stage once** with their own credentials. After that, stages run as the automation service accounts through impersonation, and the administrator's broad access can be reduced.
 
 ```bash
 gcloud auth application-default login
-cd fast/stages/0-bootstrap
+cd fast/stages/0-org-setup
 terraform init
 terraform apply
 ```
-
-The folder name shown matches recent releases; follow the README for yours.
 
 ## Using one Fabric module in your own Terraform
 
@@ -69,11 +67,11 @@ Replace `RELEASE_TAG` with a tag from the repository's releases page; the folder
 
 ## Worked example
 
-A platform team forks the repository, sets the organization ID and billing account in the bootstrap variables, and the organization administrator runs bootstrap once. The team then applies resource management, security and networking as the stage service accounts. Application teams get projects from the project factory by adding a short YAML file in a pull request.
+A platform team forks the repository, sets the organization ID and billing account in the organization setup stage's variables, and the organization administrator runs that stage once. The team then applies security, networking and the project factory as the stage service accounts. Application teams get projects from the project factory by adding a short YAML file in a pull request.
 
 ## Try it
 
-1. Open the `cloud-foundation-fabric` repository and read the FAST README and the bootstrap stage's README.
+1. Open the `cloud-foundation-fabric` repository and read the FAST README and the organization setup stage's README.
 2. Look at the `modules/project` README and list the variables it accepts.
 3. In a sandbox project, write a small configuration that uses the `gcs` module, pinned to a release tag, and run `terraform plan`.
 4. If you applied it, clean up with `terraform destroy`.
@@ -82,7 +80,7 @@ A platform team forks the repository, sets the organization ID and billing accou
 
 - "A ready-made, Google-maintained Terraform landing zone" points to Fabric FAST.
 - FAST stages each use their own service account and state, which keeps permissions to least privilege.
-- Bootstrap needs an organization, a billing account and an administrator who runs it once.
+- The organization setup stage needs an organization, a billing account and an administrator who runs it once.
 - To run Terraform as a managed service on Google Cloud, use Infrastructure Manager.
 
 ## Key terms

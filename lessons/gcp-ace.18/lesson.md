@@ -23,21 +23,23 @@ Lower RPO and RTO cost more, because they need synchronous replication or warm s
 
 | Service | Multi-region option | What a regional outage looks like |
 |---|---|---|
-| Cloud Storage | **Dual-region** or **multi-region** buckets; **turbo replication** for dual-region buckets gives faster, time-bound replication | Data stays readable from the other region |
+| Cloud Storage | **Dual-region** or **multi-region** buckets, replicated asynchronously (default RPO up to 12 hours); **turbo replication** for dual-region buckets gives an RPO of 15 minutes | Data stays readable from the other region |
 | Spanner | **Multi-region instance configurations** (Enterprise Plus edition) with synchronous replication | Automatic; no data loss for committed writes |
 | Firestore | **Multi-region locations** | Automatic, synchronous replication |
 | Bigtable | **Replication** to clusters in other regions; app profiles route traffic | Multi-cluster routing fails over; replication is eventually consistent |
 | Cloud SQL | **Cross-region read replicas**, promoted when needed | You promote the replica and point the app at it |
 | AlloyDB | **Cross-region secondary clusters** | You promote the secondary cluster |
-| BigQuery | **Multi-region** dataset locations such as US or EU, and **cross-region dataset replication** or managed disaster recovery for a planned failover | Depends on the option; check the documentation |
+| BigQuery | **Multi-region** dataset locations such as US or EU, and **cross-region dataset replication** or managed disaster recovery (Enterprise Plus edition) for a planned failover | Depends on the option; check the documentation |
 
-Two groups emerge. Spanner, Firestore and multi-region Cloud Storage replicate **synchronously and fail over for you**: RPO near zero and very short RTO. Cloud SQL, AlloyDB and Bigtable replicas are **asynchronous**: a few recent writes can be lost, and for Cloud SQL and AlloyDB someone (or an automation) must **promote** the copy.
+Two groups emerge. Spanner and Firestore multi-region replicate **synchronously and fail over for you**: RPO near zero and very short RTO. Dual-region and multi-region Cloud Storage stay readable from the other region automatically, but replicate **asynchronously**: default RPO up to 12 hours, 15 minutes with turbo replication. Cloud SQL, AlloyDB and Bigtable replicas are **asynchronous**: a few recent writes can be lost, and for Cloud SQL and AlloyDB someone (or an automation) must **promote** the copy.
 
 ```bash
 gcloud sql instances create orders-dr --master-instance-name=orders \
   --region=europe-west1
 gcloud sql instances promote-replica orders-dr
 ```
+
+A plain promotion is **one way**: the old primary doesn't rejoin by itself, so you build a new replica afterwards. Cloud SQL Enterprise Plus instances can instead use a **DR replica** with **switchover** and **failover**, which brings the old primary back as a replica.
 
 ## Test it, don't just configure it
 
@@ -65,7 +67,7 @@ A retail company sets targets: orders, RPO near zero and RTO of minutes; the ana
 - "Survive a regional outage with no data loss and automatic failover" points to Spanner multi-region or Firestore multi-region.
 - "Cloud SQL in another region for disaster recovery" points to a cross-region read replica that you promote.
 - "Fleet-wide view of database health, backups and versions across projects" points to Database Center.
-- Cloud Storage dual-region with turbo replication gives faster, time-bound replication between two regions.
+- Cloud Storage dual-region and multi-region replication is asynchronous; turbo replication on a dual-region bucket brings the RPO down to 15 minutes.
 - Always test failover and restores; configuration alone doesn't prove recovery.
 
 ## Key terms
