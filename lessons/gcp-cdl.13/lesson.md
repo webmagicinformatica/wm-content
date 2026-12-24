@@ -20,8 +20,8 @@ cases.
 
 ### Cloud SQL
 
-A **fully managed** service for **MySQL, PostgreSQL and SQL Server**. Google handles backups, patching, replication
-and failover. It fits ordinary business applications: websites, internal apps, content management, line-of-business
+A **fully managed** service for **MySQL, PostgreSQL and SQL Server**. Google handles backups, patching and replication,
+and automatic failover when you turn on high availability. It fits ordinary business applications: websites, internal apps, content management, line-of-business
 systems. It is the natural first step when moving an existing MySQL, PostgreSQL or SQL Server database to the cloud.
 
 ### AlloyDB
@@ -32,7 +32,7 @@ skills and tools but get more performance and availability.
 
 ### Spanner
 
-A relational database that **scales horizontally without limit** and stays **strongly consistent across regions**,
+A relational database that **scales horizontally to virtually unlimited size** and stays **strongly consistent across regions**,
 with very high availability. Every transaction is correct everywhere at once. It fits global systems where correctness
 and uptime are critical: payments, trading, inventory, gaming leaderboards, global supply chains.
 

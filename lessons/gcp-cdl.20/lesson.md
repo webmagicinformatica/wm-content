@@ -76,8 +76,8 @@ The damaged-order request:
 
 1. The agent reads the message and identifies the goal: a replacement.
 2. It checks the order system, confirms the item is in stock and creates a replacement order.
-3. It books a courier collection and replies to the customer with the details.
-4. Because the order value is above the approval limit, a support person approves the replacement first.
+3. Because the order value is above the approval limit, a support person approves the replacement first.
+4. The agent books a courier collection and replies to the customer with the details.
 5. Everything the agent did is logged.
 
 ## Try it

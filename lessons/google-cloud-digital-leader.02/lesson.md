@@ -40,7 +40,7 @@ Availability depends on your **country** and **age**; check each tool's terms.
 
 ## Labs that use a Google Cloud project
 
-Two labs use a real **Google Cloud project** with the **free trial credit** offered to new customers (check the current
+Three labs use a real **Google Cloud project** with the **free trial credit** offered to new customers (check the current
 offer on the Google Cloud website). When you use a project:
 
 1. **Set a budget alert first**, so you hear about any spending early.

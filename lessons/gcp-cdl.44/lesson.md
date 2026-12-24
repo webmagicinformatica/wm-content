@@ -35,7 +35,7 @@ Data quality is not a one-time clean-up. New data arrives every day, and systems
 
 - **Owners**: each important dataset has someone accountable for its quality.
 - **Rules**: agree what "good" means for each dimension, such as "postcode present in 98% of records".
-- **Automated checks**: test data as it arrives and alert when quality drops. On Google Cloud, **Dataplex** data
+- **Automated checks**: test data as it arrives and alert when quality drops. On Google Cloud, **Dataplex Universal Catalog** data
   quality scans can check BigQuery tables against rules like these.
 - **Fix at the source**: correct the form or process that creates bad data, not only the copy in the warehouse.
 
