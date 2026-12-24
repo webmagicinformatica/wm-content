@@ -1,6 +1,6 @@
 """The planned outline of AWS Foundation (wm-lms TRACKER OC4, old-course rebuild, 24 Dec 2026).
 
-An old course that played YouTube videos, rebuilt the new way (owner, 24 Dec 2026: "Yeah, do it as quickly as
+An old course that played externally hosted videos, rebuilt the new way (owner, 24 Dec 2026: "Yeah, do it as quickly as
 possible"). It keeps the old course's topic, audience (beginners heading for associate level) and section order:
 cloud and account basics, IAM, VPC networking, EC2 and its storage, load balancing and Auto Scaling, S3 and
 CloudFront, databases, Route 53 and global delivery, containers and serverless, messaging and events, monitoring and
@@ -335,7 +335,7 @@ S.append({
         LAB("Lab: Fan out messages with an SNS topic, two SQS queues and a dead-letter queue", 2, 30,
             ["Create two standard SQS queues, orders-email and orders-billing, and a third queue orders-dlq.",
              "Set orders-dlq as the dead-letter queue of orders-billing with a maximum receive count of 2.",
-             "Create an SNS topic orders and subscribe both queues to it (the console adds the queue access policies).",
+             "Create an SNS topic orders and connect both queues to it (the console adds the queue access policies).",
              "Publish a message to the topic and receive it from each queue in the console; then receive the same message from orders-billing three times without deleting it and find it in orders-dlq.",
              "Add a subscription filter policy so orders-email only gets messages with the attribute type = confirmation, and test it."],
             "One published message arrived in both queues, a message that was received too many times moved to the dead-letter queue, and the filter policy kept other messages out of orders-email.",
@@ -533,7 +533,7 @@ OUTLINE = {
         "Old-course rebuild (wm-lms OC4, owner 24 Dec 2026). Keeps the old course's topic, audience and section order; keeps the current price.",
         "Every lesson is a shared AWS library lesson reused as written, each with its rendered video (job course_title \"\", no exam or course wording, checked 24 Dec). aws-ops.02 and aws-certified-sysops-administrator.19 were left out because their narration mentions an exam guide.",
         "Labs run in the learner's own AWS account (the Free plan, for accounts created since 15 July 2025, gives credits for up to 6 months); each has a cost note and clean-up. Charged-by-the-hour resources (NAT gateway, load balancer, RDS, KMS key) are called out.",
-        "No dabeer.ai, subscribe, YouTube or free-course wording anywhere (owner rule for the old courses).",
+        "No old-brand, channel or free-course wording anywhere (owner rule for the old courses).",
     ],
     "source": "planned in a Claude session from the shared AWS library; labs and quizzes written in Claude sessions (no API)",
 }
