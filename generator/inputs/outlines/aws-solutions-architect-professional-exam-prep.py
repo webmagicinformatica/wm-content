@@ -850,7 +850,15 @@ OUTLINE = {
             "works and when to choose it over the alternatives. Hands-on labs in your own AWS account cost cents and end with "
             "clean-up, every section has a quiz, and two full practice exams match the real exam's 75 questions and 180 minutes."
         ),
-        "who_for": [
+        "highlights": [
+            "Follows the five domains and weights of the current SAP-C03 exam guide (from 17 November 2026)",
+            "103 short video lessons on choosing between designs, not just what each service does",
+            "Covers the new AI and ML integration topics with Amazon Bedrock, AgentCore and SageMaker AI",
+            "A quiz with explained answers after every section",
+            "12 hands-on labs in your own AWS account, each with its cost and clean-up steps",
+            "Long scenario practice for the multi-account, migration and disaster recovery questions",
+        ],
+        "who_this_is_for": [
             "Architects and senior engineers with a couple of years of AWS experience preparing for SAP-C03",
             "Holders of AWS Solutions Architect – Associate moving to the professional level",
             "Platform and cloud leads who design for many accounts, teams and Regions",
