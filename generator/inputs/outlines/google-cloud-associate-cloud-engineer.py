@@ -701,7 +701,7 @@ S.append({
         R(f"{DEVOPS}.04", "Monitoring and logging across many projects: metrics scopes, log buckets and aggregated sinks", [S1, S3]),
         R("gcp-ops.04", "Collecting logs: Ops Agent, OpenTelemetry, Cloud Audit Logs and VPC Flow Logs", [S3]),
         R("gcp-ops.05", "Logs Explorer and the Logging query language, with AI-assisted analysis", [S3]),
-        R("gcp-core.33", "Routing logs: the Log Router, sinks, log buckets and Log Analytics", [S3]),
+        R("gcp-core.33", "Routing logs: the Log Router, sinks, log buckets and Observability Analytics", [S3]),
     ],
     "labs": [
         LAB("Lab: Install the Ops Agent, turn on Data Access logs and route logs to BigQuery", 4, 35,
@@ -709,7 +709,7 @@ S.append({
              "In IAM & Admin > Audit Logs, turn on Data Read and Data Write logs for Cloud Storage; then read an object in a bucket and find the Data Access entry in Logs Explorer.",
              "Write a Logs Explorer query for the VM's syslog entries with severity >= WARNING and open one entry's details (resource, labels, jsonPayload or textPayload).",
              "Create a BigQuery dataset 'ace_logs' and a sink that routes logs with resource.type=\"gce_instance\" to it; grant the sink's writer identity BigQuery Data Editor on the dataset.",
-             "Create a user-defined log bucket with Log Analytics on and a 30-day retention, and run a SQL query on it in Log Analytics."],
+             "Create a user-defined log bucket with Observability Analytics on and a 30-day retention, and run a SQL query on it in Observability Analytics."],
             "The Ops Agent is active, a Data Access log entry is visible, and VM log entries appear in the ace_logs dataset.",
             "Delete the sink, the log bucket, the dataset, the VM and the test bucket, and turn the Cloud Storage Data Access logs off again (they can be costly)."),
     ],
@@ -722,7 +722,7 @@ S.append({
         "Log Router sinks and destinations",
         "Exporting logs to BigQuery or an external system",
         "Log buckets and retention",
-        "Log Analytics with SQL",
+        "Observability Analytics with SQL",
         "Metrics scopes across projects",
     ]},
 })

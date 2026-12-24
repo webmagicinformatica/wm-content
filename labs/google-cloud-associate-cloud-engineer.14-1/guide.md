@@ -1,6 +1,6 @@
 # Lab: Install the Ops Agent, turn on Data Access logs and route logs to BigQuery
 
-**Goal:** collect logs from a VM with the Ops Agent, record data reads with Data Access audit logs, write Logs Explorer queries, and route logs to BigQuery and a Log Analytics bucket.
+**Goal:** collect logs from a VM with the Ops Agent, record data reads with Data Access audit logs, write Logs Explorer queries, and route logs to BigQuery and a Observability Analytics bucket.
 
 **Where and cost:** your `ace-lab` project, in Cloud Shell and the console. About 30 minutes. An `e2-small` VM and small amounts of logs cost a few cents; Data Access logs can grow large, so you turn them off again at the end.
 
@@ -82,9 +82,9 @@
 
    For a tighter grant, share only the dataset with that identity in the BigQuery console. New VM log entries appear as tables in `ace_logs` within a few minutes (`bq ls ace_logs`).
 
-## Query logs with Log Analytics
+## Query logs with Observability Analytics
 
-10. Create a log bucket with Log Analytics and route VM logs to it too:
+10. Create a log bucket with Observability Analytics and route VM logs to it too:
 
     ```bash
     gcloud logging buckets create ace-analytics --location=global \
@@ -94,7 +94,7 @@
       --log-filter='resource.type="gce_instance"'
     ```
 
-11. Open **Logging > Log Analytics**, choose the `ace-analytics` view, and run:
+11. Open **Observability Analytics** (formerly Log Analytics; search for it in the console), choose the `ace-analytics` view, and run:
 
     ```sql
     SELECT log_name, COUNT(*) AS entries

@@ -50,7 +50,7 @@ The last two exam sections, ensuring successful operation and configuring access
 - **Alerts**: alerting policies on resource metrics, with notification channels.
 - **Custom metrics** from applications (for example with OpenTelemetry) and **log-based metrics** (`gcloud logging metrics create`).
 - **Audit logs**: Admin Activity logs are always on; Data Access logs must be turned on for most services. **VPC Flow Logs** are set per subnet or per network, and **firewall rules logging** per rule.
-- **Routing**: `gcloud logging sinks create` to BigQuery, Cloud Storage, Pub/Sub or a log bucket; **log buckets** set retention and location; **Log Analytics** queries logs with SQL.
+- **Routing**: `gcloud logging sinks create` to BigQuery, Cloud Storage, Pub/Sub or a log bucket; **log buckets** set retention and location; **Observability Analytics** queries logs with SQL.
 - **Agents and Prometheus**: the **Ops Agent** collects VM logs and metrics; **Managed Service for Prometheus** collects Prometheus metrics from GKE.
 - **Diagnosis**: Cloud Trace, Cloud Profiler, Query Insights and index advisor.
 - **Health and advice**: **Personalized Service Health** for Google Cloud incidents that affect you; **Active Assist** recommendations such as idle VMs and rightsizing; **Cloud Hub** for active events and application health; **Gemini Cloud Assist** for investigations.
