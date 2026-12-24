@@ -1,0 +1,519 @@
+{
+  "course_slug": "terraform-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/terraform-for-beginners",
+  "lesson_title": "Provisioners, terraform_data and why they are a last resort",
+  "course_title": "Terraform: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Provisioners, terraform_data and why they are a last resort | Terraform: Zero to Pro",
+    "description": "Provisioners run commands or copy files when a resource is created or destroyed: local-exec, remote-exec and file. You will see why HashiCorp recommends them only as a last resort, the better options such as cloud-init, Packer images and configuration management, and how the built-in terraform_data resource with triggers_replace replaces null_resource.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/terraform-for-beginners\n\nBrand: WebMagic Informatica\n\n#Terraform #InfrastructureAsCode #WebMagicInformatica",
+    "tags": [
+      "Terraform provisioners",
+      "local-exec",
+      "remote-exec",
+      "terraform_data",
+      "null_resource",
+      "triggers_replace",
+      "cloud-init",
+      "Terraform for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "tf-core-provisioners",
+    "subtitle": "Why provisioners are a last resort, and what to use instead",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You need a script to run when a server comes up. Terraform has a block for that. So why do so many teams regret using it?"
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Provisioners work, but they're a last resort. Here's why, what to use instead, and where terraform data fits.",
+        "cap": "Provisioners work, but they're a last resort. Here's why, what to use instead, and where terraform_data fits."
+      },
+      {
+        "id": "t3",
+        "scene": "title",
+        "emo": "warm",
+        "text": "They're part of the language, and they do work. The trouble is everything they hide from Terraform."
+      },
+      {
+        "id": "k1",
+        "scene": "kinds",
+        "emo": "calm",
+        "text": "There are three. Local exec runs a command on the machine running Terraform, your laptop or the C I runner.",
+        "cap": "There are three. local-exec runs a command on the machine running Terraform, your laptop or the CI runner.",
+        "say": "There are three. Local exec runs a command on the machine running Terraform, your laptop or the C I runner."
+      },
+      {
+        "id": "k2",
+        "scene": "kinds",
+        "emo": "calm",
+        "text": "Remote exec runs commands on the new resource itself, over S S H or WinRM, using a connection block.",
+        "cap": "remote-exec runs commands on the new resource itself, over SSH or WinRM, using a connection block.",
+        "say": "Remote exec runs commands on the new resource itself, over S S H or win R M, using a connection block."
+      },
+      {
+        "id": "k3",
+        "scene": "kinds",
+        "emo": "calm",
+        "text": "And file copies files to the resource. By default each runs once, at creation. With when equals destroy, just before destruction.",
+        "cap": "And file copies files to the resource. By default each runs once, at creation. With when = destroy, just before destruction."
+      },
+      {
+        "id": "k4",
+        "scene": "kinds",
+        "emo": "calm",
+        "text": "All three live inside a resource block, and run as part of that resource's create or destroy."
+      },
+      {
+        "id": "y1",
+        "scene": "why",
+        "emo": "calm",
+        "text": "So why a last resort? First, Terraform can't plan what a script does. The plan shows the resource, not the effect of the commands."
+      },
+      {
+        "id": "y2",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Second, failures leave tainted resources. The resource exists, but the next plan says it's tainted, and must be replaced."
+      },
+      {
+        "id": "y2b",
+        "scene": "why",
+        "emo": "calm",
+        "text": "A slow network or a flaky package mirror is enough. One failed command, and a healthy machine gets rebuilt on the next apply."
+      },
+      {
+        "id": "y3",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Third, they need access. Remote exec needs network access and credentials to log in, from wherever Terraform runs.",
+        "cap": "Third, they need access. remote-exec needs network access and credentials to log in, from wherever Terraform runs."
+      },
+      {
+        "id": "y4",
+        "scene": "why",
+        "emo": "calm",
+        "text": "And they run once. Change the script later, and existing machines never see it, so they drift apart."
+      },
+      {
+        "id": "y4b",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Compare that with a normal argument. Change it, and the plan shows exactly what will happen, before anything does."
+      },
+      {
+        "id": "y5",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Provisioners are duct tape. They hold in an emergency, but you wouldn't build the house with them."
+      },
+      {
+        "id": "y6",
+        "scene": "why",
+        "emo": "calm",
+        "text": "That's why a failing provisioner is so disruptive. A small script error turns into a full replacement."
+      },
+      {
+        "id": "b1",
+        "scene": "better",
+        "emo": "calm",
+        "text": "So climb this ladder first. One: a provider feature. Many resources accept the setting directly, like environment variables or a mounted file."
+      },
+      {
+        "id": "b2",
+        "scene": "better",
+        "emo": "calm",
+        "text": "Two: cloud-init, or user data. The startup script is an ordinary argument, so Terraform plans it like any other value.",
+        "say": "Two: cloud init, or user data. The startup script is an ordinary argument, so Terraform plans it like any other value."
+      },
+      {
+        "id": "b3",
+        "scene": "better",
+        "emo": "calm",
+        "text": "Three: a machine image built with Packer, so new machines start ready."
+      },
+      {
+        "id": "b4",
+        "scene": "better",
+        "emo": "calm",
+        "text": "Four: a configuration management tool, such as Ansible, for ongoing configuration."
+      },
+      {
+        "id": "b5",
+        "scene": "better",
+        "emo": "calm",
+        "text": "Only when none of these fit, use a provisioner. Keep it small, and safe to run twice."
+      },
+      {
+        "id": "b6",
+        "scene": "better",
+        "emo": "calm",
+        "text": "Every rung above the last one is something Terraform, or another tool, can see, repeat and review."
+      },
+      {
+        "id": "d1",
+        "scene": "data",
+        "emo": "calm",
+        "text": "Now, terraform data. It's a built-in resource that creates nothing outside Terraform. It stores values in state, and can trigger replacement.",
+        "cap": "Now, terraform_data. It's a built-in resource that creates nothing outside Terraform. It stores values in state, and can trigger replacement."
+      },
+      {
+        "id": "d2",
+        "scene": "data",
+        "emo": "calm",
+        "text": "Triggers replace holds the release. When the release changes, the resource is replaced, so its provisioners run again.",
+        "cap": "triggers_replace holds the release. When the release changes, the resource is replaced, so its provisioners run again."
+      },
+      {
+        "id": "d3",
+        "scene": "data",
+        "emo": "calm",
+        "text": "The second local exec has when equals destroy, and on failure equals continue, because a failed log line doesn't matter.",
+        "cap": "The second local-exec has when = destroy, and on_failure = continue, because a failed log line doesn't matter."
+      },
+      {
+        "id": "d4",
+        "scene": "data",
+        "emo": "calm",
+        "text": "Apply, then change the release, and the log reads: deployed one point oh, removed, deployed one point one.",
+        "cap": "Apply, then change the release, and the log reads: deployed 1.0.0, removed, deployed 1.1.0."
+      },
+      {
+        "id": "d5",
+        "scene": "data",
+        "emo": "calm",
+        "text": "Its input argument stores any value, and gives it back as output, which is handy for passing values through state.",
+        "cap": "Its input argument stores any value, and gives it back as output, which is handy for passing values through state."
+      },
+      {
+        "id": "d6",
+        "scene": "data",
+        "emo": "calm",
+        "text": "This is a natural home for small local commands, like posting a deploy note, that aren't tied to a real object."
+      },
+      {
+        "id": "n1",
+        "scene": "null",
+        "emo": "calm",
+        "text": "Terraform data replaces null resource from the separate null provider. It's built in, so there's nothing extra to install.",
+        "cap": "terraform_data replaces null_resource from the separate null provider. It's built in, so there's nothing extra to install."
+      },
+      {
+        "id": "n2",
+        "scene": "null",
+        "emo": "calm",
+        "text": "On failure defaults to fail: a failing command stops the apply, and taints the resource. Continue ignores the error.",
+        "cap": "on_failure defaults to fail: a failing command stops the apply, and taints the resource. continue ignores the error."
+      },
+      {
+        "id": "n3",
+        "scene": "null",
+        "emo": "calm",
+        "text": "Use continue only when the command really doesn't matter. Otherwise failures go unnoticed."
+      },
+      {
+        "id": "n3b",
+        "scene": "null",
+        "emo": "calm",
+        "text": "A failed deploy step that nobody sees is usually worse than a failed apply that everyone does."
+      },
+      {
+        "id": "n4",
+        "scene": "null",
+        "emo": "calm",
+        "text": "And since version one point sixteen, terraform data can hold a store block, which keeps ephemeral or sensitive values between plan and apply.",
+        "cap": "And since version 1.16, terraform_data can hold a store block, which keeps ephemeral or sensitive values between plan and apply."
+      },
+      {
+        "id": "n5",
+        "scene": "null",
+        "emo": "calm",
+        "text": "Treat the store block as an advanced feature, and read its documentation before you rely on it."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A creation-time provisioner fails, with the default settings. What does the next plan do?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "It replaces the resource, because it was marked tainted when the provisioner failed."
+      },
+      {
+        "id": "z1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, provisioners run commands or copy files during create or destroy."
+      },
+      {
+        "id": "z2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "They're a last resort: Terraform can't plan them, and failures taint resources."
+      },
+      {
+        "id": "z3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Try provider features, cloud-init, images and configuration management first.",
+        "say": "Try provider features, cloud init, images and configuration management first."
+      },
+      {
+        "id": "z4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And terraform data, with triggers replace, replaces null resource.",
+        "cap": "And terraform_data, with triggers_replace, replaces null_resource."
+      },
+      {
+        "id": "z5",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Keep any provisioner you do need small, and safe to run twice."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Look for a provisioner in your configurations, and ask which rung of the ladder could replace it."
+      }
+    ],
+    "title": "Provisioners, terraform_data and why they are a last resort"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Provisioners, terraform_data and why they are a last resort",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "kinds",
+        "template": "bullets",
+        "title": "Three provisioners",
+        "items": [
+          "**local-exec**: where Terraform runs",
+          "**remote-exec**: on the resource",
+          "**file**: copy to the resource"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "three",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "commands",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "copies",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "why",
+        "template": "bullets",
+        "title": "A last resort",
+        "items": [
+          "Not in the **plan**",
+          "Failures **taint**",
+          "Needs **access**",
+          "Runs **once**"
+        ],
+        "cues": [
+          {
+            "line": "y1",
+            "keyword": "plan",
+            "action": "show"
+          },
+          {
+            "line": "y2",
+            "keyword": "tainted",
+            "action": "show"
+          },
+          {
+            "line": "y3",
+            "keyword": "access",
+            "action": "show"
+          },
+          {
+            "line": "y4",
+            "keyword": "once",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "better",
+        "template": "diagram",
+        "title": "Climb the ladder first",
+        "items": [
+          "Provider feature -> cloud-init: not enough",
+          "cloud-init -> Packer image: not enough",
+          "Packer image -> Config management: not enough",
+          "Config management -> Provisioner: last resort"
+        ],
+        "cues": [
+          {
+            "line": "b2",
+            "keyword": "Two",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "Three",
+            "action": "show"
+          },
+          {
+            "line": "b4",
+            "keyword": "Four",
+            "action": "show"
+          },
+          {
+            "line": "b5",
+            "keyword": "provisioner",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "data",
+        "template": "code",
+        "title": "terraform_data",
+        "items": [
+          "`triggers_replace`",
+          "`when = destroy`",
+          "`on_failure = continue`"
+        ],
+        "code": "resource \"terraform_data\" \"deploy_note\" {\n  triggers_replace = [var.release]\n\n  provisioner \"local-exec\" {\n    command = \"echo Deployed release ${var.release} >> deploy.log\"\n  }\n\n  provisioner \"local-exec\" {\n    when       = destroy\n    command    = \"echo Removed a release >> deploy.log\"\n    on_failure = continue\n  }\n}",
+        "language": "hcl",
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "built-in",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "release",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "second",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "null",
+        "template": "bullets",
+        "title": "Replacing null_resource",
+        "items": [
+          "**Built in**: no extra provider",
+          "`on_failure`: **fail** or continue",
+          "`store` block since **1.16**"
+        ],
+        "cues": [
+          {
+            "line": "n1",
+            "keyword": "built",
+            "action": "show"
+          },
+          {
+            "line": "n2",
+            "keyword": "fail",
+            "action": "show"
+          },
+          {
+            "line": "n4",
+            "keyword": "store",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A creation-time provisioner fails with default settings. What does the next plan do?",
+        "items": [
+          "Nothing, the resource exists",
+          "Replaces the tainted resource",
+          "Re-runs only the provisioner",
+          "Deletes the resource"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "tainted",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Commands during **create** or **destroy**",
+          "A **last resort**",
+          "Climb the **ladder** first",
+          "`terraform_data` replaces `null_resource`",
+          "Keep it **small**"
+        ],
+        "cues": [
+          {
+            "line": "z1",
+            "keyword": "create",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "resort",
+            "action": "show"
+          },
+          {
+            "line": "z3",
+            "keyword": "first",
+            "action": "show"
+          },
+          {
+            "line": "z4",
+            "keyword": "replaces",
+            "action": "show"
+          },
+          {
+            "line": "z5",
+            "keyword": "small",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

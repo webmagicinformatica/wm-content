@@ -1,0 +1,522 @@
+{
+  "course_slug": "terraform-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/terraform-for-beginners",
+  "lesson_title": "Remote state: the backend block, S3, azurerm, gcs and HCP Terraform",
+  "course_title": "Terraform: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Remote state: the backend block, S3, azurerm, gcs and HCP Terraform | Terraform: Zero to Pro",
+    "description": "A remote backend keeps Terraform state in a shared place with locking. You will see the backend block for s3 with use_lockfile and encrypt, the azurerm and gcs equivalents, why backend blocks can't use variables and how partial configuration solves it, init -migrate-state and -reconfigure, the cloud block for HCP Terraform, terraform_remote_state, and how to protect the state bucket.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/terraform-for-beginners\n\nBrand: WebMagic Informatica\n\n#Terraform #InfrastructureAsCode #WebMagicInformatica",
+    "tags": [
+      "Terraform remote state",
+      "Terraform backend",
+      "Terraform S3 backend",
+      "use_lockfile",
+      "terraform init -migrate-state",
+      "terraform_remote_state",
+      "HCP Terraform",
+      "Terraform for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "tf-core-remote-state",
+    "subtitle": "Configure a remote backend, migrate state and read other outputs",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Two people and a pipeline all manage the same infrastructure. Whose laptop holds the state file?"
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "None of them, ideally. A remote backend keeps state in a shared place, where everyone uses the same copy."
+      },
+      {
+        "id": "t3",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Here's how to configure one, move existing state into it, and read values from another team's state."
+      },
+      {
+        "id": "i1",
+        "scene": "intro",
+        "emo": "calm",
+        "text": "It's moving the site register from your car to the site office, where everyone checks the same copy."
+      },
+      {
+        "id": "i2",
+        "scene": "intro",
+        "emo": "calm",
+        "text": "Two laptops and a pipeline all read and write one state, in one bucket, with locking and encryption."
+      },
+      {
+        "id": "i3",
+        "scene": "intro",
+        "emo": "calm",
+        "text": "Nobody passes files around, nobody overwrites anyone else, and losing a laptop no longer loses the record."
+      },
+      {
+        "id": "b1",
+        "scene": "block",
+        "emo": "calm",
+        "text": "You choose the backend with a backend block, inside the terraform block. Built-in types include S3, azurerm, G C S, Kubernetes, P G, Consul and H T T P.",
+        "cap": "You choose the backend with a backend block, inside the terraform block. Built-in types include s3, azurerm, gcs, kubernetes, pg, consul and http.",
+        "say": "You choose the backend with a backend block, inside the terraform block. Built-in types include S 3, azure R M, G C S, Kubernetes, P G, Consul and H T T P."
+      },
+      {
+        "id": "b2",
+        "scene": "block",
+        "emo": "calm",
+        "text": "Here's S3. Bucket is the bucket, and key is the path of the state object inside it. One bucket can hold many states.",
+        "cap": "Here's s3. bucket is the bucket, and key is the path of the state object inside it. One bucket can hold many states.",
+        "say": "Here's S 3. Bucket is the bucket, and key is the path of the state object inside it. One bucket can hold many states."
+      },
+      {
+        "id": "b3",
+        "scene": "block",
+        "emo": "calm",
+        "text": "Encrypt equals true encrypts the state at rest. Use lockfile equals true turns on native locking, with a lock object next to the state.",
+        "cap": "encrypt = true encrypts the state at rest. use_lockfile = true turns on native locking, with a lock object next to the state."
+      },
+      {
+        "id": "b4",
+        "scene": "block",
+        "emo": "calm",
+        "text": "Older setups used a DynamoDB table for locking. That's deprecated. For new backends, use the lock file."
+      },
+      {
+        "id": "b5",
+        "scene": "block",
+        "emo": "calm",
+        "text": "Azurerm uses a storage account and a container. G C S uses a bucket and a prefix. Same idea, different names.",
+        "cap": "azurerm uses a storage account and a container. gcs uses a bucket and a prefix. Same idea, different names.",
+        "say": "Azure R M uses a storage account and a container. G C S uses a bucket and a prefix. Same idea, different names."
+      },
+      {
+        "id": "b6",
+        "scene": "block",
+        "emo": "calm",
+        "text": "The same S3 backend also works with S3-compatible stores, such as SeaweedFS, by pointing it at their endpoint.",
+        "cap": "The same s3 backend also works with S3-compatible stores, such as SeaweedFS, by pointing it at their endpoint.",
+        "say": "The same S 3 backend also works with S 3 compatible stores, such as Seaweed F S, by pointing it at their endpoint."
+      },
+      {
+        "id": "p1",
+        "scene": "partial",
+        "emo": "calm",
+        "text": "One rule surprises everyone. Backend blocks can't use variables. Init fails with variables not allowed.",
+        "cap": "One rule surprises everyone. Backend blocks can't use variables. init fails with \"Variables not allowed\"."
+      },
+      {
+        "id": "p2",
+        "scene": "partial",
+        "emo": "calm",
+        "text": "That's because the backend is read during init, before variables exist."
+      },
+      {
+        "id": "p3",
+        "scene": "partial",
+        "emo": "calm",
+        "text": "For values that change per environment, use partial configuration. Leave them out of the block, and pass them with dash backend config.",
+        "cap": "For values that change per environment, use partial configuration. Leave them out of the block, and pass them with -backend-config."
+      },
+      {
+        "id": "p4",
+        "scene": "partial",
+        "emo": "calm",
+        "text": "Either as a file, or as key equals value pairs. And keep credentials out of those files too.",
+        "cap": "Either as a file, or as key=value pairs. And keep credentials out of those files too."
+      },
+      {
+        "id": "p5",
+        "scene": "partial",
+        "emo": "calm",
+        "text": "A common pattern is one small file per environment, with its own key, and the shared settings in the block."
+      },
+      {
+        "id": "m1",
+        "scene": "migrate",
+        "emo": "calm",
+        "text": "To move existing local state, add the backend block, and run terraform init dash migrate state.",
+        "cap": "To move existing local state, add the backend block, and run terraform init -migrate-state."
+      },
+      {
+        "id": "m2",
+        "scene": "migrate",
+        "emo": "calm",
+        "text": "Terraform asks: do you want to copy existing state to the new backend? Answer yes.",
+        "cap": "Terraform asks: \"Do you want to copy existing state to the new backend?\" Answer yes."
+      },
+      {
+        "id": "m3",
+        "scene": "migrate",
+        "emo": "calm",
+        "text": "Then check. The plan shows no changes, and the state object is in the bucket. Delete the old local files."
+      },
+      {
+        "id": "m4",
+        "scene": "migrate",
+        "emo": "calm",
+        "text": "Dash reconfigure is different. It sets up the backend without migrating anything. Use it only when that's what you mean.",
+        "cap": "-reconfigure is different. It sets up the backend without migrating anything. Use it only when that's what you mean."
+      },
+      {
+        "id": "m5",
+        "scene": "migrate",
+        "emo": "calm",
+        "text": "Run reconfigure by mistake, and Terraform starts with empty state, while your real objects keep running."
+      },
+      {
+        "id": "c1",
+        "scene": "cloud",
+        "emo": "calm",
+        "text": "H C P Terraform and Terraform Enterprise use a cloud block instead, with an organization and a workspace.",
+        "cap": "HCP Terraform and Terraform Enterprise use a cloud block instead, with an organization and a workspace."
+      },
+      {
+        "id": "c2",
+        "scene": "cloud",
+        "emo": "calm",
+        "text": "The platform stores the state, and can run plans and applies for you too."
+      },
+      {
+        "id": "c3",
+        "scene": "cloud",
+        "emo": "calm",
+        "text": "Because it's a different block, you use either a backend block or a cloud block in a configuration, not both."
+      },
+      {
+        "id": "r1",
+        "scene": "cloud",
+        "emo": "calm",
+        "text": "To read another configuration's outputs, there's the terraform remote state data source.",
+        "cap": "To read another configuration's outputs, there's the terraform_remote_state data source."
+      },
+      {
+        "id": "r2",
+        "scene": "cloud",
+        "emo": "calm",
+        "text": "Give it the backend and its settings, and read values like outputs dot network I D.",
+        "cap": "Give it the backend and its settings, and read values like outputs.network_id."
+      },
+      {
+        "id": "r3",
+        "scene": "cloud",
+        "emo": "calm",
+        "text": "It works, but it needs read access to the whole state, secrets included. Where you can, prefer published outputs, like H C P Terraform outputs or a parameter store.",
+        "cap": "It works, but it needs read access to the whole state, secrets included. Where you can, prefer published outputs, like HCP Terraform outputs or a parameter store."
+      },
+      {
+        "id": "r4",
+        "scene": "cloud",
+        "emo": "calm",
+        "text": "Published outputs share only the values meant to be shared, and nothing else that happens to be in the state."
+      },
+      {
+        "id": "s1",
+        "scene": "protect",
+        "emo": "calm",
+        "text": "Finally, protect the backend. The state bucket is one of the most sensitive things you own."
+      },
+      {
+        "id": "s2",
+        "scene": "protect",
+        "emo": "calm",
+        "text": "Turn on versioning, so you can recover an earlier state. Encrypt it at rest. And limit who can read and write it."
+      },
+      {
+        "id": "s3",
+        "scene": "protect",
+        "emo": "calm",
+        "text": "Pipelines should get only the access they need, and most people need none at all, because the pipeline does the work."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. You want a different state key per environment. Can the backend block use var dot env?",
+        "cap": "Quick question. You want a different state key per environment. Can the backend block use var.env?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "No. Backend blocks can't use variables. Pass the key with dash backend config at init.",
+        "cap": "No. Backend blocks can't use variables. Pass the key with -backend-config at init."
+      },
+      {
+        "id": "z1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, a backend block keeps state in a shared place, like S3, azurerm or G C S.",
+        "cap": "So, a backend block keeps state in a shared place, like s3, azurerm or gcs.",
+        "say": "So, a backend block keeps state in a shared place, like S 3, azure R M or G C S."
+      },
+      {
+        "id": "z2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "With S3, use lockfile turns on native locking.",
+        "cap": "With s3, use_lockfile turns on native locking.",
+        "say": "With S 3, use lockfile turns on native locking."
+      },
+      {
+        "id": "z3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "No variables in backend blocks. Use partial configuration."
+      },
+      {
+        "id": "z4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Init dash migrate state moves existing state, and the cloud block connects H C P Terraform.",
+        "cap": "init -migrate-state moves existing state, and the cloud block connects HCP Terraform."
+      },
+      {
+        "id": "z5",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And protect the bucket, with versioning, encryption and access control."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Check where the state of your own configurations lives today, and whether it's versioned."
+      }
+    ],
+    "title": "Remote state: the backend block, S3, azurerm, gcs and HCP Terraform"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Remote state: the backend block, S3, azurerm, gcs and HCP Terraform",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "intro",
+        "template": "diagram",
+        "title": "One shared copy",
+        "items": [
+          "Laptops -> State bucket: read and write",
+          "Pipeline -> State bucket: read and write"
+        ],
+        "cues": [
+          {
+            "line": "i2",
+            "keyword": "laptops",
+            "action": "show"
+          },
+          {
+            "line": "i2",
+            "keyword": "pipeline",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "block",
+        "template": "code",
+        "title": "The s3 backend",
+        "items": [
+          "`key`: path in the bucket",
+          "`use_lockfile`: native locking",
+          "azurerm and gcs: same idea"
+        ],
+        "code": "terraform {\n  backend \"s3\" {\n    bucket       = \"my-org-tf-state\"\n    key          = \"web/prod/terraform.tfstate\"\n    region       = \"eu-west-1\"\n    encrypt      = true\n    use_lockfile = true\n  }\n}",
+        "language": "hcl",
+        "cues": [
+          {
+            "line": "b2",
+            "keyword": "S3",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "partial",
+        "template": "bullets",
+        "title": "No variables",
+        "items": [
+          "Read during **init**",
+          "**Partial** configuration",
+          "`-backend-config` file or **pairs**"
+        ],
+        "cues": [
+          {
+            "line": "p2",
+            "keyword": "init",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "partial",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "file",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "migrate",
+        "template": "code",
+        "title": "Migrating state",
+        "items": [
+          "`-migrate-state` copies",
+          "`-reconfigure` doesn't"
+        ],
+        "code": "$ terraform init -migrate-state -backend-config=prod.s3.tfbackend\nInitializing the backend...\nDo you want to copy existing state to the new backend?\n  Enter a value: yes\n\n$ terraform plan\nNo changes. Your infrastructure matches the configuration.",
+        "language": "text",
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "migrate",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "plan",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "cloud",
+        "template": "bullets",
+        "title": "HCP Terraform and remote outputs",
+        "items": [
+          "The **cloud** block",
+          "`terraform_remote_state` reads **outputs**",
+          "Needs access to the **whole** state",
+          "Prefer **published** outputs"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "cloud",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "outputs",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "whole",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "published",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "protect",
+        "template": "bullets",
+        "title": "Protect the backend",
+        "items": [
+          "**Versioning**",
+          "**Encryption** at rest",
+          "**Access** control"
+        ],
+        "cues": [
+          {
+            "line": "s2",
+            "keyword": "versioning",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "Encrypt",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "limit",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "You want a different state key per environment. Can the backend block use var.env?",
+        "items": [
+          "Yes, like any block",
+          "No, use -backend-config at init",
+          "Only with a cloud block",
+          "Only in tfvars files"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "backend",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "A **shared** place for state",
+          "`use_lockfile` for s3",
+          "No variables: **partial** config",
+          "`-migrate-state` and the **cloud** block",
+          "**Protect** the bucket"
+        ],
+        "cues": [
+          {
+            "line": "z1",
+            "keyword": "shared",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "lockfile",
+            "action": "show"
+          },
+          {
+            "line": "z3",
+            "keyword": "partial",
+            "action": "show"
+          },
+          {
+            "line": "z4",
+            "keyword": "migrate",
+            "action": "show"
+          },
+          {
+            "line": "z5",
+            "keyword": "protect",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
