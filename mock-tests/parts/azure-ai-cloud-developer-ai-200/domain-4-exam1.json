@@ -1,0 +1,310 @@
+[
+  {
+    "objective": "4.1 DefaultAzureCredential",
+    "type": "single",
+    "prompt": "A container app has two user-assigned managed identities. Its Python code calls `SecretClient(vault_url, credential=DefaultAzureCredential())`, and requests to Key Vault fail because the platform can't tell which identity to use. The identity `id-secrets` has the right role. What should you do?",
+    "options": [
+      "Create the credential with `DefaultAzureCredential(managed_identity_client_id=\"<client ID of id-secrets>\")`",
+      "Create the credential with `DefaultAzureCredential(exclude_managed_identity_credential=True)` instead",
+      "Set the environment variable `AZURE_CLIENT_SECRET` to a new client secret created for `id-secrets`",
+      "Enable the system-assigned identity as well, so that `DefaultAzureCredential` uses it automatically"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "When a resource has one or more **user-assigned** identities, tell the credential which one to use by its **client ID**: `DefaultAzureCredential(managed_identity_client_id=...)`, or `ManagedIdentityCredential(client_id=...)`.\n\n- Excluding the managed identity credential leaves no working credential in Azure.\n- Managed identities have no client secret.\n- A system-assigned identity would be a different identity without the role on the vault.",
+    "references": [
+      {
+        "title": "Azure Identity client library for Python",
+        "url": "https://learn.microsoft.com/python/api/overview/azure/identity-readme"
+      },
+      {
+        "title": "What are managed identities for Azure resources?",
+        "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "4.1 Data-plane roles",
+    "type": "single",
+    "prompt": "A Python service that used to read secrets as a service principal now uses `DefaultAzureCredential` with a managed identity. The vault uses the Azure RBAC permission model, and the identity has the Contributor role on the vault. `get_secret` now returns 403 Forbidden. What should you do?",
+    "options": [
+      "Assign the identity the Key Vault Secrets User role on the vault or on the secret",
+      "Assign the identity the Owner role on the vault so that it inherits data access",
+      "Add an access policy for the identity while the vault keeps the RBAC model",
+      "Pass `retry_total=10` to `SecretClient` so that the call waits for propagation"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Contributor and Owner manage the vault but don't grant access to secret values. Reading secrets needs a **data-plane** role: **Key Vault Secrets User**, at the vault or secret scope.\n\n- Owner is also a control-plane role and doesn't grant secret reads by itself.\n- A vault uses one permission model at a time; access policies are ignored under Azure RBAC.\n- Retries help with throttling or propagation delays, but the role assignment is missing altogether.",
+    "references": [
+      {
+        "title": "Provide access to Key Vault with Azure role-based access control",
+        "url": "https://learn.microsoft.com/azure/key-vault/general/rbac-guide"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "4.1 Retrieving and caching secrets",
+    "type": "single",
+    "prompt": "An API reads a partner API key from Key Vault on every request. On busy days, Key Vault throttles the calls and the API fails. The key is rotated about every 60 days. What should you do?",
+    "options": [
+      "Read the secret once and cache it in memory, refreshing it on an interval or after a rejected call",
+      "Read the secret on every request with a higher `retry_total` so that throttled calls eventually work",
+      "Copy the secret into a plain app setting during deployment so that the API never calls Key Vault",
+      "Create a second key vault and alternate requests between both vaults to double the throttling limit"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Key Vault has service limits per vault, and each call adds latency. Read the secret at start-up or on first use, keep it in memory, refresh it on an interval, and refresh once immediately if the partner rejects the cached key, because it may have just been rotated.\n\n- Retrying throttled calls adds more load and latency to every request.\n- A plain app setting exposes the secret and misses rotations.\n- Spreading the same secret over two vaults doubles the management work and doesn't fix the per-request design.",
+    "references": [
+      {
+        "title": "Azure Key Vault throttling guidance",
+        "url": "https://learn.microsoft.com/azure/key-vault/general/overview-throttling"
+      },
+      {
+        "title": "Quickstart: Azure Key Vault secret client library for Python",
+        "url": "https://learn.microsoft.com/azure/key-vault/secrets/quick-create-python"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "4.1 Secret rotation",
+    "type": "multiple",
+    "prompt": "A partner API key is stored in Key Vault with an expiry date. You need an automated rotation: shortly before expiry, code must create a new key at the partner and store it as a new version of the secret. Which two actions should you perform? (Choose two.)",
+    "options": [
+      "Subscribe an Azure Function to the vault's `Microsoft.KeyVault.SecretNearExpiry` Event Grid event",
+      "Give the rotation function's managed identity the Key Vault Secrets Officer role on the vault",
+      "Give the rotation function's managed identity the Key Vault Secrets User role on the vault",
+      "Configure a key rotation policy on the secret so that Key Vault generates the new partner key",
+      "Enable purge protection on the vault so that expired secret versions are renewed automatically"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Key Vault publishes **`SecretNearExpiry`** through Event Grid before the expiry date, and a function subscribed to it can create the new credential and call `set_secret`. Writing a new version needs **Key Vault Secrets Officer**.\n\n- Key Vault Secrets User can read secrets but not create versions.\n- Rotation policies exist for keys, not secrets, and Key Vault can't create a credential at a partner.\n- Purge protection blocks permanent deletion; it doesn't renew anything.",
+    "references": [
+      {
+        "title": "Monitoring Key Vault with Azure Event Grid",
+        "url": "https://learn.microsoft.com/azure/key-vault/general/event-grid-overview"
+      },
+      {
+        "title": "Automate rotation of a secret for resources with two sets of credentials",
+        "url": "https://learn.microsoft.com/azure/key-vault/secrets/tutorial-rotation-dual"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "4.1 App Configuration labels",
+    "type": "single",
+    "prompt": "Settings in App Configuration use keys such as `app:settings:timeout`, with unlabelled defaults and production values under the label `prod`. In production, the app must use `prod` values where they exist and defaults otherwise. Which `selects` argument should the Python provider use?",
+    "options": [
+      "`[SettingSelector(key_filter=\"app:*\", label_filter=\"\\0\"), SettingSelector(key_filter=\"app:*\", label_filter=\"prod\")]`",
+      "`[SettingSelector(key_filter=\"app:*\", label_filter=\"prod\"), SettingSelector(key_filter=\"app:*\", label_filter=\"\\0\")]`",
+      "`[SettingSelector(key_filter=\"app:*\", label_filter=\"*\")]`, so that every label is loaded in one selector",
+      "`[SettingSelector(key_filter=\"app:*:prod\")]`, so that the label is read from the end of each key"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Selectors load in order, and **later selectors override earlier ones**. Loading the unlabelled defaults first (`\"\\0\"` means no label) and then `prod` gives production values where they exist and defaults elsewhere.\n\n- Loading `prod` first lets the defaults override the production values.\n- A wildcard label loads every label, including other environments, with no guaranteed winner.\n- Labels are separate from keys; they aren't part of the key name.",
+    "references": [
+      {
+        "title": "Keys and values in Azure App Configuration",
+        "url": "https://learn.microsoft.com/azure/azure-app-configuration/concept-key-value"
+      },
+      {
+        "title": "Quickstart: Python configuration provider for Azure App Configuration",
+        "url": "https://learn.microsoft.com/azure/azure-app-configuration/quickstart-python-provider"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "4.1 App Configuration and Key Vault references",
+    "type": "single",
+    "prompt": "An app loads settings with `load(endpoint=..., credential=credential, selects=[...])`. One key-value is a Key Vault reference to `db-password`. Loading fails when the provider reaches that reference. The app's identity has App Configuration Data Reader on the store and Key Vault Secrets User on the vault. What should you do?",
+    "options": [
+      "Pass `keyvault_credential=credential` to `load` so that the provider can resolve Key Vault references",
+      "Assign the identity App Configuration Data Owner so that it can read the referenced secret values",
+      "Replace the reference with the secret's value in App Configuration so that no vault call is needed",
+      "Add `refresh_on=[WatchKey(\"app:db:password\")]` so that the provider loads the secret after start-up"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The provider resolves **Key Vault references** only when it has a credential for Key Vault, passed as **`keyvault_credential`**. It then reads the secret and returns its value.\n\n- Data Owner writes key-values in the store; the secret is still in Key Vault.\n- Secrets belong in Key Vault, not as App Configuration values.\n- `refresh_on` controls dynamic refresh, not how references are resolved.",
+    "references": [
+      {
+        "title": "Keys and values in Azure App Configuration",
+        "url": "https://learn.microsoft.com/azure/azure-app-configuration/concept-key-value"
+      },
+      {
+        "title": "Quickstart: Python configuration provider for Azure App Configuration",
+        "url": "https://learn.microsoft.com/azure/azure-app-configuration/quickstart-python-provider"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "4.2 Azure Monitor OpenTelemetry Distro",
+    "type": "single",
+    "prompt": "A Flask service sends telemetry to Application Insights with the Azure Monitor OpenTelemetry Distro. Logs and outgoing dependency calls appear, but no incoming requests are recorded. The code starts like this:\n\n```python\nfrom flask import Flask\napp = Flask(__name__)\nfrom azure.monitor.opentelemetry import configure_azure_monitor\nconfigure_azure_monitor()\n```\n\nWhat should you change?",
+    "options": [
+      "Call `configure_azure_monitor()` before Flask is imported and the app is created",
+      "Pass `sampling_ratio=1.0` to `configure_azure_monitor()` to keep every request",
+      "Set `OTEL_SERVICE_NAME` so that the requests are reported under a role name",
+      "Install the classic Application Insights SDK to record the incoming requests"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Call `configure_azure_monitor()` **as early as possible**, before the web framework is imported, so that its instrumentation can hook into Flask and record incoming requests.\n\n- Sampling drops some traces; it doesn't explain a total absence of requests while other telemetry arrives.\n- The role name labels telemetry; it doesn't turn on instrumentation.\n- The classic Application Insights SDKs are legacy; new Python code uses OpenTelemetry with the Distro.\n\nNew apps can also use the newer Microsoft OpenTelemetry Distro (`use_microsoft_opentelemetry`); the rule to initialise it early is the same.",
+    "references": [
+      {
+        "title": "Enable Azure Monitor OpenTelemetry",
+        "url": "https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-enable"
+      },
+      {
+        "title": "Azure Monitor OpenTelemetry Distro client library for Python",
+        "url": "https://learn.microsoft.com/python/api/overview/azure/monitor-opentelemetry-readme"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "4.2 Cloud role names",
+    "type": "single",
+    "prompt": "Three Python services, `web`, `search-api` and `embedder`, send telemetry to one Application Insights resource with the Azure Monitor OpenTelemetry Distro. On the application map they can't be told apart. What should you do?",
+    "options": [
+      "Set `OTEL_SERVICE_NAME` in each service so that it reports its own cloud role name",
+      "Give each service its own Application Insights connection string and resource",
+      "Add a custom span attribute `service=<name>` at the start of every request span",
+      "Set `sampling_ratio` to a different value in each service so that traffic differs"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The **cloud role name** comes from the `service.name` resource attribute, which you set with **`OTEL_SERVICE_NAME`**. Each service then appears as its own node on the application map.\n\n- Separate resources split the data and break the end-to-end view of one transaction.\n- A span attribute doesn't set the role name that the map groups by.\n- Sampling controls volume, not identity.",
+    "references": [
+      {
+        "title": "Configure Azure Monitor OpenTelemetry",
+        "url": "https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-configuration"
+      },
+      {
+        "title": "Application Map in Application Insights",
+        "url": "https://learn.microsoft.com/azure/azure-monitor/app/app-map"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "4.2 Custom spans",
+    "type": "single",
+    "prompt": "A search function makes an embedding call and a database query. You want both calls to appear as children of one span named `embed-and-search`, with an attribute that records how many results were returned. Which code should you use?",
+    "options": [
+      "```python\nwith tracer.start_as_current_span(\"embed-and-search\") as span:\n    results = run_query(embed(q))\n    span.set_attribute(\"search.results\", len(results))\n```",
+      "```python\nspan = tracer.start_span(\"embed-and-search\")\nspan.end()\nresults = run_query(embed(q))\nspan.set_attribute(\"search.results\", len(results))\n```",
+      "```python\nwith tracer.start_as_current_span(\"embed-and-search\") as span:\n    span.set_attribute(\"search.results\", 0)\nresults = run_query(embed(q))\n```",
+      "```python\nlogger.info(\"embed-and-search\", extra={\"search.results\": 0})\nresults = run_query(embed(q))\nlogger.info(\"done\", extra={\"count\": len(results)})\n```"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`start_as_current_span` makes the span **current**, so calls made inside the `with` block become its children, and `set_attribute` records the result count on it.\n\n- Ending the span before the calls means they aren't its children, and attributes set after `end()` are ignored.\n- Running the calls after the `with` block also leaves them outside the span.\n- Log records are exported as traces (log entries), not as a parent span for the calls.",
+    "references": [
+      {
+        "title": "Add and modify Azure Monitor OpenTelemetry",
+        "url": "https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-add-modify"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "4.2 KQL for latency",
+    "type": "single",
+    "prompt": "Users report that an API feels slow since a release, but its average duration looks normal. In Application Insights, you need a chart of the median and the slow tail of request durations for `search-api` over the last hour, in five-minute buckets. Which query should you run?",
+    "options": [
+      "`requests | where timestamp > ago(1h) and cloud_RoleName == \"search-api\" | summarize percentiles(duration, 50, 95, 99) by bin(timestamp, 5m) | render timechart`",
+      "`requests | where timestamp > ago(1h) and cloud_RoleName == \"search-api\" | summarize avg(duration), max(duration) by bin(timestamp, 1h) | render timechart`",
+      "`requests | where timestamp > ago(1h) and cloud_RoleName == \"search-api\" | top 5 by duration desc | project timestamp, name, duration | render timechart`",
+      "`dependencies | where timestamp > ago(1h) and cloud_RoleName == \"search-api\" | summarize percentiles(duration, 50, 95) by name | render timechart`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`percentiles(duration, 50, 95, 99)` shows the median and the slow tail, and `by bin(timestamp, 5m)` groups rows into five-minute buckets for `render timechart`.\n\n- Averages hide the tail, and one-hour bins give a single point for the last hour.\n- `top 5` lists individual slow requests, not a trend.\n- The `dependencies` table holds outgoing calls, not the API's own request durations, and grouping by name gives no time axis.",
+    "references": [
+      {
+        "title": "percentile(), percentiles() aggregation functions",
+        "url": "https://learn.microsoft.com/azure/data-explorer/kusto/query/percentiles-aggregation-function"
+      },
+      {
+        "title": "summarize operator",
+        "url": "https://learn.microsoft.com/azure/data-explorer/kusto/query/summarize-operator"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "4.2 Correlating telemetry with KQL",
+    "type": "single",
+    "prompt": "Some requests to an API fail. You want to know which outgoing dependency calls (target, name and success) occurred in the same operations as those failed requests over the last hour. Which approach should you use in Application Insights Logs?",
+    "options": [
+      "Filter both `requests` and `dependencies` to the last hour, then `join kind=inner` on `operation_Id`",
+      "Filter `requests` to the failed ones, then `union` the result with the whole `dependencies` table",
+      "Filter both `requests` and `dependencies` to the last hour, then `join kind=inner` on `cloud_RoleName`",
+      "Filter `dependencies` to failed calls only, then `summarize count()` by `target` and `resultCode`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "All telemetry of one distributed operation shares an **`operation_Id`** (the trace ID). Joining failed requests to dependencies on `operation_Id`, after filtering both sides by time, shows which dependencies were involved.\n\n- `union` stacks rows from both tables without relating them.\n- `cloud_RoleName` identifies a service, so the join would match unrelated operations.\n- Counting failed dependencies doesn't tie them to the failed requests, and a failed request may follow a successful but slow dependency.",
+    "references": [
+      {
+        "title": "join operator",
+        "url": "https://learn.microsoft.com/azure/data-explorer/kusto/query/join-operator"
+      },
+      {
+        "title": "Azure Monitor OpenTelemetry overview",
+        "url": "https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-overview"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "4.2 Workspace table names",
+    "type": "multiple",
+    "prompt": "Your Application Insights resource is workspace-based. You write a query directly in the Log Analytics workspace to list failed requests and the exceptions they raised. Which two tables should the query use? (Choose two.)",
+    "options": [
+      "`AppRequests`",
+      "`AppExceptions`",
+      "`requests`",
+      "`ContainerLogV2`",
+      "`AzureDiagnostics`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "In the Log Analytics workspace, Application Insights data is in tables such as **`AppRequests`** and **`AppExceptions`** (with columns such as `TimeGenerated`, `Success` and `OperationId`).\n\n- `requests` is the table name when you query from the Application Insights resource, not from the workspace.\n- `ContainerLogV2` holds container output collected by Container insights.\n- `AzureDiagnostics` holds resource logs sent by diagnostic settings, not application telemetry.",
+    "references": [
+      {
+        "title": "Create a workspace-based Application Insights resource",
+        "url": "https://learn.microsoft.com/azure/azure-monitor/app/create-workspace-resource"
+      },
+      {
+        "title": "Log queries in Azure Monitor",
+        "url": "https://learn.microsoft.com/azure/azure-monitor/logs/log-query-overview"
+      }
+    ],
+    "exam": 1
+  }
+]

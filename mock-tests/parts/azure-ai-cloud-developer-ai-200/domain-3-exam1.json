@@ -1,0 +1,290 @@
+[
+  {
+    "objective": "3.1 Service Bus tiers and topics",
+    "type": "single",
+    "prompt": "An order service publishes each order once. Billing, shipping and fraud services each need their own copy, and shipping should receive only some orders. The team created a Service Bus namespace on the Basic tier with one queue. What should you do?",
+    "options": [
+      "Use a namespace on the Standard tier with a topic and one subscription per service, with filters where needed",
+      "Keep the Basic namespace and create three queues, and have the order service send every order three times",
+      "Keep the Basic namespace and use sessions on the queue so that each service receives its own session of orders",
+      "Use a namespace on the Basic tier with auto-forwarding from the queue to the three services' separate queues"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Publish-subscribe with a copy per consumer is a **topic with subscriptions**, each with its own filter rules. Topics need the **Standard** or Premium tier; Basic has queues only.\n\n- Sending three times couples the publisher to every consumer and multiplies failures.\n- Basic doesn't support sessions, and sessions group related messages for one receiver rather than copying them.\n- Basic doesn't support auto-forwarding, and forwarding moves a message rather than copying it.",
+    "references": [
+      {
+        "title": "Service Bus queues, topics and subscriptions",
+        "url": "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-queues-topics-subscriptions"
+      },
+      {
+        "title": "What is Azure Service Bus?",
+        "url": "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-messaging-overview"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.1 Subscription rules",
+    "type": "single",
+    "prompt": "You add a correlation filter rule `region = 'eu'` to the `shipping-eu` subscription on the `orders` topic. Messages with other regions still arrive in `shipping-eu`. What is the most likely cause?",
+    "options": [
+      "The subscription still has its `$Default` rule with a true filter, which matches every message",
+      "Correlation filters compare only system properties, so `region` must be put in the message body",
+      "Correlation filters are evaluated only on Premium namespaces, so the rule is ignored on Standard",
+      "The rule needs a SQL action `SET region = 'eu'` before the correlation filter can match anything"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A new subscription gets a rule named **`$Default`** with a **TrueFilter**. A message enters the subscription if any rule matches, so you delete `$Default` when you add your own rules.\n\n- Correlation filters can match application properties such as `region`.\n- Filters work on Standard and Premium.\n- Actions change properties of the copy that enters the subscription; they aren't needed for a filter to match.",
+    "references": [
+      {
+        "title": "Service Bus topic filters and actions",
+        "url": "https://learn.microsoft.com/azure/service-bus-messaging/topic-filters"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.1 Peek-lock and lock renewal",
+    "type": "single",
+    "prompt": "A worker receives Service Bus messages in peek-lock mode and summarises long documents, which can take several minutes. Some documents are summarised twice by different workers, and their delivery counts keep rising. What should you do?",
+    "options": [
+      "Pass an `AutoLockRenewer` to the receiver so that the lock is renewed while processing runs",
+      "Switch the receiver to `RECEIVE_AND_DELETE` mode so that no other worker gets the message",
+      "Call `abandon_message` as soon as processing starts so that the message is not redelivered",
+      "Enable duplicate detection on the queue so that the second delivery of the message is dropped"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "In peek-lock mode, the message is hidden only for the **lock duration**. When processing takes longer, the lock expires, the delivery count rises and another worker gets the message. **`AutoLockRenewer`** renews the lock while the work runs.\n\n- Receive-and-delete removes the message on delivery, so a crash would lose it.\n- `abandon_message` releases the lock immediately, making redelivery more likely.\n- Duplicate detection drops repeated **sends** with the same `message_id`; it doesn't stop redelivery of one message.",
+    "references": [
+      {
+        "title": "Message transfers, locks and settlement",
+        "url": "https://learn.microsoft.com/azure/service-bus-messaging/message-transfers-locks-settlement"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.1 Dead-letter queues",
+    "type": "single",
+    "prompt": "A malformed message in the `jobs` queue fails every time a worker processes it. After several attempts it disappears from the queue. You need to read such messages and see why they were removed. Which code should you use?",
+    "options": [
+      "```python\nreceiver = client.get_queue_receiver(\n    queue_name=\"jobs\", sub_queue=ServiceBusSubQueue.DEAD_LETTER)\nfor msg in receiver.receive_messages(max_wait_time=5):\n    print(msg.dead_letter_reason)\n```",
+      "```python\nreceiver = client.get_queue_receiver(\n    queue_name=\"jobs\", receive_mode=ServiceBusReceiveMode.PEEK_LOCK)\nfor msg in receiver.receive_messages(max_wait_time=5):\n    print(msg.dead_letter_reason)\n```",
+      "```python\nreceiver = client.get_queue_receiver(\n    queue_name=\"jobs\", session_id=NEXT_AVAILABLE_SESSION)\nfor msg in receiver.receive_messages(max_wait_time=5):\n    print(msg.delivery_count)\n```",
+      "```python\nreceiver = client.get_queue_receiver(\n    queue_name=\"jobs/$deadletter\", max_wait_time=5)\nfor msg in receiver.receive_deferred_messages([1]):\n    print(msg.delivery_count)\n```"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "When the delivery count passes the queue's max delivery count, the message is moved to the **dead-letter queue** with the reason `MaxDeliveryCountExceeded`. Read it with `sub_queue=ServiceBusSubQueue.DEAD_LETTER` and check `dead_letter_reason`.\n\n- A peek-lock receiver on the main queue no longer sees the message.\n- Sessions group related messages; the queue doesn't use sessions, and dead-lettered messages aren't in a session.\n- The dead-letter path is `<entity>/$deadletterqueue`, and deferred messages are a different feature that needs their sequence numbers.",
+    "references": [
+      {
+        "title": "Overview of Service Bus dead-letter queues",
+        "url": "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-dead-letter-queues"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.1 Event Grid filters",
+    "type": "single",
+    "prompt": "A storage account's Event Grid system topic sends events to an Azure Function. The function must run only when a PDF file is created in the `uploads` container, not for other containers, other file types or deletions. How should you configure the event subscription?",
+    "options": [
+      "Include only `Microsoft.Storage.BlobCreated`, with subject begins with `/blobServices/default/containers/uploads/` and ends with `.pdf`",
+      "Include all event types, with an advanced filter `data.contentType StringIn application/pdf`, and check the container in the function",
+      "Include only `Microsoft.Storage.BlobCreated`, and publish the PDF events to a custom topic that has no filters on its subscription",
+      "Include only `Microsoft.Storage.BlobCreated`, with subject begins with `uploads` and an advanced filter `data.url StringContains pdf`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Filters live on the **event subscription**: an **included event type** limits it to `BlobCreated`, and **subject begins with** the container path and **ends with** `.pdf` limits it to PDFs in `uploads`.\n\n- Including all event types also delivers deletions, and moving the container check into code wastes invocations.\n- A custom topic adds a publisher you must write, and applies no filter at all.\n- The blob subject starts with `/blobServices/default/containers/`, so a prefix of `uploads` never matches.",
+    "references": [
+      {
+        "title": "Understand event filtering for Event Grid subscriptions",
+        "url": "https://learn.microsoft.com/azure/event-grid/event-filtering"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.1 Event Grid dead-lettering",
+    "type": "multiple",
+    "prompt": "A webhook handles events from an Event Grid custom topic. During long outages, events that run out of delivery attempts are lost. Undeliverable events must be kept for later replay, and no storage key may be stored anywhere. The topic has a system-assigned managed identity. Which two actions should you perform? (Choose two.)",
+    "options": [
+      "Set a dead-letter destination on the event subscription that points to a Blob Storage container",
+      "Give the topic's managed identity Storage Blob Data Contributor on the dead-letter storage account",
+      "Raise the event subscription's maximum delivery attempts to 100 so that the retries never run out",
+      "Change the event subscription's delivery schema to the Event Grid schema to turn on dead-lettering",
+      "Enable duplicate detection on the custom topic so that retried events are stored only one time"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Without a **dead-letter destination**, an event that runs out of attempts or time is dropped. Pointing the subscription at a **Blob Storage container** keeps it, and Event Grid can write there with the topic's **managed identity** when that identity has **Storage Blob Data Contributor**.\n\n- Maximum delivery attempts range from 1 to 30, and retries also stop when the event's time-to-live ends.\n- Dead-lettering works with both schemas.\n- Event Grid topics have no duplicate detection setting; that is a Service Bus feature.",
+    "references": [
+      {
+        "title": "Set dead-letter location and retry policy",
+        "url": "https://learn.microsoft.com/azure/event-grid/manage-event-delivery"
+      },
+      {
+        "title": "Event Grid message delivery and retry",
+        "url": "https://learn.microsoft.com/azure/event-grid/delivery-and-retry"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.1 Service Bus message settlement",
+    "type": "single",
+    "prompt": "A worker reads Service Bus messages in peek-lock mode. When a downstream API returns a transient error, the worker should release the message so that it can be retried soon, by this worker or another one. Which call should the worker make?",
+    "options": [
+      "`receiver.abandon_message(msg)`",
+      "`receiver.complete_message(msg)`",
+      "`receiver.defer_message(msg)`",
+      "`receiver.renew_message_lock(msg)`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**`abandon_message`** releases the lock, so the message becomes available again and its delivery count goes up. If it keeps failing, it is dead-lettered after the max delivery count.\n\n- `complete_message` removes the message as if the work were done.\n- `defer_message` sets the message aside; it can be read only by its sequence number with `receive_deferred_messages`.\n- Renewing the lock keeps the message with this worker instead of releasing it.",
+    "references": [
+      {
+        "title": "Message transfers, locks and settlement",
+        "url": "https://learn.microsoft.com/azure/service-bus-messaging/message-transfers-locks-settlement"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.2 Triggers and bindings",
+    "type": "single",
+    "prompt": "A Python function, written with the v2 programming model, is triggered by a Service Bus queue and must save each order as a document in Azure Cosmos DB with an output binding:\n\n```python\n@app.service_bus_queue_trigger(arg_name=\"msg\", queue_name=\"orders\", connection=\"ServiceBus\")\n@app.cosmos_db_output(arg_name=\"doc\", database_name=\"shop\",\n                      container_name=\"orders\", connection=\"CosmosDB\")\ndef save_order(msg: func.ServiceBusMessage, doc: func.Out[func.Document]):\n    order = json.loads(msg.get_body().decode(\"utf-8\"))\n    # write the order here\n```\n\nWhich line should replace the comment?",
+    "options": [
+      "`doc.set(func.Document.from_dict(order))`",
+      "`return func.Document.from_dict(order)`",
+      "`doc.append(func.Document.from_dict(order))`",
+      "`doc = func.Document.from_dict(order)`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "An output binding declared as `func.Out[T]` is written by calling **`.set(value)`** once; the host writes the document after the function returns.\n\n- The function's return value isn't bound to the `doc` parameter, so returning the document writes nothing.\n- `func.Out` has no `append` method.\n- Assigning to `doc` only rebinds the local name; the host never sees the value.",
+    "references": [
+      {
+        "title": "Azure Functions Python developer guide",
+        "url": "https://learn.microsoft.com/azure/azure-functions/functions-reference-python"
+      },
+      {
+        "title": "Azure Functions triggers and bindings concepts",
+        "url": "https://learn.microsoft.com/azure/azure-functions/functions-triggers-bindings"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.2 Securing HTTP functions",
+    "type": "single",
+    "prompt": "An HTTP-triggered function uses `func.AuthLevel.FUNCTION`, and a mobile app calls it with a function key. A review finds that the API can't tell which user made each request, and the key is embedded in the app. Users must sign in with Microsoft Entra ID. What should you do?",
+    "options": [
+      "Turn on App Service authentication with Microsoft Entra ID and read the user from the `X-MS-CLIENT-PRINCIPAL` header",
+      "Change the function to `func.AuthLevel.ADMIN` and give each mobile user a copy of the master key for their device",
+      "Create a separate function key for each user and look up the user from the key in the `x-functions-key` header",
+      "Add the mobile app's domain to the function app's CORS allowed origins and reject requests from other origins"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Function, admin and anonymous levels control **keys**, which are shared secrets, not user identity. **App Service authentication** (Easy Auth) with Microsoft Entra ID validates the user's token before your code runs, and the function reads the user from `X-MS-CLIENT-PRINCIPAL`.\n\n- The master key must never be given to clients.\n- Per-user keys are still shared secrets embedded in the app, with no sign-in.\n- CORS affects browsers only and is not authentication.",
+    "references": [
+      {
+        "title": "Authentication and authorization in Azure App Service and Azure Functions",
+        "url": "https://learn.microsoft.com/azure/app-service/overview-authentication-authorization"
+      },
+      {
+        "title": "Azure Functions HTTP trigger",
+        "url": "https://learn.microsoft.com/azure/azure-functions/functions-bindings-http-webhook-trigger"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.2 Hosting plans",
+    "type": "single",
+    "prompt": "A new Python function app processes Service Bus messages. It must scale to zero overnight to save cost, scale out quickly in bursts, and reach a Service Bus namespace that allows only private network access through virtual network integration. Which hosting plan should you choose?",
+    "options": [
+      "Flex Consumption, which scales to zero and supports virtual network integration",
+      "Linux Consumption, which scales to zero and gets the newest language versions first",
+      "Premium, which scales to zero overnight and keeps pre-warmed instances for bursts",
+      "Dedicated, which scales to zero when the App Service plan's instances are idle"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Flex Consumption** is the recommended serverless plan: it scales to zero, scales out fast with per-function scaling, and supports **virtual network integration**.\n\n- Linux Consumption retires on 30 September 2028 and gets no new features or language versions.\n- Premium never scales to zero; it keeps at least one instance running.\n- A Dedicated plan runs on instances you pay for whether or not functions run.",
+    "references": [
+      {
+        "title": "Azure Functions Flex Consumption plan hosting",
+        "url": "https://learn.microsoft.com/azure/azure-functions/flex-consumption-plan"
+      },
+      {
+        "title": "Azure Functions hosting options",
+        "url": "https://learn.microsoft.com/azure/azure-functions/functions-scale"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.2 Timer triggers",
+    "type": "single",
+    "prompt": "A clean-up function must run every 15 minutes. Which decorator should you use in the Python v2 programming model?",
+    "options": [
+      "`@app.timer_trigger(arg_name=\"timer\", schedule=\"0 */15 * * * *\")`",
+      "`@app.timer_trigger(arg_name=\"timer\", schedule=\"*/15 * * * *\")`",
+      "`@app.timer_trigger(arg_name=\"timer\", schedule=\"15 * * * * *\")`",
+      "`@app.timer_trigger(arg_name=\"timer\", schedule=\"0 0 */15 * * *\")`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The timer trigger uses an **NCRONTAB** expression with **six fields**, starting with seconds: `{second} {minute} {hour} {day} {month} {day-of-week}`. `0 */15 * * * *` runs at second 0 of every fifteenth minute.\n\n- The five-field form is standard cron, without the seconds field that NCRONTAB expects.\n- `15 * * * * *` runs at second 15 of every minute.\n- `0 0 */15 * * *` runs every 15 hours.",
+    "references": [
+      {
+        "title": "Timer trigger for Azure Functions",
+        "url": "https://learn.microsoft.com/azure/azure-functions/functions-bindings-timer"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "3.2 Identity-based connections",
+    "type": "multiple",
+    "prompt": "A function app's Service Bus trigger uses `connection=\"ServiceBus\"`. The app setting `ServiceBus__fullyQualifiedNamespace` is set to `sb-demo.servicebus.windows.net`. The app has two user-assigned managed identities, and the one that should be used has the Azure Service Bus Data Receiver role. The trigger fails to authenticate. Which two app settings should you add? (Choose two.)",
+    "options": [
+      "`ServiceBus__credential` set to `managedidentity`",
+      "`ServiceBus__clientId` set to the identity's client ID",
+      "`ServiceBus__connectionString` set to a SAS connection string",
+      "`AZURE_CLIENT_SECRET` set to a secret for the user-assigned identity",
+      "`ServiceBus__accountEndpoint` set to the namespace's HTTPS endpoint"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "For an identity-based connection with a **user-assigned** identity, add `<CONNECTION>__credential=managedidentity` and `<CONNECTION>__clientId` with that identity's client ID, alongside `__fullyQualifiedNamespace`.\n\n- A SAS connection string brings back the secret that identity-based connections avoid.\n- Managed identities have no client secret.\n- `__accountEndpoint` is the suffix used by Cosmos DB, not Service Bus.",
+    "references": [
+      {
+        "title": "Azure Functions developer guide (connections)",
+        "url": "https://learn.microsoft.com/azure/azure-functions/functions-reference"
+      }
+    ],
+    "exam": 1
+  }
+]
