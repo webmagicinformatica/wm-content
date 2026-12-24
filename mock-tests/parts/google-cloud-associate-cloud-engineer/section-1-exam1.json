@@ -1,0 +1,236 @@
+[
+  {
+    "exam": 1,
+    "objective": "1.1 Creating a resource hierarchy",
+    "type": "single",
+    "prompt": "A company has three business units. Each unit runs separate development and production projects, and the security team must apply different IAM policies to each unit while keeping some policies common to the whole company. How should you structure the resource hierarchy?",
+    "options": [
+      "One folder per business unit under the organization, with each unit's projects inside its folder",
+      "One project per business unit, with development and production separated by labels",
+      "One organization per business unit, linked to a shared billing account",
+      "All projects directly under the organization, with IAM conditions on project names"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Folders group projects so that IAM and organization policies set on a folder are inherited by every project inside it, while policies set on the organization still apply to everything. Separating environments with labels inside one project does not isolate IAM, quotas or billing. Several organizations would make company-wide policies impossible to set in one place. IAM conditions on names work but are fragile and hard to audit compared with folders.",
+    "references": [
+      {
+        "title": "Resource hierarchy",
+        "url": "https://cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 Applying organizational policies to the resource hierarchy",
+    "type": "single",
+    "prompt": "Your security team requires that no Compute Engine VM in the company can have an external IP address, except in one folder used for a public lab. What is the most manageable way to enforce this?",
+    "options": [
+      "Enforce the `compute.vmExternalIpAccess` constraint at the organization and override it on the lab folder",
+      "Create a firewall rule in every VPC network that denies ingress from 0.0.0.0/0",
+      "Remove the Compute Admin role from every user outside the lab folder",
+      "Add a deny policy at the organization for the `compute.instances.create` permission"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Organization policy constraints restrict how resources can be configured, are inherited down the hierarchy and can be overridden on a lower node such as a folder. `compute.vmExternalIpAccess` controls which VMs may have external IP addresses. A firewall rule blocks traffic but still lets VMs get external addresses. Removing Compute Admin or denying instance creation would stop people creating VMs at all, not only VMs with external IPs.",
+    "references": [
+      {
+        "title": "Introduction to the Organization Policy Service",
+        "url": "https://cloud.google.com/resource-manager/docs/organization-policy/overview"
+      },
+      {
+        "title": "Understanding hierarchy evaluation",
+        "url": "https://cloud.google.com/resource-manager/docs/organization-policy/understanding-hierarchy"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 Granting members IAM roles within a project",
+    "type": "single",
+    "prompt": "A team of 12 analysts needs read access to BigQuery datasets in one project, and people join and leave the team every month. How should you grant access with the least ongoing effort?",
+    "options": [
+      "Grant BigQuery Data Viewer on the project to a Google group that contains the analysts",
+      "Grant BigQuery Data Viewer on the project to each analyst's user account",
+      "Grant the Viewer basic role on the project to each analyst's user account",
+      "Create a service account with BigQuery Data Viewer and share its key with the team"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Granting a role to a group means membership changes happen in the group, with no change to the IAM policy. BigQuery Data Viewer is a predefined role scoped to the job, which follows least privilege. Granting to each user works but needs a policy change every time someone joins or leaves. The Viewer basic role is much broader than needed, and sharing a service account key removes accountability and creates a long-lived credential.",
+    "references": [
+      {
+        "title": "Manage access to projects, folders and organizations",
+        "url": "https://cloud.google.com/iam/docs/granting-changing-revoking-access"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 Enabling APIs within projects",
+    "type": "single",
+    "prompt": "A new team member runs `gcloud compute instances list` in a freshly created project and gets an error saying the API has not been used in the project or is disabled. What should they do?",
+    "options": [
+      "Run `gcloud services enable compute.googleapis.com` in the project",
+      "Run `gcloud auth application-default login` to refresh their credentials",
+      "Ask a billing administrator to raise the project's Compute Engine quota",
+      "Run `gcloud components install compute` to add the missing command group"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Most Google Cloud services must be enabled in a project before their APIs can be called, and `gcloud services enable` turns them on. Enabling Compute Engine also needs a billing account linked to the project. Application Default Credentials are for client libraries in your code and do not affect an API that is disabled. Quotas apply only after an API is enabled, and the compute command group is part of the core gcloud CLI.",
+    "references": [
+      {
+        "title": "Enabling and disabling services",
+        "url": "https://cloud.google.com/service-usage/docs/enable-disable"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 Assessing quotas and requesting increases",
+    "type": "single",
+    "prompt": "A project needs to run 200 vCPUs of N2 machines in `europe-west1` for a batch job next week, but the current regional quota is 24 vCPUs. What should you do?",
+    "options": [
+      "Check the quota on the Quotas and system limits page and submit a quota increase request for that region",
+      "Create the VMs anyway, because Compute Engine raises regional quotas automatically when a job starts",
+      "Spread the VMs across several regions so that each region stays under its 24 vCPU quota",
+      "Open a billing support case to raise the project's monthly spending limit"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Quotas limit how much of a resource a project can use per region or globally, and you can view them and request an adjustment from the Quotas and system limits page or with the Cloud Quotas API. Requests can take time to approve, so you make them before the job. Compute Engine does not raise quotas on demand when you create VMs. Splitting a batch job across regions adds latency and complexity and may still fail, and there is no monthly spending limit that controls vCPU quota.",
+    "references": [
+      {
+        "title": "View and manage quotas",
+        "url": "https://cloud.google.com/docs/quotas/view-manage"
+      },
+      {
+        "title": "Request a quota adjustment",
+        "url": "https://cloud.google.com/docs/quotas/help/request_increase"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.2 Establishing billing budgets and alerts",
+    "type": "single",
+    "prompt": "Finance wants an email when a project's monthly spend reaches 50%, 90% and 100% of US$500, and a Cloud Run function must stop non-essential services when spend passes the budget. Which configuration meets both needs?",
+    "options": [
+      "A Cloud Billing budget with three threshold rules and a Pub/Sub topic connected for programmatic notifications",
+      "A Cloud Monitoring alerting policy on the billing metric with a webhook to the function",
+      "A Cloud Billing budget with three threshold rules and a cap that stops billing at 100%",
+      "A BigQuery billing export with a scheduled query that emails finance each morning"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A budget can send email alerts at percentage thresholds and publish notifications to a Pub/Sub topic, which a function can subscribe to and act on. Budgets don't cap spending on their own, so automated action is how you respond. There is no standard monitoring metric for project spend to alert on in this way. A daily export query is slow and isn't connected to any automatic action.",
+    "references": [
+      {
+        "title": "Create, edit or delete budgets and budget alerts",
+        "url": "https://cloud.google.com/billing/docs/how-to/budgets"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.2 Setting up billing exports",
+    "type": "single",
+    "prompt": "Your finance team wants to analyse Google Cloud costs by project and label with SQL, including costs from before today. What should you set up, and what should you tell them?",
+    "options": [
+      "Billing export to BigQuery, explaining that it includes little history: at most the current and previous month",
+      "Billing export to Cloud Storage as CSV files, explaining that it includes the full history of the account",
+      "A Cloud Asset Inventory export to BigQuery, explaining that it includes the cost of each resource",
+      "Billing export to BigQuery, explaining that it backfills all costs since the billing account was created"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Cloud Billing export to BigQuery writes detailed cost data, including project and label information, into a dataset you can query with SQL. Data is exported from when export is enabled, with backfill only of the current and previous month for US or EU multi-region datasets and none for regional datasets, so turning it on early is important. File export to Cloud Storage is no longer a supported option for new setups. Cloud Asset Inventory records resource metadata, not costs.",
+    "references": [
+      {
+        "title": "Export Cloud Billing data to BigQuery",
+        "url": "https://cloud.google.com/billing/docs/how-to/export-data-bigquery"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 Configuring Workforce Identity Federation",
+    "type": "single",
+    "prompt": "A company uses Microsoft Entra ID for all employee sign-ins and does not want to synchronise users into Cloud Identity. Engineers must use the Google Cloud console and gcloud with their Entra ID accounts. What should you configure?",
+    "options": [
+      "A workforce identity pool with an OIDC or SAML provider for Entra ID, then grant IAM roles to the pool's principals",
+      "A workload identity pool with an Entra ID provider, then grant IAM roles to its service accounts",
+      "Google Cloud Directory Sync to copy the Entra ID users into Cloud Identity every hour",
+      "A service account per engineer, with keys distributed through the company's Entra ID portal"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Workforce Identity Federation lets people from an external identity provider sign in to Google Cloud without user accounts in Cloud Identity, and IAM roles are granted to principal identifiers from the workforce pool. Workload Identity Federation is for workloads such as CI jobs, not for people signing in to the console. Directory Sync copies users into Cloud Identity, which the company wants to avoid. Per-person service account keys are a security risk and are not how people should sign in.",
+    "references": [
+      {
+        "title": "Workforce Identity Federation",
+        "url": "https://cloud.google.com/iam/docs/workforce-identity-federation"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 Configuring Cloud Asset Inventory and using Gemini Cloud Assist to analyze resources",
+    "type": "multiple",
+    "prompt": "An auditor asks for a list of every Cloud Storage bucket in the organization that has a public IAM binding. What is the fastest way to get it? (Choose two.)",
+    "options": [
+      "Run `gcloud asset search-all-iam-policies` at the organization scope with a query for `allUsers` or `allAuthenticatedUsers`",
+      "Ask Gemini Cloud Assist in the console to find buckets with public access and check the results it links to",
+      "Run `gcloud storage buckets describe` in each project, one bucket at a time",
+      "Export the organization's billing data to BigQuery and filter on Cloud Storage SKUs",
+      "Open the IAM page of each project and look for the Storage Object Viewer role"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Cloud Asset Inventory can search IAM policies across an organization, folder or project, so one search finds bindings for `allUsers` and `allAuthenticatedUsers`. Gemini Cloud Assist can analyse resources in natural language and points you to the matching resources, which you should still check. Describing each bucket or reading each project's IAM page is slow and misses bucket-level bindings. Billing data contains costs, not IAM policies.",
+    "references": [
+      {
+        "title": "Cloud Asset Inventory overview",
+        "url": "https://cloud.google.com/asset-inventory/docs/overview"
+      },
+      {
+        "title": "Gemini Cloud Assist overview",
+        "url": "https://cloud.google.com/cloud-assist/overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "1.1 Verifying product availability across geographical locations",
+    "type": "single",
+    "prompt": "You plan to deploy a service that uses a specific GPU type in a European region. Before you design the solution, what should you check?",
+    "options": [
+      "The list of zones where that GPU type is available, because accelerators are offered only in some zones",
+      "That the region has at least three zones, because every product is available in every zone of a region",
+      "The region's network latency to the US, because accelerators are served from US data centres",
+      "The billing account's currency, because some regions accept only some currencies"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Products and machine resources, especially GPUs, TPUs and some machine series, are available only in some regions and zones, so you check the documented availability before choosing a location. A region's zone count doesn't tell you which products each zone offers. Accelerators run in the zone where your VM runs, not in a US data centre. A billing account's currency doesn't limit which regions you can use.",
+    "references": [
+      {
+        "title": "Regions and zones",
+        "url": "https://cloud.google.com/compute/docs/regions-zones"
+      }
+    ]
+  }
+]
