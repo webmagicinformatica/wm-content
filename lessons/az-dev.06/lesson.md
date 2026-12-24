@@ -49,7 +49,7 @@ az containerapp update --name orders-worker --resource-group rg-aca \
 The scaler needs permission to read the event source. There are two ways:
 
 - **A secret:** store a connection string as an app secret and map it to the scaler's parameter, for example `--secrets "sb-conn=<connection-string>" --scale-rule-auth "connection=sb-conn"`.
-- **A managed identity:** where the scaler supports it, use `--scale-rule-identity` with `system` or a user-assigned identity's resource ID. Give that identity a role on the source that can read the queue's details; check the scaler documentation for the role it needs. Include the `namespace` in the metadata so KEDA knows where to connect.
+- **A managed identity:** where the scaler supports it, use `--scale-rule-identity` with `system` or a user-assigned identity's resource ID. Give that identity a role that can read the queue's runtime properties; Microsoft's KEDA workload identity guide uses Azure Service Bus Data Owner on the namespace. Check the current documentation for the least-privileged option. Include the `namespace` in the metadata so KEDA knows where to connect.
 
 The scaler's access and the worker's access are separate. The worker code still needs its own role, such as **Azure Service Bus Data Receiver**, to receive and complete messages.
 
@@ -80,7 +80,13 @@ You need an Azure subscription and Cloud Shell (Bash). A Basic Service Bus names
      --secrets "sb-conn=$CONN" --scale-rule-name orders-queue --scale-rule-type azure-servicebus \
      --scale-rule-metadata "queueName=orders" "messageCount=5" --scale-rule-auth "connection=sb-conn"
    ```
-3. Give yourself Azure Service Bus Data Sender on the namespace, run `pip install azure-servicebus azure-identity`, and send 40 messages with this script:
+3. Give yourself Azure Service Bus Data Sender on the namespace:
+   ```bash
+   SB_ID=$(az servicebus namespace show -g rg-keda -n $SB --query id -o tsv)
+   az role assignment create --assignee $(az ad signed-in-user show --query id -o tsv) \
+     --role "Azure Service Bus Data Sender" --scope $SB_ID
+   ```
+   Then run `pip install azure-servicebus azure-identity`, and send 40 messages with this script. If the script returns 401 or 403, wait a few minutes for the role to apply.
    ```python
    from azure.identity import DefaultAzureCredential
    from azure.servicebus import ServiceBusClient, ServiceBusMessage

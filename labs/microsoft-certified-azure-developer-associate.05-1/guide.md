@@ -6,7 +6,7 @@
 
 **Before you start:**
 
-- You need `rg-ai200-labs` and the registry from the ACR Tasks lab with `hello:v2` in it (`ACR=<your registry name>`). If you used the import fallback, use `hello:v1` below and target port 80.
+- You need `rg-ai200-labs` and the registry from the ACR Tasks lab with `hello:v2` in it (`ACR=<your registry name>`). If you used the import fallback, you imported `hello:v2` in the App Service lab; after writing the manifest in step 3, run `sed -i 's/8080/80/g' app.yaml` (this changes the container port, the readiness probe and the target port).
 - Register the provider once: `az provider register -n Microsoft.ContainerService --wait`
 - `kubectl` is already installed in Cloud Shell.
 

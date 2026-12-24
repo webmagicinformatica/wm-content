@@ -86,7 +86,7 @@ You need an Azure subscription and Cloud Shell (Bash). A Basic registry is bille
    az group create --name rg-acr-tasks --location eastus
    az acr create --resource-group rg-acr-tasks --name $ACR --sku Basic
    ```
-2. Import a base image into the registry: `az acr import --name $ACR --source docker.io/library/python:3.12-slim --image base/python:3.12-slim`.
+2. Import a base image into the registry: `az acr import --name $ACR --source docker.io/library/python:3.12-slim --image base/python:3.12-slim` (if you hit Docker Hub limits, add `--username` and `--password <access token>`).
 3. Make a folder with a Dockerfile that builds from your copy:
    ```bash
    mkdir hello && cd hello

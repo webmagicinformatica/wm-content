@@ -88,6 +88,12 @@ az acr build --registry $ACR --image hello:v1 .
 
 The second command fails when it tries to push, with an error that the image is locked or write is disabled. `hello:v1` now always means the same image.
 
+If you used the fallback, test the lock with an import instead; it fails because the tag is write-disabled:
+
+```bash
+az acr import -n $ACR --source mcr.microsoft.com/k8se/quickstart:latest --image hello:v1 --force
+```
+
 ## 6. Import a public image
 
 ```bash

@@ -116,10 +116,11 @@ Without the allow-list entry, `CREATE EXTENSION` fails with an error that the ex
 
 1. Create a Burstable flexible server with public access, and add a firewall rule for your client IP address.
 2. Turn on Microsoft Entra authentication and add yourself as the Entra admin.
-3. Sign in with `az login`, run the `connect()` function above with your own Entra user name as `user`, and run `SELECT current_user`.
-4. Insert three rows with a parameterised `INSERT`, then read them back.
-5. Add `vector` to `azure.extensions` and run `CREATE EXTENSION vector`.
-6. Clean up: delete the resource group so the server stops costing money.
+3. Create the database: `az postgres flexible-server db create -g <rg> -s <server> -d appdb`.
+4. Sign in with `az login`, run the `connect()` function above with your own Entra user name as `user`, and run `SELECT current_user`.
+5. Insert three rows with a parameterised `INSERT`, then read them back.
+6. Add `vector` to `azure.extensions` and run `CREATE EXTENSION vector`.
+7. Clean up: delete the resource group so the server stops costing money.
 
 ## Exam tips
 

@@ -76,7 +76,7 @@ keyword AS (
   SELECT id, row_number() OVER (ORDER BY ts_rank(content_tsv, q) DESC) AS rnk
   FROM chunks, websearch_to_tsquery('english', %(qtext)s) AS q
   WHERE tenant_id = %(tenant)s AND content_tsv @@ q
-  LIMIT 20
+  ORDER BY rnk LIMIT 20
 )
 SELECT coalesce(s.id, k.id) AS id,
        coalesce(1.0 / (60 + s.rnk), 0) + coalesce(1.0 / (60 + k.rnk), 0) AS score
@@ -109,7 +109,7 @@ CREATE POLICY tenant_isolation ON chunks
     USING (tenant_id = current_setting('app.tenant_id')::bigint);
 ```
 
-  The app sets `app.tenant_id` for each transaction with `SELECT set_config('app.tenant_id', %s, true)`. Table owners bypass policies unless you also use `FORCE ROW LEVEL SECURITY`, so the app should connect as a separate role.
+  The app sets `app.tenant_id` for each transaction with `SELECT set_config('app.tenant_id', %s, true)` with `str(tenant_id)`, because `set_config` needs text. Table owners bypass policies unless you also use `FORCE ROW LEVEL SECURITY`, so the app should connect as a separate role.
 - **Prompt with retrieved text only.** Tell the model to answer from the supplied chunks, to say when they don't contain the answer, and to cite chunk or document ids.
 
 ## Try it

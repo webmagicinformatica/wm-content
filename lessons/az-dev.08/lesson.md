@@ -62,7 +62,7 @@ In Log Analytics, the tables are **ContainerAppConsoleLogs_CL** and **ContainerA
 When the app runs but requests fail, test one hop at a time.
 
 1. **Client to ingress.** On Container Apps, ingress must be enabled, external if the client is on the internet, and the **target port** must be the port the app listens on. On AKS, check that the LoadBalancer Service or ingress controller has an external IP.
-2. **Ingress to Service.** The Service's **selector** must match the Pod labels. `kubectl get endpoints web -n shop` lists the Pod addresses behind it. An empty list means the selector matches nothing, or no Pod is ready.
+2. **Ingress to Service.** The Service's **selector** must match the Pod labels. `kubectl get endpoints web -n shop` lists the Pod addresses behind it. An empty list means the selector matches nothing, or no Pod is ready. On Kubernetes 1.33 and later, `kubectl get endpoints` prints a deprecation warning; `kubectl get endpointslices -n shop -l kubernetes.io/service-name=web` shows the same addresses.
 3. **Service to Pod.** The Service `targetPort` must match the container port. `kubectl port-forward -n shop svc/web 8080:80` and `curl http://localhost:8080` test it from your machine.
 4. **Pod to Pod, by name.** Cluster DNS resolves `web.shop.svc.cluster.local`. Test from a temporary Pod.
 5. **Pod to database.** The database name must resolve to the **private endpoint**'s private IP address through a private DNS zone, and **network policies** in the cluster and **network security groups (NSGs)** on the subnet must allow the port.

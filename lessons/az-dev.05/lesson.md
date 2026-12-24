@@ -102,9 +102,9 @@ You need an Azure subscription and Cloud Shell (Bash). The Consumption profile b
      --image mcr.microsoft.com/k8se/quickstart:latest --ingress external --target-port 80 \
      --revision-suffix one
    ```
-3. Switch to multiple mode, then create a second revision by changing an environment variable: `az containerapp update --name web --resource-group rg-aca --set-env-vars COLOR=green --revision-suffix two`.
+3. Switch to multiple mode with `az containerapp revision set-mode --name web --resource-group rg-aca --mode multiple`, then create a second revision by changing an environment variable: `az containerapp update --name web --resource-group rg-aca --set-env-vars COLOR=green --revision-suffix two`.
 4. Split traffic: `az containerapp ingress traffic set --name web --resource-group rg-aca --revision-weight web--one=50 web--two=50`.
-5. Add a label to `web--two` and list the revisions: `az containerapp revision list --name web --resource-group rg-aca -o table`.
+5. Add a label to `web--two` with `az containerapp revision label add --name web --resource-group rg-aca --label staging --revision web--two`, and list the revisions: `az containerapp revision list --name web --resource-group rg-aca -o table`.
 6. Clean up: `az group delete --name rg-aca --yes`.
 
 ## Exam tips

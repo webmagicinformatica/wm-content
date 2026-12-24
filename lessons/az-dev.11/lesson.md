@@ -1,17 +1,10 @@
 # Vector search in Azure Cosmos DB for NoSQL: vector policies, indexes and VectorDistance
 
-A support assistant must answer "How do I reset my device?" from your help articles, which already live in Azure Cosmos DB for NoSQL with their category, tenant and update date. You could copy everything into a separate vector database. Or you can store each article's embedding next to the article itself and search it in the same container. This page shows the second way: the account setting, the two container policies, how to store vectors, and the query that finds nearest neighbours.
+A support assistant must answer "How do I reset my device?" from your help articles, which already live in Azure Cosmos DB for NoSQL with their category, tenant and update date. You could copy everything into a separate vector database. Or you can store each article's embedding next to the article itself and search it in the same container. This page shows the second way: the account setup, the two container policies, how to store vectors, and the query that finds nearest neighbours.
 
 ## Turn on vector search
 
-Vector search is an account capability. Turn it on in the portal (**Settings > Features > Vector Search for NoSQL API**) or with the CLI:
-
-```bash
-az cosmosdb update --resource-group rg-data --name my-account \
-  --capabilities EnableNoSQLVectorSearch
-```
-
-It can take a little while to apply. Containers that use vectors are created after that.
+Vector search is on by default for Azure Cosmos DB for NoSQL accounts: there is no feature to register and no account capability to turn on. Older guides and accounts used the `EnableNoSQLVectorSearch` capability. What you need is a vector embedding policy on the container, and usually a vector index.
 
 ## The vector embedding policy
 
@@ -20,11 +13,11 @@ The container's **vector embedding policy** tells Cosmos DB where vectors live a
 | Setting | Values |
 |---|---|
 | `path` | The property that holds the vector, such as `/embedding` |
-| `dataType` | `float32` (the usual choice), `int8` or `uint8` |
+| `dataType` | `float32` (the usual choice), `float16` (half the storage, slightly less accuracy), `int8` or `uint8` |
 | `dimensions` | The length of the vector; it must match the embedding model |
 | `distanceFunction` | `cosine`, `dotproduct` or `euclidean` |
 
-The policy is set **when the container is created**. The dimensions and the distance function must match the embeddings model you use: `text-embedding-3-small`, for example, returns 1,536 dimensions by default. If you change models, plan a new container and a re-embedding job.
+The dimensions and the distance function must match the embeddings model you use: `text-embedding-3-small`, for example, returns 1,536 dimensions by default. You can add or remove vector paths later, but you can't change an existing path's dimensions or distance function; you drop it and add it back. If you change models, plan a re-embedding job, often into a new path or container.
 
 ## Vector indexes
 
@@ -34,7 +27,7 @@ Vector indexes go in the **indexing policy**, under `vectorIndexes`:
 - **quantizedFlat**: compresses vectors before a brute-force search. Supports larger dimensions; results are approximate but usually very close.
 - **diskANN**: a graph-based approximate nearest neighbour index, built for large collections, with low latency and RU cost.
 
-Check the current documentation for the dimension limits of quantizedFlat and diskANN and for tuning options. Also **exclude the vector path** from the regular index (`/embedding/*`). A range index over hundreds of numbers per item would make every write expensive and doesn't help vector queries.
+quantizedFlat and diskANN need at least 1,000 vectors; with fewer, a full scan is used. Both support up to 4,096 dimensions. Vector search isn't supported on databases with shared throughput. Check the current documentation for tuning options. Also **exclude the vector path** from the regular index (`/embedding/*`). A range index over hundreds of numbers per item would make every write expensive and doesn't help vector queries.
 
 ```python
 from azure.cosmos import PartitionKey
@@ -89,7 +82,7 @@ results = container.query_items(query=sql,
     partition_key="t1")
 ```
 
-- **TOP** is required with `ORDER BY VectorDistance`, so the engine knows how many neighbours to find.
+- **Always use TOP** with ORDER BY VectorDistance. Without it the search returns many more results, at a higher RU cost and latency.
 - The results come back **most similar first**. With cosine, the score is a similarity, so a higher score means closer.
 - **WHERE** narrows the candidates by metadata such as category or tenant. With the tenant as partition key, each search stays in one partition.
 - Project only what you need. Returning the embedding itself adds a lot of data for nothing.
@@ -102,7 +95,7 @@ In retrieval-augmented generation (RAG), the app embeds the user's question, ret
 
 ## Try it
 
-1. Turn on the capability on a test account (free tier or serverless works).
+1. Create a test account (free tier or serverless works).
 2. Create the container with the policies above, adjusted to your model's dimensions.
 3. Store five short articles with embeddings, then run the query with two different questions.
 4. Add a `WHERE` filter and compare the results and the request charge.
@@ -110,10 +103,10 @@ In retrieval-augmented generation (RAG), the app embeds the user's question, ret
 
 ## Exam tips
 
-- Turn on **EnableNoSQLVectorSearch** before creating vector containers.
-- The vector policy's **dimensions** and **distance function** must match the model, and are set at container creation.
+- Vector search needs a container **vector embedding policy** (path, data type, dimensions, distance) and, for efficiency, a vector index.
+- The vector policy's **dimensions** and **distance function** must match the model; an existing path's dimensions and distance can't be changed in place.
 - flat supports up to 505 dimensions; use **quantizedFlat** or **diskANN** for larger vectors.
-- A vector query needs **TOP** with `ORDER BY VectorDistance(...)`.
+- Always put **TOP N** in a vector query, or it returns and charges for far more results.
 - Exclude the vector path from the regular index to keep writes cheap.
 
 ## Key terms

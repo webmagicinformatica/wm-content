@@ -1,6 +1,6 @@
 # Lab: Store embeddings and run a vector search in Cosmos DB from Python
 
-**Goal:** create a serverless Azure Cosmos DB for NoSQL account with vector search, store items with small hand-made embeddings from Python using your Microsoft Entra identity, and run vector similarity queries with and without a filter while reading their RU charges.
+**Goal:** create a serverless Azure Cosmos DB for NoSQL account, store items with small hand-made embeddings from Python using your Microsoft Entra identity, and run vector similarity queries with and without a filter while reading their RU charges.
 
 **Where and cost:** your own Azure subscription, in Azure Cloud Shell (Bash, Python 3). About 30 minutes. A serverless account bills only for the request units you use and the storage you keep, so this lab costs cents. Delete the account at the end.
 
@@ -11,14 +11,14 @@
 - Choose a unique account name: `COSMOS=cosmos-ai200-$RANDOM; echo $COSMOS`
 - The embeddings here have only 3 numbers, so no model is needed. Real embeddings from a model have hundreds or thousands of dimensions; the code is the same.
 
-## 1. Create a serverless account with vector search
+## 1. Create a serverless account
 
 ```bash
 az cosmosdb create -g rg-ai200-labs -n $COSMOS --locations regionName=eastus \
-  --capabilities EnableServerless EnableNoSQLVectorSearch
+  --capabilities EnableServerless
 ```
 
-This takes a few minutes. The vector search capability can also be turned on later for an existing account with `az cosmosdb update --capabilities`.
+This takes a few minutes. Vector search is on by default; the container's vector embedding policy is what enables it for your data.
 
 ## 2. Give yourself data access
 
@@ -33,27 +33,34 @@ az cosmosdb sql role assignment create -g rg-ai200-labs -a $COSMOS \
 
 ## 3. Create the database and container with a vector policy
 
+The data-plane role can read and write items but can't create databases or containers, so the CLI creates them with your Owner role. Write the vector embedding policy and the indexing policy to files, then create both:
+
+```bash
+cat > vector.json <<'J'
+{"vectorEmbeddings":[{"path":"/embedding","dataType":"float32","dimensions":3,"distanceFunction":"cosine"}]}
+J
+cat > index.json <<'J'
+{"indexingMode":"consistent","automatic":true,"includedPaths":[{"path":"/*"}],"excludedPaths":[{"path":"/embedding/*"}],"vectorIndexes":[{"path":"/embedding","type":"flat"}]}
+J
+az cosmosdb sql database create -g rg-ai200-labs -a $COSMOS -n ragdb
+az cosmosdb sql container create -g rg-ai200-labs -a $COSMOS -d ragdb -n docs \
+  --partition-key-path /category --vector-embeddings @vector.json --idx @index.json
+```
+
+The vector embedding policy says where the vectors are and how to compare them; the indexing policy adds a flat vector index and excludes the vector path from the regular index.
+
+## 4. Insert items from Python
+
 ```bash
 pip install --quiet azure-cosmos
 export COSMOS_ENDPOINT=$(az cosmosdb show -g rg-ai200-labs -n $COSMOS --query documentEndpoint -o tsv)
 cat > setup.py <<'PY'
 import os
-from azure.cosmos import CosmosClient, PartitionKey
+from azure.cosmos import CosmosClient
 from azure.identity import DefaultAzureCredential
 
 client = CosmosClient(os.environ["COSMOS_ENDPOINT"], credential=DefaultAzureCredential())
-db = client.create_database_if_not_exists("ragdb")
-
-vector_policy = {"vectorEmbeddings": [
-    {"path": "/embedding", "dataType": "float32", "dimensions": 3, "distanceFunction": "cosine"}]}
-indexing_policy = {
-    "includedPaths": [{"path": "/*"}],
-    "excludedPaths": [{"path": "/embedding/*"}],
-    "vectorIndexes": [{"path": "/embedding", "type": "flat"}]}
-
-container = db.create_container_if_not_exists(
-    id="docs", partition_key=PartitionKey(path="/category"),
-    vector_embedding_policy=vector_policy, indexing_policy=indexing_policy)
+container = client.get_database_client("ragdb").get_container_client("docs")
 
 items = [
     ("1", "billing", "How to read your invoice", [0.9, 0.1, 0.0]),
@@ -72,9 +79,9 @@ PY
 python setup.py
 ```
 
-The script uses your Entra identity through `DefaultAzureCredential`, creates the container with the vector embedding policy and a flat vector index, excludes the vector path from the regular index, inserts six items and prints a point read with its RU charge (about 1 RU). If you get a 403 error, wait a minute for the role assignment to take effect and run it again.
+The script uses your Entra identity through `DefaultAzureCredential`, inserts six items and prints a point read with its RU charge (about 1 RU). If you get a 403 error, wait a minute for the role assignment to take effect and run it again.
 
-## 4. Run vector searches
+## 5. Run vector searches
 
 ```bash
 cat > search.py <<'PY'

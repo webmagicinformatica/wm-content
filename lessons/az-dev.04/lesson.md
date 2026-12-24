@@ -4,7 +4,7 @@ Your API image sits in Azure Container Registry, and the team wants it running o
 
 ## Web App for Containers
 
-A container web app runs on a **Linux** App Service plan. The image can come from Azure Container Registry, Docker Hub or another private registry.
+A container web app runs on a **Linux** App Service plan (Windows containers need a Windows Premium v3 plan; this page uses Linux). The image can come from Azure Container Registry, Docker Hub or another private registry.
 
 - **Port:** App Service routes traffic to the port your container listens on. It detects the common ports 80 and 8080; for anything else, set the app setting `WEBSITES_PORT` (for example `WEBSITES_PORT=8000`).
 - **Image:** set or change it with `az webapp config container set --container-image-name myregistry.azurecr.io/web:1.4.2`. Deploy unique tags, not `latest`, so a restart runs the image you tested.

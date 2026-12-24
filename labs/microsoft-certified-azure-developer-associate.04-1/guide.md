@@ -38,6 +38,7 @@ The command prints the app's address. Open `https://<address>` in a new browser 
 ## 3. Run two revisions and split traffic
 
 ```bash
+OLD=$(az containerapp show -g rg-ai200-labs -n hello-ca --query properties.latestRevisionName -o tsv)
 az containerapp revision set-mode -g rg-ai200-labs -n hello-ca --mode multiple
 az containerapp update -g rg-ai200-labs -n hello-ca \
   --revision-suffix v2 --set-env-vars RELEASE=v2
@@ -48,7 +49,6 @@ az containerapp revision list -g rg-ai200-labs -n hello-ca \
 Changing an environment variable is a revision-scope change, so a new revision `hello-ca--v2` is created. In multiple revision mode the old one stays active. Now split the traffic:
 
 ```bash
-OLD=$(az containerapp revision list -g rg-ai200-labs -n hello-ca --query "[?!contains(name,'--v2')].name | [0]" -o tsv)
 az containerapp ingress traffic set -g rg-ai200-labs -n hello-ca \
   --revision-weight $OLD=50 hello-ca--v2=50
 ```
@@ -59,14 +59,15 @@ Run the list command again: each revision shows a traffic weight of 50.
 
 ```bash
 az containerapp update -g rg-ai200-labs -n hello-ca \
+  --revision-suffix v3 \
   --scale-rule-name http-rule --scale-rule-type http \
   --scale-rule-http-concurrency 10
 ```
 
-The rule adds a replica for about every 10 concurrent requests, up to the maximum of 3. This update creates another revision; send all traffic to it so the load goes to one place:
+The rule adds a replica for about every 10 concurrent requests, up to the maximum of 3. This update creates another revision, `hello-ca--v3`; send all traffic to it so the load goes to one place:
 
 ```bash
-LATEST=$(az containerapp show -g rg-ai200-labs -n hello-ca --query properties.latestRevisionName -o tsv)
+LATEST=hello-ca--v3
 az containerapp ingress traffic set -g rg-ai200-labs -n hello-ca --revision-weight $LATEST=100
 ```
 

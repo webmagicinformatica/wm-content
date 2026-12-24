@@ -80,8 +80,8 @@ One caution: if the handler writes back to the same container, that write is a c
 
 ## Try it
 
-1. Create a function app (Python, Flex Consumption) and a Cosmos DB account with a `content` database and an `articles` container.
-2. Add the trigger above, set the connection app settings, and deploy.
+1. Create a function app (Python, Flex Consumption) and a Cosmos DB account with a `content` database, an `articles` container, and a `leases` container with partition key `/id`.
+2. Add the trigger above, and deploy. Grant the function app's identity Cosmos DB Built-in Data Contributor and set `CosmosDb__accountEndpoint`.
 3. Insert two items in Data Explorer and watch the function's logs.
 4. Delete one item and notice that no change arrives.
 5. Clean up: delete the resource group.

@@ -41,7 +41,7 @@ SET hnsw.ef_search = 100;
 
 - `m`: links per node. More links, better recall, bigger index. The default is 16.
 - `ef_construction`: how many candidates are considered while building. Higher means a better graph and a slower build. The default is 64.
-- `hnsw.ef_search`: candidates kept during a query. Higher means better recall and more latency. The default is 40, and it also caps how many rows one index scan can return. Set it per session, or per transaction with `SET LOCAL`.
+- `hnsw.ef_search`: candidates kept during a query. Higher means better recall and more latency. The default is 40, and it also caps how many rows one index scan can return (unless iterative index scans, pgvector 0.8+, are turned on). Set it per session, or per transaction with `SET LOCAL`.
 
 HNSW gives the best speed and recall trade-off in most cases, and you can build it on an empty table. It uses more memory and builds more slowly than IVFFlat.
 

@@ -64,6 +64,8 @@ az webapp config container set -g rg-ai200-labs -n $APP \
   --container-image-name $ACR.azurecr.io/hello:v2
 ```
 
+Fallback (if ACR Tasks isn't available): run `az acr import -n $ACR --source mcr.microsoft.com/k8se/quickstart:latest --image hello:v2` instead of the build, then the same `container set` command, and keep `WEBSITES_PORT=80`; the page text won't change.
+
 The app restarts with the new image. Because `GREETING` is still set, the page still shows **Hello from App Service**: configuration stays with the app, not the image. Remove the setting to see the image's default text:
 
 ```bash
