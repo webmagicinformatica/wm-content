@@ -87,14 +87,14 @@ The second rule means only machines in `web-subnet` can reach port 8080, and onl
 
 ## Prove the app VM has no internet, then add Cloud NAT
 
-1. Connect to the app VM and try to update packages:
+1. Try to update packages on the app VM, with a 30-second limit:
 
    ```bash
-   gcloud compute ssh app-vm --zone=europe-west1-b --tunnel-through-iap
-   sudo apt-get update
+   gcloud compute ssh app-vm --zone=europe-west1-b --tunnel-through-iap \
+     --command="sudo timeout 30 apt-get update"
    ```
 
-   It hangs on `Connecting to deb.debian.org` and then fails: a VM without an external IP has no route to the internet. Private Google Access only covers Google APIs. Press Ctrl+C if needed, then type `exit`.
+   It stops after 30 seconds with errors connecting to `deb.debian.org`: a VM without an external IP has no route to the internet. Private Google Access only covers Google APIs.
 2. Add a Cloud Router and Cloud NAT in the app VM's region:
 
    ```bash
@@ -106,7 +106,8 @@ The second rule means only machines in `web-subnet` can reach port 8080, and onl
 3. After a minute, connect again and repeat:
 
    ```bash
-   gcloud compute ssh app-vm --zone=europe-west1-b --tunnel-through-iap --command="sudo apt-get update"
+   gcloud compute ssh app-vm --zone=europe-west1-b --tunnel-through-iap \
+     --command="sudo timeout 60 apt-get update"
    ```
 
    This time it fetches the package lists and ends with `Reading package lists... Done`. The VM still has no external IP, and nothing on the internet can start a connection to it.

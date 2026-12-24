@@ -24,16 +24,16 @@ You reach everything in three ways:
 
 The course follows the order you'd meet things in a real project:
 
-1. **Organisation and billing**: the resource hierarchy, projects, billing accounts, budgets.
-2. **Identity and access**: IAM roles, groups, service accounts and keyless access.
-3. **Compute Engine**: virtual machines, disks, images and managed instance groups.
-4. **Networking**: VPC networks, firewall rules, Cloud NAT, Cloud DNS and load balancing.
-5. **Storage and databases**: Cloud Storage, Cloud SQL, Spanner, Firestore, Bigtable and BigQuery.
-6. **Cloud Run and events**: containers, Cloud Build, Artifact Registry, Pub/Sub and Eventarc.
-7. **GKE**: Autopilot and Standard clusters, and deploying apps.
-8. **Operations and automation**: monitoring, logging, alerts and Terraform.
-9. **Security essentials**: keys, secrets, Security Command Center and VPC Service Controls.
-10. **Putting it together**: a reference architecture and next steps.
+1. **Start here**: how Google Cloud is organised, and your lab project.
+2. **Billing**: billing accounts, budgets, pricing and quotas.
+3. **Identity and access**: IAM roles, groups, service accounts and keyless access.
+4. **Compute Engine**: virtual machines, disks, images and managed instance groups.
+5. **Networking**: VPC networks, firewall rules, Cloud NAT, Cloud DNS and load balancing.
+6. **Storage and databases**: Cloud Storage, Cloud SQL, Spanner, Firestore, Bigtable and BigQuery.
+7. **Cloud Run and events**: containers, Cloud Build, Artifact Registry, Pub/Sub and Eventarc.
+8. **GKE**: Autopilot and Standard clusters, and deploying apps.
+9. **Operations and automation**: monitoring, logging, alerts and Terraform.
+10. **Security and putting it together**: keys, secrets, Security Command Center, VPC Service Controls and a reference architecture.
 
 ## How the labs work
 

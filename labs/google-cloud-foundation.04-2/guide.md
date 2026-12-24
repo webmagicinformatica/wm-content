@@ -74,7 +74,7 @@ The output lists `web-v1` with machine type `e2-micro`. In the console it's unde
    gcloud compute instances delete web-abcd --zone=us-central1-b --quiet
    ```
 
-2. Run `list-instances` again every 30 seconds. The group notices it has only 1 VM and creates a replacement with a new name; it's back to 2 within a couple of minutes.
+2. Run `list-instances` again every 30 seconds. The group notices the VM is missing and recreates it, usually with the same name: its `STATUS` goes from `PROVISIONING` back to `RUNNING`, and the group is back to 2 within a couple of minutes.
 3. Now break the app without stopping the VM. Connect to the other VM and stop nginx:
 
    ```bash

@@ -8,7 +8,7 @@ A security review says "no VM may have a public IP". The next morning, package u
 - A **static** external IP is **reserved** in your project and stays until you release it. Reserve one for anything people or partners must reach at a fixed address, such as a load balancer's front end.
 - Static addresses are **regional** (for VMs and regional load balancers) or **global** (for global external load balancers).
 - You can also reserve **static internal IPs** inside a subnet, for example for a database VM other systems point at.
-- An unused reserved external address is still billed, so release ones you no longer need.
+- External IPv4 addresses are billed by the hour while in use, ephemeral or static, and a reserved address you aren't using is billed too, so release ones you no longer need.
 
 ```bash
 gcloud compute addresses create web-ip --region=us-central1

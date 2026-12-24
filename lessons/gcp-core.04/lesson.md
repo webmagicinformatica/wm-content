@@ -38,10 +38,10 @@ Good labelling habits:
 
 Labels are not the same as **tags**. Tags are a separate IAM-governed resource used for policies, such as firewall rules and organization policy conditions. Both can appear in billing data; labels are the everyday tool for cost.
 
-Commands that set labels:
+Commands that set labels (project labels are set with the `alpha` command group, which Cloud Shell includes, or in the console at **IAM & Admin > Labels**):
 
 ```bash
-gcloud projects update my-project --update-labels=team=payments,env=staging
+gcloud alpha projects update my-project --update-labels=team=payments,env=staging
 gcloud compute instances update web-1 --zone=us-central1-a --update-labels=team=payments
 gcloud storage buckets update gs://my-bucket --update-labels=team=payments
 ```
@@ -70,9 +70,9 @@ A **budget** watches actual or forecast cost for the whole billing account, or f
 
 1. Open **Billing > Reports**, group by **Service**, then by **Project**, and change the date range to the last 30 days.
 2. Open **Cost breakdown** and find any credits.
-3. Add the labels `team=learning` and `env=lab` to your practice project with `gcloud projects update`.
+3. Add the labels `team=learning` and `env=lab` to your practice project with `gcloud alpha projects update PROJECT_ID --update-labels=team=learning,env=lab`, or in the console at **IAM & Admin > Labels**.
 4. Look at **Billing > Billing export** to see whether an export is set up.
-5. Clean up: remove the labels if you don't want them, with `gcloud projects update PROJECT_ID --remove-labels=team,env`.
+5. Clean up: remove the labels if you don't want them, with `gcloud alpha projects update PROJECT_ID --remove-labels=team,env`.
 
 ## Exam tips
 

@@ -2,7 +2,7 @@
 
 **Goal**: build a private web server that configures itself at boot, connect to it through Identity-Aware Proxy (IAP) without any external IP, add and mount a data disk, and back that disk up with a snapshot you restore from.
 
-**Where and cost**: your lab project, in Cloud Shell and the console. About 30 minutes. The e2-micro VM, two 10 GB disks and a snapshot cost a few cents for the time the lab takes. Cloud NAT, which lets the private VM download nginx, has a small hourly charge; you keep it for the next labs and the networking lab tells you when to delete it.
+**Where and cost**: your lab project, in Cloud Shell and the console. About 30 minutes. The e2-micro VM, three small disks and a snapshot cost a few cents for the time the lab takes. Cloud NAT, which lets the private VM download nginx, has a small hourly charge; you keep it for the next labs and the networking lab tells you when to delete it.
 
 **Before you start**
 

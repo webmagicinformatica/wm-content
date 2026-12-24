@@ -38,11 +38,11 @@ In practice you'd keep the export in a separate, long-lived billing project, not
 Labels appear as columns in the export and as filters in reports.
 
 ```bash
-gcloud projects update $PROJECT_ID --update-labels=env=lab,team=learning
+gcloud alpha projects update $PROJECT_ID --update-labels=env=lab,team=learning
 gcloud projects describe $PROJECT_ID --format="value(labels)"
 ```
 
-The second command prints `env=lab;team=learning`. Costs from now on carry these labels, so a query like `WHERE label.key = 'team'` on the export, or the **Labels** filter in Reports, can group spending by team. Labels aren't applied to costs from before you added them.
+The second command prints `env=lab;team=learning`. Costs from now on carry these labels, so the **Labels** filter in Reports, or a query on the export that uses `UNNEST(project.labels) AS l WHERE l.key = 'team'`, can group spending by team. Project labels are in the export's `project.labels` column; the `labels` column holds labels on individual resources such as VMs. Labels aren't applied to costs from before you added them.
 
 ## Price a VM three ways
 

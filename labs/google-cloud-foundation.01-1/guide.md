@@ -38,19 +38,22 @@ A budget sends alerts; it doesn't stop spending. That's why every lab ends with 
    ```
 
    If Cloud Shell asks to authorise gcloud, choose **Authorize**. Each command prints `Updated property`.
-3. Save the values for later labs. Cloud Shell keeps your home directory between sessions:
+3. Save the values for later labs. Cloud Shell keeps your home directory between sessions, but not gcloud's settings, so `~/.bashrc` sets them again each time Cloud Shell starts. Replace `gcf-lab-ab` with your project ID:
 
    ```bash
    cat >> ~/.bashrc <<'VARS'
-   export PROJECT_ID=$(gcloud config get-value project 2>/dev/null)
+   export PROJECT_ID=gcf-lab-ab
    export REGION=us-central1
    export ZONE=us-central1-a
+   gcloud config set project $PROJECT_ID --quiet >/dev/null 2>&1
+   gcloud config set compute/region $REGION --quiet >/dev/null 2>&1
+   gcloud config set compute/zone $ZONE --quiet >/dev/null 2>&1
    VARS
    source ~/.bashrc
    echo $PROJECT_ID $REGION $ZONE
    ```
 
-   The last command prints your project ID, `us-central1` and `us-central1-a`.
+   The last command prints your project ID, `us-central1` and `us-central1-a`. Later labs also pass `--region` and `--zone` explicitly, so they work even if a setting is lost.
 
 ## Enable the APIs you'll need
 
@@ -74,31 +77,33 @@ Enabling takes up to a minute and ends with `Operation ... finished successfully
 
    ```bash
    gcloud compute machine-types list --zones=us-central1-a \
-     --filter="name=(e2-micro,e2-medium)" --format="table(name,guestCpus,memoryMb)"
+     --filter="name~'^e2-(micro|medium)$'" --format="table(name,guestCpus,memoryMb)"
    ```
 
    `e2-micro` shows 2 vCPUs (shared) and 1,024 MB; `e2-medium` shows 2 and 4,096 MB.
 3. Add a label to the project, then check it:
 
    ```bash
-   gcloud projects update $PROJECT_ID --update-labels=env=lab
+   gcloud alpha projects update $PROJECT_ID --update-labels=env=lab
    gcloud projects describe $PROJECT_ID --format="value(labels)"
    ```
 
-   The second command prints `env=lab`. In the console, labels are under **IAM & Admin > Settings**, or **Manage resources**.
+   Project labels are set with the `alpha` command group; if Cloud Shell offers to install it, answer `Y`. The second command prints `env=lab`. In the console, labels are under **IAM & Admin > Labels**, where you can add the same label instead.
 
 ## Use a second gcloud configuration
 
 Configurations let you keep separate settings, for example for work and for labs.
 
 ```bash
+export ORIG=$(gcloud config configurations list --filter=is_active:true --format="value(name)")
+echo $ORIG
 gcloud config configurations create lab-alt
 gcloud config configurations list
-gcloud config configurations activate default
+gcloud config configurations activate $ORIG
 gcloud config list
 ```
 
-Creating `lab-alt` activates it, so `list` shows it with `IS_ACTIVE` set to `True`. After you activate `default` again, `gcloud config list` shows your project, region and zone.
+The first two commands save and print the name of the configuration you're using, usually `default`. Creating `lab-alt` activates it, so `list` shows it with `IS_ACTIVE` set to `True`. After you activate the original one again, `gcloud config list` shows your project, region and zone.
 
 ## Check your work
 
@@ -109,7 +114,7 @@ Creating `lab-alt` activates it, so `list` shows it with `IS_ACTIVE` set to `Tru
 
 ## Clean up
 
-Delete the extra configuration (you can't delete the active one, so make sure `default` is active first):
+Delete the extra configuration (you can't delete the active one, so make sure the original one is active first):
 
 ```bash
 gcloud config configurations delete lab-alt --quiet

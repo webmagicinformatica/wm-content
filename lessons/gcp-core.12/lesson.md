@@ -62,7 +62,7 @@ Compare the other copies you can make:
 
 ## Encryption
 
-Every disk and snapshot is encrypted at rest. By default Google manages the keys. With **customer-managed encryption keys (CMEK)** in Cloud KMS, you control and can disable the keys; CMEK can now be added to existing disks and snapshots without downtime. Customer-supplied encryption keys (CSEK), where you send your own raw key with each request, are deprecated.
+Every disk and snapshot is encrypted at rest. By default Google manages the keys. With **customer-managed encryption keys (CMEK)** in Cloud KMS, you control and can disable the keys; for a disk or snapshot that already uses CMEK, you can rotate or change its key without downtime. To move an existing disk that uses Google-managed keys or CSEK to CMEK, create a new disk from a snapshot. Customer-supplied encryption keys (CSEK), where you send your own raw key with each request, are deprecated.
 
 ## Worked example: protect and restore a data disk
 

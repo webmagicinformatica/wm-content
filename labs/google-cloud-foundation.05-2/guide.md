@@ -7,7 +7,7 @@
 **Before you start**
 
 - Continue in Cloud Shell with your lab project, and check `echo $PROJECT_ID $REGION`.
-- You need the `web` managed instance group, the `web-hc` health check, the `allow-health-checks` firewall rule and `default-nat` from Lab 04-2. Check:
+- You need the `web` managed instance group, the `web-hc` health check and the `allow-health-checks` firewall rule from Lab 04-2, and the `allow-iap-ssh` rule and `default-nat` from Lab 04-1. Check:
 
   ```bash
   gcloud compute instance-groups managed list-instances web --region=$REGION
@@ -98,14 +98,17 @@ The responses name more than one VM, for example `Version 2 from web-abcd` and `
    ```
 
 2. In the console, open the load balancer and its **Monitoring** tab. Within a few minutes it shows the request rate and where requests came from. Open **Compute Engine > Instance groups > web > Monitoring** to see CPU.
-3. A static page is light work, so CPU may stay below the 60% autoscaling target. To watch the autoscaler react, make one VM busy for five minutes:
+3. A static page is light work, so CPU may stay below the 60% autoscaling target. To watch the autoscaler react, make every VM in the group busy for five minutes:
 
    ```bash
-   gcloud compute ssh web-abcd --zone=us-central1-b --tunnel-through-iap \
-     --command="timeout 300 sh -c 'yes > /dev/null & yes > /dev/null & wait'"
+   gcloud compute instance-groups managed list-instances web --region=$REGION \
+     --format="value(name,zone.basename())" | while read NAME VMZONE; do
+     gcloud compute ssh $NAME --zone=$VMZONE --tunnel-through-iap \
+       --command="nohup timeout 300 sh -c 'yes > /dev/null & yes > /dev/null & wait' > /dev/null 2>&1 &" < /dev/null
+   done
    ```
 
-   The group's **Details** tab soon shows a recommended size above 2 and a third VM starting. After the load stops, the autoscaler waits about ten minutes before it scales back in.
+   Within a few minutes, the group's **Details** tab shows a recommended size above 2, and one or two more VMs start. After the load stops, the autoscaler waits about ten minutes before it scales back in.
 
 ## Check your work
 

@@ -47,7 +47,7 @@ gcloud config configurations activate default
 gcloud config configurations list
 ```
 
-On your own computer you install the Google Cloud CLI and run `gcloud init` to sign in and create the first configuration.
+On your own computer you install the Google Cloud CLI and run `gcloud init` to sign in and create the first configuration; its settings are kept between sessions. Cloud Shell is different: it keeps gcloud settings only for the current session, so put commands such as `gcloud config set project` in `~/.bashrc`, or pass `--project`, `--region` and `--zone` explicitly.
 
 ## Other tools
 
@@ -94,7 +94,7 @@ All four call the Compute Engine API's list method and return the same VMs.
 1. In the console, open Compute Engine > VM instances, then click **Create instance** and find the **Equivalent code** link. Close the page without creating anything.
 2. Open Cloud Shell and run `gcloud config list`.
 3. Run `gcloud services list --enabled --format="value(config.name)"` to see the enabled APIs.
-4. Create a configuration called `practice`, list configurations, then activate `default` again.
+4. Note the active configuration with `gcloud config configurations list`, create one called `practice`, then activate the original one again.
 5. Clean up: `gcloud config configurations delete practice`.
 
 ## Exam tips
