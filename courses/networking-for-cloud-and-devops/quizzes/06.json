@@ -1,0 +1,116 @@
+{
+  "section": "HTTP, TLS, load balancers and the edge",
+  "title": "HTTP, TLS, load balancers and the edge: Section Quiz",
+  "questions": [
+    {
+      "question": "Users see 502, 503 and 504 errors from your load balancer on different days. Which situations usually produce each one?",
+      "options": [
+        "502: the firewall dropped it; 503: the app returned an error; 504: TLS failed",
+        "502: backend refused or reset; 503: no healthy backend; 504: backend too slow",
+        "502: the client sent a bad request; 503: DNS failed; 504: certificate expired",
+        "502: the app is slow; 503: the app crashed; 504: no backends are healthy"
+      ],
+      "correct_index": 1,
+      "explanation": "A 502 means the proxy got a bad answer or none, such as a refused or reset connection; 503 means no healthy backend or overload; 504 means the proxy gave up waiting for the backend. All three are usually written by the proxy, not your app."
+    },
+    {
+      "question": "A client times out on a POST that charges a card. Why shouldn't a proxy or the client retry it automatically?",
+      "options": [
+        "POST isn't idempotent; a retry may charge twice",
+        "POST requests must be retried only over HTTP/3",
+        "POST responses are always cached by proxies",
+        "POST requests can't be sent over the same TLS session twice"
+      ],
+      "correct_index": 0,
+      "explanation": "Idempotent methods such as GET and PUT have the same effect if repeated, so they are safe to retry; a POST may have succeeded before the timeout, and repeating it can charge the card again. Caching has nothing to do with it."
+    },
+    {
+      "question": "One load balancer address serves 30 HTTPS sites, each with its own certificate. How does it know which certificate to send?",
+      "options": [
+        "The client names the site with SNI in its TLS hello",
+        "It uses a different port for each site's certificate",
+        "It reads the Host header before the handshake starts",
+        "It tries each certificate until the client accepts one"
+      ],
+      "correct_index": 0,
+      "explanation": "With Server Name Indication the client puts the host name in its first TLS message, so the server can pick the right certificate before encryption starts. The Host header is inside the encrypted HTTP request, so it isn't readable yet."
+    },
+    {
+      "question": "A site works in a browser but curl fails with a certificate verification error. The server sends only its own certificate. What is wrong?",
+      "options": [
+        "The certificate's private key is too short for curl",
+        "curl doesn't support certificates issued by public CAs",
+        "The site's server clock is set to the wrong time zone",
+        "The server must also send its intermediates"
+      ],
+      "correct_index": 3,
+      "explanation": "Clients need the chain from the site's certificate to a trusted root, so the server must send its intermediates; browsers may already have the missing one cached, which hides the problem. curl trusts public CAs normally."
+    },
+    {
+      "question": "How long can a public TLS certificate be valid after March 2026, and where is the limit heading?",
+      "options": [
+        "90 days now, falling to 30 days in 2027",
+        "47 days now, rising to 100 days in 2029",
+        "200 days, then 100 days, then 47 days",
+        "398 days now, falling to 200 days in 2029"
+      ],
+      "correct_index": 2,
+      "explanation": "The CA/Browser Forum limit fell to 200 days on 15 March 2026, falls to 100 days on 15 March 2027 and to 47 days on 15 March 2029, so renewal has to be automated. 398 days was the limit before March 2026."
+    },
+    {
+      "question": "What does mutual TLS add to a normal TLS connection?",
+      "options": [
+        "The connection skips the handshake on later requests",
+        "The data is encrypted twice with two different keys",
+        "The client also shows a certificate of its own",
+        "The server's certificate is checked by two CAs"
+      ],
+      "correct_index": 2,
+      "explanation": "In normal TLS only the server shows a certificate; in mutual TLS the client presents one too, so each side authenticates the other. It is common between services and for partner APIs."
+    },
+    {
+      "question": "What is the difference between a forward proxy and a reverse proxy?",
+      "options": [
+        "A forward proxy caches; a reverse proxy can never cache",
+        "A forward proxy acts for clients; a reverse one for servers",
+        "A forward proxy encrypts traffic; a reverse proxy decrypts it",
+        "A forward proxy uses UDP; a reverse proxy uses only TCP"
+      ],
+      "correct_index": 1,
+      "explanation": "A forward proxy sits in front of clients and sends their requests out, for example for egress control; a reverse proxy sits in front of servers and receives requests for them, as nginx or a load balancer does. Either can terminate TLS or cache."
+    },
+    {
+      "question": "Your app behind nginx logs every request as coming from 10.0.1.5, the proxy's address. How does it learn the real client address?",
+      "options": [
+        "From the reverse DNS name of the proxy",
+        "From the X-Forwarded-For header",
+        "From the TCP source port of each request",
+        "From the TLS certificate the client sends"
+      ],
+      "correct_index": 1,
+      "explanation": "The proxy adds the client's address in X-Forwarded-For or Forwarded, or with the PROXY protocol at layer 4, and the app should trust only the value added by its own proxies. Normal clients don't send certificates at all."
+    },
+    {
+      "question": "You need to balance a custom TCP protocol on port 9000 and keep the client's source address visible. Which load balancer type fits?",
+      "options": [
+        "A layer 7 load balancer that routes by URL path",
+        "An API gateway with rate limits",
+        "A CDN with caching enabled",
+        "A layer 4 load balancer"
+      ],
+      "correct_index": 3,
+      "explanation": "A layer 4 load balancer forwards TCP or UDP without needing to understand the protocol, and can keep the client's address. Layer 7 balancers understand HTTP, which a custom protocol isn't."
+    },
+    {
+      "question": "Your CDN's hit rate drops to almost zero after marketing adds a random tracking parameter to every link. Why?",
+      "options": [
+        "The cache key includes the parameter, so nothing repeats",
+        "Query strings make the CDN fall back to HTTP/1.1 for the origin",
+        "CDNs never cache responses to links with parameters",
+        "The tracking parameter makes the origin return 404 errors"
+      ],
+      "correct_index": 0,
+      "explanation": "If the cache key includes the query string, every unique value makes a new cache entry, so almost nothing is reused. Leave parameters the response doesn't depend on out of the cache key."
+    }
+  ]
+}

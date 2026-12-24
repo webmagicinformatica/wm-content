@@ -1,0 +1,116 @@
+{
+  "section": "Kubernetes networking",
+  "title": "Kubernetes networking: Section Quiz",
+  "questions": [
+    {
+      "question": "A Pod on node A calls a Pod on node B by its IP address. What does the Kubernetes network model promise about that call?",
+      "options": [
+        "It reaches B without NAT, and B sees A's own Pod IP",
+        "It works only if both Pods are in the same namespace",
+        "It goes through NAT on each node, so B sees node A's address",
+        "It needs a Service, because Pods can't use each other's IPs"
+      ],
+      "correct_index": 0,
+      "explanation": "Every Pod gets its own IP, and Pods reach all other Pods on any node without NAT, so the address a Pod sees for itself is the one others use. Namespaces don't limit Pod-to-Pod addressing."
+    },
+    {
+      "question": "What does a CNI plugin do when a Pod starts?",
+      "options": [
+        "It gives the Pod an interface and an IP",
+        "It creates a Service for the Pod's labels",
+        "It pulls the container image from the registry",
+        "It schedules the Pod onto a node with free capacity"
+      ],
+      "correct_index": 0,
+      "explanation": "The container runtime calls the CNI plugin, which sets up the Pod's network interface, assigns its IP and makes it reachable from other Pods. Scheduling is the scheduler's job, not the network plugin's."
+    },
+    {
+      "question": "No machine owns a Service's virtual IP. How do packets sent to it reach a Pod?",
+      "options": [
+        "kube-proxy rules on each node rewrite them",
+        "CoreDNS rewrites the packets to a Pod's address",
+        "The CNI plugin assigns the virtual IP to one Pod at random",
+        "The API server forwards each packet to the right node"
+      ],
+      "correct_index": 0,
+      "explanation": "kube-proxy runs on every node, watches Services and their endpoints, and programs packet rules in the kernel that rewrite the virtual IP to one healthy Pod. CoreDNS only answers names; it never touches packets."
+    },
+    {
+      "question": "A StatefulSet needs each Pod to have its own DNS name, and clients pick a Pod themselves. Which Service fits?",
+      "options": [
+        "A NodePort Service on port 30080",
+        "A headless Service with clusterIP: None",
+        "A LoadBalancer Service with an external address",
+        "A ClusterIP Service with a virtual IP"
+      ],
+      "correct_index": 1,
+      "explanation": "A headless Service has no virtual IP and no load balancing, and DNS returns the Pod IPs directly, which gives StatefulSet Pods names such as db-0.db.shop.svc.cluster.local. A ClusterIP Service hides the Pods behind one address."
+    },
+    {
+      "question": "A Pod in the web namespace calls http://api and gets \"bad address\", although the api Service runs in the shop namespace. What fixes it?",
+      "options": [
+        "Change the Service to the NodePort type",
+        "Add the Service's IP to the Pod's /etc/hosts",
+        "Restart CoreDNS so it learns the new Service",
+        "Call it by a longer name such as api.shop"
+      ],
+      "correct_index": 3,
+      "explanation": "A short name only finds Services in the caller's own namespace, so the Pod needs api.shop or the full name. CoreDNS already knows the Service; it is the search path that stops at the caller's namespace."
+    },
+    {
+      "question": "What does an EndpointSlice for a Service hold?",
+      "options": [
+        "The Service's external load balancer address",
+        "The firewall rules that allow traffic to the Service",
+        "The addresses of the matching Pods that are Ready",
+        "The list of nodes that run kube-proxy"
+      ],
+      "correct_index": 2,
+      "explanation": "The control plane keeps EndpointSlices with the addresses of the Pods that match the Service's selector and are Ready, and kube-proxy uses them to program its rules. Firewall rules come from NetworkPolicy, not EndpointSlices."
+    },
+    {
+      "question": "Why is Gateway API the better choice than Ingress for new routing work?",
+      "options": [
+        "Ingress can't serve HTTPS traffic at all",
+        "Gateway API is built into every cluster without CRDs",
+        "Gateway API removes the need for a controller",
+        "Its features are fields, not annotations"
+      ],
+      "correct_index": 3,
+      "explanation": "Gateway API puts routing features such as header matches and traffic splits in validated fields rather than controller-specific annotations, and separates resources by role. Its CRDs are installed separately, and it still needs a controller."
+    },
+    {
+      "question": "Who usually owns the GatewayClass, the Gateway and an HTTPRoute?",
+      "options": [
+        "One cluster-wide HTTPRoute is shared by every team",
+        "The platform team owns the routes; app teams own the Gateway",
+        "Provider, platform team and app team, in that order",
+        "App teams own all three, one set per app"
+      ],
+      "correct_index": 2,
+      "explanation": "The infrastructure provider supplies the GatewayClass, the platform team runs the Gateway with its listeners, and each app team writes its own HTTPRoutes. That split lets teams publish routes without editing one shared file."
+    },
+    {
+      "question": "A namespace gets a NetworkPolicy that selects all Pods, lists Ingress and Egress in policyTypes, and has no rules. What happens?",
+      "options": [
+        "Only traffic from other namespaces is denied",
+        "All traffic in and out of those Pods is denied",
+        "All traffic is allowed, because no rule denies it",
+        "Only egress to the internet is denied"
+      ],
+      "correct_index": 1,
+      "explanation": "A policy that selects all Pods and allows nothing is a default deny for both directions, so later policies must open each path, including DNS egress. NetworkPolicy has no deny rules; an empty allow list denies everything."
+    },
+    {
+      "question": "Two NetworkPolicies select the same Pod. One allows ingress from the frontend Pods and the other allows ingress from the monitoring namespace. What may reach the Pod?",
+      "options": [
+        "Neither, because the two policies conflict",
+        "Both the frontend and the monitoring namespace",
+        "Only the frontend, because the first policy wins",
+        "Only monitoring, because the newest policy wins"
+      ],
+      "correct_index": 1,
+      "explanation": "Policies are allow-lists, and a Pod selected by several of them accepts the union of everything they allow. There is no order and no conflict between policies."
+    }
+  ]
+}
