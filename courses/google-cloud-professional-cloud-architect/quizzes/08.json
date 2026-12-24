@@ -1,0 +1,116 @@
+{
+  "section": "Designing for security",
+  "title": "Designing for security: Section Quiz",
+  "questions": [
+    {
+      "question": "A data team group has Storage Object Viewer on the Production folder. An admin removes one analyst from the allow policy on a project inside that folder, but she can still read its buckets. What would actually stop her access?",
+      "options": [
+        "Adding a label such as access=none to each of the buckets",
+        "An IAM deny policy, or changing the folder grant or group",
+        "Removing her again from the project's allow policy",
+        "Setting the compute.vmExternalIpAccess organization policy"
+      ],
+      "correct_index": 1,
+      "explanation": "Effective access is the union of allow policies from the resource up the hierarchy, so a lower policy can't remove an inherited grant. A deny policy, or a change to the grant at its source or to group membership, removes it."
+    },
+    {
+      "question": "An auditor fails a control because one team can deploy code, manage the encryption keys for the same data, and delete the audit logs. How should you restructure access?",
+      "options": [
+        "Separate keys and logging projects, owned by different groups",
+        "Create custom roles for the team that combine all three duties",
+        "Give the team Owner on every project so all changes stay consistent",
+        "Grant each engineer individual roles instead of using groups"
+      ],
+      "correct_index": 0,
+      "explanation": "Separation of duties puts keys and audit logs in their own projects, managed by different groups from the one that deploys workloads. Combining the duties in one role or team is exactly what the auditor objected to."
+    },
+    {
+      "question": "A customer contract requires that encryption keys for its data are never stored in Google Cloud, and that each key request carries a reason the customer's policy can refuse. Which option fits?",
+      "options": [
+        "Google default encryption at rest",
+        "Cloud EKM, with Key Access Justifications",
+        "Cloud HSM keys validated to FIPS 140-3 Level 3",
+        "CMEK with software-protected keys in Cloud KMS"
+      ],
+      "correct_index": 1,
+      "explanation": "Cloud EKM uses keys held in an external key manager outside Google, and Key Access Justifications attaches a reason to each request so policy can approve or refuse it. Cloud HSM keeps keys in hardware, but still inside Google Cloud."
+    },
+    {
+      "question": "A platform team wants every new supported bucket and dataset to use CMEK, without developers creating keys by hand. An older app still passes raw keys with each Cloud Storage request. What should you recommend?",
+      "options": [
+        "Enable Autokey on each project; keep CSEK for the old app",
+        "Keep CSEK for every new design, since it gives the most control over keys",
+        "Use Google default encryption and ask developers to rotate keys every month",
+        "Enable Cloud KMS Autokey on a folder; move the old app from CSEK to CMEK"
+      ],
+      "correct_index": 3,
+      "explanation": "Autokey creates keys on demand with recommended settings when a supported resource is created; enabling it on a folder applies it to every project below. CSEK, where raw keys are passed with each request, is deprecated for Compute Engine disks and not recommended for new Cloud Storage designs, so the old app should move to CMEK."
+    },
+    {
+      "question": "A Cloud Run service needs a database password. It is currently in an environment variable baked into the container image. What is the better design?",
+      "options": [
+        "Store it in Cloud KMS as a key and grant the admin role on the key ring",
+        "Store it in Secret Manager and grant secretAccessor on that one secret",
+        "Store it in Parameter Manager as a plain YAML value readable by all staff",
+        "Keep it in the image but scan the image with Artifact Analysis on push"
+      ],
+      "correct_index": 1,
+      "explanation": "Passwords belong in Secret Manager, with the workload's service account granted roles/secretmanager.secretAccessor on the individual secret. Cloud KMS holds encryption keys, not application secrets, and anyone who can pull an image can read its layers."
+    },
+    {
+      "question": "A GitHub Actions workflow deploys to Cloud Run using a downloaded service account key stored as a CI secret. Security wants no long-lived keys. What should you use?",
+      "options": [
+        "A new service account key every 90 days, stored in the same CI secret",
+        "Service Account Token Creator granted project-wide to every developer",
+        "Workload Identity Federation with an attribute condition for the repository",
+        "The Compute Engine default service account with the Editor role on the project"
+      ],
+      "correct_index": 2,
+      "explanation": "Workload Identity Federation lets Google Cloud trust GitHub's own token and return short-lived credentials, and an attribute condition limits it to your repositories. Rotating keys still leaves a long-lived secret that can leak."
+    },
+    {
+      "question": "Remote staff must reach an internal dashboard without a VPN, and only from company-managed, encrypted devices. Admins need SSH to VMs with no public IP. What should you design?",
+      "options": [
+        "IAP with an access level for devices, and IAP TCP forwarding for SSH",
+        "VPC Service Controls for the dashboard, and Classic VPN for admins",
+        "A Cloud VPN for staff, and public IPs on the VMs with SSH open to all",
+        "Cloud Armor geography rules for staff, and a bastion host with a key"
+      ],
+      "correct_index": 0,
+      "explanation": "IAP checks identity on every request, and an access level from Access Context Manager adds device conditions. IAP TCP forwarding tunnels SSH to VMs without public IPs, with the firewall allowing only IAP's range."
+    },
+    {
+      "question": "A company wants to stop BigQuery data being copied to outside projects even by someone with valid stolen credentials. It worries a new perimeter will break pipelines nobody has documented. How should it roll out?",
+      "options": [
+        "An enforced perimeter first, then fix whatever pipelines break",
+        "IAM deny policies on BigQuery, enforced immediately for everyone",
+        "Firewall rules that block egress on port 443 from all of the project VMs",
+        "A VPC Service Controls perimeter in dry-run mode, then enforce"
+      ],
+      "correct_index": 3,
+      "explanation": "VPC Service Controls blocks data crossing the perimeter even when IAM allows the request, and dry-run mode logs violations without blocking so you can add ingress or egress rules first. IAM can't stop someone who holds valid credentials."
+    },
+    {
+      "question": "Only container images that your CI pipeline built, scanned and approved may run on GKE and Cloud Run. Which service enforces this at deploy time?",
+      "options": [
+        "Cloud Armor with preconfigured WAF rules",
+        "Security Command Center in the Premium tier",
+        "Binary Authorization with attestations",
+        "Artifact Analysis automatic scanning"
+      ],
+      "correct_index": 2,
+      "explanation": "Binary Authorization is a deploy-time gate that requires attestations, signed approvals of an exact image digest, before an image runs. Artifact Analysis finds vulnerabilities but doesn't block a deployment by itself."
+    },
+    {
+      "question": "A support agent reads web pages and tool results as well as user messages. The team worries about prompt injection and about card numbers in the model's answers. How should Model Armor be used?",
+      "options": [
+        "Screen prompts, retrieved content and responses",
+        "Turn on Cloud Armor rate limiting on the agent's URL",
+        "Screen only the user's typed prompt before the model",
+        "Screen only the responses, since prompts are trusted"
+      ],
+      "correct_index": 0,
+      "explanation": "Model Armor should check prompts before the model and responses before the user, and indirect injection arrives through retrieved pages and tool results, so screen those too. A clean prompt doesn't mean a safe response."
+    }
+  ]
+}

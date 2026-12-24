@@ -1,0 +1,290 @@
+[
+  {
+    "exam": 1,
+    "objective": "3.1 AI gateway in API Management",
+    "type": "single",
+    "prompt": "Five internal apps call one chat model deployment in Microsoft Foundry. One app's batch jobs regularly use up the deployment's tokens-per-minute quota, and the other apps get 429 errors. Each app has its own subscription in Azure API Management, which already fronts the model as an AI gateway. What should you do?",
+    "options": [
+      "Add a token limit policy in API Management that limits tokens per minute per subscription key",
+      "Raise the deployment's tokens-per-minute quota so that all five apps fit within the new limit",
+      "Create a guardrail on the deployment that blocks requests with very long prompts or outputs",
+      "Turn on semantic caching in API Management for the batch app's requests only"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The **llm-token-limit** policy (azure-openai-token-limit for Azure OpenAI APIs) counts tokens per key, such as the subscription key, and throttles one consumer before it starves the others.\n\n- A higher quota may not be available and doesn't stop one app taking it all again.\n- Guardrails check content for safety; they aren't a usage limit.\n- Semantic caching helps only with repeated, similar prompts, which batch jobs often don't send.",
+    "references": [
+      {
+        "title": "AI gateway capabilities in Azure API Management",
+        "url": "https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities"
+      },
+      {
+        "title": "Limit large language model API token usage",
+        "url": "https://learn.microsoft.com/en-us/azure/api-management/llm-token-limit-policy"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 AI gateway in API Management",
+    "type": "single",
+    "prompt": "Apps call Microsoft Foundry models through Azure API Management. Security wants no app, and no API Management configuration, to hold a Foundry API key, and wants key-based access to the Foundry resource turned off. How should API Management authenticate to the Foundry resource?",
+    "options": [
+      "With its managed identity, the authentication-managed-identity policy and a Cognitive Services role",
+      "With the Foundry resource's API key stored as a secret named value in API Management and sent in a header",
+      "With each app's subscription key, which API Management forwards to the Foundry resource unchanged",
+      "With a client certificate uploaded to API Management and trusted by the Foundry resource for each request"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "API Management's **managed identity** gets a Microsoft Entra token for the backend with the **authentication-managed-identity** policy; with a data-plane role on the Foundry resource (such as Cognitive Services OpenAI User or Cognitive Services User), local (key) authentication can be disabled.\n\n- A named value still stores a key, even if it's hidden.\n- Subscription keys identify callers to API Management; Foundry doesn't accept them.\n- Foundry resources don't authenticate callers with client certificates.",
+    "references": [
+      {
+        "title": "Authenticate and authorize access to Azure OpenAI APIs using Azure API Management",
+        "url": "https://learn.microsoft.com/en-us/azure/api-management/api-management-authenticate-authorize-azure-openai"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Guardrails for agents in Foundry",
+    "type": "single",
+    "prompt": "A Foundry agent reads customer emails with a tool and summarizes them. Testers found that an email containing hidden instructions made the agent call another tool and forward data. The team wants the platform to detect and block this kind of attack. What should you configure?",
+    "options": [
+      "A guardrail that detects indirect prompt injection with Prompt Shields on tool responses",
+      "A guardrail that sets the hate and violence content filters to the lowest threshold",
+      "A stronger system message telling the agent to ignore instructions found in emails",
+      "The Defender for AI Services plan with user prompt evidence turned on"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Instructions hidden in data the agent reads are an **indirect prompt injection** (document attack). **Prompt Shields** in a guardrail can check tool responses before the agent acts on them.\n\n- Harmful content filters target categories such as hate and violence, not hidden instructions.\n- A system message helps but is not a reliable control; attackers can override it.\n- Defender for AI Services raises alerts for security teams; the guardrail is what blocks at runtime.",
+    "references": [
+      {
+        "title": "Prompt Shields",
+        "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection"
+      },
+      {
+        "title": "Guardrails and controls in Microsoft Foundry",
+        "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/content-filtering"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Defender for AI Services",
+    "type": "single",
+    "prompt": "A security operations team wants alerts in Microsoft Defender XDR when someone tries to jailbreak the company's Azure OpenAI and Foundry model deployments, or when responses leak credentials. What should you do?",
+    "options": [
+      "Enable the AI services plan (Defender for AI Services) in Defender for Cloud",
+      "Enable Defender CSPM and review the AI attack paths in the cloud security explorer every week",
+      "Enable Defender for App Service on every web app that calls the Foundry model deployments",
+      "Turn on diagnostic logs for the deployments and review them in the Azure portal each day"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Defender for AI Services** provides runtime threat protection for AI workloads, with alerts for jailbreak attempts, sensitive data and credential leakage and other attacks, which flow into Defender XDR incidents.\n\n- Defender CSPM manages AI posture, such as misconfigurations and attack paths, not runtime attacks.\n- Defender for App Service watches the web apps, not the prompts sent to models.\n- Diagnostic logs need someone to build detections; they don't raise alerts by themselves.",
+    "references": [
+      {
+        "title": "Overview - AI threat protection",
+        "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/ai-threat-protection"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Conditional access for Microsoft Entra Agent ID",
+    "type": "single",
+    "prompt": "A company has many AI agents with Microsoft Entra agent identities. Security wants any agent that Microsoft Entra ID Protection rates as high risk to be stopped from getting new tokens, while other agents keep working. What should you configure?",
+    "options": [
+      "A Conditional Access policy for agent identities with the agent risk condition at High, set to Block",
+      "A Conditional Access policy that targets all users, uses the sign-in risk condition set to High, and requires MFA",
+      "An access review of all agent identities with their sponsors as reviewers each month",
+      "A custom security attribute on each agent identity that marks it as high risk"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Conditional Access for agent identities** can target agents and use the **agent risk** signal from ID Protection; because agents can't do MFA, the control is to block.\n\n- A user-focused policy with MFA doesn't apply to agents, which can't complete MFA.\n- Access reviews are periodic and manual; they don't react to risk.\n- An attribute only labels the agent; it doesn't block anything by itself.",
+    "references": [
+      {
+        "title": "Conditional Access for agent identities",
+        "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/agent-id"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Data overexposure in SharePoint",
+    "type": "single",
+    "prompt": "Before rolling out Microsoft 365 Copilot, a company wants to find SharePoint sites that are shared with Everyone except external users or have many organization-wide sharing links, so site owners can fix them. Which tool gives this view?",
+    "options": [
+      "Data access governance reports in SharePoint Advanced Management",
+      "Audit log search for file access events in Microsoft Purview",
+      "Access reviews of all Microsoft 365 groups in Microsoft Entra ID",
+      "The Microsoft Secure Score page in the Microsoft Defender portal"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Data access governance (DAG) reports** in SharePoint Advanced Management list sites with oversharing signals such as the Everyone except external users claim and organization-wide or anyone links, and can start site access reviews by owners.\n\n- Audit search shows who did what, not how sites are shared.\n- Group access reviews cover group membership, not sharing links or permissions granted directly on sites.\n- Secure Score gives general recommendations, not a per-site oversharing report.",
+    "references": [
+      {
+        "title": "Data access governance reports for SharePoint sites",
+        "url": "https://learn.microsoft.com/en-us/sharepoint/data-access-governance-reports"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Real-time protection for Copilot Studio agents",
+    "type": "single",
+    "prompt": "Makers build Copilot Studio agents that call connectors and tools. Security wants Microsoft Defender to check each planned tool call at runtime and block it when it would leak secrets or send email to an unsafe domain, with alerts in the Defender portal. The tenant is onboarded to Microsoft Agent 365. What should you set up?",
+    "options": [
+      "Security for AI agents in the Defender portal with the Microsoft 365 connector, plus a blocking rule",
+      "A data policy in the Power Platform admin center that blocks every connector the agents use",
+      "A guardrail in Microsoft Foundry, applied to every Copilot Studio agent through Azure Policy",
+      "Microsoft Defender for Endpoint on every computer where makers build their Copilot Studio agents"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Real-time protection** for Copilot Studio agents is managed in the Microsoft Defender portal (**Settings > Security for AI**). With security for AI agents enabled and the **Microsoft 365 app connector** connected, supported agents are onboarded at tenant level, and a custom rule under **Policies & rules > Real-time protection** blocks detection types such as secret exfiltration and unsafe email domain before the tool call runs. The built-in Default rule only audits. The older per-environment onboarding through the Power Platform admin center retired on 23 December 2026.\n\n- A Power Platform data policy controls which connectors are allowed; it doesn't inspect each action at runtime.\n- Foundry guardrails apply to Foundry deployments and agents, not Copilot Studio agents.\n- Defender for Endpoint protects devices, not agent actions in the cloud.",
+    "references": [
+      {
+        "title": "Protect AI agents in real time using Microsoft Defender",
+        "url": "https://learn.microsoft.com/en-us/defender-xdr/security-for-ai/ai-agent-real-time-protection"
+      },
+      {
+        "title": "Enable security for AI agents using Microsoft Defender",
+        "url": "https://learn.microsoft.com/en-us/defender-xdr/security-for-ai/get-started-defender-security-for-ai"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 VM security features",
+    "type": "single",
+    "prompt": "A company wants new Windows VMs protected against boot kits and rootkits: only signed boot components may load, boot measurements must be recorded, and Defender for Cloud must alert if boot integrity changes. The VM sizes support Generation 2. What should you deploy?",
+    "options": [
+      "Trusted Launch VMs with secure boot, vTPM and the Guest Attestation extension",
+      "Standard security type VMs with encryption at host and a disk encryption set",
+      "Confidential VMs with confidential OS disk encryption and the vTPM turned off",
+      "Standard security type VMs protected by Microsoft Defender for Endpoint only"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Trusted Launch** provides **secure boot** (only signed components load), a **vTPM** (measured boot) and boot integrity monitoring through the **Guest Attestation** extension, with alerts in Defender for Cloud.\n\n- Encryption at host protects data at rest and in caches, not the boot chain.\n- Confidential VMs protect data in use and also use a vTPM; turning it off isn't an option, and they aren't needed here.\n- Defender for Endpoint detects threats in the running OS but doesn't verify the boot chain.",
+    "references": [
+      {
+        "title": "Trusted Launch for Azure virtual machines",
+        "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/trusted-launch"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Just-in-time VM access",
+    "type": "single",
+    "prompt": "Administrators occasionally need RDP to Azure VMs that have public IP addresses. Security wants port 3389 closed at all times, except when an administrator requests access, and then only from that administrator's IP address for at most three hours. What should you use?",
+    "options": [
+      "Just-in-time VM access in Defender for Servers Plan 2 with a maximum request time of three hours",
+      "Azure Bastion Developer deployed to each virtual network that has VMs, with public IPs kept",
+      "An NSG rule that allows 3389 from the Internet with a scheduled runbook that removes it",
+      "An Azure Virtual Network Manager security admin rule that always allows 3389 from admin IPs"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Just-in-time VM access** keeps management ports denied and, on an approved request, adds a temporary allow rule for the requester's IP for up to the policy's maximum time. It's a Defender for Servers Plan 2 feature.\n\n- Bastion avoids exposing RDP but doesn't open the port per request; it's a different design.\n- A runbook-managed rule leaves the port open to the Internet while it exists.\n- An Always Allow admin rule does the opposite of what is required.",
+    "references": [
+      {
+        "title": "Understanding just-in-time (JIT) VM access",
+        "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/just-in-time-access-overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Disk encryption",
+    "type": "multiple",
+    "prompt": "A company must encrypt VM OS and data disks with keys it controls in Azure Key Vault, and the temporary disk and disk caches must also be encrypted. The solution must not use encryption inside the guest operating system. Which two settings should you configure? (Choose two.)",
+    "options": [
+      "A disk encryption set that uses a customer-managed key, assigned to the VM's disks",
+      "Encryption at host on the VMs",
+      "Azure Disk Encryption with BitLocker inside the guest and the key held in Key Vault",
+      "Server-side encryption with platform-managed keys only",
+      "Confidential disk encryption turned on for Standard security type VMs in the subscription"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "A **disk encryption set** applies server-side encryption with a **customer-managed key** from Key Vault, and **encryption at host** extends encryption to the temp disk and caches, all without guest encryption.\n\n- Azure Disk Encryption encrypts inside the guest, which is excluded, and it is scheduled for retirement in favour of encryption at host.\n- Platform-managed keys aren't controlled by the company.\n- Confidential disk encryption is only for confidential VMs.",
+    "references": [
+      {
+        "title": "Server-side encryption of Azure Disk Storage",
+        "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption"
+      },
+      {
+        "title": "Overview of managed disk encryption options",
+        "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 AKS security",
+    "type": "single",
+    "prompt": "Auditors found that engineers use a shared cluster-admin kubeconfig to manage an AKS cluster. Security wants every kubectl session tied to a Microsoft Entra identity, cluster permissions managed with Azure role assignments, and no static credentials. What should you do?",
+    "options": [
+      "Enable Microsoft Entra ID integration with Azure RBAC for Kubernetes authorization and disable local accounts",
+      "Enable Microsoft Entra ID integration and give engineers the Azure Kubernetes Service Cluster Admin role",
+      "Make the cluster private and keep the cluster-admin kubeconfig in Azure Key Vault",
+      "Enable authorized IP ranges for the API server and rotate the cluster certificates"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Microsoft Entra ID integration** with **Azure RBAC for Kubernetes authorization** makes access follow Azure role assignments, and **disabling local accounts** removes the static admin credentials.\n\n- The Cluster Admin role can still fetch the local admin kubeconfig while local accounts exist.\n- A private cluster and Key Vault change where the shared credential lives, not that it is shared.\n- Authorized IP ranges and rotation limit exposure but keep static credentials.",
+    "references": [
+      {
+        "title": "Use Azure RBAC for Kubernetes authorization",
+        "url": "https://learn.microsoft.com/en-us/azure/aks/manage-azure-rbac"
+      },
+      {
+        "title": "Manage local accounts with AKS-managed Microsoft Entra integration",
+        "url": "https://learn.microsoft.com/en-us/azure/aks/manage-local-accounts-managed-azure-ad"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.3 App Service security",
+    "type": "multiple",
+    "prompt": "A web app on Azure App Service is published through Azure Front Door. Requests that reach the app directly, or through someone else's Front Door profile, must be refused. Which two access restriction settings should you configure? (Choose two.)",
+    "options": [
+      "An allow rule with the AzureFrontDoor.Backend service tag",
+      "An HTTP header filter on X-Azure-FDID with your Front Door profile's ID",
+      "An NSG on the App Service plan that allows only Front Door addresses",
+      "A private endpoint for the app with public access left enabled",
+      "An allow rule for the IP address that your Front Door endpoint resolves to"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "The **AzureFrontDoor.Backend** service tag allows only traffic from Front Door, and the **X-Azure-FDID** header filter makes sure it comes from your own profile rather than any Front Door customer.\n\n- NSGs can't be applied to App Service apps.\n- A private endpoint with public access still enabled leaves direct access open.\n- Front Door connects to the origin from many edge addresses, not the endpoint's own IP.",
+    "references": [
+      {
+        "title": "Set up Azure App Service access restrictions",
+        "url": "https://learn.microsoft.com/en-us/azure/app-service/app-service-ip-restrictions"
+      }
+    ]
+  }
+]

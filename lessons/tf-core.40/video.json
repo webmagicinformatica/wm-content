@@ -1,0 +1,523 @@
+{
+  "course_slug": "terraform-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/terraform-for-beginners",
+  "lesson_title": "Secrets from HashiCorp Vault with the Vault provider",
+  "course_title": "Terraform: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Secrets from HashiCorp Vault with the Vault provider | Terraform: Zero to Pro",
+    "description": "HashiCorp Vault stores secrets, controls access with policies and generates short-lived credentials. You will see how the Vault provider logs in, why the ephemeral vault_kv_secret_v2 keeps secrets out of state while the data source doesn't, how dynamic AWS credentials from Vault feed a provider, HCP Terraform dynamic provider credentials, and writing secrets with data_json_wo.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/terraform-for-beginners\n\nBrand: WebMagic Informatica\n\n#Terraform #HashiCorpVault #WebMagicInformatica",
+    "tags": [
+      "HashiCorp Vault",
+      "Vault provider",
+      "vault_kv_secret_v2",
+      "Terraform ephemeral",
+      "dynamic secrets",
+      "dynamic provider credentials",
+      "Terraform secrets",
+      "Terraform for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "tf-core-vault",
+    "subtitle": "Read secrets from Vault, with ephemeral resources and dynamic credentials",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your pipeline holds a cloud key that never expires. Anyone who copies it from the settings has access for years."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "HashiCorp Vault and the Vault provider can replace that with secrets read safely, and credentials that expire within the hour."
+      },
+      {
+        "id": "t3",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Vault is a hotel safe that hands out keys that stop working at checkout."
+      },
+      {
+        "id": "t4",
+        "scene": "title",
+        "emo": "warm",
+        "text": "It's the same idea as ephemeral values, applied to the place your secrets actually live."
+      },
+      {
+        "id": "v1",
+        "scene": "what",
+        "emo": "calm",
+        "text": "Vault does three things. It stores secrets centrally, for example in its key-value engine, with versions and audit logging."
+      },
+      {
+        "id": "v2",
+        "scene": "what",
+        "emo": "calm",
+        "text": "It controls access with policies, so each identity reads only the paths it needs."
+      },
+      {
+        "id": "v2b",
+        "scene": "what",
+        "emo": "calm",
+        "text": "With audit logging turned on, every request is recorded, so you can see who used which secret, and when."
+      },
+      {
+        "id": "v3",
+        "scene": "what",
+        "emo": "calm",
+        "text": "And it generates dynamic secrets: cloud credentials, database users and tokens, created on request, that expire."
+      },
+      {
+        "id": "v4",
+        "scene": "what",
+        "emo": "calm",
+        "text": "That last one is the big change. A credential that expires in an hour is far less dangerous than one that never does."
+      },
+      {
+        "id": "a1",
+        "scene": "auth",
+        "emo": "calm",
+        "text": "The Vault provider needs an address, and a way to log in. The simplest is a token, from the Vault token environment variable.",
+        "cap": "The Vault provider needs an address, and a way to log in. The simplest is a token, from the VAULT_TOKEN environment variable."
+      },
+      {
+        "id": "a2",
+        "scene": "auth",
+        "emo": "calm",
+        "text": "A dev-mode server with a root token is fine for a lab, and nowhere else."
+      },
+      {
+        "id": "a3",
+        "scene": "auth",
+        "emo": "calm",
+        "text": "Machines can use AppRole. And pipelines can log in with J W T or O I D C, using their own identity token, so no Vault secret is stored at all.",
+        "cap": "Machines can use AppRole. And pipelines can log in with JWT or OIDC, using their own identity token, so no Vault secret is stored at all.",
+        "say": "Machines can use App Role. And pipelines can log in with J W T or O I D C, using their own identity token, so no Vault secret is stored at all."
+      },
+      {
+        "id": "a4",
+        "scene": "auth",
+        "emo": "calm",
+        "text": "Whichever you use, give that identity a Vault policy that allows only the paths this configuration needs."
+      },
+      {
+        "id": "k1",
+        "scene": "kv",
+        "emo": "calm",
+        "text": "Now, reading a secret. The provider offers vault K V secret V two in two forms that look almost the same.",
+        "cap": "Now, reading a secret. The provider offers vault_kv_secret_v2 in two forms that look almost the same.",
+        "say": "Now, reading a secret. The provider offers vault K V secret V 2 in two forms that look almost the same."
+      },
+      {
+        "id": "k2",
+        "scene": "kv",
+        "emo": "calm",
+        "text": "The data source reads the secret, and writes it into state, in plain text."
+      },
+      {
+        "id": "k3",
+        "scene": "kv",
+        "emo": "calm",
+        "text": "The ephemeral resource reads it for the run only. Nothing reaches state."
+      },
+      {
+        "id": "k3b",
+        "scene": "kv",
+        "emo": "calm",
+        "text": "Same mount, same name, same secret. Only the first word of the block is different."
+      },
+      {
+        "id": "k4",
+        "scene": "kv",
+        "emo": "calm",
+        "text": "In provider version five point fourteen, the data source even warns that it's deprecated, and points you to the ephemeral form.",
+        "cap": "In provider version 5.14.0, the data source even warns that it's deprecated, and points you to the ephemeral form."
+      },
+      {
+        "id": "k5",
+        "scene": "kv",
+        "emo": "calm",
+        "text": "Pass the ephemeral value only where it's allowed: provider configuration and write-only arguments."
+      },
+      {
+        "id": "k6",
+        "scene": "kv",
+        "emo": "calm",
+        "text": "That usually means a provider's settings, like a database password, or a write-only argument on another resource."
+      },
+      {
+        "id": "d1",
+        "scene": "dyn",
+        "emo": "calm",
+        "text": "Better still, don't store cloud keys at all. With Vault's A W S secrets engine, an ephemeral resource asks Vault for credentials.",
+        "cap": "Better still, don't store cloud keys at all. With Vault's AWS secrets engine, an ephemeral resource asks Vault for credentials.",
+        "say": "Better still, don't store cloud keys at all. With Vault's A W S secrets engine, an ephemeral resource asks Vault for credentials."
+      },
+      {
+        "id": "d2",
+        "scene": "dyn",
+        "emo": "calm",
+        "text": "The A W S provider takes the access key, secret key and session token straight from it.",
+        "cap": "The AWS provider takes the access key, secret key and session token straight from it.",
+        "say": "The A W S provider takes the access key, secret key and session token straight from it."
+      },
+      {
+        "id": "d3",
+        "scene": "dyn",
+        "emo": "calm",
+        "text": "Those credentials are short-lived, limited by the Vault role, and never written to state. If they leak, they expire soon after."
+      },
+      {
+        "id": "d3b",
+        "scene": "dyn",
+        "emo": "calm",
+        "text": "Nothing in the pipeline settings, the state or the plan file is worth stealing."
+      },
+      {
+        "id": "d4",
+        "scene": "dyn",
+        "emo": "calm",
+        "text": "Similar ephemeral resources exist for Azure, Google Cloud and databases. Terraform itself can manage the Vault side in a separate, well-protected configuration."
+      },
+      {
+        "id": "d5",
+        "scene": "dyn",
+        "emo": "calm",
+        "text": "H C P Terraform's dynamic provider credentials work the same way: each run exchanges a workload identity token for Vault or cloud credentials.",
+        "cap": "HCP Terraform's dynamic provider credentials work the same way: each run exchanges a workload identity token for Vault or cloud credentials."
+      },
+      {
+        "id": "d6",
+        "scene": "dyn",
+        "emo": "calm",
+        "text": "Someone sets up the secrets engine and its roles in Vault once. After that, every run gets fresh credentials automatically."
+      },
+      {
+        "id": "w0",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "The whole flow: Terraform logs in to Vault with an identity token, and the Vault provider asks Vault for credentials."
+      },
+      {
+        "id": "w0b",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "Vault returns short-lived A W S credentials, and the A W S provider uses them for this run only.",
+        "cap": "Vault returns short-lived AWS credentials, and the AWS provider uses them for this run only."
+      },
+      {
+        "id": "w1",
+        "scene": "write",
+        "emo": "calm",
+        "text": "Terraform can also write secrets into Vault without storing them, through the write-only argument data json W O.",
+        "cap": "Terraform can also write secrets into Vault without storing them, through the write-only argument data_json_wo.",
+        "say": "Terraform can also write secrets into Vault without storing them, through the write-only argument data Jason W O."
+      },
+      {
+        "id": "w2",
+        "scene": "write",
+        "emo": "calm",
+        "text": "State records it as null. To send a new value, change its version."
+      },
+      {
+        "id": "w3",
+        "scene": "write",
+        "emo": "calm",
+        "text": "That makes Vault the one place applications read the secret from, while Terraform keeps no copy of it."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Which form of vault K V secret V two keeps the secret out of state: the data source, or the ephemeral resource?",
+        "cap": "Quick question. Which form of vault_kv_secret_v2 keeps the secret out of state: the data source, or the ephemeral resource?",
+        "say": "Quick question. Which form of vault K V secret V 2 keeps the secret out of state: the data source, or the ephemeral resource?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The ephemeral resource. The data source writes the secret into state in plain text."
+      },
+      {
+        "id": "z1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, Vault stores secrets centrally, controls access with policies, and generates dynamic secrets."
+      },
+      {
+        "id": "z2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "The provider logs in with a token, AppRole, or a pipeline's own identity.",
+        "say": "The provider logs in with a token, App Role, or a pipeline's own identity."
+      },
+      {
+        "id": "z3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Read secrets with the ephemeral resource, not the data source."
+      },
+      {
+        "id": "z4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And prefer short-lived dynamic credentials to stored keys."
+      },
+      {
+        "id": "z5",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And keep dev-mode root tokens in the lab."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "List the long-lived keys your pipelines hold today. Each one is a candidate for a short-lived credential."
+      }
+    ],
+    "title": "Secrets from HashiCorp Vault with the Vault provider"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Secrets from HashiCorp Vault with the Vault provider",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "what",
+        "template": "bullets",
+        "title": "What Vault does",
+        "items": [
+          "**Stores** secrets centrally",
+          "**Policies** control access",
+          "**Dynamic** secrets that expire"
+        ],
+        "cues": [
+          {
+            "line": "v1",
+            "keyword": "stores",
+            "action": "show"
+          },
+          {
+            "line": "v2",
+            "keyword": "policies",
+            "action": "show"
+          },
+          {
+            "line": "v3",
+            "keyword": "dynamic",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "auth",
+        "template": "bullets",
+        "title": "Logging in",
+        "items": [
+          "**Token** (labs: dev-mode root)",
+          "**AppRole** for machines",
+          "**JWT/OIDC** identity, nothing stored"
+        ],
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "token",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "AppRole",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "identity",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "kv",
+        "template": "code",
+        "title": "Data source vs ephemeral",
+        "items": [
+          "Data source: secret **in state**",
+          "Ephemeral: **not** in state"
+        ],
+        "code": "# Stores the secret in state\ndata \"vault_kv_secret_v2\" \"db\" {\n  mount = \"secret\"\n  name  = \"demo/db\"\n}\n\n# Keeps it out of state\nephemeral \"vault_kv_secret_v2\" \"db\" {\n  mount = \"secret\"\n  name  = \"demo/db\"\n}",
+        "language": "hcl",
+        "cues": [
+          {
+            "line": "k2",
+            "keyword": "data",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "ephemeral",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "dyn",
+        "template": "code",
+        "title": "Dynamic credentials",
+        "items": [
+          "Short-lived **STS** credentials",
+          "Never in **state**"
+        ],
+        "code": "ephemeral \"vault_aws_access_credentials\" \"deploy\" {\n  mount = \"aws\"\n  role  = \"deploy\"\n  type  = \"sts\"\n}\n\nprovider \"aws\" {\n  region     = \"eu-west-1\"\n  access_key = ephemeral.vault_aws_access_credentials.deploy.access_key\n  secret_key = ephemeral.vault_aws_access_credentials.deploy.secret_key\n  token      = ephemeral.vault_aws_access_credentials.deploy.security_token\n}",
+        "language": "hcl",
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "ephemeral",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "provider",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "flow",
+        "template": "diagram",
+        "title": "No stored keys",
+        "items": [
+          "Terraform -> Vault provider: identity token",
+          "Vault provider -> Vault: login",
+          "Vault -> AWS credentials: short-lived",
+          "AWS credentials -> AWS provider: this run only"
+        ],
+        "cues": [
+          {
+            "line": "w0",
+            "keyword": "Terraform",
+            "action": "show"
+          },
+          {
+            "line": "w0",
+            "keyword": "Vault",
+            "action": "show"
+          },
+          {
+            "line": "w0b",
+            "keyword": "short-lived",
+            "action": "show"
+          },
+          {
+            "line": "w0b",
+            "keyword": "run",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "write",
+        "template": "bullets",
+        "title": "Writing secrets to Vault",
+        "items": [
+          "`data_json_wo`: write-only",
+          "State shows **null**",
+          "Bump the **version** to rotate"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "write-only",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "null",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "version",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Which form of vault_kv_secret_v2 keeps the secret out of state?",
+        "items": [
+          "The ephemeral resource",
+          "The data source",
+          "Both",
+          "Neither"
+        ],
+        "answer": "A",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "ephemeral",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Store, **control**, generate",
+          "Log in with **identity**",
+          "Read with **ephemeral**",
+          "**Short-lived** credentials",
+          "Root tokens: **lab** only"
+        ],
+        "cues": [
+          {
+            "line": "z1",
+            "keyword": "policies",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "identity",
+            "action": "show"
+          },
+          {
+            "line": "z3",
+            "keyword": "ephemeral",
+            "action": "show"
+          },
+          {
+            "line": "z4",
+            "keyword": "short-lived",
+            "action": "show"
+          },
+          {
+            "line": "z5",
+            "keyword": "lab",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

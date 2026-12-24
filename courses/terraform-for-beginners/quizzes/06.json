@@ -1,0 +1,116 @@
+{
+  "section": "Terraform state",
+  "title": "Terraform state: Section Quiz",
+  "questions": [
+    {
+      "question": "Someone deletes terraform.tfstate to start fresh, then runs terraform apply. The containers are still running. What happens?",
+      "options": [
+        "Terraform refuses to run without a backup file",
+        "Terraform finds the containers and reuses them",
+        "Terraform rebuilds state from the provider API",
+        "It plans to create them again, with conflicts"
+      ],
+      "correct_index": 3,
+      "explanation": "State is how Terraform maps resources to real objects. Without it, Terraform plans to create everything again, and existing objects cause conflicts or duplicates."
+    },
+    {
+      "question": "An output is marked sensitive = true. Where can the value still be read?",
+      "options": [
+        "In state, as plain text",
+        "Only in the plan output",
+        "Nowhere: it is encrypted",
+        "Only inside HCP Terraform"
+      ],
+      "correct_index": 0,
+      "explanation": "sensitive hides the value in plan and apply output, but state stores it in plain text. That is why state must be protected and never committed to Git."
+    },
+    {
+      "question": "With the local backend, what does terraform.tfstate.backup hold?",
+      "options": [
+        "A copy of the .tf files",
+        "The previous version only",
+        "Every past version of state",
+        "The downloaded provider plugins"
+      ],
+      "correct_index": 1,
+      "explanation": "The backup is one step back, not a history. Remote backends with versioning, such as a versioned bucket, give you real history."
+    },
+    {
+      "question": "Each environment needs a different state key, and you want no secrets in the backend block. What do you use?",
+      "options": [
+        "A separate provider block per environment",
+        "var.environment inside the backend block",
+        "A local value inside the backend block",
+        "Partial configuration at init"
+      ],
+      "correct_index": 3,
+      "explanation": "Backend blocks can't use variables or locals, because they are read before anything else. Partial configuration passes the missing values at terraform init."
+    },
+    {
+      "question": "A configuration should keep its state in HCP Terraform. What goes in the terraform block?",
+      "options": [
+        "Both a cloud block and a backend block",
+        "A cloud block",
+        "A backend \"s3\" block",
+        "A backend \"local\" block"
+      ],
+      "correct_index": 1,
+      "explanation": "HCP Terraform uses a cloud block, not a backend block. Using both in one configuration gives the error Conflicting 'cloud' and 'backend'."
+    },
+    {
+      "question": "A plan fails with Error acquiring the state lock. A teammate's apply is still running. What should you do?",
+      "options": [
+        "Wait, or retry with -lock-timeout",
+        "Run terraform force-unlock with its ID",
+        "Run the plan again with -lock=false",
+        "Delete the lock object in the bucket"
+      ],
+      "correct_index": 0,
+      "explanation": "The lock is protecting state from two writers. force-unlock is only for a stale lock whose run is gone; using it while a run is active can corrupt state."
+    },
+    {
+      "question": "You set up a new S3 backend in 2026. How should state locking be configured?",
+      "options": [
+        "use_lockfile = true",
+        "-lock=false on every run",
+        "A DynamoDB table for locks",
+        "No setting: S3 never locks"
+      ],
+      "correct_index": 0,
+      "explanation": "S3 native locking with use_lockfile writes a lock object next to the state. DynamoDB-based locking is deprecated, so new backends shouldn't set it up."
+    },
+    {
+      "question": "You rename resource docker_container.web to docker_container.frontend. How do you keep the same container?",
+      "options": [
+        "Add a removed block with destroy = false",
+        "Run terraform state rm on the old address",
+        "Add a moved block, old to new address",
+        "Run terraform apply -replace on the old one"
+      ],
+      "correct_index": 2,
+      "explanation": "A moved block tells Terraform the object has a new address, and it reaches every environment that applies the code. Without it, the plan destroys the old container and creates a new one."
+    },
+    {
+      "question": "Someone changed a container's restart policy by hand. You want to see the difference and update state, without changing the container. What do you run?",
+      "options": [
+        "terraform validate, then terraform fmt",
+        "terraform state pull, then terraform state push",
+        "A refresh-only plan, then apply -refresh-only",
+        "terraform plan, then a normal terraform apply"
+      ],
+      "correct_index": 2,
+      "explanation": "A refresh-only plan shows what changed outside Terraform, and apply -refresh-only records it in state without touching infrastructure. A normal apply would revert the hand change."
+    },
+    {
+      "question": "After an incident, a hand-made change is the reason the service still works. How do you reconcile the drift?",
+      "options": [
+        "Delete the state and import everything again",
+        "Change the configuration to match it",
+        "Run a normal apply to restore the configuration",
+        "Add ignore_changes for that attribute"
+      ],
+      "correct_index": 1,
+      "explanation": "When reality is right, accept it into the code and confirm with a plan that shows no changes. A normal apply would undo the fix, and ignore_changes only hides the drift."
+    }
+  ]
+}

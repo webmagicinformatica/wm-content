@@ -1,0 +1,528 @@
+{
+  "course_slug": "terraform-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/terraform-for-beginners",
+  "lesson_title": "State locking",
+  "course_title": "Terraform: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "State locking | Terraform: Zero to Pro",
+    "description": "State locking stops two Terraform runs from writing the same state at once. You will see how locks are taken, which backends lock, including s3 with use_lockfile, how to read the Error acquiring the state lock message and its Lock Info, how -lock-timeout waits, why -lock=false is dangerous, and when force-unlock is safe.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/terraform-for-beginners\n\nBrand: WebMagic Informatica\n\n#Terraform #InfrastructureAsCode #WebMagicInformatica",
+    "tags": [
+      "Terraform state locking",
+      "Error acquiring the state lock",
+      "terraform force-unlock",
+      "lock-timeout",
+      "use_lockfile",
+      "Terraform S3 backend",
+      "Terraform state",
+      "Terraform for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "tf-core-state-locking",
+    "subtitle": "How locking protects state, and how to handle a stuck lock",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Two people apply against the same state, at the same moment. Whoever finishes last overwrites the other's record."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "The first run's new objects keep running, but Terraform has lost track of them. State locking makes that impossible."
+      },
+      {
+        "id": "t3",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Here's how it works, which backends do it, and what to do when a lock gets stuck."
+      },
+      {
+        "id": "h1",
+        "scene": "how",
+        "emo": "calm",
+        "text": "State locking is the occupied sign on a meeting room door."
+      },
+      {
+        "id": "h1b",
+        "scene": "how",
+        "emo": "calm",
+        "text": "Whoever is inside turns the sign. Everyone else waits outside, or comes back later."
+      },
+      {
+        "id": "h2",
+        "scene": "how",
+        "emo": "calm",
+        "text": "Before any operation that could write state, like plan, apply or destroy, Terraform takes a lock."
+      },
+      {
+        "id": "h3",
+        "scene": "how",
+        "emo": "calm",
+        "text": "While the lock is held, a second run can't take it. It either fails at once, or waits, depending on its options."
+      },
+      {
+        "id": "h4",
+        "scene": "how",
+        "emo": "calm",
+        "text": "A run holds the lock for its whole life, even while apply waits for you to type yes. Leave it at the prompt, and everyone else is blocked."
+      },
+      {
+        "id": "h5",
+        "scene": "how",
+        "emo": "calm",
+        "text": "When the run finishes, normally or with an error, it releases the lock, and the next run can go."
+      },
+      {
+        "id": "b1",
+        "scene": "backends",
+        "emo": "calm",
+        "text": "Locking is a backend feature. The local backend uses an operating system file lock."
+      },
+      {
+        "id": "b2",
+        "scene": "backends",
+        "emo": "calm",
+        "text": "S3 uses a native lock file next to the state, turned on with use lockfile equals true. DynamoDB-based locking is deprecated.",
+        "cap": "s3 uses a native lock file next to the state, turned on with use_lockfile = true. DynamoDB-based locking is deprecated.",
+        "say": "S 3 uses a native lock file next to the state, turned on with use lockfile equals true. DynamoDB based locking is deprecated."
+      },
+      {
+        "id": "b3",
+        "scene": "backends",
+        "emo": "calm",
+        "text": "Azurerm uses blob leases, G C S uses a lock object, and H C P Terraform locks workspaces itself.",
+        "cap": "azurerm uses blob leases, gcs uses a lock object, and HCP Terraform locks workspaces itself.",
+        "say": "Azure R M uses blob leases, G C S uses a lock object, and H C P Terraform locks workspaces itself."
+      },
+      {
+        "id": "b3b",
+        "scene": "backends",
+        "emo": "calm",
+        "text": "The mechanism differs, but the behaviour is the same: one writer at a time."
+      },
+      {
+        "id": "b4",
+        "scene": "backends",
+        "emo": "calm",
+        "text": "Not every backend locks, and details differ, so check each backend's documentation."
+      },
+      {
+        "id": "b5",
+        "scene": "backends",
+        "emo": "calm",
+        "text": "If you set up a new S3 backend, use the lock file. You don't need a separate table any more.",
+        "cap": "If you set up a new s3 backend, use the lock file. You don't need a separate table any more.",
+        "say": "If you set up a new S 3 backend, use the lock file. You don't need a separate table any more."
+      },
+      {
+        "id": "e1",
+        "scene": "error",
+        "emo": "calm",
+        "text": "Here's a conflict on an S3 backend. The second run fails with error acquiring the state lock.",
+        "cap": "Here's a conflict on an s3 backend. The second run fails with \"Error acquiring the state lock\".",
+        "say": "Here's a conflict on an S 3 backend. The second run fails with error acquiring the state lock."
+      },
+      {
+        "id": "e2",
+        "scene": "error",
+        "emo": "calm",
+        "text": "The lock info box shows the lock I D, the path, the operation, who holds it, the version and when it was created.",
+        "cap": "The Lock Info box shows the lock ID, the path, the operation, who holds it, the version and when it was created."
+      },
+      {
+        "id": "e3",
+        "scene": "error",
+        "emo": "calm",
+        "text": "Usually the right response is just to wait, or ask the person named after who.",
+        "cap": "Usually the right response is just to wait, or ask the person named after Who."
+      },
+      {
+        "id": "e4",
+        "scene": "error",
+        "emo": "calm",
+        "text": "The operation tells you what they're doing. Apply means real changes may be happening right now."
+      },
+      {
+        "id": "w1",
+        "scene": "wait",
+        "emo": "calm",
+        "text": "To wait instead of failing, add dash lock timeout, for example five minutes.",
+        "cap": "To wait instead of failing, add -lock-timeout, for example -lock-timeout=5m."
+      },
+      {
+        "id": "w2",
+        "scene": "wait",
+        "emo": "calm",
+        "text": "Terraform prints acquiring state lock, and continues as soon as the lock is free. That's useful in pipelines, where jobs overlap by a few seconds.",
+        "cap": "Terraform prints \"Acquiring state lock\", and continues as soon as the lock is free. That's useful in pipelines, where jobs overlap by a few seconds."
+      },
+      {
+        "id": "w2b",
+        "scene": "wait",
+        "emo": "calm",
+        "text": "Pick a timeout a little longer than your typical apply, so overlapping jobs queue up instead of failing."
+      },
+      {
+        "id": "w3",
+        "scene": "wait",
+        "emo": "calm",
+        "text": "Dash lock equals false skips locking entirely. That reopens exactly the problem locking solves. Don't use it for anything that writes state.",
+        "cap": "-lock=false skips locking entirely. That reopens exactly the problem locking solves. Don't use it for anything that writes state."
+      },
+      {
+        "id": "w4",
+        "scene": "wait",
+        "emo": "calm",
+        "text": "Terraform's own error message says disabling locking is not recommended. Take that seriously."
+      },
+      {
+        "id": "f1",
+        "scene": "force",
+        "emo": "calm",
+        "text": "Sometimes a run crashes, or is killed, and never releases its lock. Every later run fails with the same lock info.",
+        "cap": "Sometimes a run crashes, or is killed, and never releases its lock. Every later run fails with the same Lock Info."
+      },
+      {
+        "id": "f2",
+        "scene": "force",
+        "emo": "calm",
+        "text": "Terraform force unlock, with the lock I D, removes it, after you confirm.",
+        "cap": "terraform force-unlock, with the lock ID, removes it, after you confirm."
+      },
+      {
+        "id": "f3",
+        "scene": "force",
+        "emo": "calm",
+        "text": "But use it only when you're sure no run is still active. If one is, unlocking lets a second run write over it."
+      },
+      {
+        "id": "f4",
+        "scene": "force",
+        "emo": "calm",
+        "text": "So check who and created, ask the person, and look at running pipeline jobs first.",
+        "cap": "So check Who and Created, ask the person, and look at running pipeline jobs first."
+      },
+      {
+        "id": "f5",
+        "scene": "force",
+        "emo": "calm",
+        "text": "A local state file can't be unlocked by another process. Its lock goes away when the process holding it exits."
+      },
+      {
+        "id": "f6",
+        "scene": "force",
+        "emo": "calm",
+        "text": "After unlocking, run a plan. It shows whether the interrupted run left anything half-done."
+      },
+      {
+        "id": "n1",
+        "scene": "without",
+        "emo": "calm",
+        "text": "And without locking? Two applies interleave. The state can miss resources one run created, so they're orphaned."
+      },
+      {
+        "id": "n2",
+        "scene": "without",
+        "emo": "calm",
+        "text": "Or it can record objects the other run destroyed. Recovery means comparing reality with state, and importing or removing entries by hand."
+      },
+      {
+        "id": "n3",
+        "scene": "without",
+        "emo": "calm",
+        "text": "Compared with that, waiting a minute for a lock is cheap."
+      },
+      {
+        "id": "n4",
+        "scene": "without",
+        "emo": "calm",
+        "text": "That's why a backend without locking isn't a good home for shared state."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A plan fails with error acquiring the state lock. The lock info names a colleague, created two minutes ago. What should you do?",
+        "cap": "Quick question. A plan fails with \"Error acquiring the state lock\". The Lock Info names a colleague, created two minutes ago. What should you do?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Wait, or ask them. Their run is probably still working. Force unlock is only for locks left by runs that have ended.",
+        "cap": "Wait, or ask them. Their run is probably still working. force-unlock is only for locks left by runs that have ended."
+      },
+      {
+        "id": "z1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, Terraform locks state before any operation that could write it."
+      },
+      {
+        "id": "z2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Local, S3 with use lockfile, azurerm, G C S and H C P Terraform all lock.",
+        "cap": "local, s3 with use_lockfile, azurerm, gcs and HCP Terraform all lock.",
+        "say": "Local, S 3 with use lockfile, azure R M, G C S and H C P Terraform all lock."
+      },
+      {
+        "id": "z3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Dash lock timeout waits. Dash lock equals false is dangerous.",
+        "cap": "-lock-timeout waits. -lock=false is dangerous."
+      },
+      {
+        "id": "z4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And force unlock removes a stuck lock, only when no run is active.",
+        "cap": "And force-unlock removes a stuck lock, only when no run is active."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next time you see a lock error, read the lock info before doing anything else.",
+        "cap": "Next time you see a lock error, read the Lock Info before doing anything else."
+      }
+    ],
+    "title": "State locking"
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "State locking",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "how",
+        "template": "diagram",
+        "title": "Two runs, one lock",
+        "items": [
+          "Run A -> State lock: takes it",
+          "Run B -> State lock: waits or fails",
+          "State lock -> State: one writer"
+        ],
+        "cues": [
+          {
+            "line": "h2",
+            "keyword": "lock",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "second",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "waits",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "backends",
+        "template": "bullets",
+        "title": "Which backends lock",
+        "items": [
+          "**local**: file lock",
+          "**s3**: `use_lockfile = true`",
+          "**azurerm**, **gcs**, **HCP Terraform**",
+          "Check the **docs**"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "local",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "lockfile",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "leases",
+            "action": "show"
+          },
+          {
+            "line": "b4",
+            "keyword": "documentation",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "error",
+        "template": "code",
+        "title": "A lock conflict",
+        "items": [
+          "Who holds it, and **since when**",
+          "Usually: **wait**"
+        ],
+        "code": "Error: Error acquiring the state lock\n\nLock Info:\n  ID:        4c830100-1cbb-b51f-fc67-f95a3a424e3c\n  Path:      tf-state/web/terraform.tfstate\n  Operation: OperationTypeApply\n  Who:       user@laptop\n  Version:   1.17.3",
+        "language": "text",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "conflict",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "box",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "wait",
+        "template": "compare",
+        "title": "Wait or skip",
+        "items": [
+          "Option | Effect",
+          "-lock-timeout=5m | Waits, then continues",
+          "-lock=false | No protection at all"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "wait",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "skips",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "force",
+        "template": "bullets",
+        "title": "A stuck lock",
+        "items": [
+          "`terraform force-unlock LOCK_ID`",
+          "Only when **no run** is active",
+          "Check **Who** and **Created**"
+        ],
+        "cues": [
+          {
+            "line": "f2",
+            "keyword": "removes",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "sure",
+            "action": "show"
+          },
+          {
+            "line": "f4",
+            "keyword": "check",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "without",
+        "template": "bullets",
+        "title": "Without locking",
+        "items": [
+          "**Orphaned** resources",
+          "State records **destroyed** objects",
+          "Manual **recovery**"
+        ],
+        "cues": [
+          {
+            "line": "n1",
+            "keyword": "orphaned",
+            "action": "show"
+          },
+          {
+            "line": "n2",
+            "keyword": "destroyed",
+            "action": "show"
+          },
+          {
+            "line": "n2",
+            "keyword": "Recovery",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A lock error names a colleague, created two minutes ago. What should you do?",
+        "items": [
+          "Run force-unlock",
+          "Use -lock=false",
+          "Wait, or ask them",
+          "Delete the lock file"
+        ],
+        "answer": "C",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Wait",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Lock before **writing**",
+          "Most backends **lock**",
+          "`-lock-timeout` waits",
+          "`force-unlock` with **care**"
+        ],
+        "cues": [
+          {
+            "line": "z1",
+            "keyword": "locks",
+            "action": "show"
+          },
+          {
+            "line": "z2",
+            "keyword": "lock",
+            "action": "show"
+          },
+          {
+            "line": "z3",
+            "keyword": "waits",
+            "action": "show"
+          },
+          {
+            "line": "z4",
+            "keyword": "removes",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

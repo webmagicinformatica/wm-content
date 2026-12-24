@@ -1,0 +1,21 @@
+{
+  "key": "microsoft-azure-security-technologies.07-1",
+  "course": "microsoft-azure-security-technologies",
+  "title": "Lab: Lock down a storage account to Microsoft Entra ID and issue a user delegation SAS",
+  "env": "console",
+  "where": "your own Azure subscription: the Azure portal and Azure Cloud Shell (Bash) in your browser",
+  "ui_share": "50%",
+  "minutes": 25,
+  "steps": [
+    "Create a storage account with Shared Key and anonymous access off: az storage account create -g rg-sc500-labs -n <unique name> --sku Standard_LRS --min-tls-version TLS1_2 --allow-blob-public-access false --allow-shared-key-access false (public network access stays on for now; the last step restricts it).",
+    "Give yourself Storage Blob Data Contributor on the account with az role assignment create.",
+    "Create a container and upload a file using Entra ID authorization: az storage container create --account-name <name> -n docs --auth-mode login, then az storage blob upload --auth-mode login.",
+    "Try az storage blob list --account-name <name> -c docs --account-key <key> and read why Shared Key is refused.",
+    "Create a user delegation SAS valid for one hour with read permission: az storage blob generate-sas --as-user --auth-mode login --permissions r --expiry <time> --full-uri.",
+    "Open the SAS URL in a browser to read the file, then revoke all user delegation keys with az storage account revoke-delegation-keys and try again.",
+    "Restrict the firewall to your IP: az storage account update --default-action Deny, then az storage account network-rule add --ip-address <your IP>."
+  ],
+  "done_when": "Uploads work with --auth-mode login, Shared Key requests are refused, the SAS works until you revoke the delegation keys, and the firewall shows Deny with your IP allowed.",
+  "cleanup": "Delete the storage account. It costs cents while it holds a small file.",
+  "guide": "guide.md"
+}
