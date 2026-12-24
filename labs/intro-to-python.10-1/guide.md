@@ -206,6 +206,12 @@
        console.print(table)
    ```
 
+   The tool does more than inventory, logs and health checks now, so update its description, which appears twice near the top of `cli.py`:
+
+   ```bash
+   sed -i 's/Small operations tools: inventory, logs and health checks\./Small operations tools for servers, logs, APIs, clouds and AI./' src/opsctl/cli.py
+   ```
+
 4. Run it in fake mode:
 
    ```bash
@@ -266,7 +272,7 @@
    @pytest.mark.parametrize(
        ("text", "hidden"),
        [
-           ("key AKIAABCDEFGHIJKLMNOP used", "AKIAABCDEFGHIJKLMNOP"),
+           ("key AKIAIOSFODNN7EXAMPLE used", "AKIAIOSFODNN7EXAMPLE"),
            ("Authorization: Bearer eyJhbGciOi.abc.def", "eyJhbGciOi"),
            ("password: hunter2", "hunter2"),
        ],

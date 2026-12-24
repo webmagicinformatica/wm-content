@@ -114,7 +114,7 @@ Creating and changing long-lived infrastructure (buckets, networks, identities) 
 
 1. Copy the `Storage` protocol, `S3Storage` and `archive` into a script with `boto3` and `moto` installed.
 2. Inside `with mock_aws():`, create a bucket, build `S3Storage(boto3.client("s3", region_name="us-east-1"), "demo")` and call `archive`.
-3. Pass a `unittest.mock.Mock()` to `AzureBlobStorage`, call `archive`, and check `upload_blob` was called with `assert_called_once_with`.
+3. Pass a `unittest.mock.MagicMock()` to `AzureBlobStorage`, call `archive`, and check `upload_blob` was called with `assert_called_once_with`.
 4. Clean up: nothing to clean up; moto and mocks keep everything in memory.
 
 ## Common mistakes

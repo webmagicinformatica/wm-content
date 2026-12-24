@@ -102,7 +102,7 @@
         "id": "e3",
         "scene": "code",
         "emo": "calm",
-        "text": "Then it redacts the text, asks the model and validates the reply. A validation error or a timeout logs a warning and returns None, so the caller uses the rules instead."
+        "text": "Then it redacts the text, asks the model and validates the reply. A validation error or the API being unavailable logs a warning and returns None, so the caller uses the rules instead."
       },
       {
         "id": "e4",
@@ -282,7 +282,7 @@
           "`ask` is a real SDK call or a **fake**",
           "The key includes the **prompt version**"
         ],
-        "code": "def triage(log_text: str, ask: Callable[[str], str]) -> Triage | None:\n    key = hashlib.sha256(f\"{PROMPT_VERSION}:{log_text}\".encode()).hexdigest()\n    if key in cache:\n        return cache[key]\n\n    try:\n        result = Triage.model_validate_json(ask(redact(log_text)))\n    except (ValidationError, TimeoutError) as err:\n        log.warning(\"AI triage unavailable, using rules: %s\", err)\n        return None\n\n    cache[key] = result\n    return result",
+        "code": "def triage(log_text: str, ask: Callable[[str], str]) -> Triage | None:\n    key = hashlib.sha256(f\"{PROMPT_VERSION}:{log_text}\".encode()).hexdigest()\n    if key in cache:\n        return cache[key]\n\n    try:\n        result = Triage.model_validate_json(ask(redact(log_text)))\n    except (ValidationError, AIUnavailable) as err:\n        log.warning(\"AI triage unavailable, using rules: %s\", err)\n        return None\n\n    cache[key] = result\n    return result",
         "language": "python",
         "cues": [
           {

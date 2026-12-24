@@ -191,7 +191,7 @@
    What each test does:
 
    - **S3 with moto.** `mock_aws()` replaces AWS with an in-memory fake inside the `with` block, so the real boto3 client works end to end, including the paginator. The fixture sets dummy credentials with `monkeypatch`, which restores the environment after each test, and removes `S3_ENDPOINT_URL` so the in-memory fake is used instead of a server.
-   - **Azure and Google Cloud with stand-ins.** `create_autospec(ContainerClient, instance=True)` builds a fake with exactly the methods and signatures of the real class. You tell it what to return, run your code, then assert which calls were made. Because it is autospecced, a misspelled method name or a wrong argument fails the test, just as it would fail against the real service.
+   - **Azure and Google Cloud with stand-ins.** `create_autospec(ContainerClient, instance=True)` builds a fake with exactly the methods and signatures of the real class. You tell it what to return, run your code, then assert which calls were made. Because it is autospecced, a misspelled method name fails at once, just as it would against the real class, and `assert_called_once_with` catches a wrong argument.
 
 4. Run the tests:
 
@@ -201,7 +201,7 @@
 
    You see five dots and `5 passed`. Nothing connected to the internet.
 
-5. Prove the autospec is worth having. In `storage.py`, change `overwrite=True` in `AzureBlobStorage.put` to `overwrites=True` and run `uv run pytest -q` again. `test_azure_calls_the_container_client` fails, because the real `upload_blob` would never have been called that way either. Change it back and check that all five tests pass.
+5. Prove the autospec is worth having. In `storage.py`, change `self.container.upload_blob(` in `AzureBlobStorage.put` to `self.container.upload_blobs(` and run `uv run pytest -q` again. `test_azure_calls_the_container_client` fails with `AttributeError: Mock object has no attribute 'upload_blobs'. Did you mean '.upload_blob'...`, because the real `ContainerClient` has no such method either. Change it back and check that all five tests pass.
 
 ## Choose the provider from config
 

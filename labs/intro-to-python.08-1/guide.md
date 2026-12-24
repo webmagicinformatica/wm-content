@@ -221,4 +221,4 @@
 
 ## Clean up
 
-In the second terminal, press **Ctrl+C** to stop the moto server. moto keeps everything in memory, so the bucket and its 1,201 objects disappear when it stops. You deleted `s3_demo.py` in step 10. Commit your work and stop the Codespace when you take a break (**Code > Codespaces**, the **...** menu, **Stop codespace**).
+In the second terminal, press **Ctrl+C** to stop the moto server. moto keeps everything in memory, so the bucket and its 1,202 objects disappear when it stops. You deleted `s3_demo.py` in step 10. Commit your work and stop the Codespace when you take a break (**Code > Codespaces**, the **...** menu, **Stop codespace**).

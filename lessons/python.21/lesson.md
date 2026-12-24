@@ -36,7 +36,7 @@ Most APIs limit how many calls you may make in a period. When you go over, they 
 |---|---|
 | Timeouts and connection errors | 400 Bad Request |
 | 429 Too Many Requests | 401 Unauthorized, 403 Forbidden |
-| 502, 503, 504 (gateway and availability errors) | 404 Not Found, 422 validation errors |
+| 500, 502, 503, 504 (server and availability errors) | 404 Not Found, 422 validation errors |
 
 A temporary failure may succeed a moment later. A client error will fail the same way every time, so a retry only wastes time and quota.
 
@@ -61,7 +61,10 @@ def get_with_retry(client: httpx.Client, url: str, attempts: int = 5) -> httpx.R
             r = client.get(url)
             if r.status_code not in RETRYABLE:
                 return r.raise_for_status()   # 2xx: the response; other 4xx/5xx: raise
-            wait = float(r.headers.get("Retry-After", 2 ** attempt))
+            try:
+                wait = float(r.headers.get("Retry-After", 2 ** attempt))
+            except ValueError:                # Retry-After can also be an HTTP date
+                wait = 2 ** attempt
         except httpx.TransportError:          # timeouts and connection errors
             wait = 2 ** attempt
         time.sleep(min(wait, 30) + random.uniform(0, 1))

@@ -23,7 +23,7 @@ ADC is a lookup order the libraries follow to find credentials automatically, li
 
 Your code just calls `storage.Client()`; it never mentions a key. The same code runs everywhere, and each place supplies its own identity.
 
-**Avoid service account key files.** They are long-lived secrets that are easy to leak and hard to rotate. Prefer your own login locally, attached service accounts on Google Cloud, and **workload identity federation** elsewhere (for example from GitHub Actions), which swaps a short-lived token from the other platform for Google credentials.
+**Avoid service account key files.** They are long-lived secrets that are easy to leak and hard to rotate: anyone who copies one can act as that service account until someone notices and deletes the key. Prefer your own login locally, attached service accounts on Google Cloud, and **workload identity federation** elsewhere (for example from GitHub Actions), which swaps a short-lived token from the other platform for Google credentials.
 
 ## The project
 

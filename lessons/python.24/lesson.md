@@ -28,7 +28,7 @@ session = boto3.Session(profile_name="dev", region_name="eu-west-1")
 s3 = session.client("s3")
 ```
 
-Region and profile can also come from `AWS_REGION` and `AWS_PROFILE`, which keeps them out of the code.
+Region and profile can also come from `AWS_DEFAULT_REGION` and `AWS_PROFILE`, which keeps them out of the code.
 
 ## Retries and timeouts
 
@@ -108,7 +108,7 @@ A **presigned URL** lets someone download one object for a limited time (here on
 
 1. In a project, run `uv add boto3 "moto[server]"`.
 2. Start `uv run moto_server` in a second terminal (it listens on port 5000).
-3. Set dummy credentials: `export AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_REGION=eu-west-1`.
+3. Set dummy credentials: `export AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=eu-west-1`.
 4. In Python, create a client with `boto3.client("s3", endpoint_url="http://localhost:5000")`, create a bucket with `create_bucket(Bucket="demo", CreateBucketConfiguration={"LocationConstraint": "eu-west-1"})`, upload a file, list it with a paginator and ask for a missing key to see `NoSuchKey`.
 5. Clean up: stop the moto server with Ctrl+C (everything it stored disappears) and unset the variables.
 

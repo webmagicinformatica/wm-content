@@ -1,13 +1,13 @@
 # Wrap-up: your Python toolkit and where to go next
 
-Open your `py-lab` Codespace and type `opsctl --help`. A few weeks ago that repository held one `main.py` that printed a greeting. Now it holds a tested, packaged command-line tool that reads config, calls web APIs and three clouds, and asks an AI model for help, with a pipeline that checks every change. You have built a good toolbox; the next jobs decide which tools you sharpen.
+Open your `py-lab` Codespace and type `opsctl --help`. A few weeks ago that repository held one small package that printed a greeting. Now it holds a tested, packaged command-line tool that reads config, calls web APIs and three clouds, and asks an AI model for help, with a pipeline that checks every change. You have built a good toolbox; the next jobs decide which tools you sharpen.
 
 ## What opsctl can do now
 
 | Command | What it does | Skills behind it |
 |---|---|---|
 | `opsctl inventory` | Parses the server inventory, counts by region and state, prints a table or JSON | Strings, collections, functions, modules |
-| `opsctl logs` | Analyses logs from a YAML config and writes JSON and CSV reports | pathlib, regular expressions, JSON, YAML, CSV |
+| `opsctl logs` | Counts log entries by level and service from a YAML config (`python -m opsctl.logs` writes the JSON and CSV reports) | pathlib, regular expressions, JSON, YAML, CSV |
 | `opsctl health` | Checks disk and required commands, logs, exits with a clear code | Exceptions, logging, environment config, subprocess |
 | `opsctl repos ORG` | Lists an organisation's repositories from the GitHub API | httpx, pagination, retries, Pydantic |
 | `opsctl check-urls FILE` | Checks many URLs at once | asyncio, a Semaphore |

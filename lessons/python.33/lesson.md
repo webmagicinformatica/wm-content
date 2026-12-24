@@ -51,6 +51,9 @@ from typing import Literal
 from pydantic import BaseModel, ValidationError
 
 PROMPT_VERSION = "triage-v3"
+
+class AIUnavailable(Exception):
+    """Raised by ask when the provider SDK fails: a timeout, an outage, a bad key."""
 cache: dict[str, "Triage"] = {}
 
 class Triage(BaseModel):
@@ -64,7 +67,7 @@ def triage(log_text: str, ask: Callable[[str], str]) -> Triage | None:
 
     try:
         result = Triage.model_validate_json(ask(redact(log_text)))
-    except (ValidationError, TimeoutError) as err:
+    except (ValidationError, AIUnavailable) as err:
         log.warning("AI triage unavailable, using rules: %s", err)
         return None                     # the caller takes the rule-based path
 
@@ -72,7 +75,7 @@ def triage(log_text: str, ask: Callable[[str], str]) -> Triage | None:
     return result
 ```
 
-`ask` is any function that sends a prompt and returns the reply text: a thin wrapper around a provider SDK in production, and a fake in tests. The cache key includes the prompt version, so a new prompt never reuses old answers. (Here `redact` replaces e-mail addresses and `token=...` values, and `log` is a module logger.)
+`ask` is any function that sends a prompt and returns the reply text: a thin wrapper around a provider SDK in production, and a fake in tests. The wrapper turns the SDK's own errors (`anthropic.APIError`, `openai.APIError`, which include their timeouts) into one `AIUnavailable`, because they are not Python's built-in `TimeoutError`. The cache key includes the prompt version, so a new prompt never reuses old answers. (Here `redact` replaces e-mail addresses and `token=...` values, and `log` is a module logger.)
 
 ## Testing
 

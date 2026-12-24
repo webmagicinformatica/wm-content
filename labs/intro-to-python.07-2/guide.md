@@ -46,7 +46,7 @@
    uv run slow_server.py
    ```
 
-   It prints nothing and keeps running. Leave this terminal open, and switch back to the first one for the rest of the lab.
+   It prints nothing and keeps running. If the Codespace offers to open port 8000 in a browser, close the pop-up. Leave this terminal open, and switch back to the first one for the rest of the lab.
 
 3. In the first terminal, create the list of URLs. Copy the whole block:
 

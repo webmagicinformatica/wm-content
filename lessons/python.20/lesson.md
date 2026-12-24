@@ -84,7 +84,7 @@ Never print or log the headers that carry it.
 | `httpx.HTTPStatusError` | `raise_for_status()` saw a 4xx or 5xx |
 | `httpx.RequestError` | The parent of the network errors above |
 
-Timeouts, connection errors and some 5xx responses can be temporary. A **4xx is not**: a 401 means your token is wrong, and a 404 means the thing isn't there. Sending the same request again will not fix it, so don't retry it.
+Timeouts, connection errors and some 5xx responses can be temporary. Most **4xx errors are not**: a 400 means the request is malformed, a 401 means your token is wrong, a 403 means you aren't allowed, and a 404 means the thing isn't there. Sending the same request again will not fix them, so don't retry 400, 401, 403 or 404. The exception is **429 Too Many Requests**, which means "slow down and try later": the rate-limits lesson handles it.
 
 ## Worked example: the GitHub REST API
 

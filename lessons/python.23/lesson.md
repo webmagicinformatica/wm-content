@@ -7,9 +7,9 @@ A script checks the health endpoints of two hundred services, one after another.
 | Kind of work | What the time is spent on | Examples | What helps |
 |---|---|---|---|
 | **I/O-bound** | Waiting for networks, disks or other programs | API calls, downloads, database queries | Threads or asyncio |
-| **CPU-bound** | Computing | Compressing files, parsing huge logs, number crunching | Multiple processes |
+| **CPU-bound** | Computing | Pure-Python parsing of huge logs, number crunching | Multiple processes |
 
-Most automation work (calling APIs, cloud SDKs and web pages) is I/O-bound. While one request waits, another could be sent. A good waiter works the same way: they don't stand at one table while the kitchen cooks; they take other orders and come back when the food is ready.
+Most automation work (calling APIs, cloud SDKs and web pages) is I/O-bound. While one request waits, another could be sent: twenty calls that each wait a fifth of a second take about four seconds one after another, but with ten running at once their waits overlap and they finish in well under a second. A good waiter works the same way: they don't stand at one table while the kitchen cooks; they take other orders and come back when the food is ready.
 
 ## Measure first
 

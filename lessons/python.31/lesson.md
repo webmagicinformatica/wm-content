@@ -24,7 +24,7 @@ A request names:
 - the **messages** or input: what the user is asking;
 - a **maximum number of output tokens**, a hard cap on the length (and cost) of the answer.
 
-The response carries the generated **content**, a **stop reason** (why the model stopped: it finished, or it hit the token cap) and **usage**: how many input and output tokens you were billed for.
+The response carries the generated **content**, a **stop reason** (why the model stopped: it finished, or it hit the token cap) and **usage**: how many input and output tokens you were billed for. Both SDKs return it as a typed object, so your editor can show its fields and you don't dig through raw JSON.
 
 ```python
 import os

@@ -52,6 +52,7 @@ Tools such as `git commit` and `kubectl get` group related actions under one com
 ```python
 import argparse
 import json
+import sys
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -65,7 +66,7 @@ def build_parser() -> argparse.ArgumentParser:
     status.add_argument("--output", choices=["table", "json"], default="table")
 
     count = sub.add_parser("count", help="count lines from a file or stdin")
-    count.add_argument("file", type=argparse.FileType("r"), nargs="?", default="-")
+    count.add_argument("file", nargs="?", default="-", help="a file, or - for stdin")
     return parser
 
 
@@ -78,7 +79,11 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(f"{result['name']:<10} {result['state']}")
         return 0
-    n = sum(1 for _ in args.file)
+    if args.file == "-":
+        n = sum(1 for _ in sys.stdin)
+    else:
+        with open(args.file, encoding="utf-8") as f:
+            n = sum(1 for _ in f)
     print(n)
     return 0 if n else 1
 
@@ -93,7 +98,7 @@ if __name__ == "__main__":
 
 Good command-line tools read from **standard input** and write to **standard output**, so they combine with other tools:
 
-- By convention, a file name of `-` means "read standard input". `argparse.FileType("r")` understands this, so `cat app.log | python svc.py count` and `python svc.py count app.log` both work.
+- By convention, a file name of `-` means "read standard input". The example takes the name as a plain string and opens the file itself after parsing (`argparse.FileType` is deprecated in Python 3.15), so `cat app.log | python svc.py count` and `python svc.py count app.log` both work.
 - Print results to standard output and messages and errors to standard error, so `python svc.py status web --output json | jq .state` stays clean.
 
 ## Conventions worth following

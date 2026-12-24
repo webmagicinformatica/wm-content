@@ -337,7 +337,7 @@
     git commit -m "This should be blocked"
     ```
 
-    `ruff check` fails with `F401 os imported but unused`, `ruff format` fails too, and no commit is made. Undo the change:
+    `ruff check` fails with `F401 os imported but unused` (and `E402`, because the import isn't at the top), `ruff format` fails too, and no commit is made. Undo the change:
 
     ```bash
     git restore --staged src/opsctl/urls.py
