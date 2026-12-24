@@ -8,7 +8,7 @@ A **namespace** is the container for your entities, reached at `<name>.servicebu
 
 | Tier | What you get |
 |---|---|
-| Basic | Queues only |
+| Basic | Queues only, without sessions, duplicate detection, transactions or auto-forwarding |
 | Standard | Queues plus topics and subscriptions |
 | Premium | Dedicated resources for isolation, larger messages, private endpoints |
 
@@ -100,16 +100,18 @@ Run several workers on one queue and each message goes to only one of them: the 
 1. In Azure Cloud Shell, create a namespace and a queue:
    ```bash
    az group create -n rg-sb-demo -l eastus
-   az servicebus namespace create -g rg-sb-demo -n sb-demo-$RANDOM --sku Standard
-   az servicebus queue create -g rg-sb-demo --namespace-name <namespace> -n jobs
+   SB=sb-demo-$RANDOM
+   az servicebus namespace create -g rg-sb-demo -n $SB --sku Standard
+   az servicebus queue create -g rg-sb-demo --namespace-name $SB -n jobs
    ```
 2. Assign yourself **Azure Service Bus Data Owner** on the namespace.
-3. Run the send and receive code above, once completing and once abandoning, and watch the delivery count.
+3. Run the send and receive code above with your namespace name (`echo $SB`) in place of `sb-demo`, once completing and once abandoning, and watch the delivery count.
 4. Clean up: `az group delete -n rg-sb-demo --yes`.
 
 ## Exam tips
 
 - Basic has queues only; topics need Standard or Premium.
+- Sessions and duplicate detection also need Standard or Premium.
 - Peek-lock plus `complete_message` is the safe default; receive-and-delete can lose messages.
 - Long processing: renew the lock with `AutoLockRenewer`.
 - Ordered processing per customer or order: sessions with `session_id`. Retried sends: duplicate detection with `message_id`.

@@ -62,14 +62,14 @@ fail = len(sys.argv) > 1 and sys.argv[1] == "fail"
 try:
     answer("How do I rotate a secret?", fail)
 except ValueError:
-    log.exception("request failed")
+    log.error("request failed")
 PY
 export OTEL_SERVICE_NAME=rag-api
 for i in 1 2 3 4; do python app.py; done
 python app.py fail
 ```
 
-Each run creates one trace: a parent span with two child spans, an HTTP dependency for the call to example.com, a warning log and, in the last run, an exception. `OTEL_SERVICE_NAME` becomes the cloud role name. The exporter sends data in batches and flushes it when the script exits.
+The exception recorded on the span is exported to the `exceptions` table automatically. Each run creates one trace: a parent span with two child spans, an HTTP dependency for the call to example.com, a warning log and, in the last run, an exception. `OTEL_SERVICE_NAME` becomes the cloud role name. The exporter sends data in batches and flushes it when the script exits.
 
 ## 3. Follow a transaction
 

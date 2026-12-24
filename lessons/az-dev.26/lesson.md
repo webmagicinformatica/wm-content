@@ -69,7 +69,7 @@ A client created per request opens new connections every time, which is slow and
 
 - An existing **FastAPI** or other ASGI app can run on Functions with `func.AsgiFunctionApp(app=fastapi_app, http_auth_level=...)`; WSGI apps such as Flask use `func.WsgiFunctionApp`.
 - Python functions can also stream HTTP responses through an extension package. Check the current documentation for its status and setup.
-- **CORS** for browser clients is set on the function app, for example `az functionapp cors add --allowed-origins https://www.example.com`, not in your code.
+- **CORS** for browser clients is set on the function app, for example `az functionapp cors add -g <resource-group> -n <app> --allowed-origins https://www.example.com`, not in your code.
 
 ## Errors and idempotent POSTs
 

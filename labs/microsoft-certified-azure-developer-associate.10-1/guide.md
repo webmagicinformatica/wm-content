@@ -69,11 +69,13 @@ from azure.identity import DefaultAzureCredential
 from azure.servicebus import ServiceBusClient
 
 with ServiceBusClient(os.environ["SB_HOST"], DefaultAzureCredential()) as client:
-    for attempt in range(1, 5):
+    for attempt in range(1, 10):
         with client.get_queue_receiver("jobs", max_wait_time=5) as receiver:
             msgs = receiver.receive_messages(max_message_count=10, max_wait_time=5)
             if not msgs:
-                break
+                if attempt > 3:
+                    break
+                continue
             for msg in msgs:
                 if (msg.application_properties or {}).get(b"bad"):
                     print(f"attempt {attempt}: abandon {msg.message_id} (delivery count {msg.delivery_count})")

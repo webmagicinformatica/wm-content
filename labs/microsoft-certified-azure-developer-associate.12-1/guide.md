@@ -105,7 +105,7 @@ The GET now works without a key; the POST still returns `401`. Function keys are
 
 ## 7. Watch the logs
 
-In the portal, open the function app, select **Log stream**, then call the API again and watch the invocations appear.
+In the portal, open the function app and select **Log stream** (or, if it shows nothing, open the app's Application Insights resource > **Live metrics**), then call the API again and watch the invocations appear.
 
 ## Check your work
 

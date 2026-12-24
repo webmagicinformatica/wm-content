@@ -65,7 +65,7 @@ from azure.servicebus import ServiceBusSubQueue
 dlq = client.get_subscription_receiver(
     topic_name="orders", subscription_name="fraud",
     sub_queue=ServiceBusSubQueue.DEAD_LETTER)
-with dlq:
+with dlq, client.get_topic_sender(topic_name="orders") as sender:
     for msg in dlq.receive_messages(max_message_count=20, max_wait_time=5):
         print(msg.dead_letter_reason, msg.dead_letter_error_description)
         region = msg.application_properties.get(b"region")  # keys come back as bytes

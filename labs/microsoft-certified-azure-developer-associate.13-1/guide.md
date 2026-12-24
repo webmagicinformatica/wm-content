@@ -79,11 +79,12 @@ config = load(
 )
 print("color:", config["color"], "| db-password:", config["db-password"])
 
-for _ in range(12):                          # about two minutes
+for _ in range(30):                          # about five minutes
     time.sleep(10)
     config.refresh()
     print("color:", config["color"])
 PY
+echo "export APPCS_ENDPOINT=$APPCS_ENDPOINT"
 python config.py
 ```
 
@@ -91,7 +92,7 @@ The first line shows `color: green` (the `prod` label, not `dev`) and `db-passwo
 
 ## 4. Change a setting and the sentinel
 
-While `config.py` is running, open a second Cloud Shell tab (or use the portal's **Configuration explorer**) and run, with the same variables set:
+While `config.py` is running, open a second Cloud Shell tab (or use the portal's **Configuration explorer**). A new tab is a new shell: first paste the `export APPCS_ENDPOINT=...` line that the `echo` printed before the script started, then run:
 
 ```bash
 az appconfig kv set --endpoint $APPCS_ENDPOINT --auth-mode login --key app:color --value orange --label prod --yes

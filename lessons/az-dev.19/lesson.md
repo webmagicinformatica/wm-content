@@ -4,7 +4,7 @@ A product page in an AI shopping assistant reads the same product details thousa
 
 ## Azure Managed Redis
 
-**Azure Managed Redis** is Azure's managed Redis service, and it replaces **Azure Cache for Redis**. The Basic, Standard and Premium tiers of Azure Cache for Redis retire on 30 September 2028, and the Enterprise and Enterprise Flash tiers on 31 March 2027, so new work should start on Azure Managed Redis.
+**Azure Managed Redis** is Azure's managed Redis service, and it replaces **Azure Cache for Redis**. The Basic, Standard and Premium tiers of Azure Cache for Redis retire on 30 September 2028, and the Enterprise and Enterprise Flash tiers on 31 March 2027. New caches on those tiers can no longer be created, so new work should start on Azure Managed Redis.
 
 You choose a tier by the balance of memory and compute you need:
 
@@ -15,7 +15,7 @@ You choose a tier by the balance of memory and compute you need:
 | **Compute Optimized** | High throughput where compute is the limit |
 | **Flash Optimized** | Large data sets kept partly on fast flash storage, at a lower cost per gigabyte |
 
-Check the current documentation for sizes, prices and regions. You also choose a **clustering policy** when you create the cache. With the **OSS** policy, the client connects to the shards directly and must be cluster-aware (`redis.RedisCluster` in redis-py). With the **Enterprise** policy, a single endpoint routes requests for you, and a normal client works. Some modules need a particular policy, so decide before you create the cache.
+Check the current documentation for sizes, prices and regions. You also choose a **clustering policy** when you create the cache. With the **OSS** policy, the client connects to the shards directly and must be cluster-aware (`redis.RedisCluster` in redis-py). With the **Enterprise** policy, a single endpoint routes requests for you, and a normal client works. A third, **Non-clustered** policy (for caches up to 25 GB) keeps data unsharded, for apps that can't handle either clustered mode. RediSearch doesn't work with the OSS policy, so decide before you create the cache.
 
 ## Connecting from Python
 

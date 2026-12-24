@@ -4,7 +4,7 @@ A support chatbot gets the same question many times a day in slightly different 
 
 ## Modules come first
 
-Vector search in Azure Managed Redis comes from the **RediSearch** module. Modules are chosen **when you create the cache**; you cannot add them to an existing cache. RediSearch also requires the **Enterprise clustering policy**, so set both on the create page. Add **RedisJSON** at the same time if you want to store documents as JSON. Check the current documentation for any other settings that the modules require.
+Vector search in Azure Managed Redis comes from the **RediSearch** module, which is available on the Memory Optimized, Balanced and Compute Optimized tiers but not Flash Optimized. With Redis 7.4, the default version, you choose modules **when you create the cache** and can't add them later. RediSearch also needs the **Enterprise** (or **Non-clustered**) clustering policy; it doesn't work with the OSS policy. Add **RedisJSON** at the same time if you want to store documents as JSON. Newer Redis versions, in preview, include all modules; check the current documentation.
 
 ## Create an index
 
@@ -113,14 +113,14 @@ Many applications use both: the database for retrieval-augmented generation over
 
 Azure Managed Redis has no free tier, so check the current pricing page first.
 
-1. Create a small cache with **RediSearch** selected and the **Enterprise** clustering policy.
+1. Create a small Balanced cache with **RediSearch** selected and the **Enterprise** clustering policy.
 2. Run the `FT.CREATE` command above, store three FAQ entries with `hset`, and run the KNN query with the embedding of a reworded question.
 3. Call `cached_answer` twice with two similar prompts and print the score of the second lookup.
 4. Clean up: delete the cache.
 
 ## Exam tips
 
-- RediSearch must be chosen **at creation** and needs the **Enterprise** clustering policy.
+- RediSearch: choose it **at creation**, on an in-memory tier, with the **Enterprise** (not OSS) clustering policy.
 - `FT.CREATE` with a `VECTOR` field: `FLAT` or `HNSW`, `TYPE FLOAT32`, `DIM`, `DISTANCE_METRIC`.
 - KNN queries use `=>[KNN k @field $vec]`, `PARAMS`, and `DIALECT 2`.
 - A semantic cache returns a stored answer when a new prompt is close enough, saving a model call.

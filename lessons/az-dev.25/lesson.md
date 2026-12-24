@@ -103,9 +103,10 @@ For long-running workflows (chain steps, fan out and wait for all, wait for a hu
 ## Try it
 
 1. Install Azure Functions Core Tools and run `func init demo --python`.
-2. Paste the health and timer functions into `function_app.py` and run `func start`.
-3. Call `http://localhost:7071/api/health` and watch the timer log every five minutes.
-4. Clean up: delete the local folder. Nothing was created in Azure.
+2. Paste the health and timer functions into `function_app.py`.
+3. Start the Azurite storage emulator (`npm install -g azurite`, then `azurite --silent &`), because timer triggers need `AzureWebJobsStorage` even locally. In `local.settings.json`, set `AzureWebJobsStorage` to `UseDevelopmentStorage=true` if it is empty.
+4. Run `func start`, call `http://localhost:7071/api/health` and watch the timer log every five minutes.
+5. Clean up: stop Azurite and delete the local folder. Nothing was created in Azure.
 
 ## Exam tips
 

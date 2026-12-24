@@ -681,7 +681,7 @@ S.append({
     ],
     "labs": [
         LAB("Lab: Build and deploy a Python HTTP API on Flex Consumption", 3, 30,
-            ["In Cloud Shell install Azure Functions Core Tools if needed (check func --version) and run func init api --python and func new --name items --template \"HTTP trigger\".",
+            ["In Cloud Shell check func --version and run func init . --python in ~/api.",
              "Edit function_app.py so GET /api/items/{id} returns JSON with the id, and POST /api/items validates a JSON body and returns 201.",
              "Create a storage account and a Flex Consumption function app (Python, az functionapp create --flexconsumption-location eastus) in rg-ai200-labs.",
              "Publish with func azure functionapp publish <app> and call both routes with curl and the function key.",

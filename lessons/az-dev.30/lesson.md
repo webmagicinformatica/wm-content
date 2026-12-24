@@ -24,7 +24,7 @@ from flask import Flask            # import and create the app after configuring
 app = Flask(__name__)
 ```
 
-One call configures traces, metrics and logs, and turns on the bundled **instrumentations**: incoming requests in Django, Flask and FastAPI, outgoing calls with `requests`, `urllib` and `urllib3`, PostgreSQL with `psycopg2`, and the **Azure SDK** clients (Cosmos DB, Service Bus, Storage and others). Call it as early as possible, before the web framework is imported, so its instrumentation can hook in.
+One call configures traces, metrics and logs, and turns on the bundled **instrumentations**: incoming requests in Django, Flask and FastAPI, outgoing calls with `requests`, `httpx`, `urllib` and `urllib3`, PostgreSQL with `psycopg2`, and the **Azure SDK** clients (Cosmos DB, Service Bus, Storage and others). Call it as early as possible, before the web framework is imported, so its instrumentation can hook in.
 
 ## Context propagation
 
@@ -71,7 +71,7 @@ Custom metrics appear in the `customMetrics` table. Records from Python's `loggi
 ## Role name, sampling and authentication
 
 - **Cloud role name**: set `OTEL_SERVICE_NAME` (the `service.name` resource attribute). Each service becomes its own node on the **application map**. Without it, services can't be told apart easily.
-- **Sampling**: high-traffic services send a share of traces to control cost, for example `configure_azure_monitor(sampling_ratio=0.1)`. Sampling keeps or drops whole traces, so the ones you keep stay complete. Check the current documentation for the other sampler options.
+- **Sampling**: the Distro samples traces to control cost. Recent versions use a rate-limited sampler by default (`traces_per_second`); `sampling_ratio=0.1` keeps a fixed share instead. Sampling keeps or drops whole traces, so the ones you keep stay complete. Check the current documentation for the defaults in your package version.
 - **Microsoft Entra authentication** for ingestion: pass `credential=DefaultAzureCredential()`, give the identity the **Monitoring Metrics Publisher** role on the resource, and you can then turn off local (key-based) authentication.
 
 The classic Application Insights SDKs are legacy. New Python code uses OpenTelemetry with the Distro.

@@ -21,7 +21,7 @@ Some errors are **not retried**, because trying again can't help: for example **
 
 Without a dead-letter destination, an event that runs out of attempts or time is **dropped**. To keep it, point the subscription at a **Blob Storage container**. After the last failed attempt, Event Grid writes the event to a blob there, with fields that describe the failure, such as the dead-letter reason and the number of delivery attempts.
 
-Event Grid can write to the container with a **managed identity**: enable an identity on the topic and give it **Storage Blob Data Contributor** on the storage account.
+Event Grid can write to the container with a **managed identity**: enable an identity on the topic and give it **Storage Blob Data Contributor** on the storage account (add `--deadletter-identity systemassigned` to the command below).
 
 ```bash
 az eventgrid event-subscription create \

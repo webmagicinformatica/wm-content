@@ -45,6 +45,8 @@ requests
 
 `countif` counts only rows that match a condition, so one pass gives both numbers. For the slowest operations, use `summarize p95 = percentile(duration, 95) by name` and `top 5 by p95 desc`.
 
+If telemetry is sampled, each row stands for `itemCount` items, so use `sum(itemCount)` (and `sumif(itemCount, success == false)`) for true counts. Rates and percentiles stay close either way.
+
 ## Following one transaction with operation_Id
 
 Every item from one distributed operation shares an **`operation_Id`** (the trace ID). Join on it to see which dependency is behind failed requests:

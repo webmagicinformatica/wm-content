@@ -5,6 +5,7 @@ An API reads a partner's API key from **Azure Key Vault** on every request. On a
 ## Reading secrets in Python
 
 ```python
+from datetime import datetime, timedelta, timezone
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 

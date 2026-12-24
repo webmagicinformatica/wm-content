@@ -372,7 +372,7 @@
           "Keys come back as **bytes**",
           "Fix the cause, then **resubmit**"
         ],
-        "code": "dlq = client.get_subscription_receiver(\n    topic_name=\"orders\", subscription_name=\"fraud\",\n    sub_queue=ServiceBusSubQueue.DEAD_LETTER)\n\nfor msg in dlq.receive_messages(max_wait_time=5):\n    print(msg.dead_letter_reason)\n    region = msg.application_properties.get(b\"region\")\n\n    sender.send_messages(ServiceBusMessage(fix(msg)))\n    dlq.complete_message(msg)",
+        "code": "dlq = client.get_subscription_receiver(\n    topic_name=\"orders\", subscription_name=\"fraud\",\n    sub_queue=ServiceBusSubQueue.DEAD_LETTER)\n\nwith dlq, client.get_topic_sender(topic_name=\"orders\") as sender:\n    for msg in dlq.receive_messages(max_wait_time=5):\n        print(msg.dead_letter_reason)\n        region = msg.application_properties.get(b\"region\")\n        sender.send_messages(ServiceBusMessage(fix(msg)))\n        dlq.complete_message(msg)",
         "language": "python",
         "cues": [
           {
