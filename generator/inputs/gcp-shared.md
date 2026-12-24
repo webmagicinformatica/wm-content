@@ -52,7 +52,7 @@ Checked against the Cloud Digital Leader exam guide launched 12 Aug 2026. 5-6 mi
 | `gcp-cdl.14` | Cloud Storage and its storage classes: Standard, Nearline, Coldline, Archive and Autoclass |
 | `gcp-cdl.15` | BigQuery: the serverless data warehouse |
 | `gcp-cdl.16` | Moving databases to the cloud: migrate, then modernise |
-| `gcp-cdl.17` | Looker: business intelligence for everyone, on BigQuery |
+| `gcp-cdl.17` | Looker: business intelligence for everyone, on BigQuery (also Data Studio, formerly Looker Studio) |
 | `gcp-cdl.18` | Streaming analytics and data pipelines: Pub/Sub, Dataflow and Managed Service for Apache Spark |
 | `gcp-cdl.19` | What machine learning is for: replacing rules, finding insight and scaling decisions |
 | `gcp-cdl.20` | Agentic AI at work: how agents are changing industries and jobs |
@@ -79,6 +79,8 @@ Checked against the Cloud Digital Leader exam guide launched 12 Aug 2026. 5-6 mi
 | `gcp-cdl.41` | Google Cloud Observability: Monitoring, Logging, Trace, Profiler and Error Reporting |
 | `gcp-cdl.42` | Reliable and resilient: high availability, redundancy, backups and the four golden signals |
 | `gcp-cdl.43` | DevOps and SRE for leaders: SLIs, SLOs, SLAs and error budgets |
+| `gcp-cdl.44` | Data quality for AI: completeness, uniqueness, timeliness, validity, accuracy and consistency |
+| `gcp-cdl.45` | Responsible and explainable AI: what it means for a business |
 
 ## Planned by CB38 (Google Cloud Foundation), written by the CB38 session
 
