@@ -54,7 +54,7 @@ Model Armor to screen prompts and responses, plus Sensitive Data Protection to f
 
 ## Exam tips
 
-- Generated content that customers see always needs human review in Cymbal answers.
+- Generated catalogue content (attributes, descriptions, images) always goes through human review before publishing; live virtual-agent replies rely on grounding, safety filters and Model Armor instead.
 - "Discovery AI" in the case study means Google's retail search and recommendations, today's Agent Search for commerce.
 - Replacing SFTP and batch ETL points to event-driven pipelines.
 - Don't train a model from scratch when a foundation model with good prompts and grounding meets the need.

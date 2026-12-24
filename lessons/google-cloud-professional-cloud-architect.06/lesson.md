@@ -1,6 +1,6 @@
 # Case study: KnightMotives Automotive
 
-KnightMotives makes battery electric, hybrid and combustion cars, and wants to move from manufacturing cars to creating a complete "automotive experience" within five years. Its newest cars have a modern in-vehicle experience; the rest don't, and sales are falling. Most of its IT is on-premises, with a mainframe and an outdated ERP, and it has suffered data breaches. This is the most hybrid of the four case studies, and it tests edge and connectivity, large-scale AI training, data platforms, security, EU data protection, modern dealer apps and people.
+KnightMotives makes battery electric, hybrid and combustion cars, and wants to move from manufacturing cars to creating a complete "automotive experience" within five years. Its battery electric vehicles (BEVs) have a modern in-vehicle experience; its hybrid and combustion (ICE) vehicles don't, and their sales and customer satisfaction are falling. Most of its IT is on-premises, with a mainframe and an outdated ERP, and it has suffered data breaches. This is the most hybrid of the four case studies, and it tests edge and connectivity, large-scale AI training, data platforms, security, EU data protection, modern dealer apps and people.
 
 ## The situation in brief
 

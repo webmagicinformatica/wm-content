@@ -15,7 +15,7 @@ A case study is a two-page story about a company, and around a quarter of your e
 
 ## Business or technical requirements
 
-- **Business requirements** describe outcomes: "a minimum 99.9% availability", "decrease infrastructure administration costs", "on-board new partners quickly".
+- **Business requirements** describe outcomes: "a minimum 99.9% availability", "decrease infrastructure administration costs", "on-board new insurance providers as quickly as possible".
 - **Technical requirements** describe how: "a secure and high-performance connection between on-premises and Google Cloud", "consistent logging and alerting", "manage container-based environments".
 
 Most questions test whether a design meets one specific requirement without breaking another.

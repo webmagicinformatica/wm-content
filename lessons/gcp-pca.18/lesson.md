@@ -32,7 +32,7 @@ A data science team trains a demand forecasting model in a notebook. It works, a
 
 | Option | When |
 |---|---|
-| **AutoML** | Tabular, image or text tasks where you want a good model with little ML code |
+| **AutoML** | Tabular, image or video tasks where you want a good model with little ML code (for text tasks, prompt or tune a Gemini model) |
 | **Custom training jobs** | Your own code in TensorFlow, PyTorch, scikit-learn or XGBoost, with chosen machine types and accelerators |
 | **Tuning foundation models** | Adapting a model such as Gemini to your task with your examples |
 
@@ -77,7 +77,7 @@ A retailer's demand forecast:
 
 - Reproducible, scheduled ML workflows with lineage: Agent Platform Pipelines.
 - Same features in training and serving: Feature Store.
-- Little ML expertise, standard task: AutoML.
+- Little ML expertise, standard tabular, image or video task: AutoML. Text tasks: prompt or tune Gemini.
 - Inputs changing in production: model monitoring for skew and drift, with retraining.
 - Large offline scoring: batch prediction.
 

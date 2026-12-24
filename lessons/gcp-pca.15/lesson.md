@@ -55,7 +55,7 @@ Not everything moves at once. Plan how moved apps keep talking to what stays:
 
 ## Worked example: a health records provider
 
-Customer-facing apps move to GKE with Migrate to Containers, the database layer moves with Database Migration Service, a set of vendor appliances moves unchanged to VMware Engine, and the legacy insurance integrations stay on-premises behind an API facade over Dedicated Interconnect.
+Customer-facing apps, already containerised, are redeployed to regional GKE clusters (images in Artifact Registry), Migrate to Containers handles any remaining VM-based apps, the database layer moves with Database Migration Service, a set of vendor appliances moves unchanged to VMware Engine, and the legacy insurance integrations stay on-premises behind an API facade over Dedicated Interconnect.
 
 ## Try it
 

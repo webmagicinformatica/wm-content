@@ -45,7 +45,7 @@ Turn on **Autoclass** on the bucket (or lifecycle rules to colder classes). Dele
 
 **2. Regulators ask why a video was removed. What design supports the answer?**
 
-An auditable pipeline: log the model, version, inputs, scores and the reviewer's decision for each item, and keep them in a locked log bucket or BigQuery.
+An auditable pipeline: log the model, version, inputs, scores and the reviewer's decision for each item, and keep them in a locked log bucket or a Cloud Storage bucket with a locked retention policy, with a copy in BigQuery for analysis.
 
 **3. The team wants one way to deploy containers to cloud and on-premises clusters. What fits?**
 

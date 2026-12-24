@@ -22,7 +22,7 @@ The first three exam sections (designing and planning, managing and provisioning
 
 - **Compute:** Cloud Run for stateless containers with little ops; GKE for control and many services; Compute Engine for full control or special licences; Cloud Run functions for small event-driven tasks.
 - **Storage:** Cloud Storage for objects (classes and Autoclass for cost); Filestore for shared files; Cloud SQL for regional relational; AlloyDB for high-performance PostgreSQL; Spanner for global relational scale; Firestore for documents; Bigtable for huge, low-latency key-value; BigQuery for analytics.
-- **Data processing:** Pub/Sub for events; Dataflow for batch and streaming pipelines; Dataproc for existing Spark and Hadoop; BigQuery for SQL analytics.
+- **Data processing:** Pub/Sub for events; Dataflow for batch and streaming pipelines; Managed Service for Apache Spark (formerly Dataproc) for existing Spark and Hadoop; BigQuery for SQL analytics.
 - **Moving data:** Storage Transfer Service online; Transfer Appliance for large offline moves; Database Migration Service for databases; Datastream for change data capture.
 - **Network:** HA VPN for quick, encrypted links; Dedicated or Partner Interconnect for high bandwidth; Cross-Cloud Interconnect to other clouds; global Application Load Balancer with Cloud CDN and Cloud Armor in front; hierarchical firewall policies for rules that must apply everywhere; Private Service Connect to reach services privately.
 

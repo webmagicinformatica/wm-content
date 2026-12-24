@@ -21,7 +21,7 @@ Google Cloud resources live in one of three scopes:
 
 - **Zonal:** a VM, a zonal persistent disk, a zonal GKE cluster. A zone failure takes them down.
 - **Regional:** a regional managed instance group, a regional GKE cluster, a Cloud SQL instance with high availability, a regional Cloud Storage bucket, Cloud Run services. They survive the loss of one zone.
-- **Multi-regional or global:** multi-region or dual-region Cloud Storage buckets, Spanner multi-region configurations, BigQuery multi-region datasets, the global external Application Load Balancer, Cloud DNS. They survive the loss of a region.
+- **Multi-regional or global:** multi-region or dual-region Cloud Storage buckets, Spanner multi-region configurations, the global external Application Load Balancer, Cloud DNS. They survive the loss of a region. BigQuery multi-region datasets don't survive the loss of a region on their own: use cross-region dataset replication or managed disaster recovery.
 
 ## Patterns
 

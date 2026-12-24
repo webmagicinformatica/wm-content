@@ -7,11 +7,11 @@ A health records company moves its apps to Google Cloud but keeps legacy insuran
 | Option | What it is | Bandwidth | Good for |
 |---|---|---|---|
 | **HA VPN** | IPsec tunnels over the internet, two interfaces per gateway | A few Gbps per tunnel (check current limits); add tunnels for more | Quick start, smaller bandwidth, encrypted by default, backup path |
-| **Dedicated Interconnect** | A direct physical connection between your network and Google's at a colocation facility | 10 Gbps or 100 Gbps circuits, bundled | High, steady bandwidth when you can reach a Google colocation facility |
+| **Dedicated Interconnect** | A direct physical connection between your network and Google's at a colocation facility | 10, 100 or 400 Gbps circuits, up to eight bundled | High, steady bandwidth when you can reach a Google colocation facility |
 | **Partner Interconnect** | A connection through a supported service provider | From 50 Mbps up to 50 Gbps per attachment | When you can't reach a colocation facility or need less than a full circuit |
 | **Cross-Cloud Interconnect** | A dedicated physical connection between Google Cloud and another cloud (AWS, Azure, Oracle Cloud Infrastructure, Alibaba Cloud) | 10 Gbps or 100 Gbps | Multicloud apps that move a lot of data between clouds |
 
-Interconnect traffic doesn't cross the public internet and gives more predictable latency. It isn't encrypted by default: add **MACsec** for Cloud Interconnect or run **HA VPN over Cloud Interconnect** when encryption in transit is required.
+Interconnect traffic doesn't cross the public internet and gives more predictable latency. It isn't encrypted by default: add **MACsec** (Dedicated or Cross-Cloud Interconnect) or run **HA VPN over Cloud Interconnect** (any type) when encryption in transit is required.
 
 ## Availability by design
 
