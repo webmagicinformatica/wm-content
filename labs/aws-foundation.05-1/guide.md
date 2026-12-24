@@ -47,7 +47,7 @@ Sign in as your admin user in your home Region. Create a file called `notes.txt`
 4. Under **Lifecycle rule actions** tick:
    - **Transition current versions of objects between storage classes**
    - **Permanently delete noncurrent versions of objects**
-5. In **Transition current versions of objects between storage classes**: **Choose storage class transitions:** Standard-IA. **Days after object creation:** `30`.
+5. In **Transition current versions of objects between storage classes**: **Choose storage class transitions:** Standard-IA. **Days after object creation:** `30`. If the console shows a box acknowledging transition request costs, tick it.
 6. In **Permanently delete noncurrent versions of objects**: **Days after objects become noncurrent:** `60`. Leave **Number of newer versions to retain** empty.
 7. Review the timeline at the bottom of the page and choose **Create rule**.
 

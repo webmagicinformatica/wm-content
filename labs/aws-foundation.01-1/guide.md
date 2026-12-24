@@ -6,7 +6,7 @@ A new AWS account starts with one very powerful sign-in: the root user. In this 
 
 ## Where and cost
 
-- **Where:** your own AWS account (the Free plan works), in the AWS Management Console and AWS CloudShell in your browser.
+- **Where:** your own AWS account (on the Free plan, see the note at the end of Step 3), in the AWS Management Console and AWS CloudShell in your browser.
 - **Time:** about 30 minutes.
 - **Cost:** nothing. MFA, IAM Identity Center and CloudShell have no charge, and your first two budgets are free.
 
@@ -38,7 +38,7 @@ A new AWS account starts with one very powerful sign-in: the root user. In this 
 ## Step 3: Turn on IAM Identity Center and create your admin user
 
 1. Check the Region selector shows your home Region. Search for `IAM Identity Center` and open it.
-2. Choose **Enable**. When asked, choose to enable it **with AWS Organizations** (the recommended option); this creates an organization with your account as the management account. If the console says your account plan cannot use AWS Organizations, see the note at the end of this step.
+2. **Free plan accounts, read the note at the end of this step first.** Choose **Enable**. When asked, choose to enable it **with AWS Organizations** (the recommended option); this creates an organization with your account as the management account.
 3. In the left menu choose **Users > Add user**.
    - **Username:** for example `asha.admin`.
    - **Password:** Send an email to this user with password setup instructions.
@@ -49,7 +49,12 @@ A new AWS account starts with one very powerful sign-in: the root user. In this 
 5. Choose **AWS accounts** (under Multi-account permissions). Tick your account and choose **Assign users or groups**. On the **Users** tab tick your user, choose **Next**, tick **AdministratorAccess**, choose **Next**, then **Submit**.
 6. Open **Dashboard** and copy the **AWS access portal URL**. It looks like `https://d-1234567890.awsapps.com/start`. Bookmark it.
 
-Note: if your account cannot create an organization, IAM Identity Center can only make an account instance, which cannot give access to AWS accounts. Either upgrade to the Paid plan (your budget from Step 2 will warn you about any spending), or, as a fallback, create an IAM user with the AdministratorAccess policy and console access in IAM and use that instead. With the fallback, CloudShell in Step 5 shows an IAM user instead of an assumed role.
+Note for the Free plan: creating or joining an organization **automatically upgrades a Free plan account to the Paid plan**. Your credits carry over, but usage beyond them is then billed instead of the account simply stopping (your budget from Step 2 will warn you). Without an organization, IAM Identity Center can only make an account instance, which cannot give access to AWS accounts. If you want to stay on the Free plan, skip Step 3 and use this fallback instead:
+
+- Open **IAM > Users > Create user**. **User name:** for example `asha.admin`. Tick **Provide user access to the AWS Management Console**, choose **I want to create an IAM user**, set a **Custom password**, and untick **Users must create a new password at next sign-in** if you like. Choose **Next**.
+- Choose **Attach policies directly**, tick **AdministratorAccess**, choose **Next**, then **Create user**. Copy the **Console sign-in URL** (it looks like `https://111122223333.signin.aws.amazon.com/console`) and bookmark it.
+- Open the user, go to **Security credentials > Assign MFA device** and add MFA the same way as for root.
+- In Step 4, sign in at that sign-in URL as the IAM user instead of using the access portal. In Step 5, the ARN shows `arn:aws:iam::111122223333:user/asha.admin` instead of an assumed role. Wherever later labs say "sign in through your IAM Identity Center access portal", use this IAM user.
 
 ## Step 4: Sign in as your admin user
 

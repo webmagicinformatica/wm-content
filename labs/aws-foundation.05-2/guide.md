@@ -96,7 +96,7 @@ aws s3 cp index.html s3://$BUCKET/
 
 2. Refresh the CloudFront URL. You probably still see Version 1: the edge location serves its cached copy until the cache time (TTL) expires, which is 24 hours by default with CachingOptimized.
 3. Open the distribution's **Invalidations** tab, choose **Create invalidation**, enter the object path `/index.html` and choose **Create invalidation**. Wait until **Status** shows Completed (usually under a minute or two).
-4. Refresh again. You see Version 2.
+4. Refresh again. You see Version 2. If the root URL still shows Version 1 but `https://<your distribution>.cloudfront.net/index.html` shows Version 2, create one more invalidation for the path `/`.
 
 CLI fallback for the invalidation:
 
@@ -116,6 +116,6 @@ It prints an invalidation ID and `InProgress`.
 ## Clean up
 
 1. **CloudFront:** select the distribution and choose **Disable**, then confirm. Wait until **Last modified** shows a date instead of Deploying (several minutes).
-2. Select it again and choose **Delete**, then confirm. If you created an OAC in the older form, you can then delete it under **Security > Origin access**.
+2. Select it again and choose **Delete**, then confirm. Both the current wizard and the older form created an origin access control; once the distribution is gone, delete it under **Security > Origin access** (it has no charge, but it keeps the account tidy).
 3. **S3:** select the bucket, choose **Empty**, type `permanently delete` and confirm. Then choose **Delete**, type the bucket name and confirm.
 4. In CloudShell, remove the local copies with `rm index.html error.html` if you like.

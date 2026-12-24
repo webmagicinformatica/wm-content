@@ -49,12 +49,12 @@ In one sentence each, write down: the **trust policy** controls who can assume t
 
 ## Step 3: Switch role in the console
 
-1. Open the account menu at the top right and choose **Switch role**. (If your console has multi-session support turned on, choose **Add session** instead and then **Switch role**.)
+1. Open the account menu at the top right and choose **Switch role**. (If you have turned on multi-session support, choose **Add session** and then **Switch role**; the role opens as a separate session.)
 2. **Account ID:** your account ID. **IAM role name:** `ReadOnlyLab`. **Display name:** `ReadOnlyLab`. Pick a **Display color**, for example yellow. Choose **Switch Role**.
 3. The top bar now shows `ReadOnlyLab` in that colour.
 4. Open **S3** and browse your buckets: reading works.
 5. Choose **Create bucket**, enter any unique name, for example `readonly-test-20261224`, and choose **Create bucket**. Creation fails with a message that your assumed role (`assumed-role/ReadOnlyLab/...`) is not authorized to perform `s3:CreateBucket`. That is the permissions policy doing its job.
-6. Open the account menu and choose **Switch back** to return to your admin sign-in.
+6. Open the account menu and choose **Switch back** to return to your admin sign-in. (With multi-session support, sign out of the `ReadOnlyLab` session instead; your admin session stays signed in.)
 
 ## Step 4: Assume the role in CloudShell
 
@@ -64,7 +64,7 @@ In one sentence each, write down: the **trust policy** controls who can assume t
 aws sts get-caller-identity --query Arn --output text
 ```
 
-   It prints your `AWSReservedSSO_AdministratorAccess_...` assumed-role ARN.
+   It prints your `AWSReservedSSO_AdministratorAccess_...` assumed-role ARN (or your IAM user ARN if you used the IAM user fallback in the first lab).
 
 2. Assume the role and keep the returned credentials in a variable:
 
