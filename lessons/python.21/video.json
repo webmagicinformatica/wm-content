@@ -1,0 +1,419 @@
+{
+  "course_slug": "intro-to-python",
+  "course_url": "https://webmagicinformatica.com/courses/intro-to-python",
+  "lesson_title": "Pagination, rate limits and retries with backoff",
+  "course_title": "Python for Cloud, DevOps and AI",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Pagination, rate limits and retries with backoff | Python for Cloud, DevOps and AI",
+    "description": "You will learn how to collect every page of results from an API using page numbers, cursors or Link headers, and how to respect rate limits and Retry-After. You will also learn which failures to retry, how exponential backoff with jitter works, and why idempotency matters before retrying a write.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/intro-to-python\n\nBrand: WebMagic Informatica\n\n#Python #API #DevOps #WebMagicInformatica",
+    "tags": [
+      "API pagination Python",
+      "exponential backoff with jitter",
+      "HTTP 429 Too Many Requests",
+      "Retry-After header",
+      "idempotency key",
+      "httpx retries",
+      "Python generators",
+      "Python for DevOps",
+      "Python",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "python-pagination-retries-backoff",
+    "title": "Pagination, rate limits and retries with backoff",
+    "subtitle": "Get every page, respect the limits and retry only what is temporary",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "hook",
+        "emo": "warm",
+        "text": "Your script lists the repositories of an organisation and reports thirty of them. The organisation has four hundred, and nothing failed. The API simply sent the first page."
+      },
+      {
+        "id": "t2",
+        "scene": "hook",
+        "emo": "warm",
+        "text": "Run that script in a loop, and the next surprise is an error called too many requests. Let's handle pages, limits and temporary failures properly."
+      },
+      {
+        "id": "c1",
+        "scene": "pages",
+        "emo": "calm",
+        "text": "APIs split large answers into pages. Some use page numbers, where you ask for page two, then page three, until the pages run out."
+      },
+      {
+        "id": "c2",
+        "scene": "pages",
+        "emo": "calm",
+        "text": "Many large services use a cursor instead. Each response carries a token, and you send it back to get the next page."
+      },
+      {
+        "id": "c3",
+        "scene": "pages",
+        "emo": "calm",
+        "text": "Others, like the GitHub REST API, put the address of the next page in a response header called Link."
+      },
+      {
+        "id": "c4",
+        "scene": "pages",
+        "emo": "calm",
+        "text": "Whatever the style, the loop is the same. Get a page, use its items, find the next page, and stop only when the API says there isn't one."
+      },
+      {
+        "id": "e1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Here's that loop as a generator. While there is a URL, it fetches the page, yields each item, and reads the next link, which httpx has already parsed for you.",
+        "say": "Here's that loop as a generator. While there is a URL, it fetches the page, yields each item, and reads the next link, which H T T P X has already parsed for you."
+      },
+      {
+        "id": "e2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "The caller just writes a for loop over the items and never sees a page. That keeps your reporting code short and simple."
+      },
+      {
+        "id": "e3",
+        "scene": "code",
+        "emo": "calm",
+        "text": "The fetching itself goes through a retry function. It tries a few times, and returns at once on success or on an error that won't fix itself."
+      },
+      {
+        "id": "e4",
+        "scene": "code",
+        "emo": "calm",
+        "text": "On a temporary failure it sleeps, for two to the power of the attempt number, with a cap, plus a small random amount. Then it tries again, and finally gives up with a clear error."
+      },
+      {
+        "id": "r1",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "Now rate limits. Most APIs limit how many calls you may make in a period. Go over, and you get a four twenty nine, too many requests.",
+        "cap": "Now rate limits. Most APIs limit how many calls you may make in a period. Go over, and you get a 429, too many requests."
+      },
+      {
+        "id": "r2",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "Often a retry after header tells you how many seconds to wait. Many APIs also send your remaining allowance, so you can slow down before you hit the limit.",
+        "cap": "Often a Retry-After header tells you how many seconds to wait. Many APIs also send your remaining allowance, so you can slow down before you hit the limit."
+      },
+      {
+        "id": "r3",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "That waiting pattern is called exponential backoff. It's like knocking on a busy door. You wait a little, then a little longer, instead of hammering on it."
+      },
+      {
+        "id": "r4",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "The random extra is called jitter. It stops a hundred clients that failed together from all retrying at the same moment."
+      },
+      {
+        "id": "m1",
+        "scene": "which",
+        "emo": "calm",
+        "text": "Only retry what is temporary. Timeouts, connection errors, four twenty nine, and the gateway and availability errors, five oh two, five oh three and five oh four.",
+        "cap": "Only retry what is temporary. Timeouts, connection errors, 429, and the gateway and availability errors, 502, 503 and 504."
+      },
+      {
+        "id": "m1b",
+        "scene": "which",
+        "emo": "calm",
+        "text": "Each of those may succeed a moment later, because the problem was on the network or on a busy server, not in your request."
+      },
+      {
+        "id": "m2",
+        "scene": "which",
+        "emo": "calm",
+        "text": "Never retry a bad request, a missing permission or a not found. Those fail the same way every time, so retrying only wastes time and quota."
+      },
+      {
+        "id": "i1",
+        "scene": "idem",
+        "emo": "calm",
+        "text": "There's one more question before any retry. Is the operation safe to repeat? The word for that is idempotent."
+      },
+      {
+        "id": "i2",
+        "scene": "idem",
+        "emo": "calm",
+        "text": "Reading with a get request is safe. A post request that creates a ticket might create two, if the first one worked and only the answer was lost."
+      },
+      {
+        "id": "i3",
+        "scene": "idem",
+        "emo": "calm",
+        "text": "Some APIs accept an idempotency key, a unique ID sent with the request, so a repeat returns the first result instead of a duplicate."
+      },
+      {
+        "id": "i4",
+        "scene": "idem",
+        "emo": "calm",
+        "text": "And cloud SDKs already retry temporary errors with backoff. Configure their settings, but don't wrap them in a second retry loop of your own."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. A post request that creates an order times out. You're not sure whether the order was created. What is the safest approach?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The answer is D. Retry with the same idempotency key, so if the first attempt did succeed, the server returns that order instead of creating a second one."
+      },
+      {
+        "id": "k1",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "To recap. Follow pages until the API says there is no next one, and wrap the loop in a generator so the caller only sees items."
+      },
+      {
+        "id": "k2",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "Respect rate limits and retry after. Retry only temporary failures, with exponential backoff, jitter and a cap on attempts."
+      },
+      {
+        "id": "k3",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "And before retrying a write, make sure it's idempotent, or send an idempotency key."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it now. Count every repository of a public organisation through all its pages, and watch the remaining rate limit go down as you go."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "hook",
+        "template": "title",
+        "title": "Pagination, rate limits and retries with backoff",
+        "items": [
+          "Get every page, respect the limits and retry only what is temporary"
+        ],
+        "cues": []
+      },
+      {
+        "id": "pages",
+        "template": "bullets",
+        "title": "Three ways to page",
+        "items": [
+          "**Page numbers**: `?page=2`",
+          "**Cursor**: a token for the next page",
+          "**Link header**: `rel=\"next\"`",
+          "Stop only when there is **no next page**"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "numbers",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "cursor",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "header",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "stop",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "Every page, with retries",
+        "items": [
+          "A **generator** hides the pages",
+          "Backoff with a cap and **jitter**"
+        ],
+        "code": "def all_items(client: httpx.Client, url: str) -> Iterator[dict]:\n    while url:\n        r = get_with_retry(client, url)\n        yield from r.json()\n        url = r.links.get(\"next\", {}).get(\"url\")\n\ndef get_with_retry(client: httpx.Client, url: str, attempts: int = 5) -> httpx.Response:\n    for attempt in range(attempts):\n        r = client.get(url)\n        if r.status_code not in {429, 502, 503, 504}:\n            return r.raise_for_status()\n        time.sleep(min(2 ** attempt, 30) + random.uniform(0, 1))\n    raise RuntimeError(f\"gave up after {attempts} attempts: {url}\")",
+        "language": "python",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "generator",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "retry",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "limits",
+        "template": "diagram",
+        "title": "Backing off from a busy API",
+        "items": [
+          "Request -> 429: too many requests",
+          "429 -> Wait 1s + jitter -> Retry",
+          "Retry -> 503 -> Wait 2s + jitter",
+          "Wait 2s + jitter -> 200 OK"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "limits",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "seconds",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "longer",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "jitter",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "which",
+        "template": "compare",
+        "title": "Retry, or stop",
+        "items": [
+          "Retry | Don't retry",
+          "Timeouts, connection errors | 400 Bad Request",
+          "429 Too Many Requests | 401 and 403",
+          "502, 503, 504 | 404 Not Found"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "timeouts",
+            "action": "show"
+          },
+          {
+            "line": "m1",
+            "keyword": "four",
+            "action": "show"
+          },
+          {
+            "line": "m1",
+            "keyword": "gateway",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "idem",
+        "template": "bullets",
+        "title": "Is it safe to repeat?",
+        "items": [
+          "**GET**: safe to retry",
+          "**POST** that creates: may duplicate",
+          "An **idempotency key** prevents duplicates",
+          "Cloud SDKs **already retry**"
+        ],
+        "cues": [
+          {
+            "line": "i2",
+            "keyword": "reading",
+            "action": "show"
+          },
+          {
+            "line": "i2",
+            "keyword": "post",
+            "action": "show"
+          },
+          {
+            "line": "i3",
+            "keyword": "key",
+            "action": "show"
+          },
+          {
+            "line": "i4",
+            "keyword": "SDKs",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A POST that creates an order times out, and you don't know if it worked. What is safest?",
+        "items": [
+          "Retry at once without changes",
+          "Never retry any request",
+          "Retry ten times quickly",
+          "Retry with the same idempotency key"
+        ],
+        "answer": "D",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "answer",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Follow pages until there is **no next**",
+          "Respect **429** and Retry-After",
+          "Backoff with **jitter** and a cap",
+          "Retry writes only when **idempotent**"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "pages",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "respect",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "backoff",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "idempotent",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
