@@ -1,0 +1,324 @@
+[
+  {
+    "exam": 1,
+    "objective": "2.1 Storage account security",
+    "type": "single",
+    "prompt": "A storage account holds HR documents. Security requires that every request to the account's blobs is authorized with Microsoft Entra ID so that access can be traced to an identity and revoked per user. Some old scripts still use the account key. What should you configure after moving the scripts to Microsoft Entra ID?",
+    "options": [
+      "Set Allow storage account key access to Disabled on the account",
+      "Rotate both account keys and store the new keys in Azure Key Vault",
+      "Create a stored access policy on each container that holds HR documents",
+      "Set Allow blob anonymous access to Disabled on the account"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Disabling **Shared Key** authorization (`AllowSharedKeyAccess = false`) makes the account refuse requests signed with the account key, including account and service SAS, so only Microsoft Entra ID requests (and user delegation SAS) work.\n\n- Rotating keys and keeping them in Key Vault still allows key-based access that isn't tied to a user.\n- A stored access policy only controls service SAS on a container; key-signed requests still work.\n- Turning off anonymous access stops unauthenticated reads but does nothing about the account key.",
+    "references": [
+      {
+        "title": "Prevent Shared Key authorization for an Azure Storage account",
+        "url": "https://learn.microsoft.com/en-us/azure/storage/common/shared-key-authorization-prevent"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Manage access to storage",
+    "type": "single",
+    "prompt": "A company gives three partners read access to one container through shared access signatures. If a partner relationship ends, that partner's SAS must stop working at once, without affecting the other partners and without rotating the account keys. How should you issue the SAS tokens?",
+    "options": [
+      "As service SAS tokens that each reference their own stored access policy on the container",
+      "As account SAS tokens with read permission on the Blob service and a one-year expiry",
+      "As service SAS tokens with an expiry time of one hour that partners renew on request",
+      "As account SAS tokens restricted to each partner's public IP address range"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A service SAS that references a **stored access policy** takes its permissions and expiry from the policy, so deleting or changing that partner's policy revokes only that partner's tokens.\n\n- An account SAS can't use a stored access policy; revoking it means rotating the key that signed it, which breaks every other token.\n- One-hour tokens limit exposure but don't allow immediate revocation and add a renewal process.\n- An IP restriction limits where a token works, not whether you can revoke it.",
+    "references": [
+      {
+        "title": "Configure a stored access policy",
+        "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-stored-access-policy-define-dotnet"
+      },
+      {
+        "title": "Grant limited access to Azure Storage resources using shared access signatures (SAS)",
+        "url": "https://learn.microsoft.com/en-us/azure/storage/common/storage-sas-overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Database auditing",
+    "type": "single",
+    "prompt": "An Azure SQL logical server must write its audit logs to a storage account. The storage account's firewall allows only selected virtual networks and has public access otherwise disabled. Auditing fails to write. What should you do?",
+    "options": [
+      "Allow trusted Microsoft services on the storage firewall and give the SQL server's managed identity blob access",
+      "Add the SQL server's outbound public IP addresses to the storage account's firewall IP rules",
+      "Create a service endpoint for Microsoft.Sql on the subnet that the storage account's private endpoint uses",
+      "Switch the storage account's firewall to allow access from all networks while auditing runs"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Azure SQL can write audits to a storage account behind a firewall as a **trusted Microsoft service**, authenticating with its **managed identity**, which needs Storage Blob Data Contributor on the account.\n\n- Azure SQL doesn't have fixed outbound IP addresses you can rely on for firewall rules.\n- A Microsoft.Sql service endpoint controls access to SQL, not access from SQL to storage.\n- Opening the account to all networks defeats the firewall.",
+    "references": [
+      {
+        "title": "Write audit to a storage account behind VNet and firewall",
+        "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/audit-write-storage-account-behind-vnet-firewall"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.1 Defender for Storage",
+    "type": "single",
+    "prompt": "Customers upload documents to a Blob Storage container through a web app. Every uploaded file must be checked for malware, and infected files must be moved to a quarantine container automatically within minutes. What should you do?",
+    "options": [
+      "Turn on on-upload malware scanning in Defender for Storage and act on the results with Event Grid and a function",
+      "Install Microsoft Defender for Endpoint on the web app's VMs and scan the upload folder before writing to Blob Storage",
+      "Turn on Defender for Storage activity monitoring and create an alert rule for anonymous access to the container",
+      "Use Microsoft Purview to classify the container's files and apply a sensitivity label to infected documents"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**On-upload malware scanning** in Defender for Storage scans each new blob, writes the result to blob index tags and can publish results to an **Event Grid** topic, which a function or Logic App uses to quarantine the file.\n\n- Endpoint scanning on the web servers doesn't cover uploads that reach storage directly, such as with SAS tokens.\n- Activity monitoring detects suspicious access patterns; it doesn't scan file content.\n- Purview classifies sensitive data; it isn't a malware scanner.",
+    "references": [
+      {
+        "title": "Introduction to Defender for Storage malware scanning",
+        "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/introduction-malware-scanning"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Azure SQL platform security",
+    "type": "single",
+    "prompt": "An audit found that some developers still connect to an Azure SQL Database with a shared SQL login. Security requires that every connection uses a Microsoft Entra identity so that access follows Conditional Access and can be revoked centrally. What should you configure on the logical server?",
+    "options": [
+      "Set a Microsoft Entra admin and turn on Microsoft Entra-only authentication",
+      "Set a Microsoft Entra admin and reset the password of the SQL server administrator",
+      "Turn on transparent data encryption with a customer-managed key",
+      "Remove the firewall rule that allows Azure services to access the server"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Microsoft Entra-only authentication** disables SQL authentication on the server, including the SQL admin, so only Microsoft Entra identities can connect.\n\n- Resetting the admin password still leaves SQL authentication available for any SQL login.\n- TDE protects data at rest; it doesn't affect how users sign in.\n- Firewall rules control network access, not the authentication method.",
+    "references": [
+      {
+        "title": "Microsoft Entra-only authentication with Azure SQL",
+        "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-azure-ad-only-authentication"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Azure SQL network security",
+    "type": "single",
+    "prompt": "An application in a virtual network uses an Azure SQL Database. Security requires that the database has no reachable public endpoint and that traffic from the app uses a private IP address in the virtual network. What should you do?",
+    "options": [
+      "Create a private endpoint for the server in the app's virtual network and disable public network access",
+      "Create a virtual network rule for the app's subnet and keep the server's public endpoint for administration",
+      "Turn on Allow Azure services and resources to access this server and remove all IP firewall rules",
+      "Add an IP firewall rule for the app's subnet address range and enforce a minimum TLS version of 1.2 on the server"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **private endpoint** gives the server a private IP in the virtual network, and **disabling public network access** removes the public endpoint.\n\n- A virtual network rule uses a service endpoint; traffic still targets the public endpoint, which stays reachable.\n- Allow Azure services lets any Azure customer's resources attempt to connect, which weakens security.\n- An IP rule for a private subnet range doesn't apply to public endpoint traffic and leaves the public endpoint enabled.",
+    "references": [
+      {
+        "title": "Azure Private Link for Azure SQL Database",
+        "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/private-endpoint-overview"
+      },
+      {
+        "title": "Connectivity settings for Azure SQL Database",
+        "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/connectivity-settings"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Database auditing",
+    "type": "single",
+    "prompt": "A logical server hosts forty Azure SQL databases, and new ones are added each month. The security operations team wants audit records of every database in a Log Analytics workspace that Microsoft Sentinel uses, with no per-database setup. What should you configure?",
+    "options": [
+      "Server-level auditing with the Log Analytics workspace as the destination",
+      "Database-level auditing on each database with the Log Analytics workspace as the destination",
+      "Microsoft Defender for Azure SQL with vulnerability assessment sending results to the workspace",
+      "A diagnostic setting on each database that sends the SQLInsights category to the workspace"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Server-level auditing** applies to every existing and new database on the server, and Log Analytics is a supported destination that Sentinel can query.\n\n- Database-level auditing must be set per database, so new databases would be missed.\n- Defender for Azure SQL finds vulnerabilities and threats; it doesn't produce audit records.\n- SQLInsights is performance data, not the security audit log.",
+    "references": [
+      {
+        "title": "Auditing for Azure SQL Database and Azure Synapse Analytics",
+        "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/auditing-overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.2 Defender for Databases",
+    "type": "single",
+    "prompt": "A company runs customer data in Azure Database for PostgreSQL flexible server. It wants alerts for brute-force sign-in attempts and access from unusual locations on these servers. Which Microsoft Defender for Cloud plan should you enable?",
+    "options": [
+      "Defender for open-source relational databases",
+      "Defender for Azure SQL Databases",
+      "Defender for SQL servers on machines",
+      "Defender for Azure Cosmos DB"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Defender for open-source relational databases** protects Azure Database for PostgreSQL and MySQL flexible servers with threat detection such as brute-force and anomalous access alerts.\n\n- Defender for Azure SQL Databases covers Azure SQL Database, SQL Managed Instance and Synapse dedicated pools.\n- Defender for SQL servers on machines covers SQL Server running on VMs and Arc-enabled servers.\n- Defender for Azure Cosmos DB covers Cosmos DB accounts only.",
+    "references": [
+      {
+        "title": "Overview of Defender for open-source relational databases",
+        "url": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-databases-introduction"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 NSGs and ASGs",
+    "type": "single",
+    "prompt": "Web and database VMs in one virtual network scale in and out often, and their IP addresses change. Security wants a rule that allows only the web VMs to reach the database VMs on TCP 1433, without editing rules when VMs are added or removed. What should you do?",
+    "options": [
+      "Put the VMs' network interfaces in web and database application security groups and allow web to database",
+      "Create an NSG rule that uses the VirtualNetwork service tag as the source and the database subnet as the destination",
+      "Place the web and database VMs in separate virtual networks and peer them with gateway transit enabled",
+      "Write an NSG rule that lists the current IP addresses of the web VMs and update it with a scheduled runbook"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Application security groups** group network interfaces by role, so an NSG rule from the web ASG to the database ASG keeps working as VMs come and go.\n\n- The VirtualNetwork tag covers everything in the virtual network and peered networks, not just the web tier.\n- Peering doesn't restrict traffic, and gateway transit is about sharing a VPN gateway.\n- IP lists with a runbook are fragile and lag behind scaling.",
+    "references": [
+      {
+        "title": "Application security groups",
+        "url": "https://learn.microsoft.com/en-us/azure/virtual-network/application-security-groups"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 Azure Virtual Network Manager",
+    "type": "single",
+    "prompt": "A company has 200 virtual networks under one management group, each with NSGs owned by application teams. Security must block inbound RDP and SSH from the Internet to every virtual network, and the block must apply even where a team's NSG allows it, without editing any NSG. What should you use?",
+    "options": [
+      "A Virtual Network Manager security admin rule with the Deny action, deployed to a network group of all the VNets",
+      "An Azure Virtual Network Manager security admin rule with the Allow action for every other port, deployed to all regions",
+      "An Azure Policy assignment at the management group that audits NSG rules allowing ports 22 and 3389 from the Internet",
+      "An Azure Firewall in a hub virtual network with network rules that deny ports 22 and 3389 for every spoke"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Security admin rules** in Azure Virtual Network Manager are evaluated before NSGs. A **Deny** rule drops the traffic whatever the NSGs say, and network groups apply it to many virtual networks at once.\n\n- An Allow security admin rule still passes traffic on to the NSGs, so a team's NSG could allow RDP.\n- An audit policy reports non-compliant rules but doesn't block traffic.\n- A hub firewall only inspects traffic routed through it; inbound traffic to public IPs in spokes wouldn't necessarily pass through it.",
+    "references": [
+      {
+        "title": "Security admin rules in Azure Virtual Network Manager",
+        "url": "https://learn.microsoft.com/en-us/azure/virtual-network-manager/concept-security-admins"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 Private endpoints",
+    "type": "single",
+    "prompt": "You created a private endpoint for a storage account's blob service in a virtual network. VMs in that network still connect to the account's public IP address when they use mystorage.blob.core.windows.net. What should you do?",
+    "options": [
+      "Link a privatelink.blob.core.windows.net private DNS zone, holding the endpoint's record, to the VNet",
+      "Create a service endpoint for Microsoft.Storage on the VMs' subnet and add the subnet to the storage firewall",
+      "Change the applications to use the private endpoint's IP address instead of the account name",
+      "Turn off public network access on the storage account so the name resolves privately"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Private endpoints rely on **DNS**: the public name has a CNAME to the privatelink name, and a **private DNS zone** for privatelink.blob.core.windows.net, linked to the virtual network, answers with the private IP. A DNS zone group on the endpoint keeps the record up to date.\n\n- A service endpoint is a different feature that still uses the public endpoint.\n- Hard-coding the IP breaks TLS name checks and is fragile.\n- Turning off public access doesn't change name resolution; the VMs would simply fail to connect.",
+    "references": [
+      {
+        "title": "Azure Private Endpoint DNS integration",
+        "url": "https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 Private Link service",
+    "type": "single",
+    "prompt": "A software vendor runs an API on VMs behind a Standard Load Balancer in its own virtual network. Customers in other Microsoft Entra tenants must reach it privately from their own virtual networks, some of which use the same address ranges as the vendor. What should the vendor deploy?",
+    "options": [
+      "An Azure Private Link service on the load balancer, so customers can connect with private endpoints",
+      "Virtual network peering from the vendor's virtual network to each customer's virtual network, with NSG rules",
+      "A site-to-site VPN connection from the vendor's VPN gateway to each customer",
+      "A public IP address on the load balancer, with IP firewall rules that allow only each customer's addresses"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **Private Link service** publishes a service behind a Standard Load Balancer. Customers create private endpoints in their own networks, across tenants, and overlapping address spaces don't matter because the provider side uses NAT.\n\n- Peering needs non-overlapping address spaces and exposes much more than one service.\n- VPN connections also need non-overlapping ranges and are a lot of work per customer.\n- A public IP isn't private access.",
+    "references": [
+      {
+        "title": "What is Azure Private Link service?",
+        "url": "https://learn.microsoft.com/en-us/azure/private-link/private-link-service-overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 Azure Firewall",
+    "type": "single",
+    "prompt": "A bank must inspect outbound HTTPS traffic from its Azure workloads for threats inside the encrypted traffic, and must use signature-based intrusion detection and prevention. Which Azure Firewall configuration meets the requirement?",
+    "options": [
+      "Azure Firewall Premium with TLS inspection (intermediate CA in Key Vault) and IDPS set to Alert and deny",
+      "Azure Firewall Standard with threat intelligence-based filtering set to Alert and deny for all traffic",
+      "Azure Firewall Basic with application rules that allow only approved FQDNs on port 443 outbound",
+      "Azure Firewall Standard with DNS proxy enabled and FQDN filtering in its network rules"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**TLS inspection** and **IDPS** are Azure Firewall **Premium** features. TLS inspection needs an intermediate CA certificate in Key Vault that the firewall uses to decrypt and re-encrypt traffic.\n\n- Threat intelligence filtering blocks known bad IPs and domains but doesn't inspect encrypted content or use IDPS signatures.\n- FQDN rules filter by name; they don't inspect content.\n- DNS proxy helps FQDN filtering in network rules; it isn't inspection.",
+    "references": [
+      {
+        "title": "Azure Firewall Premium features",
+        "url": "https://learn.microsoft.com/en-us/azure/firewall/premium-features"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "2.3 Network Watcher diagnostics",
+    "type": "multiple",
+    "prompt": "Users can't reach a web VM on TCP 443. The VM's subnet and network interface each have an NSG. You need to find which security rule is blocking the traffic and see the rules that actually apply to the network interface. Which two Network Watcher or VM features should you use? (Choose two.)",
+    "options": [
+      "IP flow verify",
+      "Effective security rules",
+      "Next hop",
+      "Packet capture",
+      "Connection monitor"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "**IP flow verify** tests a given flow against the NSGs and names the rule that allows or denies it. **Effective security rules** shows the combined rules from the subnet and network interface NSGs that apply to the interface.\n\n- Next hop diagnoses routing, not security rules.\n- Packet capture records traffic but doesn't say which rule dropped it.\n- Connection monitor tracks reachability and latency over time rather than naming the blocking rule.",
+    "references": [
+      {
+        "title": "IP flow verify overview",
+        "url": "https://learn.microsoft.com/en-us/azure/network-watcher/ip-flow-verify-overview"
+      },
+      {
+        "title": "Diagnose a virtual machine network traffic filter problem",
+        "url": "https://learn.microsoft.com/en-us/azure/network-watcher/diagnose-vm-network-traffic-filtering-problem"
+      }
+    ]
+  }
+]
