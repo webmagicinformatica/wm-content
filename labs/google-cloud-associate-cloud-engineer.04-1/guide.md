@@ -49,7 +49,7 @@
    ```bash
    gcloud compute resource-policies create snapshot-schedule ace-daily \
      --region=us-central1 --daily-schedule --start-time=02:00 \
-     --max-retention-days=3
+     --max-retention-days=3 --on-source-disk-delete=apply-retention-policy
 
    gcloud compute disks add-resource-policies ace-vm1 \
      --zone=us-central1-a --resource-policies=ace-daily
@@ -104,9 +104,12 @@ Otherwise delete everything now; detach the schedule before deleting it:
 ```bash
 gcloud compute instances delete ace-vm1 --zone=us-central1-a --quiet
 gcloud compute snapshots delete ace-vm1-snap1 --quiet
+gcloud compute snapshots list --filter="sourceDisk~ace-vm1"
 gcloud compute images delete ace-web-v1 --quiet
 gcloud compute resource-policies delete ace-daily --region=us-central1 --quiet
 gcloud compute firewall-rules delete allow-iap-ssh --quiet
 ```
+
+If the list shows snapshots that the schedule made (`ace-vm1-...`), delete each with `gcloud compute snapshots delete NAME --quiet`; they would otherwise keep costing a little until their retention ends.
 
 Deleting the VM also deletes its boot disk, which removes the schedule attachment. Keep `allow-iap-ssh` if you plan more IAP labs on the default network.

@@ -73,7 +73,16 @@
    SA=$(gcloud storage service-agent --project=PROJECT_ID)
    gcloud projects add-iam-policy-binding PROJECT_ID \
      --member="serviceAccount:$SA" --role=roles/pubsub.publisher
+   PN=$(gcloud projects describe PROJECT_ID --format="value(projectNumber)")
+   gcloud projects add-iam-policy-binding PROJECT_ID \
+     --member="serviceAccount:$PN-compute@developer.gserviceaccount.com" \
+     --role=roles/eventarc.eventReceiver
+   gcloud projects add-iam-policy-binding PROJECT_ID \
+     --member="serviceAccount:$PN-compute@developer.gserviceaccount.com" \
+     --role=roles/run.invoker
    ```
+
+   The trigger runs as the Compute Engine default service account, which needs to receive events and invoke the function.
 
 8. Write a small Python function:
 
@@ -99,7 +108,7 @@
    cd ..
    ```
 
-   The first deployment can take a few minutes, and the trigger may need a few more minutes before events arrive. If it reports a permission error on the Eventarc service agent, wait a minute and run it again.
+   The first deployment can take a few minutes, and the trigger may need a few more minutes before events arrive. If it reports a permission error on the Eventarc service agent, wait a minute and run it again. If the build fails on permissions, grant `roles/cloudbuild.builds.builder` to `PROJECT_NUMBER-compute@developer.gserviceaccount.com`: in newer organizations that account no longer gets the Editor role automatically.
 10. Upload a file and find the log line:
 
     ```bash
@@ -120,6 +129,10 @@
 gcloud run services delete ace-hello --region=us-central1 --quiet
 gcloud functions delete ace-on-upload --region=us-central1 --quiet
 gcloud storage rm -r gs://BUCKET
+gcloud artifacts repositories delete gcf-artifacts --location=us-central1 --quiet
+gcloud storage buckets list --format="value(name)" --filter="name~gcf-v2"
 ```
+
+The function deploy also created build buckets named `gcf-v2-sources-...` and `gcf-v2-uploads-...`; delete each one the last command lists with `gcloud storage rm -r gs://NAME`.
 
 Deleting the function also deletes its Eventarc trigger. Check **Eventarc > Triggers** and delete any trigger that remains.

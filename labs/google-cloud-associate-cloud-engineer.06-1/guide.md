@@ -48,6 +48,8 @@
    cd ..
    ```
 
+   If the build fails on permissions, grant `roles/cloudbuild.builds.builder` to `PROJECT_NUMBER-compute@developer.gserviceaccount.com` and run it again: in newer organizations that account no longer gets the Editor role automatically.
+
    The build ends with `SUCCESS`, and the image appears in **Artifact Registry > ace-repo**. Nodes in the same project can pull it with the default node service account; for a repository in another project you would grant Artifact Registry Reader.
 
 ## Connect and deploy

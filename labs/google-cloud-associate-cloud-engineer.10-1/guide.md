@@ -75,7 +75,7 @@
    ```bash
    bq --location=us-central1 mk --dataset ace_lab
    bq load --autodetect --source_format=CSV ace_lab.sample gs://BUCKET/sample.csv
-   bq query --use_legacy_sql=false "SELECT COUNT(*) AS rows FROM ace_lab.sample"
+   bq query --use_legacy_sql=false "SELECT COUNT(*) AS row_count FROM ace_lab.sample"
    ```
 
    The query returns `3`.

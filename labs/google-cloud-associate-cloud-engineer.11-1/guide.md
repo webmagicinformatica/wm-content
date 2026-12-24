@@ -50,7 +50,11 @@
    ```
 
    Note the `ID` of the backup with status `SUCCESSFUL`.
-5. Connect again and delete a row:
+5. Connect again (this adds your Cloud Shell address to the allowlist again) and delete a row:
+
+   ```bash
+   gcloud sql connect ace-sql --user=postgres
+   ```
 
    ```sql
    \c shop
@@ -80,6 +84,8 @@
 8. Run the same query without `--dry_run`, then inspect the job:
 
    ```bash
+   bq query --use_legacy_sql=false \
+     'SELECT name, SUM(number) AS total FROM `bigquery-public-data.usa_names.usa_1910_2013` GROUP BY name ORDER BY total DESC LIMIT 10'
    bq ls -j -n 3
    bq show -j JOB_ID
    ```

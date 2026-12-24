@@ -55,7 +55,7 @@
 6. In the console, go to **Billing > Billing export**, on the **BigQuery export** tab.
    - Under **Standard usage cost**, select **Edit settings**.
    - Project: `ace-lab`. Dataset: `billing_export`. Select **Save**.
-   - The page shows the dataset as the destination. Data starts arriving within about a day, from now onward.
+   - The page shows the dataset as the destination. Data starts arriving within about a day; a multi-region dataset like this one also gets the current and previous month.
 
 ## Ask Gemini Cloud Assist
 

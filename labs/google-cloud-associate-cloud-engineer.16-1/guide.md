@@ -72,7 +72,7 @@
 6. In the console, go to **IAM & Admin > Policy Troubleshooter**.
    - Principal: `ace-reader@PROJECT_ID.iam.gserviceaccount.com`.
    - Resource: `//storage.googleapis.com/projects/_/buckets/BUCKET`.
-   - Permissions: `storage.objects.list` and `storage.objects.delete`.
+   - Permission: `storage.objects.list`. Select **Add another pair** and enter the same principal and bucket with `storage.objects.delete`.
    - Select **Check access**. The result shows access granted for `list` through the custom role binding, and not granted for `delete`.
 7. Print the project policy as a table:
 

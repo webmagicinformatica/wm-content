@@ -23,7 +23,7 @@ These come from the official certification page and can change, so check it befo
 
 Google doesn't publish a pass mark or a per-section score; you receive a pass or fail result.
 
-**Renewing:** from 180 days before your certification expires, you can take a shorter **renewal exam** (1 hour, 20 questions, US$75, English and Japanese) or the standard exam again. The renewal exam leaves out the setting-up section of the guide. Once you choose the renewal path or the standard exam for a renewal, you stay on that path.
+**Renewing:** from 180 days before your certification expires, you can take a shorter **renewal exam** (1 hour, 20 questions, US$75, English and Japanese; offered until 31 January 2027, after which you renew with the standard exam) or the standard exam again. The renewal exam leaves out the setting-up section of the guide. Once you choose the renewal path or the standard exam for a renewal, you stay on that path.
 
 ## The four sections and their weights
 

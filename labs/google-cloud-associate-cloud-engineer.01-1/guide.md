@@ -86,7 +86,7 @@ A budget only sends alerts. It doesn't stop spending, so you'll still clean up a
 
 ## Clean up
 
-Keep the project and the budget: later labs use them. Delete the extra configuration (it can't be the active one):
+Keep the project and the budget: later labs use them. Delete the extra configuration (it can't be the active one); activate your original configuration first, `default` or `cloudshell-NNNN`:
 
 ```bash
 gcloud config configurations activate default

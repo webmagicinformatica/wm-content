@@ -10,7 +10,7 @@ change, so lessons must tell learners to check them there.
 **Exam facts (certification page, 24 Dec 2026):** standard exam: 2 hours; 50 to 60 multiple-choice and
 multiple-select questions; US$125 plus tax where applicable; English, Japanese, Spanish and Portuguese;
 online-proctored or onsite-proctored; valid for 3 years; no prerequisites; recommended experience 6+ months
-hands-on with Google Cloud. Google publishes no pass mark. **Renewal exam:** 1 hour, 20 questions, US$75, English
+hands-on with Google Cloud. Google publishes no pass mark. **Renewal exam** (the shorter renewal exam is retiring: available through 31 January 2027, per Google's renewal help page; after that, renew with the standard exam): 1 hour, 20 questions, US$75, English
 and Japanese, open from 180 days before expiry; it leaves out Section 1 and weights Section 2 at about 40%. Once a
 candidate picks the standard or renewal path, they stay on it until they pass or the certification expires.
 

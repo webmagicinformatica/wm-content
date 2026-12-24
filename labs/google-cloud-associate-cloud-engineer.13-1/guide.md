@@ -79,7 +79,7 @@
 
 ## Add something by hand
 
-5. In the console, go to **Compute Engine > VM instances > Create instance**: name `ace-hand-vm`, machine type `e2-micro`, and under **Networking**, network `ace-tf-vpc`, subnetwork `ace-tf-sub`, external IPv4 address **None**. Select **Create**.
+5. In the console, go to **Compute Engine > VM instances > Create instance**: name `ace-hand-vm`, region `us-central1`, zone `us-central1-a`, machine type `e2-micro`, and under **Networking**, network `ace-tf-vpc`, subnetwork `ace-tf-sub`, external IPv4 address **None**. Select **Create**.
 6. Run `terraform plan` again. It reports `No changes`: Terraform only tracks resources in its state, so the VM is invisible to it. That's why mixing hand-made and Terraform-made resources causes drift.
 
 ## Review an AI suggestion
@@ -97,7 +97,7 @@
 Delete the hand-made VM first, because Terraform can't delete a subnet that still has a VM in it:
 
 ```bash
-gcloud compute instances delete ace-hand-vm --zone=ZONE --quiet
+gcloud compute instances delete ace-hand-vm --zone=us-central1-a --quiet
 terraform destroy
 ```
 
