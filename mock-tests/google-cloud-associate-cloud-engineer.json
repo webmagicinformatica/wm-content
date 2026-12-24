@@ -159,7 +159,7 @@
           "correct": [
             0
           ],
-          "explanation": "Spot VMs cost much less than standard VMs, and Compute Engine can reclaim them at any time with a short notice, so they suit fault-tolerant batch work that checkpoints its progress. A managed instance group recreates reclaimed VMs when capacity returns. Spot VMs have no guaranteed or maximum run time, unlike the older preemptible VMs, which were limited to 24 hours. Committed use discounts need steady use for the whole term, and the restart setting doesn't change price.",
+          "explanation": "Spot VMs cost much less than standard VMs, and Compute Engine can reclaim them at any time with a short notice, so they suit fault-tolerant batch work that checkpoints its progress. A managed instance group recreates reclaimed VMs when capacity returns. Spot VMs have no guaranteed minimum run time and no maximum unless you set one, unlike the older preemptible VMs, which always stopped after 24 hours. Committed use discounts need steady use for the whole term, and the restart setting doesn't change price.",
           "references": [
             {
               "title": "Spot VMs",
@@ -642,7 +642,7 @@
           "prompt": "A Cloud Run service has slow cold starts that hurt the first requests each morning, and a downstream database can accept at most 50 connections. What should you configure? (Choose two.)",
           "options": [
             "A minimum number of instances greater than zero",
-            "CPU always allocated with zero minimum instances",
+            "Instance-based billing with zero minimum instances",
             "A maximum number of instances that keeps total connections within the database's limit",
             "A request timeout of 60 minutes",
             "A concurrency of 1000 requests per instance"
@@ -651,7 +651,7 @@
             0,
             2
           ],
-          "explanation": "Minimum instances keep some instances warm, which avoids cold starts at the cost of paying for idle instances. Maximum instances cap scaling, which protects a downstream service with limited connections. A longer timeout doesn't reduce cold starts. CPU allocation without minimum instances still scales to zero. Very high concurrency doesn't limit total connections.",
+          "explanation": "Minimum instances keep some instances warm, which avoids cold starts at the cost of paying for idle instances. Maximum instances cap scaling, which protects a downstream service with limited connections. A longer timeout doesn't reduce cold starts. Instance-based billing without minimum instances still scales to zero. Very high concurrency doesn't limit total connections.",
           "references": [
             {
               "title": "Set minimum instances",
@@ -690,7 +690,7 @@
           "domain": "Setting up a cloud solution environment",
           "prompt": "Your finance team wants to analyse Google Cloud costs by project and label with SQL, including costs from before today. What should you set up, and what should you tell them?",
           "options": [
-            "Billing export to BigQuery, explaining that standard usage data is exported from the time it's enabled onward",
+            "Billing export to BigQuery, explaining that it includes little history: at most the current and previous month",
             "A Cloud Asset Inventory export to BigQuery, explaining that it includes the cost of each resource",
             "Billing export to BigQuery, explaining that it backfills all costs since the billing account was created",
             "Billing export to Cloud Storage as CSV files, explaining that it includes the full history of the account"
@@ -698,7 +698,7 @@
           "correct": [
             0
           ],
-          "explanation": "Cloud Billing export to BigQuery writes detailed cost data, including project and label information, into a dataset you can query with SQL. Data is exported from when export is enabled, with only limited backfill, so turning it on early is important. File export to Cloud Storage is no longer a supported option for new setups. Cloud Asset Inventory records resource metadata, not costs.",
+          "explanation": "Cloud Billing export to BigQuery writes detailed cost data, including project and label information, into a dataset you can query with SQL. Data is exported from when export is enabled, with backfill only of the current and previous month for US or EU multi-region datasets and none for regional datasets, so turning it on early is important. File export to Cloud Storage is no longer a supported option for new setups. Cloud Asset Inventory records resource metadata, not costs.",
           "references": [
             {
               "title": "Export Cloud Billing data to BigQuery",
@@ -796,14 +796,14 @@
           "prompt": "A Deployment named `web` should run between 2 and 10 replicas, adding replicas when average CPU use passes 60% of requests. Which command does this?",
           "options": [
             "`kubectl set resources deployment web --limits=cpu=60%`",
-            "`kubectl scale deployment web --replicas=10 --cpu-percent=60`",
+            "`kubectl scale deployment web --replicas=10 --cpu=60%`",
             "`gcloud container clusters update CLUSTER --enable-autoscaling --min-nodes=2 --max-nodes=10`",
-            "`kubectl autoscale deployment web --cpu-percent=60 --min=2 --max=10`"
+            "`kubectl autoscale deployment web --cpu=60% --min=2 --max=10`"
           ],
           "correct": [
             3
           ],
-          "explanation": "`kubectl autoscale` creates a HorizontalPodAutoscaler for the Deployment with a CPU target and replica limits. `kubectl scale` sets a fixed replica count and has no CPU flag. The cluster autoscaler changes the number of nodes, not Pods. `kubectl set resources` changes requests and limits, not scaling.",
+          "explanation": "`kubectl autoscale` creates a HorizontalPodAutoscaler for the Deployment with a CPU target and replica limits (older kubectl versions used `--cpu-percent=60`). `kubectl scale` sets a fixed replica count and has no CPU flag. The cluster autoscaler changes the number of nodes, not Pods. `kubectl set resources` changes requests and limits, not scaling.",
           "references": [
             {
               "title": "Horizontal Pod autoscaling",
@@ -1516,7 +1516,7 @@
           "correct": [
             0
           ],
-          "explanation": "VM Manager OS patch management runs scheduled patch deployments across Linux and Windows VMs and reports results per VM, using the OS Config agent on each VM, which the VM Manager API must be enabled for. Startup scripts only run at boot and give no central report. Recreating every VM is disruptive and may lose state. Asset Inventory doesn't apply patches.",
+          "explanation": "VM Manager OS patch management runs scheduled patch deployments across Linux and Windows VMs and reports results per VM, using the OS Config agent on each VM; the VM Manager (OS Config) API must be enabled in the project. Startup scripts only run at boot and give no central report. Recreating every VM is disruptive and may lose state. Asset Inventory doesn't apply patches.",
           "references": [
             {
               "title": "VM Manager overview",
@@ -2179,7 +2179,7 @@
         {
           "type": "single",
           "domain": "Setting up a cloud solution environment",
-          "prompt": "A startup signed up for Google Cloud with a personal Google Account and now wants an organization resource so that it can use folders and organization policies, but it has no domain or Cloud Identity. What applies to it?",
+          "prompt": "A startup with no domain and no Cloud Identity is signing up for a new Google Cloud Free Trial with a Google Account. It wants an organization resource so that it can use folders and organization policies. What applies to it?",
           "options": [
             "A standalone organization can provide the organization resource, managed by Organization Owners without a Cloud Identity domain",
             "A standalone organization is created by running `gcloud organizations create` from Cloud Shell",
@@ -2189,7 +2189,7 @@
           "correct": [
             0
           ],
-          "explanation": "Standalone organizations give customers without Cloud Identity or Google Workspace an organization resource, so they can use folders, organization policies and organization-wide IAM. They are managed by Organization Owners, who must include at least one active Google Account, and service accounts can't be owners. A domain is no longer required in this case. There is no `gcloud organizations create` command; new free trial customers may get one automatically.",
+          "explanation": "Standalone organizations give customers without Cloud Identity or Google Workspace an organization resource, so they can use folders, organization policies and organization-wide IAM. They are managed by Organization Owners, who must include at least one active Google Account, and service accounts can't be owners. A domain isn't needed in this case. Google Cloud creates the standalone organization automatically when a new Free Trial customer signs up, and it isn't available for existing Google Cloud accounts. There is no `gcloud organizations create` command.",
           "references": [
             {
               "title": "Standalone organizations overview",
