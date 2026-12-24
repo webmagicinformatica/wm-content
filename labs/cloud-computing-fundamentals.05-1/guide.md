@@ -21,7 +21,7 @@ Launch a small Amazon EC2 instance, connect to it from your browser with EC2 Ins
 2. Search `EC2` and open **EC2**. Select **Launch instance**.
 3. **Name and tags:** Name `cloudfund-vm`. Select **Add additional tags** and add Key `project`, Value `cloudfund`.
 4. **Application and OS Images:** choose **Amazon Linux** and the default **Amazon Linux 2023** image marked **Free tier eligible**.
-5. **Instance type:** pick a small type marked **Free tier eligible** (for example `t3.micro` or `t2.micro`, depending on the region).
+5. **Instance type:** pick a small type marked **Free tier eligible**, for example `t3.micro`.
 6. **Key pair (login):** choose **Proceed without a key pair**. You will connect with EC2 Instance Connect from the browser.
 
 ## 2. Allow SSH only from EC2 Instance Connect
@@ -66,5 +66,5 @@ You connected to the VM in the browser and ran the three commands, then terminat
 ## Clean up
 
 - Make sure the instance shows **Terminated** (it disappears from the list after a while).
-- In **Volumes** and **Elastic IPs**, check nothing is left with the tag `project=cloudfund`.
+- In **Volumes**, check that no volume shows **Available** (left over), and in **Elastic IPs** that none is listed.
 - Delete the security group: **Network & Security > Security Groups**, select `cloudfund-vm-sg` > **Actions** > **Delete security groups** (it can be deleted once the instance is terminated). It costs nothing, but tidy up.

@@ -48,7 +48,7 @@ az account list-locations --output table
 gcloud compute regions list
 ```
 
-You should see a table of region names. Find the three regions you wrote down. The names in the command output are the short codes, such as `ap-south-1`, `centralindia` or `asia-south1`.
+You should see a table of region names. On AWS, opt-in regions you haven't enabled appear only if you add `--all-regions`. Find the three regions you wrote down. The names in the command output are the short codes, such as `ap-south-1`, `centralindia` or `asia-south1`.
 
 ## 4. See who you are signed in as
 

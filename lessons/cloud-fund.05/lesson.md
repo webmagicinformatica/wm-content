@@ -26,6 +26,7 @@ Think of a region as a city, its zones as separate neighbourhoods with their own
 - **Azure region pairs**: many Azure regions are paired with another region in the same geography, for disaster recovery and staged platform updates. Some newer regions are not paired.
 - **Google Cloud's global network**: a Google Cloud VPC network is global, so one network can have subnets in many regions. Some Google Cloud services also offer **multi-region** locations.
 - **AWS Local Zones and Wavelength Zones**: Local Zones place some AWS services in large cities closer to users; Wavelength Zones sit inside telecom networks for very low latency to mobile devices.
+- **Azure Extended Zones** and **Google Distributed Cloud**: Azure places a small set of services in some cities, and Google Cloud offers hardware and services that run at your own sites when that is needed.
 
 ## Edge locations
 

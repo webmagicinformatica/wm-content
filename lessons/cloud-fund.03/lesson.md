@@ -33,7 +33,7 @@ With a managed service you still make sizing choices, and you usually pay for th
 Examples on the three big clouds:
 
 - **Functions**: AWS Lambda, Azure Functions, Cloud Run functions (formerly Cloud Functions).
-- **Serverless containers**: Cloud Run, Azure Container Apps, AWS Fargate.
+- **Serverless containers**: Cloud Run, Azure Container Apps, Amazon ECS on AWS Fargate.
 - **Serverless data**: Amazon DynamoDB in on-demand mode, BigQuery.
 
 ## Functions as a service

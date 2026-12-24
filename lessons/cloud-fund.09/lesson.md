@@ -26,9 +26,14 @@ A **command-line interface (CLI)** lets you do the same things by typing command
 
 The browser-based shells open from the console with the CLI already installed and signed in as you, so you can start without installing anything. Commands are quick, easy to repeat and easy to save in a script.
 
-Creating a bucket on Google Cloud with the CLI:
+Creating a bucket or container with each CLI:
 
 ```bash
+# AWS
+aws s3 mb s3://my-practice-bucket-12345 --region eu-west-1
+# Azure (in an existing storage account)
+az storage container create --account-name mystorageacct12345 --name practice --auth-mode login
+# Google Cloud
 gcloud storage buckets create gs://my-practice-bucket-12345 --location=europe-west1
 ```
 
@@ -65,7 +70,7 @@ With **infrastructure as code** (IaC), you describe the resources you want in fi
 
 ## AI assistants in the consoles
 
-Each console now includes an AI assistant: **Amazon Q Developer** on AWS, **Microsoft Copilot in Azure** and **Gemini Cloud Assist** on Google Cloud. They can explain a service, help troubleshoot, and suggest commands or configurations. Treat their output as a suggestion: read and check a command before you run it, especially anything that deletes or opens access.
+Each console now includes an AI assistant: **Amazon Q Developer** on AWS, **Azure Copilot (formerly Microsoft Copilot in Azure)** and **Gemini Cloud Assist** on Google Cloud. They can explain a service, help troubleshoot, and suggest commands or configurations. Treat their output as a suggestion: read and check a command before you run it, especially anything that deletes or opens access.
 
 ## Which to use when
 

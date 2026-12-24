@@ -39,7 +39,7 @@ A budget warns you by email. It does **not** stop spending, so it is a warning l
 
 8. **AWS:** in the search bar type `Budgets` and open **AWS Budgets** > **Create budget**. Choose **Customize (advanced)** > **Cost budget**. Name: `cloudfund-budget`, Period: **Monthly**, Budgeted amount: `5`. Select **Next**, then **Add an alert threshold** three times: `50`, `80` and `100` (% of budgeted amount, **Actual**), each with your email. Select **Next** and **Create budget**.
 9. **Azure:** in the search bar type `Budgets` and open **Budgets** (part of Cost Management). Check the **Scope** is your subscription, select **+ Add**. Name: `cloudfund-budget`, Reset period: **Monthly**, Amount: `5`. Select **Next**, add three alert conditions of type **Actual** at `50`, `80` and `100` percent, add your email, then **Create**.
-10. **Google Cloud:** open the navigation menu > **Billing** > **Budgets & alerts** > **Create budget**. Name: `cloudfund-budget`, scope: all projects. Amount: **Specified amount** `5`. Under **Actions**, keep or set thresholds at `50%`, `80%` and `100%` of **Actual** spend and keep **Email alerts to billing admins and users** ticked. Select **Finish**.
+10. **Google Cloud:** open the navigation menu > **Billing** > **Budgets & alerts** > **Create budget**. Name: `cloudfund-budget`, scope: all projects. Amount: **Specified amount** `5`. Under **Actions**, the default thresholds are 50%, 90% and 100%: change the 90% threshold to `80%`, so you have `50%`, `80%` and `100%` of **Actual** spend, and keep **Email alerts to billing admins and users** ticked. Select **Finish**.
 
 The amount is in your billing currency. Pick a small number you would notice.
 

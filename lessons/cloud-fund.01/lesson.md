@@ -32,7 +32,7 @@ The five characteristics give you a simple test. If a service is missing several
 
 ## The providers you will meet
 
-Three large public cloud providers serve most of the market today:
+The three largest public cloud providers are:
 
 - **Amazon Web Services (AWS)**
 - **Microsoft Azure**
@@ -49,7 +49,7 @@ A few more words come up again and again:
 
 Asha runs a small travel website. Most of the year it needs one small server. In the two weeks before a holiday season, traffic grows ten times.
 
-- **Owning servers**: she buys enough servers for the busiest day. They sit almost idle for the other fifty weeks.
+- **Owning servers**: she buys enough servers for the busiest day. They sit almost idle for most of the year.
 - **Using the cloud**: she runs one small server most of the year and lets the provider add more during the busy weeks (rapid elasticity). She creates them herself from a console (on-demand self-service), checks them from her phone (broad network access), shares the provider's huge hardware pool with other customers (resource pooling) and pays only for the hours used (measured service).
 
 Each of the five characteristics shows up in one ordinary story.

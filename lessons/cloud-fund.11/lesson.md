@@ -44,8 +44,8 @@ With serverless containers, you give the platform an image and a few settings. I
 
 - **Cloud Run** on Google Cloud
 - **Azure Container Apps**
-- **AWS Fargate**, used together with ECS or EKS
-- **AWS App Runner** is closed to new customers, so for new work on AWS prefer ECS with Fargate.
+- **Amazon ECS on AWS Fargate**; ECS Express Mode can set up the HTTPS address and scaling for you
+- **AWS App Runner** is closed to new customers, so for new work on AWS prefer ECS on Fargate, for example with ECS Express Mode.
 
 ## How to choose
 

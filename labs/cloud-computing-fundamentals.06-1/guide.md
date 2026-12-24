@@ -65,11 +65,11 @@ Use the resource group `rg-cloudfund` from the earlier lab (create it if you ski
 If you prefer a command line, the same can be done in Azure Cloud Shell (Bash):
 
 ```bash
-az storage blob service-properties update --account-name <account-name> --static-website --index-document index.html --auth-mode login
-az storage blob upload --account-name <account-name> --container-name '$web' --file index.html --name index.html --auth-mode login
+az storage blob service-properties update --account-name <account-name> --static-website --index-document index.html --auth-mode key
+az storage blob upload --account-name <account-name> --container-name '$web' --file index.html --name index.html --auth-mode key
 ```
 
-(Uploading with `--auth-mode login` needs the **Storage Blob Data Contributor** role on the account; the portal upload above works without it.)
+(`--auth-mode key` uses the storage account key, which your Owner role can read.)
 
 ## Check your work
 
@@ -77,4 +77,4 @@ Your page loads from the static website endpoint, and you can name the blob's ac
 
 ## Clean up
 
-Delete the storage account: on its **Overview** select **Delete**, type the name to confirm and select **Delete**. If you are finished with all Azure labs, delete the whole resource group `rg-cloudfund` instead; the next Azure lab creates what it needs in it again.
+Delete the storage account: on its **Overview** select **Delete**, type the name to confirm and select **Delete**. If you are finished with all Azure labs, delete the whole resource group `rg-cloudfund` instead. If you do, re-create `rg-cloudfund` before the next Azure lab.
