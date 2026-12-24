@@ -47,9 +47,9 @@
 - Right: an agent **guardrail** with **Prompt Shields indirect attacks** at the **tool response** point, and **llm-token-limit** in the API Management AI gateway, authenticating to Foundry with a **managed identity**.
 - Wrong: a content filter on user input only (the attack came from a document); **rate-limit-by-key** (counts requests, not tokens); Defender for AI Services alone (detects and alerts, but doesn't stop the tool call at that point).
 
-**5. Copilot and agents.** Copilot summarises an HR site to everyone, a Copilot Studio agent must be stopped from sending data to an unapproved tool, and one custom agent's identity looks compromised.
+**5. Copilot and agents.** Copilot summarises an HR site to everyone, a Copilot Studio agent, misled by hidden text in an email, must be stopped from emailing data to an outside address, and one custom agent's identity looks compromised.
 - Right: **Restricted Content Discovery** on the site at once, then a **site access review**; Copilot Studio **runtime protection** to block the tool call; **disable the agent identity**.
-- Wrong: turning off Copilot for all users (far too broad); a DLP policy alone for the tool call (doesn't inspect the agent's planned action); deleting the agent's blueprint (stops every agent from it, not just the one).
+- Wrong: turning off Copilot for all users (far too broad); a Power Platform data policy alone (it decides which connectors are allowed, but doesn't inspect each planned action); deleting the agent's blueprint (stops every agent from it, not just the one).
 
 ## Try it
 

@@ -56,6 +56,10 @@ az feature register --namespace Microsoft.Compute --name EncryptionAtHost
 
 az keyvault create -n kv-contoso-disks -g rg-contoso-sec \
   --enable-purge-protection true
+kvId=$(az keyvault show -n kv-contoso-disks --query id -o tsv)
+me=$(az ad signed-in-user show --query id -o tsv)
+az role assignment create --assignee $me \
+  --role "Key Vault Crypto Officer" --scope $kvId
 az keyvault key create --vault-name kv-contoso-disks -n disk-key \
   --kty RSA --size 3072
 
@@ -66,7 +70,6 @@ az disk-encryption-set create -n des-contoso -g rg-contoso-sec \
 
 desId=$(az disk-encryption-set show -n des-contoso -g rg-contoso-sec \
   --query identity.principalId -o tsv)
-kvId=$(az keyvault show -n kv-contoso-disks --query id -o tsv)
 az role assignment create --assignee $desId \
   --role "Key Vault Crypto Service Encryption User" --scope $kvId
 
@@ -82,7 +85,7 @@ Contoso answers the auditor: its own key, rotated automatically, and the temp di
 ## Try it
 
 1. Register the feature and wait until `az feature show --namespace Microsoft.Compute --name EncryptionAtHost` shows **Registered**.
-2. Run the example in a test resource group (the key vault name must be unique).
+2. Run the example in a test resource group (the key vault name must be unique). New vaults use Azure RBAC, which is why you give yourself **Key Vault Crypto Officer** before creating the key; wait a minute for the role if the key creation is refused.
 3. Run `az vm show -g rg-contoso-sec -n vm-db01 --query securityProfile.encryptionAtHost` and confirm it's `true`.
 4. Clean up: delete the resource group, then purge-protected vaults are removed after their retention period.
 
