@@ -1,0 +1,506 @@
+{
+  "course_slug": "microsoft-certified-azure-developer-associate",
+  "course_url": "https://webmagicinformatica.com/courses/microsoft-certified-azure-developer-associate",
+  "lesson_title": "pgvector indexes: HNSW, IVFFlat, DiskANN and cutting query latency",
+  "course_title": "Azure AI Cloud Developer (AI-200) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "pgvector indexes: HNSW, IVFFlat, DiskANN and cutting query latency",
+    "description": "Learn how pgvector's distance operators work and why approximate indexes trade a little recall for a lot of speed. Compare HNSW, IVFFlat and DiskANN on Azure Database for PostgreSQL, tune ef_search and probes, and check your index with EXPLAIN ANALYZE and a recall test.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/microsoft-certified-azure-developer-associate\n\nBrand: WebMagic Informatica\n\n#pgvector #PostgreSQL #Azure #WebMagicInformatica",
+    "tags": [
+      "pgvector HNSW index",
+      "pgvector IVFFlat",
+      "DiskANN pg_diskann",
+      "hnsw.ef_search",
+      "pgvector cosine distance",
+      "vector index recall",
+      "Azure Database for PostgreSQL",
+      "vector search",
+      "Azure developer",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "pgvector-indexes-hnsw-ivfflat-diskann",
+    "title": "pgvector indexes: HNSW, IVFFlat, DiskANN and cutting query latency",
+    "subtitle": "Fast similarity search without wasting compute",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your similarity search was instant with a few thousand chunks. Now there are millions, the same query takes seconds, and the database is busy all day."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Nothing is broken. Every query is comparing against every row. A well chosen vector index fixes that."
+      },
+      {
+        "id": "o1x",
+        "scene": "ops",
+        "emo": "calm",
+        "text": "pgvector gives you three main distance operators, and smaller always means closer.",
+        "say": "P G vector gives you three main distance operators, and smaller always means closer."
+      },
+      {
+        "id": "o2",
+        "scene": "ops",
+        "emo": "calm",
+        "text": "The operator with a dash in the middle is Euclidean distance, also called L2. The one with an equals sign in the middle is cosine distance.",
+        "cap": "The <-> operator is Euclidean distance, also called L2. The <=> operator is cosine distance.",
+        "say": "The operator with a dash in the middle is Euclidean distance, also called L two. The one with an equals sign in the middle is cosine distance."
+      },
+      {
+        "id": "o3",
+        "scene": "ops",
+        "emo": "calm",
+        "text": "And the one with a hash in the middle is the negative inner product, flipped so that ascending order still puts the best match first.",
+        "cap": "And <#> is the negative inner product, flipped so that ascending order still puts the best match first."
+      },
+      {
+        "id": "o3b",
+        "scene": "ops",
+        "emo": "calm",
+        "text": "Many embedding models return normalised vectors, and for those, cosine and inner product rank results the same way."
+      },
+      {
+        "id": "o4",
+        "scene": "ops",
+        "emo": "calm",
+        "text": "A search orders by the distance to the question's embedding and takes the top k with limit.",
+        "say": "A search orders by the distance to the question's embedding and takes the top K with limit."
+      },
+      {
+        "id": "s1",
+        "scene": "scan",
+        "emo": "calm",
+        "text": "Without an index, PostgreSQL measures the distance to every row and sorts them. That's exact, with perfect recall, but the work grows with the table.",
+        "say": "Without an index, postgres Q L measures the distance to every row and sorts them. That's exact, with perfect recall, but the work grows with the table."
+      },
+      {
+        "id": "s1b",
+        "scene": "scan",
+        "emo": "calm",
+        "text": "That's fine for small tables, or when another filter has already narrowed the rows to a few thousand."
+      },
+      {
+        "id": "s2",
+        "scene": "scan",
+        "emo": "calm",
+        "text": "An approximate index visits only a small part of the data. It's much faster, and it may sometimes miss a true neighbour."
+      },
+      {
+        "id": "s3",
+        "scene": "scan",
+        "emo": "calm",
+        "text": "The share of true neighbours it finds is called recall. Tuning is always a trade between recall and latency."
+      },
+      {
+        "id": "h1",
+        "scene": "hnsw",
+        "emo": "calm",
+        "text": "The first index type is HNSW. It builds a layered graph, where each vector links to its near neighbours.",
+        "say": "The first index type is H N S W. It builds a layered graph, where each vector links to its near neighbours."
+      },
+      {
+        "id": "h2",
+        "scene": "hnsw",
+        "emo": "calm",
+        "text": "A search enters at the sparse top layer and hops closer to the question at each layer, until it reaches the nearest neighbours."
+      },
+      {
+        "id": "h3",
+        "scene": "hnsw",
+        "emo": "calm",
+        "text": "At build time, m sets the links per node, and ef_construction sets how hard the build searches. Higher values give a better graph and a slower build.",
+        "cap": "At build time, m sets the links per node, and ef_construction sets how hard the build searches. Higher values give a better graph and a slower build.",
+        "say": "At build time, M sets the links per node, and E F construction sets how hard the build searches. Higher values give a better graph and a slower build."
+      },
+      {
+        "id": "h4",
+        "scene": "hnsw",
+        "emo": "calm",
+        "text": "At query time, hnsw.ef_search sets how many candidates a search keeps. Raise it for recall, lower it for speed.",
+        "say": "At query time, H N S W dot E F search sets how many candidates a search keeps. Raise it for recall, lower it for speed."
+      },
+      {
+        "id": "h5",
+        "scene": "hnsw",
+        "emo": "calm",
+        "text": "HNSW can be built on an empty table and keeps working as rows arrive. It builds more slowly and uses more memory than the alternative.",
+        "say": "H N S W can be built on an empty table and keeps working as rows arrive. It builds more slowly and uses more memory than the alternative."
+      },
+      {
+        "id": "c1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Here it is in SQL. The index uses the cosine operator class, because the query uses the cosine operator.",
+        "say": "Here it is in sequel. The index uses the cosine operator class, because the query uses the cosine operator."
+      },
+      {
+        "id": "c2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "If they don't match, PostgreSQL silently falls back to a full scan. No error, just a slow query.",
+        "say": "If they don't match, postgres Q L silently falls back to a full scan. No error, just a slow query."
+      },
+      {
+        "id": "c3",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Then set ef_search for the session and run the query. Explain analyze should now show an index scan.",
+        "say": "Then set E F search for the session and run the query. Explain analyze should now show an index scan."
+      },
+      {
+        "id": "v1",
+        "scene": "ivf",
+        "emo": "calm",
+        "text": "IVFFlat works differently. It groups vectors into lists around centre points, and a query searches only the closest few, set by probes.",
+        "say": "I V F flat works differently. It groups vectors into lists around centre points, and a query searches only the closest few, set by probes."
+      },
+      {
+        "id": "v2",
+        "scene": "ivf",
+        "emo": "calm",
+        "text": "The centres are learned from the rows present at build time, so build an IVFFlat index after loading your data. It builds faster and uses less memory, but recall is usually lower.",
+        "say": "The centres are learned from the rows present at build time, so build an I V F flat index after loading your data. It builds faster and uses less memory, but recall is usually lower."
+      },
+      {
+        "id": "v3",
+        "scene": "ivf",
+        "emo": "calm",
+        "text": "On Azure, the pg_diskann extension adds DiskANN, a graph index kept mostly on disk. It suits very large sets and servers short of memory.",
+        "say": "On Azure, the P G disk A N N extension adds disk A N N, a graph index kept mostly on disk. It suits very large sets and servers short of memory."
+      },
+      {
+        "id": "v4",
+        "scene": "ivf",
+        "emo": "calm",
+        "text": "Check the current documentation for DiskANN's settings, and for where it's available.",
+        "say": "Check the current documentation for disk A N N's settings, and for where it's available."
+      },
+      {
+        "id": "m1",
+        "scene": "mem",
+        "emo": "calm",
+        "text": "You can also shrink the work. Index a halfvec copy of the embedding, and the index is about half the size.",
+        "say": "You can also shrink the work. Index a half vec copy of the embedding, and the index is about half the size."
+      },
+      {
+        "id": "m2",
+        "scene": "mem",
+        "emo": "calm",
+        "text": "Binary quantization goes further. It indexes one bit per dimension, then re-ranks a larger set of candidates with the full vectors."
+      },
+      {
+        "id": "m3",
+        "scene": "mem",
+        "emo": "calm",
+        "text": "For faster builds, raise maintenance_work_mem so the graph fits in memory, and allow parallel maintenance workers.",
+        "say": "For faster builds, raise maintenance work mem so the graph fits in memory, and allow parallel maintenance workers."
+      },
+      {
+        "id": "m3b",
+        "scene": "mem",
+        "emo": "calm",
+        "text": "On a live table, create the index concurrently, so writes aren't blocked while it builds."
+      },
+      {
+        "id": "m4",
+        "scene": "mem",
+        "emo": "calm",
+        "text": "Then measure recall. Compare the indexed results for sample questions with an exact search, where index scans are turned off."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. You created an HNSW index with vector L2 ops, but your query orders by cosine distance, and it's still slow. Why?",
+        "say": "Quick question. You created an H N S W index with vector L two ops, but your query orders by cosine distance, and it's still slow. Why?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The operator class doesn't match the query's operator, so the index can't be used. Rebuild it with vector cosine ops."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, exact search scans every row. Approximate indexes trade a little recall for a lot of speed."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "HNSW gives the best recall and speed but uses more memory. IVFFlat builds faster and must be built after loading. DiskANN suits very large sets.",
+        "say": "H N S W gives the best recall and speed but uses more memory. I V F flat builds faster and must be built after loading. disk A N N suits very large sets."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Match the operator class to the query, tune ef_search or probes, and measure recall against exact results.",
+        "say": "Match the operator class to the query, tune E F search or probes, and measure recall against exact results."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Remember: an index you haven't checked with explain analyze and a recall test is only a guess."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "pgvector indexes: HNSW, IVFFlat, DiskANN and cutting query latency",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "ops",
+        "template": "bullets",
+        "title": "Distance operators",
+        "items": [
+          "`<->` **L2** distance: `vector_l2_ops`",
+          "`<=>` **cosine** distance: `vector_cosine_ops`",
+          "`<#>` negative **inner product**: `vector_ip_ops`",
+          "`ORDER BY ... LIMIT k`"
+        ],
+        "cues": [
+          {
+            "line": "o2",
+            "keyword": "Euclidean",
+            "action": "show"
+          },
+          {
+            "line": "o2",
+            "keyword": "cosine",
+            "action": "show"
+          },
+          {
+            "line": "o3",
+            "keyword": "inner",
+            "action": "show"
+          },
+          {
+            "line": "o4",
+            "keyword": "limit",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "scan",
+        "template": "compare",
+        "title": "Exact scan or approximate index",
+        "items": [
+          "No index | Approximate index",
+          "Checks every row | Visits a small part",
+          "Perfect recall | Very high recall",
+          "Slower as the table grows | Fast at large sizes"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "every",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "visits",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "recall",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "hnsw",
+        "template": "diagram",
+        "title": "HNSW: hopping through a graph",
+        "items": [
+          "Query -> Top layer: few long links",
+          "Top layer -> Middle layer",
+          "Middle layer -> Bottom layer: all vectors",
+          "Bottom layer -> Nearest neighbours"
+        ],
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "layered",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "hops",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "build",
+            "action": "show"
+          },
+          {
+            "line": "h4",
+            "keyword": "candidates",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "An HNSW index that matches the query",
+        "items": [
+          "Operator class must **match** `<=>`",
+          "Look for **Index Scan**"
+        ],
+        "code": "CREATE INDEX chunks_embedding_hnsw ON chunks\nUSING hnsw (embedding vector_cosine_ops)\nWITH (m = 16, ef_construction = 64);\n\nSET hnsw.ef_search = 100;\nSELECT id, content FROM chunks\nORDER BY embedding <=> %s::vector LIMIT 5;",
+        "language": "sql",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "index",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "query",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "ivf",
+        "template": "compare",
+        "title": "IVFFlat and DiskANN",
+        "items": [
+          "IVFFlat | DiskANN",
+          "Lists around centres; probes | Graph kept mostly on disk",
+          "Build after loading data | pg_diskann extension on Azure",
+          "Fast build, less memory | Very large sets, tight memory"
+        ],
+        "cues": [
+          {
+            "line": "v1",
+            "keyword": "lists",
+            "action": "show"
+          },
+          {
+            "line": "v2",
+            "keyword": "build",
+            "action": "show"
+          },
+          {
+            "line": "v3",
+            "keyword": "suits",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "mem",
+        "template": "bullets",
+        "title": "Less memory, less compute",
+        "items": [
+          "**halfvec** index: about half the size",
+          "**Binary quantization** plus re-ranking",
+          "**maintenance_work_mem** for faster builds",
+          "Check **recall** against exact search"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "halfvec",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "Binary",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "maintenance_work_mem",
+            "action": "show"
+          },
+          {
+            "line": "m4",
+            "keyword": "recall",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "An HNSW index uses vector_l2_ops, but the query orders by cosine distance and is still slow. Why?",
+        "items": [
+          "ef_search is set too low",
+          "The operator class doesn't match the query",
+          "The index was built before the data",
+          "HNSW cannot use cosine distance"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "operator",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Exact scans read **every** row",
+          "**HNSW**: best recall, more memory",
+          "**IVFFlat** after loading; **DiskANN** for huge sets",
+          "Match the **operator class**; measure recall"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "exact",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "HNSW",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "IVFFlat",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "operator",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
