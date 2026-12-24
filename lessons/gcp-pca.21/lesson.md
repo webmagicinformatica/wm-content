@@ -18,16 +18,16 @@ Many services support CMEK, including Cloud Storage, BigQuery, Compute Engine di
 
 ## Cloud KMS Autokey
 
-Creating the right key for every new bucket or dataset is repetitive, and people get it wrong. **Cloud KMS Autokey** creates keys on demand: when a developer creates a supported resource, Autokey makes a key in a dedicated key project, with recommended settings such as protection level and rotation, and sets the resource to use it. You enable Autokey on a folder, so it needs an organization.
+Creating the right key for every new bucket or dataset is repetitive, and people get it wrong. **Cloud KMS Autokey** creates keys on demand: when a developer creates a supported resource, Autokey makes a key in a dedicated key project, with recommended settings such as protection level and rotation, and sets the resource to use it. You enable Autokey on a folder, with keys in a dedicated key project (this needs an organization), or on a single project, with keys created in that project.
 
 ## Cloud HSM and Cloud External Key Manager
 
-- **Cloud HSM** keeps keys in hardware security modules validated to **FIPS 140-2 Level 3**. You use them through the same Cloud KMS API: set the protection level to HSM. Check the documentation for the current certification details.
+- **Cloud HSM** keeps keys in hardware security modules validated to **FIPS 140-3 Level 3** (or 140-2 Level 3). You use them through the same Cloud KMS API: set the protection level to HSM. Check the documentation for the current certification details.
 - **Cloud External Key Manager (Cloud EKM)** uses keys held in a supported **external key manager**, run by a partner or by you, outside Google. Google services call out to it for each encryption or decryption. If you withhold the key, the data cannot be read. **Key Access Justifications** attaches a reason to each request, so your policy can approve or refuse it.
 
 ## Customer-supplied encryption keys (CSEK)
 
-With CSEK you passed your own raw key with each request for Cloud Storage or Compute Engine disks. CSEK is being retired: **prefer CMEK** for new designs, and move existing CSEK use to CMEK.
+With CSEK you passed your own raw key with each request for Cloud Storage or Compute Engine disks. CSEK is deprecated for Compute Engine disks (shut down in June 2027) and isn't recommended for new Cloud Storage designs: **prefer CMEK**, and move existing CSEK use to CMEK.
 
 ## Data in use: Confidential Computing
 
@@ -44,7 +44,7 @@ Encryption keys are not the same as application secrets. Store passwords, API ke
 | Encrypted at rest, no special control | Google default encryption |
 | Control rotation, disable or destroy the key | CMEK in Cloud KMS |
 | CMEK everywhere without manual key work | Cloud KMS Autokey |
-| Hardware-backed keys, FIPS 140-2 Level 3 | Cloud HSM |
+| Hardware-backed keys, FIPS 140-3 Level 3 | Cloud HSM |
 | Keys never stored in Google | Cloud EKM, with Key Access Justifications |
 | Protect data while it is processed | Confidential VMs or Confidential GKE Nodes |
 
@@ -73,11 +73,11 @@ The key must be in a location compatible with the bucket. Add `--protection-leve
 
 1. In a test project, enable the Cloud KMS API and run the commands above with your project ID and a unique bucket name. Key versions have a small monthly cost; check the current pricing page.
 2. Upload a file and open it in the console: the object's encryption shows your key.
-3. Clean up: delete the bucket (`gcloud storage rm -r gs://example-cmek-bucket`) and destroy the key version (`gcloud kms keys versions destroy 1 --key=bucket-key --keyring=data-ring --location=europe-west1`). Key rings and keys cannot be deleted, but destroyed versions are not billed.
+3. Clean up: delete the bucket (`gcloud storage rm -r gs://example-cmek-bucket`) then stop rotation (`gcloud kms keys update bucket-key --keyring=data-ring --location=europe-west1 --remove-rotation-schedule`) and destroy the key version (`gcloud kms keys versions destroy 1 --key=bucket-key --keyring=data-ring --location=europe-west1`). Key rings and keys cannot be deleted, but destroyed versions are not billed.
 
 ## Exam tips
 
-- "Control rotation" or "be able to revoke" points to CMEK; "keys never in Google" points to Cloud EKM; "hardware-backed" or "FIPS 140-2 Level 3" points to Cloud HSM.
+- "Control rotation" or "be able to revoke" points to CMEK; "keys never in Google" points to Cloud EKM; "hardware-backed" or "FIPS 140-3 Level 3" points to Cloud HSM.
 - Don't pick CSEK for new designs; prefer CMEK.
 - "Protect data in use" or "in memory" is Confidential Computing, not a stronger key.
 - Passwords and API keys belong in Secret Manager, not in Cloud KMS or code.

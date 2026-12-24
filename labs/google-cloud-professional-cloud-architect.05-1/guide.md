@@ -60,7 +60,7 @@ gcloud services enable run.googleapis.com compute.googleapis.com
    echo $LB_IP
    ```
 
-   Wait three to five minutes, then open `http://` followed by the IP in your browser. The Cloud Run hello page appears. In the console, **Network services > Load balancing** shows the load balancer with a green backend.
+   Wait three to five minutes, then open `http://` followed by the IP in your browser. The Cloud Run hello page appears. In the console, **Network services > Load balancing** shows the load balancer with one serverless NEG backend.
 
 ## Add Cloud Armor rate limiting
 

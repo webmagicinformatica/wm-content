@@ -6,10 +6,10 @@ A design review says the application survives the loss of a zone. The diagram sh
 
 - **SLOs and error budgets**: an SLO sets the target, such as 99.9% of requests succeeding over 30 days. The **error budget** is what is left: 0.1%, or about 43 minutes of full downtime in 30 days. When the budget is spent, reliability work comes before new features.
 - **Defect rates**: bugs found in production per release, and escaped defects.
-- **DORA metrics**: four measures of software delivery performance:
+- **DORA metrics** of software delivery performance (the four key metrics; DORA now adds a fifth, deployment rework rate):
   - **deployment frequency**,
   - **lead time for changes**,
-  - **change failure rate**: the share of deployments that cause a failure in production,
+  - **change fail rate**: the share of deployments that cause a failure in production,
   - **failed deployment recovery time**: how long it takes to recover from a failed deployment.
 
 High-performing teams deploy often *and* fail less, because small, automated changes are safer.
@@ -95,7 +95,7 @@ Test Cloud Run's limits cheaply.
 - "Prove the design survives a zone failure" points to a chaos experiment or game day with a hypothesis and small blast radius.
 - Penetration testing your own projects needs no notice to Google, but must follow the Acceptable Use Policy.
 - Error budgets decide when reliability work comes before features.
-- Change failure rate is a DORA metric of quality in delivery.
+- Change fail rate is a DORA metric of quality in delivery.
 
 ## Key terms
 

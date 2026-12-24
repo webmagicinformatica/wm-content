@@ -79,7 +79,7 @@ python3 publish_test.py
 
 1. Open Cloud Shell and start the Pub/Sub emulator: `gcloud beta emulators pubsub start --project=demo-project`. Install the component if prompted.
 2. In a second Cloud Shell tab, run `$(gcloud beta emulators pubsub env-init)` and `echo $PUBSUB_EMULATOR_HOST`.
-3. Install the client with `pip install google-cloud-pubsub`, then run:
+3. Install the client in a virtual environment (`python3 -m venv ~/venv && . ~/venv/bin/activate && pip install google-cloud-pubsub`), then run:
 
 ```bash
 python3 - <<'PY'

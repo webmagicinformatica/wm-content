@@ -116,8 +116,9 @@ gcloud services enable cloudkms.googleapis.com storage.googleapis.com
 gcloud storage rm --recursive gs://$BUCKET/**
 gcloud storage buckets delete gs://$BUCKET
 gcloud iam service-accounts delete $READER --quiet
+gcloud kms keys update bucket-key --keyring=pca-ring --location=us-central1 --remove-rotation-schedule
 gcloud kms keys versions destroy 1 --key=bucket-key --keyring=pca-ring --location=us-central1
 rm -f report.txt new.txt
 ```
 
-Key rings and keys can't be deleted in Cloud KMS. Destroying the key version schedules it for destruction (after a waiting period you can see in the console), and a key with no enabled versions doesn't cost anything.
+Key rings and keys can't be deleted in Cloud KMS. Removing the rotation schedule stops new versions being created. Destroying the key version schedules it for destruction after a waiting period (30 days by default) and it is billed until then; after that, a key with no enabled versions doesn't cost anything.

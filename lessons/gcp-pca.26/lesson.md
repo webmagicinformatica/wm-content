@@ -69,7 +69,7 @@ They grant the sink's writer identity the Logs Bucket Writer role on the bucket,
 ```bash
 gcloud logging views create auditor-view --bucket=audit-logs \
   --location=global --project=central-logging \
-  --log-filter='protoPayload.serviceName="storage.googleapis.com"'
+  --log-filter='LOG_ID("cloudaudit.googleapis.com/data_access") AND resource.type="gcs_bucket"'
 ```
 
 The retention here is illustrative: use what your regulation requires.

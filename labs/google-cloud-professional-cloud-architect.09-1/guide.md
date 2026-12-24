@@ -65,10 +65,10 @@ export PROJECT=$(gcloud config get-value project)
 5. In the console, go to **Logging > Logs Explorer** and run this query:
 
    ```
-   protoPayload.serviceName="dlp.googleapis.com"
+   protoPayload.serviceName=("dlp.googleapis.com" OR "serviceusage.googleapis.com")
    ```
 
-   - Enabling the API in step 1 is an administrative change, so you may see related **Admin Activity** entries for your project's service usage.
+   - Enabling the API in step 1 is an administrative change, so you'll see an **Admin Activity** entry under the Service Usage API (`serviceusage.googleapis.com`).
    - The inspect and de-identify calls read data, so they'd be recorded as **Data Access** audit logs. Those are off by default for most services, so you'll probably see no entries for them. To record them, you'd turn them on in **IAM & Admin > Audit Logs** for the Sensitive Data Protection API. Note the difference; it comes up in compliance questions.
 
 ## Check your work

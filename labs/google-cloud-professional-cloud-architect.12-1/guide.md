@@ -35,7 +35,8 @@ mkdir -p ~/pubsub-lab && cd ~/pubsub-lab
 3. Install the Python client:
 
    ```bash
-   pip install --user --quiet google-cloud-pubsub
+   python3 -m venv ~/venv && . ~/venv/bin/activate
+   pip install --quiet google-cloud-pubsub
    ```
 
 4. Create `demo.py`. It creates the topic and subscription unless told to skip, publishes one message and pulls it:
@@ -57,10 +58,13 @@ mkdir -p ~/pubsub-lab && cd ~/pubsub-lab
        subscriber.create_subscription(name=sub, topic=topic)
 
    publisher.publish(topic, b"order 1001 created").result()
-   resp = subscriber.pull(subscription=sub, max_messages=1, timeout=30)
-   for m in resp.received_messages:
-       print("received:", m.message.data.decode())
-       subscriber.acknowledge(subscription=sub, ack_ids=[m.ack_id])
+   for attempt in range(5):  # a single pull can come back empty
+       resp = subscriber.pull(subscription=sub, max_messages=1, timeout=30)
+       for m in resp.received_messages:
+           print("received:", m.message.data.decode())
+           subscriber.acknowledge(subscription=sub, ack_ids=[m.ack_id])
+       if resp.received_messages:
+           break
    PY
    python3 demo.py
    ```

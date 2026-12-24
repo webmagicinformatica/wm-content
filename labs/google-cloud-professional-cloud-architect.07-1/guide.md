@@ -8,7 +8,7 @@
 
 ```bash
 export PROJECT=$(gcloud config get-value project)
-export MODEL=gemini-2.5-flash
+export MODEL=gemini-3.8-flash
 ```
 
 Model IDs change as new Gemini versions ship. Open **Model Garden** in the console, open the current Gemini Flash model card, and if its ID differs, set `MODEL` to that ID.

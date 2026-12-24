@@ -29,7 +29,7 @@
 3. Go to **Monitoring > Uptime checks** and select **Create uptime check**.
    - **Protocol:** HTTPS. **Resource type:** URL. **Hostname:** the hostname you copied. **Path:** `/`.
    - **Check frequency:** 1 minute.
-   - Expand **More target options**. Under **Regions**, select three regions, for example **USA (Virginia)**, **Europe** and **Asia Pacific**. Select **Continue**.
+   - Expand **More target options**. Under **Regions**, select at least three regions, for example a USA, a Europe and an Asia Pacific location. Select **Continue**.
    - **Response validation:** keep the defaults (a 2xx response passes). Select **Continue**.
    - **Alert & notification:** keep **Create an alert** turned on, and under **Notification channels** select `me-email`. Select **Continue**.
    - Title: `ops-demo uptime`. Select **Test** to see a successful response, then **Create**.
