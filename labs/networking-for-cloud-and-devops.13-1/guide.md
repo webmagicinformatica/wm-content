@@ -75,8 +75,8 @@ Drill network ready.
   dns    10.0.3.53  (dnsmasq; records in /tmp/netlab-drill/hosts; after editing: scripts/drill.sh reload-dns)
   client uses 10.0.3.53 as its resolver.
 The goal: from client, both of these work:
-  sudo ip netns exec client curl -sS http://web.lab.internal/
-  sudo ip netns exec client curl -sS -o /dev/null -w '%{size_download}\n' http://web.lab.internal/big.txt
+  sudo ip netns exec client curl -sS -m 10 http://web.lab.internal/
+  sudo ip netns exec client curl -sS -m 10 -o /dev/null -w '%{size_download}\n' http://web.lab.internal/big.txt
 Run scripts/drill.sh check at any time.
 TXT
 }
@@ -158,11 +158,11 @@ scripts/drill.sh
 It prints the map: `client` (10.0.1.10) behind a `router`, a `web` server at 10.0.2.10 and a `dns` server at 10.0.3.53 that `client` uses as its resolver. It also prints the goal: from `client`, both commands below must work.
 
 ```bash
-sudo ip netns exec client curl -sS http://web.lab.internal/
-sudo ip netns exec client curl -sS -o /dev/null -w '%{size_download}\n' http://web.lab.internal/big.txt
+sudo ip netns exec client curl -sS -m 10 http://web.lab.internal/
+sudo ip netns exec client curl -sS -m 10 -o /dev/null -w '%{size_download}\n' http://web.lab.internal/big.txt
 ```
 
-The first should print `drill ok: the web page answers`; the second should print `300000`.
+The first should print `drill ok: the web page answers`; the second should print `300000`. `-m 10` makes curl give up after 10 seconds instead of waiting for minutes.
 
 2. Run `scripts/drill.sh check`. It reports `0 of 5 faults fixed`. The faults show up one at a time: fixing one usually reveals the next symptom further along the path.
 
@@ -220,7 +220,7 @@ Note what the two captures show: which packets arrive, which leave, and what is 
 2. **Route**: `ping 10.0.2.10` gets no replies; `tcpdump` on `web` shows echo requests arriving and nothing leaving; `sudo ip -n web route` has no default route. Fix: `sudo ip -n web route add default via 10.0.2.1`.
 3. **Filter**: ping works but `curl` times out; the router's ruleset has `ip daddr 10.0.2.10 tcp dport 80 counter ... drop` with a growing counter. Fix: delete that rule by its handle.
 4. **Listener**: `curl` fails at once with `Couldn't connect to server` (a reset, not a timeout); `ss -ltnp` in `web` shows `127.0.0.1:80`. Fix: restart the server without `--bind 127.0.0.1`.
-5. **Path MTU**: the small page works but `big.txt` stalls at `0 out of 300000 bytes`; `ping -M do -s 1472 10.0.2.10` fails, while `-s 1372` works. `sudo ip -n router link` shows `mtu 1400` on `eth1`, while `client` uses 1500, and the router's `output` chain drops the ICMP "fragmentation needed" messages that would have told the sender. Fix: `sudo ip -n router link set eth1 mtu 1500`.
+5. **Path MTU**: the small page works but `big.txt` stalls, and curl gives up after 10 seconds with `Operation timed out ... with 0 out of 300000 bytes received`; `ping -M do -s 1472 10.0.2.10` fails, while `-s 1372` works. `sudo ip -n router link` shows `mtu 1400` on `eth1`, while `client` uses 1500, and the router's `output` chain drops the ICMP "fragmentation needed" messages that would have told the sender. Fix: `sudo ip -n router link set eth1 mtu 1500`.
 
 ## Clean up
 

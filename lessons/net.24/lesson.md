@@ -48,9 +48,9 @@ sudo tcpdump -i eth0 -n -c 500 -w web.pcap port 443
 | `.` | ACK only |
 | `P.` | Data pushed, with an ACK |
 | `F.` | FIN: this side is finished |
-| `R` | Reset: the connection is refused or killed |
+| `R` or `R.` | Reset: the connection is refused or killed (`R.` when it also carries an ACK, as a reset in answer to a SYN does) |
 
-The three lines above are a complete TCP handshake. If you see `S` repeated with no `S.` back, the packets are being dropped on the way, often by a firewall. If you see `S` answered by `R`, the host is reachable but nothing listens on that port.
+The three lines above are a complete TCP handshake. If you see `S` repeated with no `S.` back, the packets are being dropped on the way, often by a firewall. If you see `S` answered by `R.`, the host is reachable but nothing listens on that port.
 
 **Sequence numbers** count the bytes sent. The same sequence number sent twice is a **retransmission**; the receiver repeating the same ACK (**duplicate ACKs**) means it is missing a segment. Both are signs of packet loss.
 
