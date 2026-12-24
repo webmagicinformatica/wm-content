@@ -1,0 +1,218 @@
+[
+  {
+    "exam": 1,
+    "objective": "3.1 IAM and the resource hierarchy",
+    "type": "single",
+    "prompt": "A company groups its projects into folders for production and development. The security team must be able to view every resource in all production projects, including projects created in the future, and nothing in development. What is the best way to grant this?",
+    "options": [
+      "Grant the Viewer role to the security team's group on each production project",
+      "Grant the Viewer role to the security team's group on the production folder",
+      "Grant the Viewer role to each security engineer's account on the organisation",
+      "Create a custom role in every production project and assign it to the group"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "IAM policies are **inherited** down the hierarchy, so granting the role to a **group** on the **production folder** covers all current and future projects in it, and nothing in development. Granting on each project misses new projects. Granting on the organisation includes development. Per-project custom roles are more work and still miss new projects.",
+    "references": [
+      {
+        "title": "Resource hierarchy",
+        "url": "https://cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy"
+      },
+      {
+        "title": "IAM overview",
+        "url": "https://cloud.google.com/iam/docs/overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Service account keys",
+    "type": "single",
+    "prompt": "An application on an on-premises server must upload files to Cloud Storage. The current design stores a service account key file on the server, and the security team wants to remove long-lived keys. The company already uses an identity provider that supports OIDC. What should you recommend?",
+    "options": [
+      "Rotate the service account key every 90 days with a script",
+      "Use Workload Identity Federation with the existing identity provider",
+      "Store the key file in Secret Manager and download it at start-up",
+      "Make the bucket public for uploads and remove the service account"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**Workload Identity Federation** lets external workloads exchange credentials from a trusted identity provider for short-lived Google Cloud tokens, so no service account key is needed. Rotating keys still leaves long-lived keys. Storing a key in Secret Manager still uses a key. A public bucket removes access control entirely.",
+    "references": [
+      {
+        "title": "Workload Identity Federation",
+        "url": "https://cloud.google.com/iam/docs/workload-identity-federation"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Data exfiltration",
+    "type": "single",
+    "prompt": "A bank stores sensitive data in BigQuery and Cloud Storage. Even an insider with valid IAM permissions must not be able to copy that data to a project outside the company. Which control is designed for this?",
+    "options": [
+      "VPC Service Controls with a service perimeter around the projects",
+      "Customer-managed encryption keys for the datasets and buckets",
+      "Firewall rules that deny all egress from the VPC networks",
+      "Uniform bucket-level access on every Cloud Storage bucket"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**VPC Service Controls** perimeters stop data in supported services moving to resources outside the perimeter, even for identities that have IAM permissions, which reduces exfiltration risk. CMEK controls encryption keys, not where data can be copied. Firewall rules govern VM network traffic, not Google API calls such as copying to another project. Uniform bucket-level access simplifies permissions but doesn't stop copying.",
+    "references": [
+      {
+        "title": "Overview of VPC Service Controls",
+        "url": "https://cloud.google.com/vpc-service-controls/docs/overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Key management",
+    "type": "single",
+    "prompt": "A company's policy says it must control the encryption keys for its Cloud Storage data, be able to rotate them on a schedule and disable them to make data unreadable. Keys may be held in Google Cloud. What should you use?",
+    "options": [
+      "Google default encryption with Google-managed keys",
+      "Customer-managed encryption keys in Cloud KMS",
+      "Customer-supplied encryption keys sent with every request",
+      "Client-side encryption with keys stored in a source repository"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "**CMEK in Cloud KMS** gives the company control of key rotation, disabling and IAM on the key, while Google services use the key on its behalf. Default encryption doesn't give the company control. Customer-supplied keys must be sent with each request and managed outside Google Cloud, which adds risk and effort. Keys in a source repository are a serious security flaw.",
+    "references": [
+      {
+        "title": "Customer-managed encryption keys",
+        "url": "https://cloud.google.com/kms/docs/cmek"
+      },
+      {
+        "title": "Use CMEK with Cloud Storage",
+        "url": "https://cloud.google.com/storage/docs/encryption/customer-managed-keys"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Remote access",
+    "type": "single",
+    "prompt": "Employees need access to an internal web application on Compute Engine from home. The company wants to check each user's identity and device context per request, without a VPN and without giving the VMs external IP addresses. What should you recommend?",
+    "options": [
+      "Identity-Aware Proxy in front of the application's load balancer",
+      "A bastion host with SSH keys shared among the employees",
+      "External IP addresses on the VMs with firewall rules for home IPs",
+      "Cloud NAT so that the VMs can reach the employees directly"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Identity-Aware Proxy** checks identity and context for each request before allowing access to the application, with no VPN and no public VM addresses; with Chrome Enterprise Premium, device context can be added. A shared bastion with shared keys is weak. External IPs and home IP allowlists are fragile and expose the VMs. Cloud NAT is for outbound traffic.",
+    "references": [
+      {
+        "title": "Identity-Aware Proxy overview",
+        "url": "https://cloud.google.com/iap/docs/concepts-overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Securing AI",
+    "type": "multiple",
+    "prompt": "A retailer's shopping assistant uses a Gemini model. The security team worries about prompt injection and about the model returning sensitive data in responses. Which TWO controls address these risks? (Choose two.)",
+    "options": [
+      "Model Armor to screen prompts and responses",
+      "Sensitive Data Protection to detect and mask sensitive data",
+      "A larger model context window for every request",
+      "Cloud CDN in front of the assistant's endpoint",
+      "Higher model temperature to vary the responses"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "**Model Armor** screens prompts and responses for threats such as prompt injection and for unsafe content, and **Sensitive Data Protection** finds and masks sensitive data such as card numbers. A larger context window doesn't add security. Cloud CDN caches content; it doesn't inspect prompts. A higher temperature makes output more random, not safer.",
+    "references": [
+      {
+        "title": "Model Armor overview",
+        "url": "https://cloud.google.com/security-command-center/docs/model-armor-overview"
+      },
+      {
+        "title": "Sensitive Data Protection overview",
+        "url": "https://cloud.google.com/sensitive-data-protection/docs/sensitive-data-protection-overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Data sovereignty",
+    "type": "single",
+    "prompt": "A European car maker must ensure that personal data of EU drivers is stored only in EU regions, and that the rule is enforced for any new resource a team creates. What should you do?",
+    "options": [
+      "Ask teams to choose EU regions and review resources each quarter",
+      "Set an organisation policy that restricts resource locations to EU regions",
+      "Encrypt the data with CMEK keys created in a US region",
+      "Use VPC firewall rules that block traffic to non-EU IP ranges"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "The **resource locations** organisation policy constraint prevents resources being created outside the allowed locations, enforcing the rule for every team; Assured Workloads can add EU controls on top. Asking teams relies on people. A US key region doesn't keep data in the EU. Firewall rules don't control where resources are stored.",
+    "references": [
+      {
+        "title": "Restricting resource locations",
+        "url": "https://cloud.google.com/resource-manager/docs/organization-policy/defining-locations"
+      },
+      {
+        "title": "Assured Workloads overview",
+        "url": "https://cloud.google.com/assured-workloads/docs/overview"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.2 Audits",
+    "type": "single",
+    "prompt": "Auditors ask a health records provider to prove who read patient data in a Cloud Storage bucket over the last six months. What must be in place for this evidence to exist?",
+    "options": [
+      "Admin Activity audit logs, which record object reads by default",
+      "Data Access audit logs enabled for Cloud Storage, retained long enough",
+      "VPC Flow Logs enabled on every subnet in the project",
+      "Object Versioning enabled on the bucket with soft delete"
+    ],
+    "correct": [
+      1
+    ],
+    "explanation": "Reading object data is recorded in **Data Access audit logs**, which are off by default for most services, including Cloud Storage, so they must be enabled and kept in a log bucket with enough retention. Admin Activity logs record configuration changes, not object reads. VPC Flow Logs record network flows, not API reads. Versioning keeps old copies of objects; it doesn't show who read them.",
+    "references": [
+      {
+        "title": "Cloud Audit Logs overview",
+        "url": "https://cloud.google.com/logging/docs/audit"
+      }
+    ]
+  },
+  {
+    "exam": 1,
+    "objective": "3.1 Software supply chain",
+    "type": "single",
+    "prompt": "A company wants to make sure that only container images built by its own CI pipeline and scanned for vulnerabilities can be deployed to its production GKE clusters. What should you use?",
+    "options": [
+      "Binary Authorization with attestations required by policy",
+      "A GKE node pool that uses Container-Optimized OS",
+      "Network policies that block traffic between namespaces",
+      "Cloud Armor security policies on the cluster's ingress"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Binary Authorization** enforces deploy-time policy: images need attestations, for example from the CI pipeline and a vulnerability scan, before they can run. Container-Optimized OS hardens nodes but doesn't check images. Network policies control pod traffic. Cloud Armor protects HTTP traffic at the edge, not what gets deployed.",
+    "references": [
+      {
+        "title": "Binary Authorization overview",
+        "url": "https://cloud.google.com/binary-authorization/docs/overview"
+      }
+    ]
+  }
+]
