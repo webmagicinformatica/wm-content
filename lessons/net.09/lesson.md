@@ -28,13 +28,13 @@ To close, each side sends **FIN** and acknowledges the other's FIN.
 |---|---|---|
 | `LISTEN` | A server is waiting on a port | Normal |
 | `SYN-SENT` | A client sent SYN, no answer yet | Something is dropping packets |
-| `ESTABLISHED` | Connected | Normal; count them for load |
+| `ESTAB` | Connected (established) | Normal; count them for load |
 | `TIME-WAIT` | Closed by this side, waiting a short while | Many short connections; reuse connections |
 | `CLOSE-WAIT` | The other side closed; this program hasn't | A bug: the application isn't closing sockets |
 
 ## Refused, timed out, reset
 
-- **Connection refused**: the SYN reached the machine, but nothing listens on the port, so the machine answers at once with **RST** (reset). The network path is fine; the program is missing, stopped or on another port or address.
+- **Connection refused**: the SYN reached the machine, but nothing listens on the port, so the machine answers at once with **RST** (reset). The network path is fine; the program is missing, stopped or on another port or address. (A host firewall set to reject, rather than drop, can also answer with a reset, but cloud security groups and most firewalls drop silently.)
 - **Connection timed out**: the SYN got no answer at all. Something on the way, usually a firewall or a missing route, dropped it silently. The client retries a few times and gives up.
 - **Connection reset by peer**: the connection was working and then received an RST. Common causes are an idle timeout on a load balancer, NAT gateway or firewall, a proxy closing the connection, or the server process crashing.
 
@@ -51,7 +51,7 @@ TCP sends only so much unacknowledged data before waiting for acknowledgements (
 ```bash
 $ curl -v http://10.0.2.20:8080
 *   Trying 10.0.2.20:8080...
-* connect to 10.0.2.20 port 8080 failed: Connection refused
+* connect to 10.0.2.20 port 8080 from 10.0.1.10 port 51834 failed: Connection refused
 
 $ curl -v --connect-timeout 5 http://10.0.3.30:8080
 *   Trying 10.0.3.30:8080...

@@ -31,7 +31,7 @@ Before sending a packet, a host compares the destination with its own subnet:
 - **Same subnet**: send it directly. ARP for the destination's MAC address.
 - **Different subnet**: send it to the **default gateway** (the router). ARP for the gateway's MAC address, not the destination's.
 
-This is why a wrong subnet mask or a wrong gateway breaks connectivity in confusing ways: the host either looks for a remote machine on the local wire, or sends local traffic to a router that doesn't expect it.
+This is why a wrong subnet mask or a wrong gateway breaks connectivity in confusing ways. With a wrong mask, the host either looks for a remote machine on the local wire or sends local traffic to the router. With a wrong gateway, local traffic works but nothing outside the subnet answers.
 
 ## What changes in a cloud network
 

@@ -32,7 +32,7 @@ A packet to `10.0.2.7` matches both `10.0.0.0/16` and `10.0.2.0/24`; the `/24` i
 
 ## The local route
 
-Every cloud network has a **local route** for its own address range, so subnets in the same network reach each other directly. In AWS, Azure and Google Cloud you can't delete it. You can, however, add more specific routes that send some of that traffic through a firewall.
+Every cloud network has a **local route** for its own address range, so subnets in the same network reach each other directly. In AWS, Azure and Google Cloud you can't delete it. You can still steer some of that traffic through a firewall: with more specific routes in AWS and Azure, and with policy-based routes in Google Cloud.
 
 ## Static and dynamic routes
 

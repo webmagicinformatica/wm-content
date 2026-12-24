@@ -6,14 +6,14 @@ TCP is registered post with signatures at every step. UDP is a postcard: cheap a
 
 ## What UDP does and doesn't do
 
-Because there is no connection to set up or tear down, UDP is light: a busy DNS server answers huge numbers of small questions without holding state for each one.
-
 UDP sends independent **datagrams**, each with a source port, a destination port, a length and a checksum. That's almost all:
 
 - **No handshake**: the first packet already carries data.
 - **No delivery guarantee**: a lost datagram is simply gone.
 - **No ordering**: datagrams can arrive out of order.
 - **No connection state** at the endpoints.
+
+Because there is no connection to set up or tear down, UDP is light: a busy DNS server answers huge numbers of small questions without holding state for each one.
 
 The application decides what to do about loss. For a DNS query, the client just asks again after a short wait. For a voice call, a lost packet is better skipped than delivered late.
 
@@ -38,7 +38,6 @@ DNS also uses TCP on port 53 for large answers and zone transfers, so firewall r
 - **Faster setup**: the transport and encryption handshakes are combined, so a new connection needs one round trip, and a repeat visit can send data immediately.
 - **No head-of-line blocking between streams**: in HTTP/2 over TCP, one lost packet holds up every request on the connection. In QUIC, it holds up only its own stream.
 - **Connection migration**: a phone moving from Wi-Fi to mobile data keeps the same QUIC connection, because connections are identified by an ID, not by the 4-tuple.
-
 - **Little visible to middle boxes**: QUIC encrypts almost everything, including much of its own header, so firewalls and proxies see far less than with TCP. That is by design.
 
 **HTTP/3** is HTTP over QUIC. Browsers and big CDNs use it widely.

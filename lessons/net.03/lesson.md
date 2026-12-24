@@ -6,7 +6,7 @@ Private addresses are like internal extension numbers. Every company has an exte
 
 ## How an IPv4 address is built
 
-An IPv4 address is **32 bits**, written as four numbers from 0 to 255 called **octets**: `10.0.1.25`. A **prefix length** says how many of the leading bits name the network; the rest name a host on that network. In `10.0.1.25/24`, the first 24 bits (`10.0.1`) are the network and the last 8 bits (`25`) are the host. Subnetting is about choosing that split, and it gets its own lesson.
+An IPv4 address is **32 bits**, written as four numbers from 0 to 255 called **octets**: `10.0.1.25`. A **prefix length** says how many of the leading bits name the network; the rest name a host on that network. In `10.0.1.25/24`, the first 24 bits (`10.0.1`) are the network and the last 8 bits (`25`) are the host. Choosing that split is called subnetting.
 
 ## Private ranges
 

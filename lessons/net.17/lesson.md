@@ -46,7 +46,7 @@ sudo ss -tlnp | grep 8080
 # LISTEN 0 4096 127.0.0.1:8080 0.0.0.0:*  users:(("app",pid=812,fd=7))
 
 curl -i http://10.0.2.10:8080/healthz
-# curl: (7) Failed to connect to 10.0.2.10 port 8080
+# curl: (7) Failed to connect to 10.0.2.10 port 8080 after 0 ms: Couldn't connect to server
 
 # after changing the app to listen on 0.0.0.0:8080
 curl -i http://10.0.2.10:8080/healthz

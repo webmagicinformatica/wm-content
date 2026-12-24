@@ -55,7 +55,7 @@ Save it as `/etc/wireguard/wg0.conf` and start it with `sudo wg-quick up wg0`. T
 
 ## Design points
 
-- **Two tunnels**, to two gateway addresses, for redundancy. Cloud VPN services give you two by default; use both.
+- **Two tunnels**, to two gateway addresses, for redundancy. Cloud VPN services offer two tunnel endpoints for this; use both.
 - **Non-overlapping address ranges**. If the office and the cloud both use `10.0.0.0/16`, routing can't tell them apart. Plan ranges before you connect.
 - **MTU and MSS clamping**. Tunnel headers make the usable packet size smaller. Large packets get dropped, so small requests work and big ones hang. Lower the MTU on the tunnel or **clamp the TCP MSS** (the largest TCP payload) to the value your provider recommends.
 - **Monitor tunnel state**: alarm when a tunnel or its BGP session goes down, not when users complain.

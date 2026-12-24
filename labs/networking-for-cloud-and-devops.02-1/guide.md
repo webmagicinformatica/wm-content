@@ -11,11 +11,11 @@
 1. Run:
 
 ```bash
-ipcalc -n 10.20.0.0/16
-ipcalc -n 10.20.4.0/22
+ipcalc -b 10.20.0.0/16
+ipcalc -b 10.20.4.0/22
 ```
 
-`-n` hides the binary columns. For `10.20.0.0/16` you see `Network: 10.20.0.0/16`, `HostMin: 10.20.0.1`, `HostMax: 10.20.255.254`, `Broadcast: 10.20.255.255` and `Hosts/Net: 65534`. For `10.20.4.0/22`: network `10.20.4.0/22`, first host `10.20.4.1`, last host `10.20.7.254`, broadcast `10.20.7.255`, and `1022` hosts.
+`-b` hides the binary columns. For `10.20.0.0/16` you see `Network: 10.20.0.0/16`, `HostMin: 10.20.0.1`, `HostMax: 10.20.255.254`, `Broadcast: 10.20.255.255` and `Hosts/Net: 65534`. For `10.20.4.0/22`: network `10.20.4.0/22`, first host `10.20.4.1`, last host `10.20.7.254`, broadcast `10.20.7.255`, and `1022` hosts.
 
 2. In your workbook, write the number of **addresses** in each block (2 to the power of 32 minus the prefix): 65,536 and 1,024. `Hosts/Net` is two fewer, because the network and broadcast addresses can't be given to hosts.
 

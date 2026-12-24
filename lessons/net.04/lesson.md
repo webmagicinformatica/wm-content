@@ -15,7 +15,7 @@ Think of slicing a cake. Every cut halves a piece, and you can't hand out a slic
 | `/22` | 1,024 | 4 × /24 |
 | `/24` | 256 | 4 × /26 |
 | `/26` | 64 | 4 × /28 |
-| `/28` | 16 | the smallest subnet AWS and Azure allow |
+| `/28` | 16 | the smallest subnet AWS allows (Azure allows a `/29`) |
 
 Each step of one in the prefix halves the block: a `/25` is half a `/24`, a `/23` is two `/24`s.
 
