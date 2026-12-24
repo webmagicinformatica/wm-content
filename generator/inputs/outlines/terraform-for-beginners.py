@@ -619,7 +619,7 @@ S.append({
            "Git sources: git::https://... or github.com/org/repo with ?ref=v1.2.0 to pin a tag or commit; subfolders with //path",
            "other sources: HTTP archives, S3 and GCS buckets",
            "version pins: the version argument works only for registry modules; always pin, and upgrade deliberately with terraform init -upgrade",
-           "since 1.15, module source and version may use variables and locals"],
+           "since 1.15, module source and version may use locals built from literals and const variables (an ordinary variable fails at init)"],
           "a table of source types with an example address each; code showing version = \"~> 5.0\" and ?ref=v1.2.0.",
           analogy="Module sources are where you buy the kit: your own workshop, a big store with catalogue numbers, or a friend's garage."),
         N("tf-core.32", "Module inputs, outputs and variable scope", 6,
