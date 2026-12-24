@@ -1,0 +1,286 @@
+[
+  {
+    "objective": "3.1 Ordered processing",
+    "type": "single",
+    "prompt": "A payment service receives commands for many orders from a Service Bus queue and runs several workers. Commands for one order must be processed in the order they were sent and never by two workers at once, while different orders can be processed in parallel. What should you do?",
+    "options": [
+      "Create the queue with sessions enabled, set `session_id` to the order ID, and receive by session",
+      "Create the queue with duplicate detection enabled and set `message_id` to the order ID on every send",
+      "Run one worker only, in receive-and-delete mode, so that the queue's commands arrive in strict order",
+      "Set `scheduled_enqueue_time_utc` on each command so that later commands become visible after earlier ones"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Sessions** give first-in, first-out order **per session**. All messages with the same `session_id` go to one receiver at a time, while other sessions are processed in parallel. Sessions are enabled when the queue is created and need Standard or Premium.\n\n- Duplicate detection drops repeated sends; using the order ID as `message_id` would drop every command after the first.\n- One worker loses parallelism, and receive-and-delete can lose commands on a crash.\n- Scheduling delays visibility but doesn't stop two workers from processing one order's commands together.",
+    "references": [
+      {
+        "title": "Service Bus message sessions",
+        "url": "https://learn.microsoft.com/azure/service-bus-messaging/message-sessions"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.1 Duplicate detection",
+    "type": "single",
+    "prompt": "A sender sometimes times out while sending to a Service Bus queue and retries, although the first send succeeded. The duplicate jobs cause double charges. Each job has a unique job ID. What should you do?",
+    "options": [
+      "Create the queue with duplicate detection enabled, and set each message's `message_id` to the job ID",
+      "Create the queue with sessions enabled, and set each message's `session_id` to the job ID",
+      "Set a short `time_to_live` on each message so that the duplicate copy expires before delivery",
+      "Receive in receive-and-delete mode so that each job message can be delivered only one time"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Duplicate detection**, enabled when the queue is created, drops a message whose `message_id` was already seen inside the detection window, so a retried send does no harm.\n\n- Sessions order and group messages; they don't remove duplicates.\n- A short time-to-live can expire both copies, and doesn't tell them apart.\n- Receive-and-delete affects how each message is received, not whether two copies were sent.",
+    "references": [
+      {
+        "title": "Duplicate detection in Azure Service Bus",
+        "url": "https://learn.microsoft.com/azure/service-bus-messaging/duplicate-detection"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.1 Receive modes",
+    "type": "single",
+    "prompt": "A worker uses this code. When the worker crashes in the middle of `summarise`, the message is lost.\n\n```python\nwith client.get_queue_receiver(\n        queue_name=\"jobs\",\n        receive_mode=ServiceBusReceiveMode.RECEIVE_AND_DELETE) as receiver:\n    for msg in receiver:\n        summarise(str(msg))\n```\n\nWhat should you change?",
+    "options": [
+      "Use the default peek-lock mode and call `receiver.complete_message(msg)` after `summarise` succeeds",
+      "Keep the receive mode and call `receiver.abandon_message(msg)` before `summarise` starts the work",
+      "Keep the receive mode and pass an `AutoLockRenewer` so that the message stays locked during work",
+      "Use peek-lock mode and call `receiver.complete_message(msg)` as soon as the message is received"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "In **receive-and-delete** mode, the message is removed as soon as it is delivered, so a crash loses it. In the default **peek-lock** mode, completing the message only after the work succeeds means a crash lets the lock expire and the message is delivered again.\n\n- A received-and-deleted message has no lock, so it can't be abandoned or renewed.\n- Completing before the work has the same problem as receive-and-delete.",
+    "references": [
+      {
+        "title": "Message transfers, locks and settlement",
+        "url": "https://learn.microsoft.com/azure/service-bus-messaging/message-transfers-locks-settlement"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.1 Event Grid webhook validation",
+    "type": "single",
+    "prompt": "You create an Event Grid subscription that delivers events in the CloudEvents 1.0 schema to a webhook written as a plain HTTP API. Creating the subscription fails because the endpoint validation does not succeed. What should the webhook do?",
+    "options": [
+      "Answer the HTTP OPTIONS request with 200 and a `WebHook-Allowed-Origin` header naming the origin",
+      "Answer the HTTP POST of a `SubscriptionValidationEvent` with 202 and an empty body to accept",
+      "Answer the HTTP GET request on its root path with 200 and the Event Grid topic's access key",
+      "Answer the HTTP OPTIONS request with 401 and a `WWW-Authenticate` header for Microsoft Entra ID"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "With the **CloudEvents** schema, Event Grid validates a webhook with the abuse-protection handshake: an HTTP **OPTIONS** request with a `WebHook-Request-Origin` header. The endpoint replies 200 with **`WebHook-Allowed-Origin`** naming that origin.\n\n- `SubscriptionValidationEvent` is used with the Event Grid schema, and it expects the `validationCode` echoed back in a 200 response.\n- Returning a topic key leaks a secret and isn't part of validation.\n- A 401 response fails the handshake.",
+    "references": [
+      {
+        "title": "Webhook event delivery",
+        "url": "https://learn.microsoft.com/azure/event-grid/webhook-event-delivery"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.1 Custom topics and advanced filters",
+    "type": "multiple",
+    "prompt": "A Python app publishes `com.example.order.created` CloudEvents to an Event Grid custom topic with `DefaultAzureCredential`, and the event data includes `total`. Only orders with a total above 1,000 must go to a Service Bus review queue. Which two actions should you perform? (Choose two.)",
+    "options": [
+      "Assign the app's identity the EventGrid Data Sender role on the custom topic",
+      "Add an advanced filter `data.total NumberGreaterThan 1000` to the event subscription",
+      "Assign the app's identity the Azure Service Bus Data Sender role on the custom topic",
+      "Add a subject begins with filter of `1000` to the event subscription for the queue",
+      "Add a SQL filter `total > 1000` to the Service Bus queue that receives the events"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Publishing with Microsoft Entra ID needs the **EventGrid Data Sender** role on the topic. An **advanced filter** on the event subscription, such as `NumberGreaterThan` on `data.total`, sends only large orders to the queue.\n\n- Azure Service Bus Data Sender is a Service Bus role; it grants nothing on an Event Grid topic.\n- A subject filter compares text prefixes and can't compare numbers in the data.\n- SQL filters belong to Service Bus topic subscriptions, not queues.",
+    "references": [
+      {
+        "title": "Publish events to Azure Event Grid custom topics",
+        "url": "https://learn.microsoft.com/azure/event-grid/post-to-custom-topic"
+      },
+      {
+        "title": "Understand event filtering for Event Grid subscriptions",
+        "url": "https://learn.microsoft.com/azure/event-grid/event-filtering"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.1 Event Grid retry behaviour",
+    "type": "single",
+    "prompt": "An Event Grid subscription with a dead-letter container delivers events to a webhook. For some events, the webhook returns **400 Bad Request** because the payload fails validation. What happens to those events?",
+    "options": [
+      "They aren't retried, because retrying can't help, and they go straight to the dead-letter container",
+      "They're retried with exponential back-off for up to 24 hours before they are written to dead-letter",
+      "They're retried immediately up to 30 times, then dropped even though a dead-letter container exists",
+      "They're held in the topic until the webhook returns 200, with no time or attempt limit applied"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Some errors, such as **400 Bad Request** and 413, are **not retried**, because trying again can't help. Those events go straight to dead-letter, or are dropped if no dead-letter destination is set. Event Grid schedules them for dead-lettering at once; the write to the storage container comes a few minutes later.\n\n- Exponential back-off for up to 24 hours or 30 attempts applies to retryable failures such as timeouts and 5xx errors.\n- With a dead-letter destination configured, undeliverable events are written there, not dropped.\n- Event Grid never retries without a limit; time-to-live and attempts always apply.",
+    "references": [
+      {
+        "title": "Event Grid message delivery and retry",
+        "url": "https://learn.microsoft.com/azure/event-grid/delivery-and-retry"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.1 Topic filters",
+    "type": "single",
+    "prompt": "On the `orders` topic, the `fraud` subscription must receive only orders whose `total` application property is greater than 1,000, and the `eu` subscription must receive orders whose `region` property equals `eu`. Which filter types should you use?",
+    "options": [
+      "A SQL filter for `fraud`, because it needs a comparison, and a correlation filter for `eu`",
+      "A correlation filter for `fraud` and `eu`, because both compare application properties",
+      "A SQL filter for `eu`, because it compares strings, and a correlation filter for `fraud`",
+      "A true filter for `fraud` and `eu`, with SQL actions that remove the unwanted messages"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Correlation filters** match exact values and are cheaper to evaluate, so they fit `region = 'eu'`. A range such as `total > 1000` needs a **SQL filter**.\n\n- Correlation filters can't express greater-than comparisons.\n- Using SQL for the equality and correlation for the range reverses the capabilities.\n- A true filter matches everything, and actions modify properties; they can't remove messages.",
+    "references": [
+      {
+        "title": "Service Bus topic filters and actions",
+        "url": "https://learn.microsoft.com/azure/service-bus-messaging/topic-filters"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.2 HTTP routes and bindings",
+    "type": "single",
+    "prompt": "An HTTP function in the Python v2 model serves `GET /api/items/{id}` and must return 404 when the item doesn't exist. The Cosmos DB container is partitioned on `/id`. Which decorators should the function use?",
+    "options": [
+      "`@app.route(route=\"items/{id}\")` with `@app.cosmos_db_input(..., id=\"{id}\", partition_key=\"{id}\")`",
+      "`@app.route(route=\"api/items\")` with `@app.cosmos_db_input(..., id=\"{query.id}\", partition_key=\"/id\")`",
+      "`@app.route(route=\"items/{id}\")` with `@app.cosmos_db_output(..., id=\"{id}\", partition_key=\"{id}\")`",
+      "`@app.route(route=\"items\")` with `@app.cosmos_db_trigger(..., lease_container_name=\"{id}\")`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`route=\"items/{id}\"` defines a route parameter, and binding expressions such as `{id}` reuse it, so the **Cosmos DB input binding** reads the item by id and partition key before the function runs. If the returned list is empty, the function returns 404.\n\n- The `/api` prefix is added by default, so `api/items` would give `/api/api/items`, and `/id` is a path, not a value.\n- An output binding writes documents; it doesn't read them.\n- A Cosmos DB trigger starts a function on changes and can't be combined with an HTTP trigger.",
+    "references": [
+      {
+        "title": "Azure Functions HTTP trigger",
+        "url": "https://learn.microsoft.com/azure/azure-functions/functions-bindings-http-webhook-trigger"
+      },
+      {
+        "title": "Azure Functions Python developer guide",
+        "url": "https://learn.microsoft.com/azure/azure-functions/functions-reference-python"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.2 Local settings",
+    "type": "single",
+    "prompt": "A developer's Python function project contains `local.settings.json` with `FUNCTIONS_WORKER_RUNTIME`, `AzureWebJobsStorage` and `ServiceBus__fullyQualifiedNamespace`. The developer wants the deployed app in Azure to use the same values and asks whether to commit the file. What should you advise?",
+    "options": [
+      "Keep the file out of source control, and configure the same values as app settings of the function app in Azure",
+      "Commit the file to source control, because the deployment package uses it as the app settings in Azure",
+      "Rename the file to `host.json` and commit it, because the host reads app settings from that file in Azure",
+      "Commit the file with `IsEncrypted` set to `true`, because Azure decrypts it with the app's managed identity"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`local.settings.json` holds app settings for your machine only. It is listed in `.gitignore` and must never be committed. In Azure, the same values are configured as the function app's **app settings**.\n\n- The file isn't used by the app in Azure.\n- `host.json` configures the host (extension bundle, logging, extension settings), not app settings.\n- `IsEncrypted` refers to local encryption with a machine key; Azure doesn't read the file.",
+    "references": [
+      {
+        "title": "Develop Azure Functions locally using Core Tools",
+        "url": "https://learn.microsoft.com/azure/azure-functions/functions-run-local"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.2 Flex Consumption cold starts",
+    "type": "single",
+    "prompt": "An HTTP-triggered API runs on the Flex Consumption plan. After quiet periods, the first requests are slow while new instances start. The team wants to remove these cold starts for the HTTP functions only, while the plan's other functions keep scaling from zero. What should you configure?",
+    "options": [
+      "Always-ready instances for the HTTP functions group",
+      "A higher maximum instance count for the function app",
+      "A larger instance memory size for every function app instance",
+      "A timer function that calls the API once every five minutes"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "On Flex Consumption, **always-ready instances** keep a number of instances warm for selected functions or groups, removing cold starts there while other functions still scale from zero.\n\n- The maximum instance count caps scale-out; it doesn't keep instances warm.\n- Larger instances get more CPU and memory but still start cold.\n- A keep-alive timer is unreliable with per-function scaling and doesn't guarantee a warm instance when a burst arrives.",
+    "references": [
+      {
+        "title": "Azure Functions Flex Consumption plan hosting",
+        "url": "https://learn.microsoft.com/azure/azure-functions/flex-consumption-plan"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.2 Deploying function apps",
+    "type": "single",
+    "prompt": "A developer builds a Python function app's zip package on a Windows laptop and deploys it. In Azure, a function that imports a package with native code fails to load. What should you do?",
+    "options": [
+      "Publish with `func azure functionapp publish`, which builds the Python package remotely on Linux",
+      "Publish the same zip again with `--slot staging`, and then swap the staging slot into production",
+      "Add the package name to `host.json` under `extensionBundle` so that the host installs it at start-up",
+      "Set `FUNCTIONS_EXTENSION_VERSION` to `~3` so that the host can load native Windows packages again"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Python function apps run on Linux. With **Core Tools** (`func azure functionapp publish`), the package is built **remotely** so dependencies match Linux.\n\n- Deploying the same Windows-built package to a slot reproduces the same failure.\n- The extension bundle supplies binding extensions, not Python packages.\n- Runtime version 4 is current, and older versions don't load Windows binaries on Linux.",
+    "references": [
+      {
+        "title": "Deployment technologies in Azure Functions",
+        "url": "https://learn.microsoft.com/azure/azure-functions/functions-deployment-technologies"
+      },
+      {
+        "title": "Azure Functions Python developer guide",
+        "url": "https://learn.microsoft.com/azure/azure-functions/functions-reference-python"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "3.2 Python v2 programming model",
+    "type": "multiple",
+    "prompt": "A team is moving functions from the Python v1 programming model to the v2 model. Which two statements describe the v2 model? (Choose two.)",
+    "options": [
+      "Triggers and bindings are declared with decorators in code, starting from `function_app.py`",
+      "Each function has exactly one trigger, and it can have any number of input and output bindings",
+      "Each function needs a `function.json` file next to its code to declare its trigger and bindings",
+      "A function can have two triggers, such as an HTTP route and a timer, to share the same code",
+      "A binding's `connection` argument holds the full connection string of the target service"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "In the v2 model, triggers and bindings are **decorators** in your code, with `function_app.py` as the entry point and no `function.json`. Every function has **exactly one trigger** and zero or more bindings.\n\n- `function.json` belongs to the v1 model.\n- A function can't have two triggers.\n- `connection` names an **app setting** (or prefix), not a literal connection string.",
+    "references": [
+      {
+        "title": "Azure Functions Python developer guide",
+        "url": "https://learn.microsoft.com/azure/azure-functions/functions-reference-python"
+      },
+      {
+        "title": "Azure Functions triggers and bindings concepts",
+        "url": "https://learn.microsoft.com/azure/azure-functions/functions-triggers-bindings"
+      }
+    ],
+    "exam": 2
+  }
+]

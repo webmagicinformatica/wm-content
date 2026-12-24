@@ -1,0 +1,306 @@
+[
+  {
+    "objective": "1.1 ACR Tasks triggers",
+    "type": "single",
+    "prompt": "Your team builds a dozen Python service images in Azure Container Registry. Each Dockerfile starts `FROM myregistry.azurecr.io/base/python:3.12-slim`, a copy of a public image that the platform team refreshes when security patches are released. The services must be rebuilt automatically whenever that copy is updated, without anyone running builds by hand. What should you do?",
+    "options": [
+      "Create an ACR task per service with a base image update trigger, and run each task once manually after creating it",
+      "Create an ACR task per service with a source code commit trigger, and ask developers to commit after each base update",
+      "Create an ACR task per service with a timer trigger that rebuilds every image every night at 02:00 UTC",
+      "Run `az acr import` for each service image on a schedule so that the registry copies pick up the patched base layers"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **base image update trigger** fires when the image in the `FROM` line changes, which is exactly the requirement. ACR Tasks learns an image's base image dependencies when the task runs, so you run the task once after creating it.\n\n- A commit trigger fires on source changes, not on base image updates, and depends on people remembering.\n- A nightly timer rebuilds even when nothing changed and can leave images unpatched for up to a day.\n- `az acr import` copies images between registries; it does not rebuild your service images on a new base.",
+    "references": [
+      {
+        "title": "About base image updates for ACR Tasks",
+        "url": "https://learn.microsoft.com/azure/container-registry/container-registry-tasks-base-images"
+      },
+      {
+        "title": "Automate container image builds with ACR Tasks",
+        "url": "https://learn.microsoft.com/azure/container-registry/container-registry-tasks-overview"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.1 Locking image versions",
+    "type": "single",
+    "prompt": "A release process pushes `myregistry.azurecr.io/web:2.3.0` after testing. An auditor requires that nobody can push a different image to that tag or delete it, including scheduled clean-up jobs. What should you do?",
+    "options": [
+      "Run `az acr repository update` on `web:2.3.0` with `--write-enabled false` and `--delete-enabled false`",
+      "Run `az acr repository untag` on `web:2.3.0` so that only the digest remains and the tag cannot be reused",
+      "Assign the release pipeline the AcrPull role so that it can no longer push to the `web` repository",
+      "Disable the registry's admin user so that only Microsoft Entra identities can push or delete images"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`az acr repository update` sets image attributes. `--write-enabled false` makes the tag immutable, and `--delete-enabled false` stops deletion, including by `acr purge`, which skips locked images.\n\n- `untag` removes the tag, which is the opposite of protecting it.\n- Changing one pipeline's role doesn't stop other identities with AcrPush from overwriting the tag.\n- The admin user is disabled by default and doesn't control which identity can overwrite a tag.",
+    "references": [
+      {
+        "title": "Lock a container image in an Azure container registry",
+        "url": "https://learn.microsoft.com/azure/container-registry/container-registry-image-lock"
+      },
+      {
+        "title": "Recommendations for tagging and versioning container images",
+        "url": "https://learn.microsoft.com/azure/container-registry/container-registry-image-tag-version"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.1 App Service image pull",
+    "type": "multiple",
+    "prompt": "You deploy a Linux container web app on Azure App Service from `myregistry.azurecr.io/api:1.4.2`. The registry's admin user is disabled, and the security team forbids storing registry passwords anywhere. The web app has a system-assigned managed identity. Which two actions should you perform? (Choose two.)",
+    "options": [
+      "Assign the web app's managed identity the AcrPull role on the registry",
+      "Set the site property `acrUseManagedIdentityCreds` to `true` on the web app",
+      "Store a repository-scoped token in the `DOCKER_REGISTRY_SERVER_PASSWORD` app setting",
+      "Assign the web app's managed identity the AcrPush role on the resource group",
+      "Set the app setting `WEBSITES_PORT` to the registry's login server port"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "App Service pulls with the managed identity when the identity has **AcrPull** on the registry and the site property **`acrUseManagedIdentityCreds`** is `true`.\n\n- A token in an app setting is a stored credential, which the requirement forbids.\n- AcrPush grants more than needed; pulling needs only AcrPull, and the role must cover the registry.\n- `WEBSITES_PORT` tells App Service which port the container listens on; it has nothing to do with the registry.",
+    "references": [
+      {
+        "title": "Configure a custom container for Azure App Service",
+        "url": "https://learn.microsoft.com/azure/app-service/configure-custom-container"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.1 App Service container settings",
+    "type": "single",
+    "prompt": "A team deploys a FastAPI container to an Azure App Service Linux web app. The container starts Uvicorn on port 8000. The container log shows the app started, but the site never responds and App Service reports that the container did not respond to HTTP pings. What should you do?",
+    "options": [
+      "Add the app setting `WEBSITES_PORT=8000` so that App Service routes requests to the port the container listens on",
+      "Add the app setting `WEBSITES_CONTAINER_START_TIME_LIMIT=8000` so that App Service waits longer for the container",
+      "Scale the App Service plan up to a Premium v3 tier so that the container gets enough memory to answer the pings",
+      "Turn on the web app's system-assigned managed identity so that App Service can reach the container on startup"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "App Service detects the common ports 80 and 8080. For any other port, set **`WEBSITES_PORT`** so that traffic and health pings go to the port the container listens on.\n\n- Raising the start time limit only waits longer; the pings still go to the wrong port.\n- The app has started, so memory is not the problem, and scaling up doesn't change the routed port.\n- A managed identity is for calling other Azure services, not for routing traffic into the container.",
+    "references": [
+      {
+        "title": "Configure a custom container for Azure App Service",
+        "url": "https://learn.microsoft.com/azure/app-service/configure-custom-container"
+      },
+      {
+        "title": "Azure App Service on Linux FAQ",
+        "url": "https://learn.microsoft.com/troubleshoot/azure/app-service/faqs-app-service-linux"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.1 Registry service tiers",
+    "type": "single",
+    "prompt": "A company runs container workloads in two Azure regions. Images must be pulled from a registry copy in each region, and the registry must be reachable only through private endpoints in the company's virtual networks. Which Azure Container Registry service tier should you choose?",
+    "options": [
+      "Premium, because it supports geo-replication and private endpoints",
+      "Standard, because it adds more storage and private endpoints",
+      "Basic, combined with a separate registry created in each region",
+      "Standard, combined with repository-scoped tokens for each region"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Premium** is the tier that offers **geo-replication** (one registry with replicas in several regions) and **private endpoints**.\n\n- Standard adds storage and throughput but not private endpoints or geo-replication.\n- Two Basic registries are two separate registries to keep in sync, and Basic has no private endpoints.\n- Repository-scoped tokens limit which repositories a client can use; they don't provide network isolation or regional copies.",
+    "references": [
+      {
+        "title": "Azure Container Registry service tiers",
+        "url": "https://learn.microsoft.com/azure/container-registry/container-registry-skus"
+      },
+      {
+        "title": "Introduction to Azure Container Registry",
+        "url": "https://learn.microsoft.com/azure/container-registry/container-registry-intro"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.2 Container Apps traffic splitting",
+    "type": "single",
+    "prompt": "An API runs in Azure Container Apps in single revision mode as revision `api--v142`. You deploy version 1.5.0 and want only 20% of production traffic to reach it, while 80% stays on the current revision, so that you can roll back without redeploying. What should you do?",
+    "options": [
+      "Switch the app to multiple revision mode, deploy the new revision, then set revision weights of 80 and 20",
+      "Keep single revision mode and set `--min-replicas` so that the new revision gets 20% of the replicas",
+      "Deploy the new version as a second container app in the same environment with internal ingress enabled",
+      "Add an HTTP scale rule with a concurrency of 20 to the new revision so that it receives a smaller share"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Traffic splitting between revisions needs **multiple revision mode**, then `az containerapp ingress traffic set --revision-weight api--v142=80 api--v150=20`. Rolling back means setting the new weight to 0.\n\n- In single revision mode, the new revision replaces the old one when it is ready.\n- Replica counts don't control the share of traffic between revisions.\n- A second app with internal ingress isn't reachable by internet clients and gets no share of the main app's traffic.\n- Scale rules decide replica counts, not traffic weights.",
+    "references": [
+      {
+        "title": "Traffic splitting in Azure Container Apps",
+        "url": "https://learn.microsoft.com/azure/container-apps/traffic-splitting"
+      },
+      {
+        "title": "Update and deploy changes in Azure Container Apps (revisions)",
+        "url": "https://learn.microsoft.com/azure/container-apps/revisions"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.2 Container Apps secrets and revisions",
+    "type": "single",
+    "prompt": "A container app reads `DB_PASSWORD` from an environment variable set with `secretref:db-pass`. You update the app secret `db-pass` with `az containerapp secret set` after a password rotation. Several minutes later, the running replicas still connect with the old password. What is the most likely cause?",
+    "options": [
+      "Secrets are application-scope settings, so running revisions keep the old value until they are restarted or replaced",
+      "Secrets are revision-scope settings, so the update created a new inactive revision that must be activated by hand",
+      "The `secretref:` prefix caches the value for 24 hours, so the replicas will pick up the new password the next day",
+      "The app runs on the Consumption profile, which reads secrets only when the environment itself is recreated"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Changing a secret is an **application-scope** change: it doesn't create a revision, and running revisions keep the old value until you **restart** them (`az containerapp revision restart`) or deploy a new revision.\n\n- A secret change doesn't create a revision at all, inactive or otherwise.\n- The 24-hour refresh applies to unversioned Key Vault references in App Service, not to `secretref:`.\n- The workload profile doesn't change how secrets are delivered; no environment rebuild is needed.",
+    "references": [
+      {
+        "title": "Manage secrets in Azure Container Apps",
+        "url": "https://learn.microsoft.com/azure/container-apps/manage-secrets"
+      },
+      {
+        "title": "Update and deploy changes in Azure Container Apps (revisions)",
+        "url": "https://learn.microsoft.com/azure/container-apps/revisions"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.2 KEDA scale rules",
+    "type": "single",
+    "prompt": "A worker in Azure Container Apps processes messages from an Azure Service Bus queue named `orders`. The queue is empty at night and receives bursts during the day. The worker must run no replicas when the queue is empty and add replicas as messages pile up. What should you configure?",
+    "options": [
+      "Minimum replicas 0 and a custom scale rule of type `azure-servicebus` with `queueName` and `messageCount` metadata",
+      "Minimum replicas 0 and a CPU scale rule that adds a replica when average CPU utilization exceeds 70 percent",
+      "Minimum replicas 1 and an HTTP scale rule that adds a replica for every 10 concurrent requests to the worker",
+      "Minimum replicas 0 and a Container Apps job with a schedule trigger that runs every minute to drain the queue"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **custom KEDA rule** of type `azure-servicebus` reads the queue's message count and targets about one replica per `messageCount` messages. With **min replicas 0**, the app scales to zero when the queue is empty.\n\n- CPU and memory rules can't scale to zero, because a replica must run to report usage.\n- An HTTP rule scales on requests, but a queue worker receives no HTTP traffic, and min replicas 1 never reaches zero.\n- A scheduled job runs every minute whether or not messages are waiting and doesn't scale with the backlog.",
+    "references": [
+      {
+        "title": "Set scaling rules in Azure Container Apps",
+        "url": "https://learn.microsoft.com/azure/container-apps/scale-app"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.2 AKS and ACR integration",
+    "type": "single",
+    "prompt": "You deploy a Deployment to an Azure Kubernetes Service (AKS) cluster. Its Pods stay in `ImagePullBackOff`, and `kubectl describe pod` shows `401 Unauthorized` from `myregistry.azurecr.io`. The image name and tag are correct. You must fix the problem without storing registry credentials in the cluster. What should you do?",
+    "options": [
+      "Run `az aks update --attach-acr myregistry` so that the cluster's kubelet identity gets the AcrPull role",
+      "Create a Kubernetes Secret of type `docker-registry` with the registry admin user and set `imagePullSecrets`",
+      "Enable workload identity on the cluster and annotate the Deployment's service account with a client ID",
+      "Change the Deployment's `imagePullPolicy` to `Always` so that the nodes retry the pull with fresh credentials"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`--attach-acr` assigns **AcrPull** on the registry to the cluster's **kubelet identity**, the managed identity the nodes use to pull images. No pull secret is needed.\n\n- An image pull secret with the admin user stores a shared credential in the cluster, which the requirement rules out.\n- Workload identity lets application code in Pods call Azure services; image pulls are done by the kubelet, not by the Pod's service account.\n- `imagePullPolicy` controls when the image is pulled, not which credentials are used.",
+    "references": [
+      {
+        "title": "Authenticate with Azure Container Registry from Azure Kubernetes Service",
+        "url": "https://learn.microsoft.com/azure/aks/cluster-container-registry-integration"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.2 AKS manifests and Services",
+    "type": "single",
+    "prompt": "You apply these manifests to an AKS cluster. The Pods are `Running` and `Ready`, but `kubectl get endpoints web -n shop` returns no addresses, and the public IP times out.\n\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata: {name: web, namespace: shop}\nspec:\n  replicas: 3\n  selector: {matchLabels: {app: web}}\n  template:\n    metadata: {labels: {app: web}}\n    spec:\n      containers:\n      - name: web\n        image: myregistry.azurecr.io/web:1.0.0\n        ports: [{containerPort: 8000}]\n---\napiVersion: v1\nkind: Service\nmetadata: {name: web, namespace: shop}\nspec:\n  type: LoadBalancer\n  selector: {app: web-api}\n  ports: [{port: 80, targetPort: 8000}]\n```\n\nWhat should you change?",
+    "options": [
+      "Change the Service selector to `app: web` so that it matches the Pod template labels",
+      "Change the Service `targetPort` to 80 so that it matches the Service's published port",
+      "Change the Service type to `ClusterIP` so that the cluster assigns the endpoint addresses",
+      "Change the Deployment `replicas` to 1 so that the Service can register a single endpoint"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A Service sends traffic to Pods whose labels match its **selector**. The selector `app: web-api` matches nothing, so the endpoints list is empty. Changing it to `app: web` fixes it.\n\n- `targetPort` must match the container port, which is already 8000; setting it to 80 would break the routing.\n- `ClusterIP` removes the public address and doesn't fix the selector.\n- The number of replicas doesn't affect whether the selector matches.",
+    "references": [
+      {
+        "title": "Network concepts for applications in AKS (services)",
+        "url": "https://learn.microsoft.com/azure/aks/concepts-network-services"
+      },
+      {
+        "title": "Core Kubernetes concepts for Azure Kubernetes Service",
+        "url": "https://learn.microsoft.com/azure/aks/concepts-clusters-workloads"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.2 Troubleshooting CrashLoopBackOff",
+    "type": "multiple",
+    "prompt": "After a release, Pods of the `orders` Deployment on AKS show `CrashLoopBackOff` with a growing restart count. You need to find out why the container exits. Which two commands give you the most direct evidence? (Choose two.)",
+    "options": [
+      "`kubectl logs <pod> -n shop --previous`",
+      "`kubectl describe pod <pod> -n shop`",
+      "`kubectl get endpoints orders -n shop`",
+      "`az aks check-acr --acr myregistry.azurecr.io`",
+      "`kubectl rollout status deployment/orders -n shop`"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "`kubectl logs --previous` shows the output of the container's last run before it crashed, and `kubectl describe pod` shows the last state with its **exit code** (for example 137 with OOMKilled) and the Events.\n\n- `get endpoints` is for Services that don't route; the container must start first.\n- `az aks check-acr` tests image pulls, but a crash loop means the image was pulled and started.\n- `rollout status` reports that the rollout is stuck, not why the container exits.",
+    "references": [
+      {
+        "title": "Core Kubernetes concepts for Azure Kubernetes Service",
+        "url": "https://learn.microsoft.com/azure/aks/concepts-clusters-workloads"
+      },
+      {
+        "title": "Container insights overview",
+        "url": "https://learn.microsoft.com/azure/azure-monitor/containers/container-insights-overview"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "1.2 Container Apps logs",
+    "type": "single",
+    "prompt": "A container app uses a custom `azure-servicebus` scale rule that authenticates with a managed identity. Messages pile up in the queue, but the app stays at zero replicas. The console log is empty. Where should you look first for the cause?",
+    "options": [
+      "The system logs, with `az containerapp logs show --type system` or the ContainerAppSystemLogs table",
+      "The console logs, with `az containerapp logs show --type console` or the ContainerAppConsoleLogs table",
+      "The Service Bus namespace's activity log, filtered to write operations on the `orders` queue",
+      "The Container insights ContainerLogV2 table, filtered to the app's namespace and container name"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Scaler errors such as failed authentication are platform events, so they appear in the **system logs** of the container app, not in the console output.\n\n- Console logs contain what the container writes, and there are no replicas running to write anything.\n- The activity log records management operations on the namespace, not data-plane reads by KEDA.\n- ContainerLogV2 belongs to Container insights on AKS, not to Azure Container Apps.",
+    "references": [
+      {
+        "title": "Application logging in Azure Container Apps",
+        "url": "https://learn.microsoft.com/azure/container-apps/logging"
+      },
+      {
+        "title": "Set scaling rules in Azure Container Apps",
+        "url": "https://learn.microsoft.com/azure/container-apps/scale-app"
+      }
+    ],
+    "exam": 1
+  }
+]

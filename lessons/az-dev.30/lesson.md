@@ -26,6 +26,8 @@ app = Flask(__name__)
 
 One call configures traces, metrics and logs, and turns on the bundled **instrumentations**: incoming requests in Django, Flask and FastAPI, outgoing calls with `requests`, `httpx`, `urllib` and `urllib3`, PostgreSQL with `psycopg2`, and the **Azure SDK** clients (Cosmos DB, Service Bus, Storage and others). Call it as early as possible, before the web framework is imported, so its instrumentation can hook in.
 
+> **Newer option (late 2026):** Microsoft Learn now also offers the **Microsoft OpenTelemetry Distro** (`pip install microsoft-opentelemetry`, then `use_microsoft_opentelemetry()`) for new apps. The Azure Monitor OpenTelemetry Distro shown here is still supported, and it is the one the AI-200 study guide names. Both follow the same rule: initialise early, then use standard OpenTelemetry APIs.
+
 ## Context propagation
 
 When an instrumented service makes an HTTP call, it adds a W3C **`traceparent`** header that carries the trace ID and the parent span ID. The next service reads it and creates its spans in the same trace. The Azure SDK does the same for messages: the trace context travels in the message's properties, so a Service Bus consumer continues the producer's trace. That is how the **end-to-end transaction** view and the **application map** are built.
