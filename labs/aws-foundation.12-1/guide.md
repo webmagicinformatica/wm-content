@@ -81,9 +81,9 @@ aws cloudformation describe-stacks --stack-name lab-bucket-stack --query "Stacks
 
 The rule deletes old object versions 30 days after a newer version replaces them.
 
-8. Open `lab-bucket-stack` and choose **Stack actions > Create change set for current stack** (in newer consoles, open the **Update stack** menu and choose **Create a change set**).
-9. Choose **Replace existing template**, **Upload a template file**, pick `bucket-v2.yaml` and choose **Next**. Keep **EnvName** as `lab`, choose **Next**, then **Next** again.
-10. Change set name: `add-lifecycle`. Choose **Submit**.
+8. Open `lab-bucket-stack` and choose **Stack actions > Create a change set** (some consoles also offer it under the **Update stack** menu).
+9. Choose **Replace existing template**, **Upload a template file**, pick `bucket-v2.yaml` and choose **Next**.
+10. On **Specify stack details**, Change set name: `add-lifecycle`, and keep **EnvName** as `lab`. Choose **Next**, leave the stack options as they are and choose **Next**, then on the review page choose **Submit**.
 11. When its status is `CREATE_COMPLETE`, read the **Changes** tab: Action **Modify**, Logical ID `LabBucket`, Replacement **False**. Nothing has changed yet. Modify with no replacement means the same bucket is updated in place. **True** would mean a new bucket with a new name, and the old one deleted, which you would want to know before you run it.
 12. Choose **Execute change set**, keep the default failure option and choose **Execute change set**. The stack goes to `UPDATE_COMPLETE`. In S3, the bucket's **Management** tab now shows the rule `expire-old-versions`.
 

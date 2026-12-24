@@ -13,7 +13,7 @@
 
 1. Open the **Route 53** console and choose **Hosted zones > Create hosted zone**.
 2. Set:
-   - Domain name: `lab.example.com`
+   - Domain name: `lab.example.com` (if Route 53 refuses this name, use any made-up name you don't own, such as `lab-yourname-practice.com`, and use it wherever this guide says `lab.example.com`)
    - Description: `Routing policy lab`
    - Type: **Public hosted zone**
 3. Choose **Create hosted zone**.

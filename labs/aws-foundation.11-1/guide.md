@@ -2,7 +2,7 @@
 
 **Goal**: create your own AWS KMS key, use it as the default encryption key of an S3 bucket and of a Secrets Manager secret, read the secret from CloudShell, and find the KMS and Secrets Manager calls in CloudTrail.
 
-**Where and cost**: your own AWS account (the Free plan works), in the AWS Management Console and AWS CloudShell. About 30 minutes. A customer managed KMS key has a small monthly fee, charged for the time it exists, until it is deleted; a Secrets Manager secret also has a small monthly fee charged for the time it exists. Both deletions have a waiting period of at least 7 days, so this lab costs a few cents (check the current AWS KMS and AWS Secrets Manager pricing pages). Requests are charged too, but this lab makes only a few.
+**Where and cost**: your own AWS account (the Free plan works), in the AWS Management Console and AWS CloudShell. About 30 minutes. A customer managed KMS key has a small monthly fee, prorated by the hour, and a Secrets Manager secret also has a small monthly fee. Both deletions have a waiting period of at least 7 days, but neither a key scheduled for deletion nor a secret marked for deletion is charged during it, so this lab costs a few cents if you clean up the same day (check the current AWS KMS and AWS Secrets Manager pricing pages). Requests are charged too, but this lab makes only a few.
 
 **Before you start**
 
@@ -93,4 +93,4 @@ aws secretsmanager delete-secret --secret-id lab/app/db --recovery-window-in-day
 ```
 
 2. In **S3**, select your `lab-kms-` bucket, choose **Empty**, type `permanently delete` and confirm. Then choose **Delete**, type the bucket name and confirm.
-3. In **KMS > Customer managed keys**, select `lab-key`, choose **Key actions > Schedule key deletion**, set the waiting period to `7` days, tick the confirmation box and choose **Schedule deletion**. The key's status becomes **Pending deletion**, and it can no longer encrypt or decrypt. The monthly fee stops once the key is deleted.
+3. In **KMS > Customer managed keys**, select `lab-key`, choose **Key actions > Schedule key deletion**, set the waiting period to `7` days, tick the confirmation box and choose **Schedule deletion**. The key's status becomes **Pending deletion**, and it can no longer encrypt or decrypt. The monthly fee stops as soon as the deletion is scheduled; if you cancel the deletion, the key is charged as if it had never been scheduled.

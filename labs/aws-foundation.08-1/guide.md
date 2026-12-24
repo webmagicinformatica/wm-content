@@ -11,7 +11,7 @@
 ## Create the cluster
 
 1. Open the **Amazon Elastic Container Service** console and choose **Clusters > Create cluster**.
-2. Cluster name: `lab-cluster`. Under **Infrastructure**, choose **Fargate only**. Leave monitoring options off (Container Insights adds CloudWatch charges).
+2. Cluster name: `lab-cluster`. Under **Infrastructure**, choose **Fargate only**. Under **Monitoring**, make sure Container Insights is turned off (it adds CloudWatch charges). If a **Default namespace** field is offered and filled in, clear it; this lab needs no service discovery.
 3. Choose **Create**. The cluster is ready in about a minute.
 
 ## Create the task definition
@@ -83,7 +83,7 @@ The next lab uses AWS Lambda, so remove everything here.
 
 1. Open the service, choose **Update service**, set **Desired tasks** to `0` and choose **Update**. Wait until no tasks run.
 2. With the service selected, choose **Delete service**, type `delete` and confirm.
-3. Open **Clusters > lab-cluster** and choose **Delete cluster**, typing the confirmation text the dialog asks for.
+3. Open **Clusters > lab-cluster** and choose **Delete cluster**. Type `delete lab-cluster` and confirm.
 4. Open **Task definitions > lab-nginx**, select revision 1 and choose **Actions > Deregister**. You can then choose **Actions > Delete** to remove it completely.
 5. In **CloudWatch > Log groups**, select `/ecs/lab-nginx` and choose **Actions > Delete log group(s)**.
 6. In the **EC2** console, open **Security groups**, select `lab-nginx-sg` and choose **Actions > Delete security groups**.

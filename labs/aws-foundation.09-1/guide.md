@@ -65,13 +65,15 @@ CLI fallback for the test in CloudShell:
 ```bash
 TOPIC=$(aws sns list-topics --query "Topics[?ends_with(TopicArn, ':orders')].TopicArn" --output text)
 EMAIL=$(aws sqs get-queue-url --queue-name orders-email --query QueueUrl --output text)
+aws sqs purge-queue --queue-url "$EMAIL"
+sleep 60
 aws sns publish --topic-arn "$TOPIC" --message '{"orderId": "o-1003"}' --message-attributes '{"type":{"DataType":"String","StringValue":"shipping"}}'
 aws sqs receive-message --queue-url "$EMAIL" --wait-time-seconds 5
 aws sns publish --topic-arn "$TOPIC" --message '{"orderId": "o-1004"}' --message-attributes '{"type":{"DataType":"String","StringValue":"confirmation"}}'
 aws sqs receive-message --queue-url "$EMAIL" --wait-time-seconds 5
 ```
 
-Each `publish` prints a `MessageId`. The first `receive-message` prints nothing (the shipping message was filtered out); the second prints a message whose body contains `o-1004`.
+`purge-queue` empties `orders-email` first (messages left from the console steps would otherwise come back), and the purge can take up to 60 seconds, hence the wait. Each `publish` prints a `MessageId`. The first `receive-message` prints nothing (the shipping message was filtered out); the second prints a message whose body contains `o-1004`.
 
 ## Check your work
 
@@ -85,4 +87,4 @@ This is the only messaging lab, so delete everything.
 
 1. In SNS, open **Subscriptions**, select both SQS subscriptions and choose **Delete**.
 2. In **Topics**, select `orders`, choose **Delete**, type `delete me` and confirm.
-3. In SQS, select `orders-email`, `orders-billing` and `orders-dlq` one at a time, choose **Delete**, type the confirmation word the dialog asks for and choose **Delete**.
+3. In SQS, select `orders-email`, `orders-billing` and `orders-dlq` one at a time, choose **Delete**, type `delete` and choose **Delete**.

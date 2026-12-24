@@ -56,6 +56,7 @@ Because Secrets Manager holds the password, there is no password to copy. RDS cr
     - VPC and DB subnet group: the same as the first database. Public access **No**. Security group **default**.
 11. Choose **Restore DB instance** and wait for **Available** (5 to 10 minutes).
 12. Open the new instance's **Connectivity & security** tab. Its endpoint starts with `lab-postgres-restored`: a restore always creates a new instance with a new endpoint. Applications would need to change their connection string to use it.
+13. Open its **Configuration** tab. There is no **Master credentials ARN**: for PostgreSQL, a restore does not create a managed secret. The restored instance keeps the master password that was in effect when the snapshot was taken, and nothing rotates it. For a real restore you would choose **Modify** and turn on **Manage master credentials in AWS Secrets Manager** so it gets its own secret; you do not need to here.
 
 CLI fallback in CloudShell (same Region):
 
@@ -74,7 +75,7 @@ The last command prints a table with two rows, one per instance, each with a dif
 
 ## Multi-AZ and read replicas (do not create them)
 
-13. Write down, in your own words:
+14. Write down, in your own words:
     - **Multi-AZ**: RDS keeps a synchronous standby in a second Availability Zone and fails over to it automatically, keeping the same endpoint. The standby serves no reads. You pay for a second instance and its storage, so the instance cost roughly doubles.
     - **Read replica**: an asynchronous, readable copy with its own endpoint, used to spread read traffic or as a copy in another Region. You pay for the replica instance and its storage, plus data transfer if it is in another Region.
 
@@ -93,7 +94,7 @@ The next lab uses Amazon DynamoDB, so delete everything here.
 1. Select `lab-postgres-restored` and choose **Actions > Delete**. Clear **Create final snapshot** and **Retain automated backups**, tick the acknowledgement, type `delete me` and choose **Delete**.
 2. Do the same for `lab-postgres`.
 3. Open **Snapshots > Manual**, select `lab-postgres-snap-1` and choose **Actions > Delete snapshot**.
-4. Wait until both instances are gone from **Databases**. Then open **Secrets Manager > Secrets** and check that no secret RDS created for these instances (a name starting with `rds` and containing `db-`) is still listed. RDS removes a managed secret when it deletes the instance.
+4. Wait until both instances are gone from **Databases**. Then open **Secrets Manager > Secrets** and check that the secret RDS created for `lab-postgres` (a name starting with `rds` and containing `db-`) is no longer listed. RDS removes a managed secret when it deletes the instance; the restored instance never had one.
 5. If you created a DB subnet group just for this lab, delete it under **Subnet groups**.
 
 A database left running is charged by the hour, so make sure the **Databases** list is empty before you close the console.
