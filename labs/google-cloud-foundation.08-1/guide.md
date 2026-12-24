@@ -90,7 +90,17 @@ kubectl get pods -w
 
 `apply` prints `deployment.apps/hello created` and `service/hello created`. The Pods go from `Pending` (while Autopilot adds capacity) to `ContainerCreating` to `Running`, which can take a few minutes. Press **Ctrl+C** when both show `1/1 Running`.
 
-If a Pod shows `ImagePullBackOff`, the nodes' service account can't read Artifact Registry. Grant the Compute Engine default service account (`PROJECT_NUMBER-compute@developer.gserviceaccount.com`) the **Artifact Registry Reader** role, then run `kubectl rollout restart deployment hello`.
+If a Pod shows `ImagePullBackOff`, the nodes' service account can't read Artifact Registry. Grant the Compute Engine default service account the **Artifact Registry Reader** role, then restart the Deployment:
+
+```bash
+PROJECT_NUMBER=$(gcloud projects describe $PROJECT_ID --format='value(projectNumber)')
+gcloud projects add-iam-policy-binding $PROJECT_ID \
+  --member="serviceAccount:$PROJECT_NUMBER-compute@developer.gserviceaccount.com" \
+  --role=roles/artifactregistry.reader
+kubectl rollout restart deployment hello
+```
+
+If logs or metrics from the nodes are missing too, that account also needs the **Kubernetes Engine Default Node Service Account** role (`roles/container.defaultNodeServiceAccount`).
 
 Now wait for the external IP:
 

@@ -72,7 +72,7 @@ Always read the plan. A line ending in "Plan: 2 to add, 0 to change, 0 to destro
 
 ## Infrastructure Manager
 
-**Infrastructure Manager** is Google's managed service that **runs Terraform for you**. You give it your configuration (from a Git repository, a Cloud Storage bucket or a local folder), and it runs Terraform in Google Cloud, keeps the **state**, and records each run as a **revision** you can inspect. You don't have to manage a state bucket or a runner. The older **Deployment Manager** is being retired, so new work should use Infrastructure Manager or Terraform; check the documentation for dates.
+**Infrastructure Manager** is Google's managed service that **runs Terraform for you**. You give it your configuration (from a Git repository, a Cloud Storage bucket or a local folder), and it runs Terraform in Google Cloud, keeps the **state**, and records each run as a **revision** you can inspect. You don't have to manage a state bucket or a runner. The older **Deployment Manager** reached end of support in 2026 and is closed to new users, so use Infrastructure Manager or Terraform.
 
 ## Config Connector
 
@@ -100,7 +100,7 @@ A team writes the configuration above. `terraform init` connects to the state bu
 
 - Repeatable, reviewable environments: infrastructure as code, with `terraform plan` before `apply`.
 - Shared state with locking: a Cloud Storage (`gcs`) backend.
-- Google-managed Terraform runs with state and revisions: Infrastructure Manager; Deployment Manager is being retired.
+- Google-managed Terraform runs with state and revisions: Infrastructure Manager; Deployment Manager has reached end of support.
 - Managing Google Cloud resources as Kubernetes objects: Config Connector.
 
 ## Key terms

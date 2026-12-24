@@ -167,11 +167,15 @@ You would then add the alerting policy in the console from the check's page.
 2. In Cloud Shell, delete the rest, including the `hello` service and the `apps` repository with its images:
 
    ```bash
+   WRITER=$(gcloud logging sinks describe hello-to-bq --format='value(writerIdentity)')
+   gcloud projects remove-iam-policy-binding $PROJECT_ID --member="$WRITER" \
+     --role=roles/bigquery.dataEditor --quiet > /dev/null
    gcloud logging metrics delete hello-500s --quiet
    gcloud logging sinks delete hello-to-bq --quiet
    bq rm -r -f run_logs
    gcloud run services delete hello --region=$REGION --quiet
    gcloud artifacts repositories delete apps --location=us-central1 --quiet
+   rm -rf ~/hello
    ```
 
-   Each command prints a `Deleted` line, except `bq rm`, which prints nothing. Keep `app-sa` and the lab project for the next lab; the last lab deletes the project.
+   The first commands remove the sink's access to BigQuery. The delete commands each print a `Deleted` line, except `bq rm` and `rm`, which print nothing. Keep `app-sa` and the lab project for the next lab; the last lab deletes the project.

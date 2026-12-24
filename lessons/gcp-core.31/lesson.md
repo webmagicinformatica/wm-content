@@ -4,7 +4,7 @@ You have a container image in Artifact Registry and a GKE cluster ready. Now the
 
 ## Pulling images from Artifact Registry
 
-GKE nodes can pull images from **Artifact Registry** repositories in the **same project** by default. If the repository is in another project, grant the **nodes' service account** the **Artifact Registry Reader** role on that repository. Use the full image path, such as `us-central1-docker.pkg.dev/my-project/apps/hello:v1`.
+GKE nodes can pull images from **Artifact Registry** repositories in the **same project** by default, as long as the nodes' service account keeps its default roles; if pulls fail, grant it **Artifact Registry Reader**. If the repository is in another project, grant the **nodes' service account** the **Artifact Registry Reader** role on that repository. Use the full image path, such as `us-central1-docker.pkg.dev/my-project/apps/hello:v1`.
 
 ## Deploying with a manifest
 

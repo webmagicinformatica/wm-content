@@ -77,7 +77,16 @@ IMAGE=us-central1-docker.pkg.dev/$PROJECT_ID/apps/hello
 
    You see the upload of your source, then the build log streams. It ends with a table showing the build `ID`, the image `.../apps/hello:v1` and `STATUS` `SUCCESS`. In the console, **Artifact Registry > apps > hello** now lists the `v1` tag.
 
-If the build fails with a permission error on the repository or logs, your project's build service account lacks a role. Check the Cloud Build error message and the current Cloud Build documentation on service accounts.
+If the build fails with a permission error on the repository, the bucket or the logs, your project's build service account lacks a role. New projects build as the Compute Engine default service account; some organisations remove its automatic roles. Grant it the Cloud Build role, wait a minute, and run the build again:
+
+```bash
+PROJECT_NUMBER=$(gcloud projects describe $PROJECT_ID --format='value(projectNumber)')
+gcloud projects add-iam-policy-binding $PROJECT_ID \
+  --member="serviceAccount:$PROJECT_NUMBER-compute@developer.gserviceaccount.com" \
+  --role=roles/cloudbuild.builds.builder
+```
+
+The same fix applies to later labs that build from source.
 
 ## 3. Deploy to Cloud Run
 

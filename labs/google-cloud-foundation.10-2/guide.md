@@ -28,7 +28,7 @@
      --format="table(assetType,displayName,location)"
    ```
 
-   Ideally this shows only Artifact Registry repositories, such as `cloud-run-source-deploy` from the secrets lab, and perhaps the `billing_export` dataset.
+   Expect the Artifact Registry repositories `cloud-run-source-deploy` and `gcf-artifacts`, buckets Google created for builds and source deploys (names ending in `_cloudbuild`, or starting with `gcf-v2-` or `run-sources-`), and perhaps the `billing_export` dataset. That's normal: deleting the project removes them all. Anything else, such as a VM, a disk or a cluster, is something an earlier lab missed.
 3. The console shows the same list under **IAM & Admin > Asset Inventory**, on the **Resource** tab. Filter by **Resource type** to narrow it.
 
 ## 2. Delete app-sa and other leftovers

@@ -42,7 +42,7 @@ Picture a small online shop, built the way the course taught, layer by layer.
 When you finish the course, remove your lab project so nothing keeps costing money:
 
 ```bash
-gcloud projects delete gcf-lab-ab
+gcloud projects delete $PROJECT_ID
 ```
 
 - The project is **shut down** at once and deleted for good after **30 days**; you can restore it with `gcloud projects undelete` until then.
@@ -76,7 +76,7 @@ Google Cloud changes every week. Follow the **Google Cloud release notes** and t
 
 1. Sketch the reference architecture for an app you know, layer by layer.
 2. Run `gcloud projects list` and make sure no lab projects are left that you don't need.
-3. Delete your lab project and check the billing report tomorrow.
+3. Do the clean-up lab, which lists what's left in your lab project and then deletes it. Check the billing report the next day.
 
 ## Key terms
 

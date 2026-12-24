@@ -52,7 +52,7 @@ A **startup script** runs as root every time the VM boots. You pass it as metada
 
 ```bash
 cat > startup.sh <<'EOF'
-#!/bin/bash
+# startup.sh: runs as root at every boot
 apt-get update
 apt-get install -y nginx
 echo "Hello from $(hostname)" > /var/www/html/index.html
