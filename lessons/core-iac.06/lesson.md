@@ -44,7 +44,7 @@ Two kinds of policy check work well together:
 | Sees the code as written | Sees the real values after variables and modules |
 | Good for common misconfigurations | Good for your own organization's rules |
 
-You'll see tools for both when we look at misconfiguration scanning and policy as code.
+Tools exist for both: scanners that read the files, and policy-as-code engines that check the plan.
 
 ## Worked example
 

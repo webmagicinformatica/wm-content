@@ -1,0 +1,116 @@
+{
+  "section": "Many resources, dependencies, lifecycle and conditions",
+  "title": "Many resources, dependencies, lifecycle and conditions: Section Quiz",
+  "questions": [
+    {
+      "question": "Four containers are created with count from a list of names. You remove the second name from the list. What does the plan do?",
+      "options": [
+        "Ignores the change until you run terraform init",
+        "Replaces the ones after it, as indexes shift",
+        "Destroys only the container whose name was removed",
+        "Renames the removed container to the next name"
+      ],
+      "correct_index": 1,
+      "explanation": "With count, addresses are indexes, so removing an item in the middle shifts every later index and those objects are replaced. for_each uses stable keys, so only the removed key would be destroyed."
+    },
+    {
+      "question": "A resource uses for_each = var.services, a map of objects. Inside the block, how do you read the current service's image?",
+      "options": [
+        "each.key.image",
+        "each.value.image",
+        "var.services.image",
+        "count.index.image"
+      ],
+      "correct_index": 1,
+      "explanation": "each.key is the map key and each.value is the object for that key, so each.value.image reads its image. count.index exists only with count."
+    },
+    {
+      "question": "A plan fails with Invalid for_each argument because the keys depend on random_id values. What is the cause?",
+      "options": [
+        "The random provider is not installed yet",
+        "for_each needs depends_on to work here",
+        "for_each cannot be used with any map type",
+        "Its keys must be known at plan time"
+      ],
+      "correct_index": 3,
+      "explanation": "Terraform must know every for_each key during plan to build stable addresses. Values known only after apply cannot be keys; build keys from input values instead."
+    },
+    {
+      "question": "Inside a dynamic \"ports\" block with no iterator argument, how do you read the current item?",
+      "options": [
+        "each.value",
+        "ports.value",
+        "self.value",
+        "dynamic.value"
+      ],
+      "correct_index": 1,
+      "explanation": "The iterator is named after the block, here ports, unless you set iterator. each belongs to for_each on a whole resource, which is a common mistake inside content."
+    },
+    {
+      "question": "A container must be created only after a configuration file it never references has been written. How do you tell Terraform?",
+      "options": [
+        "Put the file's block above the container in main.tf",
+        "Add depends_on = [local_file.config.id]",
+        "Use -target on the file first",
+        "Add depends_on = [local_file.config]"
+      ],
+      "correct_index": 3,
+      "explanation": "depends_on takes whole objects, not attributes, and declares a dependency the graph can't see from references. File order never sets creation order."
+    },
+    {
+      "question": "A container has a fixed name and create_before_destroy = true. A change forces replacement. What happens?",
+      "options": [
+        "Terraform renames the old container first",
+        "Terraform silently skips the replacement",
+        "The new one fails: the name is in use",
+        "The old container is destroyed first anyway"
+      ],
+      "correct_index": 2,
+      "explanation": "create_before_destroy creates the new object while the old one still exists, so a fixed unique name conflicts. Generate a unique name, for example with a suffix, when you use it."
+    },
+    {
+      "question": "A container must be replaced whenever terraform_data.release changes. Which lifecycle argument does this?",
+      "options": [
+        "replace_triggered_by",
+        "create_before_destroy",
+        "ignore_changes",
+        "prevent_destroy"
+      ],
+      "correct_index": 0,
+      "explanation": "replace_triggered_by replaces the resource when a referenced resource or attribute changes. It takes resources, not plain variables, which is why terraform_data is used to hold a value."
+    },
+    {
+      "question": "You want to confirm after apply that a container really joined the expected network, and stop the run if not. Which fits?",
+      "options": [
+        "A variable validation",
+        "A check block with data",
+        "A postcondition (self)",
+        "A precondition on it"
+      ],
+      "correct_index": 2,
+      "explanation": "A postcondition runs after the object is created and can use self to read its attributes. A precondition runs before, and self belongs only in postconditions."
+    },
+    {
+      "question": "You add a check block that tests an HTTP endpoint after every apply. The endpoint is down. What happens?",
+      "options": [
+        "A warning; the apply completes",
+        "The plan fails before any change",
+        "The whole apply is rolled back",
+        "The resources are marked as tainted"
+      ],
+      "correct_index": 0,
+      "explanation": "check blocks warn without blocking. To stop a run, use a precondition, a postcondition or variable validation instead."
+    },
+    {
+      "question": "A creation-time provisioner fails while a container is being created. What does the next plan do?",
+      "options": [
+        "Replaces the container, now tainted",
+        "Ignores the failure and changes nothing",
+        "Deletes the provisioner from the code",
+        "Runs only the provisioner again"
+      ],
+      "correct_index": 0,
+      "explanation": "A failed creation-time provisioner leaves the resource tainted, so the next plan replaces it. This is one reason provisioners are a last resort, after images, cloud-init or terraform_data."
+    }
+  ]
+}
