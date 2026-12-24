@@ -1,0 +1,472 @@
+{
+  "course_slug": "microsoft-certified-azure-developer-associate",
+  "course_url": "https://webmagicinformatica.com/courses/microsoft-certified-azure-developer-associate",
+  "lesson_title": "Azure Key Vault from code: retrieving secrets, caching and rotation",
+  "course_title": "Azure AI Cloud Developer (AI-200) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Azure Key Vault from code: retrieving secrets, caching and rotation",
+    "description": "Learn how to read Azure Key Vault secrets from Python with SecretClient, pick the right RBAC roles and cache secrets to avoid throttling. See how SecretNearExpiry events, a rotation function and the two-credential pattern rotate secrets without downtime, and how Key Vault references pick up new versions.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/microsoft-certified-azure-developer-associate\n\nBrand: WebMagic Informatica\n\n#AzureKeyVault #Python #Azure #WebMagicInformatica",
+    "tags": [
+      "Azure Key Vault Python SecretClient",
+      "Key Vault secret rotation",
+      "SecretNearExpiry Event Grid",
+      "two-credential rotation",
+      "Key Vault Secrets User role",
+      "Key Vault references",
+      "Azure Key Vault",
+      "Azure security",
+      "Azure developer",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "key-vault-from-code-rotation",
+    "title": "Azure Key Vault from code: retrieving secrets, caching and rotation",
+    "subtitle": "Read secrets safely, cache them, and rotate without downtime",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "An API reads a partner key from Azure Key Vault on every request. On a busy day, the calls are throttled. Months later, the key expires over a weekend."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Neither problem is Key Vault's fault. Both come from how the code reads and rotates secrets."
+      },
+      {
+        "id": "r1",
+        "scene": "read",
+        "emo": "calm",
+        "text": "In Python, create a secret client with the vault URL and a Default Azure Credential."
+      },
+      {
+        "id": "r2",
+        "scene": "read",
+        "emo": "calm",
+        "text": "Get secret with just a name returns the latest version. Add a version ID, and you get that exact version.",
+        "say": "Get secret with just a name returns the latest version. Add a version I D, and you get that exact version."
+      },
+      {
+        "id": "r3",
+        "scene": "read",
+        "emo": "calm",
+        "text": "Set secret never overwrites. It creates a new version, which can have an activation date and an expiry date."
+      },
+      {
+        "id": "r3b",
+        "scene": "read",
+        "emo": "calm",
+        "text": "Listing secrets returns their properties, such as names and expiry dates, but never their values."
+      },
+      {
+        "id": "r4",
+        "scene": "read",
+        "emo": "calm",
+        "text": "Soft delete is always on, so a deleted secret can be recovered. Purge protection stops anyone, even an administrator, from purging it during the retention period."
+      },
+      {
+        "id": "a1",
+        "scene": "roles",
+        "emo": "calm",
+        "text": "Use Azure role-based access control on the vault. Your app's identity gets Key Vault Secrets User, which reads secret values and nothing more.",
+        "say": "Use Azure role based access control on the vault. Your app's identity gets Key Vault Secrets User, which reads secret values and nothing more."
+      },
+      {
+        "id": "a2",
+        "scene": "roles",
+        "emo": "calm",
+        "text": "Rotation code and administrators get Key Vault Secrets Officer, which can create and update secrets."
+      },
+      {
+        "id": "a3",
+        "scene": "roles",
+        "emo": "calm",
+        "text": "Access policies are the older model. They can't be scoped to one secret, and they sit apart from the rest of your Azure access."
+      },
+      {
+        "id": "c1",
+        "scene": "cache",
+        "emo": "calm",
+        "text": "Key Vault has service limits per vault, and each call adds latency. So keep secrets in memory, and refresh them on an interval."
+      },
+      {
+        "id": "c2",
+        "scene": "cache",
+        "emo": "calm",
+        "text": "This helper returns the cached value while it's fresh, and only then calls Key Vault again."
+      },
+      {
+        "id": "c2b",
+        "scene": "cache",
+        "emo": "calm",
+        "text": "Here the interval is three hundred seconds. Choose one that suits how often your secrets change.",
+        "cap": "Here the interval is 300 seconds. Choose one that suits how often your secrets change."
+      },
+      {
+        "id": "c3",
+        "scene": "cache",
+        "emo": "calm",
+        "text": "One more rule: if a service rejects a cached credential, refresh it once before you fail, because it may have just been rotated."
+      },
+      {
+        "id": "o1",
+        "scene": "rotate",
+        "emo": "calm",
+        "text": "Now rotation. Each secret version has an expiry date. Before it arrives, Key Vault publishes a secret near expiry event to Azure Event Grid."
+      },
+      {
+        "id": "o2",
+        "scene": "rotate",
+        "emo": "calm",
+        "text": "An event subscription delivers it to a rotation function, through the Event Grid trigger."
+      },
+      {
+        "id": "o3",
+        "scene": "rotate",
+        "emo": "calm",
+        "text": "The function creates a new credential on the target service, and stores it as version two of the secret. Its identity needs Secrets Officer."
+      },
+      {
+        "id": "o4",
+        "scene": "rotate",
+        "emo": "calm",
+        "text": "Apps pick up version two the next time their cache refreshes, with no restart and no code change."
+      },
+      {
+        "id": "o5",
+        "scene": "rotate",
+        "emo": "calm",
+        "text": "Key Vault also publishes events when a secret expires and when a new version is created. Those suit alerts, or telling apps to refresh early."
+      },
+      {
+        "id": "d1",
+        "scene": "dual",
+        "emo": "calm",
+        "text": "There's a catch. If you replace the only valid credential, apps still holding the old cached value fail until they refresh."
+      },
+      {
+        "id": "d2",
+        "scene": "dual",
+        "emo": "calm",
+        "text": "So keep two credentials on the target, such as a storage account's two keys, or two database users."
+      },
+      {
+        "id": "d3",
+        "scene": "dual",
+        "emo": "calm",
+        "text": "Each rotation regenerates the one that's not currently in the vault, and stores it as the new version."
+      },
+      {
+        "id": "d4",
+        "scene": "dual",
+        "emo": "calm",
+        "text": "Apps move over as their caches refresh, while the previous credential keeps working until the next rotation."
+      },
+      {
+        "id": "d5",
+        "scene": "dual",
+        "emo": "calm",
+        "text": "Storage account keys make this easy, because there are always two of them, and you can regenerate either one."
+      },
+      {
+        "id": "k1",
+        "scene": "refs",
+        "emo": "calm",
+        "text": "Keys can rotate on their own, with a key rotation policy. Certificates can auto-renew through an integrated issuer."
+      },
+      {
+        "id": "k2",
+        "scene": "refs",
+        "emo": "calm",
+        "text": "In App Service and Azure Functions, an app setting can be a Key Vault reference. Without a version in the URI, the app picks up a new version within twenty four hours, or on a restart.",
+        "cap": "In App Service and Azure Functions, an app setting can be a Key Vault reference. Without a version in the URI, the app picks up a new version within 24 hours, or on a restart."
+      },
+      {
+        "id": "k3",
+        "scene": "refs",
+        "emo": "calm",
+        "text": "With a version in the URI, the reference stays pinned to that version, even after rotation.",
+        "say": "With a version in the U R I, the reference stays pinned to that version, even after rotation."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A secret was rotated, but an app's Key Vault reference still returns the old value days later, even after a restart. What's the likely cause?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The reference URI includes a version, so it's pinned. Remove the version, and the app follows the latest one. Soft delete has nothing to do with it.",
+        "say": "The reference U R I includes a version, so it's pinned. Remove the version, and the app follows the latest one. Soft delete has nothing to do with it."
+      },
+      {
+        "id": "p1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, apps read with Key Vault Secrets User, and rotation code writes with Secrets Officer."
+      },
+      {
+        "id": "p2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Cache secrets in memory and refresh them, instead of calling Key Vault on every request."
+      },
+      {
+        "id": "p3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Rotate with a near expiry event and a function, and keep two credentials so nothing breaks in between."
+      },
+      {
+        "id": "o9",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it yourself: create two versions of a secret, and read each one by its version ID.",
+        "say": "Try it yourself: create two versions of a secret, and read each one by its version I D."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Azure Key Vault from code: retrieving secrets, caching and rotation",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "read",
+        "template": "code",
+        "title": "Reading secrets in Python",
+        "items": [
+          "Every **set** creates a version",
+          "Listing returns **properties** only"
+        ],
+        "code": "client = SecretClient(\n    vault_url=\"https://kv-demo.vault.azure.net\",\n    credential=DefaultAzureCredential())\n\nsecret = client.get_secret(\"partner-api-key\")\nold = client.get_secret(\"partner-api-key\", \"<version-id>\")\n\nclient.set_secret(\"partner-api-key\", \"new-value\",\n    expires_on=datetime.now(timezone.utc) + timedelta(days=60))",
+        "language": "python",
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "client",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "latest",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "new",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "roles",
+        "template": "compare",
+        "title": "Who can do what",
+        "items": [
+          "Key Vault Secrets User | Key Vault Secrets Officer",
+          "Reads secret values | Creates and updates secrets",
+          "For applications | For rotation code and admins"
+        ],
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "reads",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "Rotation",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "cache",
+        "template": "code",
+        "title": "Cache, don't call per request",
+        "items": [
+          "Fewer calls, **no throttling**",
+          "Refresh **once** on an auth failure"
+        ],
+        "code": "def get_cached(name: str, ttl: float = 300) -> str:\n    hit = _cache.get(name)\n    if hit and time.monotonic() - hit[1] < ttl:\n        return hit[0]\n\n    value = client.get_secret(name).value\n    _cache[name] = (value, time.monotonic())\n    return value",
+        "language": "python",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "memory",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "calls",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "rotate",
+        "template": "diagram",
+        "title": "Rotation, driven by an event",
+        "items": [
+          "Azure Key Vault -> Azure Event Grid: SecretNearExpiry",
+          "Azure Event Grid -> Rotation function",
+          "Rotation function -> Azure Key Vault: version 2",
+          "Azure Key Vault -> App cache: refresh to v2"
+        ],
+        "cues": [
+          {
+            "line": "o1",
+            "keyword": "publishes",
+            "action": "show"
+          },
+          {
+            "line": "o2",
+            "keyword": "function",
+            "action": "show"
+          },
+          {
+            "line": "o3",
+            "keyword": "version",
+            "action": "show"
+          },
+          {
+            "line": "o4",
+            "keyword": "refreshes",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "dual",
+        "template": "bullets",
+        "title": "Two credentials, zero downtime",
+        "items": [
+          "Target has **two** valid credentials",
+          "Rotate the one **not** in the vault",
+          "Old one works until **next** rotation"
+        ],
+        "cues": [
+          {
+            "line": "d2",
+            "keyword": "two",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "regenerates",
+            "action": "show"
+          },
+          {
+            "line": "d4",
+            "keyword": "previous",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "refs",
+        "template": "bullets",
+        "title": "Keys, certificates and references",
+        "items": [
+          "**Keys**: automatic rotation policy",
+          "**Certificates**: auto-renewal",
+          "References: new version within **24 hours**",
+          "A **versioned** URI stays pinned"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "Keys",
+            "action": "show"
+          },
+          {
+            "line": "k1",
+            "keyword": "Certificates",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "reference",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "pinned",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A secret was rotated, but an app setting reference still returns the old value days later. Why?",
+        "items": [
+          "The reference URI includes a version",
+          "Soft delete keeps the old value",
+          "The app has Secrets Officer, not User",
+          "Purge protection blocks the update"
+        ],
+        "answer": "A",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "version",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**Secrets User** for apps, **Officer** for rotation",
+          "**Cache** secrets, refresh on an interval",
+          "**SecretNearExpiry** triggers rotation",
+          "**Two credentials** for zero downtime"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "Secrets",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "Cache",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "event",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "two",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
