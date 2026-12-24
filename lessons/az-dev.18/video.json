@@ -1,0 +1,495 @@
+{
+  "course_slug": "microsoft-certified-azure-developer-associate",
+  "course_url": "https://webmagicinformatica.com/courses/microsoft-certified-azure-developer-associate",
+  "lesson_title": "Connection optimization for PostgreSQL: pooling, PgBouncer and latency",
+  "course_title": "Azure AI Cloud Developer (AI-200) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Connection optimization for PostgreSQL: pooling, PgBouncer and latency",
+    "description": "Learn why opening a PostgreSQL connection per request is slow and runs into the max_connections limit. See how to pool connections in Python with psycopg_pool, refresh Microsoft Entra tokens for new connections, use the built-in PgBouncer on Azure Database for PostgreSQL flexible server, and cut latency with co-location and batching.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/microsoft-certified-azure-developer-associate\n\nBrand: WebMagic Informatica\n\n#PostgreSQL #Azure #WebMagicInformatica",
+    "tags": [
+      "PgBouncer Azure PostgreSQL",
+      "psycopg_pool ConnectionPool",
+      "PostgreSQL connection pooling",
+      "transaction pooling",
+      "port 6432",
+      "max_connections",
+      "Azure Database for PostgreSQL flexible server",
+      "Azure developer",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "postgresql-connection-pooling-pgbouncer",
+    "title": "Connection optimization for PostgreSQL: pooling, PgBouncer and latency",
+    "subtitle": "A taxi rank for database connections",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your retrieval API ran well on two instances. It scaled out to twenty during a busy week, and requests started failing with too many connections.",
+        "say": "Your retrieval A P I ran well on two instances. It scaled out to twenty during a busy week, and requests started failing with too many connections."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "The queries hadn't changed. The connections had. Think of a taxi rank: cars wait ready, instead of a new car being built for every trip."
+      },
+      {
+        "id": "w1",
+        "scene": "why",
+        "emo": "calm",
+        "text": "In PostgreSQL, each connection is its own server process, with its own memory.",
+        "say": "In postgres Q L, each connection is its own server process, with its own memory."
+      },
+      {
+        "id": "w2",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Opening one is slow: a network round trip, a TLS handshake, then authentication. For a short query, that can take longer than the query itself.",
+        "say": "Opening one is slow: a network round trip, a T L S handshake, then authentication. For a short query, that can take longer than the query itself."
+      },
+      {
+        "id": "w3",
+        "scene": "why",
+        "emo": "calm",
+        "text": "And the server has a fixed limit, max connections, set by its size. When it's reached, new connections are refused."
+      },
+      {
+        "id": "w4",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Raising the limit isn't free, because every connection reserves memory that your vector indexes would rather use."
+      },
+      {
+        "id": "w5",
+        "scene": "why",
+        "emo": "calm",
+        "text": "So the fix is to open fewer connections, and reuse them."
+      },
+      {
+        "id": "d1",
+        "scene": "flood",
+        "emo": "calm",
+        "text": "Here's the problem. Twenty instances, each opening a connection per request, flood the server."
+      },
+      {
+        "id": "d2",
+        "scene": "flood",
+        "emo": "calm",
+        "text": "Now put PgBouncer in between. The instances connect to PgBouncer, and it shares a small set of real database connections among them.",
+        "say": "Now put P G bouncer in between. The instances connect to P G bouncer, and it shares a small set of real database connections among them."
+      },
+      {
+        "id": "d3",
+        "scene": "flood",
+        "emo": "calm",
+        "text": "The app also keeps its own small pool, so it skips the connection set-up time on every request."
+      },
+      {
+        "id": "a1",
+        "scene": "app",
+        "emo": "calm",
+        "text": "Start in the application. In Python, psycopg_pool keeps a few connections open and lends them out.",
+        "say": "Start in the application. In Python, psycho P G pool keeps a few connections open and lends them out."
+      },
+      {
+        "id": "a2",
+        "scene": "app",
+        "emo": "calm",
+        "text": "Min size connections stay warm, and the pool grows to max size under load. Create one pool per process at start-up, and reuse it."
+      },
+      {
+        "id": "a3",
+        "scene": "app",
+        "emo": "calm",
+        "text": "Borrow a connection in a with block, and give it back as soon as the query ends. Don't hold it while you call a model."
+      },
+      {
+        "id": "a4",
+        "scene": "app",
+        "emo": "calm",
+        "text": "With Entra authentication, a small connection class adds a fresh token to each new connection, because tokens expire."
+      },
+      {
+        "id": "a4b",
+        "scene": "app",
+        "emo": "calm",
+        "text": "The pool's max lifetime setting replaces old connections over time, so they pick up fresh tokens too."
+      },
+      {
+        "id": "a5",
+        "scene": "app",
+        "emo": "calm",
+        "text": "Size pools from the database's side. Twenty instances with a pool of ten each is two hundred connections."
+      },
+      {
+        "id": "b1",
+        "scene": "bouncer",
+        "emo": "calm",
+        "text": "Flexible server also has PgBouncer built in. Turn it on with a server parameter, then connect on port six four three two instead of five four three two.",
+        "cap": "Flexible server also has PgBouncer built in. Turn it on with a server parameter, then connect on port 6432 instead of 5432.",
+        "say": "Flexible server also has P G bouncer built in. Turn it on with a server parameter, then connect on port six four three two instead of five four three two."
+      },
+      {
+        "id": "b2",
+        "scene": "bouncer",
+        "emo": "calm",
+        "text": "It uses transaction pooling. A real connection is lent for one transaction, then returned. The default pool size sets how many real connections it keeps."
+      },
+      {
+        "id": "b2b",
+        "scene": "bouncer",
+        "emo": "calm",
+        "text": "Clients can open many cheap connections to PgBouncer, while only a few reach the database.",
+        "say": "Clients can open many cheap connections to P G bouncer, while only a few reach the database."
+      },
+      {
+        "id": "b3",
+        "scene": "bouncer",
+        "emo": "calm",
+        "text": "Because the next transaction may use a different connection, session features don't carry over. Use set local inside a transaction."
+      },
+      {
+        "id": "b4",
+        "scene": "bouncer",
+        "emo": "calm",
+        "text": "Prepared statements need care too. Turn off psycopg's automatic prepares, unless your PgBouncer version and settings support them.",
+        "say": "Prepared statements need care too. Turn off psycho P G's automatic prepares, unless your P G bouncer version and settings support them."
+      },
+      {
+        "id": "b5",
+        "scene": "bouncer",
+        "emo": "calm",
+        "text": "Built-in PgBouncer isn't offered on the Burstable tier, so check the current documentation for your server.",
+        "say": "Built-in P G bouncer isn't offered on the Burstable tier, so check the current documentation for your server."
+      },
+      {
+        "id": "l1",
+        "scene": "latency",
+        "emo": "calm",
+        "text": "Next, latency. Put the app in the same region as the server, and in the same zone where you can. Every query pays the round trip."
+      },
+      {
+        "id": "l2",
+        "scene": "latency",
+        "emo": "calm",
+        "text": "Use private networking, and accelerated networking on virtual machines."
+      },
+      {
+        "id": "l3",
+        "scene": "latency",
+        "emo": "calm",
+        "text": "And batch your work. Avoid N plus one queries, where you fetch a list and then run one query per item. Fetch them all at once.",
+        "cap": "And batch your work. Avoid N+1 queries, where you fetch a list and then run one query per item. Fetch them all at once."
+      },
+      {
+        "id": "l4",
+        "scene": "latency",
+        "emo": "calm",
+        "text": "Retry transient errors, such as a dropped connection during failover, with back-off and a little jitter. And close connections that sit idle."
+      },
+      {
+        "id": "l4b",
+        "scene": "latency",
+        "emo": "calm",
+        "text": "Retry the whole transaction, and only when it's safe to repeat."
+      },
+      {
+        "id": "m1",
+        "scene": "latency",
+        "emo": "calm",
+        "text": "To check, query pg_stat_activity. Many idle connections mean pools that are too large. Idle in transaction means code holding a transaction open.",
+        "say": "To check, query P G stat activity. Many idle connections mean pools that are too large. Idle in transaction means code holding a transaction open."
+      },
+      {
+        "id": "m2",
+        "scene": "latency",
+        "emo": "calm",
+        "text": "In Azure Monitor, chart active and failed connections, and turn on PgBouncer metrics if you use it.",
+        "say": "In Azure Monitor, chart active and failed connections, and turn on P G bouncer metrics if you use it."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. You enable built-in PgBouncer on a flexible server. Which port should the app connect to, to use it?",
+        "say": "Quick question. You enable built-in P G bouncer on a flexible server. Which port should the app connect to, to use it?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Port six four three two. Port five four three two still goes straight to PostgreSQL, without pooling.",
+        "cap": "Port 6432. Port 5432 still goes straight to PostgreSQL, without pooling.",
+        "say": "Port six four three two. Port five four three two still goes straight to postgres Q L, without pooling."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, connections are expensive processes, and max connections is a hard limit."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Pool in the app with psycopg_pool, and add built-in PgBouncer on port six four three two when many instances scale out.",
+        "cap": "Pool in the app with psycopg_pool, and add built-in PgBouncer on port 6432 when many instances scale out.",
+        "say": "Pool in the app with psycho P G pool, and add built-in P G bouncer on port six four three two when many instances scale out."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Mind session features in transaction mode, refresh tokens, co-locate, batch, and retry with back-off."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it yourself: count the connections in pg_stat_activity before and after you add a pool.",
+        "say": "Try it yourself: count the connections in P G stat activity before and after you add a pool."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Connection optimization for PostgreSQL: pooling, PgBouncer and latency",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "why",
+        "template": "bullets",
+        "title": "Why connections are expensive",
+        "items": [
+          "One **process** per connection",
+          "**TLS** and authentication each time",
+          "**max_connections** is a hard limit",
+          "Each connection uses **memory**"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "process",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "handshake",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "limit",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "memory",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "flood",
+        "template": "diagram",
+        "title": "From a flood to a shared pool",
+        "items": [
+          "App instances -> PostgreSQL: too many connections",
+          "App instances -> PgBouncer: many cheap connections",
+          "PgBouncer -> PostgreSQL: a small shared pool"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "flood",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "PgBouncer",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "shares",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "app",
+        "template": "code",
+        "title": "A pool in the application",
+        "items": [
+          "One pool **per process**",
+          "Fresh **token** per new connection"
+        ],
+        "code": "class EntraConnection(psycopg.Connection):\n    @classmethod\n    def connect(cls, conninfo=\"\", **kwargs):\n        kwargs[\"password\"] = credential.get_token(SCOPE).token\n        return super().connect(conninfo, **kwargs)\n\npool = ConnectionPool(conninfo, connection_class=EntraConnection,\n                      min_size=2, max_size=10, open=True)\n\nwith pool.connection() as conn:\n    rows = conn.execute(sql, (tenant_id, qvec)).fetchall()",
+        "language": "python",
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "psycopg_pool",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "Min",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "Borrow",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "bouncer",
+        "template": "bullets",
+        "title": "Built-in PgBouncer",
+        "items": [
+          "Turn on, connect on port **6432**",
+          "**Transaction** pooling",
+          "No session state between transactions",
+          "Turn off automatic **prepares**",
+          "Not on **Burstable**"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "port",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "transaction",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "session",
+            "action": "show"
+          },
+          {
+            "line": "b4",
+            "keyword": "Prepared",
+            "action": "show"
+          },
+          {
+            "line": "b5",
+            "keyword": "Burstable",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "latency",
+        "template": "bullets",
+        "title": "Latency and resilience",
+        "items": [
+          "Same **region** and zone",
+          "**Private** and accelerated networking",
+          "**Batch**: no N+1 queries",
+          "**Retry** with back-off",
+          "Watch `pg_stat_activity`"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "region",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "private",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "batch",
+            "action": "show"
+          },
+          {
+            "line": "l4",
+            "keyword": "Retry",
+            "action": "show"
+          },
+          {
+            "line": "m1",
+            "keyword": "check",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "You enabled built-in PgBouncer on flexible server. Which port should the app use?",
+        "items": [
+          "5432",
+          "6432",
+          "6379",
+          "10000"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Port",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Connections are costly; **max_connections** is fixed",
+          "App pool: **psycopg_pool**",
+          "**PgBouncer** on port 6432",
+          "Co-locate, **batch**, retry"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "connections",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Pool",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "PgBouncer",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "batch",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

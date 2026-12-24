@@ -1,0 +1,505 @@
+{
+  "course_slug": "microsoft-certified-azure-developer-associate",
+  "course_url": "https://webmagicinformatica.com/courses/microsoft-certified-azure-developer-associate",
+  "lesson_title": "Sizing PostgreSQL flexible server for vector workloads: compute, memory and storage",
+  "course_title": "Azure AI Cloud Developer (AI-200) Exam Prep",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Sizing PostgreSQL flexible server for vector workloads: compute, memory and storage",
+    "description": "Learn how to estimate the size of a pgvector index and why vector search slows sharply once the index no longer fits in memory. See how to choose between Burstable, General Purpose and Memory Optimized compute on Azure Database for PostgreSQL flexible server, which server parameters and storage options matter, and which metrics to watch.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/microsoft-certified-azure-developer-associate\n\nBrand: WebMagic Informatica\n\n#Azure #PostgreSQL #WebMagicInformatica",
+    "tags": [
+      "PostgreSQL flexible server sizing",
+      "pgvector index memory",
+      "Memory Optimized tier",
+      "maintenance_work_mem",
+      "Premium SSD v2",
+      "PostgreSQL read replica",
+      "Azure Database for PostgreSQL",
+      "Azure developer",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "postgresql-flexible-server-sizing-vectors",
+    "title": "Sizing PostgreSQL flexible server for vector workloads: compute, memory and storage",
+    "subtitle": "Keep the index in memory, and the rest in balance",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your vector search answered in milliseconds on launch day. As the table grew, latency suddenly jumped, and disk reads climbed at the same moment."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "The index had stopped fitting in memory. Here's how to size a server so that it fits, with room for everything else."
+      },
+      {
+        "id": "m1",
+        "scene": "memory",
+        "emo": "calm",
+        "text": "A vector index is fast when its pages are in memory. When it's bigger than the memory available for caching, queries read from disk, and latency rises sharply."
+      },
+      {
+        "id": "m2",
+        "scene": "memory",
+        "emo": "calm",
+        "text": "So estimate first. Multiply rows by dimensions by bytes per value. A vector uses four bytes per dimension, and a halfvec uses two.",
+        "say": "So estimate first. Multiply rows by dimensions by bytes per value. A vector uses four bytes per dimension, and a half vec uses two."
+      },
+      {
+        "id": "m3",
+        "scene": "memory",
+        "emo": "calm",
+        "text": "Then add overhead. An HNSW graph also stores links between neighbours, so it's bigger than the raw vectors.",
+        "say": "Then add overhead. An H N S W graph also stores links between neighbours, so it's bigger than the raw vectors."
+      },
+      {
+        "id": "m4",
+        "scene": "memory",
+        "emo": "calm",
+        "text": "For example, a million chunks of fifteen hundred and thirty-six dimensions, at four bytes each, is about six gigabytes of raw vectors. Once the index exists, measure its real size.",
+        "cap": "For example, 1,000,000 chunks × 1,536 dimensions × 4 bytes is about 6 GB of raw vectors. Once the index exists, measure its real size."
+      },
+      {
+        "id": "k1",
+        "scene": "tiers",
+        "emo": "calm",
+        "text": "Now pick the compute tier. Burstable suits development and tests. Its CPU runs on credits, and some features, like high availability, aren't offered.",
+        "say": "Now pick the compute tier. Burstable suits development and tests. Its C P U runs on credits, and some features, like high availability, aren't offered."
+      },
+      {
+        "id": "k2",
+        "scene": "tiers",
+        "emo": "calm",
+        "text": "General Purpose suits most production work, with balanced compute and memory."
+      },
+      {
+        "id": "k3",
+        "scene": "tiers",
+        "emo": "calm",
+        "text": "Memory Optimized gives more memory per vCore. Choose it when a large index must stay in memory.",
+        "say": "Memory Optimized gives more memory per V core. Choose it when a large index must stay in memory."
+      },
+      {
+        "id": "k4",
+        "scene": "tiers",
+        "emo": "calm",
+        "text": "For vector work, choose by memory first, then by vCores for concurrency and index builds.",
+        "say": "For vector work, choose by memory first, then by V cores for concurrency and index builds."
+      },
+      {
+        "id": "k5",
+        "scene": "tiers",
+        "emo": "calm",
+        "text": "And changing compute needs a restart, so plan it for a quiet time. Check the current documentation for the sizes offered in your region."
+      },
+      {
+        "id": "g1",
+        "scene": "gauge",
+        "emo": "calm",
+        "text": "Picture the same index on three servers. On the Memory Optimized one, it fits comfortably, and every query stays in memory."
+      },
+      {
+        "id": "g3",
+        "scene": "gauge",
+        "emo": "calm",
+        "text": "On the General Purpose server, the index only just fits, and growth will push it out. That's when you plan the next size up."
+      },
+      {
+        "id": "g2",
+        "scene": "gauge",
+        "emo": "calm",
+        "text": "On a small Burstable server, the index spills out of memory. Reads go to disk, and latency jumps from milliseconds to much longer."
+      },
+      {
+        "id": "g4",
+        "scene": "gauge",
+        "emo": "calm",
+        "text": "Storing a halfvec copy halves the raw size, which can keep the same index in memory on a smaller server.",
+        "say": "Storing a half vec copy halves the raw size, which can keep the same index in memory on a smaller server."
+      },
+      {
+        "id": "p1",
+        "scene": "params",
+        "emo": "calm",
+        "text": "A few server parameters matter. Shared buffers is the database's own page cache, and Azure sets it from the server's memory."
+      },
+      {
+        "id": "p2",
+        "scene": "params",
+        "emo": "calm",
+        "text": "Work mem is memory per sort step. Maintenance work mem is memory for index builds, and an HNSW build is much faster when the graph fits.",
+        "say": "Work mem is memory per sort step. Maintenance work mem is memory for index builds, and an H N S W build is much faster when the graph fits."
+      },
+      {
+        "id": "p3",
+        "scene": "params",
+        "emo": "calm",
+        "text": "Raise it for one session just before a build, along with parallel maintenance workers. And keep max connections modest, because every connection uses memory."
+      },
+      {
+        "id": "p4",
+        "scene": "params",
+        "emo": "calm",
+        "text": "After a restart, the cache starts empty. If it's allow-listed, the pg_prewarm extension can load the index back into memory.",
+        "say": "After a restart, the cache starts empty. If it's allow-listed, the P G prewarm extension can load the index back into memory."
+      },
+      {
+        "id": "s1",
+        "scene": "storage",
+        "emo": "calm",
+        "text": "Next, storage. On Premium SSD, IOPS grow with the disk size, so a small disk can be short of IOPS even with space to spare.",
+        "say": "Next, storage. On Premium S S D, eye ops grow with the disk size, so a small disk can be short of eye ops even with space to spare."
+      },
+      {
+        "id": "s2",
+        "scene": "storage",
+        "emo": "calm",
+        "text": "Premium SSD v2 lets you set IOPS and throughput separately from size. Turn on storage autogrow, and remember that storage can grow but never shrink.",
+        "say": "Premium S S D v two lets you set eye ops and throughput separately from size. Turn on storage autogrow, and remember that storage can grow but never shrink."
+      },
+      {
+        "id": "s2b",
+        "scene": "storage",
+        "emo": "calm",
+        "text": "Once the index is in memory, storage matters most for loading data, building indexes and writing the log."
+      },
+      {
+        "id": "s3",
+        "scene": "storage",
+        "emo": "calm",
+        "text": "For more read capacity, send search queries to a read replica. It lags slightly behind the primary."
+      },
+      {
+        "id": "s4",
+        "scene": "storage",
+        "emo": "calm",
+        "text": "High availability keeps a standby in another zone and fails over automatically, but the standby doesn't serve reads."
+      },
+      {
+        "id": "s4b",
+        "scene": "storage",
+        "emo": "calm",
+        "text": "Choose zone-redundant high availability for production servers that must stay up through a zone failure."
+      },
+      {
+        "id": "w1",
+        "scene": "watch",
+        "emo": "calm",
+        "text": "Finally, watch it. In Azure Monitor, chart CPU percent, memory percent, read IOPS and active connections.",
+        "say": "Finally, watch it. In Azure Monitor, chart C P U percent, memory percent, read eye ops and active connections."
+      },
+      {
+        "id": "w2",
+        "scene": "watch",
+        "emo": "calm",
+        "text": "Read IOPS rising while traffic stays flat is the classic sign that the index no longer fits.",
+        "say": "Read eye ops rising while traffic stays flat is the classic sign that the index no longer fits."
+      },
+      {
+        "id": "w3",
+        "scene": "watch",
+        "emo": "calm",
+        "text": "Inside the database, Query Store and pg_stat_statements show which queries cost the most time.",
+        "say": "Inside the database, Query Store and P G stat statements show which queries cost the most time."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A vector index has grown larger than the server's memory, and query latency has jumped. Which change helps most directly?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Move to a Memory Optimized tier with enough memory for the index. More storage space alone wouldn't stop the reads from disk."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, estimate the index from rows, dimensions and bytes, plus graph overhead, and keep it in memory."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Burstable for development, General Purpose for most production, Memory Optimized for large indexes."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Tune maintenance work mem for builds, size storage for IOPS, and watch memory and read IOPS.",
+        "say": "Tune maintenance work mem for builds, size storage for eye ops, and watch memory and read eye ops."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Remember: measure the real index size, and compare it with the memory your server actually has."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Sizing PostgreSQL flexible server for vector workloads: compute, memory and storage",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "memory",
+        "template": "bullets",
+        "title": "Will the index fit in memory?",
+        "items": [
+          "Fits: queries stay **fast**",
+          "Rows × dimensions × **bytes**",
+          "Plus **graph** overhead",
+          "Measure with `pg_relation_size`"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "fast",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "bytes",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "overhead",
+            "action": "show"
+          },
+          {
+            "line": "m4",
+            "keyword": "measure",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "tiers",
+        "template": "bullets",
+        "title": "Compute tiers",
+        "items": [
+          "**Burstable**: development and tests",
+          "**General Purpose**: most production",
+          "**Memory Optimized**: large indexes",
+          "Changing compute needs a **restart**"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "Burstable",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "General",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "Memory",
+            "action": "show"
+          },
+          {
+            "line": "k5",
+            "keyword": "restart",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "gauge",
+        "template": "diagram",
+        "title": "When the index spills",
+        "items": [
+          "Memory Optimized -> Index fits: fast",
+          "General Purpose -> Only just fits",
+          "Burstable -> Index spills -> Latency jumps"
+        ],
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "fits",
+            "action": "show"
+          },
+          {
+            "line": "g3",
+            "keyword": "General",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "spills",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "params",
+        "template": "bullets",
+        "title": "Server parameters",
+        "items": [
+          "`shared_buffers`: the page cache",
+          "`work_mem`: per sort step",
+          "`maintenance_work_mem`: index **builds**",
+          "`max_connections`: memory per connection"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "Shared",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "sort",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "Maintenance",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "connections",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "storage",
+        "template": "bullets",
+        "title": "Storage and scale-out",
+        "items": [
+          "**Premium SSD**: IOPS grow with size",
+          "**Premium SSD v2**: IOPS set separately",
+          "**Read replicas** for search queries",
+          "**High availability**: standby, no reads"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "Premium",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "Premium",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "replica",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "High",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "watch",
+        "template": "bullets",
+        "title": "Watch it",
+        "items": [
+          "**Azure Monitor** metrics",
+          "Rising **read IOPS** with flat traffic",
+          "**Query Store** and `pg_stat_statements`"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "Monitor",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "Read",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "Query",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A vector index has outgrown memory and latency jumped. Which change helps most directly?",
+        "items": [
+          "Add more storage space",
+          "Move to a Memory Optimized tier",
+          "Raise max_connections",
+          "Add a high availability standby"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "Memory",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Estimate the index; keep it in **memory**",
+          "**Memory Optimized** for large indexes",
+          "**maintenance_work_mem** for builds",
+          "Watch **memory** and **read IOPS**"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "estimate",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Memory",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "maintenance",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "watch",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
