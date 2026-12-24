@@ -1,0 +1,366 @@
+[
+  {
+    "objective": "2.1 SDK point reads",
+    "type": "single",
+    "prompt": "A catalogue API stores products in a Cosmos DB for NoSQL container partitioned on `/category`. The most frequent request fetches one product when the API already knows its `id` and `category`. The code currently runs `SELECT * FROM c WHERE c.id = @id` without a partition key. You need the lowest RU charge and latency for this request. What should you do?",
+    "options": [
+      "Call `container.read_item(item=product_id, partition_key=category)` to do a point read",
+      "Call `container.query_items` with the same query and `enable_cross_partition_query=True`",
+      "Call `container.query_items` with the same query and `max_item_count=1` for a single page",
+      "Call `container.upsert_item` with the product's `id` so that the SDK returns the stored item"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **point read** with `read_item` addresses one item by its id and partition key value. It goes straight to one partition and is the cheapest way to fetch one item (about 1 RU for a 1 KB item).\n\n- `enable_cross_partition_query=True` lets the query fan out to every partition, which costs more, not less.\n- `max_item_count` sets the page size; the query still runs and still fans out without a partition key.\n- `upsert_item` writes the item, which costs more than a read and could overwrite data.",
+    "references": [
+      {
+        "title": "Quickstart: Azure Cosmos DB for NoSQL client library for Python",
+        "url": "https://learn.microsoft.com/azure/cosmos-db/nosql/quickstart-python"
+      },
+      {
+        "title": "Request Units in Azure Cosmos DB",
+        "url": "https://learn.microsoft.com/azure/cosmos-db/request-units"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.1 Composite indexes",
+    "type": "single",
+    "prompt": "A query on a Cosmos DB for NoSQL container uses the default indexing policy:\n\n```sql\nSELECT c.id, c.name FROM c\nWHERE c.category = @cat\nORDER BY c.rating DESC, c.price ASC\n```\n\nThe query fails with an error saying the order by query does not have a corresponding composite index. What should you add to the indexing policy?",
+    "options": [
+      "A composite index on `/rating` descending and `/price` ascending",
+      "A range index on `/rating/?` and a second range index on `/price/?`",
+      "A spatial index on `/rating` and `/price` with the `Point` data type",
+      "An excluded path for `/*` and an included path for `/category/?`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`ORDER BY` on two or more properties needs a **composite index** whose paths and sort orders match the query (or are all reversed).\n\n- Separate range indexes, which the default policy already provides, serve single-property sorts only.\n- Spatial indexes serve GeoJSON queries.\n- Excluding paths reduces write cost and index size; it doesn't add the index the query needs.",
+    "references": [
+      {
+        "title": "Indexing policies in Azure Cosmos DB",
+        "url": "https://learn.microsoft.com/azure/cosmos-db/index-policy"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.1 Vector indexing policy",
+    "type": "multiple",
+    "prompt": "You are creating a Cosmos DB for NoSQL container for several million help articles. Each item stores a 1,536-dimension `float32` embedding in `/embedding`. Similarity queries must have low latency and low RU cost at this scale, and writes must not pay to maintain a range index over the vector's numbers. Which two settings should the container's policies include? (Choose two.)",
+    "options": [
+      "A `diskANN` entry for `/embedding` in the indexing policy's `vectorIndexes`",
+      "An entry for `/embedding/*` in the indexing policy's `excludedPaths`",
+      "A `flat` entry for `/embedding` in the indexing policy's `vectorIndexes`",
+      "The `EnableNoSQLVectorSearch` capability added to the account first",
+      "A composite index on `/embedding` paired with `/_ts` in descending order"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "**diskANN** is a graph-based approximate nearest neighbour index built for large collections with low latency and RU cost. Excluding **`/embedding/*`** from the regular index avoids a range index over 1,536 numbers per item, which would make every write expensive.\n\n- A `flat` index supports at most 505 dimensions, so it can't index 1,536-dimension vectors.\n- Vector search is on by default; no account capability is needed any more.\n- Composite indexes serve `ORDER BY` on scalar properties, not vector similarity.",
+    "references": [
+      {
+        "title": "Vector search in Azure Cosmos DB for NoSQL",
+        "url": "https://learn.microsoft.com/azure/cosmos-db/nosql/vector-search"
+      },
+      {
+        "title": "Indexing policies in Azure Cosmos DB",
+        "url": "https://learn.microsoft.com/azure/cosmos-db/index-policy"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.1 VectorDistance queries",
+    "type": "single",
+    "prompt": "A RAG service runs this query against a Cosmos DB for NoSQL container that has a vector policy and a quantizedFlat index on `/embedding`. Each call consumes far more RUs and returns far more data than expected.\n\n```sql\nSELECT c.id, c.text, VectorDistance(c.embedding, @q) AS score\nFROM c WHERE c.tenantId = @tenant\nORDER BY VectorDistance(c.embedding, @q)\n```\n\nWhat should you change?",
+    "options": [
+      "Add `TOP 5` after `SELECT` so that the search stops after the nearest results",
+      "Remove `ORDER BY` so that the index returns matches without sorting the scores",
+      "Add `c.embedding` to the projection so that scores are computed from the index",
+      "Replace `@q` with the vector literal so that the query plan can cache its value"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Always combine `ORDER BY VectorDistance(...)` with **`TOP N`**. Without it, the search returns many more results, at a higher RU cost and latency.\n\n- Without `ORDER BY`, results aren't ranked by similarity, so the nearest items aren't returned first.\n- Projecting the embedding adds a large array to every result and makes the problem worse.\n- Passing the vector as a parameter is the recommended practice; a literal doesn't reduce the work.",
+    "references": [
+      {
+        "title": "Vector search in Azure Cosmos DB for NoSQL",
+        "url": "https://learn.microsoft.com/azure/cosmos-db/nosql/vector-search"
+      },
+      {
+        "title": "VectorDistance (NoSQL query)",
+        "url": "https://learn.microsoft.com/azure/cosmos-db/nosql/query/vectordistance"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.1 Change feed processing",
+    "type": "single",
+    "prompt": "An Azure Functions Cosmos DB trigger refreshes embeddings and cache entries whenever a help article changes. When editors delete an article, its cache entry and search entry are never removed. The container uses the change feed in latest version mode. What should you do?",
+    "options": [
+      "Replace deletes with a soft delete that sets `deleted: true` and a `ttl`, and handle that flag in the function",
+      "Set `start_from_beginning` on the trigger so that it replays the container's history and finds the deleted items",
+      "Increase the trigger's maximum batch size so that delete operations are delivered with the next set of updates",
+      "Create a second lease container so that delete operations are tracked separately from inserts and updates"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "In **latest version** mode, the change feed delivers inserts and updates but **not deletes**. A soft delete is an update that the feed delivers; the handler removes the cache and search entries, and the `ttl` lets Cosmos DB remove the item later.\n\n- Replaying from the beginning still contains no delete records.\n- Batch size changes how many changes arrive at once, not which kinds.\n- Lease containers store checkpoints; a second one doesn't make deletes appear.",
+    "references": [
+      {
+        "title": "Change feed in Azure Cosmos DB",
+        "url": "https://learn.microsoft.com/azure/cosmos-db/change-feed"
+      },
+      {
+        "title": "Azure Cosmos DB trigger for Azure Functions",
+        "url": "https://learn.microsoft.com/azure/azure-functions/functions-bindings-cosmosdb-v2-trigger"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.2 Microsoft Entra authentication",
+    "type": "single",
+    "prompt": "A Python service on Azure Container Apps connects to Azure Database for PostgreSQL flexible server with psycopg. Its managed identity has been mapped to the database role `my-app-identity` with `pgaadauth_create_principal`. No database password may exist for the app. How should the code connect?",
+    "options": [
+      "Request a token for `https://ossrdbms-aad.database.windows.net/.default` and pass it as the password",
+      "Request a token for `https://management.azure.com/.default` and pass it in the connection's `options`",
+      "Pass the managed identity's client ID as the password, and the identity's object ID as the user name",
+      "Store a password for `my-app-identity` in Key Vault and read it at start-up with `SecretClient`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "With Microsoft Entra authentication, the app gets an access token for the **`ossrdbms-aad`** scope (for example with `DefaultAzureCredential`) and passes the token string as the **password**, with the role name as the user.\n\n- A token for Azure Resource Manager isn't accepted by the database.\n- A client ID is not a credential.\n- A password in Key Vault is still a database password, which the requirement rules out.",
+    "references": [
+      {
+        "title": "Microsoft Entra authentication with Azure Database for PostgreSQL",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/concepts-azure-ad-authentication"
+      },
+      {
+        "title": "Connect with Microsoft Entra ID to Azure Database for PostgreSQL",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/how-to-configure-sign-in-azure-ad-authentication"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.2 Extensions and pgvector",
+    "type": "single",
+    "prompt": "On a new Azure Database for PostgreSQL flexible server, a developer runs `CREATE EXTENSION vector;` in the `appdb` database and receives an error saying the extension is not allow-listed. What should you do first?",
+    "options": [
+      "Add `vector` to the `azure.extensions` server parameter, then run `CREATE EXTENSION vector` again",
+      "Add `vector` to the `shared_preload_libraries` server parameter, then restart the server instance",
+      "Install the `pgvector` Python package on the client, then run `register_vector` on the connection",
+      "Connect as the Microsoft Entra admin to the `postgres` database, then grant `CREATE` on `appdb`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Flexible server only lets you create extensions that are on its allow-list. Add the extension to **`azure.extensions`** (for example with `az postgres flexible-server parameter set`), then run `CREATE EXTENSION`.\n\n- `vector` doesn't need to be preloaded; the error is about the allow-list.\n- The Python package registers the type on the client but can't create the server extension.\n- The error isn't about privileges; even an admin can't create an extension that isn't allow-listed.",
+    "references": [
+      {
+        "title": "Extensions in Azure Database for PostgreSQL flexible server",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/concepts-extensions"
+      },
+      {
+        "title": "How to enable and use pgvector on Azure Database for PostgreSQL",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/how-to-use-pgvector"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.2 pgvector operator classes",
+    "type": "single",
+    "prompt": "A `chunks` table has this index:\n\n```sql\nCREATE INDEX chunks_hnsw ON chunks\nUSING hnsw (embedding vector_cosine_ops);\n```\n\nThe retrieval query is `SELECT id FROM chunks ORDER BY embedding <-> %s LIMIT 5`. `EXPLAIN ANALYZE` shows a sequential scan, and the query is slow. What should you do?",
+    "options": [
+      "Change the query to `ORDER BY embedding <=> %s` so that the operator matches `vector_cosine_ops`",
+      "Change the query to `ORDER BY embedding <#> %s` so that the inner product uses the HNSW graph",
+      "Raise `hnsw.ef_search` for the session so that the planner chooses the HNSW index for the query",
+      "Run `REINDEX INDEX chunks_hnsw` so that the index is rebuilt with the vectors in their new form"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "An index serves one distance. A `vector_cosine_ops` index serves the cosine operator **`<=>`**; the query uses `<->` (L2), so PostgreSQL falls back to a full scan without an error.\n\n- `<#>` is the negative inner product, which needs `vector_ip_ops`.\n- `hnsw.ef_search` tunes an index scan that is already used; it doesn't make the planner use a mismatched index.\n- Rebuilding the index doesn't change its operator class.",
+    "references": [
+      {
+        "title": "How to enable and use pgvector on Azure Database for PostgreSQL",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/how-to-use-pgvector"
+      },
+      {
+        "title": "How to optimize performance when using pgvector",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/how-to-optimize-performance-pgvector"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.2 IVFFlat index builds",
+    "type": "single",
+    "prompt": "A team created an IVFFlat index with `lists = 1000` on an empty `chunks` table, then loaded two million embeddings. Recall is now very poor: queries often miss obvious matches. What is the most likely cause?",
+    "options": [
+      "IVFFlat learns its cluster centres from the rows present at build time, so it must be built after the data is loaded",
+      "IVFFlat needs `hnsw.ef_search` raised above `lists` before each query, or it searches only one cluster per query",
+      "IVFFlat supports only the Euclidean operator class, so cosine queries return approximate rows in random order",
+      "IVFFlat indexes are limited to one million rows, so rows loaded after that limit are not added to the index"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "IVFFlat divides vectors into `lists` clusters around centres that are learned from the rows present **when the index is built**. An index built on an empty table gives poor recall; rebuild it after loading, then tune `ivfflat.probes`.\n\n- `hnsw.ef_search` applies to HNSW, not IVFFlat.\n- IVFFlat supports L2, inner product and cosine operator classes.\n- New rows are added to an IVFFlat index; the problem is the poor centres, not a row limit.",
+    "references": [
+      {
+        "title": "How to enable and use pgvector on Azure Database for PostgreSQL",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/how-to-use-pgvector"
+      },
+      {
+        "title": "How to optimize performance when using pgvector",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/how-to-optimize-performance-pgvector"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.2 RAG metadata filters",
+    "type": "single",
+    "prompt": "A RAG query filters by tenant and product and orders by `embedding <=> %s LIMIT 10`, using an HNSW index. For small tenants, the query often returns fewer than 10 rows, or none, although matching chunks exist. The server runs pgvector 0.8. What should you do?",
+    "options": [
+      "Turn on iterative index scans, for example `SET hnsw.iterative_scan = relaxed_order`, for the query's session",
+      "Rebuild the HNSW index with `m = 4` so that each graph node links to fewer neighbours and scans run faster",
+      "Lower `hnsw.ef_search` to 10 so that the index scan returns exactly the number of rows set by `LIMIT`",
+      "Move the tenant and product filters from `WHERE` into a `HAVING` clause that runs after the `ORDER BY`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "With an approximate index, PostgreSQL walks the index for a limited number of candidates (up to `hnsw.ef_search`) and then applies the filter, so a strict filter can leave fewer than k rows. **Iterative index scans** (pgvector 0.8+) keep scanning until enough rows pass the filter.\n\n- A smaller `m` lowers recall and doesn't address filtering.\n- Lowering `ef_search` produces even fewer candidates.\n- `HAVING` applies to grouped results and doesn't change how the index scan produces candidates.",
+    "references": [
+      {
+        "title": "How to optimize performance when using pgvector",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/how-to-optimize-performance-pgvector"
+      },
+      {
+        "title": "How to enable and use pgvector on Azure Database for PostgreSQL",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/how-to-use-pgvector"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.2 Sizing for vector workloads",
+    "type": "single",
+    "prompt": "A General Purpose flexible server hosts an HNSW index that has grown past the memory available for caching. Query latency has jumped, and read IOPS climbs while traffic stays flat. CPU use is moderate. What should you do?",
+    "options": [
+      "Move the server to a Memory Optimized compute size so that the index fits in memory",
+      "Move the server to a Burstable compute size so that CPU credits absorb query peaks",
+      "Increase `max_connections` so that more queries can run against the index at once",
+      "Enable storage autogrow so that the server never runs out of space for the index"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A vector index is fast when its pages are in memory. Rising reads with flat traffic mean the index no longer fits, so choose a **Memory Optimized** size with more memory per vCore (and plan for the restart that a compute change needs).\n\n- Burstable suits development and light use, with less memory.\n- More connections reserve more memory and add load, which makes caching worse.\n- Autogrow protects against a full disk, but the problem is memory, not storage space.",
+    "references": [
+      {
+        "title": "Compute options in Azure Database for PostgreSQL flexible server",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/concepts-compute"
+      },
+      {
+        "title": "How to optimize performance when using pgvector",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/how-to-optimize-performance-pgvector"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.2 Connection optimization",
+    "type": "multiple",
+    "prompt": "A retrieval API on Azure Container Apps scales from 2 to 30 replicas during peaks. At peak, requests fail with `remaining connection slots are reserved`. Each request opens a new psycopg connection to a General Purpose flexible server and closes it afterwards. Which two changes reduce the number of server connections? (Choose two.)",
+    "options": [
+      "Enable the built-in PgBouncer and connect to port 6432 instead of 5432",
+      "Create one `psycopg_pool.ConnectionPool` per process at start-up and reuse it",
+      "Create a `psycopg_pool.ConnectionPool` inside each request handler call",
+      "Set `sslmode=disable` so that each new connection opens more quickly",
+      "Raise the replicas' CPU allocation so that each request finishes sooner"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "The built-in **PgBouncer** listens on **port 6432** and shares a small set of real connections among many clients, and an **application pool** created once per process keeps a few connections open and lends them out. Together they cap what reaches the server as replicas scale out.\n\n- A pool created per request is no pool: every request still opens new connections.\n- Disabling TLS weakens security, is rejected by default, and doesn't reduce the connection count.\n- More CPU on the clients doesn't change how many connections each opens.",
+    "references": [
+      {
+        "title": "PgBouncer in Azure Database for PostgreSQL flexible server",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/concepts-pgbouncer"
+      },
+      {
+        "title": "Connection pooling best practices for Azure Database for PostgreSQL",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/concepts-connection-pooling-best-practices"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.3 Cache invalidation",
+    "type": "single",
+    "prompt": "A shopping assistant reads product details through cache-aside with Azure Managed Redis. Entries are written with `SET product:<id> <json> EX 300`. After a price change, customers sometimes see the old price for up to five minutes. Prices must appear immediately after an update. What should you do?",
+    "options": [
+      "After writing the new price to the database, delete the `product:<id>` key so that the next read reloads it",
+      "Before writing the new price to the database, run `EXPIRE product:<id> 300` to restart the key's expiry",
+      "Change the eviction policy to `noeviction` so that stale entries can't be removed before they are read",
+      "Switch the cache to the Flash Optimized tier so that updates reach the cached entries more quickly"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "In **cache-aside**, the application invalidates the entry when the source changes: write the database, then **delete** the key. The next read misses and reloads the current value.\n\n- `EXPIRE` with the same TTL extends the life of the stale value.\n- The eviction policy decides what to remove when memory is full; it doesn't remove stale data on update.\n- The tier doesn't change how the application invalidates entries.",
+    "references": [
+      {
+        "title": "Cache-Aside pattern",
+        "url": "https://learn.microsoft.com/azure/architecture/patterns/cache-aside"
+      },
+      {
+        "title": "What is Azure Managed Redis?",
+        "url": "https://learn.microsoft.com/azure/azure-cache-for-redis/managed-redis/managed-redis-overview"
+      }
+    ],
+    "exam": 1
+  },
+  {
+    "objective": "2.3 Vector search in Azure Managed Redis",
+    "type": "single",
+    "prompt": "A team created an Azure Managed Redis cache on the Balanced tier with the OSS clustering policy and no modules. They now want a semantic cache, but `FT.CREATE` fails with an unknown command error. The cache runs Redis 7.4. What should you do?",
+    "options": [
+      "Create a new cache with the RediSearch module and the Enterprise clustering policy, and move the workload",
+      "Add the RediSearch module to the existing cache in the portal, then restart the cache to load the module",
+      "Change the existing cache to the Flash Optimized tier, which includes RediSearch for all clustering policies",
+      "Connect with `redis.RedisCluster` instead of `redis.Redis` so that the client routes `FT.CREATE` to all shards"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "With Redis 7.4, modules are chosen **when the cache is created** and can't be added later, and RediSearch needs the **Enterprise** (or Non-clustered) clustering policy, not OSS. So you create a new cache with RediSearch and move the workload.\n\n- Modules can't be added to an existing cache on this version.\n- RediSearch isn't available on the Flash Optimized tier.\n- A cluster-aware client doesn't add a module the cache doesn't have.",
+    "references": [
+      {
+        "title": "Use Redis modules with Azure Managed Redis",
+        "url": "https://learn.microsoft.com/azure/azure-cache-for-redis/managed-redis/managed-redis-redis-modules"
+      },
+      {
+        "title": "What is Azure Managed Redis?",
+        "url": "https://learn.microsoft.com/azure/azure-cache-for-redis/managed-redis/managed-redis-overview"
+      }
+    ],
+    "exam": 1
+  }
+]

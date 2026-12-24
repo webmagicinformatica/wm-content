@@ -1,0 +1,302 @@
+[
+  {
+    "objective": "4.1 Managed identity types",
+    "type": "single",
+    "prompt": "Five container apps and two function apps must all read from the same Key Vault and App Configuration store. The security team wants one identity with one set of role assignments, which must keep existing when any single app is deleted and recreated. What should you use?",
+    "options": [
+      "One user-assigned managed identity attached to all seven apps",
+      "A system-assigned managed identity enabled on each of the apps",
+      "One service principal whose client secret is stored in each app",
+      "The Key Vault's own system-assigned managed identity for all apps"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **user-assigned managed identity** is its own Azure resource: it can be attached to many apps, its role assignments are made once, and it survives the deletion of any app.\n\n- A system-assigned identity is tied to one resource and is deleted with it, so roles must be granted per app and again after recreation.\n- A service principal with a stored secret brings back a secret to store and rotate.\n- A vault's identity is for the vault's own calls; apps can't sign in as it.",
+    "references": [
+      {
+        "title": "What are managed identities for Azure resources?",
+        "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "4.1 Key Vault access models",
+    "type": "single",
+    "prompt": "A vault holds secrets for several teams. The `billing-api` identity must read only the `billing-db-password` secret and no other secret in the vault. What should you do?",
+    "options": [
+      "Use the Azure RBAC permission model and assign Key Vault Secrets User on that secret",
+      "Use the access policy model and give the identity Get permission on that secret only",
+      "Use the Azure RBAC permission model and assign Key Vault Reader on that secret",
+      "Use the access policy model and give the identity List permission on that vault"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Under the **Azure RBAC** model, roles can be assigned at the scope of an individual secret, so **Key Vault Secrets User** on that secret allows reading just that value.\n\n- Access policies are set per vault and can't be scoped to one secret.\n- Key Vault Reader reads metadata, not secret values.\n- List permission shows secret names and properties, not values, and covers the whole vault.",
+    "references": [
+      {
+        "title": "Provide access to Key Vault with Azure role-based access control",
+        "url": "https://learn.microsoft.com/azure/key-vault/general/rbac-guide"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "4.1 Key Vault references and rotation",
+    "type": "single",
+    "prompt": "A function app's setting is `@Microsoft.KeyVault(SecretUri=https://kv-demo.vault.azure.net/secrets/api-key/3f1c9e7a0b2d4e6f8a1b2c3d4e5f6a7b)`. After a new version of `api-key` was created, the app still uses the old value days later, even after a restart. What should you do?",
+    "options": [
+      "Remove the version from the URI so that the reference follows the latest version of the secret",
+      "Grant the app's identity Key Vault Secrets Officer so that the reference can see the new version",
+      "Mark the setting as a deployment slot setting so that App Service re-resolves it on each restart",
+      "Add the `@Microsoft.KeyVault` reference to `host.json` so that the host reloads it with the code"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **versioned** Key Vault reference stays pinned to that version. Without a version, the platform picks up a new version within 24 hours, or sooner on a restart or configuration change.\n\n- Reading needs only Key Vault Secrets User; Officer doesn't change which version a pinned reference resolves.\n- Slot settings control swaps, not resolution.\n- `host.json` configures the host and doesn't hold app settings.",
+    "references": [
+      {
+        "title": "Use Key Vault references in App Service and Azure Functions",
+        "url": "https://learn.microsoft.com/azure/app-service/app-service-key-vault-references"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "4.1 Zero-downtime rotation",
+    "type": "single",
+    "prompt": "Several app instances cache a storage account key read from Key Vault and refresh the cache every 15 minutes. When rotation regenerated the key that was in use, the instances failed until their caches refreshed. You need rotation without failures. What should you do?",
+    "options": [
+      "Alternate between the account's two keys: each rotation regenerates the key that isn't in the vault, then stores it",
+      "Regenerate the key in use more often, so that each cached key value is valid for a shorter time before it is replaced",
+      "Disable caching so that every request reads the key from Key Vault and always gets the newest secret version",
+      "Set an activation date on each new secret version so that it becomes readable only after the caches have expired"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "The **two-credential pattern** keeps the previous credential valid: each rotation regenerates the credential that is **not** currently in the vault and stores it as the new version. Apps move to it as their caches refresh, while the old one keeps working until the next rotation.\n\n- Rotating more often causes failures more often.\n- Reading on every request risks throttling and still fails for in-flight requests using the old key.\n- An activation date delays the new version, but the regenerated key has already invalidated the cached one.",
+    "references": [
+      {
+        "title": "Automate rotation of a secret for resources with two sets of credentials",
+        "url": "https://learn.microsoft.com/azure/key-vault/secrets/tutorial-rotation-dual"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "4.1 Dynamic configuration refresh",
+    "type": "multiple",
+    "prompt": "Three Python services load settings from App Configuration with the Python provider. When operators change several related keys, the services must pick up all the new values together, without a restart or redeployment. Which two actions should you perform? (Choose two.)",
+    "options": [
+      "Pass `refresh_on=[WatchKey(\"app:sentinel\")]` to `load` and update that sentinel key last",
+      "Call `config.refresh()` regularly, for example at the start of each request in the app",
+      "Pass `refresh_on` for every key the operators change so that each key reloads separately",
+      "Restart each service after a change so that `load` runs again and reads the new values",
+      "Store each related key as a feature flag so that the provider loads them as one group"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Watching one **sentinel key** with `refresh_on=[WatchKey(...)]` and changing it last makes the provider reload **all** selected settings at once. Apps must call **`config.refresh()`** regularly; it checks the sentinel only after `refresh_interval` has passed, so it is cheap.\n\n- Watching each key separately can reload a half-changed set.\n- Restarting is what the requirement rules out.\n- Feature flags are for turning features on and off, not for grouping settings.",
+    "references": [
+      {
+        "title": "Use dynamic configuration in Python",
+        "url": "https://learn.microsoft.com/azure/azure-app-configuration/enable-dynamic-configuration-python"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "4.1 Protecting secrets from deletion",
+    "type": "single",
+    "prompt": "A compliance rule says that a deleted secret in a production key vault must remain recoverable for the whole retention period, and that no one, including vault administrators, may permanently delete it before that period ends. What should you do?",
+    "options": [
+      "Enable purge protection on the vault",
+      "Enable soft delete on each secret",
+      "Set an expiry date on each secret",
+      "Assign Secrets Officer to the admins"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Soft delete** is always on, so deleted secrets can be recovered during the retention period. **Purge protection**, once enabled, blocks purging until the period ends, even for administrators.\n\n- Soft delete can't be turned on per secret; it is already on, and without purge protection an administrator can still purge.\n- An expiry date marks a secret version as expired; it doesn't protect against deletion.\n- Secrets Officer can delete secrets, which is the opposite of the requirement.",
+    "references": [
+      {
+        "title": "Azure Key Vault soft-delete overview",
+        "url": "https://learn.microsoft.com/azure/key-vault/general/soft-delete-overview"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "4.2 Sampled telemetry in KQL",
+    "type": "single",
+    "prompt": "The OpenTelemetry Distro samples traces for an API. A dashboard query `requests | summarize count() by bin(timestamp, 1h)` shows far fewer requests than the API's gateway reports. You need the true request counts. What should you change in the query?",
+    "options": [
+      "Use `summarize sum(itemCount)` instead of `count()`, because each row represents `itemCount` items",
+      "Use `summarize dcount(operation_Id)` instead of `count()`, because each request has its own operation",
+      "Use `summarize count()` on the `traces` table, because log records are never sampled by the Distro",
+      "Use `summarize count()` with `bin(timestamp, 1m)`, because smaller bins include the sampled-out rows"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "When telemetry is sampled, each stored row stands for **`itemCount`** items, so `sum(itemCount)` gives true counts. Rates and percentiles stay close either way.\n\n- `dcount(operation_Id)` counts stored operations, which are just as sampled.\n- The `traces` table holds log records, not requests. Also, by default the Python Distro doesn't drop logs from sampled-out traces (trace-based sampling for logs is opt-in), so counting them doesn't give request counts.\n- Bin size doesn't bring back rows that were never stored.",
+    "references": [
+      {
+        "title": "Configure Azure Monitor OpenTelemetry",
+        "url": "https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-configuration"
+      },
+      {
+        "title": "summarize operator",
+        "url": "https://learn.microsoft.com/azure/data-explorer/kusto/query/summarize-operator"
+      },
+      {
+        "title": "Azure Monitor OpenTelemetry Distro client library for Python",
+        "url": "https://learn.microsoft.com/python/api/overview/azure/monitor-opentelemetry-readme"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "4.2 Trace context propagation",
+    "type": "single",
+    "prompt": "Service A calls service B over HTTP. Both use the Azure Monitor OpenTelemetry Distro, and B's incoming requests are recorded. However, A's and B's spans appear as separate traces in the end-to-end transaction view. A sends its requests through a small in-house HTTP library built on raw sockets. What is the most likely cause?",
+    "options": [
+      "The in-house library isn't instrumented, so A sends no W3C `traceparent` header for B to continue",
+      "Service B has a different cloud role name, so Application Insights splits its spans into another trace",
+      "Service B samples at a different rate from service A, so its spans are recorded under a new trace ID",
+      "Service B writes to another Application Insights resource, so the two spans can't share an operation"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Traces connect across services through the W3C **`traceparent`** header, which instrumented HTTP clients add. A library built on raw sockets isn't instrumented, so B starts a new trace. Use an instrumented client such as `requests` or `httpx`, or inject the context yourself.\n\n- Different role names are expected; they create separate map nodes, not separate traces.\n- Sampling keeps or drops whole traces; it doesn't assign new trace IDs.\n- The scenario doesn't say B uses another resource, and cross-resource correlation still keeps one trace ID.",
+    "references": [
+      {
+        "title": "Azure Monitor OpenTelemetry overview",
+        "url": "https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-overview"
+      },
+      {
+        "title": "Enable Azure Monitor OpenTelemetry",
+        "url": "https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-enable"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "4.2 Secure telemetry ingestion",
+    "type": "single",
+    "prompt": "The security team wants to turn off local (key-based) authentication on an Application Insights resource, so that only Microsoft Entra identities can send telemetry. A Python app uses the Azure Monitor OpenTelemetry Distro with a managed identity. What should you do?",
+    "options": [
+      "Pass `credential=DefaultAzureCredential()` to `configure_azure_monitor()` and grant the identity Monitoring Metrics Publisher",
+      "Pass `credential=DefaultAzureCredential()` to `configure_azure_monitor()` and grant the identity Log Analytics Reader",
+      "Remove the connection string from the app and grant the identity Monitoring Contributor on the Log Analytics workspace",
+      "Store the connection string in Key Vault and grant the app's identity Key Vault Secrets User on that vault"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "For Entra ingestion, pass a credential to `configure_azure_monitor(credential=...)` and give the identity **Monitoring Metrics Publisher** on the Application Insights resource. Then local authentication can be turned off.\n\n- Log Analytics Reader reads data; it can't publish telemetry.\n- The connection string is still needed to find the resource, and Monitoring Contributor isn't the ingestion role.\n- Hiding the connection string in Key Vault doesn't change how ingestion is authenticated.",
+    "references": [
+      {
+        "title": "Microsoft Entra authentication for Application Insights",
+        "url": "https://learn.microsoft.com/azure/azure-monitor/app/azure-ad-authentication"
+      },
+      {
+        "title": "Azure Monitor OpenTelemetry Distro client library for Python",
+        "url": "https://learn.microsoft.com/python/api/overview/azure/monitor-opentelemetry-readme"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "4.2 KQL for log entries",
+    "type": "single",
+    "prompt": "A failed request has the `operation_Id` `4bf92f3577b34da6a3ce929d0e0e4736`. You need to read the warning and error log lines that the service wrote during that request, in time order, in Application Insights Logs. Which query should you run?",
+    "options": [
+      "`traces | where operation_Id == \"4bf92f3577b34da6a3ce929d0e0e4736\" and severityLevel >= 2 | order by timestamp asc`",
+      "`traces | where operation_Id == \"4bf92f3577b34da6a3ce929d0e0e4736\" and severityLevel <= 2 | order by timestamp desc`",
+      "`requests | where operation_Id == \"4bf92f3577b34da6a3ce929d0e0e4736\" and success == false | order by timestamp asc`",
+      "`exceptions | where operation_Id == \"4bf92f3577b34da6a3ce929d0e0e4736\" | summarize count() by type, outerMessage`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Log messages are in the **`traces`** table, linked to their request by `operation_Id`. `severityLevel` runs from 0 (verbose) to 4 (critical), so `>= 2` keeps warnings and above, and ascending `timestamp` gives time order.\n\n- `<= 2` keeps verbose, information and warning lines but drops errors, and descending order reverses the timeline.\n- `requests` holds the request itself, not its log lines.\n- `exceptions` holds exceptions, grouped here into counts rather than read in order.",
+    "references": [
+      {
+        "title": "Kusto Query Language overview",
+        "url": "https://learn.microsoft.com/azure/data-explorer/kusto/query/"
+      },
+      {
+        "title": "Log queries in Azure Monitor",
+        "url": "https://learn.microsoft.com/azure/azure-monitor/logs/log-query-overview"
+      },
+      {
+        "title": "AppTraces table reference",
+        "url": "https://learn.microsoft.com/azure/azure-monitor/reference/tables/apptraces"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "4.2 KQL failure rates",
+    "type": "single",
+    "prompt": "You need the five operations with the highest failure percentage over the last 24 hours, from the `requests` table in Application Insights. Which query should you run?",
+    "options": [
+      "`requests | where timestamp > ago(24h) | summarize failed = countif(success == false), total = count() by name | extend pct = 100.0 * failed / total | top 5 by pct desc`",
+      "`requests | where timestamp > ago(24h) and success == false | summarize failed = count() by name | extend pct = 100.0 * failed / failed | top 5 by pct desc`",
+      "`requests | where timestamp > ago(24h) | summarize failed = countif(success == false) by name | extend pct = 100.0 * failed / 24 | top 5 by failed desc`",
+      "`requests | where timestamp > ago(24h) | summarize total = count() by name, success | extend pct = 100.0 * total / total | top 5 by total desc`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "`countif(success == false)` and `count()` in one `summarize` give failed and total requests per operation in one pass, so `100.0 * failed / total` is the failure percentage.\n\n- Filtering to failures first leaves no total, so the percentage is always 100.\n- Dividing by 24 gives failures per hour, not a percentage.\n- Grouping by `success` and dividing a count by itself gives 100 for every row.",
+    "references": [
+      {
+        "title": "countif() aggregation function",
+        "url": "https://learn.microsoft.com/azure/data-explorer/kusto/query/countif-aggregation-function"
+      },
+      {
+        "title": "summarize operator",
+        "url": "https://learn.microsoft.com/azure/data-explorer/kusto/query/summarize-operator"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "4.2 Alerting on log queries",
+    "type": "multiple",
+    "prompt": "You have a KQL query that returns the failure rate of an API over the last 15 minutes. The on-call team must be notified by email and SMS when the rate exceeds 5 percent. Which two items should you create? (Choose two.)",
+    "options": [
+      "A log search alert rule that runs the query on a schedule with a threshold of 5",
+      "An action group with the on-call team's email and SMS notification details",
+      "A workbook that shows the query result and is pinned to the team's dashboard",
+      "A diagnostic setting that sends the Application Insights logs to a storage account",
+      "A metric alert rule on the App Service plan's CPU percentage with a threshold of 5"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "Any query that returns a number can become a **log search alert rule**, evaluated on a schedule against a threshold. The rule notifies people through an **action group**, which holds the email and SMS receivers.\n\n- A workbook shows data but sends no notifications.\n- A diagnostic setting routes logs; it doesn't evaluate them.\n- CPU isn't the failure rate, so a CPU metric alert doesn't meet the requirement.",
+    "references": [
+      {
+        "title": "Create a log search alert rule",
+        "url": "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-log-alert-rule"
+      },
+      {
+        "title": "Action groups",
+        "url": "https://learn.microsoft.com/azure/azure-monitor/alerts/action-groups"
+      }
+    ],
+    "exam": 2
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "key": "microsoft-azure-security-technologies.04-1",
+  "course": "microsoft-azure-security-technologies",
+  "title": "Lab: Harden a Key Vault: RBAC, purge protection, firewall and a key rotation policy",
+  "env": "console",
+  "where": "your own Azure subscription: the Azure portal and Azure Cloud Shell (Bash) in your browser",
+  "ui_share": "60%",
+  "minutes": 25,
+  "steps": [
+    "Create a vault with Azure RBAC and purge protection: az keyvault create -g rg-sc500-labs -n <unique name> -l eastus --enable-rbac-authorization true --enable-purge-protection true --retention-days 7.",
+    "Give yourself the Key Vault Secrets Officer and Key Vault Crypto Officer roles on the vault with az role assignment create (scope = the vault's id).",
+    "Add a secret with an expiry date: az keyvault secret set --vault-name <vault> -n db-password --value 'Lab-Only-123!' --expires <date 30 days from today in ISO format>.",
+    "Create an RSA key and give it a rotation policy that rotates every 90 days and notifies 30 days before expiry: write the policy JSON shown in the guide and run az keyvault key rotation-policy update.",
+    "Restrict the firewall: az keyvault update -n <vault> --default-action Deny --bypass AzureServices, then add your current public IP with az keyvault network-rule add --ip-address <your IP>.",
+    "In the portal, open the vault's Networking page and confirm 'Allow trusted Microsoft services to bypass this firewall' is on.",
+    "Delete the secret, list deleted secrets with az keyvault secret list-deleted, then recover it with az keyvault secret recover."
+  ],
+  "done_when": "The vault shows Azure role-based access control and purge protection enabled, the key shows its rotation policy, the firewall denies by default with your IP allowed, and db-password is back after recovery.",
+  "cleanup": "Delete the vault (az keyvault delete); with purge protection on it stays soft-deleted for 7 days and then disappears on its own. Vaults cost nothing while empty; operations in this lab cost a fraction of a cent.",
+  "guide": "guide.md"
+}

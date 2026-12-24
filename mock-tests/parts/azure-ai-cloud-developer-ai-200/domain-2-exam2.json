@@ -1,0 +1,338 @@
+[
+  {
+    "objective": "2.1 Data-plane access",
+    "type": "single",
+    "prompt": "A Python service uses `CosmosClient(url, credential=DefaultAzureCredential())` with a managed identity that holds the Contributor role on the Cosmos DB account. Every `read_item` call fails with 403 Forbidden. The code works when it uses the account key. What should you do?",
+    "options": [
+      "Assign the identity Cosmos DB Built-in Data Contributor with `az cosmosdb sql role assignment create`",
+      "Assign the identity the Owner role on the Cosmos DB account with `az role assignment create`",
+      "Assign the identity Cosmos DB Account Reader Role on the resource group so it can read data",
+      "Pass `consistency_level=\"Eventual\"` to the client so that reads don't need a data-plane role"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Reading and writing items is a **data-plane** operation, so the identity needs a Cosmos DB data-plane role such as **Cosmos DB Built-in Data Contributor**, assigned with `az cosmosdb sql role assignment create`.\n\n- Owner and Contributor are control-plane roles: they manage the account but can't read or write items with Entra ID.\n- Cosmos DB Account Reader Role reads account metadata, not items.\n- Consistency level has nothing to do with authorization.",
+    "references": [
+      {
+        "title": "Use data plane role-based access control with Azure Cosmos DB for NoSQL",
+        "url": "https://learn.microsoft.com/azure/cosmos-db/nosql/security/how-to-grant-data-plane-role-based-access"
+      },
+      {
+        "title": "Quickstart: Azure Cosmos DB for NoSQL client library for Python",
+        "url": "https://learn.microsoft.com/azure/cosmos-db/nosql/quickstart-python"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.1 Consistency and session tokens",
+    "type": "single",
+    "prompt": "An account uses Session consistency. A user saves a chat message through one instance of an API, and the next request, served by a different instance with its own `CosmosClient`, sometimes doesn't see the message. You need read-your-writes for this flow without raising the cost of every read. What should you do?",
+    "options": [
+      "Return the `x-ms-session-token` from the write and pass it as `session_token` on the later read",
+      "Change the account's default consistency level to Strong for the whole Cosmos DB account",
+      "Set `consistency_level=\"Strong\"` on the second instance's `CosmosClient` constructor",
+      "Add a composite index on `/userId` and `/_ts` so that the newest messages are read first"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "One client is one session, so it sees its own writes. When the write and the read happen in different instances, pass the **session token** from the write response to the read with `session_token`.\n\n- Strong consistency for the account raises latency and roughly doubles read RUs for every request.\n- A client can choose a weaker level than the account default, never a stronger one.\n- An index changes query cost, not how fresh replicated data is.",
+    "references": [
+      {
+        "title": "Consistency levels in Azure Cosmos DB",
+        "url": "https://learn.microsoft.com/azure/cosmos-db/consistency-levels"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.1 Optimistic concurrency",
+    "type": "single",
+    "prompt": "Two workers sometimes update the same Cosmos DB item at the same time, and one update silently overwrites the other. You need the second writer to detect the conflict, re-read the item and retry. Which code should you use?",
+    "options": [
+      "`container.replace_item(item=doc[\"id\"], body=doc, etag=doc[\"_etag\"], match_condition=MatchConditions.IfNotModified)`",
+      "`container.replace_item(item=doc[\"id\"], body=doc, session_token=doc[\"_ts\"], match_condition=MatchConditions.IfModified)`",
+      "`container.upsert_item(body=doc, etag=doc[\"_etag\"], match_condition=MatchConditions.IfPresent)`",
+      "`container.upsert_item(body=doc, partition_key=doc[\"category\"], match_condition=MatchConditions.Unconditionally)`"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "For **optimistic concurrency**, send the item's `_etag` with an if-match condition (`MatchConditions.IfNotModified`). If someone changed the item first, the call fails with HTTP 412 and the worker re-reads and retries.\n\n- `_ts` is a timestamp, not a session token, and `IfModified` would allow the write only when the item has changed, which is the opposite of what is needed.\n- `IfPresent` checks that the item exists, not that it is unchanged.\n- An unconditional upsert overwrites whatever is there, which is the current problem.",
+    "references": [
+      {
+        "title": "Transactions and optimistic concurrency control",
+        "url": "https://learn.microsoft.com/azure/cosmos-db/nosql/database-transactions-optimistic-concurrency"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.1 Vector embedding policies",
+    "type": "single",
+    "prompt": "A container's vector embedding policy defines `/embedding` with 1,536 dimensions and cosine distance, and it has a diskANN index. The team is moving to an embedding model that returns 3,072 dimensions. What should you do?",
+    "options": [
+      "Add a new vector path for the new model, re-embed the items into it, then drop the old path when done",
+      "Edit the policy so that `/embedding` has 3,072 dimensions, and let Cosmos DB convert the stored vectors",
+      "Change the vector index on `/embedding` from diskANN to flat, which accepts any number of dimensions",
+      "Truncate the new model's vectors to 1,536 numbers in the app, so that the existing policy still applies"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "You can add or remove vector paths, but you can't change an existing path's **dimensions** or distance function in place. Plan a re-embedding job into a new path (or a new container) and remove the old path afterwards.\n\n- Editing the dimensions of an existing path isn't allowed, and stored vectors aren't converted.\n- A flat index supports at most 505 dimensions.\n- Cutting vectors in the app changes their meaning, so similarity results would be unreliable.",
+    "references": [
+      {
+        "title": "Vector search in Azure Cosmos DB for NoSQL",
+        "url": "https://learn.microsoft.com/azure/cosmos-db/nosql/vector-search"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.1 Change feed with Functions",
+    "type": "multiple",
+    "prompt": "You deploy a Python function with `@app.cosmos_db_trigger(..., connection=\"CosmosDb\", lease_container_name=\"leases\", create_lease_container_if_not_exists=True)`. The app uses an identity-based connection: `CosmosDb__accountEndpoint` is set, and the managed identity has only a data-plane role. The trigger fails because it can't create or use its leases. Which two actions should you perform? (Choose two.)",
+    "options": [
+      "Create the `leases` container ahead of time, with the partition key `/id`",
+      "Give the managed identity Cosmos DB Built-in Data Contributor on the account",
+      "Give the managed identity Cosmos DB Built-in Data Reader on the account",
+      "Replace `CosmosDb__accountEndpoint` with an account key in `CosmosDb`",
+      "Set the account's default consistency level to Strong for the lease reads"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "The trigger stores its checkpoints in a **lease container** and must write to it, so the identity needs **Cosmos DB Built-in Data Contributor**. With a data-plane role alone, the trigger can't create the lease container, so create `leases` (partition key `/id`) ahead of time.\n\n- A reader role can't update leases.\n- An account key works but reintroduces a secret, which identity-based connections avoid.\n- Consistency level doesn't affect lease creation or permissions.",
+    "references": [
+      {
+        "title": "Azure Cosmos DB trigger for Azure Functions",
+        "url": "https://learn.microsoft.com/azure/azure-functions/functions-bindings-cosmosdb-v2-trigger"
+      },
+      {
+        "title": "Change feed processor in Azure Cosmos DB",
+        "url": "https://learn.microsoft.com/azure/cosmos-db/nosql/change-feed-processor"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.2 Schema design and indexes",
+    "type": "single",
+    "prompt": "A `chunks` table stores per-chunk metadata in a `jsonb` column. Retrieval queries filter with `metadata @> '{\"product\": \"router-x\"}'` before ranking by vector distance, and `EXPLAIN ANALYZE` shows a sequential scan for the filter on a large table. What should you add?",
+    "options": [
+      "A GIN index on `metadata` with the `jsonb_path_ops` operator class",
+      "A B-tree index on `metadata` with the default operator class for jsonb",
+      "A hash index on `metadata` so that equality checks avoid the table scan",
+      "An HNSW index on `metadata` with the `vector_l2_ops` operator class"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A **GIN** index on a `jsonb` column serves containment queries such as `@>`; the `jsonb_path_ops` operator class is smaller and faster for `@>`.\n\n- A B-tree compares whole values and can't serve containment.\n- A hash index serves whole-value equality only, not containment.\n- HNSW indexes vector columns, not JSON.",
+    "references": [
+      {
+        "title": "How to enable and use pgvector on Azure Database for PostgreSQL",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/how-to-use-pgvector"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.2 Reducing pgvector memory",
+    "type": "single",
+    "prompt": "A table holds 20 million 1,536-dimension `vector` embeddings, and its HNSW index no longer fits in the server's memory. You want to roughly halve the index size with little loss of recall, without changing the embedding model. What should you do?",
+    "options": [
+      "Index a `halfvec(1536)` expression with `halfvec_cosine_ops` and use the same expression in queries",
+      "Rebuild the HNSW index with a larger `m` value so that each node stores its links more compactly",
+      "Replace the HNSW index with an IVFFlat index that uses `lists = 1` to keep a single cluster centre",
+      "Store the embeddings as `jsonb` arrays and index them with GIN so that the values are compressed"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "A `halfvec` stores two bytes per dimension instead of four. Indexing `embedding::halfvec(1536)` with `halfvec_cosine_ops`, and using the same expression in the query, makes the index about half the size, usually with little loss of recall.\n\n- A larger `m` adds links, making the index bigger.\n- One list means every query scans all vectors, which is effectively an exact scan.\n- `jsonb` arrays can't be used for vector distance search.",
+    "references": [
+      {
+        "title": "How to optimize performance when using pgvector",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/how-to-optimize-performance-pgvector"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.2 HNSW query tuning",
+    "type": "single",
+    "prompt": "A RAG service uses an HNSW index built with default settings. A recall check against exact results shows that the index misses some true neighbours. You want better recall for queries, accepting slightly higher latency, without rebuilding the index. What should you do?",
+    "options": [
+      "Raise `hnsw.ef_search` for the session or with `SET LOCAL` in the query's transaction",
+      "Raise `ef_construction` with `ALTER INDEX` so that the existing graph gets more links",
+      "Raise `ivfflat.probes` for the session so that the query searches more of the graph",
+      "Raise `maintenance_work_mem` for the session so that the query can sort more rows"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**`hnsw.ef_search`** sets how many candidates a query keeps. A higher value means better recall and more latency, and it applies at query time with no rebuild.\n\n- `ef_construction` is a build-time setting; using it means rebuilding the index.\n- `ivfflat.probes` applies to IVFFlat indexes.\n- `maintenance_work_mem` speeds index builds, not queries.",
+    "references": [
+      {
+        "title": "How to optimize performance when using pgvector",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/how-to-optimize-performance-pgvector"
+      },
+      {
+        "title": "How to enable and use pgvector on Azure Database for PostgreSQL",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/how-to-use-pgvector"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.2 Tenant isolation in RAG",
+    "type": "multiple",
+    "prompt": "A multi-tenant support assistant retrieves chunks from Azure Database for PostgreSQL with a vector similarity query. A security review requires that a customer's question can never retrieve another customer's chunks, even if a developer forgets a filter in one code path. Which two actions should you perform? (Choose two.)",
+    "options": [
+      "Pass the tenant as a parameter in a `WHERE tenant_id = %s` filter in every retrieval query",
+      "Enable row-level security on `chunks` with a policy that compares `tenant_id` to a session setting",
+      "Tell the chat model in the system prompt to ignore chunks that belong to other customers",
+      "Raise `hnsw.ef_search` so that each search returns enough candidates from the right tenant",
+      "Prepend the tenant's name to each chunk's text before embedding so that vectors cluster by tenant"
+    ],
+    "correct": [
+      0,
+      1
+    ],
+    "explanation": "A **parameterised tenant filter** on every query restricts retrieval to the customer's chunks, and **row-level security** adds a second guard in the database that applies even when a code path forgets the filter (with the app connecting as a role that doesn't own the table).\n\n- A prompt instruction is not a security control; the other tenant's text has already been retrieved.\n- `ef_search` tunes recall, not access.\n- Embedding the tenant name biases similarity but doesn't exclude other tenants' chunks.",
+    "references": [
+      {
+        "title": "How to enable and use pgvector on Azure Database for PostgreSQL",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/how-to-use-pgvector"
+      },
+      {
+        "title": "Generative AI with Azure Database for PostgreSQL",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/generative-ai-overview"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.2 PgBouncer transaction mode",
+    "type": "single",
+    "prompt": "An app connects through the built-in PgBouncer on port 6432 of a flexible server. After moving to PgBouncer, frequently repeated queries intermittently fail with errors saying a prepared statement does not exist. The app uses psycopg 3 with default settings. What should you do?",
+    "options": [
+      "Turn off automatic preparing with `prepare_threshold=None` in the connection arguments",
+      "Turn off TLS with `sslmode=disable` so that PgBouncer can read the statement names",
+      "Connect directly to port 5432 for every query that runs more than a few times per hour",
+      "Raise `pgbouncer.default_pool_size` so that each client keeps its own server connection"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "PgBouncer uses **transaction pooling** by default, so the next transaction may run on another server connection. Prepared statements are tied to a server connection, and psycopg 3 prepares a statement automatically after it has run a few times. Setting `prepare_threshold=None` turns that off (or confirm that your PgBouncer version and settings support prepared statements).\n\n- Disabling TLS weakens security and doesn't change pooling.\n- Bypassing PgBouncer for hot queries loses the pooling exactly where it matters most.\n- A larger pool still assigns server connections per transaction, not per client.",
+    "references": [
+      {
+        "title": "PgBouncer in Azure Database for PostgreSQL flexible server",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/concepts-pgbouncer"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.2 Entra tokens and new connections",
+    "type": "single",
+    "prompt": "A worker connects to a flexible server with Microsoft Entra authentication. At start-up, it calls `credential.get_token(...)` once, stores the token string, and uses it as the password for every new connection. After the worker has run for a while, new connections fail with authentication errors, while connections already open keep working. What should you do?",
+    "options": [
+      "Call `get_token` for each new connection and let the credential cache and renew the tokens",
+      "Increase the token's lifetime in the server's Microsoft Entra authentication settings page",
+      "Turn on PostgreSQL password authentication and switch the worker to a stored password",
+      "Set `sslmode=verify-full` so that the server accepts the stored token after it expires"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "Entra tokens are short-lived. The server checks the token only when a connection opens, so open connections keep working, but every **new** connection needs a current token. Call `get_token` for each new connection; the credential caches and renews tokens for you.\n\n- Token lifetime isn't something you raise on the server.\n- Switching to a stored password abandons the passwordless design instead of fixing the bug.\n- `sslmode` controls certificate checks, not token validity.",
+    "references": [
+      {
+        "title": "Connect with Microsoft Entra ID to Azure Database for PostgreSQL",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/how-to-configure-sign-in-azure-ad-authentication"
+      },
+      {
+        "title": "Microsoft Entra authentication with Azure Database for PostgreSQL",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/concepts-azure-ad-authentication"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.2 Scaling reads",
+    "type": "single",
+    "prompt": "A flexible server handles both document ingestion and heavy vector search traffic. Search latency rises when ingestion runs, because both compete for CPU. A few seconds of delay before new chunks become searchable is acceptable. What should you do?",
+    "options": [
+      "Add a read replica and send the search queries to it, keeping writes on the primary",
+      "Enable zone-redundant high availability and send search queries to the standby",
+      "Enable storage autogrow so that ingestion and search no longer compete for IOPS",
+      "Move the server to the Burstable tier so that CPU credits absorb ingestion peaks"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**Read replicas** are read-only copies kept up to date asynchronously. Sending search queries to a replica keeps the primary free for writes; the slight replication lag is acceptable here.\n\n- The high availability standby is not used for reads.\n- Autogrow adds storage space when the disk fills; the contention here is CPU.\n- Burstable is for light workloads, and its credits run out under sustained load.",
+    "references": [
+      {
+        "title": "Read replicas in Azure Database for PostgreSQL flexible server",
+        "url": "https://learn.microsoft.com/azure/postgresql/flexible-server/concepts-read-replicas"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.3 Eviction policies",
+    "type": "single",
+    "prompt": "An Azure Managed Redis cache holds two kinds of data: product cache entries, all written with an expiry, and user session records without an expiry that must not be removed when memory runs low. Which eviction policy should you use?",
+    "options": [
+      "`volatile-lru`, which removes only least recently used keys that have an expiry",
+      "`allkeys-lru`, which removes the least recently used keys of any kind when full",
+      "`noeviction`, which removes nothing so that every write succeeds when memory is full",
+      "`allkeys-random`, which removes random keys so that sessions are rarely the ones chosen"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "**`volatile-lru`** evicts only keys with an expiry, so the cache entries can be removed and the session records, which have none, are kept.\n\n- `allkeys-lru` can evict session records.\n- `noeviction` removes nothing, but writes fail when memory is full; it doesn't make writes succeed.\n- `allkeys-random` can still evict sessions.",
+    "references": [
+      {
+        "title": "What is Azure Managed Redis?",
+        "url": "https://learn.microsoft.com/azure/azure-cache-for-redis/managed-redis/managed-redis-overview"
+      }
+    ],
+    "exam": 2
+  },
+  {
+    "objective": "2.3 Semantic caching",
+    "type": "single",
+    "prompt": "A chatbot uses a semantic cache in Azure Managed Redis: it runs a KNN 1 query on the cache index with the COSINE distance metric and returns the cached answer when the distance is below a threshold. Users report receiving answers to questions that are related to theirs but different. What should you do?",
+    "options": [
+      "Lower the distance threshold, testing it with prompt pairs that should and shouldn't match",
+      "Raise the distance threshold so that more cached answers are reused for similar questions",
+      "Switch the index's vector algorithm from HNSW to FLAT so that the cache uses exact search",
+      "Remove the expiry from cache entries so that the index keeps more prompts to compare against"
+    ],
+    "correct": [
+      0
+    ],
+    "explanation": "With COSINE, the KNN score is a **distance**: smaller means more similar. Wrong-but-related answers mean the threshold is too loose, so **lower** it, choosing the value from your own matching and non-matching prompt pairs.\n\n- Raising the threshold accepts even more distant prompts.\n- Exact search finds the same nearest neighbour more precisely, but the problem is accepting a neighbour that is too far away.\n- Removing expiries lets cached answers outlive their facts and doesn't fix false matches.",
+    "references": [
+      {
+        "title": "What is Azure Managed Redis?",
+        "url": "https://learn.microsoft.com/azure/azure-cache-for-redis/managed-redis/managed-redis-overview"
+      },
+      {
+        "title": "Use Redis modules with Azure Managed Redis",
+        "url": "https://learn.microsoft.com/azure/azure-cache-for-redis/managed-redis/managed-redis-redis-modules"
+      }
+    ],
+    "exam": 2
+  }
+]
