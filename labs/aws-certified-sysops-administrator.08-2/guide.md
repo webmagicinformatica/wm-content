@@ -45,7 +45,7 @@ aws accessanalyzer list-findings --analyzer-arn $AA \
 
 You see one finding:
 
-```
+```text
 AWS::SQS::Queue  arn:aws:sqs:us-east-1:...:soa-lab-notifications  ACTIVE  True  sqs:SendMessage
 ```
 
