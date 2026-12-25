@@ -501,7 +501,7 @@ S.append({
           analogy="A good platform team is like a city's water utility: you don't phone them to fill a glass, you turn the tap."),
     ],
     "labs": [
-        LAB("Lab: Platform discovery: a developer journey map and a golden path charter", 2, 30,
+        LAB("Lab: Platform discovery: a developer journey map and a golden path charter", 3, 30,
             ["Interview yourself or a colleague with the guide's question list about creating and shipping a new service.",
              "Draw the developer journey from idea to production in `platform/journey.md` with each step, its wait time and its handoffs.",
              "Pick the biggest pain and write a one-page golden path charter in `platform/golden-path-charter.md`: users, problem, the path's contents, success measures and what is out of scope.",

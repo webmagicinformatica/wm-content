@@ -231,8 +231,10 @@ spec:
               requests.memory: 2Gi
               pods: "20"
 YAML
-kubectl apply -f policies/tenant-defaults.yaml
+kubectl apply -f policies/tenant-defaults.yaml || { sleep 10; kubectl apply -f policies/tenant-defaults.yaml; }
 ```
+
+Kyverno checks that it has permission to create the generated kinds when you apply the policy. The ClusterRole in the same file grants that, but Kubernetes takes a few seconds to add it to Kyverno's roles, so the first apply can be rejected with a permissions error. The command retries once after ten seconds.
 
 2. Create a tenant namespace with the label:
 

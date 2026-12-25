@@ -182,7 +182,7 @@ search    2026-Q4            38         2.9        26.2         13%         3.0
 
 Read each service against its own previous quarter, not against the other service:
 
-- **checkout** deployed twice as often in Q4, and its median lead time fell from about 155 hours to about 34, while its change fail rate also fell. Throughput and stability improved together.
+- **checkout** deployed twice as often in Q4, and its median lead time fell from about 155 hours to about 34, while its change fail rate and rework rate also fell. Most measures improved together; its failed deployment recovery time rose slightly (0.6 to 1.0 hours) and is worth watching.
 - **search** kept a similar pace and lead time, but its change fail rate rose from 5% to 13% and recovery took a little longer.
 
 ## Add rework rate

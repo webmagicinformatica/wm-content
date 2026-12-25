@@ -238,7 +238,7 @@ git commit -am "Raise team-b CPU quota" && git push
 kubectl get resourcequota team-quota -n team-b
 ```
 
-The `HARD` column shows `requests.cpu: 2`.
+The `REQUEST` column shows used and hard values, for example `requests.cpu: 50m/2`. `kubectl describe resourcequota -n team-b` shows the same as a table with `Used` and `Hard` columns.
 
 3. Delete a resource by hand and watch Argo CD put it back:
 

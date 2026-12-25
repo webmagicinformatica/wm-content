@@ -19,12 +19,17 @@ bash scripts/cluster.sh
 kubectl get pods -A | grep -v Running
 ```
 
-The second command lists anything that isn't `Running` (completed jobs are fine). Then, in a separate terminal:
+The second command lists anything that isn't `Running` (completed jobs are fine). If you reset the cluster at some point, run `bash scripts/rebuild.sh` to bring back podinfo, Prometheus, the SLO rules and the autoscaler; tools from later labs that you don't reinstall show as not installed in the review, which is fine. Then forward podinfo's port in a separate terminal, and send five minutes of traffic from another:
 
 ```bash
-kubectl run k6 -n demo --rm -i --restart=Never --quiet --image=grafana/k6 -- \
-  run --quiet -e BASE_URL=http://podinfo.demo:9898 -e DURATION=5m - < load/traffic.js
+kubectl port-forward -n demo svc/podinfo 9898:9898
 ```
+
+```bash
+bash scripts/k6.sh load/traffic.js -e DURATION=5m
+```
+
+This runs k6 in the Codespace rather than as a pod: the guardrails you enforced in the Kyverno lab require CPU and memory requests on every pod in `demo`, and a quick `kubectl run` pod has none. That's the guardrail doing its job.
 
 If you skipped a lab, that's fine: the script says when a tool isn't installed, and you score that area as **act**.
 
@@ -112,10 +117,10 @@ ls templates 2>/dev/null || echo "  no templates folder"
 echo "Catalog descriptor files: $(find catalog -name '*.yaml' 2>/dev/null | wc -l)"
 
 section "Delivery (DORA)"
-if [ -f metrics/dora.py ]; then
-  python3 metrics/dora.py
+if [ -f metrics/dora.py ] && [ -f data/deployments.csv ]; then
+  python3 metrics/dora.py data/deployments.csv data/incidents.csv
 else
-  echo "  metrics/dora.py not found"
+  echo "  metrics/dora.py or its data not found"
 fi
 EOT
 chmod +x scripts/review.sh
@@ -165,11 +170,11 @@ Scores: **healthy** (keep doing it), **watch** (fine now, at risk), **act** (fix
 ## What slows the team down
 
 ## Plan for next quarter
-| # | Action | Type | Owner role | Measure of success |
-|---|---|---|---|---|
-| 1 | | Reliability | | |
-| 2 | | Toil removal | | |
-| 3 | | Platform | | |
+| # | Action | Type | Owner role | Due | Measure of success |
+|---|---|---|---|---|---|
+| 1 | | Reliability | | | |
+| 2 | | Toil removal | | | |
+| 3 | | Platform | | | |
 EOT
 ```
 
@@ -188,12 +193,12 @@ Under **What users experience** and **What slows the team down**, write two or t
 
 ## Write the plan
 
-Pick exactly **three** actions: one reliability improvement, one toil removal and one platform improvement. Each needs an owner role and a measure of success, for example:
+Pick exactly **three** actions: one reliability improvement, one toil removal and one platform improvement. Each needs an owner role, a due date and a measure of success, for example:
 
 ```markdown
-| 1 | Add a latency SLO with a burn-rate alert, measured from a synthetic probe | Reliability | SRE on-call lead | Latency page alert fires in a NetworkChaos test |
-| 2 | Run the capacity test from CI every week instead of by hand | Toil removal | Platform team | No manual load tests in the next quarter |
-| 3 | Add the Sloth spec and runbook to the service template's skeleton | Platform | Platform team | New services ship with an SLO on day one |
+| 1 | Add a latency SLO with a burn-rate alert, measured from a synthetic probe | Reliability | SRE on-call lead | 2027-03-31 | Latency page alert fires in a NetworkChaos test |
+| 2 | Run the capacity test from CI every week instead of by hand | Toil removal | Platform team | 2027-02-28 | No manual load tests in the next quarter |
+| 3 | Add the Sloth spec and runbook to the service template's skeleton | Platform | Platform team | 2027-03-31 | New services ship with an SLO on day one |
 ```
 
 ## Reset and publish

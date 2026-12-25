@@ -31,7 +31,6 @@ kind: ClusterPolicy
 metadata:
   name: require-team-label
 spec:
-  validationFailureAction: Audit
   rules:
     - name: check-team-label
       match:
@@ -39,6 +38,7 @@ spec:
           - resources:
               kinds: [Deployment]
       validate:
+        failureAction: Audit
         message: "Add a team label. See https://docs.example.com/labels"
         pattern:
           metadata:

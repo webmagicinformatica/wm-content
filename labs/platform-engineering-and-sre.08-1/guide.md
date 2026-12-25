@@ -58,7 +58,7 @@ cd portal
 yarn start
 ```
 
-5. Open the **PORTS** tab next to the terminal. Right-click port **7007** > **Port Visibility** > **Public**, so the portal page can call the backend. Anyone with the address can reach it while the Codespace runs; you set it back at the end.
+5. Open the **PORTS** tab next to the terminal. Right-click port **7007** > **Port Visibility** > **Public**, so the portal page can call the backend. Anyone with the address can reach it while the Codespace runs, so don't share the address; you set it back at the end.
 6. In the **PORTS** tab, hover over port **3000** and select the globe icon (**Open in Browser**). If a sign-in page appears, choose to enter as a guest. You see the portal with a small sample catalog.
 
 ## Describe the lab in the catalog

@@ -1,6 +1,6 @@
 # Capstone: a reliability and platform review, and what to learn next
 
-You've learned the parts: SLOs, alerts, incident response, postmortems, golden paths, Backstage, guardrails and metrics. The capstone puts them together in one practical habit: a **reliability and platform review** of a service. Think of it as an annual health check: a few measurements, an honest conversation and a short list of changes for the year.
+You've learned the parts: SLOs, alerts, incident response, postmortems, golden paths, Backstage, guardrails and metrics. The capstone puts them together in one practical habit: a **reliability and platform review** of a service. Think of it as a regular health check: a few measurements, an honest conversation and a short list of changes for the next quarter.
 
 ## What the review covers
 
@@ -38,7 +38,7 @@ Each needs an owner and a date, and goes into the normal backlog. Review again n
 
 ## The capstone lab
 
-In the capstone lab you review your own `platform-lab` service end to end: run `scripts/review.sh` to collect the facts (SLO status, alerts, policies, Argo CD sync state, recent deployments), fill in `REVIEW.md`, and write your three actions. Then reset the lab.
+In the capstone lab you review your own `platform-lab` service end to end: run `scripts/review.sh` to collect the facts (SLO status, alerts, policies, Argo CD sync state and DORA metrics from the sample delivery data), fill in `REVIEW.md`, and write your three actions. Then reset the lab.
 
 ## Where to go next
 

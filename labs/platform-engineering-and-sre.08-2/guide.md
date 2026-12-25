@@ -12,7 +12,7 @@ Turn the golden path from your charter into a Backstage software template. The t
 
 ## Before you start
 
-Continue in your `platform-lab` Codespace from the previous lab. Start the portal (`cd portal && yarn start`), set port **7007** to **Public** in the **PORTS** tab again, and open port **3000** in the browser. Open a second terminal in the repository root for the steps below.
+Continue in your `platform-lab` Codespace from the previous lab. Start the portal (`cd portal && yarn start`), set port **7007** to **Public** in the **PORTS** tab again (don't share the address), and open port **3000** in the browser. Open a second terminal in the repository root for the steps below.
 
 ## Write the skeleton
 

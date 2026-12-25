@@ -50,7 +50,6 @@ The empty `podSelector` selects every pod in the namespace, and listing both pol
 
 A team often needs several namespaces. Tools help you treat them as one tenant:
 
-- The **Hierarchical Namespace Controller** lets child namespaces inherit RBAC and policies from a parent.
 - **Capsule** groups namespaces into a Tenant with shared quotas and rules, and lets tenant owners create their own namespaces within limits.
 - **Kyverno generate rules** create the default quota, LimitRange and NetworkPolicy automatically whenever a namespace appears.
 
