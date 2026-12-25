@@ -21,7 +21,7 @@ from google.genai import types
 from google.colab import userdata
 
 client = genai.Client(api_key=userdata.get("GEMINI_API_KEY"))
-MODEL = "gemini-flash-latest"  # check the current model list
+MODEL = "gemini-3.8-flash"  # pick a current Flash model from the Google AI Studio model list
 
 response = client.models.generate_content(
     model=MODEL,
