@@ -89,3 +89,22 @@ The 004 objective each lesson covers is in brackets (for the exam course's `exam
 | `tf-core.41` | HCP Terraform: organizations, projects and workspaces | 7 | 8a, 8c |
 | `tf-core.42` | HCP Terraform workflows: CLI-driven, VCS-driven and API-driven runs | 7 | 8a, 8d |
 | `tf-core.43` | HCP Terraform collaboration and governance: teams, variable sets, registry and policy | 7 | 8b |
+
+## Planned and written by CB46 (Terraform Associate 004 Exam Prep)
+
+Exam-only lessons for `hashicorp-certified-terraform-associate` (25 Dec 2026). They may name the 004 exam and its
+objectives; they never name a course. The course reuses all 43 `tf-core.*` lessons above, plus
+`core-iac.01`-`.03`, `core-security.06` and `core-exam.01/.02/.04/.06/.07/.08`.
+
+| Family | Owner (writes it) | Scope |
+|---|---|---|
+| `tf-assoc.*` | CB46 Terraform Associate (004) Exam Prep | the 004 exam: format, version scope, CLI review, traps, HCP Terraform extras, final review |
+
+| Key | Title | Minutes | 004 |
+|---|---|---|---|
+| `tf-assoc.01` | The Terraform Associate (004) exam: eight objectives in one hour | 5 | all |
+| `tf-assoc.02` | What the 004 exam tests: Terraform 1.12, HCP Terraform and what changed from 003 | 6 | 1c, 2a, 3a, 8a |
+| `tf-assoc.03` | HCP Terraform for the exam: integrations, run triggers, health and dynamic credentials | 7 | 8a-8d |
+| `tf-assoc.04` | The Terraform CLI for the exam: every command and flag you should know | 7 | 3, 6d, 7a, 7b |
+| `tf-assoc.05` | Exam traps across the objectives: twenty statements, true or false | 7 | all |
+| `tf-assoc.06` | Final review: one page per objective and your last week | 6 | all |
