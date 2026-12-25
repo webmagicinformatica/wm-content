@@ -1,0 +1,116 @@
+{
+  "section": "Prometheus: architecture, data model and scraping",
+  "title": "Prometheus: architecture, data model and scraping: Section Quiz",
+  "questions": [
+    {
+      "question": "An alert rule fires in Prometheus, but the server itself sends no email or chat message. Which component is meant to send notifications?",
+      "options": [
+        "Alertmanager, which receives firing alerts and routes them",
+        "The TSDB, which sends a message when a new sample crosses a limit",
+        "An exporter, which translates firing rules into email and chat messages",
+        "The Pushgateway, which forwards alerts from short-lived batch jobs"
+      ],
+      "correct_index": 0,
+      "explanation": "Prometheus decides when an alert fires and passes it to Alertmanager, which deduplicates, groups, routes and notifies."
+    },
+    {
+      "question": "Two samples have the same metric name. When do they belong to the same time series?",
+      "options": [
+        "When every label name and value is also identical",
+        "When their values have the same type and the same unit",
+        "When they were collected during the same scrape interval",
+        "When they come from targets that belong to the same job"
+      ],
+      "correct_index": 0,
+      "explanation": "A series is identified by its metric name and full set of labels. Changing any label value, such as `code`, creates a different series."
+    },
+    {
+      "question": "You need a service-wide 95th percentile latency across ten instances. Which metric type should the application expose?",
+      "options": [
+        "A summary, since quantiles computed in each client can simply be averaged",
+        "A gauge, since the latest duration from each instance covers all requests",
+        "A counter, since `rate()` on the request total gives the latency percentile",
+        "A histogram, since its buckets can be summed before the calculation"
+      ],
+      "correct_index": 3,
+      "explanation": "Histogram buckets are counters that can be added across instances and then turned into a quantile. Summary quantiles cannot be aggregated correctly."
+    },
+    {
+      "question": "In `prometheus.yml`, you want targets scraped every 15 seconds and alert rules checked every 30 seconds. Which settings do you use?",
+      "options": [
+        "`scrape_timeout: 15s` and `scrape_interval: 30s` in the job",
+        "`scrape_interval: 15s` and `evaluation_interval: 30s`",
+        "`evaluation_interval: 15s` and `scrape_interval: 30s`",
+        "`scrape_interval: 15s` and `scrape_timeout: 30s` globally"
+      ],
+      "correct_index": 1,
+      "explanation": "`scrape_interval` controls how often targets are scraped and `evaluation_interval` how often rules run. A timeout cannot be greater than its scrape interval."
+    },
+    {
+      "question": "A job is named `api` and scrapes `api-1.example.com:8080`. With no relabeling, what do the `job` and `instance` labels contain?",
+      "options": [
+        "`job` is `/metrics` and `instance` is the process id of the application",
+        "`job` is `prometheus` and `instance` is `api`, set by the server itself",
+        "`job` is `api` and `instance` is `api-1.example.com:8080`",
+        "`job` is `api-1.example.com` and `instance` is `8080` on each series"
+      ],
+      "correct_index": 2,
+      "explanation": "Prometheus attaches `job` from `job_name` and `instance` from the target's host and port."
+    },
+    {
+      "question": "A target exposes only your application's own metrics, yet Prometheus also has `up` and `scrape_duration_seconds` for it. Where do these come from?",
+      "options": [
+        "The client library adds them to the `/metrics` page of each target",
+        "The node exporter measures them for every host that runs a target",
+        "Prometheus writes them itself about every scrape",
+        "Alertmanager creates them after it has received the first alert"
+      ],
+      "correct_index": 2,
+      "explanation": "These are synthetic series that Prometheus records for each scrape, with the target's `job` and `instance` labels. The target does not need to expose them."
+    },
+    {
+      "question": "You want to skip some discovered targets so that Prometheus never scrapes them. Which setting applies, and when does it act?",
+      "options": [
+        "`relabel_configs`, which runs before the scrape",
+        "`metric_relabel_configs`, which runs before the scrape",
+        "`metric_relabel_configs`, which runs when you query",
+        "`relabel_configs`, which runs after samples are stored"
+      ],
+      "correct_index": 0,
+      "explanation": "`relabel_configs` works on targets before scraping. `metric_relabel_configs` works on the scraped samples before they are stored."
+    },
+    {
+      "question": "You edited a scrape job on a server started with `--web.enable-lifecycle`. How do you apply the change without a restart?",
+      "options": [
+        "Change the `--config.file` flag while the process is running",
+        "Send a POST request to `/-/reload`",
+        "Run `promtool check config`, which also loads the new file",
+        "Open Status > Configuration in the web UI to refresh the file"
+      ],
+      "correct_index": 1,
+      "explanation": "A POST to `/-/reload` or a `SIGHUP` signal reloads the file. `promtool` only checks it, and the Configuration page only shows what is already loaded."
+    },
+    {
+      "question": "What does the cardinality of a metric describe?",
+      "options": [
+        "The number of targets that expose a metric with that name",
+        "The number of unique series its labels produce",
+        "The number of samples that each series receives every hour",
+        "The number of characters in its name and all its label values"
+      ],
+      "correct_index": 1,
+      "explanation": "Each unique combination of label values is its own series, and each active series costs memory."
+    },
+    {
+      "question": "A developer wants to add a `user_id` label to `http_requests_total`. Why is this a bad idea?",
+      "options": [
+        "Label values must be numbers, so a user id would be rejected at scrape time",
+        "The labels are only kept in logs, so queries could never group requests by user",
+        "Counters cannot carry more than three labels before their values are dropped",
+        "It can create a new series for every user, which uses a lot of memory"
+      ],
+      "correct_index": 3,
+      "explanation": "User ids are unbounded, so series multiply and every active one costs memory whether or not it is queried. Per-user detail belongs in logs or traces."
+    }
+  ]
+}
