@@ -1,0 +1,116 @@
+{
+  "section": "Secrets in GitOps",
+  "title": "Secrets in GitOps: Section Quiz",
+  "questions": [
+    {
+      "question": "A teammate says a Secret manifest is safe to commit because its values look scrambled. What's wrong?",
+      "options": [
+        "Secret values are only scrambled when the cluster runs in a cloud",
+        "Nothing, as long as the repository is private and only the team can read it",
+        "Kubernetes rejects Secrets that came from a Git repository",
+        "Base64 is an encoding anyone can reverse"
+      ],
+      "correct_index": 3,
+      "explanation": "Base64 makes values printable, not secret: one command decodes them. And Git history keeps a committed value even after the file is deleted."
+    },
+    {
+      "question": "What is the main difference between Sealed Secrets and External Secrets Operator?",
+      "options": [
+        "There is none: both are names for the same CNCF project",
+        "ESO encrypts values in Git, while Sealed Secrets reads them from a store",
+        "Sealed Secrets keeps encrypted values in Git; ESO keeps only references",
+        "Sealed Secrets works only in the cloud, while ESO works only in local clusters"
+      ],
+      "correct_index": 2,
+      "explanation": "Sealed Secrets is encrypt-in-Git: the ciphertext travels with your manifests. ESO is reference-a-store: Git holds a pointer and the value stays in the secret store."
+    },
+    {
+      "question": "Why does the Argo CD documentation advise against plugins that inject secret values while rendering manifests?",
+      "options": [
+        "Argo CD deletes any Secret that a plugin has produced at sync",
+        "The values end up in rendered manifests Argo CD caches and can show",
+        "Rendering with a plugin always takes far longer than a normal sync of the same app",
+        "Plugins can't read values from Vault or any cloud store"
+      ],
+      "correct_index": 1,
+      "explanation": "Injected values become part of the rendered manifests, which Argo CD caches and may show in diffs. Letting an operator in the cluster create the Secret keeps plain values away from Argo CD."
+    },
+    {
+      "question": "How do kubeseal and the Sealed Secrets controller work together?",
+      "options": [
+        "kubeseal encrypts with the controller's public key; only the controller decrypts",
+        "The controller sends each plain Secret to kubeseal, which then stores it in the Git repository",
+        "Both hold the same private key so either side can decrypt",
+        "kubeseal decrypts SealedSecrets on your laptop before every sync"
+      ],
+      "correct_index": 0,
+      "explanation": "kubeseal only needs the public key to encrypt. The private key never leaves the controller, which turns each SealedSecret into a normal Secret in the cluster."
+    },
+    {
+      "question": "A SealedSecret made with the default scope is copied into another namespace. What happens?",
+      "options": [
+        "It decrypts there as well, because scopes only limit which people can read the value",
+        "The controller refuses it, because strict scope ties name and namespace",
+        "It decrypts, but the Secret is created back in the original namespace",
+        "kubeseal re-encrypts it automatically for the new namespace"
+      ],
+      "correct_index": 1,
+      "explanation": "The default strict scope binds the encrypted value to its name and namespace, so a copy can't be replayed elsewhere. namespace-wide and cluster-wide relax that."
+    },
+    {
+      "question": "The cluster running Sealed Secrets is lost. What do you need to decrypt the SealedSecrets in Git on a new cluster?",
+      "options": [
+        "A backup of the sealing keys from the old controller",
+        "Nothing: a new controller can decrypt anything sealed before",
+        "An export of every Secret from the old cluster's etcd",
+        "The kubeseal binary of the same version"
+      ],
+      "correct_index": 0,
+      "explanation": "Only the old private keys can decrypt what was sealed with them. Without a backup, a new controller creates new keys and nothing in Git can be decrypted."
+    },
+    {
+      "question": "What is the difference between a SecretStore and a ClusterSecretStore?",
+      "options": [
+        "A SecretStore serves one namespace; a ClusterSecretStore serves all",
+        "They differ only in which version of the ESO API they belong to",
+        "A ClusterSecretStore can only use the fake provider for local testing",
+        "A SecretStore holds secret values; a ClusterSecretStore holds only references to them"
+      ],
+      "correct_index": 0,
+      "explanation": "Both describe how to reach a provider. A SecretStore can be used only by ExternalSecrets in its own namespace; a ClusterSecretStore is shared by the whole cluster, so platform teams usually own it."
+    },
+    {
+      "question": "A password is rotated in the store. With refreshInterval: 1h, what happens?",
+      "options": [
+        "Argo CD commits the new password into Git",
+        "ESO updates the Secret within the hour; pods may still need a restart",
+        "The pods restart at once with the new value",
+        "Nothing happens until someone deletes the ExternalSecret and then creates it again by hand"
+      ],
+      "correct_index": 1,
+      "explanation": "ESO re-reads the store at each refresh and updates the Kubernetes Secret. Applications only see the new value when they reload it, for example after a restart."
+    },
+    {
+      "question": "A team already keeps every password in a cloud secret manager with audit logs. Which approach fits best?",
+      "options": [
+        "Sealed Secrets, sealing each value again by hand",
+        "SOPS, with the decryption key kept on one developer's laptop",
+        "Plain Secret manifests in a private repository",
+        "External Secrets Operator reading from that store"
+      ],
+      "correct_index": 3,
+      "explanation": "When a store already exists, ESO keeps rotation and auditing where they are, and Git holds no ciphertext. Sealed Secrets suits teams with no store."
+    },
+    {
+      "question": "How should External Secrets Operator authenticate to a cloud secret store?",
+      "options": [
+        "With no authentication, since the store is reached from inside the cluster",
+        "With the cluster admin's personal cloud credentials",
+        "With workload identity, so no long-lived key is stored",
+        "With a long-lived access key in a Secret, rotated each year"
+      ],
+      "correct_index": 2,
+      "explanation": "Workload identity lets the cloud trust the operator's service account, so there's no stored key to leak. Static credentials work but are the weaker choice."
+    }
+  ]
+}
