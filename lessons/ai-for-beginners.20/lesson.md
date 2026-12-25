@@ -66,7 +66,7 @@ result = get_order_status(**call.args)
 # Step 4: send the result back for the final answer
 contents.append(response.candidates[0].content)
 contents.append(types.Content(role="user", parts=[
-    types.Part.from_function_response(name=call.name, response=result)]))
+    types.Part.from_function_response(name=call.name, response={"result": result}, id=call.id)]))
 final = client.models.generate_content(model=MODEL, contents=contents, config=config)
 print(final.text)
 ```
@@ -86,7 +86,7 @@ Repeat the loop (ask, call, run, return) until the model gives a final answer, a
 
 ## Try it
 
-1. Open your Colab notebook with `GEMINI_API_KEY` in Colab Secrets and run `%pip install -q google-genai`.
+1. Open your Colab notebook with `GEMINI_API_KEY` in Colab Secrets and run `%pip install -q -U google-genai`.
 2. Paste the function and the full example, and run them.
 3. Ask about order A1002, then about an order that doesn't exist, and read each answer.
 4. Write a second tool, such as one that adds up a list of prices, and pass both tools.

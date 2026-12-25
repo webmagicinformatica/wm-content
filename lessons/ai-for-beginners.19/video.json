@@ -149,7 +149,7 @@
         "id": "e2",
         "scene": "example",
         "emo": "calm",
-        "text": "For every part, it takes the first line as the heading, and stores the source file and the heading next to the text."
+        "text": "Each time it meets a heading, it starts a new chunk, and stores the file name and the heading next to the text. It also puts the page title and heading at the start of the text, so the chunk makes sense on its own."
       },
       {
         "id": "e3",
@@ -343,10 +343,10 @@
         "template": "code",
         "title": "Split a policy by heading",
         "items": [
-          "Keeps **source** and **heading**",
+          "Keeps **file** and **heading**",
           "Prints one line per chunk"
         ],
-        "code": "import re\ndef chunk_by_heading(text, source):\n    chunks = []\n    for part in re.split(r\"\\n(?=## )\", text.strip()):\n        heading = part.splitlines()[0].lstrip(\"# \").strip()\n        chunks.append({\"source\": source, \"heading\": heading, \"text\": part.strip()})\n    return chunks\n\npolicy = \"\"\"## Annual leave\nStaff get annual leave as set out in their contract.\n## Carrying over leave\nUnused days can be carried over with manager approval.\"\"\"\n\nfor c in chunk_by_heading(policy, \"leave-policy.md\"):\n    print(c[\"source\"], \"|\", c[\"heading\"])",
+        "code": "def chunk_by_heading(file_name, text):\n    \"\"\"Split a Markdown page into one chunk per '## ' heading, with metadata.\"\"\"\n    chunks, title, heading, lines = [], \"\", None, []\n    for line in text.splitlines():\n        if line.startswith(\"# \"):\n            title = line[2:].strip()\n        elif line.startswith(\"## \"):\n            if heading:\n                chunks.append({\"file\": file_name, \"heading\": heading,\n                               \"text\": f\"{title} - {heading}\\n\" + \"\\n\".join(lines).strip()})\n            heading, lines = line[3:].strip(), []\n        elif line.strip():\n            lines.append(line)\n    if heading:\n        chunks.append({\"file\": file_name, \"heading\": heading,\n                       \"text\": f\"{title} - {heading}\\n\" + \"\\n\".join(lines).strip()})\n    return chunks\n\npolicy = \"\"\"# Leave policy\n## Annual leave\nStaff get annual leave as set out in their contract.\n## Carrying over leave\nUnused days can be carried over with manager approval.\"\"\"\n\nfor c in chunk_by_heading(\"leave-policy.md\", policy):\n    print(c[\"file\"], \"|\", c[\"heading\"])",
         "language": "python",
         "cues": [
           {

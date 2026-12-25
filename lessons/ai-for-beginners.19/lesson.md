@@ -49,29 +49,38 @@ Metadata powers **citations** ("Source: leave-policy.pdf, Carrying over leave") 
 
 ## Worked example: splitting a policy by heading
 
-This Python function splits Markdown text at each `##` heading and keeps the source and heading with every chunk:
+This Python function splits a Markdown page at each `##` heading. It keeps the file name and heading with every chunk, and starts each chunk's text with the page title and heading, so the chunk still makes sense on its own:
 
 ```python
-import re
-
-def chunk_by_heading(text, source):
-    chunks = []
-    for part in re.split(r"\n(?=## )", text.strip()):
-        heading = part.splitlines()[0].lstrip("# ").strip()
-        chunks.append({"source": source, "heading": heading, "text": part.strip()})
+def chunk_by_heading(file_name, text):
+    """Split a Markdown page into one chunk per '## ' heading, with metadata."""
+    chunks, title, heading, lines = [], "", None, []
+    for line in text.splitlines():
+        if line.startswith("# "):
+            title = line[2:].strip()
+        elif line.startswith("## "):
+            if heading:
+                chunks.append({"file": file_name, "heading": heading,
+                               "text": f"{title} - {heading}\n" + "\n".join(lines).strip()})
+            heading, lines = line[3:].strip(), []
+        elif line.strip():
+            lines.append(line)
+    if heading:
+        chunks.append({"file": file_name, "heading": heading,
+                       "text": f"{title} - {heading}\n" + "\n".join(lines).strip()})
     return chunks
 
-policy = """## Annual leave
+policy = """# Leave policy
+## Annual leave
 Staff get annual leave as set out in their contract.
-
 ## Carrying over leave
 Unused days can be carried over with manager approval."""
 
-for c in chunk_by_heading(policy, "leave-policy.md"):
-    print(c["source"], "|", c["heading"])
+for c in chunk_by_heading("leave-policy.md", policy):
+    print(c["file"], "|", c["heading"])
 ```
 
-It prints two lines: `leave-policy.md | Annual leave` and `leave-policy.md | Carrying over leave`. Each chunk is now ready to embed, and each one knows where it came from.
+It prints two lines: `leave-policy.md | Annual leave` and `leave-policy.md | Carrying over leave`. Each chunk's text starts with "Leave policy - Annual leave" or "Leave policy - Carrying over leave". Each chunk is now ready to embed, and each one knows where it came from.
 
 ## Test your chunks
 

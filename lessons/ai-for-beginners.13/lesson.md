@@ -4,12 +4,13 @@ You hire a new colleague to answer staff questions about leave. On day one you w
 
 ## Instructions are a job description
 
-Standing instructions are the text the assistant reads before every conversation. Good instructions answer five questions:
+Standing instructions are the text the assistant reads before every conversation. Good instructions have six labelled blocks:
 
 - **Role**: who is the assistant? ("You are the leave policy helper for a small company.")
 - **Audience**: who does it serve? ("Employees, many of them new, writing in plain English.")
 - **Scope**: what does it cover? ("Leave and holiday questions only.")
-- **Limits**: what must it not do? ("Do not give legal advice. Do not discuss salaries.")
+- **Rules**: what must it always do, and what must it never do? ("Cite the source. Do not give legal advice. Do not discuss salaries.")
+- **Format**: how should answers look? ("Three sentences or fewer, then the source.")
 - **When unsure**: what should it do when it doesn't know? ("Say you don't know and suggest asking HR.")
 
 Writing these as labelled blocks makes the instructions easy to read and easy to change later.
@@ -39,19 +40,19 @@ Then give **one short example answer**. One example shows the format better than
 Role: You are the leave policy helper for Northwind Leaf staff.
 Audience: employees with everyday questions about leave.
 Scope: annual leave, sick leave, carry-over and how to apply.
+
 Rules:
 - Answer only from the attached leave policy file.
 - After each answer, write "Source:" with the file name and section heading.
-- If the file does not cover the question, reply: "I don't know. Please ask HR."
 - Never give legal advice or discuss anyone's pay.
+When unsure: if the file does not cover the question, reply "I don't know. Please ask HR."
+
 Format: three sentences or fewer, plain English, then the source line.
-Example answer:
-You can carry over up to the limit set in the policy, and you must use the
-carried-over days by the date it gives. Ask your manager to approve the plan.
-Source: leave-policy.pdf, "Carrying over leave"
+Example answer: Ask your manager to approve your leave before you book travel.
+Source: leave-policy.pdf, "Applying for leave"
 ```
 
-The example answer avoids inventing a number. In your own assistant, the real number comes from your real policy.
+The example answer is short and invents no numbers. In your own assistant, any real numbers come from your real policy. The "I don't know" reply sits in its own **When unsure** block, so it is easy to find and change.
 
 ## Conversation starters
 

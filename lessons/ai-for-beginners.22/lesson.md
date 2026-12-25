@@ -34,7 +34,7 @@ Publish it where people can open it: a **public GitHub repository** with the REA
 
 ## Be honest about AI's part
 
-Say clearly what **you** built, what the **AI** did, and how you **checked** it. For example: "I wrote the instructions and test questions; the assistant drafted the answers; I checked every answer against the policy and fixed two instructions." Interviewers value judgement and checking more than a claim that you did everything by hand. Being open about AI use is also expected in many workplaces now.
+Say clearly what **you** built, what the **AI** did, and how you **checked** it. For example: "I wrote the instructions and test questions; the assistant drafted the answers; I checked every answer against the policy and fixed two instructions." Interviewers value judgement and checking more than a claim that you did everything by hand.
 
 ## Use only public or made-up data
 
@@ -50,7 +50,7 @@ Before you publish, check that no API key, password or personal data appears any
 Ravi wants to move into an operations role. His portfolio card reads:
 
 - **Problem**: a fictional tea company's staff ask the same leave questions every week.
-- **Approach**: a NotebookLM notebook over two made-up policy files, plus written instructions for a custom GPT version, compared on the same ten questions.
+- **Approach**: a NotebookLM notebook over two made-up policy files, compared with a custom GPT on the same ten questions.
 - **Demo**: a screenshot of an answer with its citation.
 - **What went wrong**: the first version answered a pay question; he added a hand-off rule.
 - **Checked**: ten test questions, two of them out of scope, all marked right after the fix.

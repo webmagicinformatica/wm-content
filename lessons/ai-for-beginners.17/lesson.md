@@ -56,7 +56,7 @@ from google import genai
 client = genai.Client(api_key=api_key)
 ```
 
-On your own computer, if the environment variable `GEMINI_API_KEY` is set, `genai.Client()` finds it on its own, so the key never appears in your code. A `.gitignore` file with this line keeps a `.env` file out of Git:
+On your own computer, if the environment variable `GEMINI_API_KEY` is set, `genai.Client()` reads it on its own, so the key never appears in your code. To keep the key in a `.env` file instead, a small package such as `python-dotenv` loads the file into the environment when your program starts (`from dotenv import load_dotenv`, then `load_dotenv()`), and `genai.Client()` then reads the variable as usual. A `.gitignore` file with this line keeps a `.env` file out of Git:
 
 ```text
 .env

@@ -71,7 +71,7 @@ You call a function you wrote the same way you call one from a package: its name
 A **package** is code someone else wrote and published. In a notebook cell, install it with `pip`, then `import` it:
 
 ```python
-%pip install -q google-genai
+%pip install -q -U google-genai
 ```
 
 ```python

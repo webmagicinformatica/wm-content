@@ -41,7 +41,7 @@ You pay per use on most APIs, based on how much text goes in and comes out. Chec
 
 You don't need to install anything to start. **Google Colab** runs Python notebooks in your browser. A notebook is a page of small code cells that you run one at a time, so you can check each step before the next. A first useful program is often fewer than twenty lines.
 
-AI assistants help here too. You can ask ChatGPT, Claude, Gemini or Copilot to explain a line of code, or to fix an error. Then you run it yourself to check.
+AI assistants help here too. You can ask ChatGPT, Claude, Gemini or Microsoft Copilot to explain a line of code, or to fix an error. Then you run it yourself to check.
 
 ## The middle path
 

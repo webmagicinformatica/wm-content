@@ -30,12 +30,13 @@ response = client.models.generate_content(
         system_instruction="You are a branding assistant. Reply with one name only.",
         temperature=0.2,
         max_output_tokens=200,
+        thinking_config=types.ThinkingConfig(thinking_level="low"),
     ),
 )
 print(response.text)
 ```
 
-Model names change every few months, so keep the name in one variable and check the provider's current model list.
+Model names change every few months, so keep the name in one variable and check the provider's current model list. Recent Gemini models think before they answer, and that thinking counts against `max_output_tokens`. Setting `thinking_level="low"` keeps the thinking short, so a 200-token cap still leaves room for the answer.
 
 ## The API has no memory
 
@@ -82,15 +83,23 @@ Output tokens usually cost more than input tokens. The response tells you the co
 
 ```python
 u = response.usage_metadata
+thinking = u.thoughts_token_count or 0
+output = (u.candidates_token_count or 0) + thinking  # thinking is billed as output
 print("input:", u.prompt_token_count)
-print("output:", u.candidates_token_count)
+print("thinking:", thinking)
+print("output, including thinking:", output)
+
+price_in = 1.0   # made-up units per million input tokens
+price_out = 4.0  # made-up units per million output tokens
+cost = u.prompt_token_count / 1_000_000 * price_in + output / 1_000_000 * price_out
+print("estimated cost in units:", cost)
 ```
 
-On thinking models, the usage block also reports thinking tokens, which are billed as output. Prices and free-tier limits change, so read them from the provider's current pricing page instead of remembering numbers.
+On thinking models, the usage block reports thinking tokens separately (`thoughts_token_count`), and they are billed as output, so add them to the output count. Prices and free-tier limits change, so read them from the provider's current pricing page instead of remembering numbers.
 
 ## Worked example: estimating a job
 
-Suppose, with made-up numbers, input costs 1 unit per million tokens and output costs 4 units. One call uses 2,000 input tokens and 500 output tokens: 2,000 × 1 / 1,000,000 + 500 × 4 / 1,000,000 = 0.004 units. If you run it for 10,000 invoices, that is about 40 units. Replace the made-up prices with the real ones from the pricing page, and you have an estimate before you spend anything.
+Suppose, with made-up numbers, input costs 1 unit per million tokens and output costs 4 units. One call uses 2,000 input tokens and 500 output tokens, thinking included: 2,000 × 1 / 1,000,000 + 500 × 4 / 1,000,000 = 0.004 units. If you run it for 10,000 invoices, that is about 40 units. Replace the made-up prices with the real ones from the pricing page, and you have an estimate before you spend anything.
 
 ## Try it
 

@@ -73,7 +73,7 @@ The form is a safe way to start, because you control every test message.
 3. Add a Text Classifier node with three categories and a sentence describing each, connected to a chat model through a credential.
 4. Connect each category's output to an Edit Fields node that sets a label.
 5. Submit five test messages and check each route in the executions list.
-6. Clean up: deactivate the workflow when you are done.
+6. Clean up: turn the workflow off when you are done (unpublish or deactivate it, depending on your n8n version).
 
 ## Common mistakes
 

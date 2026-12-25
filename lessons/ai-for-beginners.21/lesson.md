@@ -34,7 +34,29 @@ uv add "mcp[cli]"
 Then write `server.py`:
 
 ```python
-@@SERVER@@
+from mcp.server import MCPServer
+
+mcp = MCPServer("leave-helper")
+
+BALANCES = {"E001": 12, "E002": 4}
+
+
+@mcp.tool()
+def get_leave_balance(employee_id: str) -> str:
+    """Return the number of annual leave days left for an employee id such as E001."""
+    if employee_id not in BALANCES:
+        return f"Unknown employee id: {employee_id}"
+    return f"{employee_id} has {BALANCES[employee_id]} days of annual leave left."
+
+
+@mcp.resource("policy://leave")
+def leave_policy() -> str:
+    """The short leave policy text."""
+    return "Annual leave must be approved by your manager before you book travel."
+
+
+if __name__ == "__main__":
+    mcp.run()
 ```
 
 The tool checks its input: an unknown id returns a clear message instead of failing. Both the tool and the resource only read data.
