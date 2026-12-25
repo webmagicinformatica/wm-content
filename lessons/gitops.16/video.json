@@ -1,0 +1,442 @@
+{
+  "course_slug": "gitops-with-argo-cd",
+  "course_url": "https://webmagicinformatica.com/courses/gitops-with-argo-cd",
+  "lesson_title": "Logging in: local users, SSO with Dex or OIDC, and API tokens",
+  "course_title": "GitOps with Argo CD",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Logging in: local users, SSO with Dex or OIDC, and API tokens | GitOps with Argo CD",
+    "description": "How people and automation log in to Argo CD: the admin account and why to disable it, local users, single sign-on through the bundled Dex or a direct OIDC provider such as Microsoft Entra ID, and mapping identity provider groups to RBAC roles. Also covers project and account API tokens with an expiry for CI.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/gitops-with-argo-cd\n\nBrand: WebMagic Informatica\n\n#GitOps #ArgoCD #Kubernetes #WebMagicInformatica",
+    "tags": [
+      "Argo CD SSO",
+      "Argo CD Dex",
+      "Argo CD OIDC",
+      "argocd-rbac-cm",
+      "Argo CD API token",
+      "Argo CD local users",
+      "Microsoft Entra ID Argo CD",
+      "Argo CD",
+      "GitOps",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "gitops-argocd-login-sso",
+    "title": "Logging in: local users, SSO with Dex or OIDC, and API tokens",
+    "subtitle": "Company identity for people, scoped tokens for automation",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A new Argo CD has one user, admin, and the whole team shares its password. Nobody knows who pressed Sync on Friday, and the CI pipeline uses the same password."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "The fix has three parts: people log in with the company identity they already have, automation gets limited tokens, and the shared admin account is switched off."
+      },
+      {
+        "id": "w1",
+        "scene": "who",
+        "emo": "calm",
+        "text": "The admin account exists so you can set everything else up. Once single sign-on works, set admin enabled to false in the Argo CD ConfigMap."
+      },
+      {
+        "id": "w2",
+        "scene": "who",
+        "emo": "calm",
+        "text": "Local users are defined in the same ConfigMap. An account with login can use the UI, and an account with apiKey can only use tokens. They suit automation and very small teams."
+      },
+      {
+        "id": "w3",
+        "scene": "who",
+        "emo": "calm",
+        "text": "For people, use single sign-on. It's like the office badge reader: you show the badge you already have, and the doors that open depend on your team."
+      },
+      {
+        "id": "w4",
+        "scene": "who",
+        "emo": "calm",
+        "text": "And pipelines get API tokens with an expiry, never a person's password."
+      },
+      {
+        "id": "w5",
+        "scene": "who",
+        "emo": "calm",
+        "text": "Local users have no group membership, and someone must remove leavers by hand. That's why most teams keep local accounts for automation only."
+      },
+      {
+        "id": "d1",
+        "scene": "sso",
+        "emo": "calm",
+        "text": "There are two ways to connect an identity provider. Argo CD bundles Dex, an identity broker, and it can also talk OIDC directly.",
+        "say": "There are two ways to connect an identity provider. Argo CD bundles Dex, an identity broker, and it can also talk O I D C directly."
+      },
+      {
+        "id": "d2",
+        "scene": "sso",
+        "emo": "calm",
+        "text": "Dex has connectors for GitHub, GitLab, LDAP, SAML, Microsoft Entra ID and more. You configure it under dex config."
+      },
+      {
+        "id": "d3",
+        "scene": "sso",
+        "emo": "calm",
+        "text": "If your provider speaks OpenID Connect, such as Microsoft Entra ID, Okta or Keycloak, you can skip Dex and use OIDC config instead.",
+        "say": "If your provider speaks OpenID Connect, such as Microsoft Entra ID, Okta or Keycloak, you can skip Dex and use O I D C config instead."
+      },
+      {
+        "id": "d3b",
+        "scene": "sso",
+        "emo": "calm",
+        "text": "The client secret for either one doesn't go in the ConfigMap. You reference a key in the Argo CD secret instead, with a dollar sign."
+      },
+      {
+        "id": "d4",
+        "scene": "sso",
+        "emo": "calm",
+        "text": "Either way, two things matter. The provider must put the user's groups in the token, and the redirect URL must match Argo CD's own URL."
+      },
+      {
+        "id": "r1",
+        "scene": "rbac",
+        "emo": "calm",
+        "text": "Here's a worked example in the RBAC ConfigMap. Policy default gives every logged-in user the read-only role, and scopes says which token claims count as groups.",
+        "say": "Here's a worked example in the R back ConfigMap. Policy default gives every logged-in user the read-only role, and scopes says which token claims count as groups."
+      },
+      {
+        "id": "r2",
+        "scene": "rbac",
+        "emo": "calm",
+        "text": "The p lines define a role called shop dev that can view and sync applications in the shop project."
+      },
+      {
+        "id": "r3",
+        "scene": "rbac",
+        "emo": "calm",
+        "text": "The g lines map groups to roles. The shop team gets shop dev, and the platform group gets admin. With GitHub through Dex, a team appears as org colon team."
+      },
+      {
+        "id": "r4",
+        "scene": "rbac",
+        "emo": "calm",
+        "text": "Map groups rather than people. If you do name individual Dex users, since Argo CD 3.0 they're matched by the federated claims user ID claim, so older policies may need updating."
+      },
+      {
+        "id": "k1",
+        "scene": "tokens",
+        "emo": "calm",
+        "text": "Pipelines need tokens. A project role lives inside one AppProject, so here the CI role can only sync the shop project's applications."
+      },
+      {
+        "id": "k2",
+        "scene": "tokens",
+        "emo": "calm",
+        "text": "Create a token for that role with an expiry, and store it in your CI system's secret store."
+      },
+      {
+        "id": "k3",
+        "scene": "tokens",
+        "emo": "calm",
+        "text": "The other kind is an account token for a local apiKey user, such as CI bot, with permissions from the RBAC ConfigMap. Prefer project tokens, because their reach is smaller.",
+        "say": "The other kind is an account token for a local apiKey user, such as CI bot, with permissions from the R back ConfigMap. Prefer project tokens, because their reach is smaller."
+      },
+      {
+        "id": "s1",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "Now follow one login. A user opens the Argo CD UI and presses the single sign-on button, or runs argocd login with the SSO flag, which opens a browser.",
+        "say": "Now follow one login. A user opens the Argo CD UI and presses the single sign-on button, or runs argo C D login with the S S O flag, which opens a browser."
+      },
+      {
+        "id": "s2",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "Argo CD sends them to the identity provider, here Microsoft Entra ID, through OIDC.",
+        "say": "Argo CD sends them to the identity provider, here Microsoft Entra ID, through O I D C."
+      },
+      {
+        "id": "s3",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "The user signs in there, often with multi-factor authentication, and the provider returns a token that includes the user's groups."
+      },
+      {
+        "id": "s4",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "Argo CD looks the groups up in the RBAC ConfigMap, and the user gets exactly the roles their team has. Argo CD 3.7, in release candidate, also adds a device code login in beta.",
+        "say": "Argo CD looks the groups up in the R back ConfigMap, and the user gets exactly the roles their team has. Argo CD 3.7, in release candidate, also adds a device code login in beta."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. After setting up single sign-on, every user can only view, even the platform team. What's the most likely cause?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The answer is B. Without groups in the token, no g line matches, so everyone falls back to the default read-only role. Check the groups claim and the scopes setting."
+      },
+      {
+        "id": "p1",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "To recap. The admin account is for setting up, and you disable it once single sign-on works."
+      },
+      {
+        "id": "p2",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "People log in through Dex or direct OIDC, and g lines in the RBAC ConfigMap map their groups to roles.",
+        "say": "People log in through Dex or direct O I D C, and g lines in the R back ConfigMap map their groups to roles."
+      },
+      {
+        "id": "p3a",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "Policy default decides what everyone else gets, so choose read-only or nothing on purpose."
+      },
+      {
+        "id": "p3",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "Automation uses tokens with an expiry, preferably project tokens, which only reach one project."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it: list who can log in to your Argo CD today, and check whether the shared admin account is still enabled."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Logging in: local users, SSO with Dex or OIDC, and API tokens",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "who",
+        "template": "bullets",
+        "title": "Three kinds of login",
+        "items": [
+          "**admin**: for setting up, then disabled",
+          "**Local users** in `argocd-cm`",
+          "**Single sign-on** with Dex or OIDC",
+          "**API tokens** for CI and scripts"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "admin",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "Local",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "single",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "tokens",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "sso",
+        "template": "compare",
+        "title": "Dex or direct OIDC",
+        "items": [
+          "Bundled **Dex** | Direct **OIDC**",
+          "Connectors: GitHub, GitLab, LDAP, SAML | Any OpenID Connect provider",
+          "`dex.config` in `argocd-cm` | `oidc.config` in `argocd-cm`",
+          "Good for **GitHub** teams, LDAP | Good for **Entra ID**, Okta"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "Dex",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "connectors",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "OpenID",
+            "action": "show"
+          },
+          {
+            "line": "d4",
+            "keyword": "groups",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "rbac",
+        "template": "code",
+        "title": "Groups to roles",
+        "items": [
+          "`argocd-rbac-cm`",
+          "`g`: group to **role**",
+          "Map **groups**, not people"
+        ],
+        "code": "data:\n  policy.default: role:readonly\n  scopes: \"[groups, email]\"\n\n  policy.csv: |\n    p, role:shop-dev, applications, get, shop/*, allow\n    p, role:shop-dev, applications, sync, shop/*, allow\n\n    g, my-org:shop-team, role:shop-dev\n    g, my-org:platform, role:admin",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "default",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "define",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "map",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "tokens",
+        "template": "code",
+        "title": "Tokens for automation",
+        "items": [
+          "**Project** token: one project only",
+          "**Account** token: an `apiKey` user",
+          "Always set an **expiry**"
+        ],
+        "code": "argocd proj role create shop ci\nargocd proj role add-policy shop ci \\\n  --action sync --permission allow --object '*'\n\nargocd proj role create-token shop ci --expires-in 24h\n\nargocd account generate-token --account ci-bot --expires-in 24h",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "Pipelines",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "token",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "account",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "flow",
+        "template": "diagram",
+        "title": "One SSO login",
+        "items": [
+          "Browser -> Argo CD: Log in via SSO",
+          "Argo CD -> Microsoft Entra ID: OIDC",
+          "Microsoft Entra ID -> Argo CD: token with groups",
+          "Argo CD -> argocd-rbac-cm: group to role"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "presses",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "sends",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "returns",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "looks",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Every SSO user can only view, even the platform team. What is the most likely cause?",
+        "items": [
+          "Dex is not installed",
+          "The token has no groups claim",
+          "admin is still enabled",
+          "Tokens have no expiry"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "B",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Disable **admin** once SSO works",
+          "**Dex** or direct **OIDC** for people",
+          "`g` lines map **groups** to roles",
+          "**Project tokens** with expiry for CI"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "admin",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "Dex",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "Automation",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

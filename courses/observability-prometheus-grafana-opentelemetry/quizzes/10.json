@@ -1,0 +1,116 @@
+{
+  "section": "Traces with Grafana Tempo and Jaeger",
+  "title": "Traces with Grafana Tempo and Jaeger: Section Quiz",
+  "questions": [
+    {
+      "question": "Which best describes the work of a trace backend such as Tempo or Jaeger?",
+      "options": [
+        "It receives spans, groups them into traces, stores them and finds them again",
+        "It adds instrumentation to each application and creates all of the spans inside it",
+        "It scrapes each service's metrics page and draws the results on dashboards",
+        "It decides which requests each service should handle and in which order"
+      ],
+      "correct_index": 0,
+      "explanation": "Applications and agents create spans; the backend stores and searches them by trace id or by attributes."
+    },
+    {
+      "question": "You run Tempo for production traces. Where does it keep the trace data?",
+      "options": [
+        "In the Prometheus TSDB next to the metrics",
+        "In object storage, written as Parquet blocks",
+        "In an Elasticsearch cluster with full indexes",
+        "In a relational database that Grafana manages"
+      ],
+      "correct_index": 1,
+      "explanation": "Tempo needs no separate database: it writes columnar Parquet blocks to object storage, or local disk in a lab."
+    },
+    {
+      "question": "What does Tempo's optional metrics-generator do?",
+      "options": [
+        "It creates spans from metrics so that services need no instrumentation",
+        "It turns spans into span metrics and service graphs, sent to Prometheus",
+        "It compresses old blocks and deletes them when their retention has passed",
+        "It runs every TraceQL search and returns the matching traces to Grafana"
+      ],
+      "correct_index": 1,
+      "explanation": "It produces request rate, error and duration metrics plus a map of service calls. TraceQL metrics in Tempo 3 do not depend on it."
+    },
+    {
+      "question": "An old guide installs separate `jaeger-agent` and `jaeger-collector` binaries. What should you know?",
+      "options": [
+        "That is v1, and v2 replaced both with a plugin that runs inside Prometheus",
+        "That still applies, but the binaries now ship as parts of Grafana Tempo",
+        "That is v1; Jaeger v2 is built on the Collector and is configured as one",
+        "That is v2; both binaries are needed before Jaeger can accept OTLP data"
+      ],
+      "correct_index": 2,
+      "explanation": "Jaeger v1 is retired. Version 2 uses receivers, processors and exporters and accepts OTLP directly."
+    },
+    {
+      "question": "Which TraceQL query selects spans from the service named `checkout`?",
+      "options": [
+        "`{ name.service = \"checkout\" && kind = server }`",
+        "`{service_name=\"checkout\"} |= \"span\"`",
+        "`{ resource.service.name = \"checkout\" }`",
+        "`{ span.service_name = \"checkout\" }`"
+      ],
+      "correct_index": 2,
+      "explanation": "`service.name` is a resource attribute, so it takes the `resource.` scope. The `|=` line filter belongs to LogQL."
+    },
+    {
+      "question": "In `{ duration > 500ms && span.http.route = \"/cart\" }`, what are `duration` and `span.http.route`?",
+      "options": [
+        "`duration` is a resource attribute and `span.http.route` is an intrinsic",
+        "`duration` is a span attribute and `span.http.route` is a resource attribute",
+        "`duration` is a metric name and `span.http.route` is one of its series labels",
+        "`duration` is an intrinsic field and `span.http.route` is a span attribute"
+      ],
+      "correct_index": 3,
+      "explanation": "Intrinsics are built-in fields every span has, such as `duration`, `status`, `name` and `kind`. Attributes are written with a scope."
+    },
+    {
+      "question": "You want traces where a `frontend` span has a failing `payment` span anywhere beneath it, even several levels down. Which operator joins the two selectors?",
+      "options": [
+        "`&&` inside one pair of braces",
+        "`>`, the direct child operator",
+        "`~`, the shared parent operator",
+        "`>>`, the descendant operator"
+      ],
+      "correct_index": 3,
+      "explanation": "`>>` matches any depth. `>` needs a direct child, `~` means siblings, and conditions in one set of braces must hold on the same span."
+    },
+    {
+      "question": "What do you get back from `{ status = error } | rate() by (resource.service.name)`?",
+      "options": [
+        "A list of the newest failing traces, one for each service",
+        "Time series of the error span rate, one for each service",
+        "A single trace with the highest number of failing spans",
+        "The full text of the log lines written by failing services"
+      ],
+      "correct_index": 1,
+      "explanation": "TraceQL metrics turn matching spans into time series that can be graphed like Prometheus metrics."
+    },
+    {
+      "question": "A log line gives you a trace id. How do you get from it to the trace?",
+      "options": [
+        "Search for that id directly in the trace backend",
+        "Run a LogQL metric query that counts lines with the id",
+        "Query Prometheus for a series with that id as a label",
+        "Search by service name and guess the nearest duration"
+      ],
+      "correct_index": 0,
+      "explanation": "Finding a trace by id is fast and exact. Search by service and duration is for when you have no id."
+    },
+    {
+      "question": "Why does following semantic conventions make TraceQL queries reusable?",
+      "options": [
+        "Every service uses the same attribute names, so one query covers all of those",
+        "Tempo only stores attributes that appear in the conventions and drops the rest",
+        "Attribute names are replaced with numbers, which makes every search much faster",
+        "The conventions force every service to sample the same share of its requests"
+      ],
+      "correct_index": 0,
+      "explanation": "If all services send `http.response.status_code`, one condition matches them all. Mixed old and new names break that."
+    }
+  ]
+}

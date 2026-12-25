@@ -1,0 +1,116 @@
+{
+  "section": "Repositories, environments and promotion",
+  "title": "Repositories, environments and promotion: Section Quiz",
+  "questions": [
+    {
+      "question": "Why keep an app's source code and its deployment configuration in separate repositories?",
+      "options": [
+        "Git can't store YAML and source code side by side in one repository",
+        "Argo CD refuses to read any repository that also contains application source code",
+        "Config changes and code changes get their own history, access and pace",
+        "It halves the size of every container image that CI builds"
+      ],
+      "correct_index": 2,
+      "explanation": "Separating them lets deployment changes be reviewed and rolled back on their own, by the right people, without a commit to the app's code triggering builds."
+    },
+    {
+      "question": "What is a real trade-off of a single monorepo for all GitOps config?",
+      "options": [
+        "One place to see everything, but broader access and a busier history",
+        "It forces every team to use the same programming language and the same CI system",
+        "It can't hold more than one environment",
+        "It stops Argo CD from using ApplicationSets"
+      ],
+      "correct_index": 0,
+      "explanation": "A monorepo makes it easy to see and change everything together, but more people need access and every team's commits mix. Polyrepos split access at the cost of more places to look."
+    },
+    {
+      "question": "Why do many teams prefer a folder per environment over a branch per environment?",
+      "options": [
+        "Branch merges drift and are hard to compare; folders diff in one commit",
+        "Folders don't need pull requests",
+        "Folders sync faster than branches",
+        "Argo CD can't track any branch other than main, so branches never get deployed"
+      ],
+      "correct_index": 0,
+      "explanation": "With branches, environments drift through partial merges and cherry-picks. With folders on one branch, a diff between two folders shows exactly how environments differ."
+    },
+    {
+      "question": "What does promotion look like in a folder-per-environment setup?",
+      "options": [
+        "A pull request that changes the next environment's overlay",
+        "Re-running the CI pipeline with a different target cluster",
+        "Copying the running pods from staging into production",
+        "Tagging the production cluster with the new version"
+      ],
+      "correct_index": 0,
+      "explanation": "Promoting means changing the next environment's configuration, usually one image tag, in a reviewed pull request. Argo CD then deploys it like any other change."
+    },
+    {
+      "question": "Production broke after a promotion. What is the GitOps way to roll back?",
+      "options": [
+        "Delete the production Application and recreate it",
+        "Revert the promotion commit in Git and let Argo CD sync",
+        "Use kubectl rollout undo in the production namespace",
+        "Roll back from the Argo CD UI, then turn on self-heal to keep it that way"
+      ],
+      "correct_index": 1,
+      "explanation": "git revert undoes the change in Git, so Git and the cluster agree, and the rollback is recorded like any other change. kubectl or UI rollbacks leave the cluster out of step with Git."
+    },
+    {
+      "question": "What access should a CI pipeline have in a pull-based setup?",
+      "options": [
+        "The Argo CD admin password, so that it can trigger and watch syncs directly",
+        "Cluster admin, so it can fix failed deployments itself",
+        "Read-only access to the cluster and no access to Git at all",
+        "Push to the registry and write to the config repo, no cluster access"
+      ],
+      "correct_index": 3,
+      "explanation": "CI publishes images and records versions in Git. Keeping cluster credentials out of CI removes a powerful secret from the pipeline."
+    },
+    {
+      "question": "Why tag images with the commit SHA rather than reusing a tag like latest?",
+      "options": [
+        "SHA tags make images smaller",
+        "A tag that never changes always means the same image, so deploys are repeatable",
+        "Argo CD can't read tags that contain letters, so tags must be numeric commit hashes",
+        "Registries reject the latest tag"
+      ],
+      "correct_index": 1,
+      "explanation": "An immutable tag points to one build forever, so Git records exactly what runs and a rollback really goes back. A reused tag can change under you."
+    },
+    {
+      "question": "Image Updater should follow 1.4 patches but never jump to 1.5. Which setting fits?",
+      "options": [
+        "The digest strategy following the latest tag",
+        "The semver strategy with the constraint ~1.4",
+        "The alphabetical strategy with no tag filter",
+        "The newest-build strategy with no constraint"
+      ],
+      "correct_index": 1,
+      "explanation": "semver with ~1.4 allows only 1.4.x versions. digest follows one moving tag, and newest-build or alphabetical without filters could pick anything."
+    },
+    {
+      "question": "Which Image Updater write-back keeps Git the source of truth?",
+      "options": [
+        "argocd, which sets an override on the Application",
+        "Both, because the Application is stored in Git",
+        "Neither, because Image Updater only reads registries",
+        "git, which commits the new tag to the repository"
+      ],
+      "correct_index": 3,
+      "explanation": "The git method commits the change, so Git records it. The argocd method edits the Application in the cluster, and the change is lost if the Application is recreated from Git."
+    },
+    {
+      "question": "What does the Source Hydrator commit, and where?",
+      "options": [
+        "A copy of the Application, to the argocd namespace",
+        "Encrypted copies of the secrets, to a separate secrets repository",
+        "Rendered plain manifests, to the sync branch and path",
+        "The Helm chart itself, to the chart's registry"
+      ],
+      "correct_index": 2,
+      "explanation": "The hydrator renders the dry source (Helm or Kustomize) and commits the hydrated YAML to the configured branch and folder, which Argo CD then syncs from."
+    }
+  ]
+}

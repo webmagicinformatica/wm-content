@@ -1,0 +1,405 @@
+{
+  "course_slug": "gitops-with-argo-cd",
+  "course_url": "https://webmagicinformatica.com/courses/gitops-with-argo-cd",
+  "lesson_title": "Argo CD Image Updater: automatic image updates with the ImageUpdater resource",
+  "course_title": "GitOps with Argo CD",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Argo CD Image Updater: automatic image updates with the ImageUpdater resource | GitOps with Argo CD",
+    "description": "How Argo CD Image Updater 1.x watches container registries and updates Kustomize and Helm applications: the ImageUpdater custom resource, update strategies from semver to digest, tag filters, the argocd and git write-back methods and why git keeps Git the source of truth, plus registry limits and compatibility.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/gitops-with-argo-cd\n\nBrand: WebMagic Informatica\n\n#ArgoCD #GitOps #Kubernetes #WebMagicInformatica",
+    "tags": [
+      "Argo CD Image Updater",
+      "ImageUpdater CRD",
+      "Image Updater semver",
+      "Image Updater git write-back",
+      "automatic image updates Kubernetes",
+      "Argo Labs",
+      "Argo CD",
+      "GitOps",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "argocd-image-updater",
+    "title": "Argo CD Image Updater: automatic image updates with the ImageUpdater resource",
+    "subtitle": "Following new image versions without a pull request each time",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Another team publishes a new patch of their image every few days. Your dev environment should always run the newest one, but nobody wants a pull request for each."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Argo CD Image Updater watches the registry for you, and updates the application when a new version matches your rules."
+      },
+      {
+        "id": "w1",
+        "scene": "what",
+        "emo": "calm",
+        "text": "Image Updater is a controller that runs next to Argo CD, usually in the same namespace."
+      },
+      {
+        "id": "w2",
+        "scene": "what",
+        "emo": "calm",
+        "text": "It checks container registries for new tags of the images your applications use, and acts when a newer tag matches the rules."
+      },
+      {
+        "id": "w3",
+        "scene": "what",
+        "emo": "calm",
+        "text": "Since version 1.0 you configure it with an ImageUpdater custom resource. Older versions used annotations on each Application, so older guides look different."
+      },
+      {
+        "id": "w4",
+        "scene": "what",
+        "emo": "calm",
+        "text": "It works with applications rendered by Kustomize or Helm, not plain YAML folders. It's an Argo Labs project, separate from Argo CD itself."
+      },
+      {
+        "id": "c1",
+        "scene": "cr",
+        "emo": "calm",
+        "text": "Here's a small one. The write back method says how to store an update; here, argocd.",
+        "say": "Here's a small one. The write back method says how to store an update; here, argo C D."
+      },
+      {
+        "id": "c2",
+        "scene": "cr",
+        "emo": "calm",
+        "text": "Application refs select applications by a name pattern, and list the images to watch. With semver, the tag part is a constraint: one point zero point x means the newest 1.0 patch."
+      },
+      {
+        "id": "c3",
+        "scene": "cr",
+        "emo": "calm",
+        "text": "And update settings choose the strategy and filter tags, so latest is never picked."
+      },
+      {
+        "id": "s1",
+        "scene": "strategies",
+        "emo": "calm",
+        "text": "There are several strategies. Semver, the default, picks the highest version inside a range, like tilde one point four."
+      },
+      {
+        "id": "s2",
+        "scene": "strategies",
+        "emo": "calm",
+        "text": "Newest build picks the most recently built image among allowed tags, which suits commit S H A tags."
+      },
+      {
+        "id": "s3",
+        "scene": "strategies",
+        "emo": "calm",
+        "text": "Digest follows one moving tag, like stable, by watching its digest change."
+      },
+      {
+        "id": "s4",
+        "scene": "strategies",
+        "emo": "calm",
+        "text": "Alphabetical and calendar versions pick by name or by date. Whatever you choose, allow tags and ignore tags keep test builds out."
+      },
+      {
+        "id": "b1",
+        "scene": "writeback",
+        "emo": "calm",
+        "text": "Now the most important choice. The argocd method changes the Application in the cluster, as a parameter override.",
+        "say": "Now the most important choice. The argo C D method changes the Application in the cluster, as a parameter override."
+      },
+      {
+        "id": "b2",
+        "scene": "writeback",
+        "emo": "calm",
+        "text": "It's quick and needs no Git credentials. But it isn't in Git. If the Application is recreated, or an app of apps syncs it from Git, the change is lost."
+      },
+      {
+        "id": "b3",
+        "scene": "writeback",
+        "emo": "calm",
+        "text": "The git method commits the new tag to the repository, or opens a pull request for protected branches. It needs write access, and it's the GitOps choice."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's one update end to end. The team pushes a Git tag, v1.0.1, and CI builds and pushes image tag one point zero point one."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "On its next check, Image Updater finds the new tag and sees that it matches the tilde one point zero constraint."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "It sets the new image on the web dev application, and Argo CD syncs new pods. A later tag, one point one point zero, is ignored, because the constraint only allows 1.0 patches."
+      },
+      {
+        "id": "e4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Two more things to check: public registries have rate limits, and each Image Updater release supports specific Argo CD versions."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. An app of apps syncs the web dev Application from Git. Which write-back method keeps Image Updater's changes?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "B, git. The argocd method edits the Application in the cluster, and the next sync from Git puts the old version back. Committing to Git keeps it."
+      },
+      {
+        "id": "x1",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "To recap. Image Updater watches registries and updates Kustomize and Helm applications when a matching tag appears."
+      },
+      {
+        "id": "x2",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "In version 1.x you configure it with an ImageUpdater resource: app patterns, images, a strategy and tag filters."
+      },
+      {
+        "id": "x3",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "The argocd write-back is quick but not in Git; the git write-back is the GitOps choice.",
+        "say": "The argo C D write-back is quick but not in Git; the git write-back is the GitOps choice."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try pointing an ImageUpdater at a public image one patch behind its newest version, and watch it catch up."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Argo CD Image Updater: automatic image updates with the ImageUpdater resource",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "what",
+        "template": "bullets",
+        "title": "What it is",
+        "items": [
+          "A **controller** next to Argo CD",
+          "Watches **registries** for new tags",
+          "Version 1.x: the **ImageUpdater** resource",
+          "Works with **Kustomize** and **Helm** apps"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "controller",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "registries",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "ImageUpdater",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "Kustomize",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "cr",
+        "template": "code",
+        "title": "An ImageUpdater",
+        "items": [
+          "`namePattern` picks **apps**",
+          "Tag part = **constraint**"
+        ],
+        "code": "kind: ImageUpdater\nspec:\n  writeBackConfig:\n    method: argocd\n\n  applicationRefs:\n    - namePattern: \"web-dev\"\n      images:\n        - alias: web\n          imageName: ghcr.io/my-org/web:1.0.x\n\n          commonUpdateSettings:\n            updateStrategy: semver\n            ignoreTags: [\"latest\"]",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "write",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "Application",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "settings",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "strategies",
+        "template": "compare",
+        "title": "Update strategies",
+        "items": [
+          "Strategy | Picks",
+          "**semver** (default) | Highest version in a range",
+          "**newest-build** | Most recently built tag",
+          "**digest** | Newest push of one tag",
+          "**alphabetical**, **calver** | Last by name or date"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "Semver",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "Newest",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "Digest",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "Alphabetical",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "writeback",
+        "template": "compare",
+        "title": "Where the update is stored",
+        "items": [
+          "argocd write-back | git write-back",
+          "Changes the **Application** | **Commits** to Git",
+          "No Git credentials | Needs write credentials",
+          "Lost if the app is **recreated** | Git stays the **source of truth**"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "Application",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "credentials",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "commits",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "diagram",
+        "title": "Worked example",
+        "items": [
+          "Git tag v1.0.1 -> CI pushes web:1.0.1",
+          "CI pushes web:1.0.1 -> Image Updater: matches ~1.0",
+          "Image Updater -> web-dev: new image -> Argo CD syncs"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "pushes",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "check",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "sets",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "An app of apps syncs the web-dev Application from Git. Which write-back keeps Image Updater's changes?",
+        "items": [
+          "argocd",
+          "git",
+          "Either one",
+          "Neither"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "git",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Watches registries, updates **apps**",
+          "Configured with an **ImageUpdater** resource",
+          "**semver** and other strategies, with tag filters",
+          "**git** write-back keeps Git the source of truth"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "registries",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "ImageUpdater",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "write",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

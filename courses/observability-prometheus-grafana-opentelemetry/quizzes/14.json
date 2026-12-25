@@ -1,0 +1,116 @@
+{
+  "section": "Observability at scale: storage, cost and cardinality",
+  "title": "Observability at scale: storage, cost and cardinality: Section Quiz",
+  "questions": [
+    {
+      "question": "Why is a single Prometheus server a poor place to keep a year of metrics from three clusters?",
+      "options": [
+        "It cannot run PromQL over any data that is older than its current head block",
+        "Its storage is local and not replicated, and it sees only its own targets",
+        "It can only store counters, so gauges and histograms are lost over time",
+        "It deletes every sample after one day, and no setting can change that limit"
+      ],
+      "correct_index": 1,
+      "explanation": "One server is limited by one disk, has no clustering and no view across servers. Remote write to a long-term store fills those gaps."
+    },
+    {
+      "question": "What does `remote_write` do?",
+      "options": [
+        "It copies scrape targets to another server so it can scrape",
+        "It uploads the whole local database to a bucket once a day",
+        "It streams ingested samples to another system as they arrive",
+        "It sends firing alerts and all of their annotations to a backend"
+      ],
+      "correct_index": 2,
+      "explanation": "Remote write sends samples, optionally filtered by `write_relabel_configs`, to a store such as Mimir or Thanos Receive."
+    },
+    {
+      "question": "An edge site only needs to scrape and forward metrics to a central store, with no local queries or rules. What fits?",
+      "options": [
+        "A Thanos Querier at the edge site",
+        "Prometheus, started with `--agent`",
+        "Prometheus with federation turned on",
+        "A Pushgateway that remote-writes out"
+      ],
+      "correct_index": 1,
+      "explanation": "Agent mode scrapes, keeps a write-ahead log and remote-writes. It does not answer queries or evaluate rules."
+    },
+    {
+      "question": "In a Thanos setup that keeps your existing Prometheus servers, what do the sidecar and the Querier do?",
+      "options": [
+        "The sidecar receives alerts from Prometheus; the Querier sends notifications",
+        "The sidecar gives one view over all servers; the Querier uploads their blocks",
+        "The sidecar scrapes the targets itself; the Querier then stores them on local disk",
+        "The sidecar uploads blocks and serves recent data; the Querier gives one view"
+      ],
+      "correct_index": 3,
+      "explanation": "A sidecar runs next to each Prometheus, and the Querier is one PromQL endpoint over sidecars and store gateways that also deduplicates HA pairs."
+    },
+    {
+      "question": "Which describes what Grafana Mimir adds behind your Prometheus servers?",
+      "options": [
+        "A scalable, multi-tenant remote write target with PromQL and object storage",
+        "A dashboard server that keeps its own copy of every panel's query result data",
+        "A scraping agent that replaces each Prometheus and keeps data in local memory",
+        "A log store that indexes labels and turns matching lines into counter metrics"
+      ],
+      "correct_index": 0,
+      "explanation": "Mimir receives remote write, stores data in object storage for long retention and is queried as a Prometheus data source."
+    },
+    {
+      "question": "Two identical Prometheus servers remote-write to a long-term store. What lets the store merge their data into one copy?",
+      "options": [
+        "A longer scrape interval on one server than on the other server",
+        "A different `job_name` for every scrape job on the second server",
+        "An external label such as `replica` that differs between the two",
+        "Federation from the first server into the second one every minute"
+      ],
+      "correct_index": 2,
+      "explanation": "The Thanos Querier deduplicates by the replica label, and Mimir's HA tracker accepts samples from one replica at a time."
+    },
+    {
+      "question": "The Prometheus bill and memory use have doubled with no new services. What is the main cost driver to look at first?",
+      "options": [
+        "The length of metric names, since each character is billed",
+        "The number of active series, set by label value combinations",
+        "The number of dashboards, each of which stores its own samples",
+        "The number of alert rules, which copy every series they read"
+      ],
+      "correct_index": 1,
+      "explanation": "Cardinality drives metrics cost. A label with raw paths or ids can multiply series without any new service."
+    },
+    {
+      "question": "Where do you look first to see which metric names have the most series?",
+      "options": [
+        "Status > TSDB status in the Prometheus UI",
+        "Status > Target health in the Prometheus UI",
+        "Status > Rule health in the Prometheus UI",
+        "The dashboard list on the Grafana home page"
+      ],
+      "correct_index": 0,
+      "explanation": "The TSDB status page lists the top metric names and labels by series. A `count by (__name__)` query over everything works too but is expensive."
+    },
+    {
+      "question": "A metric has a `request_id` label. Dropping only that label with `labeldrop` at scrape time would leave several samples with identical labels. What should you do instead?",
+      "options": [
+        "Move the `labeldrop` rule to `relabel_configs`, before the scrape",
+        "Lower the scrape interval so that the collisions happen less often",
+        "Keep the `labeldrop` rule, since Prometheus adds the values together",
+        "Drop the whole metric at scrape time and fix the label in the code"
+      ],
+      "correct_index": 3,
+      "explanation": "`labeldrop` is only safe if series stay unique, and Prometheus does not sum duplicates. `metric_relabel_configs` with `action: drop` removes the metric."
+    },
+    {
+      "question": "Trace and log volume must be cut, but incidents still need to be debuggable. Which plan is best?",
+      "options": [
+        "Drop debug and health-check lines, then sample traces while keeping errors",
+        "Turn request ids into labels so that the backend can compress them better",
+        "Delete error logs first, since they are the longest lines in most services",
+        "Keep only a random 1% of all logs and traces, including the failed requests"
+      ],
+      "correct_index": 0,
+      "explanation": "Cut noise that nobody needs, but keep failures in full. Tail sampling can keep every error and slow trace plus a share of the rest."
+    }
+  ]
+}

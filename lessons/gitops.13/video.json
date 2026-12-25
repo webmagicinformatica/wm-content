@@ -1,0 +1,454 @@
+{
+  "course_slug": "gitops-with-argo-cd",
+  "course_url": "https://webmagicinformatica.com/courses/gitops-with-argo-cd",
+  "lesson_title": "Secrets in GitOps: the options and the trade-offs",
+  "course_title": "GitOps with Argo CD",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Secrets in GitOps: the options and the trade-offs | GitOps with Argo CD",
+    "description": "Why plain Kubernetes Secrets must never go into Git, and the two families of solutions: encrypting in Git with Sealed Secrets or SOPS, or referencing a secret store with External Secrets Operator or the Secrets Store CSI Driver. Covers why Argo CD should not inject secret values itself and how to choose by rotation, auditing, recovery and the key you must protect.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/gitops-with-argo-cd\n\nBrand: WebMagic Informatica\n\n#GitOps #ArgoCD #Kubernetes #WebMagicInformatica",
+    "tags": [
+      "GitOps secrets management",
+      "Sealed Secrets vs External Secrets",
+      "SOPS KSOPS Argo CD",
+      "External Secrets Operator",
+      "Secrets Store CSI Driver",
+      "argocd-vault-plugin",
+      "Kubernetes Secrets base64",
+      "Argo CD",
+      "GitOps",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "gitops-secrets-options",
+    "title": "Secrets in GitOps: the options and the trade-offs",
+    "subtitle": "Locked boxes, cloakroom tickets and what you must back up",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your deployments now come from Git, and the application needs a database password. Someone suggests committing the Secret manifest just for now, because it looks scrambled anyway."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "That single commit is how many credential leaks start. Let's see why, and compare the four common ways to handle secrets in a GitOps workflow."
+      },
+      {
+        "id": "a1",
+        "scene": "rule",
+        "emo": "calm",
+        "text": "A Kubernetes Secret stores its values in base64. That's an encoding, not encryption. Anyone can reverse it with a single command."
+      },
+      {
+        "id": "a2",
+        "scene": "rule",
+        "emo": "calm",
+        "text": "And Git keeps history. Deleting the file in a later commit doesn't remove it from earlier commits, from every clone, or from forks."
+      },
+      {
+        "id": "a3",
+        "scene": "rule",
+        "emo": "calm",
+        "text": "So if a real credential has ever been pushed, treat it as leaked. Rotate it at the source first, then clean up the history."
+      },
+      {
+        "id": "a4",
+        "scene": "rule",
+        "emo": "calm",
+        "text": "The rule is simple. Git may hold a secret only in a form that is useless to anyone who reads it."
+      },
+      {
+        "id": "f1",
+        "scene": "families",
+        "emo": "calm",
+        "text": "There are two families of answers. Encrypting in Git is like posting a locked box. Referencing a store is like posting a cloakroom ticket."
+      },
+      {
+        "id": "f2",
+        "scene": "families",
+        "emo": "calm",
+        "text": "On the encryption side are Sealed Secrets and SOPS. On the reference side are External Secrets Operator and the Secrets Store CSI Driver.",
+        "say": "On the encryption side are Sealed Secrets and sops. On the reference side are External Secrets Operator and the Secrets Store C S I Driver."
+      },
+      {
+        "id": "f3",
+        "scene": "families",
+        "emo": "calm",
+        "text": "With encryption, the ciphertext lives in Git next to your manifests. With a reference, Git holds only a pointer, and the value stays in the store."
+      },
+      {
+        "id": "f4",
+        "scene": "families",
+        "emo": "calm",
+        "text": "Each side has one thing to protect. For encryption, it's a key. For a store, it's access to the store."
+      },
+      {
+        "id": "f5",
+        "scene": "families",
+        "emo": "calm",
+        "text": "Rotation differs too. Encrypted secrets are re-encrypted and committed again, while a store value is simply changed in the store."
+      },
+      {
+        "id": "b1",
+        "scene": "tools",
+        "emo": "calm",
+        "text": "Sealed Secrets runs a controller in the cluster that holds a private key. You encrypt with its public key and commit a SealedSecret."
+      },
+      {
+        "id": "b2",
+        "scene": "tools",
+        "emo": "calm",
+        "text": "SOPS encrypts the values inside YAML files with an age key or a cloud KMS key. Argo CD needs a decrypting tool, such as KSOPS, to read them.",
+        "say": "sops encrypts the values inside YAML files with an age key or a cloud K M S key. Argo CD needs a decrypting tool, such as K sops, to read them."
+      },
+      {
+        "id": "b3",
+        "scene": "tools",
+        "emo": "calm",
+        "text": "External Secrets Operator reads a secret from a store such as AWS Secrets Manager, Azure Key Vault or HashiCorp Vault, and writes a Kubernetes Secret."
+      },
+      {
+        "id": "b4",
+        "scene": "tools",
+        "emo": "calm",
+        "text": "The Secrets Store CSI Driver mounts secrets from the store into the pod as files, through a volume.",
+        "say": "The Secrets Store C S I Driver mounts secrets from the store into the pod as files, through a volume."
+      },
+      {
+        "id": "i1",
+        "scene": "inject",
+        "emo": "calm",
+        "text": "Some plugins, such as the Argo CD Vault plugin, swap placeholders for real values while Argo CD renders the manifests."
+      },
+      {
+        "id": "i2",
+        "scene": "inject",
+        "emo": "calm",
+        "text": "The secret values then become part of the rendered manifests, which Argo CD caches and can show in diffs to anyone allowed to view the app."
+      },
+      {
+        "id": "i3",
+        "scene": "inject",
+        "emo": "calm",
+        "text": "A change to the secret also never shows up as a change in Git. So the Argo CD documentation recommends deploying only the encrypted resource or the reference, and letting an operator in the cluster create the Secret."
+      },
+      {
+        "id": "d1",
+        "scene": "tree",
+        "emo": "calm",
+        "text": "Here's a worked example as a decision tree. The first question is whether your organisation already has a secret store."
+      },
+      {
+        "id": "d2",
+        "scene": "tree",
+        "emo": "calm",
+        "text": "Team A does. Their database passwords are already in their cloud's secret manager, so they install External Secrets Operator and commit one ExternalSecret per app."
+      },
+      {
+        "id": "d3",
+        "scene": "tree",
+        "emo": "calm",
+        "text": "If an application must read secrets as files, the CSI driver fits the same branch.",
+        "say": "If an application must read secrets as files, the C S I driver fits the same branch."
+      },
+      {
+        "id": "d4",
+        "scene": "tree",
+        "emo": "calm",
+        "text": "Team B runs one small cluster with no store. They choose Sealed Secrets, and back up the controller's keys in their password manager."
+      },
+      {
+        "id": "d5",
+        "scene": "tree",
+        "emo": "calm",
+        "text": "Teams that already use SOPS can keep it. And whatever the choice, a plain Secret in Git is never on the tree.",
+        "say": "Teams that already use sops can keep it. And whatever the choice, a plain Secret in Git is never on the tree."
+      },
+      {
+        "id": "d6",
+        "scene": "tree",
+        "emo": "calm",
+        "text": "Both teams also add a CI check that fails any pull request containing a plain Secret."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. A Secret with a real password was pushed, then deleted in the next commit. What should you do first?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The answer is B. Git history and every clone still hold the old value, so treat it as leaked and rotate it at the source. Base64 never protected it."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "To recap. Base64 is not encryption, and Git history keeps everything, so no plain secrets in Git."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "You can encrypt in Git with Sealed Secrets or SOPS, or reference a store with External Secrets Operator or the CSI driver.",
+        "say": "You can encrypt in Git with Sealed Secrets or sops, or reference a store with External Secrets Operator or the C S I driver."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "Let an operator in the cluster create Secrets instead of letting Argo CD inject values. And whichever you choose, protect and back up its key or its store access."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try this: list the secret stores your team already has, walk the decision tree, and write down the one key you would need to back up."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Secrets in GitOps: the options and the trade-offs",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "rule",
+        "template": "bullets",
+        "title": "No plain secrets in Git, ever",
+        "items": [
+          "**Base64** is encoding, not encryption",
+          "Git **history** keeps everything",
+          "Leaked once? **Rotate** at the source",
+          "Git holds only what is **useless** to a reader"
+        ],
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "base64",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "history",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "Rotate",
+            "action": "show"
+          },
+          {
+            "line": "a4",
+            "keyword": "useless",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "families",
+        "template": "compare",
+        "title": "A locked box or a cloakroom ticket",
+        "items": [
+          "Encrypt in Git | Reference from Git",
+          "**Sealed Secrets**, **SOPS** | **External Secrets Operator**, CSI driver",
+          "Ciphertext lives in Git | Only a pointer lives in Git",
+          "Protect a **key** | Protect **access** to the store",
+          "Rotate: re-encrypt, commit | Rotate: change it in the store"
+        ],
+        "cues": [
+          {
+            "line": "f2",
+            "keyword": "Sealed",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "ciphertext",
+            "action": "show"
+          },
+          {
+            "line": "f4",
+            "keyword": "protect",
+            "action": "show"
+          },
+          {
+            "line": "f5",
+            "keyword": "Rotation",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "tools",
+        "template": "bullets",
+        "title": "Four tools, one sentence each",
+        "items": [
+          "**Sealed Secrets**: controller holds the private key",
+          "**SOPS**: age or KMS key; needs **KSOPS** or a plugin",
+          "**External Secrets Operator**: copies from a store",
+          "**CSI driver**: mounts secrets as files"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "controller",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "SOPS",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "store",
+            "action": "show"
+          },
+          {
+            "line": "b4",
+            "keyword": "mounts",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "inject",
+        "template": "bullets",
+        "title": "Why Argo CD shouldn't inject secrets",
+        "items": [
+          "Plugins put values in **rendered manifests**",
+          "Argo CD **caches** and shows those manifests",
+          "Recommended: an **operator** creates the Secret"
+        ],
+        "cues": [
+          {
+            "line": "i1",
+            "keyword": "plugins",
+            "action": "show"
+          },
+          {
+            "line": "i2",
+            "keyword": "caches",
+            "action": "show"
+          },
+          {
+            "line": "i3",
+            "keyword": "operator",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "tree",
+        "template": "diagram",
+        "title": "Choosing an option",
+        "items": [
+          "Secret store? -> External Secrets Operator: yes",
+          "Secret store? -> CSI driver: yes, app reads files",
+          "Secret store? -> Sealed Secrets: no, small team",
+          "Secret store? -> SOPS: no, already use SOPS",
+          "Plain Secret in Git: never"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "store",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "install",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "files",
+            "action": "show"
+          },
+          {
+            "line": "d4",
+            "keyword": "Sealed",
+            "action": "show"
+          },
+          {
+            "line": "d5",
+            "keyword": "SOPS",
+            "action": "show"
+          },
+          {
+            "line": "d6",
+            "keyword": "plain",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A Secret with a real password was pushed, then deleted in the next commit. What should you do first?",
+        "items": [
+          "Nothing, the file is gone",
+          "Rotate the password at its source",
+          "Re-encode the value in base64",
+          "Make the repository private"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "B",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**Base64** is not encryption; Git keeps history",
+          "Encrypt in Git or **reference** a store",
+          "Don't let Argo CD **inject** secret values",
+          "Every option has a **key** or access to protect"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "Base64",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "reference",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "inject",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,439 @@
+{
+  "course_slug": "gitops-with-argo-cd",
+  "course_url": "https://webmagicinformatica.com/courses/gitops-with-argo-cd",
+  "lesson_title": "Hardening Argo CD: least privilege, impersonation, network and source integrity",
+  "course_title": "GitOps with Argo CD",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Hardening Argo CD: least privilege, impersonation, network and source integrity",
+    "description": "Why Argo CD is a high-value target and how to harden it: least-privilege projects and roles for people, impersonation so syncs run as limited service accounts, workload identity for cluster credentials, a private API server with NetworkPolicies and repo-server mutual TLS, and signed commits with Source Integrity. Ends with keeping up with security releases.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/gitops-with-argo-cd\n\nBrand: WebMagic Informatica\n\n#GitOps #ArgoCD #KubernetesSecurity #WebMagicInformatica",
+    "tags": [
+      "Argo CD hardening",
+      "Argo CD impersonation",
+      "Argo CD RBAC least privilege",
+      "Argo CD source integrity",
+      "signed commits GitOps",
+      "Argo CD network policy",
+      "Argo CD security",
+      "GitOps",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "gitops-argocd-hardening",
+    "title": "Hardening Argo CD: least privilege, impersonation, network and source integrity",
+    "subtitle": "Strong locks for the tool that holds the master keys",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Imagine someone gets a token for your Argo CD. In a default installation, they can change every cluster it manages, usually with cluster admin rights."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Argo CD holds the master keys to the building. So it gets the strongest locks, and the shortest list of people who can borrow them."
+      },
+      {
+        "id": "a1",
+        "scene": "people",
+        "emo": "calm",
+        "text": "Start with people. Give each team an AppProject that fixes its repositories and namespaces, and roles that only reach that project."
+      },
+      {
+        "id": "a2",
+        "scene": "people",
+        "emo": "calm",
+        "text": "Don't hand out the admin role by default. Set policy default to read-only or nothing, and keep admin for the platform group."
+      },
+      {
+        "id": "a3",
+        "scene": "people",
+        "emo": "calm",
+        "text": "Grant logs and exec on purpose. Since 3.0 the logs permission is always enforced, and the web terminal, exec, is off by default."
+      },
+      {
+        "id": "a4",
+        "scene": "people",
+        "emo": "calm",
+        "text": "Anyone who can sync any app, or edit any project, can change production. Review those roles like cloud administrator roles."
+      },
+      {
+        "id": "a5",
+        "scene": "people",
+        "emo": "calm",
+        "text": "Since 3.6, rolling back can also be a separate permission from syncing. Check the upgrading notes for your version before you rely on it."
+      },
+      {
+        "id": "i1",
+        "scene": "imp",
+        "emo": "calm",
+        "text": "Next, the controller itself. By default it applies everything with its own powerful identity. Impersonation changes that, and you switch it on in the Argo CD ConfigMap."
+      },
+      {
+        "id": "i2",
+        "scene": "imp",
+        "emo": "calm",
+        "text": "Then each AppProject names a service account per destination. Here, anything synced into the shop namespace runs as shop deployer."
+      },
+      {
+        "id": "i3",
+        "scene": "imp",
+        "emo": "calm",
+        "text": "Give that account a Role with only what the shop's manifests need. If someone commits a cluster-wide resource, the sync fails instead of succeeding."
+      },
+      {
+        "id": "i3b",
+        "scene": "imp",
+        "emo": "calm",
+        "text": "Each team's deployer account is just a normal Kubernetes service account, so you can review its permissions with the tools you already use."
+      },
+      {
+        "id": "i4",
+        "scene": "imp",
+        "emo": "calm",
+        "text": "Since Argo CD 3.5, impersonation covers every API operation, not just syncs, so a delete from the UI runs as that account too."
+      },
+      {
+        "id": "n1",
+        "scene": "net",
+        "emo": "calm",
+        "text": "Cluster credentials live as Secrets in the Argo CD namespace. Where you can, use cloud workload identity for EKS, AKS or GKE, so no long-lived token is stored.",
+        "say": "Cluster credentials live as Secrets in the Argo CD namespace. Where you can, use cloud workload identity for E K S, A K S or G K E, so no long-lived token is stored."
+      },
+      {
+        "id": "n2",
+        "scene": "net",
+        "emo": "calm",
+        "text": "Keep the API server private, behind an internal ingress or a VPN, and use TLS with a real certificate."
+      },
+      {
+        "id": "n3",
+        "scene": "net",
+        "emo": "calm",
+        "text": "Apply the NetworkPolicies that ship with the install manifests, so only components that need to talk can talk."
+      },
+      {
+        "id": "n4",
+        "scene": "net",
+        "emo": "calm",
+        "text": "And since 3.5 you can turn on mutual TLS to the repo server, so only Argo CD's own components can ask it to render manifests."
+      },
+      {
+        "id": "n5",
+        "scene": "net",
+        "emo": "calm",
+        "text": "Also restrict who can read Secrets in the Argo CD namespace. A cluster Secret with a long-lived token is a key to that whole cluster."
+      },
+      {
+        "id": "f1",
+        "scene": "fort",
+        "emo": "calm",
+        "text": "Here's a worked example, as a fortress. A platform team shares one Argo CD across three teams. Identity is the gate: single sign-on, with each group mapped to a role on its own project."
+      },
+      {
+        "id": "f2",
+        "scene": "fort",
+        "emo": "calm",
+        "text": "AppProjects are the walls. Each team's project allows only its own repositories and namespaces."
+      },
+      {
+        "id": "f3",
+        "scene": "fort",
+        "emo": "calm",
+        "text": "Impersonation gives each team a limited key, a deployer service account with a namespaced Role, so a mistake stays in one room."
+      },
+      {
+        "id": "f4",
+        "scene": "fort",
+        "emo": "calm",
+        "text": "At the supply door, Source Integrity, new in 3.5, makes production projects accept only signed commits. It replaces the older GnuPG signature keys setting."
+      },
+      {
+        "id": "f5",
+        "scene": "fort",
+        "emo": "calm",
+        "text": "Around it all, network policies and a private API server act as the moat."
+      },
+      {
+        "id": "k1",
+        "scene": "keep",
+        "emo": "calm",
+        "text": "Hardening isn't a one-off. Only the latest three minor versions of Argo CD receive security patches, and a new minor version arrives about every three months."
+      },
+      {
+        "id": "k2",
+        "scene": "keep",
+        "emo": "calm",
+        "text": "Argo CD records syncs and actions as Kubernetes events on each Application, and Git records every change. Ship both to your logging system."
+      },
+      {
+        "id": "k3",
+        "scene": "keep",
+        "emo": "calm",
+        "text": "So put upgrades on a schedule, and you'll never fall outside the patched window."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. Impersonation is on, and a team commits a ClusterRole that their deployer service account isn't allowed to create. What happens?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The answer is B. The sync runs as the deployer account, so Kubernetes refuses the request and the sync fails, instead of succeeding with the controller's rights."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "To recap. Give each team a project and a role on it, and keep admin for the few who need it."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "Turn on impersonation so syncs run as limited service accounts. Keep the API server private, apply the NetworkPolicies, and prefer workload identity."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "Require signed commits where it matters, and stay on a minor version that still receives patches."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try a quick audit today: who has admin, which projects allow any repository, and is the API server reachable from the internet."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Hardening Argo CD: least privilege, impersonation, network and source integrity",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "people",
+        "template": "bullets",
+        "title": "Least privilege for people",
+        "items": [
+          "**Projects** per team, **roles** per project",
+          "No **role:admin** by default",
+          "**Logs** and **exec** only where needed",
+          "Treat it like **production admin** access"
+        ],
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "AppProject",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "admin",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "logs",
+            "action": "show"
+          },
+          {
+            "line": "a4",
+            "keyword": "production",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "imp",
+        "template": "code",
+        "title": "Impersonation: limited keys per room",
+        "items": [
+          "Sync as a **service account**",
+          "One per destination",
+          "Since 3.5: **every API operation**"
+        ],
+        "code": "# argocd-cm\ndata:\n  application.sync.impersonation.enabled: \"true\"\n\n# AppProject shop\nspec:\n  destinationServiceAccounts:\n    - server: https://kubernetes.default.svc\n      namespace: shop\n      defaultServiceAccount: shop-deployer",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "i1",
+            "keyword": "switch",
+            "action": "show"
+          },
+          {
+            "line": "i2",
+            "keyword": "AppProject",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "net",
+        "template": "bullets",
+        "title": "Credentials and network",
+        "items": [
+          "**Workload identity** for EKS, AKS, GKE",
+          "API server **private**, behind TLS",
+          "Shipped **NetworkPolicies** applied",
+          "Repo server **mutual TLS** (opt-in, 3.5)"
+        ],
+        "cues": [
+          {
+            "line": "n1",
+            "keyword": "workload",
+            "action": "show"
+          },
+          {
+            "line": "n2",
+            "keyword": "private",
+            "action": "show"
+          },
+          {
+            "line": "n3",
+            "keyword": "NetworkPolicies",
+            "action": "show"
+          },
+          {
+            "line": "n4",
+            "keyword": "mutual",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "fort",
+        "template": "diagram",
+        "title": "The fortress",
+        "items": [
+          "SSO and RBAC -> AppProjects: the gate",
+          "AppProjects -> Impersonation: walls",
+          "Impersonation -> Clusters: limited keys",
+          "Signed commits -> Git -> AppProjects",
+          "NetworkPolicies"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "gate",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "walls",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "Impersonation",
+            "action": "show"
+          },
+          {
+            "line": "f4",
+            "keyword": "supply",
+            "action": "show"
+          },
+          {
+            "line": "f5",
+            "keyword": "network",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "keep",
+        "template": "bullets",
+        "title": "Keep it that way",
+        "items": [
+          "Only the latest **three minor versions** get patches",
+          "**Events** and Git history for auditing",
+          "Upgrade on a **schedule**"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "three",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "events",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "schedule",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Impersonation is on. A team commits a ClusterRole their deployer account can't create. What happens?",
+        "items": [
+          "Argo CD creates it as the controller",
+          "The sync fails",
+          "Argo CD skips it silently",
+          "The project is deleted"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "B",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Projects and roles per team; no default **admin**",
+          "**Impersonation** for least-privilege syncs",
+          "Private API, **NetworkPolicies**, workload identity",
+          "**Signed commits** and supported versions"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "admin",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "impersonation",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "signed",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

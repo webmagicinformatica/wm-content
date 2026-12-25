@@ -1,0 +1,420 @@
+{
+  "course_slug": "gitops-with-argo-cd",
+  "course_url": "https://webmagicinformatica.com/courses/gitops-with-argo-cd",
+  "lesson_title": "Custom health checks and resource actions with Lua",
+  "course_title": "GitOps with Argo CD",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Custom health checks and resource actions with Lua | GitOps with Argo CD",
+    "description": "How to write custom health checks and resource actions in Lua for custom resources Argo CD doesn't understand. Covers the health key format in argocd-cm, returning Progressing so sync waves wait, resource actions with discovery.lua and action.lua, ignoring noisy resources, and testing scripts with argocd admin settings resource-overrides.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/gitops-with-argo-cd\n\nBrand: WebMagic Informatica\n\n#GitOps #ArgoCD #Kubernetes #WebMagicInformatica",
+    "tags": [
+      "Argo CD custom health check",
+      "Argo CD Lua",
+      "resource.customizations.health",
+      "Argo CD resource actions",
+      "custom resource health Argo CD",
+      "sync waves health",
+      "Argo CD",
+      "GitOps",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "gitops-argocd-lua-health",
+    "title": "Custom health checks and resource actions with Lua",
+    "subtitle": "Teaching Argo CD what ready means",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A team deploys a database through an operator, then the app that uses it, in two sync waves. Argo CD moves on as soon as the database exists, and the app crashes because it's still provisioning."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Argo CD simply doesn't know what ready means for a kind it has never seen. You can teach it, with a few lines of Lua."
+      },
+      {
+        "id": "g1",
+        "scene": "gap",
+        "emo": "calm",
+        "text": "Argo CD has built-in health checks for core kinds, such as Deployments and Jobs, and for many popular custom resources. Every release adds more."
+      },
+      {
+        "id": "g2",
+        "scene": "gap",
+        "emo": "calm",
+        "text": "But for a custom resource it has no check for, there's no health information, so the resource is effectively fine as soon as it exists."
+      },
+      {
+        "id": "g3",
+        "scene": "gap",
+        "emo": "calm",
+        "text": "That means sync waves and hooks that wait for health won't wait for it. A custom health check is like teaching the receptionist what ready looks like for a visitor who speaks a new language."
+      },
+      {
+        "id": "h0",
+        "scene": "health",
+        "emo": "calm",
+        "text": "A health check is a Lua script in the Argo CD ConfigMap. The key joins the API group, here example dot com, and the kind, Database, with an underscore."
+      },
+      {
+        "id": "h1",
+        "scene": "health",
+        "emo": "calm",
+        "text": "The script gets the live resource as obj, and reads its status conditions. It checks for nil first, because a brand-new resource often has no status at all."
+      },
+      {
+        "id": "h2",
+        "scene": "health",
+        "emo": "calm",
+        "text": "If nothing says ready yet, it returns Progressing with a message. That default is what makes sync waves wait correctly."
+      },
+      {
+        "id": "h3",
+        "scene": "health",
+        "emo": "calm",
+        "text": "The status must be one of Healthy, Progressing, Degraded, Suspended, Missing or Unknown. The full version in the notes also returns Degraded when the operator reports a failure."
+      },
+      {
+        "id": "h4",
+        "scene": "health",
+        "emo": "calm",
+        "text": "Conditions are the usual place operators report readiness, but some use fields such as status phase. Read the operator's documentation to know what ready looks like."
+      },
+      {
+        "id": "x1",
+        "scene": "waves",
+        "emo": "calm",
+        "text": "Here's the worked example. With the check in place, the team syncs again. The Database shows Progressing, waiting for the database."
+      },
+      {
+        "id": "x2",
+        "scene": "waves",
+        "emo": "calm",
+        "text": "Two minutes later, the operator finishes provisioning and sets the Ready condition to true, and Argo CD shows the database as Healthy."
+      },
+      {
+        "id": "x3",
+        "scene": "waves",
+        "emo": "calm",
+        "text": "Only then does the next wave deploy the application, and this time it connects first time."
+      },
+      {
+        "id": "a1",
+        "scene": "action",
+        "emo": "calm",
+        "text": "A resource action is a Lua script that changes a resource on demand, from the UI or with argocd app actions run. The discovery script lists which actions are available, and can hide them based on the resource's state.",
+        "say": "A resource action is a Lua script that changes a resource on demand, from the UI or with argo C D app actions run. The discovery script lists which actions are available, and can hide them based on the resource's state."
+      },
+      {
+        "id": "a2",
+        "scene": "action",
+        "emo": "calm",
+        "text": "Each action script returns the changed object. Here, restart sets an annotation that the operator reacts to."
+      },
+      {
+        "id": "a3",
+        "scene": "action",
+        "emo": "calm",
+        "text": "Since 3.1, actions can take parameters, such as a replica count for a scale action. And running any action needs the action permission in RBAC.",
+        "say": "Since 3.1, actions can take parameters, such as a replica count for a scale action. And running any action needs the action permission in R back."
+      },
+      {
+        "id": "i1",
+        "scene": "ignore",
+        "emo": "calm",
+        "text": "Sometimes the right answer is to leave a resource out of the app's health. The ignore healthcheck annotation does that. Since 3.2 CronJobs report health of their own, and this lets you ignore them."
+      },
+      {
+        "id": "i1b",
+        "scene": "ignore",
+        "emo": "calm",
+        "text": "Check the current documentation for which kinds and versions support the annotation before you rely on it."
+      },
+      {
+        "id": "i2",
+        "scene": "ignore",
+        "emo": "calm",
+        "text": "For kinds Argo CD shouldn't watch at all, use resource exclusions in the Argo CD ConfigMap instead."
+      },
+      {
+        "id": "e1",
+        "scene": "test",
+        "emo": "calm",
+        "text": "You can test all of this before it reaches Git. Save a live resource to a file with kubectl.",
+        "say": "You can test all of this before it reaches Git. Save a live resource to a file with cube control."
+      },
+      {
+        "id": "e2",
+        "scene": "test",
+        "emo": "calm",
+        "text": "argocd admin settings resource overrides health runs your script against that file, and prints the status and message.",
+        "say": "argo C D admin settings resource overrides health runs your script against that file, and prints the status and message."
+      },
+      {
+        "id": "e3",
+        "scene": "test",
+        "emo": "calm",
+        "text": "run action does the same for an action, and prints the changed object. Edit the saved file to try each case: not ready, failed and ready."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. Your health script returns Healthy when it can't find any conditions. What goes wrong?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The answer is B. A new resource often has no status yet, so it looks Healthy at once, and the next wave starts too early. Default to Progressing instead."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "To recap. A custom resource without a health check counts as fine as soon as it exists."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "A Lua script under the group and kind key returns a status and a message. Return Progressing while waiting, so waves wait."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "Resource actions add buttons such as restart, and the admin settings commands test both before you commit."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try saving one custom resource from your cluster and writing a health check for it, tested locally before it goes anywhere near Git."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Custom health checks and resource actions with Lua",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "gap",
+        "template": "bullets",
+        "title": "Built-in health, and its gap",
+        "items": [
+          "Built-in checks for **core kinds** and many CRDs",
+          "Unknown kind: fine **as soon as it exists**",
+          "Waves and hooks **don't wait** for it"
+        ],
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "core",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "exists",
+            "action": "show"
+          },
+          {
+            "line": "g3",
+            "keyword": "waves",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "health",
+        "template": "code",
+        "title": "A health check in argocd-cm",
+        "items": [
+          "Key: `health.<group>_<kind>`",
+          "Returns `hs`: **status** and **message**",
+          "Default to **Progressing**"
+        ],
+        "code": "-- resource.customizations.health.example.com_Database\nhs = {}\nif obj.status ~= nil and obj.status.conditions ~= nil then\n  for i, c in ipairs(obj.status.conditions) do\n    if c.type == \"Ready\" and c.status == \"True\" then\n      hs.status = \"Healthy\"; hs.message = \"Database is ready\"; return hs\n    end\n  end\nend\n\nhs.status = \"Progressing\"\nhs.message = \"Waiting for the database\"\nreturn hs",
+        "language": "lua",
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "script",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "Progressing",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "waves",
+        "template": "diagram",
+        "title": "The same sync, with the check",
+        "items": [
+          "Wave 0: Database -> Progressing: waiting",
+          "Progressing -> Healthy: Ready is True",
+          "Healthy -> Wave 1: application"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "Progressing",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "Healthy",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "wave",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "action",
+        "template": "code",
+        "title": "A resource action",
+        "items": [
+          "**discovery.lua**: which actions exist",
+          "**action.lua**: returns the changed object",
+          "Parameters since **3.1**"
+        ],
+        "code": "resource.customizations.actions.example.com_Database: |\n  discovery.lua: |\n    actions = {}\n    actions[\"restart\"] = {}\n    return actions\n\n  definitions:\n    - name: restart\n      action.lua: |\n        obj.metadata.annotations = obj.metadata.annotations or {}\n        obj.metadata.annotations[\"example.com/restartedAt\"] = os.date(\"%Y-%m-%dT%H:%M:%S\")\n        return obj",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "discovery",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "action",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "ignore",
+        "template": "bullets",
+        "title": "Leaving things out",
+        "items": [
+          "`ignore-healthcheck` annotation",
+          "**Resource exclusions** for kinds not to watch"
+        ],
+        "cues": [
+          {
+            "line": "i1",
+            "keyword": "ignore",
+            "action": "show"
+          },
+          {
+            "line": "i2",
+            "keyword": "exclusions",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "test",
+        "template": "code",
+        "title": "Test before you commit",
+        "items": [
+          "Save a **live** resource",
+          "Prints status and message",
+          "Edit the file to try each case"
+        ],
+        "code": "kubectl get database orders-db -n shop -o yaml > db.yaml\n\nargocd admin settings resource-overrides health ./db.yaml \\\n  --argocd-cm-path ./argocd-cm.yaml\n\nargocd admin settings resource-overrides run-action ./db.yaml restart \\\n  --argocd-cm-path ./argocd-cm.yaml",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "Save",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "health",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "action",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Your health script returns Healthy when it can't find conditions. What goes wrong?",
+        "items": [
+          "Argo CD rejects the script",
+          "Waves stop waiting for the resource",
+          "The resource is deleted",
+          "Sync windows close"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "B",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Unknown kinds are fine **as soon as they exist**",
+          "Lua in `argocd-cm`: `health.<group>_<kind>`",
+          "Return **Progressing** while waiting",
+          "Actions with **discovery.lua** and action.lua"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "exists",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Progressing",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "actions",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

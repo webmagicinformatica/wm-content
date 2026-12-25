@@ -1,0 +1,116 @@
+{
+  "section": "Logs with Grafana Loki",
+  "title": "Logs with Grafana Loki: Section Quiz",
+  "questions": [
+    {
+      "question": "What does Loki index?",
+      "options": [
+        "The trace id and message of every line",
+        "Every word of every log line it receives",
+        "Each JSON field found inside any line",
+        "Only the label set of every log stream"
+      ],
+      "correct_index": 3,
+      "explanation": "Loki keeps a small index of label sets and stores the text in compressed chunks, which queries then scan."
+    },
+    {
+      "question": "Lines have labels `{service_name=\"checkout\", level=\"error\"}`. What makes another line part of the same stream?",
+      "options": [
+        "It was written within the same five minute window",
+        "It has exactly the same set of labels and values",
+        "It contains the same words as the earlier lines did",
+        "It comes from any service that logs at error level"
+      ],
+      "correct_index": 1,
+      "explanation": "A stream is all lines with one unique label set. Changing any value creates a new stream."
+    },
+    {
+      "question": "A team adds `user_id` as a Loki label so that searches by user are easy. What is the main result?",
+      "options": [
+        "Faster searches for all queries, because each user gets an indexed copy",
+        "Rejected lines, because label values in Loki may only be fixed service names",
+        "A huge number of tiny streams, which bloats the index and slows every query",
+        "One larger stream per service, because Loki merges labels with many values"
+      ],
+      "correct_index": 2,
+      "explanation": "High-cardinality labels create many small streams and chunks. Keep the id in the line or in structured metadata."
+    },
+    {
+      "question": "Which field is the best fit for structured metadata?",
+      "options": [
+        "`trace_id`, which is different per request but useful to filter on",
+        "`cluster`, which every query uses to choose which streams to read",
+        "`environment`, which has a few values that people select streams by",
+        "`service_name`, which has a small fixed set of values known up front"
+      ],
+      "correct_index": 0,
+      "explanation": "Structured metadata is stored per line but not indexed, so high-cardinality fields do not create new streams. The other three are good labels."
+    },
+    {
+      "question": "You want lines containing `timeout` whose JSON field `status` is at least 500. Which query is written in the efficient order?",
+      "options": [
+        "`{service_name=\"checkout\"} | status >= 500 | json | line_format \"timeout\"`",
+        "`{service_name=\"checkout\"} | json | status >= 500 |= \"timeout\"`",
+        "`{service_name=\"checkout\"} |= \"timeout\" | json | status >= 500`",
+        "`{service_name=\"checkout\", status>=\"500\"} |= \"timeout\" | json`"
+      ],
+      "correct_index": 2,
+      "explanation": "The line filter is cheapest and goes first, then the parser, then filters on extracted fields. `status` is not a stream label and does not exist before parsing."
+    },
+    {
+      "question": "What does `| json` do in a LogQL pipeline?",
+      "options": [
+        "It converts plain text lines into JSON before Loki stores them",
+        "It extracts the fields of a JSON line so you can filter on them",
+        "It returns the query result as a JSON file for download",
+        "It indexes every JSON key so that later queries can skip most of the chunks"
+      ],
+      "correct_index": 1,
+      "explanation": "A parser works at query time. It changes nothing about what is stored or indexed."
+    },
+    {
+      "question": "You want a chart of error lines per second for each route. Which query does that?",
+      "options": [
+        "`sum by (route) (rate({service_name=\"checkout\"} |= \"error\" | json [5m]))`",
+        "`{service_name=\"checkout\"} |= \"error\" | json | line_format \"{{.route}}\"`",
+        "`sum by (route) ({service_name=\"checkout\"} |= \"error\" | json) / 300`",
+        "`rate(sum by (route) ({service_name=\"checkout\"} |= \"error\")) [5m] | json | route`"
+      ],
+      "correct_index": 0,
+      "explanation": "A range function such as `rate` turns a log query into numbers, which are then aggregated by the parsed field. Without one you only get lines."
+    },
+    {
+      "question": "A new host needs its container logs sent to Loki, and an old guide installs Promtail. What should you use?",
+      "options": [
+        "Grafana Agent, because it is the newer release of Promtail",
+        "The Pushgateway, because it accepts log lines over HTTP",
+        "Grafana Tempo, because it now collects logs and traces",
+        "Grafana Alloy, because Promtail has reached end of life"
+      ],
+      "correct_index": 3,
+      "explanation": "Alloy replaces both Promtail and Grafana Agent. The OpenTelemetry Collector is the other current route."
+    },
+    {
+      "question": "In an Alloy configuration, which component finds the running Docker containers?",
+      "options": [
+        "`loki.process`, which scans every file for new container names",
+        "`discovery.docker`, which reads them through the Docker socket",
+        "`loki.write`, which asks Loki which containers have sent logs",
+        "`loki.source.api`, which waits for each of the containers to register"
+      ],
+      "correct_index": 1,
+      "explanation": "`discovery.docker` lists containers, `discovery.relabel` sets labels and `loki.source.docker` reads their logs."
+    },
+    {
+      "question": "An OpenTelemetry Collector should send logs to Loki's native OTLP endpoint. How is the exporter set up?",
+      "options": [
+        "`otlp_http` with the endpoint `http://loki:3100/otlp`",
+        "`otlp_http` with the endpoint `http://loki:9090/api/v1/otlp`",
+        "`prometheusremotewrite` with `http://loki:3100/api/v1/write`",
+        "`otlp_grpc` with the endpoint `http://loki:12345/otlp`"
+      ],
+      "correct_index": 0,
+      "explanation": "Loki accepts OTLP over HTTP under `/otlp`. The 9090 path is Prometheus's OTLP endpoint."
+    }
+  ]
+}

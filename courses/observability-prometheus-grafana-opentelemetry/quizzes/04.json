@@ -1,0 +1,116 @@
+{
+  "section": "PromQL essentials",
+  "title": "PromQL essentials: Section Quiz",
+  "questions": [
+    {
+      "question": "Why does the Graph tab refuse to draw `up[5m]`?",
+      "options": [
+        "It is a range vector, so it has many samples per series at each step",
+        "It is a scalar, so it has no labels that a graph could use as lines",
+        "It is an instant vector, and only range vectors can be graphed there",
+        "It is a string, because the square brackets turn the values into text"
+      ],
+      "correct_index": 0,
+      "explanation": "A range query needs an instant vector or a scalar. Functions such as `rate` or `avg_over_time` reduce a range vector to one value per series."
+    },
+    {
+      "question": "Which matcher selects all 5xx status codes but no four-digit values that merely contain them?",
+      "options": [
+        "`code=~\"5\"`, because a regex also matches part of a value",
+        "`code=\"5..\"`, because equality treats the dots as wildcards",
+        "`code=~\".*5.*\"`, because it matches any value with a 5",
+        "`code=~\"5..\"`, because the whole label value must match"
+      ],
+      "correct_index": 3,
+      "explanation": "Regex matchers are fully anchored, so `5..` matches exactly three characters starting with 5. `=` compares the literal string, and `.*5.*` also matches longer values that contain a 5."
+    },
+    {
+      "question": "You write `rate(queue_length[5m])`, where `queue_length` is a gauge. What is the problem?",
+      "options": [
+        "`rate` needs an instant vector, so the query is rejected as invalid syntax",
+        "`rate` treats every drop as a counter reset, so the result is misleading",
+        "`rate` on a gauge returns the raw value unchanged, so nothing is learned",
+        "`rate` needs a window of an hour or more before a gauge can be measured"
+      ],
+      "correct_index": 1,
+      "explanation": "`rate` is for counters and needs a range with at least two samples. PromQL does not stop you using it on a gauge, but the answer is misleading."
+    },
+    {
+      "question": "An alert should fire on a sustained request rate, and a report should show how many requests arrived in the last hour. Which functions fit?",
+      "options": [
+        "`irate` for the alert and `rate` for the report",
+        "`increase` for the alert and `irate` for the report",
+        "`irate` for the alert and `resets` for the report",
+        "`rate` for the alert and `increase` for the report"
+      ],
+      "correct_index": 3,
+      "explanation": "`rate` averages over the window, which suits alerts, and `increase` gives a total over the window. `irate` uses only the last two samples, so it is jumpy."
+    },
+    {
+      "question": "Request series have `job`, `instance` and `path` labels. A `region` label may be added later. You want totals with only `instance` removed. What do you write?",
+      "options": [
+        "`sum by (instance) (rate(http_requests_total[5m]))`",
+        "`sum by (job) (rate(http_requests_total[5m]))`",
+        "`sum without (instance) (rate(http_requests_total[5m]))`",
+        "`sum without (job, path) (rate(http_requests_total[5m]))`"
+      ],
+      "correct_index": 2,
+      "explanation": "`without` removes only the listed labels and keeps the rest, including new ones. `by (job)` would silently drop `path` and `region`."
+    },
+    {
+      "question": "Which query gives the share of requests that returned a 5xx code, for each job?",
+      "options": [
+        "`sum by (job) (rate(http_requests_total{code=~\"5..\"}[5m])) / sum by (job) (rate(http_requests_total[5m]))`",
+        "`avg by (job) (rate(http_requests_total{code=~\"5..\"}[5m]) / rate(http_requests_total{code=~\"5..\"}[5m]))`",
+        "`sum by (job) (http_requests_total{code=~\"5..\"}) - sum by (job) (rate(http_requests_total{code=~\"2..\"}[5m]))`",
+        "`sum by (job) (rate(http_requests_total{code=~\"5..\"}[5m])) / sum by (job, code) (rate(http_requests_total[5m]))`"
+      ],
+      "correct_index": 0,
+      "explanation": "Aggregate the errors and all requests separately with the same labels, then divide. Averaging per-series ratios or dividing a series by itself gives a wrong answer."
+    },
+    {
+      "question": "What should the second argument of `histogram_quantile` contain for a classic latency histogram?",
+      "options": [
+        "The quantile as a whole number, such as 95 for the 95th percentile",
+        "Per-second rates of the `_bucket` series, keeping their `le` labels",
+        "The raw `_sum` series, so the function can work out the distribution",
+        "Per-second rates of the `_count` series, grouped by job and instance"
+      ],
+      "correct_index": 1,
+      "explanation": "The function takes the quantile (0 to 1) first and then bucket series that carry `le`. Rates limit the result to recent requests."
+    },
+    {
+      "question": "You run `histogram_quantile(0.95, sum by (job) (rate(http_request_duration_seconds_bucket[5m])))` and get an empty result. What is wrong?",
+      "options": [
+        "The `rate` must be applied after the `sum`, not before it",
+        "The `sum` dropped the `le` label that the function needs",
+        "The quantile must be written as 95 rather than as 0.95",
+        "The function accepts only `_sum` and `_count` series as input"
+      ],
+      "correct_index": 1,
+      "explanation": "Each bucket is identified by `le`, so it must stay in the grouping, for example `sum by (le, job)`."
+    },
+    {
+      "question": "A recording rule computes `sum by (job) (rate(http_requests_total[5m]))`. Which name follows the `level:metric:operations` convention?",
+      "options": [
+        "`http_requests_total:job:sum_over_5m`",
+        "`job_http_requests_total_rate_5m`",
+        "`job:http_requests:rate5m`",
+        "`rate5m:http_requests_total:job`"
+      ],
+      "correct_index": 2,
+      "explanation": "Level is the labels kept, the metric drops `_total` after `rate`, and the operation comes last."
+    },
+    {
+      "question": "What does `promtool test rules` do?",
+      "options": [
+        "It runs rules against made-up series and compares the results with what you expect",
+        "It measures how long each rule group takes and disables the groups that run too slowly",
+        "It only checks that a rule file is valid YAML and reports the number of rules found",
+        "It evaluates the rules on the live server and records the results as new series there"
+      ],
+      "correct_index": 0,
+      "explanation": "It is a unit test for rules, fed by input series in a test file. Syntax checking is the job of `promtool check rules`."
+    }
+  ]
+}

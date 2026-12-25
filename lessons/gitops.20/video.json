@@ -1,0 +1,473 @@
+{
+  "course_slug": "gitops-with-argo-cd",
+  "course_url": "https://webmagicinformatica.com/courses/gitops-with-argo-cd",
+  "lesson_title": "Argo CD at scale: high availability, sharding and performance",
+  "course_title": "GitOps with Argo CD",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Argo CD at scale: high availability, sharding and performance | GitOps with Argo CD",
+    "description": "How to size and tune Argo CD for many applications and clusters: the high availability manifests, controller sharding and its algorithms, status and operation processors, repo server replicas and parallelism, and watching fewer resources with exclusions, ignoreResourceUpdates and webhooks. Starts from the metrics that show where the bottleneck is.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/gitops-with-argo-cd\n\nBrand: WebMagic Informatica\n\n#GitOps #ArgoCD #Kubernetes #WebMagicInformatica",
+    "tags": [
+      "Argo CD high availability",
+      "Argo CD controller sharding",
+      "Argo CD performance tuning",
+      "Argo CD repo server",
+      "ARGOCD_CONTROLLER_REPLICAS",
+      "Argo CD resource exclusions",
+      "Argo CD",
+      "GitOps",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "gitops-argocd-at-scale",
+    "title": "Argo CD at scale: high availability, sharding and performance",
+    "subtitle": "More waiters, more cooks, and a shorter menu",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "At fifty applications, Argo CD feels instant. At two thousand across twenty clusters, syncs queue for minutes and the controller runs out of memory."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Nothing is broken. The installation is simply sized for a much smaller job. Let's look at how to measure it and which settings to change."
+      },
+      {
+        "id": "m1",
+        "scene": "measure",
+        "emo": "calm",
+        "text": "Think of a busy restaurant: more waiters for more tables, more cooks for more orders. But first, find out where the wait is. Start with the controller's work queue depth."
+      },
+      {
+        "id": "m2",
+        "scene": "measure",
+        "emo": "calm",
+        "text": "If the queue keeps growing, the controller can't keep up. Reconcile duration tells you how long each comparison takes."
+      },
+      {
+        "id": "m3",
+        "scene": "measure",
+        "emo": "calm",
+        "text": "On the repo server, pending requests show renders waiting for a free slot."
+      },
+      {
+        "id": "m4",
+        "scene": "measure",
+        "emo": "calm",
+        "text": "And watch memory, CPU and restarts for each component. Change one setting at a time, and compare."
+      },
+      {
+        "id": "h1",
+        "scene": "ha",
+        "emo": "calm",
+        "text": "For production, Argo CD publishes high availability manifests. They run several API server and repo server replicas."
+      },
+      {
+        "id": "h2",
+        "scene": "ha",
+        "emo": "calm",
+        "text": "Redis runs in a highly available setup with Sentinel, so the cache survives a pod failure."
+      },
+      {
+        "id": "h2b",
+        "scene": "ha",
+        "emo": "calm",
+        "text": "Spreading pods across nodes means the HA manifests need a cluster with several nodes. In return, losing one pod or one node no longer stops deployments.",
+        "say": "Spreading pods across nodes means the H A manifests need a cluster with several nodes. In return, losing one pod or one node no longer stops deployments."
+      },
+      {
+        "id": "h3",
+        "scene": "ha",
+        "emo": "calm",
+        "text": "And the application controller runs as a StatefulSet, which you can split into shards. That's where scaling starts."
+      },
+      {
+        "id": "k1",
+        "scene": "knobs",
+        "emo": "calm",
+        "text": "With sharding, each controller replica handles a share of the clusters. Set the replica count, and the same number in the ARGOCD controller replicas variable. The algorithm can be legacy, round-robin or consistent hashing.",
+        "say": "With sharding, each controller replica handles a share of the clusters. Set the replica count, and the same number in the argo C D controller replicas variable. The algorithm can be legacy, round-robin or consistent hashing."
+      },
+      {
+        "id": "k2",
+        "scene": "knobs",
+        "emo": "calm",
+        "text": "Inside each replica, status processors compare apps with Git, and operation processors run syncs. The documentation's example for about a thousand apps uses fifty and twenty-five."
+      },
+      {
+        "id": "k3",
+        "scene": "knobs",
+        "emo": "calm",
+        "text": "On the repo server, the parallelism limit caps concurrent renders, so heavy Helm or Kustomize renders don't exhaust its memory. Add replicas for more parallel renders."
+      },
+      {
+        "id": "k4",
+        "scene": "knobs",
+        "emo": "calm",
+        "text": "One caution: sharding splits by cluster. If one cluster holds most of your apps, extra shards help little."
+      },
+      {
+        "id": "k5",
+        "scene": "knobs",
+        "emo": "calm",
+        "text": "Treat every number here as a starting point. Check the defaults for your version in the documentation, change one value, and watch the queue again."
+      },
+      {
+        "id": "l1",
+        "scene": "less",
+        "emo": "calm",
+        "text": "The cheapest optimisation is to watch less. Resource exclusions stop Argo CD watching kinds it doesn't manage, and since 3.0 noisy kinds are excluded by default."
+      },
+      {
+        "id": "l2",
+        "scene": "less",
+        "emo": "calm",
+        "text": "ignoreResourceUpdates tells Argo CD not to reprocess an app when only fields like status change."
+      },
+      {
+        "id": "l3",
+        "scene": "less",
+        "emo": "calm",
+        "text": "The reconciliation timeout sets how often every app is re-checked without a change, and jitter spreads those checks out."
+      },
+      {
+        "id": "l4",
+        "scene": "less",
+        "emo": "calm",
+        "text": "In a monorepo, use webhooks instead of polling, and the manifest generate paths annotation, so a push only refreshes the apps whose folders changed."
+      },
+      {
+        "id": "e1",
+        "scene": "mem",
+        "emo": "calm",
+        "text": "The controller keeps every resource it watches, in every cluster, in memory. So memory grows with resources, not just applications."
+      },
+      {
+        "id": "e2",
+        "scene": "mem",
+        "emo": "calm",
+        "text": "Argo CD 3.6 reduced the controller's memory use noticeably, which is one more reason to stay current."
+      },
+      {
+        "id": "e3",
+        "scene": "mem",
+        "emo": "calm",
+        "text": "Set requests and limits from measured use with some headroom, not from a guess."
+      },
+      {
+        "id": "x1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's a worked example. A team runs two thousand apps across twenty clusters. Their metrics show the controller's queue never empties after a merge."
+      },
+      {
+        "id": "x2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "They move to the HA manifests and run four controller shards with round-robin, then raise the processors from the documented starting point.",
+        "say": "They move to the H A manifests and run four controller shards with round-robin, then raise the processors from the documented starting point."
+      },
+      {
+        "id": "x3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "The repo server also has many pending renders, so that's the second problem."
+      },
+      {
+        "id": "x4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "They run three repo servers with a parallelism limit, and add webhooks with generate paths for their monorepo. After each merge the queue now drops to near zero."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. You add three controller shards, but one cluster holds ninety percent of your applications. What happens?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The answer is B. Sharding splits work by cluster, so the shard that owns the big cluster still does most of the work. Measure before relying on it."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "To recap. Measure the work queue, reconcile time and pending renders before you change anything."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "Shard the controller across clusters and tune its processors. Add repo servers, with a parallelism limit, for heavy renders."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "And watch less, with resource exclusions, ignoreResourceUpdates and webhooks. The cheapest work is the work Argo CD never has to do."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try opening your controller's metrics today and note the work queue depth after a merge. That number is your baseline."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Argo CD at scale: high availability, sharding and performance",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "measure",
+        "template": "bullets",
+        "title": "Measure first",
+        "items": [
+          "Controller **work queue** depth",
+          "**Reconcile** duration",
+          "Repo server **pending** requests",
+          "**Memory**, CPU and restarts"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "queue",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "Reconcile",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "pending",
+            "action": "show"
+          },
+          {
+            "line": "m4",
+            "keyword": "memory",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "ha",
+        "template": "bullets",
+        "title": "High availability",
+        "items": [
+          "**HA manifests**: several API and repo servers",
+          "**Redis HA** with Sentinel",
+          "Controller as a **StatefulSet**"
+        ],
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "manifests",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "Redis",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "StatefulSet",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "knobs",
+        "template": "code",
+        "title": "The main knobs",
+        "items": [
+          "Shards: set **ARGOCD_CONTROLLER_REPLICAS**",
+          "Docs example for ~1,000 apps: **50 / 25**",
+          "Cap renders per **repo server**"
+        ],
+        "code": "# argocd-cmd-params-cm\ndata:\n  controller.sharding.algorithm: round-robin\n\n  controller.status.processors: \"50\"\n  controller.operation.processors: \"25\"\n\n  reposerver.parallelism.limit: \"10\"",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "sharding",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "processors",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "parallelism",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "less",
+        "template": "bullets",
+        "title": "Watch fewer things",
+        "items": [
+          "**Resource exclusions** (defaults since 3.0)",
+          "**ignoreResourceUpdates** for status-only changes",
+          "**Reconciliation** timeout with jitter",
+          "Monorepo: **webhooks** and generate paths"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "exclusions",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "ignoreResourceUpdates",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "reconciliation",
+            "action": "show"
+          },
+          {
+            "line": "l4",
+            "keyword": "webhooks",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "mem",
+        "template": "bullets",
+        "title": "Memory",
+        "items": [
+          "Controller caches **every watched resource**",
+          "3.6 cut controller memory **noticeably**",
+          "Limits from **measurements**, with headroom"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "resource",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "noticeably",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "measured",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "diagram",
+        "title": "Worked example",
+        "items": [
+          "Metrics -> Queue never empties",
+          "Queue never empties -> Four shards: round-robin",
+          "Metrics -> Repo renders waiting",
+          "Repo renders waiting -> Three repo servers: limit + webhooks"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "queue",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "shards",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "renders",
+            "action": "show"
+          },
+          {
+            "line": "x4",
+            "keyword": "three",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "You add three controller shards, but one cluster holds 90% of the apps. What happens?",
+        "items": [
+          "Load spreads evenly",
+          "One shard still does most work",
+          "Argo CD refuses to start",
+          "Apps move to other clusters"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "B",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**Measure** queue, reconcile time, renders",
+          "**Shards** split clusters across controllers",
+          "**Repo servers** and parallelism for renders",
+          "**Watch less** with exclusions and webhooks"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "Measure",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Shard",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "watch",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

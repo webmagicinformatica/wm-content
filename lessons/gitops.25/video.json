@@ -1,0 +1,493 @@
+{
+  "course_slug": "gitops-with-argo-cd",
+  "course_url": "https://webmagicinformatica.com/courses/gitops-with-argo-cd",
+  "lesson_title": "Troubleshooting Argo CD: OutOfSync loops, failed syncs and stuck deletions",
+  "course_title": "GitOps with Argo CD",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Troubleshooting Argo CD: OutOfSync loops, failed syncs and stuck deletions | GitOps with Argo CD",
+    "description": "How to diagnose the most common Argo CD problems from their symptoms: ComparisonError from rendering, OutOfSync loops caused by defaults, webhooks or an HPA, failed syncs, workloads stuck Progressing, deletions stuck on finalizers, and Unknown health from cluster errors. Covers the commands to run first, including argocd app diff and a hard refresh.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/gitops-with-argo-cd\n\nBrand: WebMagic Informatica\n\n#GitOps #ArgoCD #Kubernetes #WebMagicInformatica",
+    "tags": [
+      "Argo CD troubleshooting",
+      "Argo CD OutOfSync",
+      "Argo CD ComparisonError",
+      "Argo CD sync failed",
+      "Argo CD stuck deleting finalizer",
+      "argocd hard refresh",
+      "Argo CD",
+      "GitOps",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "gitops-argocd-troubleshooting",
+    "title": "Troubleshooting Argo CD: OutOfSync loops, failed syncs and stuck deletions",
+    "subtitle": "Read the chart, take the pulse, then order the right test",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Monday morning, three problems at once: a red ComparisonError, an app that flips back to OutOfSync after every sync, and one that's been Deleting since Friday."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Each has a short list of usual causes. The skill is reading the symptoms in the right order, instead of pressing buttons."
+      },
+      {
+        "id": "a1",
+        "scene": "triage",
+        "emo": "calm",
+        "text": "Troubleshooting is triage. First read the chart: argocd app get shows the conditions, such as ComparisonError, with a message, and the result of the last sync.",
+        "say": "Troubleshooting is triage. First read the chart: argo C D app get shows the conditions, such as ComparisonError, with a message, and the result of the last sync."
+      },
+      {
+        "id": "a2",
+        "scene": "triage",
+        "emo": "calm",
+        "text": "Then take the pulse: kubectl describe on the failing resource, or the events in its namespace.",
+        "say": "Then take the pulse: cube control describe on the failing resource, or the events in its namespace."
+      },
+      {
+        "id": "a3",
+        "scene": "triage",
+        "emo": "calm",
+        "text": "Then order the right test: the repo server's logs for rendering problems, and the application controller's logs for sync and comparison problems."
+      },
+      {
+        "id": "a4",
+        "scene": "triage",
+        "emo": "calm",
+        "text": "Most problems are solved at the first step, because the condition message usually names the resource and the error."
+      },
+      {
+        "id": "b1",
+        "scene": "table",
+        "emo": "calm",
+        "text": "Here's the map. A ComparisonError means the repo server can't render your source: bad YAML, a missing chart, wrong credentials or a Kustomize error."
+      },
+      {
+        "id": "b2",
+        "scene": "table",
+        "emo": "calm",
+        "text": "Reproduce it outside Argo CD with helm template or kubectl kustomize, using the same inputs, then fix the source in Git.",
+        "say": "Reproduce it outside Argo CD with helm template or cube control kustomize, using the same inputs, then fix the source in Git."
+      },
+      {
+        "id": "b3",
+        "scene": "table",
+        "emo": "calm",
+        "text": "An app that's out of sync after every successful sync means something else changes a field. argocd app diff shows you which one.",
+        "say": "An app that's out of sync after every successful sync means something else changes a field. argo C D app diff shows you which one."
+      },
+      {
+        "id": "b4",
+        "scene": "table",
+        "emo": "calm",
+        "text": "Stuck Progressing is almost always the workload: an image that can't be pulled, failing probes or a quota. Fix the workload, not Argo CD."
+      },
+      {
+        "id": "b5",
+        "scene": "table",
+        "emo": "calm",
+        "text": "And stuck deleting means finalizers are waiting for clean-up that hasn't finished."
+      },
+      {
+        "id": "l1",
+        "scene": "loop",
+        "emo": "calm",
+        "text": "Out of sync loops come from fields the cluster changes after Argo CD applies them: API defaults, a mutating webhook, or an HPA that sets replicas.",
+        "say": "Out of sync loops come from fields the cluster changes after Argo CD applies them: API defaults, a mutating webhook, or an H P A that sets replicas."
+      },
+      {
+        "id": "l2",
+        "scene": "loop",
+        "emo": "calm",
+        "text": "The best fix is the manifest. State the value the cluster will end up with, or remove a field you don't own, such as replicas when an HPA manages it.",
+        "say": "The best fix is the manifest. State the value the cluster will end up with, or remove a field you don't own, such as replicas when an H P A manages it."
+      },
+      {
+        "id": "l3",
+        "scene": "loop",
+        "emo": "calm",
+        "text": "Next, Server-Side Apply and Server-Side Diff understand field ownership and defaults. Since 3.6, apps that sync with Server-Side Apply also use Server-Side Diff."
+      },
+      {
+        "id": "l4",
+        "scene": "loop",
+        "emo": "calm",
+        "text": "And only as a last resort, ignore differences for that one specific field."
+      },
+      {
+        "id": "s1",
+        "scene": "sync",
+        "emo": "calm",
+        "text": "When a sync fails, the message usually names an invalid manifest and the API server's error."
+      },
+      {
+        "id": "s2",
+        "scene": "sync",
+        "emo": "calm",
+        "text": "If a CRD or a namespace doesn't exist yet, order resources with sync waves, use the create namespace option, or skip dry run on missing resource for custom resources whose CRD arrives in the same sync.",
+        "say": "If a C R D or a namespace doesn't exist yet, order resources with sync waves, use the create namespace option, or skip dry run on missing resource for custom resources whose C R D arrives in the same sync."
+      },
+      {
+        "id": "s3",
+        "scene": "sync",
+        "emo": "calm",
+        "text": "An RBAC refusal means the project doesn't allow that kind or destination, or the impersonated service account lacks permission.",
+        "say": "An R back refusal means the project doesn't allow that kind or destination, or the impersonated service account lacks permission."
+      },
+      {
+        "id": "s4",
+        "scene": "sync",
+        "emo": "calm",
+        "text": "And if a hook failed, such as a database migration Job, read the logs of that Job to see why."
+      },
+      {
+        "id": "c1",
+        "scene": "cmds",
+        "emo": "calm",
+        "text": "Here are the commands for the worked example. App get and app diff show the conditions and the exact field that differs."
+      },
+      {
+        "id": "c2",
+        "scene": "cmds",
+        "emo": "calm",
+        "text": "Helm template and kubectl kustomize reproduce a rendering error with the same inputs.",
+        "say": "Helm template and cube control kustomize reproduce a rendering error with the same inputs."
+      },
+      {
+        "id": "c3",
+        "scene": "cmds",
+        "emo": "calm",
+        "text": "The repo server's logs show what happened during rendering, including errors from Git and from Helm."
+      },
+      {
+        "id": "c4",
+        "scene": "cmds",
+        "emo": "calm",
+        "text": "And if the cluster is fine but Argo CD shows stale state, or health is Unknown after you've checked the cluster Secret, a hard refresh clears cached manifests and recomputes everything."
+      },
+      {
+        "id": "x1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's how Monday ended. The ComparisonError was a Helm chart version that had been removed. helm template reproduced it, and a one-line change in Git fixed it."
+      },
+      {
+        "id": "x2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "The loop was replicas in the Deployment while an HPA scaled it. Removing the field from the manifest stopped it.",
+        "say": "The loop was replicas in the Deployment while an H P A scaled it. Removing the field from the manifest stopped it."
+      },
+      {
+        "id": "x3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "The stuck deletion was a custom resource whose operator had been uninstalled first. Its finalizer could never complete, so the team reinstalled the operator, which finished the clean-up."
+      },
+      {
+        "id": "x4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "They found the blocking resource before removing anything by hand, because removing a finalizer skips the clean-up it protects."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. An app goes out of sync after every sync. The diff shows replicas, and an HPA manages that Deployment. What's the best fix?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The answer is B. The HPA owns replicas, so remove the field from the manifest. A hard refresh only clears the cache, and the loop would come straight back.",
+        "say": "The answer is B. The H P A owns replicas, so remove the field from the manifest. A hard refresh only clears the cache, and the loop would come straight back."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "To recap. Read the conditions first, then the events, then the logs of the repo server or the controller."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "A ComparisonError means render it yourself. An out of sync loop means find the changed field, and fix the manifest before you reach for ignore differences."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "And for stuck deletions, find the blocking resource before you touch a finalizer."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try breaking a test app on purpose, once for each symptom, so the messages look familiar when they appear for real."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Troubleshooting Argo CD: OutOfSync loops, failed syncs and stuck deletions",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "triage",
+        "template": "bullets",
+        "title": "Triage, every time",
+        "items": [
+          "**Conditions** and the last operation",
+          "**Events** on the failing resource",
+          "**Logs**: repo server, then controller"
+        ],
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "chart",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "pulse",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "test",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "table",
+        "template": "compare",
+        "title": "Symptom to cause",
+        "items": [
+          "Symptom | First thing to check",
+          "**ComparisonError** | Render it: helm template, kustomize",
+          "**OutOfSync loop** | `argocd app diff`",
+          "**Stuck Progressing** | The workload: pods, probes",
+          "**Stuck deleting** | Finalizers on resources"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "ComparisonError",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "diff",
+            "action": "show"
+          },
+          {
+            "line": "b4",
+            "keyword": "Progressing",
+            "action": "show"
+          },
+          {
+            "line": "b5",
+            "keyword": "finalizers",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "loop",
+        "template": "bullets",
+        "title": "The OutOfSync loop",
+        "items": [
+          "Cause: **defaults**, webhooks, an **HPA**",
+          "Best: **fix the manifest**",
+          "Then: **Server-Side Diff** (default with SSA since 3.6)",
+          "Last resort: **ignoreDifferences**"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "HPA",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "manifest",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "Server-Side",
+            "action": "show"
+          },
+          {
+            "line": "l4",
+            "keyword": "ignore",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "sync",
+        "template": "bullets",
+        "title": "When the sync itself fails",
+        "items": [
+          "**Invalid** manifest: read the API error",
+          "Missing CRD or namespace: **waves**, CreateNamespace",
+          "**RBAC**: project or impersonation refusal",
+          "A failed **hook**: read its Job's logs"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "invalid",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "waves",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "RBAC",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "hook",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "cmds",
+        "template": "code",
+        "title": "Commands to know",
+        "items": [
+          "**Conditions** and diff",
+          "Render **outside** Argo CD",
+          "**Hard refresh** clears stale cache"
+        ],
+        "code": "argocd app get shop\nargocd app diff shop\n\nhelm template shop ./chart -f values-prod.yaml\nkubectl kustomize apps/shop/overlays/prod\n\nkubectl logs -n argocd deploy/argocd-repo-server\n\nargocd app get shop --hard-refresh",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "conditions",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "reproduce",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "logs",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "hard",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "diagram",
+        "title": "Monday, solved",
+        "items": [
+          "ComparisonError -> helm template: chart version gone",
+          "OutOfSync loop -> argocd app diff: replicas vs HPA",
+          "Stuck deleting -> Finalizer: operator removed"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "helm",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "loop",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "finalizer",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "An app is OutOfSync after every sync. The diff shows replicas, and an HPA exists. Best fix?",
+        "items": [
+          "Hard refresh the app",
+          "Remove replicas from the manifest",
+          "Turn off auto-sync",
+          "Delete the HPA"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "B",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Read **conditions**, events, then logs",
+          "ComparisonError: **render** it yourself",
+          "OutOfSync loop: **fix the manifest** first",
+          "Stuck deleting: find the **blocking** resource"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "conditions",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "render",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "blocking",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

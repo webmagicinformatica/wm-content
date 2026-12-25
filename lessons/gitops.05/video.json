@@ -1,0 +1,439 @@
+{
+  "course_slug": "gitops-with-argo-cd",
+  "course_url": "https://webmagicinformatica.com/courses/gitops-with-argo-cd",
+  "lesson_title": "Config Management Plugins: rendering manifests with other tools",
+  "course_title": "GitOps with Argo CD",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Config Management Plugins: rendering manifests with other tools | GitOps with Argo CD",
+    "description": "What Argo CD renders by itself and when you need a Config Management Plugin: how a plugin runs as a repo-server sidecar with a plugin.yaml, how discovery and parameters work, what changed in 2.8, the security cost of running repository code, and rendering in CI as the alternative.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/gitops-with-argo-cd\n\nBrand: WebMagic Informatica\n\n#ArgoCD #GitOps #Kubernetes #WebMagicInformatica",
+    "tags": [
+      "Argo CD config management plugin",
+      "Argo CD CMP sidecar",
+      "ConfigManagementPlugin plugin.yaml",
+      "cdk8s Argo CD",
+      "rendered manifests pattern",
+      "Argo CD repo server",
+      "Argo CD",
+      "GitOps",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "argocd-config-management-plugins",
+    "title": "Config Management Plugins: rendering manifests with other tools",
+    "subtitle": "Teaching the repo server a new rendering tool",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A team writes its Kubernetes manifests in TypeScript with cdk8s, or generates them with a small script. Argo CD doesn't understand either one."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You can render in CI and commit the output, or teach Argo CD's repo server the new tool with a Config Management Plugin."
+      },
+      {
+        "id": "b1",
+        "scene": "builtin",
+        "emo": "calm",
+        "text": "First, what Argo CD can already do. The repo server renders directories of plain YAML or JSON."
+      },
+      {
+        "id": "b2",
+        "scene": "builtin",
+        "emo": "calm",
+        "text": "It renders Helm charts with helm template. It never runs helm install."
+      },
+      {
+        "id": "b3",
+        "scene": "builtin",
+        "emo": "calm",
+        "text": "It builds Kustomize overlays."
+      },
+      {
+        "id": "b4",
+        "scene": "builtin",
+        "emo": "calm",
+        "text": "And it evaluates Jsonnet. Anything else, such as cdk8s, Tanka, ytt or a home-made script, needs a plugin."
+      },
+      {
+        "id": "a1",
+        "scene": "arch",
+        "emo": "calm",
+        "text": "A plugin is a sidecar container added to the repo server pod. Its image holds the tool you need, like Node and cdk8s."
+      },
+      {
+        "id": "a2",
+        "scene": "arch",
+        "emo": "calm",
+        "text": "The repo server checks out the repository files as usual."
+      },
+      {
+        "id": "a3",
+        "scene": "arch",
+        "emo": "calm",
+        "text": "Then it hands them to the sidecar over a Unix socket, through a small Argo CD binary that runs as the sidecar's entrypoint."
+      },
+      {
+        "id": "a4",
+        "scene": "arch",
+        "emo": "calm",
+        "text": "The sidecar runs your command, which must print plain YAML to standard output and nothing else."
+      },
+      {
+        "id": "a5",
+        "scene": "arch",
+        "emo": "calm",
+        "text": "From there, the manifests go to the application controller like any others, to be compared and synced."
+      },
+      {
+        "id": "p1",
+        "scene": "plugin",
+        "emo": "calm",
+        "text": "The plugin is described by a file called plugin dot yaml inside the sidecar. It has a name and a version."
+      },
+      {
+        "id": "p2",
+        "scene": "plugin",
+        "emo": "calm",
+        "text": "Init runs once to prepare, such as installing dependencies. Generate prints the manifests."
+      },
+      {
+        "id": "p3",
+        "scene": "plugin",
+        "emo": "calm",
+        "text": "And discover lets the plugin claim any source automatically, here any folder that contains a cdk8s file."
+      },
+      {
+        "id": "p4",
+        "scene": "plugin",
+        "emo": "calm",
+        "text": "An Application can also name the plugin explicitly and pass variables. They arrive with an argocd env prefix.",
+        "say": "An Application can also name the plugin explicitly and pass variables. They arrive with an argo C D env prefix."
+      },
+      {
+        "id": "p5",
+        "scene": "plugin",
+        "emo": "calm",
+        "text": "Argo CD also passes standard variables, like the application's name, its namespace and the cluster's Kubernetes version, so one plugin can serve many applications."
+      },
+      {
+        "id": "p6",
+        "scene": "plugin",
+        "emo": "calm",
+        "text": "A plugin can even declare parameters. The Argo CD interface then shows them as fields, so people can see and set them without reading the plugin's code."
+      },
+      {
+        "id": "h1",
+        "scene": "history",
+        "emo": "calm",
+        "text": "A quick bit of history. Older versions configured plugins as commands in the main config map. That was removed in version 2.8."
+      },
+      {
+        "id": "h2",
+        "scene": "history",
+        "emo": "calm",
+        "text": "Today, plugins are sidecars only."
+      },
+      {
+        "id": "h3",
+        "scene": "history",
+        "emo": "calm",
+        "text": "So if a guide puts config management plugins in the config map, it's out of date."
+      },
+      {
+        "id": "c1",
+        "scene": "choice",
+        "emo": "calm",
+        "text": "Before you build a plugin, consider the alternative: render in CI and commit plain YAML. That's the rendered manifests pattern."
+      },
+      {
+        "id": "c2",
+        "scene": "choice",
+        "emo": "calm",
+        "text": "A plugin runs code from the repository inside the repo server, which can read every repository Argo CD knows. Keep its image small, pinned and reviewed."
+      },
+      {
+        "id": "c3",
+        "scene": "choice",
+        "emo": "calm",
+        "text": "Rendering in CI keeps the repo server simple, and reviewers see exactly what will be applied. The cost is an extra commit per change."
+      },
+      {
+        "id": "c4",
+        "scene": "choice",
+        "emo": "calm",
+        "text": "Argo CD's Source Hydrator automates a version of that rendered approach."
+      },
+      {
+        "id": "c5",
+        "scene": "choice",
+        "emo": "calm",
+        "text": "A worked example: a team renders manifests with a shell script and envsubst. They build a small sidecar image with that tool, add a plugin file that runs the script, and patch the repo server to include the sidecar."
+      },
+      {
+        "id": "c6",
+        "scene": "choice",
+        "emo": "calm",
+        "text": "From then on, any application whose folder contains that script renders through the plugin, and argocd app manifests shows exactly what it produced.",
+        "say": "From then on, any application whose folder contains that script renders through the plugin, and argo C D app manifests shows exactly what it produced."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. A plugin's generate command also prints progress messages to standard output. What happens?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "B. Standard output must contain only the manifests, so the extra lines break the YAML and the app shows a comparison error. Send messages to standard error instead."
+      },
+      {
+        "id": "x1",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "To recap. Argo CD renders plain YAML, Helm, Kustomize and Jsonnet itself. Anything else needs a Config Management Plugin."
+      },
+      {
+        "id": "x2",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "A plugin is a sidecar on the repo server, with a plugin file whose generate command prints only manifests."
+      },
+      {
+        "id": "x3",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "It runs repository code inside Argo CD, so keep it small, or render in CI instead."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try writing a tiny plugin whose generate command just prints one config map. Once that works, any tool can follow."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Config Management Plugins: rendering manifests with other tools",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "builtin",
+        "template": "bullets",
+        "title": "What Argo CD renders itself",
+        "items": [
+          "**Plain YAML** directories",
+          "**Helm** charts (`helm template`)",
+          "**Kustomize** overlays",
+          "**Jsonnet**; anything else needs a plugin"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "renders",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "Helm",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "Kustomize",
+            "action": "show"
+          },
+          {
+            "line": "b4",
+            "keyword": "Jsonnet",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "arch",
+        "template": "diagram",
+        "title": "A plugin is a sidecar",
+        "items": [
+          "Repository files -> Repo server",
+          "Repo server -> Plugin sidecar: Unix socket",
+          "Plugin sidecar -> YAML on stdout",
+          "YAML on stdout -> Application controller"
+        ],
+        "cues": [
+          {
+            "line": "a2",
+            "keyword": "repo",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "sidecar",
+            "action": "show"
+          },
+          {
+            "line": "a4",
+            "keyword": "YAML",
+            "action": "show"
+          },
+          {
+            "line": "a5",
+            "keyword": "controller",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "plugin",
+        "template": "code",
+        "title": "plugin.yaml",
+        "items": [
+          "`init` once, `generate` prints **YAML**",
+          "`discover` claims a **source**"
+        ],
+        "code": "kind: ConfigManagementPlugin\nmetadata:\n  name: cdk8s\nspec:\n  version: v1.0\n\n  init:\n    command: [sh, -c, \"npm ci\"]\n  generate:\n    command: [sh, -c, \"npx cdk8s synth --stdout\"]\n\n  discover:\n    fileName: \"./cdk8s.yaml\"",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "plugin",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "Init",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "discover",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "history",
+        "template": "bullets",
+        "title": "What changed",
+        "items": [
+          "Plugins in `argocd-cm`: **removed** in 2.8",
+          "Today: **sidecars** only",
+          "Old guides with `configManagementPlugins:` are **out of date**"
+        ],
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "removed",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "sidecars",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "date",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "choice",
+        "template": "compare",
+        "title": "Plugin or rendered in CI",
+        "items": [
+          "Config Management Plugin | Render in CI and commit",
+          "Renders inside Argo CD | Argo CD applies plain YAML",
+          "Repo code runs in **repo server** | Tool never runs in Argo CD",
+          "No extra commits | Reviewers see the **real** output"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "alternative",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "repository",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "simple",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A plugin's generate command also prints progress messages. What happens?",
+        "items": [
+          "They show in the UI",
+          "The output isn't valid YAML",
+          "They go to the event log",
+          "Argo CD ignores them"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "B",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Built in: **YAML**, Helm, Kustomize, Jsonnet",
+          "A CMP is a repo-server **sidecar**",
+          "`generate` prints **only** manifests",
+          "Consider **rendering in CI** first"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "renders",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "sidecar",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "CI",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,480 @@
+{
+  "course_slug": "observability-prometheus-grafana-opentelemetry",
+  "course_url": "https://webmagicinformatica.com/courses/observability-prometheus-grafana-opentelemetry",
+  "lesson_title": "Resources, semantic conventions and context propagation",
+  "course_title": "Observability: Prometheus, Grafana and OpenTelemetry",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Resources, semantic conventions and context propagation",
+    "description": "Learn how OpenTelemetry describes a service with resource attributes, why semantic conventions such as http.request.method matter, and what a span contains. You will see how the W3C traceparent header joins spans from several services into one trace, what baggage is for, and what usually breaks traces.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/observability-prometheus-grafana-opentelemetry\n\nBrand: WebMagic Informatica\n\n#OpenTelemetry #DistributedTracing #Observability #WebMagicInformatica",
+    "tags": [
+      "OpenTelemetry resource attributes",
+      "service.name",
+      "OpenTelemetry semantic conventions",
+      "W3C traceparent header",
+      "context propagation",
+      "OpenTelemetry baggage",
+      "span kind and status",
+      "broken traces",
+      "distributed tracing",
+      "observability",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "observability-promet-obs-05",
+    "title": "Resources, semantic conventions and context propagation",
+    "subtitle": "Who produced it, what it's called, and how spans join up",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A request crosses three services, but your trace viewer shows three separate traces. And one service calls the status code status, while another calls it something else."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Three ideas fix this: resources say who produced the data, semantic conventions agree on names, and context propagation joins the spans into one trace."
+      },
+      {
+        "id": "r1",
+        "scene": "resource",
+        "emo": "calm",
+        "text": "Start with the resource. It's a set of attributes describing what produced the telemetry, attached to every span, metric and log the SDK sends.",
+        "say": "Start with the resource. It's a set of attributes describing what produced the telemetry, attached to every span, metric and log the S D K sends."
+      },
+      {
+        "id": "r2",
+        "scene": "resource",
+        "emo": "calm",
+        "text": "service dot name is the one you must set. Without it, your data shows up as unknown service.",
+        "cap": "service.name is the one you must set. Without it, your data shows up as unknown_service."
+      },
+      {
+        "id": "r3",
+        "scene": "resource",
+        "emo": "calm",
+        "text": "Add service dot version to compare releases, and deployment dot environment dot name to keep staging apart from production.",
+        "cap": "Add service.version to compare releases, and deployment.environment.name to keep staging apart from production."
+      },
+      {
+        "id": "r4",
+        "scene": "resource",
+        "emo": "calm",
+        "text": "Resource detectors fill in the rest automatically, such as the host, the container, the cloud region, or the Kubernetes pod and namespace."
+      },
+      {
+        "id": "s1",
+        "scene": "semconv",
+        "emo": "calm",
+        "text": "Next, semantic conventions. These are agreed names for attributes, span names and metrics, so a query written for one service works for all of them."
+      },
+      {
+        "id": "s2",
+        "scene": "semconv",
+        "emo": "calm",
+        "text": "For HTTP, the method is http dot request dot method, and the status code is http dot response dot status code.",
+        "cap": "For HTTP, the method is http.request.method, and the status code is http.response.status_code.",
+        "say": "For HTTP, the method is H T T P dot request dot method, and the status code is H T T P dot response dot status code."
+      },
+      {
+        "id": "s3",
+        "scene": "semconv",
+        "emo": "calm",
+        "text": "The HTTP conventions are stable, and older names like http dot method are deprecated. Some instrumentations still send the old names until you opt in with an environment variable.",
+        "cap": "The HTTP conventions are stable, and older names like http.method are deprecated. Some instrumentations still send the old names until you opt in with OTEL_SEMCONV_STABILITY_OPT_IN.",
+        "say": "The HTTP conventions are stable, and older names like H T T P dot method are deprecated. Some instrumentations still send the old names until you opt in with an environment variable."
+      },
+      {
+        "id": "s4",
+        "scene": "semconv",
+        "emo": "calm",
+        "text": "Before you invent an attribute name, look it up. There's usually already a convention for it."
+      },
+      {
+        "id": "a1",
+        "scene": "span",
+        "emo": "calm",
+        "text": "Now the span itself. It has a name that describes the operation, and a kind: server for an incoming request, client for an outgoing call, internal, producer or consumer."
+      },
+      {
+        "id": "a2",
+        "scene": "span",
+        "emo": "calm",
+        "text": "It has a start and end time, attributes, and events, which are timestamped notes such as an exception."
+      },
+      {
+        "id": "a3",
+        "scene": "span",
+        "emo": "calm",
+        "text": "It can have links to spans in other traces. And it has a status: unset by default, ok, or error."
+      },
+      {
+        "id": "p1",
+        "scene": "hops",
+        "emo": "calm",
+        "text": "So how do three services end up in one trace? The caller passes the trace context to the callee, in a W3C header called traceparent.",
+        "say": "So how do three services end up in one trace? The caller passes the trace context to the callee, in a W 3 C header called trace parent."
+      },
+      {
+        "id": "p2",
+        "scene": "hops",
+        "emo": "calm",
+        "text": "The front end starts a trace and calls checkout, sending the trace id and its own client span id as the parent."
+      },
+      {
+        "id": "p3",
+        "scene": "hops",
+        "emo": "calm",
+        "text": "Checkout extracts the header, makes its server span a child, and calls payment with the same trace id and a new parent."
+      },
+      {
+        "id": "p4",
+        "scene": "hops",
+        "emo": "calm",
+        "text": "Payment does the same. Every span shares one trace id, so the viewer draws one waterfall. It's like a parcel's tracking number, scanned at every depot."
+      },
+      {
+        "id": "h1",
+        "scene": "header",
+        "emo": "calm",
+        "text": "Here's the header. It has four parts separated by dashes: a version, a thirty two character trace id, a sixteen character parent span id, and flags."
+      },
+      {
+        "id": "h2",
+        "scene": "header",
+        "emo": "calm",
+        "text": "The flags carry the sampling decision, so every service keeps or drops the same trace. A second header, tracestate, carries vendor data.",
+        "say": "The flags carry the sampling decision, so every service keeps or drops the same trace. A second header, trace state, carries vendor data."
+      },
+      {
+        "id": "h3",
+        "scene": "header",
+        "emo": "calm",
+        "text": "Propagators inject and extract these headers. You choose them with OTEL propagators, and the usual default is trace context plus baggage.",
+        "cap": "Propagators inject and extract these headers. You choose them with OTEL_PROPAGATORS, and the usual default is tracecontext plus baggage.",
+        "say": "Propagators inject and extract these headers. You choose them with OTEL propagators, and the usual default is trace context plus baggage."
+      },
+      {
+        "id": "b1",
+        "scene": "baggage",
+        "emo": "calm",
+        "text": "Baggage is a set of key value pairs that travels with the request, such as a tenant id. Any service downstream can read it."
+      },
+      {
+        "id": "b2",
+        "scene": "baggage",
+        "emo": "calm",
+        "text": "It is not added to spans unless you copy it. And it goes to every downstream service, so never put secrets or personal data in baggage."
+      },
+      {
+        "id": "k1",
+        "scene": "baggage",
+        "emo": "calm",
+        "text": "When a trace breaks, look for three things. A hop that doesn't forward the header, such as a proxy or a hand-written client."
+      },
+      {
+        "id": "k2",
+        "scene": "baggage",
+        "emo": "calm",
+        "text": "A message queue where context isn't injected into the message. Or mixed propagators, where one service sends a format the next doesn't read."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A trace stops at a message queue, and the consumer's spans start a new trace. What is the most likely cause?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The producer didn't inject the trace context into the message, or the consumer didn't extract it. Without traceparent, the consumer starts a new trace.",
+        "say": "The producer didn't inject the trace context into the message, or the consumer didn't extract it. Without trace parent, the consumer starts a new trace."
+      },
+      {
+        "id": "c1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, a resource describes who produced the data, and service dot name is the one attribute you must set.",
+        "cap": "So, a resource describes who produced the data, and service.name is the one attribute you must set."
+      },
+      {
+        "id": "c2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Semantic conventions give every tool the same names, and the HTTP ones are stable."
+      },
+      {
+        "id": "c3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "The traceparent header carries the trace id and parent span id across every hop, and baggage carries extra values, never secrets.",
+        "say": "The trace parent header carries the trace id and parent span id across every hop, and baggage carries extra values, never secrets."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Pick one service and check that it sets service dot name and forwards traceparent on every outgoing call.",
+        "cap": "Pick one service and check that it sets service.name and forwards traceparent on every outgoing call.",
+        "say": "Pick one service and check that it sets service dot name and forwards trace parent on every outgoing call."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Resources, semantic conventions and context propagation",
+        "items": [
+          "Who produced it, what it's called, and how spans join up"
+        ],
+        "cues": []
+      },
+      {
+        "id": "resource",
+        "template": "bullets",
+        "title": "Resources: who produced this",
+        "items": [
+          "`service.name`: the one you **must** set",
+          "`service.version` for **releases**",
+          "`deployment.environment.name`",
+          "**Resource detectors**: host, cloud, Kubernetes"
+        ],
+        "cues": [
+          {
+            "line": "r2",
+            "keyword": "name",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "version",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "environment",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "detectors",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "semconv",
+        "template": "bullets",
+        "title": "Semantic conventions",
+        "items": [
+          "Agreed names, so **queries work everywhere**",
+          "`http.request.method`, `http.response.status_code`",
+          "HTTP conventions **stable**; `http.method` deprecated",
+          "Look a name up **before** inventing one"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "agreed",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "method",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "stable",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "look",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "span",
+        "template": "bullets",
+        "title": "Anatomy of a span",
+        "items": [
+          "**Name** and **kind**: server, client, internal...",
+          "Start, end, **attributes**, **events**",
+          "**Links** and **status**: unset, ok, error"
+        ],
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "name",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "attributes",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "links",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "hops",
+        "template": "diagram",
+        "title": "One trace across three services",
+        "items": [
+          "Front end -> Checkout: traceparent",
+          "Checkout -> Payment: traceparent",
+          "Payment -> Trace viewer: one trace id"
+        ],
+        "cues": [
+          {
+            "line": "p2",
+            "keyword": "checkout",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "payment",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "waterfall",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "header",
+        "template": "code",
+        "title": "The traceparent header",
+        "items": [
+          "Same **trace id** on every hop",
+          "Flags carry the **sampling** decision"
+        ],
+        "code": "traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01\n# version - trace id - parent span id - flags\n\nOTEL_PROPAGATORS=tracecontext,baggage",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "header",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "Propagators",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "baggage",
+        "template": "compare",
+        "title": "Baggage and what breaks traces",
+        "items": [
+          "Baggage | Broken traces",
+          "Travels with the request | A hop drops the header",
+          "Not on spans unless copied | A queue without context",
+          "Never secrets | Mixed propagators"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "travels",
+            "action": "show"
+          },
+          {
+            "line": "k1",
+            "keyword": "hop",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "spans",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "queue",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "secrets",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "mixed",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A trace stops at a message queue and the consumer starts a new trace. Likely cause?",
+        "items": [
+          "The consumer has no service.name",
+          "Context wasn't injected or extracted",
+          "Baggage was too large",
+          "The span kind was internal"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "producer",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Resource: **service.name** is a must",
+          "**Semantic conventions**: shared names",
+          "**traceparent** joins spans; baggage, never secrets"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "resource",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "Semantic",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "header",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

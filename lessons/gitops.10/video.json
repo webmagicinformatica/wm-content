@@ -1,0 +1,414 @@
+{
+  "course_slug": "gitops-with-argo-cd",
+  "course_url": "https://webmagicinformatica.com/courses/gitops-with-argo-cd",
+  "lesson_title": "Rendered manifests and the Source Hydrator",
+  "course_title": "GitOps with Argo CD",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Rendered manifests and the Source Hydrator | GitOps with Argo CD",
+    "description": "Why reviewing templates hides the real change, how the rendered-manifests pattern commits plain YAML, and how Argo CD's Source Hydrator renders a dry source and commits hydrated manifests to a branch it syncs from. Covers its requirements, limits, beta status and GitOps Promoter.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/gitops-with-argo-cd\n\nBrand: WebMagic Informatica\n\n#ArgoCD #GitOps #Kubernetes #WebMagicInformatica",
+    "tags": [
+      "Argo CD Source Hydrator",
+      "rendered manifests pattern",
+      "hydrated manifests GitOps",
+      "sourceHydrator drySource syncSource",
+      "GitOps Promoter",
+      "Argo CD commit server",
+      "Argo CD",
+      "GitOps",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "argocd-source-hydrator",
+    "title": "Rendered manifests and the Source Hydrator",
+    "subtitle": "Showing reviewers exactly what the cluster will get",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A reviewer approves a one-line change to a shared template. After the merge, forty resources in three environments change, including one that can't be changed in place."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "People review templates, but the cluster gets rendered output. The rendered manifests pattern, and Argo CD's Source Hydrator, put that output in front of reviewers."
+      },
+      {
+        "id": "d1",
+        "scene": "dry",
+        "emo": "calm",
+        "text": "Two words help here. The dry source is what people write: Helm charts with values, Kustomize bases and overlays. Short and reusable."
+      },
+      {
+        "id": "d2",
+        "scene": "dry",
+        "emo": "calm",
+        "text": "Hydrated manifests are what the cluster receives: plain YAML with every value filled in."
+      },
+      {
+        "id": "d3",
+        "scene": "dry",
+        "emo": "calm",
+        "text": "Normally Argo CD hydrates on the fly, each time it compares. Nobody ever sees the hydrated result in a pull request."
+      },
+      {
+        "id": "d4",
+        "scene": "dry",
+        "emo": "calm",
+        "text": "So a one line change to a shared base can touch dozens of resources in several environments, and the reviewer only ever sees that one line. That's exactly how the opening story happened."
+      },
+      {
+        "id": "p1",
+        "scene": "pattern",
+        "emo": "calm",
+        "text": "The rendered manifests pattern fixes that: render the templates and commit the plain YAML as well."
+      },
+      {
+        "id": "p2",
+        "scene": "pattern",
+        "emo": "calm",
+        "text": "Now a pull request shows the exact change to every resource, in every environment."
+      },
+      {
+        "id": "p3",
+        "scene": "pattern",
+        "emo": "calm",
+        "text": "Argo CD syncs plain YAML, so a new version of a rendering tool can't quietly change the output at sync time."
+      },
+      {
+        "id": "p4",
+        "scene": "pattern",
+        "emo": "calm",
+        "text": "The cost is more files, and something has to render and commit reliably on every change. Teams have done it with CI jobs for years."
+      },
+      {
+        "id": "h1",
+        "scene": "hydrator",
+        "emo": "calm",
+        "text": "The Source Hydrator automates the pattern. The Application gets a source hydrator section instead of a source. The dry source says where the templates are."
+      },
+      {
+        "id": "h2",
+        "scene": "hydrator",
+        "emo": "calm",
+        "text": "The sync source names the branch and folder where Argo CD commits the hydrated YAML, and syncs from it."
+      },
+      {
+        "id": "h2b",
+        "scene": "hydrator",
+        "emo": "calm",
+        "text": "So the dry source stays on main, where people work, and each environment gets its own branch of plain YAML that's easy to read and to diff."
+      },
+      {
+        "id": "h3",
+        "scene": "hydrator",
+        "emo": "calm",
+        "text": "An optional hydrate to field writes to a different branch first, so a promotion step or a pull request moves it into the sync branch."
+      },
+      {
+        "id": "f1",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "Here's the flow. A commit lands on the dry branch."
+      },
+      {
+        "id": "f2",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "Argo CD renders it, and a separate component, the commit server, pushes the result."
+      },
+      {
+        "id": "f3",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "It goes to the environment's branch, with a note of which dry commit produced it. Since 3.3, it only commits when the output really changes."
+      },
+      {
+        "id": "f4",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "Then Argo CD syncs the cluster from that hydrated branch."
+      },
+      {
+        "id": "l1",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "To use it, you run the commit server and set hydrator enabled to true in the command parameters config map."
+      },
+      {
+        "id": "l2",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "It needs push credentials, in a repository write Secret, separate from the read credentials."
+      },
+      {
+        "id": "l3",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "The sync path must be a subfolder, not the repository root. And it doesn't delete stale files, and it works with Git only, not OCI."
+      },
+      {
+        "id": "l4",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "It's beta since Argo CD 3.5, so test it in your own setup. And never hydrate secrets: the output is committed. A project called GitOps Promoter builds on hydrated branches to promote between environments."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. Why commit rendered YAML when Argo CD can render templates itself?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "B. Reviewers then see the real change to every resource in the pull request, instead of a template change whose effect they have to imagine."
+      },
+      {
+        "id": "x1",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "To recap. The rendered manifests pattern commits plain YAML, so reviewers see what the cluster will really get."
+      },
+      {
+        "id": "x2",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "The Source Hydrator automates it: it renders the dry source and commits hydrated YAML to a branch Argo CD syncs from."
+      },
+      {
+        "id": "x3",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "It needs the commit server and push credentials, it's beta, and secrets never go into hydrated output."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try rendering one overlay to a file, committing it, and reading the diff after a template change. You'll see why reviewers like it."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Rendered manifests and the Source Hydrator",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "dry",
+        "template": "compare",
+        "title": "Dry and hydrated",
+        "items": [
+          "Dry source | Hydrated manifests",
+          "Helm and **Kustomize** templates | Plain **YAML**",
+          "Short and reusable | Every value filled in",
+          "What people write | What the cluster gets"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "dry",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "Hydrated",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "fly",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "pattern",
+        "template": "bullets",
+        "title": "The rendered-manifests pattern",
+        "items": [
+          "Render, then **commit** the YAML",
+          "Reviewers see **every** resource change",
+          "Argo CD syncs **plain** YAML",
+          "Cost: more files, a reliable **render** step"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "commit",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "every",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "plain",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "render",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "hydrator",
+        "template": "code",
+        "title": "spec.sourceHydrator",
+        "items": [
+          "**drySource**: the templates",
+          "**syncSource**: hydrated branch"
+        ],
+        "code": "sourceHydrator:\n  drySource:\n    repoURL: https://github.com/my-org/gitops-config\n    path: apps/shop/overlays/dev\n    targetRevision: main\n\n  syncSource:\n    targetBranch: environments/dev\n    path: shop",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "dry",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "sync",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "flow",
+        "template": "diagram",
+        "title": "How it runs",
+        "items": [
+          "Commit to main -> Argo CD renders",
+          "Argo CD renders -> Commit server: push",
+          "Commit server -> environments/dev branch",
+          "environments/dev branch -> Sync to cluster"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "commit",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "renders",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "branch",
+            "action": "show"
+          },
+          {
+            "line": "f4",
+            "keyword": "syncs",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "limits",
+        "template": "bullets",
+        "title": "Requirements and limits",
+        "items": [
+          "Turn on the **commit server** and `hydrator.enabled`",
+          "Separate **push** credentials",
+          "Sync path must be a **subfolder**",
+          "**Beta** since 3.5; never hydrate **secrets**"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "commit",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "push",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "subfolder",
+            "action": "show"
+          },
+          {
+            "line": "l4",
+            "keyword": "beta",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Why commit rendered YAML when Argo CD can render templates itself?",
+        "items": [
+          "Argo CD can't render Helm",
+          "Reviewers see the real change",
+          "It makes syncs faster",
+          "It removes the need for Git"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "B",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Review the **rendered** output, not just templates",
+          "Source Hydrator: dry branch to **hydrated** branch",
+          "Needs a **commit server** and push credentials",
+          "**Beta**: test first, no secrets"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "rendered",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "Hydrator",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "beta",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
