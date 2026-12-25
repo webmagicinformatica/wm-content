@@ -1,0 +1,446 @@
+{
+  "course_slug": "ai-builder",
+  "course_url": "https://webmagicinformatica.com/courses/ai-builder",
+  "lesson_title": "LLM API errors, rate limits and retries: 429, 5xx and backoff",
+  "course_title": "AI Builder: From AI Demo to Real Product",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "LLM API errors, rate limits and retries: 429, 5xx and backoff",
+    "description": "Handle model API errors the way production systems do. You will learn which status codes never fix themselves and which are worth retrying, how rate limits are measured, and how to retry with exponential backoff, jitter, Retry-After, a cap and a deadline. You will also see how to fail gracefully with a fallback model, a queue or a friendly message.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/ai-builder\n\nBrand: WebMagic Informatica\n\n#LLM #APIErrors #AIEngineering #WebMagicInformatica",
+    "tags": [
+      "LLM API 429 error",
+      "rate limits RPM TPM",
+      "exponential backoff jitter",
+      "Retry-After header",
+      "retry 5xx errors",
+      "fallback model",
+      "LLM API errors",
+      "Python httpx retries",
+      "AI engineering",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "ai-builder-06",
+    "title": "LLM API errors, rate limits and retries: 429, 5xx and backoff",
+    "subtitle": "Retry what is temporary, fail gracefully on the rest",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "It's the first busy Monday after launch, and every customer sees a red error box. The logs show status four twenty-nine, again and again.",
+        "cap": "It's the first busy Monday after launch, and every customer sees a red error box. The logs show status 429, again and again."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your code retried each failure at once, three times, so traffic quadrupled exactly when the provider asked you to slow down. Errors from model APIs are normal. Let's handle them properly."
+      },
+      {
+        "id": "e1",
+        "scene": "families",
+        "emo": "calm",
+        "text": "Start by sorting errors into two families. A four hundred means a bad request, like a prompt too long for the context window or an invalid parameter.",
+        "cap": "Start by sorting errors into two families. A 400 means a bad request, like a prompt too long for the context window or an invalid parameter."
+      },
+      {
+        "id": "e2",
+        "scene": "families",
+        "emo": "calm",
+        "text": "Four oh one and four oh three mean a key problem, and a four oh four usually means a wrong model name. None of these ever fix themselves, so never retry them.",
+        "cap": "401 and 403 mean a key problem, and a 404 usually means a wrong model name. None of these ever fix themselves, so never retry them."
+      },
+      {
+        "id": "e2b",
+        "scene": "families",
+        "emo": "calm",
+        "text": "Retrying them only wastes time and money, and it hides the real problem. Fix the request or the key, and let the error surface."
+      },
+      {
+        "id": "e3",
+        "scene": "families",
+        "emo": "calm",
+        "text": "The other family usually does fix itself. Four twenty-nine is a rate limit. Five hundred series errors are server problems.",
+        "cap": "The other family usually does fix itself. 429 is a rate limit. 5xx errors are server problems."
+      },
+      {
+        "id": "e4",
+        "scene": "families",
+        "emo": "calm",
+        "text": "Overload errors, such as Anthropic's five twenty-nine, and timeouts also belong here. These are worth retrying, after a wait.",
+        "cap": "Overload errors, such as Anthropic's 529, and timeouts also belong here. These are worth retrying, after a wait."
+      },
+      {
+        "id": "l1",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "How are rate limits measured? In requests per minute and tokens per minute, and some providers count input and output tokens separately."
+      },
+      {
+        "id": "l2",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "Limits apply per key, per project or per organisation, and usually per model. Check your own account's limits in the provider's console."
+      },
+      {
+        "id": "l2b",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "A busy hour can hit the token limit long before the request limit, especially when prompts carry long documents or a long chat history."
+      },
+      {
+        "id": "l3",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "Responses often carry headers that say how much is left and when it resets. And a four twenty-nine often carries a Retry-After header, the provider telling you exactly how long to wait.",
+        "cap": "Responses often carry headers that say how much is left and when it resets. And a 429 often carries a Retry-After header, the provider telling you exactly how long to wait."
+      },
+      {
+        "id": "b1",
+        "scene": "backoff",
+        "emo": "calm",
+        "text": "So how should you retry? With exponential backoff: wait about one second, then two, then four."
+      },
+      {
+        "id": "b2",
+        "scene": "backoff",
+        "emo": "calm",
+        "text": "Add jitter, a random amount on each wait, so thousands of clients don't all retry at the same instant. And always honour Retry-After."
+      },
+      {
+        "id": "b2b",
+        "scene": "backoff",
+        "emo": "calm",
+        "text": "Without jitter, every client that failed at the same moment retries at the same moment too, and the overload simply repeats itself."
+      },
+      {
+        "id": "b3",
+        "scene": "backoff",
+        "emo": "calm",
+        "text": "Cap the number of attempts, and set an overall deadline, so a user never waits forever."
+      },
+      {
+        "id": "b4",
+        "scene": "backoff",
+        "emo": "calm",
+        "text": "One trap: provider SDKs retry some errors for you by default. Wrap them in your own loop as well, and three times three becomes nine attempts. Pick one layer."
+      },
+      {
+        "id": "x1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Here's a compact retry loop. Anything that isn't retryable raises at once, so a bad request fails fast."
+      },
+      {
+        "id": "x1b",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Timeouts and dropped connections are caught separately, and they get the same growing wait as a rate limit."
+      },
+      {
+        "id": "x2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "For a retryable status, the wait is Retry-After if the server sent one, otherwise two to the power of the attempt number."
+      },
+      {
+        "id": "x3",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Then jitter is added, and if the next wait would pass the deadline, the loop stops and raises, so the caller can try a fallback model."
+      },
+      {
+        "id": "g1",
+        "scene": "graceful",
+        "emo": "calm",
+        "text": "When retries run out, fail gracefully. For overloads and outages, switch to a fallback model or provider, and record which model answered."
+      },
+      {
+        "id": "g1b",
+        "scene": "graceful",
+        "emo": "calm",
+        "text": "A fallback model may answer differently, so test it with your evaluation set before you rely on it, the same way you test the main model."
+      },
+      {
+        "id": "g2",
+        "scene": "graceful",
+        "emo": "calm",
+        "text": "For batch work, put the job back on a queue and try later. For users, show a friendly message, never a stack trace."
+      },
+      {
+        "id": "g3",
+        "scene": "graceful",
+        "emo": "calm",
+        "text": "And log every error with the status code, the request id, the model and the attempt number. The request id is the first thing a provider asks for."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A call fails with four hundred, because the prompt is longer than the context window. Should your code retry it?",
+        "cap": "Quick question. A call fails with 400, because the prompt is longer than the context window. Should your code retry it?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "No. The same request will fail every time. Shorten the prompt or trim the history, and only retry temporary errors."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, four hundred, four oh one and four oh three never fix themselves. Rate limits, server errors, overloads and timeouts usually do.",
+        "cap": "So, 400, 401 and 403 never fix themselves. Rate limits, server errors, overloads and timeouts usually do."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Retry with exponential backoff and jitter, honour Retry-After, cap attempts and set a deadline."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Then fail gracefully with a fallback, a queue or a friendly message, and log the request id."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next, we'll look at cutting your bill, with prompt caching, batch APIs and token budgets."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "items": [
+          "Retry what is temporary, fail gracefully on the rest"
+        ],
+        "cues": []
+      },
+      {
+        "id": "families",
+        "template": "compare",
+        "title": "Retry or not",
+        "items": [
+          "Never retry | Retry after a wait",
+          "400 bad request | 429 rate limit",
+          "401 / 403 key problems | 500 to 504 server errors",
+          "404 wrong model | Overloads and timeouts"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "bad",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "rate",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "server",
+            "action": "show"
+          },
+          {
+            "line": "e4",
+            "keyword": "overload",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "limits",
+        "template": "bullets",
+        "title": "How rate limits are measured",
+        "items": [
+          "**Requests** and **tokens** per minute",
+          "Per key, project or organisation, per model",
+          "Headers and **Retry-After** tell you more"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "requests",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "per",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "headers",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "backoff",
+        "template": "bullets",
+        "title": "Retry the right way",
+        "items": [
+          "**Exponential backoff**: 1 s, 2 s, 4 s",
+          "**Jitter**, and honour **Retry-After**",
+          "**Cap** attempts, set a **deadline**",
+          "Don't **double-retry** with an SDK"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "exponential",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "jitter",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "cap",
+            "action": "show"
+          },
+          {
+            "line": "b4",
+            "keyword": "trap",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "A compact retry loop",
+        "items": [
+          "400 and 401 raise at once",
+          "Caller then tries a fallback"
+        ],
+        "code": "for attempt in range(attempts):\n    try:\n        r = httpx.post(url, json=body, timeout=timeout)\n        if r.status_code not in RETRYABLE:\n            r.raise_for_status()\n            return r.json()\n        wait = retry_after(r) or 2 ** attempt  # numeric only\n    except (httpx.TimeoutException, httpx.ConnectError):\n        wait = 2 ** attempt\n    if attempt == attempts - 1:\n        break\n    wait += random.uniform(0, 1)\n    if time.monotonic() - start + wait > deadline_s:\n        break\n    time.sleep(wait)\nraise RuntimeError(\"model unavailable\")",
+        "language": "python",
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "retryable",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "wait",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "jitter",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "graceful",
+        "template": "diagram",
+        "title": "When retries run out",
+        "items": [
+          "Primary model -> Fallback model: overload",
+          "Batch job -> Queue: try later",
+          "User -> Friendly message",
+          "Every error -> Log: status, request id"
+        ],
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "fallback",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "queue",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "friendly",
+            "action": "show"
+          },
+          {
+            "line": "g3",
+            "keyword": "log",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A call fails with 400: the prompt is longer than the context window. Retry it?",
+        "items": [
+          "Yes, with exponential backoff",
+          "Yes, after the Retry-After time",
+          "No, fix the request instead",
+          "Yes, but only once"
+        ],
+        "answer": "C",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "fail",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "400, 401, 403: never retry",
+          "429, 5xx, overloads: retry after a wait",
+          "Backoff, jitter, Retry-After, cap, deadline",
+          "Fallback, queue or a friendly message"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "fix",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "rate",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "backoff",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "gracefully",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [
+          "Next: cutting your LLM bill"
+        ],
+        "cues": []
+      }
+    ]
+  }
+}
