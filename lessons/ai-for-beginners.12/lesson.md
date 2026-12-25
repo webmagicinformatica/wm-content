@@ -21,7 +21,7 @@ Each of the main AI apps has its own version. The names differ, but the idea is 
 | ChatGPT | Custom GPTs, and Projects | A reusable assistant you can share; a workspace for your own chats and files |
 | Claude | Projects | Your own files and instructions kept together for a piece of work |
 | Gemini | Gems | A saved assistant with instructions and files |
-| Microsoft Copilot | Copilot agents in Microsoft 365 | Teams that work in Word, Outlook and SharePoint |
+| Microsoft Copilot | Agents in Microsoft Copilot (Microsoft 365) | Teams that work in Word, Outlook and SharePoint |
 | NotebookLM | Notebooks | Answering only from the sources you upload, with citations |
 
 Plans and features differ by app and change often. Which plans include custom assistants, how many files you can add and how big they can be are all things to check on the app's current help or plan page, not in an old video.

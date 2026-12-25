@@ -46,7 +46,7 @@ Notes:
 3. Use the copy button under the answer (or select the table and copy it).
 4. Open a new blank spreadsheet: in Google Sheets go to `sheets.new`; in Excel for the web choose **Blank workbook**. Click cell **A1** and paste.
 
-What you should see: six columns with each value in its own cell. If everything lands in column A, use **Data > Split text to columns** in Google Sheets, or paste the table into a document first and copy it from there.
+What you should see: six columns with each value in its own cell, if you used the assistant's copy button for the table. If you copied the raw Markdown text instead, everything lands in column A with vertical bars (`|`) between the values. To fix that in Google Sheets, select column A, choose **Data > Split text to columns**, and set **Separator** to **Custom** with `|` as the separator (in Excel: **Data > Text to Columns > Delimited**, then **Other** with `|`). Then delete the row of dashes (`---`) under the headings and any empty columns at the left and right.
 
 5. Count the rows: there should be four boxes. Compare every cell with the correct values in **Check your work** below. Mark any invented value in your notes.
 
@@ -93,7 +93,16 @@ Two changes. 1) Address it to Asha directly, as an email body. 2) End with one c
 next step: confirm the order by Friday.
 ```
 
-5. Save the final version in your notes. Check the numbers: if it recommends the Monsoon Box, 40 x 1,800 = 72,000, which is inside the 75,000 budget. The Summit Box would cost 84,000, which is over.
+5. Save the final version in your notes. Check the numbers against the cost of 40 boxes of each kind, against the 75,000 INR budget:
+
+| Box | 40 boxes cost (INR) | Within budget? | Caffeine-free tea included |
+|---|---|---|---|
+| Harbour Box | 58,000 | Yes | No |
+| Summit Box | 84,000 | No | Yes |
+| Monsoon Box | 72,000 | Yes | Yes |
+| Evening Box | 48,000 | Yes | Yes (all three teas) |
+
+Any recommendation should match this table. Monsoon and Evening both fit the budget and suit staff who avoid caffeine; a good answer also says that the Monsoon Box's shelf life is not confirmed yet.
 
 ## 4. Compare a thinking mode with a normal mode
 

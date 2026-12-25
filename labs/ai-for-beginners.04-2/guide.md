@@ -102,7 +102,12 @@ What you should see: the assistant writes and runs code (often Python), then sho
 =SUMIFS(F:F, A:A, ">="&DATE(2026,3,1), A:A, "<"&DATE(2026,4,1))
 ```
 
-If a formula shows 0, your spreadsheet did not read column A as dates (this can happen with some regional settings). Select column A and use **Format > Number > Date** in Google Sheets, or check that the dates are right-aligned in Excel, which means they are real dates.
+If a formula shows 0, your spreadsheet read column A as text instead of dates (this can happen with some regional settings). Changing the cell format does not convert text to dates. Instead, either:
+
+- import the file again: in Google Sheets choose **File > Import > Upload**, select `sales.csv`, and make sure **Convert text to numbers, dates and formulas** is set to **Yes** before you select **Import data**; or
+- add a helper column: in **G1** type `real_date`, in **G2** type `=DATEVALUE(A2)`, copy it down to **G37**, format column G as a date, and use `G:G` instead of `A:A` in the formulas above.
+
+Real dates are right-aligned in their cells; text is left-aligned.
 
 Optional: build a pivot table instead. In Google Sheets choose **Insert > Pivot table**, add **date** under **Rows** and **amount** under **Values**, then right-click a date in the pivot table and choose **Create pivot date group > Year-Month**. In Excel choose **Insert > PivotTable**, drag **date** to **Rows** (Excel usually groups it by month) and **amount** to **Values**.
 

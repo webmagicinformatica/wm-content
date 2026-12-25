@@ -13,7 +13,7 @@ You will set up two AI assistants, choose their privacy settings on purpose, sta
 ## Before you start
 
 - A computer with a modern browser (Chrome, Edge, Firefox or Safari). A phone works, but a computer is easier for the notes table.
-- An email address you can sign in with. A Google account works for Gemini, a Microsoft account for Microsoft Copilot, and either works for ChatGPT and Claude.
+- An email address you can sign in with. Gemini needs a Google account and Microsoft Copilot a Microsoft account; any email address works for ChatGPT and Claude.
 
 Menu names in these apps move from time to time. If a label below doesn't match what you see, open the app's help pages and search for "data controls" or "privacy".
 

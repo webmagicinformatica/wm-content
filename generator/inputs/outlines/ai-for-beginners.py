@@ -26,6 +26,7 @@ SLUG = "ai-for-beginners"
 BROWSER = "your web browser, with free accounts on two or more AI assistants (ChatGPT, Claude, Gemini or Microsoft Copilot)"
 COLAB = ("Google Colab in your browser (free), with a free Gemini API key from Google AI Studio kept in Colab Secrets; "
          "no card needed")
+N8N_WHERE = "n8n (n8n Cloud free trial or self-hosted) in your browser, with a free Gemini API key from Google AI Studio"
 CODESPACE = "a GitHub Codespace on your own new repository (free monthly allowance), with Python, uv and Node.js ready"
 
 
@@ -78,7 +79,7 @@ S.append({
           ["the four big general assistants in December 2026: ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google) and Microsoft Copilot; all have a free plan with daily limits and paid plans with more use and stronger models",
            "what they share: chat, file and image upload, web search, voice, projects or custom assistants; what differs: writing style, limits, which apps they connect to (Google Workspace, Microsoft 365) and privacy defaults",
            "models change every few months, so learn the skills, not one product; having two assistants lets you compare answers and check one against the other",
-           "settings to change on day one: whether your chats may be used to improve the models (a setting in each app), chat history and memory, and temporary or incognito chats for anything sensitive",
+           "settings to change on day one: whether your chats may be used to improve the models (a setting in each app), chat history and memory, and temporary or incognito chats to keep a chat out of your history and memory (still not for confidential data)",
            "never paste passwords, card numbers, client data or anything confidential into a consumer AI app; work accounts on business plans have different, stricter terms",
            "free limits and features change often: check each app's current plan page rather than trusting a video or a blog post"],
           "four assistant cards side by side with the same prompt typed into each; a 'settings' panel zooms in on the 'improve the model for everyone' switch and a temporary chat toggle.",
@@ -282,7 +283,7 @@ S.append({
             "Your notes hold the brief, three checked claims marked right or wrong with page numbers, and your improved request.",
             NOTHING),
         LAB("Lab: Analyse a sales spreadsheet and verify the totals", 3, 15,
-            ["Download the sample sales CSV from the guide and upload it to an assistant that can analyse files.",
+            ["Create the sample sales CSV from the guide and upload it to an assistant that can analyse files.",
              "Ask for total sales by month, the top five products and a chart; ask it to show its steps.",
              "Open the CSV in Google Sheets or Excel and recompute the monthly totals with a pivot table or SUMIFS.",
              "Ask the assistant for a formula you can paste into your sheet for one of the results, and test it."],
@@ -316,7 +317,7 @@ S.append({
     "lessons": [
         L("Build a custom AI assistant with your own files (no code)", 7,
           "Create a custom assistant that answers from your own files and follows standing instructions, using the no-code tools in the main AI apps.",
-          ["the no-code options in December 2026: custom GPTs and Projects in ChatGPT, Projects in Claude, Gems in Gemini, Copilot agents in Microsoft 365, and NotebookLM for answering only from your sources",
+          ["the no-code options in December 2026: custom GPTs and Projects in ChatGPT, Projects in Claude, Gems in Gemini, agents in Microsoft Copilot (Microsoft 365), and NotebookLM for answering only from your sources",
            "the three ingredients: standing instructions (who it is and how it answers), knowledge files (PDFs, documents, notes) and optional tools (web search, file analysis, image generation)",
            "good knowledge files: clean, current, clearly named, one topic per file; remove outdated versions so it doesn't mix them",
            "NotebookLM-style tools answer only from your uploaded sources and show citations, which makes checking easy",
@@ -354,7 +355,7 @@ S.append({
     ],
     "labs": [
         LAB("Lab: Build a custom assistant with instructions and files", 2, 15,
-            ["Download the sample policy documents from the guide (a fictional company's leave and expenses policies).",
+            ["Create the sample policy documents from the guide (a fictional company's leave and expenses policies).",
              "Create a custom assistant (a GPT, a Claude Project, a Gemini Gem or a NotebookLM notebook) and upload the files.",
              "Write instructions with role, scope, rules (cite the section; say 'ask HR' when unsure) and format.",
              "Test it with the ten questions in the guide, including two it should not answer from the files, and fix one instruction."],
@@ -363,10 +364,11 @@ S.append({
         LAB("Lab: Sort messages with an AI step in n8n", 3, 20,
             ["Start an n8n Cloud free trial (or run n8n yourself with Docker if you already have it) and create a workflow named 'Inbox sorter' with a Form trigger.",
              "Add a free Gemini API key from Google AI Studio as an n8n credential and add a Text Classifier (or Basic LLM Chain) node with the categories from the guide.",
-             "Add a Switch node that routes each category to its own Edit Fields node with a label and a draft reply.",
+             "Connect each Text Classifier category output to its own Edit Fields node with a label and a draft reply (with a Basic LLM Chain instead, route the categories with a Switch node).",
              "Submit the five sample messages from the guide through the form and check each route in the executions list."],
             "All five sample messages run through the workflow and land in the right branch with a sensible draft reply, and nothing is sent automatically.",
-            "Deactivate the workflow. If you used the n8n Cloud trial, you can let it expire; delete the Gemini key in Google AI Studio only if you won't do the Python labs (they use it too)."),
+            "Deactivate the workflow. If you used the n8n Cloud trial, you can let it expire; delete the Gemini key in Google AI Studio only if you won't do the Python labs (they use it too).",
+            where=N8N_WHERE),
     ],
     "quiz": {"focus": [
         "No-code custom assistant options in the main AI apps",
@@ -662,7 +664,7 @@ OUTLINE = {
     "sections": S,
     "notes": [
         "Beginner course for non-technical learners first: explain each term the first time, plain words, short sentences, everyday examples (work emails, receipts, a shop, a leave policy). Name AI products as examples, never as endorsements; never invent prices, limits, benchmark numbers, version numbers or feature lists. Say 'check the current plan or pricing page' instead of quoting prices or limits; any prices in the labs are labelled illustrative. Never mention YouTube, Instagram, subscribing, comments, 'link in the description', 'free course', any personal brand or any other website than webmagicinformatica.com. No video names a course.",
-        "Facts checked on 25 Dec 2026: the main general assistants are ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google) and Microsoft Copilot, each with a free plan and paid plans; all offer file upload, web search, voice, reasoning or thinking modes, deep research and custom assistants (custom GPTs and Projects in ChatGPT, Projects in Claude, Gems in Gemini, Copilot agents; NotebookLM answers only from your sources). Anthropic's current models are the Claude 5 family; OpenAI's API has GPT-6.x and GPT-5.6 models; Google has Gemini models. Don't state model ids or prices in narration: say 'a large model' or 'a small fast model' and name families only. The Gemini API has a free tier with rate limits through Google AI Studio keys (free-tier prompts may be used to improve Google's products: say so in the labs). The Python package is google-genai (from google import genai). MCP: the current specification is 2026-07-28 (stdio and Streamable HTTP transports; the old HTTP+SSE transport is deprecated); MCP is under the Agentic AI Foundation (Linux Foundation); the official Python SDK is the `mcp` package with MCPServer (from mcp.server import MCPServer; FastMCP was the 1.x name); the MCP Inspector runs with npx @modelcontextprotocol/inspector.",
+        "Facts checked on 25 Dec 2026: the main general assistants are ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google) and Microsoft Copilot, each with a free plan and paid plans; all offer file upload, web search, voice, reasoning or thinking modes, deep research and custom assistants (custom GPTs and Projects in ChatGPT, Projects in Claude, Gems in Gemini, agents in Microsoft Copilot; NotebookLM answers only from your sources). Anthropic's current models are the Claude 5 family; OpenAI's API has GPT-6.x and GPT-5.6 models; Google has Gemini models. Don't state model ids or prices in narration: say 'a large model' or 'a small fast model' and name families only. The Gemini API has a free tier with rate limits through Google AI Studio keys (free-tier prompts may be used to improve Google's products: say so in the labs). The Python package is google-genai (from google import genai). MCP: the current specification is 2026-07-28 (stdio and Streamable HTTP transports; the old HTTP+SSE transport is deprecated); MCP is under the Agentic AI Foundation (Linux Foundation); the official Python SDK is the `mcp` package with MCPServer (from mcp.server import MCPServer; FastMCP was the 1.x name); the MCP Inspector runs with npx @modelcontextprotocol/inspector.",
         "Labs: sections 1-5 run in the browser on free plans (the n8n lab uses the n8n Cloud free trial or a self-hosted n8n). Sections 6-8 use one Google Colab notebook 'ai-beginners' with a free Gemini API key in Colab Secrets (GEMINI_API_KEY, read with google.colab.userdata), the google-genai package and Pydantic; illustrative prices only. The MCP lab (08-2) uses a GitHub Codespace on the learner's new repository 'mcp-hello' with uv and the `mcp` package. Each guide gives complete code and sample data (fictional company 'Northwind Leaf', its leave and expenses policies, invoices and sales CSV created in the guide). No card or paid account is needed.",
         "Reused library lessons (core-ai.01-.11, core-ai-risk.01/.02/.04/.07, python.31/.32) keep their videos; their narration names no course. New lessons are course-only and may say 'next, we'll look at ...' by topic; no video names the course.",
     ],
