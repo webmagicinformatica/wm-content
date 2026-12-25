@@ -1,0 +1,116 @@
+{
+  "section": "Compute: EC2, storage for servers, load balancing and Auto Scaling",
+  "title": "Compute: EC2, storage for servers, load balancing and Auto Scaling: Section Quiz",
+  "questions": [
+    {
+      "question": "A team runs a large in-memory analytics job that needs far more RAM than CPU. Which EC2 instance family is the best starting point?",
+      "options": [
+        "Burstable general purpose, such as the T family",
+        "Compute optimized, such as the C family",
+        "Memory optimized, such as the R family",
+        "Storage optimized, such as the I family"
+      ],
+      "correct_index": 2,
+      "explanation": "Memory optimized instances (R and X) suit large databases, in-memory caches and analytics. Compute optimized instances give more CPU per unit of memory, which is the opposite of what this job needs."
+    },
+    {
+      "question": "Every new web server must start with the company's hardened operating system and then install the latest version of the web application at first boot. How should the team set this up?",
+      "options": [
+        "Use a golden AMI for the hardened image, and a user data script to install the application",
+        "Use user data for the hardened image, and IMDSv2 to install the application",
+        "Use instance metadata for the hardened image, and an AMI to install the application",
+        "Use a placement group for the hardened image, and a snapshot to install the application"
+      ],
+      "correct_index": 0,
+      "explanation": "An AMI is the template of the root volume, so a golden AMI carries the hardened, patched image, and user data is a script that runs once as root at first boot. The instance metadata service only reports facts about the instance; it doesn't install anything."
+    },
+    {
+      "question": "A database on a 500 GiB gp2 volume needs about 6,000 IOPS, but the volume only gives 1,500. The team wants more performance without paying for storage it doesn't need, and with no downtime. What should it do?",
+      "options": [
+        "Change the volume to gp3 and set 6,000 IOPS, using Elastic Volumes",
+        "Change the volume to st1, which is built for high IOPS on databases",
+        "Take a snapshot and restore it to an sc1 volume with provisioned IOPS",
+        "Grow the gp2 volume to 2,000 GiB so that it reaches 6,000 IOPS"
+      ],
+      "correct_index": 0,
+      "explanation": "gp3 lets you raise IOPS and throughput independently of size, and Elastic Volumes makes the change while the volume is in use. Growing gp2 would work but pays for storage that isn't needed, and st1 and sc1 are HDD types for sequential, not random, I/O."
+    },
+    {
+      "question": "An application keeps a temporary cache on an instance store volume and its order records on an EBS volume. What happens to each when the instance is stopped and started again?",
+      "options": [
+        "The cache is kept, but the EBS data is lost unless a snapshot was taken",
+        "The cache on instance store is lost, while the order records on EBS are kept",
+        "Both are kept, because stopping an instance only pauses its disks",
+        "Both are lost, because a stopped instance releases all of its storage"
+      ],
+      "correct_index": 1,
+      "explanation": "Instance store is physically attached to the host and its data is lost on stop, hibernate or terminate, while EBS is network-attached and persists across stop and start. That is why important data belongs on EBS."
+    },
+    {
+      "question": "Ten Linux web servers in three Availability Zones must all read and write the same folder of uploaded images. Which storage fits best?",
+      "options": [
+        "One gp3 EBS volume attached to all ten servers",
+        "FSx for Windows File Server joined to Active Directory",
+        "An Amazon EFS file system with a mount target in each Availability Zone",
+        "Instance store on each server, copied between them every hour"
+      ],
+      "correct_index": 2,
+      "explanation": "Amazon EFS is a shared NFS file system for Linux clients, mounted through a mount target in each Availability Zone, so every server sees the same files. An EBS volume lives in one AZ and normally attaches to one instance, and Multi-Attach only works for io1 and io2 within one AZ."
+    },
+    {
+      "question": "A website needs to send requests for /api/* to one group of servers and everything else to another. A separate game service needs raw UDP with static IP addresses. Which load balancers fit?",
+      "options": [
+        "An Application Load Balancer for both, with one target group for each service",
+        "An Application Load Balancer for the website, and a Network Load Balancer for the game",
+        "A Gateway Load Balancer for the website, and a Network Load Balancer for the game",
+        "A Network Load Balancer for the website, and an Application Load Balancer for the game"
+      ],
+      "correct_index": 1,
+      "explanation": "An Application Load Balancer works at layer 7 and can route by URL path, while a Network Load Balancer handles TCP and UDP with a static IP per Availability Zone. An Application Load Balancer can't carry raw UDP."
+    },
+    {
+      "question": "A web server process crashes, but the EC2 instance keeps running. The Auto Scaling group uses only the default health checks. What happens?",
+      "options": [
+        "The instance is moved to another Availability Zone, because the zone is marked unhealthy",
+        "The instance stays in service, because EC2 status checks only see that the instance is running",
+        "The instance is replaced at once, because Auto Scaling watches the web server process",
+        "The instance is stopped and restarted, because the target group reboots failed targets"
+      ],
+      "correct_index": 1,
+      "explanation": "By default the group uses EC2 status checks, which don't notice a crashed application. Turning on Elastic Load Balancing health checks for the group lets it see the failed health check path and replace the instance."
+    },
+    {
+      "question": "A team wants every instance in its Auto Scaling group to be identical, and wants to roll out a patched AMI later without rebuilding the group. What should it use?",
+      "options": [
+        "A launch template, then a new template version with the patched AMI and an instance refresh",
+        "A user data script that picks the newest AMI at each boot, and a cooldown period",
+        "A cluster placement group, and a lifecycle hook that replaces the AMI on running instances",
+        "An EBS snapshot of one instance, and a scheduled action that restores it to the others"
+      ],
+      "correct_index": 0,
+      "explanation": "Instances in the group launch from the same launch template version, and templates are versioned, so a new version plus an instance refresh rolls out the patched AMI in batches. A lifecycle hook only pauses an instance during launch or termination."
+    },
+    {
+      "question": "An online shop's traffic rises every weekday at 09:00, and it also gets sudden, unpredictable spikes during sales. Which combination of scaling policies fits best?",
+      "options": [
+        "A target tracking policy only, with the maximum capacity set to the minimum",
+        "A scheduled action only, set to the largest capacity ever needed",
+        "A step scaling policy only, with one large step when CPU passes 90%",
+        "A scheduled action to raise capacity before 09:00, plus target tracking for the spikes"
+      ],
+      "correct_index": 3,
+      "explanation": "Scheduled scaling handles a known pattern, and a target tracking policy keeps a metric such as CPU near a target when unexpected spikes arrive. Running at the largest capacity all the time wastes money, which is what Auto Scaling avoids."
+    },
+    {
+      "question": "An Auto Scaling group behind a load balancer must keep serving if a whole Availability Zone fails. How should it be set up?",
+      "options": [
+        "Use a spread placement group in one Availability Zone so instances share no hardware",
+        "Give the group one subnet and raise the maximum capacity so it can recover faster",
+        "Put all instances in one Availability Zone inside a cluster placement group",
+        "Give the group subnets in at least two Availability Zones, with enough capacity in each"
+      ],
+      "correct_index": 3,
+      "explanation": "An Auto Scaling group with subnets in several Availability Zones balances instances across them and launches replacements in the remaining zones if one fails. Placement groups in a single zone can't survive the loss of that zone."
+    }
+  ]
+}

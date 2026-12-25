@@ -1,0 +1,116 @@
+{
+  "section": "Messaging and events",
+  "title": "Messaging and events: Section Quiz",
+  "questions": [
+    {
+      "question": "On sale days, an order service sends orders straight to a payment service, which can't keep up, and orders are lost when requests time out. What does putting an Amazon SQS queue between them change?",
+      "options": [
+        "Orders are stored durably and the payment service processes them at its own pace",
+        "The order service waits for each payment to finish before accepting the next order",
+        "The payment service becomes faster, because SQS processes the payments in parallel",
+        "Every order is sent to several payment services at once, so one of them succeeds"
+      ],
+      "correct_index": 0,
+      "explanation": "A queue decouples producer and consumer: the producer sends messages as fast as it likes, SQS stores them durably, and consumers process them at their own speed. SQS doesn't do the work itself, and sending a copy to many receivers is what SNS fan-out does."
+    },
+    {
+      "question": "A worker takes up to 90 seconds to process each SQS message, and the queue keeps the default visibility timeout of 30 seconds. What problem will the team see?",
+      "options": [
+        "Messages are rejected by the queue because they take too long to process",
+        "Messages move to the dead-letter queue after the first receive",
+        "Other workers receive the same message while the first is still working on it",
+        "Messages are deleted after 30 seconds, before the worker finishes"
+      ],
+      "correct_index": 2,
+      "explanation": "A received message is only hidden for the visibility timeout; when it expires before the work is done and the message deleted, it becomes visible again and another consumer picks it up. Set the timeout longer than the processing time, or extend it with ChangeMessageVisibility."
+    },
+    {
+      "question": "One malformed message makes the consumer crash every time, so it keeps coming back and blocks other work. How should the team handle such messages?",
+      "options": [
+        "Change the queue to FIFO so that failed messages are removed automatically",
+        "Configure a dead-letter queue in the source queue's redrive policy with a maximum receive count",
+        "Turn on long polling so that the consumer skips messages that failed before",
+        "Shorten the retention period so the message expires within a few minutes"
+      ],
+      "correct_index": 1,
+      "explanation": "After a message has been received the maximum number of times without being deleted, SQS moves it to the dead-letter queue, where the team can inspect it and redrive it after a fix. Long polling only reduces empty responses; it doesn't treat failed messages differently."
+    },
+    {
+      "question": "A bank processes transactions for each account and must handle them in the exact order they were sent, with no duplicates. Which queue setup fits?",
+      "options": [
+        "A standard queue with long polling and a 14-day retention period",
+        "A FIFO queue with the account ID as the message group ID",
+        "A standard queue with a dead-letter queue and a high visibility timeout",
+        "A FIFO queue with a random message group ID for every transaction"
+      ],
+      "correct_index": 1,
+      "explanation": "FIFO queues keep strict order within a message group and remove duplicates, so using the account ID as the group keeps each account's transactions in order. A standard queue only gives best-effort order and at-least-once delivery, and a random group ID would give no useful order."
+    },
+    {
+      "question": "When an order is placed, billing, shipping and analytics must each receive it and process it independently, and shipping may sometimes be down. Which design fits?",
+      "options": [
+        "An SNS topic with a subscription for each of three SQS queues",
+        "One SQS queue that all three services read from in turn",
+        "The order service calling each of the three services directly",
+        "An SNS topic with an email subscription for each of the three teams"
+      ],
+      "correct_index": 0,
+      "explanation": "SNS fan-out pushes a copy of each message to every queue that has a subscription, and each queue holds its copy until its consumer is ready, so shipping's messages wait while billing carries on. With one shared queue, each message would be processed by only one consumer."
+    },
+    {
+      "question": "Operations wants to be emailed whenever any EC2 instance in the account stops. Which setup sends only those events?",
+      "options": [
+        "An SQS queue that polls the EC2 API every minute and emails the team",
+        "A Step Functions Express workflow that scans instances every five minutes",
+        "An SNS topic that EC2 publishes every API call to, with no filter",
+        "An EventBridge rule on the default bus with an event pattern matching the stopped state, targeting an SNS topic"
+      ],
+      "correct_index": 3,
+      "explanation": "The default event bus receives events from AWS services, and a rule's event pattern matches the instance state change to stopped and sends it to a target such as an SNS topic that emails the team. Polling or scanning on a schedule is more work and less timely."
+    },
+    {
+      "question": "A team needs to react to events from a SaaS provider and route them by any field in the event's content, with the option to replay old events later. Which service fits better than SNS, and why?",
+      "options": [
+        "Amazon SNS, because it can receive events from SaaS providers on its default topic",
+        "Amazon EventBridge, because it has partner event buses, content-based rules, and archive and replay",
+        "Amazon SNS, because filter policies can replay old messages after a bug is fixed",
+        "Amazon EventBridge, because it pushes to many SQS queues with higher throughput than SNS"
+      ],
+      "correct_index": 1,
+      "explanation": "EventBridge receives SaaS events on partner event buses, matches rules on any field of the event, and can archive and replay events. SNS doesn't store messages for later, and very high-throughput fan-out to queues is where SNS is the better choice."
+    },
+    {
+      "question": "An order process must validate the order, charge the card with retries, branch on whether the item is in stock and refund the customer if a step keeps failing. What is the least effort way to build it?",
+      "options": [
+        "An SQS FIFO queue with one message group for each step of the order",
+        "One large Lambda function with retry loops and status flags in the code",
+        "An SNS topic that each step publishes to when it finishes",
+        "An AWS Step Functions state machine with Task, Choice, Retry and Catch"
+      ],
+      "correct_index": 3,
+      "explanation": "Step Functions runs the steps as a state machine, with Choice for branching and built-in Retry and Catch for error handling, and it records every step's input and output. Writing the same logic into one function with retry loops is harder to test and follow."
+    },
+    {
+      "question": "Click events must be scored for fraud within a second by custom code, and the same events must also land in Amazon S3 as Parquet files with no code. Which services fit?",
+      "options": [
+        "Amazon SQS for the fraud scoring, and Amazon SNS for delivery of Parquet files to S3",
+        "Amazon Data Firehose for the fraud scoring, and Kinesis Data Streams for the S3 delivery",
+        "Kinesis Data Streams with a Lambda consumer for fraud scoring, and Amazon Data Firehose for delivery to S3",
+        "Amazon MSK for the fraud scoring, and Kinesis Data Streams for format conversion to Parquet"
+      ],
+      "correct_index": 2,
+      "explanation": "Kinesis Data Streams gives real-time records to consumers you write, such as Lambda, while Firehose delivers to S3 with buffering and format conversion to Parquet and needs no code. Firehose buffers for seconds to minutes, so it doesn't fit sub-second scoring."
+    },
+    {
+      "question": "Which pairing of requirement and service is the best match?",
+      "options": [
+        "React to AWS service events and run jobs on a schedule: Amazon EventBridge",
+        "One message must be processed once by any one of many workers: Amazon SNS",
+        "An existing application uses Apache Kafka clients and tools: Amazon EventBridge",
+        "Many consumers must read and replay the same stream of records: Amazon SQS"
+      ],
+      "correct_index": 0,
+      "explanation": "EventBridge receives AWS service events, and EventBridge Scheduler runs one-time or recurring schedules. Work done once by one of many workers points to SQS, many consumers with replay points to Kinesis Data Streams, and existing Kafka applications point to Amazon MSK."
+    }
+  ]
+}
