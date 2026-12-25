@@ -42,7 +42,7 @@ Either can be marked **sensitive**: the value becomes write-only in the interfac
 
 ## Sharing outputs between workspaces
 
-One workspace's outputs can be read by another. A workspace setting controls which workspaces may read its state, and consumers read outputs with `terraform_remote_state` or the `tfe_outputs` data source from the `tfe` provider. Share as narrowly as possible: reading state means reading everything in it.
+One workspace's outputs can be read by another. A workspace setting controls which workspaces may read its state with `terraform_remote_state`. The `tfe_outputs` data source from the `tfe` provider also reads outputs; the sharing setting doesn't apply to it, so what it can read depends on its token's permissions. Share as narrowly as possible: reading state means reading everything in it.
 
 ## The Free plan
 
