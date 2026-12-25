@@ -1,0 +1,23 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: shop-rules
+  namespace: shop
+  labels:
+    release: kps
+spec:
+  groups:
+    - name: shop
+      rules:
+        - record: service:shop_errors:ratio_rate5m
+          expr: |
+            sum by (service) (rate(shop_requests_total{namespace="shop", code=~"5.."}[5m]))
+              /
+            sum by (service) (rate(shop_requests_total{namespace="shop"}[5m]))
+        - alert: ShopHighErrorRatio
+          expr: service:shop_errors:ratio_rate5m > 0.1
+          for: 2m
+          labels:
+            severity: page
+          annotations:
+            summary: "{{ $labels.service }} fails {{ $value | humanizePercentage }} of requests"
