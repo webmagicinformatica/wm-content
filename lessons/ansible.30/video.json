@@ -1,0 +1,434 @@
+{
+  "course_slug": "ansible-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/ansible-for-beginners",
+  "lesson_title": "Rolling updates: serial, failure limits, delegate_to and run_once",
+  "course_title": "Ansible: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Rolling updates: serial, failure limits, delegate_to and run_once | Ansible: Zero to Pro",
+    "description": "Update servers behind a load balancer without downtime. This lesson covers serial with numbers, percentages and lists, max_fail_percentage and any_errors_fatal to stop a bad change spreading, delegate_to for tasks that run on another host such as the load balancer, run_once for one-off steps like migrations, local actions from the control node, throttle and order, and the drain, update, check and enable pattern.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/ansible-for-beginners\n\nBrand: WebMagic Informatica\n\n#Ansible #DevOps #Automation #WebMagicInformatica",
+    "tags": [
+      "Ansible rolling update",
+      "Ansible serial",
+      "max_fail_percentage",
+      "any_errors_fatal",
+      "Ansible delegate_to",
+      "Ansible run_once",
+      "Ansible throttle",
+      "zero downtime deployment",
+      "Ansible for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "ansible-rolling-updates",
+    "title": "Rolling updates: serial, failure limits, delegate_to and run_once",
+    "subtitle": "Update a fleet in batches while the service stays up",
+    "lines": [
+      {
+        "id": "s1l1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Repaint a busy road all at once, and you close it. Repaint it one lane at a time, and traffic keeps flowing while each lane is done."
+      },
+      {
+        "id": "s1l2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A rolling update does that for servers. Ansible works through the fleet in batches, so the load balancer always has healthy servers to send people to."
+      },
+      {
+        "id": "s2l1",
+        "scene": "serial",
+        "emo": "calm",
+        "text": "Normally, Ansible runs each task on every host before moving on. For servers behind a load balancer, that means they all restart at about the same moment."
+      },
+      {
+        "id": "s2l2",
+        "scene": "serial",
+        "emo": "calm",
+        "text": "With serial, Ansible runs the whole play on one batch of hosts, then the whole play on the next. A number is a batch size, and a percentage is a share of the hosts."
+      },
+      {
+        "id": "s2l3",
+        "scene": "serial",
+        "emo": "calm",
+        "text": "A list changes the size as it goes. One, then twenty-five percent, then the rest, means one canary server first, so a problem shows up while it affects just one."
+      },
+      {
+        "id": "s2l4",
+        "scene": "serial",
+        "emo": "calm",
+        "text": "Handlers run at the end of each batch, so a restart happens on that batch's servers before Ansible moves to the next."
+      },
+      {
+        "id": "s3l1",
+        "scene": "fail",
+        "emo": "calm",
+        "text": "By itself, serial stops only when every host in a batch fails. With batches of several hosts, a bad release can keep going."
+      },
+      {
+        "id": "s3l2",
+        "scene": "fail",
+        "emo": "calm",
+        "text": "Max fail percentage sets the limit per batch. Zero stops after any failure. Any errors fatal goes further, and stops the whole play the moment any task fails anywhere.",
+        "cap": "max_fail_percentage sets the limit per batch. Zero stops after any failure. any_errors_fatal goes further, and stops the whole play the moment any task fails anywhere."
+      },
+      {
+        "id": "s3l3",
+        "scene": "fail",
+        "emo": "calm",
+        "text": "When the update stops, servers already done keep the new version, the rest keep the old one, and the failed server stays out of the load balancer while you look at it."
+      },
+      {
+        "id": "s4l1",
+        "scene": "delegate",
+        "emo": "calm",
+        "text": "Delegate to runs a task on another host, on behalf of the current one. Here, the play is working on a web server, but the task runs on the load balancer.",
+        "cap": "delegate_to runs a task on another host, on behalf of the current one. Here, the play is working on a web server, but the task runs on the load balancer."
+      },
+      {
+        "id": "s4l2",
+        "scene": "delegate",
+        "emo": "calm",
+        "text": "Inventory hostname still means the web server, so the task disables exactly the right one. Drain lets current requests finish first.",
+        "cap": "inventory_hostname still means the web server, so the task disables exactly the right one. drain lets current requests finish first."
+      },
+      {
+        "id": "s4l3",
+        "scene": "delegate",
+        "emo": "calm",
+        "text": "Delegate to localhost runs a task on the control node, which is how you call a cloud load balancer's API, or post to a chat channel.",
+        "cap": "delegate_to: localhost runs a task on the control node, which is how you call a cloud load balancer's API, or post to a chat channel."
+      },
+      {
+        "id": "s4l4",
+        "scene": "delegate",
+        "emo": "calm",
+        "text": "Facts and variables in the task still come from the web server too. Only the place where the task runs changes."
+      },
+      {
+        "id": "s5l1",
+        "scene": "once",
+        "emo": "calm",
+        "text": "Run once runs a task on the first host only. Use it for steps that must happen once, like a database migration. With serial, that's once per batch, so take care.",
+        "cap": "run_once runs a task on the first host only. Use it for steps that must happen once, like a database migration. With serial, that's once per batch, so take care."
+      },
+      {
+        "id": "s5l2",
+        "scene": "once",
+        "emo": "calm",
+        "text": "Throttle limits how many hosts run one task at the same time, which helps with rate-limited APIs. And order sorts the hosts before they're put into batches.",
+        "cap": "throttle limits how many hosts run one task at the same time, which helps with rate-limited APIs. And order sorts the hosts before they're put into batches."
+      },
+      {
+        "id": "s5l3",
+        "scene": "once",
+        "emo": "calm",
+        "text": "For a migration that must run once for the whole play, add a condition that matches only the first host of all the play's hosts."
+      },
+      {
+        "id": "s6l1",
+        "scene": "pattern",
+        "emo": "calm",
+        "text": "Here's the pattern. Drain the server from the load balancer. Update it. Check that it answers correctly. Enable it again. Then the next batch."
+      },
+      {
+        "id": "s6l2",
+        "scene": "pattern",
+        "emo": "calm",
+        "text": "Put the drain in pre tasks and the enable in post tasks. Then the roles in between can be the same ones you use for every normal deployment.",
+        "cap": "Put the drain in pre_tasks and the enable in post_tasks. Then the roles in between can be the same ones you use for every normal deployment."
+      },
+      {
+        "id": "s6l3",
+        "scene": "pattern",
+        "emo": "calm",
+        "text": "And always include the check. Without it, a rolling update rolls a broken release onto every server, just more slowly."
+      },
+      {
+        "id": "s7l1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. A play updates four hosts per batch, and one of them fails. What makes the update stop?"
+      },
+      {
+        "id": "s7l2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The answer is B. Serial alone stops only when the whole batch fails. Max fail percentage zero stops after any failure.",
+        "cap": "The answer is B. serial alone stops only when the whole batch fails. max_fail_percentage: 0 stops after any failure."
+      },
+      {
+        "id": "s8l1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "To recap. Serial runs the whole play batch by batch, canary first if you like. Failure limits stop a bad release from spreading.",
+        "cap": "To recap. serial runs the whole play batch by batch, canary first if you like. Failure limits stop a bad release from spreading."
+      },
+      {
+        "id": "s8l2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Delegate to works on the load balancer, run once handles one-off steps, and the pattern is always drain, update, check, enable.",
+        "cap": "delegate_to works on the load balancer, run_once handles one-off steps, and the pattern is always drain, update, check, enable."
+      },
+      {
+        "id": "s9l1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Write down the four steps for one service you look after, and note which host each step would run on."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "serial",
+        "template": "code",
+        "title": "serial",
+        "items": [
+          "Whole play per batch",
+          "A list: canary first"
+        ],
+        "code": "- name: Roll out a new release\n  hosts: web\n  serial: 1\n  # or 2, or \"25%\", or [1, \"25%\", \"100%\"]",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "s2l1",
+            "keyword": "every host",
+            "action": "show"
+          },
+          {
+            "line": "s2l2",
+            "keyword": "whole play",
+            "action": "show"
+          },
+          {
+            "line": "s2l2",
+            "keyword": "percentage",
+            "action": "show"
+          },
+          {
+            "line": "s2l3",
+            "keyword": "canary",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "fail",
+        "template": "compare",
+        "title": "Stopping a bad change",
+        "items": [
+          "Setting | Stops when",
+          "serial alone | Every host in a batch fails",
+          "max_fail_percentage: 0 | Any host in a batch fails",
+          "any_errors_fatal: true | Any task fails anywhere"
+        ],
+        "cues": [
+          {
+            "line": "s3l1",
+            "keyword": "every host",
+            "action": "show"
+          },
+          {
+            "line": "s3l2",
+            "keyword": "limit",
+            "action": "show"
+          },
+          {
+            "line": "s3l2",
+            "keyword": "whole play",
+            "action": "show"
+          },
+          {
+            "line": "s3l3",
+            "keyword": "new version",
+            "action": "show"
+          },
+          {
+            "line": "s3l3",
+            "keyword": "stays out",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "delegate",
+        "template": "code",
+        "title": "delegate_to",
+        "items": [
+          "Runs on another host",
+          "inventory_hostname stays the same"
+        ],
+        "code": "- name: Take this server out of the load balancer\n  community.general.haproxy:\n    state: disabled\n    host: \"{{ inventory_hostname }}\"\n    backend: web\n    drain: true\n    wait: true\n  delegate_to: \"{{ groups['lb'][0] }}\"",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "s4l1",
+            "keyword": "another host",
+            "action": "show"
+          },
+          {
+            "line": "s4l1",
+            "keyword": "load balancer",
+            "action": "show"
+          },
+          {
+            "line": "s4l2",
+            "keyword": "right one",
+            "action": "show"
+          },
+          {
+            "line": "s4l2",
+            "keyword": "finish",
+            "action": "show"
+          },
+          {
+            "line": "s4l3",
+            "keyword": "control node",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "once",
+        "template": "bullets",
+        "title": "run_once, throttle and order",
+        "items": [
+          "run_once: one host per batch",
+          "Migrations and notifications",
+          "throttle: limit one task's concurrency",
+          "order: sort hosts before batching"
+        ],
+        "cues": [
+          {
+            "line": "s5l1",
+            "keyword": "first host",
+            "action": "show"
+          },
+          {
+            "line": "s5l1",
+            "keyword": "per batch",
+            "action": "show"
+          },
+          {
+            "line": "s5l2",
+            "keyword": "rate-limited",
+            "action": "show"
+          },
+          {
+            "line": "s5l2",
+            "keyword": "sorts",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "pattern",
+        "template": "diagram",
+        "title": "The rolling pattern",
+        "items": [
+          "Drain -> Update",
+          "Update -> Check",
+          "Check -> Enable",
+          "Enable -> Next batch"
+        ],
+        "cues": [
+          {
+            "line": "s6l1",
+            "keyword": "Drain",
+            "action": "show"
+          },
+          {
+            "line": "s6l1",
+            "keyword": "Check",
+            "action": "show"
+          },
+          {
+            "line": "s6l1",
+            "keyword": "Enable",
+            "action": "show"
+          },
+          {
+            "line": "s6l2",
+            "keyword": "drain in",
+            "action": "show"
+          },
+          {
+            "line": "s6l2",
+            "keyword": "same ones",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A play has serial: 4 and four hosts per batch. One host fails. What stops the update?",
+        "items": [
+          "Nothing extra is needed",
+          "max_fail_percentage: 0",
+          "run_once: true",
+          "throttle: 1"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "s7l2",
+            "keyword": "answer",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "items": [
+          "serial: batches, canary first",
+          "max_fail_percentage, any_errors_fatal",
+          "delegate_to the load balancer",
+          "run_once is per batch",
+          "Drain, update, check, enable"
+        ],
+        "cues": [
+          {
+            "line": "s8l1",
+            "keyword": "batch",
+            "action": "show"
+          },
+          {
+            "line": "s8l1",
+            "keyword": "Failure",
+            "action": "show"
+          },
+          {
+            "line": "s8l2",
+            "keyword": "load balancer",
+            "action": "show"
+          },
+          {
+            "line": "s8l2",
+            "keyword": "pattern",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

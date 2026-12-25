@@ -90,9 +90,39 @@
      loop: "{{ common_users }}"
      loop_control:
        label: "{{ item.name }}"
+
+   - name: The deploy user exists
+     ansible.builtin.user:
+       name: deploy
+       shell: /bin/bash
+       state: present
+
+   - name: The message of the day says who manages this server
+     ansible.builtin.copy:
+       content: "Managed by Ansible. Ask the platform team before editing.\n"
+       dest: /etc/motd
+       owner: root
+       group: root
+       mode: "0644"
+
+   - name: The application folder exists
+     ansible.builtin.file:
+       path: /opt/app
+       state: directory
+       owner: deploy
+       group: deploy
+       mode: "0750"
+
+   - name: SSH refuses password logins
+     ansible.builtin.lineinfile:
+       path: /etc/ssh/sshd_config
+       regexp: '^#?PasswordAuthentication'
+       line: PasswordAuthentication no
+       validate: /usr/sbin/sshd -t -f %s
    ```
 
-   `default(omit)` leaves the option out entirely when a user has no comment.
+   - `default(omit)` leaves the option out entirely when a user has no comment.
+   - The last four tasks are the changes you made by hand with ad hoc commands in the ad hoc lab: the `deploy` user, the message of the day, `/opt/app` and the SSH setting. Your servers already have them, so these tasks report `ok`, but a rebuilt server would be missing them. Anything you change by hand and want to keep belongs in code.
 5. Replace the contents of `common.yml` with a play that uses the role:
 
    ```yaml
@@ -114,7 +144,7 @@
    ansible-playbook common.yml
    ```
 
-   Task names now start with the role's name, such as `TASK [common : Team accounts exist]`, and the recap shows `changed=0`: the role does exactly what the old play did.
+   Task names now start with the role's name, such as `TASK [common : Team accounts exist]`, and the recap shows `changed=0`: the role does exactly what the old play did, plus the hand-made changes, which are already in place.
 
 ## 3. The nginx role
 
