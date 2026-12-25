@@ -69,7 +69,7 @@ S = []
 S.append({
     "title": "Start here: GitOps and your lab",
     "lessons": [
-        L("Start here: what GitOps with Argo CD changes, and how you will learn it", 5,
+        L("Start here: what GitOps changes, and how you will learn it", 5,
           "Explain in one minute what GitOps with Argo CD does for a team, and describe the lab setup and the project built in the labs.",
           ["the problem: deployments run by hand or by pipelines that hold cluster passwords, clusters that drift from what anyone wrote down, and no clear record of what runs where",
            "GitOps in one sentence: the desired state of every cluster lives in Git, and an agent inside the cluster keeps making the cluster match it",

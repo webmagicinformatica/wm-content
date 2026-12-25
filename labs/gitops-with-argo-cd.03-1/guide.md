@@ -175,7 +175,7 @@ argocd app get podinfo-dev | grep -E "Sync Status|podinfo-keep"
 
 `podinfo-keep` stays. The resource line ends with `ignored (no prune)`, and the app stays `OutOfSync`: Argo CD reports that the resource is no longer in Git but respects the annotation. Use this for things whose loss would hurt, such as a PersistentVolumeClaim with data.
 
-Notice one side effect: because the app never reaches `Synced`, self-heal keeps starting new syncs every few seconds. You'll see that in the next step. Teams usually remove such resources by hand once they are sure, which is what you do at the end.
+Notice one side effect: because the app never reaches `Synced`, self-heal keeps starting new syncs, at growing intervals because self-heal backs off. You'll see that in the next step. Teams usually remove such resources by hand once they are sure, which is what you do at the end.
 
 ## 8. Read what Argo CD did
 
@@ -186,7 +186,7 @@ kubectl -n argocd get events --field-selector involvedObject.name=podinfo-dev \
   --sort-by=.lastTimestamp | tail -8
 ```
 
-You'll see pairs of `Initiated automated sync to '<commit>'` and `Partial sync operation to <commit> succeeded` ("partial" because one resource was skipped). In the UI, the same events are under the app's **Events** tab. The last operation in detail:
+You'll see pairs of `Initiated automated sync to '<commit>'` and `Partial sync operation to <commit> succeeded` ("partial" because self-heal syncs only the resources that are out of sync). In the UI, the same events are under the app's **Events** tab. The last operation in detail:
 
 ```bash
 argocd app get podinfo-dev --show-operation | sed -n '/^Operation:/,/^Message:/p'
@@ -213,4 +213,4 @@ The app is `Synced` again, and the stream of syncs stops.
 
 ## Clean up
 
-Keep automated sync, prune and self-heal on for `podinfo-dev`; the next labs build on it. Keep the kind cluster and Argo CD. Stop the Codespace when you take a break (it keeps your files, but the kind cluster must be recreated with `./scripts/cluster-up.sh` after a restart); delete it only after the last lab. Everything here fits in the free monthly Codespaces allowance.
+Keep automated sync, prune and self-heal on for `podinfo-dev`; the next labs build on it. Keep the kind cluster and Argo CD. Stop the Codespace when you take a break (after a restart, run `./scripts/cluster-up.sh`; if it had to create the cluster again, follow "Rebuilding after a restart" in lab 2.1); delete it only after the last lab. Everything here fits in the free monthly Codespaces allowance.

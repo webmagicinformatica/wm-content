@@ -112,6 +112,8 @@ metadata:
 
 The specs are left out to keep it short. The order is: `db-migrate` runs and must succeed; the `database` StatefulSet is applied and must become healthy; the `backend` Deployment is applied and must become healthy; then `smoke-test` runs. If the migration fails, the backend is never touched and the old version keeps running. If the smoke test fails, the sync is marked failed, and a SyncFail hook, if you have one, can raise an alert.
 
+One catch: on the very first sync, the PreSync hook runs before the `database` StatefulSet exists, so the migration has nothing to connect to. This layout works when the database already exists, for example on later syncs or when it is managed outside this application. If the database is created in the same sync, make the migration a **Sync** hook in a wave after the database instead.
+
 Hooks run on **every** sync, not only when something changed, so a migration must be safe to run twice.
 
 ## Try it

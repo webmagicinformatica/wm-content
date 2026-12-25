@@ -82,7 +82,7 @@ Suppose an application named `web` deploys a Deployment and a Service. A teammat
 argocd app get web
 ```
 
-The output shows `Sync Status: Synced` and `Health Status: Degraded`. In the resource table the Service is Healthy and the Deployment is Degraded, because its new pods cannot pull the image. The application takes the worst value, so it is Degraded. The fix is a new commit with the right tag.
+At first the output shows `Sync Status: Synced` and `Health Status: Progressing`. Once the Deployment's progress deadline passes (10 minutes by default), it shows `Health Status: Degraded`. In the resource table the Service is Healthy and the Deployment is Degraded, because its new pods cannot pull the image. The application takes the worst value, so it is Degraded. The fix is a new commit with the right tag.
 
 You can read the same two values with `kubectl`:
 
@@ -91,7 +91,7 @@ kubectl get application web -n argocd \
   -o jsonpath='{.status.sync.status}{" "}{.status.health.status}{"\n"}'
 ```
 
-The output is `Synced Degraded`.
+After the progress deadline, the output is `Synced Degraded` (before that, `Synced Progressing`).
 
 ## Try it
 

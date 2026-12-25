@@ -47,7 +47,7 @@ kubectl -n argocd rollout restart deployment argocd-server
 kubectl -n argocd rollout status deployment argocd-server
 ```
 
-Only do this in a lab or behind a proxy that terminates TLS. Then forward the port in the background:
+Only do this in a lab or behind a proxy that terminates TLS. Some lessons show the default HTTPS setup instead (forwarding port 443 and logging in with `--insecure`, which skips the certificate check); both work, but plain HTTP avoids certificate warnings in the Codespace browser. Then forward the port in the background:
 
 ```bash
 kubectl -n argocd port-forward svc/argocd-server 8080:80 > /tmp/argocd-pf.log 2>&1 &
@@ -178,4 +178,13 @@ kubectl delete namespace podinfo-cli
 
 ## Clean up
 
-Keep Argo CD and `podinfo-dev` for the next lab. If the Codespace restarts, run `./scripts/cluster-up.sh`, repeat steps 1, 2 and 4 (the admin password is new again on a fresh install), and recreate `podinfo-dev`; from the next lab on, its definition lives in Git. Stop the Codespace when you take a break, and delete it only after the last lab. Everything here fits in the free monthly Codespaces allowance.
+Keep Argo CD and `podinfo-dev` for the next lab.
+
+**Rebuilding after a restart.** If `./scripts/cluster-up.sh` ever says it had to create the cluster again, the new cluster is empty. Rebuild it like this, in any later lab:
+
+1. Repeat steps 1, 2 and 4 of this lab: install the same Argo CD version, serve it over plain HTTP, start the port-forward and log in. A fresh install has a new initial admin password, so change it again.
+2. Bring the applications back from Git. Before lab 6.1, apply each Application file you have created so far, for example `kubectl apply -f argocd/podinfo-dev.yaml` (in this lab, recreate `podinfo-dev` as in step 5). From lab 6.1 on, apply only the root app, `kubectl apply -f bootstrap/root.yaml`, and redo the `argocd-cm` health setting from that lab.
+3. Sync any app that uses manual sync, such as production, by hand.
+4. Anything the labs installed or created by hand rather than from Git must be done again; later labs remind you where that applies (for example, the Sealed Secrets keys backup in lab 7.1).
+
+Stop the Codespace when you take a break, and delete it only after the last lab. Everything here fits in the free monthly Codespaces allowance.

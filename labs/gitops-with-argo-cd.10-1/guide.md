@@ -311,4 +311,4 @@ The file says `argoproj/rollouts-demo:yellow` again. Because the desired version
 
 ## Clean up
 
-Keep Argo Rollouts, the plugin and the `rollouts-demo` app: the next lab converts the same Rollout to blue-green. Keep the kind cluster and Argo CD for the next lab. Stop the Codespace when you take a break (it keeps your files, but the kind cluster must be recreated with `./scripts/cluster-up.sh` after a restart); delete it only after the last lab. Everything here fits in the free monthly Codespaces allowance.
+Keep Argo Rollouts, the plugin and the `rollouts-demo` app: the next lab converts the same Rollout to blue-green. Keep the kind cluster and Argo CD for the next lab. Stop the Codespace when you take a break (after a restart, run `./scripts/cluster-up.sh`; if it had to create the cluster again, follow "Rebuilding after a restart" in lab 2.1); delete it only after the last lab. Everything here fits in the free monthly Codespaces allowance.

@@ -1,4 +1,4 @@
-# Start here: what GitOps with Argo CD changes, and how you will learn it
+# Start here: what GitOps changes, and how you will learn it
 
 It is Friday evening and a release has gone wrong. Someone ran `kubectl apply` from a laptop last week, a pipeline deployed something else on Tuesday, and now nobody is sure what is really running in production or how to get back to the last good state. The cluster has drifted away from anything written down. GitOps exists to make that evening impossible.
 

@@ -179,4 +179,4 @@ dev and staging print `{"prune":true,"selfHeal":true}`; prod prints an empty lin
 
 ## Clean up
 
-If `podinfo-qa` or its namespace is still there, delete them as in step 6, and check that `apps/podinfo/overlays/qa` is gone from Git. Keep the ApplicationSet. Keep the kind cluster and Argo CD for the next lab. Stop the Codespace when you take a break (it keeps your files, but the kind cluster must be recreated with `./scripts/cluster-up.sh` after a restart); delete it only after the last lab. Everything here fits in the free monthly Codespaces allowance.
+If `podinfo-qa` or its namespace is still there, delete them as in step 6, and check that `apps/podinfo/overlays/qa` is gone from Git. Keep the ApplicationSet. Keep the kind cluster and Argo CD for the next lab. Stop the Codespace when you take a break (after a restart, run `./scripts/cluster-up.sh`; if it had to create the cluster again, follow "Rebuilding after a restart" in lab 2.1); delete it only after the last lab. Everything here fits in the free monthly Codespaces allowance.

@@ -130,6 +130,9 @@ spec:
           commonUpdateSettings:
             updateStrategy: semver
             allowTags: "regexp:^[0-9]+\\\\.[0-9]+\\\\.[0-9]+\$"
+          manifestTargets:
+            kustomize:
+              name: web
 EOF
 cat platform/image-updater/web-dev.yaml
 ```
@@ -137,17 +140,19 @@ cat platform/image-updater/web-dev.yaml
 Check the file: `imageName` shows your user name in lower case, and `allowTags` reads `"regexp:^[0-9]+\\.[0-9]+\\.[0-9]+$"`.
 
 - `applicationRefs.namePattern` selects applications in the same namespace as the ImageUpdater (`argocd`). It can be a pattern such as `web-*`.
-- `alias` is a short name for the image; `imageName` is what to look for in the registry. Image Updater changes the image with this name in the app, which is why CI's overlay and Image Updater must agree on it.
+- `alias` is a short name for the image; `imageName` is what to look for in the registry.
+- `manifestTargets.kustomize.name: web` says which entry of the overlay's `images` list to override. Your overlay calls the image `web` (with `newName` pointing at GHCR), so the override must use that name. Without it, Image Updater would write its override under the full GHCR name, which matches no entry, and the Deployment would stay on CI's SHA tag.
 - `updateStrategy: semver` (the default) picks the highest version allowed by the constraint.
 - `allowTags` only lets tags like `1.0.1` through, so the SHA tags are never candidates.
 - `method: argocd` stores the change in the Application resource in the cluster, like `argocd app set --kustomize-image`. You'll come back to that choice in step 7.
 
-Apply it and commit it:
+Apply it and commit it. From now on, `git pull --rebase` comes before every push: each push that changes `src/web` makes CI commit the new SHA tag to `main`, so your copy falls behind and Git would otherwise reject the push.
 
 ```bash
 kubectl apply -f platform/image-updater/web-dev.yaml
 git add platform/image-updater
 git commit -m "Image Updater: follow 1.0.x for web-dev"
+git pull --rebase
 git push
 ```
 
@@ -159,13 +164,14 @@ kubectl -n argocd get imageupdater web-dev
 kubectl -n argocd get application web-dev -o jsonpath='{.spec.source.kustomize.images}{"\n"}'
 ```
 
-The ImageUpdater's **READY** column is `True`, and the Application now carries an image override ending in `gitops-lab-web:1.0.0`: the newest tag that matches `~1.0`. Argo CD rolls `web-dev` out with it.
+The ImageUpdater's **READY** column is `True`, and the Application now carries an image override like `web=ghcr.io/<you>/gitops-lab-web:1.0.0`: the newest tag that matches `~1.0`. Argo CD rolls `web-dev` out with it.
 
 ## 5. Release 1.0.1 and watch it arrive
 
 ```bash
 sed -i 's/Release 1.0.0/Release 1.0.1/' src/web/index.html
 git commit -am "web: release 1.0.1"
+git pull --rebase
 git push
 git tag v1.0.1
 git push origin v1.0.1
@@ -192,6 +198,7 @@ You'll see lines about checking your image and setting the new tag on `web-dev`.
 ```bash
 sed -i 's/Release 1.0.1/Release 1.1.0/' src/web/index.html
 git commit -am "web: release 1.1.0"
+git pull --rebase
 git push
 git tag v1.1.0
 git push origin v1.1.0
@@ -238,7 +245,8 @@ kubectl -n argocd patch application web-dev --type json \
   -p '[{"op":"remove","path":"/spec/source/kustomize"}]'
 git rm -r platform/image-updater
 git commit -m "Remove the web-dev ImageUpdater"
+git pull --rebase
 git push
 ```
 
-After a few seconds, `web-dev` runs the SHA tag from its overlay again. You can leave the Image Updater controller installed; without ImageUpdater resources it does nothing. Keep the kind cluster and Argo CD for the next lab. Stop the Codespace when you take a break (it keeps your files, but the kind cluster must be recreated with `./scripts/cluster-up.sh` after a restart); delete it only after the last lab. Everything here fits in the free monthly Codespaces allowance.
+After a few seconds, `web-dev` runs the SHA tag from its overlay again. You can leave the Image Updater controller installed; without ImageUpdater resources it does nothing. Keep the kind cluster and Argo CD for the next lab. Stop the Codespace when you take a break (after a restart, run `./scripts/cluster-up.sh`; if it had to create the cluster again, follow "Rebuilding after a restart" in lab 2.1); delete it only after the last lab. Everything here fits in the free monthly Codespaces allowance.

@@ -80,6 +80,7 @@ Because it is a separate project, each Image Updater release is built against sp
 - Using the `argocd` write-back with an app-of-apps that syncs the Application from Git, so the change keeps being undone.
 - No tag filter, so a `latest` or test tag gets deployed.
 - Forgetting registry rate limits.
+- A Kustomize overlay whose `images` entry has a short name (such as `web`, with `newName` pointing at the registry): Image Updater writes its override under the full image name, which matches nothing. Set `manifestTargets.kustomize.name` on the image to the entry's name.
 
 ## Key terms
 

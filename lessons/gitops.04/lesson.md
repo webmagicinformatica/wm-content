@@ -82,6 +82,8 @@ stringData:
   password: <a read-only token>
 ```
 
+This form, `type: helm` with `enableOCI`, is for Helm charts pulled from an OCI registry with `chart:`. For a native OCI source like the one above (`repoURL: oci://...`), use `type: oci` and give the URL with its prefix, such as `url: oci://ghcr.io/my-org/configs`.
+
 A **credential template** (`argocd.argoproj.io/secret-type: repo-creds`) holds one credential for every repository whose URL starts with a prefix, such as `https://github.com/my-org`. Since Argo CD 3.0, repositories can't be listed in `argocd-cm` any more; Secrets are the only way. Never commit such a Secret in plain text.
 
 ## Helm 4 since Argo CD 3.5

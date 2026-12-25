@@ -56,7 +56,7 @@ A template must be valid YAML for every element, so it can't easily say "add an 
 
 - It creates one Application per open pull request (here, those labelled `preview`), with parameters such as `number`, `branch` and `head_sha`.
 - When the pull request is merged or closed, the Application disappears, and so does the preview environment.
-- Providers include GitHub, GitLab, Bitbucket, Azure DevOps and Gitea. Polling every few minutes is the default; a webhook makes it faster.
+- Providers include GitHub, GitLab, Bitbucket, Azure DevOps and Gitea. By default the generator polls every 30 minutes; set `requeueAfterSeconds` (300 in the example) or add a webhook to react faster.
 
 ## The SCM provider generator
 

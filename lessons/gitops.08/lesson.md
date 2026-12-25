@@ -70,13 +70,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         with:
           context: src/web
           push: true
@@ -91,7 +91,7 @@ jobs:
           git push
 ```
 
-(Check the current major versions of each action on its marketplace page.)
+(Check the current major versions of each action on its marketplace page. GHCR needs lower-case names, so if your user or organisation name has capitals, lower-case it in a step first, as the lab does.)
 
 ## Telling Argo CD at once
 

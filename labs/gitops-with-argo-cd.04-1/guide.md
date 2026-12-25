@@ -225,4 +225,4 @@ git commit -m "Remove podinfo-helm"
 git push
 ```
 
-Keep the kind cluster and Argo CD for the next lab. Stop the Codespace when you take a break (it keeps your files, but the kind cluster must be recreated with `./scripts/cluster-up.sh` after a restart); delete it only after the last lab. Everything here fits in the free monthly Codespaces allowance.
+Keep the kind cluster and Argo CD for the next lab. Stop the Codespace when you take a break (after a restart, run `./scripts/cluster-up.sh`; if it had to create the cluster again, follow "Rebuilding after a restart" in lab 2.1); delete it only after the last lab. Everything here fits in the free monthly Codespaces allowance.

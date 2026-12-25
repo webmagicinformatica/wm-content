@@ -82,10 +82,22 @@ Create `scripts/cluster-up.sh`, which creates the cluster only if it isn't there
 ```bash
 cat > scripts/cluster-up.sh <<'EOF'
 #!/usr/bin/env bash
-# Creates the lab's kind cluster if it isn't there yet.
+# Starts the lab's kind cluster, or creates it if it isn't there yet.
 set -euo pipefail
+up() { kubectl --context kind-gitops-lab get nodes > /dev/null 2>&1; }
 if kind get clusters | grep -qx gitops-lab; then
-  echo "Cluster gitops-lab already exists."
+  if ! up; then
+    echo "Starting the stopped cluster..."
+    docker start gitops-lab-control-plane > /dev/null || true
+    for i in $(seq 1 30); do up && break; sleep 5; done
+  fi
+  if up; then
+    echo "Cluster gitops-lab is running."
+  else
+    echo "Cluster gitops-lab doesn't answer: creating it again (everything in it is lost)."
+    kind delete cluster --name gitops-lab
+    kind create cluster --name gitops-lab --wait 120s
+  fi
 else
   kind create cluster --name gitops-lab --wait 120s
 fi
@@ -214,7 +226,7 @@ You should see a Service and a Deployment printed one after the other.
 
 ## 7. Apply it once by hand
 
-This is the only time in the course you change the cluster with `kubectl apply`. It shows that the files work.
+This is the only time in the course you change a workload with `kubectl apply`. It shows that the files work. (Until lab 6.1 you will still apply Argo CD's own Application files with kubectl, because nothing manages them yet; from then on, a root app does that from Git too.)
 
 ```bash
 kubectl create namespace podinfo-manual
@@ -259,7 +271,7 @@ From now on, the rule is simple: you change Git, and Argo CD changes the cluster
 
 ## If the Codespace restarts
 
-Stopping a Codespace keeps your files but not the running Docker containers, so the kind cluster is gone after a restart. In later labs, if `kubectl get nodes` fails after a break, run `./scripts/cluster-up.sh` and then repeat the Argo CD install from lab 2 (one command); your applications come back from Git.
+Stopping a Codespace keeps your files and, usually, the kind cluster's node container, but the container is stopped. After a break, run `./scripts/cluster-up.sh`: it starts the node again, and the cluster comes back with everything in it. If it says it had to create the cluster again, the cluster is empty: follow "Rebuilding after a restart" in the Clean up section of lab 2.1.
 
 ## Check your work
 
