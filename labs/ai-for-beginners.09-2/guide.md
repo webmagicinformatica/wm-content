@@ -89,7 +89,7 @@ Be honest in "AI's part and my part": saying that an assistant helped write some
 
 Before you publish anything, check for secrets and personal data:
 
-- Search every file for `AIza` (the start of Gemini API keys), `key`, `password` and `@`. Remove anything that is a real key, password or email address. Email addresses in examples should use `example.com`.
+- Search every file for `AIza` (the start of Gemini API keys), `key`, `password` and `@` (ignore `@mcp.` decorator lines). Remove anything that is a real key, password or email address. Email addresses in examples should use `example.com`.
 - In a Colab notebook, read the key only with `userdata.get(...)`, and check that no output cell shows it. **Edit > Clear all outputs** before sharing is a safe habit.
 - If a key was ever published, delete it in Google AI Studio and create a new one. Removing the file afterwards is not enough.
 

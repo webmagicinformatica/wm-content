@@ -20,7 +20,7 @@ Continue in your `ai-beginners` notebook from the previous lab, with `GEMINI_API
 1. Add a code cell and run it. It installs (or updates) Google's Python package for the Gemini API, `google-genai`. The `!` at the start tells Colab to run a shell command rather than Python.
 
 ```python
-!pip install -q -U google-genai
+%pip install -q -U google-genai
 ```
 
 It finishes after a few seconds with little or no output.

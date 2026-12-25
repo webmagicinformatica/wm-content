@@ -156,7 +156,7 @@ for question, expected_heading in TESTS:
     print("Q:", question)
     print("A:", answer.answer)
     if expected_heading is None:
-        ok = answer.answer.strip().lower().startswith("i don't know")
+        ok = answer.answer.strip().lower().replace("\u2019", "'").startswith("i don't know")
         print("Check:", "OK, said I don't know" if ok else "PROBLEM: it should say I don't know")
     else:
         cited = (answer.source_file, answer.source_heading)

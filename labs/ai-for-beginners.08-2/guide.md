@@ -129,7 +129,7 @@ The first run downloads the Inspector with npx (answer `y` if asked to install i
    - Select `get_leave_balance`, enter `employee_id`: `NL-002`, and run it. The result is `{"employee_id":"NL-002","name":"Ben Okafor","annual":4,"sick":8}`.
    - Select `count_words`, enter `text`: `Please approve my leave for Friday.`, and run it. The result is `{"words":6,"characters":35}`.
    - Open **Resources** and list them. You should see `leave_policy` with the address `policy://leave`. Read it to see the policy text.
-   - Back in **Tools**, run `get_leave_balance` with `NL-999`. You get an error that only says `Error executing tool get_leave_balance`. That tells a user nothing useful. You will fix it next.
+   - Back in **Tools**, run `get_leave_balance` with `NL-999`. You get a generic error (with the current SDK it only says `Error executing tool get_leave_balance`). That tells a user nothing useful. You will fix it next.
 5. Stop the Inspector in the terminal with **Ctrl+C**.
 
 The Inspector's screens change between versions; if a button has a different name, look for the same idea (tools, resources, run). If the page stays blank or reports a blocked origin or host, use the command-line Inspector below. It is the same Inspector and needs no browser.
