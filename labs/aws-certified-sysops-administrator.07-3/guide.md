@@ -78,10 +78,11 @@ The operation goes `RUNNING`, then `SUCCEEDED`, in a minute or two. Each Region 
 
 The operation preferences control the rollout:
 
-- **`SEQUENTIAL` and `MaxConcurrentCount=1`**: one Region at a time.
-- **`FailureToleranceCount=0`**: stop at the first failure, so a bad change doesn't spread.
+- **`RegionConcurrencyType=SEQUENTIAL`**: one Region at a time, in the order given (`PARALLEL` deploys to all Regions at once).
+- **`MaxConcurrentCount=1`**: in each Region, deploy to one account at a time.
+- **`FailureToleranceCount=0`**: stop as soon as one account fails in a Region, so a bad change doesn't spread.
 
-For many accounts you'd use percentages instead, such as `MaxConcurrentPercentage` and `FailureTolerancePercentage`.
+The counts are per Region and count **accounts**, so with one account they matter little here. For many accounts you'd use percentages instead, such as `MaxConcurrentPercentage` and `FailureTolerancePercentage`.
 
 ## Part 4: Roll out a change everywhere
 
@@ -111,7 +112,18 @@ aws cloudformation list-stack-instances --stack-set-name soa-lab-baseline \
   --query 'Summaries[].[Region, DriftStatus, Status]' --output text
 ```
 
-Output: `us-east-1 IN_SYNC CURRENT` and `us-west-2 DRIFTED CURRENT`. Drift detection compared each stack instance with its template and found the hand edit. To put it back, run the Part 4 update again (any `update-stack-set` redeploys the template), and tell your team to change the stack set rather than the Regions.
+Output: `us-east-1 IN_SYNC CURRENT` and `us-west-2 DRIFTED CURRENT`. Drift detection compared each stack instance with its template and found the hand edit. Running the same update again would **not** fix it: CloudFormation compares the new template and parameters with its own record, not with the live resource, so it sees nothing to change. Fix drift by putting the value back by hand and detecting drift again, or by deploying a real change through the stack set, such as `v3`. Then tell your team to change the stack set rather than the Regions.
+
+Try the second way:
+
+```bash
+OP=$(aws cloudformation update-stack-set --stack-set-name soa-lab-baseline --use-previous-template \
+  --parameters ParameterKey=Version,ParameterValue=v3 --query OperationId --output text)
+waitop $OP
+aws ssm get-parameter --name /soa-lab/baseline --region us-west-2 --query Parameter.Value --output text
+```
+
+Output: `baseline v3 in us-west-2`. The update set the value again, replacing the hand edit.
 
 In the console, open **CloudFormation**, **StackSets**, `soa-lab-baseline`:
 

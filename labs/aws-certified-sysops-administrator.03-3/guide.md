@@ -13,6 +13,8 @@ aws configservice describe-configuration-recorder-status --query 'ConfigurationR
 ```
 
 - **No output**: follow every part.
+- **A recorder named `default` that isn't recording** (`default False`): run `aws configservice start-configuration-recorder --configuration-recorder-name default`, skip Part 1, and skip the recorder lines in the clean-up, because the recorder isn't yours to delete.
+- Ignore recorders whose names start with `AWSConfigurationRecorderFor`: other AWS services manage them.
 - **A recorder that is recording** (for example `default True`): skip Part 1, use the existing recorder, and skip the recorder lines in the clean-up. Check that it records security groups (`AWS::EC2::SecurityGroup`).
 
 ## Part 1: Record security group changes
@@ -95,6 +97,8 @@ echo $SG
 
 The group allows SSH and HTTPS from anywhere. HTTPS to the world is normal for a web server; SSH to the world is not.
 
+The lab uses the **default VPC** on purpose. In other VPCs, the runbook `AWS-DisablePublicAccessForSecurityGroup` fails with `InvalidPermission.NotFound` unless the group has all four rules it tries to remove (ports 22 and 3389, from `0.0.0.0/0` and `::/0`). For those groups, you'd write your own Automation runbook that revokes only the rules that exist.
+
 ## Part 4: Watch Config detect and fix it
 
 Config records the change and evaluates the rule within a few minutes. Check every minute:
@@ -151,4 +155,5 @@ If you used an existing recorder, skip the `stop-configuration-recorder`, `delet
 - **`MaxNumberOfConfigurationRecordersExceededException`**: a recorder already exists; use it (see "Before you start").
 - **Compliance stays `None` after 10 minutes**: check the recorder is recording, and that it records `AWS::EC2::SecurityGroup`. You can trigger an evaluation with `aws configservice start-config-rules-evaluation --config-rule-names soa-restricted-ssh`.
 - **`NON_COMPLIANT` but port 22 stays open**: open **Systems Manager**, **Automation** and read the failed execution. An `AccessDenied` there means the remediation role is missing a permission or was too new; run `aws configservice start-remediation-execution --config-rule-name soa-restricted-ssh --resource-keys resourceType=AWS::EC2::SecurityGroup,resourceId=$SG`.
+- **`create-security-group` fails and `echo $VPC` prints `None`**: the Region has no default VPC; create one with `aws ec2 create-default-vpc` and run Part 3 again. A VPC costs nothing, so you can keep it.
 - **`delete-security-group` fails with `DependencyViolation`**: something uses the group; this lab attaches it to nothing, so check you're deleting `soa-lab-open-ssh`.

@@ -37,7 +37,7 @@ aws sqs set-queue-attributes --queue-url $Q_URL --attributes file://qpolicy.json
 aws events put-targets --rule soa-lab-guardduty-high --targets Id=queue,Arn=$Q_ARN --query FailedEntryCount
 ```
 
-GuardDuty sends every finding to the **default** event bus with the detail type `GuardDuty Finding`. Its severity is a number: **Low** is 1.0 to 3.9, **Medium** 4.0 to 6.9 and **High** 7.0 to 8.9 (8.9 and above is used for critical attack sequences). The rule matches 7 and above, so only high-severity findings reach the queue.
+GuardDuty sends every finding to the **default** event bus with the detail type `GuardDuty Finding`. Its severity is a number: **Low** is 1.0 to 3.9, **Medium** 4.0 to 6.9, **High** 7.0 to 8.9 and **Critical** 9.0 to 10.0 (used for attack sequences). The rule matches 7 and above, so only High and Critical findings reach the queue.
 
 ## Part 3: Generate sample findings
 
@@ -55,10 +55,10 @@ aws guardduty get-findings --detector-id $DET --finding-ids $(cat ids.txt) \
 
 You see two findings, for example:
 
-- `2` (Low) `Recon:EC2/PortProbeUnprotectedPort` on an `Instance`: someone probed an open port on an EC2 instance.
-- `8` (High) `UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS` on an `AccessKey`: credentials from an instance's role were used from outside AWS. That usually means they were stolen.
+- `2.0` (Low) `Recon:EC2/PortProbeUnprotectedPort` on an `Instance`: someone probed an open port on an EC2 instance.
+- `8.0` (High) `UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS` on an `AccessKey`: credentials from an instance's role were used from outside AWS. That usually means they were stolen.
 
-The finding type reads as **ThreatPurpose:ResourceType/ThreatFamily**. Sample findings are marked as samples and use made-up resource IDs, so nothing in your account is really affected.
+The finding type reads as **ThreatPurpose:ResourceType/ThreatFamily**. Sample findings are marked as samples and use made-up resource IDs, so nothing in your account is really affected. If you used GuardDuty before, you may see older samples too.
 
 ## Part 4: Check what reached the queue
 
@@ -66,10 +66,10 @@ The finding type reads as **ThreatPurpose:ResourceType/ThreatFamily**. Sample fi
 sleep 30
 aws sqs receive-message --queue-url $Q_URL --max-number-of-messages 10 --wait-time-seconds 10 \
   --query 'Messages[].Body' --output text | tr '\t' '\n' | \
-  python3 -c "import sys, json; [print(json.loads(l)['detail']['severity'], json.loads(l)['detail']['type']) for l in sys.stdin if l.strip()]"
+  python3 -c "import sys, json; [print(json.loads(l)['detail']['severity'], json.loads(l)['detail']['type']) for l in sys.stdin if l.strip() not in ('', 'None')]"
 ```
 
-Only the **high-severity** finding (severity 8, the credential exfiltration) is in the queue. The low-severity port probe was filtered out by the rule.
+New findings reach EventBridge within about 5 minutes; if nothing prints, wait and run the command again. Only the **high-severity** finding (severity 8, the credential exfiltration) is in the queue. The low-severity port probe was filtered out by the rule.
 
 In production, the target would be an SNS topic that emails or pages the security team, a ticketing integration, or a Lambda function or Systems Manager Automation runbook that responds automatically: for example, it could disable the access key or move an instance into a quarantine security group. **AWS Security Hub** can collect GuardDuty findings with findings from other services into one view.
 
@@ -97,7 +97,7 @@ If the lab created the detector, `delete-detector` turns GuardDuty off and delet
 
 ## Troubleshooting
 
-- **The queue is empty**: wait a minute and run Part 4 again. Check the rule's pattern with `aws events describe-rule --name soa-lab-guardduty-high`, and the queue policy names the rule ARN.
+- **The queue is empty**: findings can take up to 5 minutes to reach EventBridge; wait and run Part 4 again. If you ran the lab before and an old sample of the same type still exists, GuardDuty counts the new one as another occurrence of the old finding and sends updates only every 6 hours by default, so archive the old samples first or expect no event. Check the rule's pattern with `aws events describe-rule --name soa-lab-guardduty-high`, and the queue policy names the rule ARN.
 - **`list-findings` returns nothing**: sample findings take a few seconds to appear; wait and try again.
 - **`create-detector` fails with `BadRequestException` because a detector exists**: run Part 1 again; it finds and reuses the existing detector.
 - **The variables are empty after a CloudShell restart**: set `DET` with `aws guardduty list-detectors --query 'DetectorIds[0]' --output text`. Before deleting the detector, decide whether the lab created it.
