@@ -1,4 +1,4 @@
-# The four AI assistants to start with: ChatGPT, Claude, Gemini and Copilot
+# The four AI assistants to start with: ChatGPT, Claude, Gemini and Microsoft Copilot
 
 You open a browser to try AI and find four big names, each saying it can help with everything. Which one should you pick, and what should you change before you type anything personal?
 
@@ -13,7 +13,7 @@ In December 2026, four general AI assistants cover most everyday use:
 | **Gemini** | Google |
 | **Microsoft Copilot** | Microsoft |
 
-A *general assistant* is a chat app that can help with almost any task: writing, summarising, explaining, planning, analysing files. All four have a **free plan** with daily limits, and **paid plans** that give you more use and stronger models. A *model* is the AI system behind the app that actually writes the answers.
+A *general assistant* is a chat app that can help with almost any task: writing, summarising, explaining, planning, analysing files. All four have a **free plan** with usage limits, and **paid plans** that give you more use and stronger models. A *model* is the AI system behind the app that actually writes the answers.
 
 Picking an assistant is like picking a phone. They all call, text and take photos. The differences matter less than learning to use one well.
 
@@ -46,7 +46,7 @@ Spend five minutes in the settings of each assistant before you use it for anyth
 
 1. **Training on your chats.** Each app has a setting that decides whether your conversations may be used to improve its models. In ChatGPT it is a switch called "Improve the model for everyone". In the others, look under data, privacy or activity settings. Decide on purpose rather than leaving the default.
 2. **Chat history and memory.** Some assistants remember facts about you across chats. You can see what they remember, delete it, or turn memory off.
-3. **Temporary or incognito chats.** Most assistants offer a chat that is not saved to your history. Use it for anything sensitive, or when you want a clean start without memory.
+3. **Temporary or incognito chats.** Most assistants offer a chat that is not saved to your history or memory. Use a temporary chat when you don't want it in your history or memory. It is still not a place for confidential data: the provider may keep it for a while, for example for safety checks.
 
 Menu names move from time to time. If you can't find a setting, search the app's help pages for "data controls" or "privacy".
 
@@ -63,7 +63,7 @@ A *consumer app* is the version you sign up for yourself, with a personal accoun
 
 ## Free limits change often
 
-Free plans, daily limits and features change often. A video or blog post can be out of date within weeks. Before you decide what a plan includes, check the app's current plan page.
+Free plans, usage limits and features change often. A video or blog post can be out of date within weeks. Before you decide what a plan includes, check the app's current plan page.
 
 ## Worked example: one prompt, two assistants
 
@@ -93,6 +93,6 @@ There is nothing to clean up.
 
 - **General assistant**: a chat app that helps with almost any task.
 - **Model**: the AI system behind the app that writes the answers.
-- **Free plan**: the no-cost version of an app, with daily limits.
+- **Free plan**: the no-cost version of an app, with usage limits.
 - **Temporary chat**: a chat that is not saved to your history.
 - **Memory**: facts an assistant keeps about you across chats.

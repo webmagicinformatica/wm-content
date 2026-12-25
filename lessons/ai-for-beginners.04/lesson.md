@@ -1,6 +1,6 @@
 # Think step by step: reasoning models and when to ask for steps
 
-A jacket costs 2,000. The shop takes 25% off, and then a further 10% off the sale price. What do you pay? Ask an assistant in a hurry and it may say 1,300, as if the two discounts simply add up to 35%. The real answer is 1,350. The model didn't lack knowledge. It rushed.
+A jacket costs 2,000. The shop takes 25% off, and then a further 10% off the sale price. What do you pay? Ask an assistant in a hurry and it may say 1,300, as if the two discounts simply add up to 35%. The real answer is 1,350. The model didn't lack knowledge. It rushed. Modern assistants often get this one right, but the habit you learn here matters more on longer problems.
 
 ## Why multi-step problems go wrong
 
@@ -75,7 +75,7 @@ The third step adds the detail that matters: no room for anyone being off.
 
 ## Try it
 
-1. Ask an assistant the jacket question in normal mode, with no extra instructions. Note the answer.
+1. Ask an assistant the jacket question in normal mode, with no extra instructions. Note the answer. Modern assistants often get this one right; if yours does, try a longer problem, such as the staff rota.
 2. Ask again, adding "Work through this step by step, then give the final answer on its own line."
 3. Switch on a thinking mode and ask once more. Note how long it takes.
 4. Check the number with a calculator, and record the results in your AI notes.

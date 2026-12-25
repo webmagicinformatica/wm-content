@@ -27,7 +27,7 @@ Examples show what words alone struggle to describe:
 - **Varied.** Cover each label or kind of answer, with different lengths and wording.
 - **One tricky case.** Include an example that sits on the boundary, with the answer you want.
 - **Clearly marked.** Label each one ("Example 1: Input ... Output ...") and then mark the real task ("Now this one: Input ..."). Otherwise the model can confuse your examples with the real task.
-- **Short.** Long examples cost more and give the model more surface details to copy.
+- **Short.** Long examples use more of your limits and give the model more surface details to copy.
 
 ## The risk: copying surface details
 
@@ -52,6 +52,10 @@ Input: Do you deliver on Sundays?
 Output: question
 
 Example 3
+Input: Fast delivery and lovely packaging.
+Output: praise
+
+Example 4
 Input: The tea arrived late again. Can I get a refund?
 Output: complaint
 
@@ -63,8 +67,8 @@ Output:
 What each part does:
 
 - The first two lines are the instruction, including "label only", which stops long explanations.
-- Examples 1 and 2 show two different labels.
-- Example 3 is the tricky case: it contains a question, but you want it treated as a complaint. The example teaches that judgement without a long rule.
+- Examples 1, 2 and 3 show each label once.
+- Example 4 is the tricky case: it contains a question, but you want it treated as a complaint. The example teaches that judgement without a long rule.
 - "Now this one" marks the real task clearly.
 
 The answer comes back as a single word: praise.
@@ -95,7 +99,7 @@ There is nothing to clean up.
 
 - **All examples with the same answer.** The model learns to repeat it.
 - **Examples that look like the real task.** Mark them clearly.
-- **Very long examples.** They cost more and get copied too closely.
+- **Very long examples.** They use more of your limits and get copied too closely.
 - **Ten examples to fix an unclear instruction.** Fix the instruction instead.
 
 ## Key terms

@@ -73,7 +73,7 @@ S.append({
            "a rule for the whole course: AI is a fast, confident assistant that can be wrong, so you stay the one who checks"],
           "a road map drawn as nine stops from 'How AI works' to 'Safety and careers', with a browser icon on the first half and a notebook icon on the second; then a loop: watch, lab, quiz, notes.",
           analogy="Learning AI is like learning to drive: you don't need to build the engine, but you do need to know the controls, the rules of the road and when to brake."),
-        L("The four AI assistants to start with: ChatGPT, Claude, Gemini and Copilot", 6,
+        L("The four AI assistants to start with: ChatGPT, Claude, Gemini and Microsoft Copilot", 6,
           "Choose and set up a general AI assistant, know what the free plans give you, and change the settings that matter for privacy.",
           ["the four big general assistants in December 2026: ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google) and Microsoft Copilot; all have a free plan with daily limits and paid plans with more use and stronger models",
            "what they share: chat, file and image upload, web search, voice, projects or custom assistants; what differs: writing style, limits, which apps they connect to (Google Workspace, Microsoft 365) and privacy defaults",
@@ -166,7 +166,7 @@ S.append({
           "Get more accurate answers on problems with several steps, by asking for the working or by choosing a reasoning model, and know when it doesn't help.",
           ["why multi-step problems go wrong: the model commits to an answer word by word, so a quick first guess can derail the rest",
            "chain-of-thought prompting: asking the model to work through the problem step by step before the final answer, which helps on maths, logic, planning and comparisons",
-           "reasoning models (thinking modes in ChatGPT, Claude, Gemini and Copilot) now do this on their own: they think before answering, take longer and use more of your limits",
+           "reasoning models (thinking modes in ChatGPT, Claude, Gemini and Microsoft Copilot) now do this on their own: they think before answering, take longer and use more of your limits",
            "when to use a thinking mode: multi-step maths, planning, tricky comparisons, code; when not to: quick facts, rewriting text, simple formatting",
            "ask for the working, then check it: a confident chain of steps can still contain a wrong step, so verify numbers with a calculator or spreadsheet",
            "a useful pattern: 'First list what you need to know, then solve, then check your answer against the question'"],
@@ -250,7 +250,7 @@ S.append({
            "prepare the file: one header row, one table per sheet, clear column names, no merged cells",
            "ask specific questions: totals by month, top five products, growth rates, outliers; ask for a chart and the formula you can use in your own sheet",
            "check: ask it to show the code or steps, recompute one or two results yourself with a formula or a pivot table, and watch for rows it silently dropped",
-           "AI inside the spreadsheet: Gemini in Google Sheets and Copilot in Excel can write formulas and explain them",
+           "AI inside the spreadsheet: Gemini in Google Sheets and Microsoft Copilot in Excel can write formulas and explain them",
            "don't upload personal or confidential data to a consumer app; anonymise first"],
           "a sales CSV uploaded, a question typed, the assistant showing a small code block, a bar chart appearing, and a pivot table in a spreadsheet confirming the same total."),
         L("Use AI on images and screenshots: read, extract and explain", 6,
@@ -519,7 +519,7 @@ S.append({
         L("Build your own MCP server in Python", 8,
           "Build a small MCP server in Python with the official SDK, expose a tool and a resource, and test it with the MCP Inspector and an AI app.",
           ["what you build: a server that offers tools (functions the AI can call), resources (data it can read) and prompts (ready-made templates) through the Model Context Protocol",
-           "the official Python SDK's FastMCP style: create the server, decorate a function with @mcp.tool(), and its name, type hints and docstring become the tool's description and schema",
+           "the official Python SDK's MCPServer class (from mcp.server import MCPServer; FastMCP was the 1.x name): create the server, decorate a function with @mcp.tool(), and its name, type hints and docstring become the tool's description and schema",
            "transports: stdio for a local server that an app starts on your computer, Streamable HTTP for a server other people reach over the network",
            "test with the MCP Inspector: list tools, call them with sample arguments and see the raw results before any AI is involved",
            "connect it to an MCP client such as Claude Desktop, an IDE or a coding agent through its config file",
@@ -609,7 +609,7 @@ OUTLINE = {
     "subtitle": "Learn AI from zero, no coding needed to start: how AI works, prompting, everyday work, no-code assistants, then Python, RAG, agents and MCP",
     "level": "beginner",
     "project": "An 'AI notes' playbook of tested prompts and checks, built in the browser across ChatGPT, Claude, Gemini or "
-               "Copilot; a custom policy assistant and an n8n inbox sorter; then a Google Colab notebook with Gemini API "
+               "Microsoft Copilot; a custom policy assistant and an n8n inbox sorter; then a Google Colab notebook with Gemini API "
                "calls, invoice JSON extraction, embeddings, a tiny RAG with citations and tool calling; a small MCP server "
                "in a Codespace; and a published capstone project",
     "prerequisites": [],
@@ -617,7 +617,7 @@ OUTLINE = {
         "description": (
             "<p>AI is now part of almost every job. <strong>AI for Beginners</strong> takes you from zero to building "
             "with it, with no maths and no coding needed to start. You begin in your browser with ChatGPT, Claude, "
-            "Gemini and Copilot: how AI actually works, prompting that works, and using AI for real everyday work "
+            "Gemini and Microsoft Copilot: how AI actually works, prompting that works, and using AI for real everyday work "
             "(summaries, emails, spreadsheets, images and research), always checking what it gives you. Then you "
             "build no-code assistants and automations, and, with ready-made Google Colab notebooks, call AI APIs in "
             "Python, chat with your own documents (RAG), and build simple agents with tools and your own MCP "
@@ -662,7 +662,7 @@ OUTLINE = {
     "sections": S,
     "notes": [
         "Beginner course for non-technical learners first: explain each term the first time, plain words, short sentences, everyday examples (work emails, receipts, a shop, a leave policy). Name AI products as examples, never as endorsements; never invent prices, limits, benchmark numbers, version numbers or feature lists. Say 'check the current plan or pricing page' instead of quoting prices or limits; any prices in the labs are labelled illustrative. Never mention YouTube, Instagram, subscribing, comments, 'link in the description', 'free course', any personal brand or any other website than webmagicinformatica.com. No video names a course.",
-        "Facts checked on 25 Dec 2026: the main general assistants are ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google) and Microsoft Copilot, each with a free plan and paid plans; all offer file upload, web search, voice, reasoning or thinking modes, deep research and custom assistants (custom GPTs and Projects in ChatGPT, Projects in Claude, Gems in Gemini, Copilot agents; NotebookLM answers only from your sources). Anthropic's current models are the Claude 5 family; OpenAI's API has GPT-6.x and GPT-5.6 models; Google has Gemini models. Don't state model ids or prices in narration: say 'a large model' or 'a small fast model' and name families only. The Gemini API has a free tier with rate limits through Google AI Studio keys (free-tier prompts may be used to improve Google's products: say so in the labs). The Python package is google-genai (from google import genai). MCP: the current specification is 2026-07-28 (stdio and Streamable HTTP transports; the old HTTP+SSE transport is deprecated); MCP is under the Agentic AI Foundation (Linux Foundation); the official Python SDK is the `mcp` package with FastMCP; the MCP Inspector runs with npx @modelcontextprotocol/inspector.",
+        "Facts checked on 25 Dec 2026: the main general assistants are ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google) and Microsoft Copilot, each with a free plan and paid plans; all offer file upload, web search, voice, reasoning or thinking modes, deep research and custom assistants (custom GPTs and Projects in ChatGPT, Projects in Claude, Gems in Gemini, Copilot agents; NotebookLM answers only from your sources). Anthropic's current models are the Claude 5 family; OpenAI's API has GPT-6.x and GPT-5.6 models; Google has Gemini models. Don't state model ids or prices in narration: say 'a large model' or 'a small fast model' and name families only. The Gemini API has a free tier with rate limits through Google AI Studio keys (free-tier prompts may be used to improve Google's products: say so in the labs). The Python package is google-genai (from google import genai). MCP: the current specification is 2026-07-28 (stdio and Streamable HTTP transports; the old HTTP+SSE transport is deprecated); MCP is under the Agentic AI Foundation (Linux Foundation); the official Python SDK is the `mcp` package with MCPServer (from mcp.server import MCPServer; FastMCP was the 1.x name); the MCP Inspector runs with npx @modelcontextprotocol/inspector.",
         "Labs: sections 1-5 run in the browser on free plans (the n8n lab uses the n8n Cloud free trial or a self-hosted n8n). Sections 6-8 use one Google Colab notebook 'ai-beginners' with a free Gemini API key in Colab Secrets (GEMINI_API_KEY, read with google.colab.userdata), the google-genai package and Pydantic; illustrative prices only. The MCP lab (08-2) uses a GitHub Codespace on the learner's new repository 'mcp-hello' with uv and the `mcp` package. Each guide gives complete code and sample data (fictional company 'Northwind Leaf', its leave and expenses policies, invoices and sales CSV created in the guide). No card or paid account is needed.",
         "Reused library lessons (core-ai.01-.11, core-ai-risk.01/.02/.04/.07, python.31/.32) keep their videos; their narration names no course. New lessons are course-only and may say 'next, we'll look at ...' by topic; no video names the course.",
     ],

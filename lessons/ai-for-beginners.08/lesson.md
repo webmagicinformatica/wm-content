@@ -18,6 +18,8 @@ Write them as rough bullet points. Spelling and order don't matter. Then ask for
 
 The AI handles the wording. You supply the substance.
 
+For a real client email, use the AI tool your employer approves, or leave out names and details and add them back yourself before you send.
+
 ## Set tone and length explicitly
 
 "Professional" means different things to different people. Be precise:
@@ -37,7 +39,7 @@ For anything longer than an email, don't ask for the whole report in one go.
 3. **Draft section by section**, giving the facts for each one.
 4. **Keep your own data and conclusions.** The AI drafts the wording around your findings. It does not decide what your findings are.
 
-Working section by section keeps you in control, and each part gets the AI's full attention.
+Working section by section keeps you in control, and each part is easier to check.
 
 ## Polish
 

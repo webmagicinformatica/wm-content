@@ -48,7 +48,9 @@ You upload `sales.csv` and ask for monthly totals, the top five products and a c
 
 ```python
 import pandas as pd
-df = pd.read_csv("sales.csv", parse_dates=["date"])
+df = pd.read_csv("sales.csv")
+df["date"] = pd.to_datetime(df["date"], errors="coerce")
+df = df.dropna(subset=["date"])
 
 monthly = df.groupby(df["date"].dt.to_period("M"))["amount"].sum()
 print(monthly)
@@ -57,19 +59,21 @@ top5 = df.groupby("product")["amount"].sum().nlargest(5)
 print(top5)
 ```
 
-You don't need to write this yourself. You can read enough of it to see that it used the `amount` column, grouped by month, and then by product.
+You don't need to write this yourself. You can read enough of it to see that it converted the `date` column to dates, dropped every row whose date it couldn't read (`errors="coerce"` turns those into blanks, and `dropna` removes them), then summed the `amount` column by month, and then by product.
 
-Then you check January in your own sheet with a formula:
+Then you check. In your own sheet, `=SUM(D:D)` gives the total for the year, where column D holds the amounts. It is higher than the assistant's monthly totals added together. You ask why, and it reports that 12 rows had dates it couldn't read, so they were dropped. You fix those dates in the file, upload it again, and the totals match.
+
+Finally, you ask for a formula you can reuse for January:
 
 ```text
 =SUMIFS(D:D, A:A, ">="&DATE(2026,1,1), A:A, "<"&DATE(2026,2,1))
 ```
 
-Here column A holds the dates and column D the amounts. Your total is slightly higher than the assistant's. You ask why, and it reports that 12 rows had a date written as text and were skipped. You fix the dates in the file, upload it again, and the totals match.
+Here column A holds the dates and column D the amounts. You paste it into your sheet, and it matches the assistant's January total.
 
 ## AI inside the spreadsheet
 
-You can also use AI without leaving the spreadsheet. **Gemini in Google Sheets** and **Copilot in Microsoft Excel** can write formulas for you, explain a formula you don't understand, and suggest charts. Availability depends on your plan and account type, so check the current plan page.
+You can also use AI without leaving the spreadsheet. **Gemini in Google Sheets** and **Microsoft Copilot in Excel** can write formulas for you, explain a formula you don't understand, and suggest charts. Availability depends on your plan and account type, so check the current plan page.
 
 ## Privacy
 

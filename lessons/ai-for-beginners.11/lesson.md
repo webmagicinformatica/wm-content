@@ -65,7 +65,7 @@ Then you write your own three-sentence answer using only sources 1 and 2.
 1. Pick a question that matters to you at work, such as a policy or a practice your team is considering.
 2. Run it in a web search or deep research mode.
 3. Open every cited link and mark it in your AI notes: supports the claim, does not support it, or broken.
-4. Ask a plain chat, with search off, for five sources on the same question, and check them the same way.
+4. Ask a plain chat, with search off where possible, for five sources on the same question, and check them the same way.
 5. Write a short answer of your own, citing only sources you verified.
 
 There is nothing to clean up.

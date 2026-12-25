@@ -12,7 +12,7 @@ Very long files may be cut or skimmed. The assistant may read only part of the f
 
 > Before you summarise: could you read the whole file? Which pages or sections could you not read?
 
-If it can't read everything, split the file or summarise it in parts.
+Its answer isn't proof. Also ask about something on a late page, such as a number from the last section, and check it against the file. If it can't read everything, split the file or summarise it in parts.
 
 ## Write a good summary request
 
@@ -40,7 +40,7 @@ AI summaries fail in predictable ways. Knowing them tells you where to look:
 
 Before you forward anything, do three checks:
 
-1. **Open the source at three referenced points.** Pick the bullets that matter most and go to their page numbers. Does the page say what the bullet says?
+1. **Open the source at three referenced points.** Pick the bullets that matter most and go to their page numbers. Does the page say what the bullet says? Page numbers in a PDF viewer can differ from the numbers printed on the pages, so if a page doesn't match, try a page either side, or search the PDF for the quote.
 2. **Verify every number.** Find each number in the report. Check the year, the unit and what it measures.
 3. **Ask what was left out.** "What important points did you leave out of this brief?" The answer often surfaces a risk or a caveat that belongs in the summary.
 

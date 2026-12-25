@@ -46,7 +46,7 @@ If you will run the same request again next week, keep the format identical:
 
 - the same column names, in the same order;
 - one row per item, never two items in one row;
-- no extra extra text before or after the table or JSON.
+- no extra text before or after the table or JSON.
 
 Save the request in your AI notes as a template. Consistent output means your spreadsheet formulas and automations keep working.
 
@@ -74,7 +74,7 @@ If Model C's price had come back as 49,000, you would know it was invented, beca
 
 ## Structured outputs in code
 
-When you call an AI model from code, many APIs can force the answer to match a *schema*, a written description of the exact fields and types you expect. This feature is called **structured outputs**. You will use it when working with Python and AI APIs. In a chat app, clear instructions and checks do the same job.
+When you call an AI model from code, many APIs can force the answer to match a *schema*, a written description of the exact fields and types you expect. This feature is called **structured outputs**. You will use it when working with Python and AI APIs. In code, a missing number is usually written as `null`, JSON's empty value, rather than the text "unknown", so the field keeps the right type. In a chat app, clear instructions and checks do the same job.
 
 ## Try it
 

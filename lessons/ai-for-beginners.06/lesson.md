@@ -66,7 +66,7 @@ Round 2 is 90 words, firm, with a clear ask. One more round: "Add the order numb
 
 1. Ask an assistant for a short email about a real everyday problem, such as a late delivery or a meeting change.
 2. Reply "make it better" once, and note what changed.
-3. Go back to the first draft by editing your prompt. This time give three specific changes and say what to keep.
+3. Go back to the first draft by editing your "make it better" message. Replace it with three specific changes, and say what to keep.
 4. Ask the assistant to check its draft against your goals and revise.
 5. Save the final prompt in your AI notes as a template with the blanks marked.
 

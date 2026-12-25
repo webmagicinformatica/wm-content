@@ -12,9 +12,9 @@ Learning AI is like learning to drive. You don't need to build the engine. You d
 - **The second half adds a little Python** in ready-made notebooks. A notebook is a web page where you run small pieces of code one at a time. You get the code; your job is to run it, read it and change a few values.
 
 
-## The road map: nine stops
+## The road map: eight stops
 
-The path has nine stops. Each one builds on the one before.
+The path has eight stops. Each one builds on the one before.
 
 | Stop | What you will be able to do |
 |---|---|
@@ -25,8 +25,7 @@ The path has nine stops. Each one builds on the one before.
 | Python and AI APIs | Send a request to an AI model from a notebook, safely, and control its answers |
 | Chatting with your own documents (RAG) | Make AI answer questions from your documents, with citations |
 | Agents, tools and MCP | Let a model use tools you write, and connect them to AI apps |
-| Safety and privacy | Decide what data can go into AI tools, and spot tricks hidden in documents |
-| Careers | Build and publish a small project that shows what you can do |
+| Safety, privacy and careers | Decide what data can go into AI tools, spot tricks hidden in documents, and publish a small project that shows what you can do |
 
 The first four stops happen in the browser. From Python onwards, you work in a notebook.
 
@@ -46,6 +45,7 @@ The videos give you the idea. The lab turns it into a skill. The quiz shows you 
 - Free accounts on two AI assistants. The next topic helps you choose them.
 - Later, a free Google account for Google Colab, the notebook tool.
 - Later, a free GitHub account, for one lab that builds a small server.
+- For one automation lab, an n8n Cloud free trial or a self-hosted n8n.
 
 No lab needs a payment card. Where a product has a free plan, the labs use it, and they warn you before any step that could cost money.
 
@@ -67,7 +67,7 @@ Say you finish the lesson on few-shot prompting on a Tuesday evening. That same 
 
 ## One rule for everything
 
-AI is a fast, confident assistant that can be wrong. It writes smoothly even when the facts are wrong. So you stay the one who checks.
+AI is a fast, confident assistant that can be wrong. It writes smoothly even when the facts are wrong, and it rarely tells you when it is guessing. So you stay the one who checks.
 
 You will see this rule again and again: check numbers against the source, open the links, and read before you send. The skill is not just getting an answer. It is knowing when you can trust it.
 
@@ -85,7 +85,6 @@ There is nothing to clean up. Keep the document: the labs add to it.
 - **Only watching.** Without the lab, the ideas fade within days.
 - **Trying to learn every product.** Products change every few months. The skills carry over from one to the next.
 - **Trusting a fluent answer.** A confident tone is not proof. Check it.
-- **Skipping the notes.** Your own record of what worked is worth more than any list of prompts you copy.
 
 ## Key terms
 

@@ -17,7 +17,7 @@ On a phone, you can usually take the photo straight from the assistant's app.
 
 | You have | Ask for |
 |---|---|
-| A photo of a receipt | A table: item, quantity, price, plus the total |
+| A photo of a receipt | A table: item, quantity, line total, plus the total |
 | A screenshot of an error | What the error means, the likely cause and what to try |
 | A chart from a report | The key trend in two sentences, with the values it read |
 | A whiteboard photo | Tidy meeting notes with action points |
@@ -27,7 +27,7 @@ On a phone, you can usually take the photo straight from the assistant's app.
 
 As with any prompt, say exactly what you want and in what format:
 
-> Extract every item from this receipt as a table with columns: item, quantity, price. Add the total at the end. If any value is hard to read, write "check" instead of guessing.
+> Extract every item from this receipt as a table with columns: item, quantity, line total. Add the total at the end. If any value is hard to read, write "check" instead of guessing.
 
 Two habits help a lot:
 
@@ -53,29 +53,29 @@ Treat extracted numbers as a first draft:
 
 ## Privacy
 
-Screenshots often contain more than you notice: names, email addresses, account numbers, other open tabs, notifications. Before you upload, **crop or blur** anything personal. Most phones and computers have a built-in editor that can crop and mark up a screenshot. The same rule applies as for any file: nothing confidential goes into a consumer AI app.
+Screenshots often contain more than you notice: names, email addresses, account numbers, other open tabs, notifications. Before you upload, **crop, or cover with a solid box**, anything personal. Blurring is not enough, because blur can sometimes be reversed. Most phones and computers have a built-in editor that can crop and mark up a screenshot. The same rule applies as for any file: nothing confidential goes into a consumer AI app.
 
 ## Worked example: a receipt for an expense claim
 
-You photograph a café receipt and ask for a table of items, quantities and prices, plus the total, with "check" for anything hard to read.
+You photograph a café receipt and ask for a table of items, quantities and line totals, plus the total, with "check" for anything hard to read.
 
 The table comes back:
 
-| Item | Quantity | Price |
+| Item | Quantity | Line total |
 |---|---|---|
 | Masala chai | 2 | 60 |
 | Veg sandwich | 1 | 120 |
 | Cookie | 1 | check |
 | **Total** | | **240** |
 
-The model flagged the cookie's price, because a crease runs through it. You look at the photo: the price is 60. Then you add up: 60 + 120 + 60 = 240, which matches the printed total. Now you know the table is right.
+The model flagged the cookie's line total, because a crease runs through it. You look at the photo: it is 60. The two chai cost 60 in all. Then you add up: 60 + 120 + 60 = 240, which matches the printed total. Now you know the table is right.
 
 Without the "check" rule, the model might have written 30 or 90 for the cookie, and the table would still have looked tidy.
 
 ## Try it
 
 1. Take a photo of any receipt, or a screenshot of a chart from a public report.
-2. Crop it to the part that matters, and blur anything personal.
+2. Crop it to the part that matters, and cover anything personal with a solid box.
 3. Upload it and ask for a table, with "check" for anything hard to read.
 4. Add up the line items yourself and compare them with the printed total.
 5. Note in your AI notes what it misread, if anything.
@@ -94,4 +94,4 @@ Clean up: delete the image or the chat from the assistant if you don't want it k
 - **Multimodal**: able to work with more than one kind of input, such as text and images.
 - **Extract**: pull specific information out of an image or document into a usable form.
 - **Crop**: cut an image down to the part that matters.
-- **Blur**: hide part of an image so it can't be read.
+- **Cover**: hide part of an image under a solid box so it can't be read. Blurring is weaker, because it can sometimes be reversed.
