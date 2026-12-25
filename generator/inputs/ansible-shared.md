@@ -26,42 +26,42 @@ releases paused since 24.6.1 (Jul 2024). Red Hat Ansible Automation Platform 2.7
 
 | Key | Title | Minutes | Status |
 |---|---|---|---|
-| `ansible.01` | How Ansible works: control node, managed nodes and agentless SSH | 7 | planned |
-| `ansible.02` | Ansible in 2026: ansible-core, the Ansible package, collections and the tools | 6 | planned |
-| `ansible.03` | Installing Ansible: pipx, pip, packages and checking your setup | 6 | planned |
-| `ansible.04` | Inventory: hosts, groups, patterns and INI or YAML | 7 | planned |
-| `ansible.05` | Inventory variables: host_vars, group_vars and connection variables | 6 | planned |
-| `ansible.06` | ansible.cfg: where configuration comes from and the settings that matter | 6 | planned |
-| `ansible.07` | Modules: the unit of work, FQCNs, idempotency and ansible-doc | 7 | planned |
-| `ansible.08` | Ad hoc commands: quick tasks, become and parallel runs | 6 | planned |
-| `ansible.09` | Essential modules: packages, services, files, users and commands | 7 | planned |
-| `ansible.10` | YAML for Ansible: mappings, lists, strings and the traps | 6 | planned |
-| `ansible.11` | Your first playbook: plays, tasks, hosts and become | 7 | planned |
-| `ansible.12` | Running playbooks safely: check mode, diff, limit, tags and verbosity | 6 | planned |
-| `ansible.13` | Idempotency in practice: changed_when, failed_when and safe commands | 6 | planned |
-| `ansible.14` | Variables: where to define them and how precedence works | 7 | planned |
-| `ansible.15` | Facts: gathering, ansible_facts, custom facts and caching | 6 | planned |
-| `ansible.16` | register, debug and set_fact: working with results | 6 | planned |
-| `ansible.17` | Jinja2 templates: expressions, filters, tests and the template module | 7 | planned |
-| `ansible.18` | Conditionals with when: facts, variables and results | 6 | planned |
-| `ansible.19` | Loops: loop, loop_control, dictionaries and lookups | 6 | planned |
-| `ansible.20` | Handlers: restart only when something changed | 6 | planned |
-| `ansible.21` | Handling errors: blocks, rescue, always and failure control | 6 | planned |
-| `ansible.22` | Reusing tasks: import vs include, and tags | 6 | planned |
-| `ansible.23` | Roles: structure, defaults vs vars and using roles | 7 | planned |
-| `ansible.24` | Writing good roles: argument specs, dependencies and handlers | 6 | planned |
-| `ansible.25` | Collections and Ansible Galaxy: install, pin and use content | 7 | planned |
-| `ansible.26` | Ansible Vault: encrypt files and values, vault IDs and password files | 7 | planned |
-| `ansible.27` | Keeping secrets out of output and logs: no_log, masking and secret stores | 6 | planned |
-| `ansible.28` | Privilege escalation: become methods, users and safe sudo | 5 | planned |
-| `ansible.29` | Dynamic inventory: inventory plugins and constructed groups | 7 | planned |
-| `ansible.30` | Rolling updates: serial, failure limits, delegate_to and run_once | 7 | planned |
-| `ansible.31` | Performance: forks, strategies, pipelining, async and fact caching | 6 | planned |
-| `ansible.32` | Execution environments: Ansible in a container | 6 | planned |
-| `ansible.33` | ansible-navigator: run, explore and replay playbooks | 6 | planned |
-| `ansible.34` | Building your own execution environment with ansible-builder | 6 | planned |
-| `ansible.35` | ansible-lint: profiles, rules and fixing findings | 6 | planned |
-| `ansible.36` | Testing roles with Molecule | 7 | planned |
-| `ansible.37` | Ansible in CI/CD: lint, test and deploy from a pipeline | 6 | planned |
-| `ansible.38` | AWX and Red Hat Ansible Automation Platform: Ansible for teams | 6 | planned |
-| `ansible.39` | Event-Driven Ansible: rulebooks that react to events | 6 | planned |
+| `ansible.01` | How Ansible works: control node, managed nodes and agentless SSH | 7 | written |
+| `ansible.02` | Ansible in 2026: ansible-core, the Ansible package, collections and the tools | 6 | written |
+| `ansible.03` | Installing Ansible: pipx, pip, packages and checking your setup | 6 | written |
+| `ansible.04` | Inventory: hosts, groups, patterns and INI or YAML | 7 | written |
+| `ansible.05` | Inventory variables: host_vars, group_vars and connection variables | 6 | written |
+| `ansible.06` | ansible.cfg: where configuration comes from and the settings that matter | 6 | written |
+| `ansible.07` | Modules: the unit of work, FQCNs, idempotency and ansible-doc | 7 | written |
+| `ansible.08` | Ad hoc commands: quick tasks, become and parallel runs | 6 | written |
+| `ansible.09` | Essential modules: packages, services, files, users and commands | 7 | written |
+| `ansible.10` | YAML for Ansible: mappings, lists, strings and the traps | 6 | written |
+| `ansible.11` | Your first playbook: plays, tasks, hosts and become | 7 | written |
+| `ansible.12` | Running playbooks safely: check mode, diff, limit, tags and verbosity | 6 | written |
+| `ansible.13` | Idempotency in practice: changed_when, failed_when and safe commands | 6 | written |
+| `ansible.14` | Variables: where to define them and how precedence works | 7 | written |
+| `ansible.15` | Facts: gathering, ansible_facts, custom facts and caching | 6 | written |
+| `ansible.16` | register, debug and set_fact: working with results | 6 | written |
+| `ansible.17` | Jinja2 templates: expressions, filters, tests and the template module | 7 | written |
+| `ansible.18` | Conditionals with when: facts, variables and results | 6 | written |
+| `ansible.19` | Loops: loop, loop_control, dictionaries and lookups | 6 | written |
+| `ansible.20` | Handlers: restart only when something changed | 6 | written |
+| `ansible.21` | Handling errors: blocks, rescue, always and failure control | 6 | written |
+| `ansible.22` | Reusing tasks: import vs include, and tags | 6 | written |
+| `ansible.23` | Roles: structure, defaults vs vars and using roles | 7 | written |
+| `ansible.24` | Writing good roles: argument specs, dependencies and handlers | 6 | written |
+| `ansible.25` | Collections and Ansible Galaxy: install, pin and use content | 7 | written |
+| `ansible.26` | Ansible Vault: encrypt files and values, vault IDs and password files | 7 | written |
+| `ansible.27` | Keeping secrets out of output and logs: no_log, masking and secret stores | 6 | written |
+| `ansible.28` | Privilege escalation: become methods, users and safe sudo | 5 | written |
+| `ansible.29` | Dynamic inventory: inventory plugins and constructed groups | 7 | written |
+| `ansible.30` | Rolling updates: serial, failure limits, delegate_to and run_once | 7 | written |
+| `ansible.31` | Performance: forks, strategies, pipelining, async and fact caching | 6 | written |
+| `ansible.32` | Execution environments: Ansible in a container | 6 | written |
+| `ansible.33` | ansible-navigator: run, explore and replay playbooks | 6 | written |
+| `ansible.34` | Building your own execution environment with ansible-builder | 6 | written |
+| `ansible.35` | ansible-lint: profiles, rules and fixing findings | 6 | written |
+| `ansible.36` | Testing roles with Molecule | 7 | written |
+| `ansible.37` | Ansible in CI/CD: lint, test and deploy from a pipeline | 6 | written |
+| `ansible.38` | AWX and Red Hat Ansible Automation Platform: Ansible for teams | 6 | written |
+| `ansible.39` | Event-Driven Ansible: rulebooks that react to events | 6 | written |
