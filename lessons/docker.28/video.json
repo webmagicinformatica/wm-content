@@ -1,0 +1,478 @@
+{
+  "course_slug": "docker-zero-to-pro",
+  "course_url": "https://webmagicinformatica.com/courses/docker-zero-to-pro",
+  "lesson_title": "Logging, health and restarts in production: log drivers, rotation and real health checks",
+  "course_title": "Docker: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Logging, health and restarts in production: log drivers, rotation and real health checks",
+    "description": "Keep Docker hosts healthy in production. You will see why the json-file log driver can fill a disk, how to set log rotation in daemon.json or Compose, why applications should log to stdout in a structured format, how to write health checks that mean something, and why Docker Engine restarts containers on exit but not when they turn unhealthy.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/docker-zero-to-pro\n\nBrand: WebMagic Informatica\n\n#Docker #DevOps #Logging #WebMagicInformatica",
+    "tags": [
+      "Docker log rotation",
+      "json-file log driver",
+      "daemon.json log-opts",
+      "Docker local log driver",
+      "Docker healthcheck",
+      "restart policy unhealthy",
+      "container logging stdout",
+      "Docker in production",
+      "DevOps",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "docker-28-logging-health-restarts",
+    "title": "Logging, health and restarts in production: log drivers, rotation and real health checks",
+    "subtitle": "Keep logs from filling the disk, make health checks meaningful, and know what restart policies really do",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A small server has run the same containers for months. One morning every service fails at once with, no space left on device."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "The cause is one container log file that has grown to tens of gigabytes. Nothing was wrong with the application. Nobody told Docker when to throw old logs away."
+      },
+      {
+        "id": "d1",
+        "scene": "drivers",
+        "emo": "calm",
+        "text": "Docker captures everything a container writes to standard output and standard error, and hands it to a log driver."
+      },
+      {
+        "id": "d2",
+        "scene": "drivers",
+        "emo": "calm",
+        "text": "The default driver is json file. It writes one file per container on the host, and it does not rotate unless you configure it.",
+        "cap": "The default driver is json-file. It writes one file per container on the host, and it does not rotate unless you configure it.",
+        "say": "The default driver is Jason file. It writes one file per container on the host, and it does not rotate unless you configure it."
+      },
+      {
+        "id": "d3",
+        "scene": "drivers",
+        "emo": "calm",
+        "text": "The local driver stores a compact, compressed format and rotates by default, which makes it a good choice for a single host."
+      },
+      {
+        "id": "d4",
+        "scene": "drivers",
+        "emo": "calm",
+        "text": "Other drivers send logs away: journald to the system journal, syslog and fluentd to a collector, and awslogs or gcplogs straight to a cloud service.",
+        "say": "Other drivers send logs away: journal D to the system journal, sys log and fluent D to a collector, and A W S logs or G C P logs straight to a cloud service."
+      },
+      {
+        "id": "d5",
+        "scene": "drivers",
+        "emo": "calm",
+        "text": "docker logs still works with remote drivers, because Docker Engine keeps a small local copy. That is called dual logging."
+      },
+      {
+        "id": "r1",
+        "scene": "rotate",
+        "emo": "calm",
+        "text": "Log rotation is like emptying the office bins every day, so the building never fills with paper."
+      },
+      {
+        "id": "r2",
+        "scene": "rotate",
+        "emo": "calm",
+        "text": "Set it once for the host in daemon dot json. Max size ten megabytes and max file three keep at most three files of ten megabytes per container.",
+        "cap": "Set it once for the host in daemon.json. max-size 10m and max-file 3 keep at most three files of 10 MB per container."
+      },
+      {
+        "id": "r3",
+        "scene": "rotate",
+        "emo": "calm",
+        "text": "One catch: the setting applies to containers created after the change. Running containers keep their old options until you recreate them."
+      },
+      {
+        "id": "r4",
+        "scene": "rotate",
+        "emo": "calm",
+        "text": "You can also set the same options per service in Compose, under the logging key."
+      },
+      {
+        "id": "s1",
+        "scene": "stdout",
+        "emo": "calm",
+        "text": "Inside the container, the application should log to standard output and standard error, not to files."
+      },
+      {
+        "id": "s2",
+        "scene": "stdout",
+        "emo": "calm",
+        "text": "Files inside a container fill its writable layer, vanish with it, and are invisible to docker logs and to every log driver."
+      },
+      {
+        "id": "s3",
+        "scene": "stdout",
+        "emo": "calm",
+        "text": "Write a structured format, such as one JSON object per line with a timestamp, a level and a message. Then a central system can search and filter it.",
+        "say": "Write a structured format, such as one Jason object per line with a timestamp, a level and a message. Then a central system can search and filter it."
+      },
+      {
+        "id": "s4",
+        "scene": "stdout",
+        "emo": "calm",
+        "text": "Ship logs off the host with a driver, or with an agent such as Fluent Bit that reads the files and forwards them. Then the logs survive the host."
+      },
+      {
+        "id": "h1",
+        "scene": "health",
+        "emo": "calm",
+        "text": "Next, health checks. Docker runs a command inside the container on a schedule and marks it starting, healthy or unhealthy."
+      },
+      {
+        "id": "h2",
+        "scene": "health",
+        "emo": "calm",
+        "text": "A good check tests what the service really needs, such as an endpoint that also checks its database connection."
+      },
+      {
+        "id": "h3",
+        "scene": "health",
+        "emo": "calm",
+        "text": "It must also be cheap, because it runs every few seconds. And a start period stops a slow start from counting as a failure."
+      },
+      {
+        "id": "h4",
+        "scene": "health",
+        "emo": "calm",
+        "text": "Think in two questions. Liveness asks: is the process stuck and in need of a restart? Readiness asks: can it serve traffic right now? Restarting an API will not fix a broken database."
+      },
+      {
+        "id": "p1",
+        "scene": "restart",
+        "emo": "calm",
+        "text": "Now the trap. Restart policies, such as on failure, always and unless stopped, act when the main process exits."
+      },
+      {
+        "id": "p2",
+        "scene": "restart",
+        "emo": "calm",
+        "text": "Docker Engine on its own does not restart a container because it is unhealthy. The status shows in docker ps and in events, but the container keeps running."
+      },
+      {
+        "id": "p3",
+        "scene": "restart",
+        "emo": "calm",
+        "text": "Docker Swarm and Kubernetes do act on health. On a single host, let the app exit when it is truly broken, or use a watcher, and alert on health events."
+      },
+      {
+        "id": "k1",
+        "scene": "checklist",
+        "emo": "calm",
+        "text": "Put it together as a short checklist for a single host. First, log rotation in daemon dot json, or a driver that ships logs away.",
+        "cap": "Put it together as a short checklist for a single host. First, log rotation in daemon.json, or a driver that ships logs away."
+      },
+      {
+        "id": "k2",
+        "scene": "checklist",
+        "emo": "calm",
+        "text": "Second, every service has a cheap, meaningful health check, and long-running services use restart unless stopped."
+      },
+      {
+        "id": "k3",
+        "scene": "checklist",
+        "emo": "calm",
+        "text": "Third, every container has resource limits, and its image is pinned to a version tag or a digest."
+      },
+      {
+        "id": "k4",
+        "scene": "checklist",
+        "emo": "calm",
+        "text": "And finally, disk space, health and restarts are monitored, with alerts that reach a person before the disk is full."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A container with restart always becomes unhealthy, but its process keeps running. What does Docker Engine do?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Nothing beyond reporting it. Restart policies act on exit, not on health, so the container stays up and unhealthy until something else acts."
+      },
+      {
+        "id": "c1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, json file does not rotate by default. Set max size and max file, or use the local driver.",
+        "cap": "So, json-file does not rotate by default. Set max-size and max-file, or use the local driver.",
+        "say": "So, Jason file does not rotate by default. Set max size and max file, or use the local driver."
+      },
+      {
+        "id": "c2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Applications log to standard output in a structured format, and logs are shipped off the host."
+      },
+      {
+        "id": "c3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Health checks are meaningful and cheap, and plain Docker restarts on exit, not on unhealthy."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Check one of your hosts today: find its biggest container log, and set rotation if it has none."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Logging, health and restarts in production",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "drivers",
+        "template": "bullets",
+        "title": "Log drivers",
+        "items": [
+          "`json-file`: the default, **no rotation**",
+          "`local`: compressed, **rotates** by default",
+          "`journald`, `syslog`, `fluentd`, cloud drivers",
+          "**Dual logging** keeps `docker logs` working"
+        ],
+        "cues": [
+          {
+            "line": "d2",
+            "keyword": "default",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "local",
+            "action": "show"
+          },
+          {
+            "line": "d4",
+            "keyword": "journald",
+            "action": "show"
+          },
+          {
+            "line": "d5",
+            "keyword": "dual",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "rotate",
+        "template": "code",
+        "title": "Rotation in daemon.json",
+        "items": [
+          "Applies to **new** containers",
+          "Per service: `logging:` in Compose"
+        ],
+        "code": "{\n  \"log-driver\": \"local\",\n\n  \"log-opts\": {\n    \"max-size\": \"10m\",\n    \"max-file\": \"3\"\n  }\n}",
+        "language": "json",
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "bins",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Max",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "stdout",
+        "template": "bullets",
+        "title": "Log to stdout and stderr",
+        "items": [
+          "Write to **stdout** and **stderr**",
+          "No log files inside the container",
+          "**Structured**: one JSON object per line",
+          "Ship logs off the host with **Fluent Bit** or a driver"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "standard",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "Files",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "structured",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "Ship",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "health",
+        "template": "diagram",
+        "title": "A health check timeline",
+        "items": [
+          "starting -> healthy: check passes",
+          "healthy -> unhealthy: retries fail",
+          "Liveness: restart it?",
+          "Readiness: serve traffic?"
+        ],
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "starting",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "endpoint",
+            "action": "show"
+          },
+          {
+            "line": "h4",
+            "keyword": "Liveness",
+            "action": "show"
+          },
+          {
+            "line": "h4",
+            "keyword": "Readiness",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "restart",
+        "template": "compare",
+        "title": "Who acts on health",
+        "items": [
+          "Docker Engine | Swarm and Kubernetes",
+          "Restarts on exit | Replace unhealthy tasks",
+          "Unhealthy keeps running | Act on health status",
+          "Exit or a watcher | Built into the orchestrator"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "exits",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "unhealthy",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "single",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "checklist",
+        "template": "bullets",
+        "title": "A single-host checklist",
+        "items": [
+          "Log **rotation** or shipping",
+          "Cheap **health checks** and restart policies",
+          "Resource **limits** and pinned images",
+          "**Monitoring** and alerts"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "rotation",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "health",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "limits",
+            "action": "show"
+          },
+          {
+            "line": "k4",
+            "keyword": "monitored",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A restart-always container turns unhealthy but keeps running. What does Docker Engine do?",
+        "items": [
+          "Restarts it after three failed checks",
+          "Reports it as unhealthy and leaves it running",
+          "Stops it and starts a fresh copy",
+          "Removes it and pulls the image again"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "reporting",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Rotate `json-file`, or use the `local` driver",
+          "Log to stdout in a structured format; ship logs away",
+          "Cheap, meaningful health checks; restarts act on exit"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "rotate",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "structured",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "Health",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

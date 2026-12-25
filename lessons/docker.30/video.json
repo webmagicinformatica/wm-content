@@ -1,0 +1,473 @@
+{
+  "course_slug": "docker-zero-to-pro",
+  "course_url": "https://webmagicinformatica.com/courses/docker-zero-to-pro",
+  "lesson_title": "Debugging containers like a pro: docker debug, netshoot, nsenter and events",
+  "course_title": "Docker: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Debugging containers like a pro: docker debug, netshoot, nsenter and events | Docker: Zero to Pro",
+    "description": "Debug containers that have no shell or tools. You will use docker debug on Docker Desktop, attach a netshoot sidecar to a container's network and process namespaces, enter namespaces from the host with nsenter, check DNS, ports, HTTP and packets in order, and follow docker events to see OOM kills and health changes as they happen.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/docker-zero-to-pro\n\nBrand: WebMagic Informatica\n\n#Docker #DevOps #Debugging #WebMagicInformatica",
+    "tags": [
+      "docker debug",
+      "netshoot sidecar",
+      "nsenter container",
+      "debug distroless container",
+      "docker events",
+      "container network troubleshooting",
+      "docker inspect",
+      "Docker in production",
+      "DevOps",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "docker-30-debugging-containers",
+    "title": "Debugging containers like a pro: docker debug, netshoot, nsenter and events",
+    "subtitle": "Bring the tools to the container, check the network from the inside, and follow Docker's own events",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "The API cannot reach the database. You try docker exec to open a shell, and the answer is: executable file not found."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "The image is minimal on purpose: no shell, no curl, no ping. The answer is not to put tools back into the image. It is to bring the tools to the container from the outside."
+      },
+      {
+        "id": "d1",
+        "scene": "debug",
+        "emo": "calm",
+        "text": "If you use Docker Desktop, there is docker debug. It attaches a toolbox shell to any container, or even to an image that is not running."
+      },
+      {
+        "id": "d2",
+        "scene": "debug",
+        "emo": "calm",
+        "text": "The shell sees the container's files, processes and network, and brings its own tools. Nothing is added to the image, and the toolbox disappears when you exit."
+      },
+      {
+        "id": "d2b",
+        "scene": "debug",
+        "emo": "calm",
+        "text": "If a tool is missing, the toolbox has its own install command, so you can add one for this session without touching the image."
+      },
+      {
+        "id": "d3",
+        "scene": "debug",
+        "emo": "calm",
+        "text": "It works on distroless and scratch images. But it is a Docker Desktop feature, so on a server, a cloud dev environment or a CI runner you need the next two techniques."
+      },
+      {
+        "id": "n1",
+        "scene": "netshoot",
+        "emo": "calm",
+        "text": "The first is the sidecar trick. A container can join another container's namespaces, so you start a toolbox container next to the patient."
+      },
+      {
+        "id": "n2",
+        "scene": "netshoot",
+        "emo": "calm",
+        "text": "Network container colon api gives the toolbox the same interfaces, the same address and the same localhost as the API.",
+        "cap": "--network container:api gives the toolbox the same interfaces, the same address and the same localhost as the API."
+      },
+      {
+        "id": "n3",
+        "scene": "netshoot",
+        "emo": "calm",
+        "text": "And pid container colon api lets it see the API's processes. The image here is netshoot, a popular community image full of network tools.",
+        "cap": "And --pid container:api lets it see the API's processes. The image here is netshoot, a popular community image full of network tools."
+      },
+      {
+        "id": "n4",
+        "scene": "netshoot",
+        "emo": "calm",
+        "text": "It is a mechanic sliding under the car without taking it off the road. The patient keeps running, unchanged, and the tools leave when you exit."
+      },
+      {
+        "id": "e1",
+        "scene": "nsenter",
+        "emo": "calm",
+        "text": "The second technique uses the host's own tools. On a Linux server where you have root, nsenter enters a container's namespaces directly.",
+        "say": "The second technique uses the host's own tools. On a Linux server where you have root, N S enter enters a container's namespaces directly."
+      },
+      {
+        "id": "e2",
+        "scene": "nsenter",
+        "emo": "calm",
+        "text": "Find the container's main process ID with docker inspect, then run nsenter with dash n, for the network namespace, and a command such as ip addr or ss.",
+        "cap": "Find the container's main process ID with docker inspect, then run nsenter with -n, for the network namespace, and a command such as ip addr or ss.",
+        "say": "Find the container's main process I D with docker inspect, then run N S enter with dash n, for the network namespace, and a command such as I P adder or S S."
+      },
+      {
+        "id": "e3",
+        "scene": "nsenter",
+        "emo": "calm",
+        "text": "Because it needs root on the host, nsenter is a tool for the server's operators, not for every developer.",
+        "say": "Because it needs root on the host, N S enter is a tool for the server's operators, not for every developer."
+      },
+      {
+        "id": "w1",
+        "scene": "network",
+        "emo": "calm",
+        "text": "Once you are inside, check the network in order, from names to packets. First, does the name resolve? dig shows whether Docker's DNS knows it."
+      },
+      {
+        "id": "w2",
+        "scene": "network",
+        "emo": "calm",
+        "text": "Second, is anything listening? ss shows the port, and whether the app is bound to all addresses or only to localhost inside its container.",
+        "say": "Second, is anything listening? S S shows the port, and whether the app is bound to all addresses or only to localhost inside its container."
+      },
+      {
+        "id": "w3",
+        "scene": "network",
+        "emo": "calm",
+        "text": "Third, does HTTP answer? curl shows the status and the timing. And fourth, tcpdump shows whether packets leave and replies come back."
+      },
+      {
+        "id": "w3b",
+        "scene": "network",
+        "emo": "calm",
+        "text": "Go in that order, because each answer tells you where to look next. A name that does not resolve makes every later check pointless."
+      },
+      {
+        "id": "w4",
+        "scene": "network",
+        "emo": "calm",
+        "text": "Most network problems turn out to be a wrong network, an app bound to localhost, or a typo in a hostname."
+      },
+      {
+        "id": "v1",
+        "scene": "events",
+        "emo": "calm",
+        "text": "Then there is Docker's own diary. docker events streams what the daemon does, live: starts, stops, deaths, out-of-memory kills and health changes."
+      },
+      {
+        "id": "v2",
+        "scene": "events",
+        "emo": "calm",
+        "text": "An oom event followed by die with exit code one three seven is a memory kill. A health status event tells you exactly when a check began to fail.",
+        "cap": "An oom event followed by die with exit code 137 is a memory kill. A health status event tells you exactly when a check began to fail."
+      },
+      {
+        "id": "v3",
+        "scene": "events",
+        "emo": "calm",
+        "text": "Filter by container or event type, and use since to replay the last half hour, so you can look back at something that already happened."
+      },
+      {
+        "id": "f1",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "Put it together as one flow. Reproduce the problem, read the logs, and inspect the state."
+      },
+      {
+        "id": "f2",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "Check the events, enter the namespaces with a sidecar or nsenter, then fix it, and prove the fix with the same request that failed.",
+        "say": "Check the events, enter the namespaces with a sidecar or N S enter, then fix it, and prove the fix with the same request that failed."
+      },
+      {
+        "id": "f3",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "And don't restart a failing container before you read its logs and events. A restart throws the evidence away."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. On a Linux server without Docker Desktop, you need curl and dig inside a distroless container's network. What do you run?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "A netshoot container with network container and the target's name. It shares the network namespace, so its tools see exactly what the app sees."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, docker debug attaches a toolbox on Docker Desktop. On servers, a netshoot sidecar shares the container's namespaces."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "nsenter uses the host's tools inside a container's namespace, with root. Check names, listeners, HTTP, then packets.",
+        "say": "N S enter uses the host's tools inside a container's namespace, with root. Check names, listeners, H T T P, then packets."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "docker events shows what the daemon saw, and a fixed flow stops you from guessing."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Next time something breaks, follow the flow from logs to namespaces before you change anything."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Debugging containers like a pro",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "debug",
+        "template": "bullets",
+        "title": "docker debug",
+        "items": [
+          "A **toolbox shell** for any container or image",
+          "Nothing added to the image",
+          "Needs **Docker Desktop**"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "toolbox",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "Nothing",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "Desktop",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "netshoot",
+        "template": "code",
+        "title": "The netshoot sidecar",
+        "items": [
+          "Same interfaces and **localhost**",
+          "Sees the app's **processes**",
+          "Tools leave when you exit"
+        ],
+        "code": "docker run --rm -it \\\n  --network container:api \\\n\n  --pid container:api \\\n\n  nicolaka/netshoot",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "n2",
+            "keyword": "interfaces",
+            "action": "show"
+          },
+          {
+            "line": "n3",
+            "keyword": "processes",
+            "action": "show"
+          },
+          {
+            "line": "n3",
+            "keyword": "netshoot",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "nsenter",
+        "template": "bullets",
+        "title": "nsenter on the host",
+        "items": [
+          "Find the PID with `docker inspect`",
+          "`nsenter -t $PID -n ip addr`",
+          "Needs **root** on the host"
+        ],
+        "cues": [
+          {
+            "line": "e2",
+            "keyword": "inspect",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "network",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "root",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "network",
+        "template": "diagram",
+        "title": "Network checks, in order",
+        "items": [
+          "DNS with dig",
+          "DNS with dig -> Ports with ss",
+          "Ports with ss -> HTTP with curl",
+          "HTTP with curl -> Packets with tcpdump"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "dig",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "listening",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "curl",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "tcpdump",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "events",
+        "template": "bullets",
+        "title": "docker events",
+        "items": [
+          "A live stream of the daemon's actions",
+          "`oom` then `die`: a **memory kill**",
+          "**Health** changes, with the time",
+          "`--filter` and `--since` replay history"
+        ],
+        "cues": [
+          {
+            "line": "v1",
+            "keyword": "streams",
+            "action": "show"
+          },
+          {
+            "line": "v2",
+            "keyword": "oom",
+            "action": "show"
+          },
+          {
+            "line": "v2",
+            "keyword": "health",
+            "action": "show"
+          },
+          {
+            "line": "v3",
+            "keyword": "Filter",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "flow",
+        "template": "recap",
+        "title": "A debugging flow",
+        "items": [
+          "Reproduce",
+          "Logs, then inspect",
+          "Events",
+          "Enter the namespaces",
+          "Fix and prove"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "Reproduce",
+            "action": "show"
+          },
+          {
+            "line": "f1",
+            "keyword": "logs",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "events",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "namespaces",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "prove",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "No Docker Desktop, a distroless app, and you need curl and dig in its network. What do you run?",
+        "items": [
+          "docker exec with a shell in the app",
+          "A netshoot container in its network namespace",
+          "A rebuild of the image with curl added",
+          "docker logs with the follow flag set"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "netshoot",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "`docker debug` on Desktop; a **netshoot** sidecar elsewhere",
+          "`nsenter` with root; names, listeners, HTTP, packets",
+          "`docker events` and a fixed flow"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "debug",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "nsenter",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "events",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

@@ -199,10 +199,4 @@ Recent ADK versions also include a built-in tool confirmation feature. Check the
 
 - Stop `adk web` with Ctrl+C in the first tab.
 - To run the lab again, delete the recorded decisions with `rm support_desk/approvals.json`.
-- This is the last lab. When you finish the course, delete the lab project to remove everything. In the console, open **IAM & Admin > Settings** and click **Shut down**. You can also run:
-
-  ```bash
-  gcloud projects delete $(gcloud config get-value project)
-  ```
-
-  Confirm with `Y`. The project is scheduled for deletion and can be restored for a limited time. Check the current documentation for the details.
+- Keep the project and the agent: the next two labs (OAuth tool calls, and redacting personal data) build on this agent. When you finish the course, delete the lab project to remove everything, as described in the last lab's clean-up.

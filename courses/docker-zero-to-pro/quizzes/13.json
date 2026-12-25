@@ -1,0 +1,116 @@
+{
+  "section": "Capstone: containerize and ship a full app",
+  "title": "Capstone: containerize and ship a full app: Section Quiz",
+  "questions": [
+    {
+      "question": "Which habit does most to make an image build reproducibly?",
+      "options": [
+        "Building only on the same developer laptop",
+        "Pinned base tags and pinned dependencies",
+        "Building from FROM python:latest so fixes arrive",
+        "Running apt-get upgrade as the last step"
+      ],
+      "correct_index": 1,
+      "explanation": "Pinned base image tags, a lock file or pinned dependencies and a .dockerignore make the next build the same as this one. latest and an unpinned upgrade change silently between builds."
+    },
+    {
+      "question": "A Dockerfile runs apt-get update and apt-get install in separate RUN lines with no clean-up. What is the fix for image size?",
+      "options": [
+        "Add the apt lists folder to .dockerignore before building",
+        "Move both lines after the COPY of the application code",
+        "Add a final RUN rm -rf /var/lib/apt/lists/* at the end of the file",
+        "Combine them and remove /var/lib/apt/lists/* in the same RUN"
+      ],
+      "correct_index": 3,
+      "explanation": "Each RUN creates a layer. Files removed in a later layer still exist in the earlier one, so the clean-up must happen in the same RUN that created them. Multi-stage builds also keep build tools out of the final image."
+    },
+    {
+      "question": "Which Compose settings, together with USER in the Dockerfile, make up the hardened default for a service?",
+      "options": [
+        "user: root, tmpfs: /tmp, cap_add: [SYS_ADMIN]",
+        "privileged: false, network_mode: host, pid: host",
+        "read_only: true, cap_drop: [ALL], no-new-privileges",
+        "restart: always, init: true, stop_grace_period: 30s, ports"
+      ],
+      "correct_index": 2,
+      "explanation": "A non-root user, a read-only root filesystem (with tmpfs where the app must write), no capabilities and no-new-privileges together limit what an attacker can do after a break-in."
+    },
+    {
+      "question": "Why is ENV DB_PASSWORD=... in a Dockerfile a mistake even if a later step unsets it?",
+      "options": [
+        "ENV values are visible only while the image is building, then they vanish",
+        "It is stored in the image config and visible to anyone who pulls it",
+        "The value is lost when the container restarts after a crash",
+        "Docker refuses to start images that have a PASSWORD variable"
+      ],
+      "correct_index": 1,
+      "explanation": "ENV is part of the image configuration and its layers, so docker history and docker inspect show it to anyone with the image. Use a Compose secret and a _FILE variable instead."
+    },
+    {
+      "question": "The API crashes on its first query because PostgreSQL is still starting. What fixes the start order?",
+      "options": [
+        "A pg_isready healthcheck and depends_on with service_healthy",
+        "Adding sleep 10 before the API's start command",
+        "Setting restart: always on the db service only",
+        "Listing the db service first in compose.yaml so it starts earlier"
+      ],
+      "correct_index": 0,
+      "explanation": "Plain depends_on only waits for the container to start, not for the database to accept connections. A pg_isready healthcheck plus condition: service_healthy makes the API wait until PostgreSQL is ready."
+    },
+    {
+      "question": "Which command, typed out of habit, deletes the database data of a Compose stack?",
+      "options": [
+        "docker compose down -v",
+        "docker compose stop",
+        "docker compose restart db",
+        "docker compose down"
+      ],
+      "correct_index": 0,
+      "explanation": "down removes containers and networks but keeps named volumes. down -v also removes the volumes, which deletes the database. A tested backup is what turns that mistake into a short delay."
+    },
+    {
+      "question": "A rubric line says scans are gated. What does that mean in the pipeline?",
+      "options": [
+        "The scan runs weekly on images already in production",
+        "CI fails before the push on fixable HIGH and CRITICAL findings",
+        "The scanner deletes vulnerable packages from the image",
+        "A person reads the full scan report by hand before every release"
+      ],
+      "correct_index": 1,
+      "explanation": "A gate stops the pipeline. Trivy with --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 fails the job when a fixable serious finding exists, so the image is never pushed."
+    },
+    {
+      "question": "What should a production compose.yaml name for each application image?",
+      "options": [
+        "No tag at all, so Docker picks the right one itself",
+        "A branch name such as main, updated automatically on every merge",
+        "The latest tag, so every deploy gets the newest build",
+        "A version tag from CI, or a digest that can never move"
+      ],
+      "correct_index": 3,
+      "explanation": "A version tag from CI tells you exactly what runs, and a digest (@sha256:...) cannot be moved at all. latest, a branch tag or no tag can point at different images from one day to the next."
+    },
+    {
+      "question": "When does the rubric line rollback works count as met?",
+      "options": [
+        "When you have redeployed the previous tag once and it worked",
+        "When the old Dockerfile is still in Git history",
+        "When the registry keeps a copy of every image",
+        "When the server has enough free disk space for two versions of every image"
+      ],
+      "correct_index": 0,
+      "explanation": "A rollback you have never practised is a hope. Redeploying the previous tag (recorded next to the current one) and seeing the previous version come back is the proof."
+    },
+    {
+      "question": "Which command shows every layer of an image and the instruction that made it, to spot secrets or caches?",
+      "options": [
+        "docker compose ps --all",
+        "docker compose config --services",
+        "docker history --no-trunc",
+        "docker image ls --digests"
+      ],
+      "correct_index": 2,
+      "explanation": "docker history --no-trunc lists each layer with the full command that created it. docker compose config shows the merged configuration, compose ps shows state and health, and image ls shows sizes."
+    }
+  ]
+}

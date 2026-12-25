@@ -1,0 +1,116 @@
+{
+  "section": "Security: scan and harden",
+  "title": "Security: scan and harden: Section Quiz",
+  "questions": [
+    {
+      "question": "An image installs its dependencies as root and then sets USER 10001. What can the app do with its own code files?",
+      "options": [
+        "Read them, but not change them, because root owns them",
+        "Change them only after restarting with --cap-add CHOWN",
+        "Change them freely, because USER applies to every layer",
+        "Nothing at all, because user 10001 cannot read root's files"
+      ],
+      "correct_index": 0,
+      "explanation": "Files copied and installed while the build still runs as root are owned by root and readable by others. The non-root app can read and run its code but cannot modify it, which is exactly what you want."
+    },
+    {
+      "question": "You run an app with --read-only and it fails because it writes temporary files to /tmp. What is the right fix?",
+      "options": [
+        "Run the container as root so it can write anywhere",
+        "Add --tmpfs /tmp for the temporary files",
+        "Mount the host's /tmp folder into the container",
+        "Drop --read-only for this one container only"
+      ],
+      "correct_index": 1,
+      "explanation": "A tmpfs is a small in-memory filesystem, empty at each start, which gives the app a writable /tmp while the rest of the root filesystem stays read-only. Data you must keep goes in a volume instead."
+    },
+    {
+      "question": "What does --security-opt no-new-privileges add on top of --cap-drop ALL?",
+      "options": [
+        "It stops a process from gaining privileges, for example via setuid",
+        "It blocks every outbound network connection the app tries to make",
+        "It turns the root filesystem read-only for every process",
+        "It removes the default seccomp profile to reduce overhead"
+      ],
+      "correct_index": 0,
+      "explanation": "--cap-drop ALL removes the capabilities the process starts with. no-new-privileges stops any program in the container, such as a setuid binary, from gaining more privileges than the process that started it."
+    },
+    {
+      "question": "A scan of your Python service reports hundreds of CVEs. Where do most of them usually come from?",
+      "options": [
+        "Your own application code and its tests",
+        "The Docker Engine version on the build host",
+        "The Dockerfile instructions themselves",
+        "The base image's operating system packages"
+      ],
+      "correct_index": 3,
+      "explanation": "A full base image carries hundreds of OS packages you never use, and each can have CVEs. Choosing a slimmer or newer base and rebuilding regularly removes more findings than any other change."
+    },
+    {
+      "question": "Which Trivy flags make a CI step fail only on HIGH or CRITICAL findings that already have a fix?",
+      "options": [
+        "--severity HIGH,CRITICAL --ignore-unfixed --exit-code 1",
+        "--severity LOW,MEDIUM --ignore-unfixed --exit-code 1",
+        "--ignore-unfixed --format json --exit-code 0",
+        "--severity HIGH,CRITICAL --format sarif --quiet --timeout 10m"
+      ],
+      "correct_index": 0,
+      "explanation": "--severity limits the report to HIGH and CRITICAL, --ignore-unfixed skips findings with no fixed version yet, and --exit-code 1 makes Trivy exit with an error when anything is left, so the job fails."
+    },
+    {
+      "question": "What does docker scout recommendations my-app:1.0 add over a plain CVE list?",
+      "options": [
+        "It signs the image so that a registry will accept it",
+        "It uploads an SBOM to the registry next to the image",
+        "It suggests a better base image and how many findings it removes",
+        "It patches the vulnerable packages inside the image in place"
+      ],
+      "correct_index": 2,
+      "explanation": "The recommendations compare your base image with newer or smaller ones and show how many findings each change would remove, pointing at the fix with the most effect for the least work."
+    },
+    {
+      "question": "What does a provenance attestation record about an image, compared with an SBOM?",
+      "options": [
+        "The CVEs that were found when it was pushed",
+        "The registry users allowed to pull it",
+        "The packages and versions it contains, in SPDX format",
+        "How and where it was built, from which source"
+      ],
+      "correct_index": 3,
+      "explanation": "An SBOM lists the ingredients: every package and version. Provenance records how the image was built: the source, the build arguments and the builder. BuildKit attaches both as attestations when you push."
+    },
+    {
+      "question": "In keyless signing with cosign from a GitHub Actions run, what replaces a long-lived private key?",
+      "options": [
+        "A GPG key generated fresh on the runner for every build",
+        "A short-lived certificate tied to the workflow's OIDC identity",
+        "The image digest itself, which then acts as the signing key",
+        "A password stored in a repository secret"
+      ],
+      "correct_index": 1,
+      "explanation": "Keyless signing uses the workflow's OIDC identity to get a short-lived certificate, so there is no private key to store or leak. cosign verify then checks the certificate identity and issuer before you deploy."
+    },
+    {
+      "question": "Why is mounting /var/run/docker.sock into a container equivalent to giving it root on the host?",
+      "options": [
+        "The socket disables the container's seccomp profile",
+        "The socket can start privileged containers that mount the host",
+        "The socket file itself contains the root password",
+        "The socket shares the host's whole process list with the container"
+      ],
+      "correct_index": 1,
+      "explanation": "The socket is the API of a daemon that runs as root. Anything that can call it can start a privileged container with the host's filesystem mounted. Mounting it read-only does not help, because API calls still go through."
+    },
+    {
+      "question": "How does rootless Docker differ from userns-remap?",
+      "options": [
+        "Rootless is set in daemon.json; userns-remap is installed per user",
+        "Rootless needs Docker Desktop, while userns-remap works only on Docker Engine",
+        "Rootless runs the daemon as an ordinary user; userns-remap keeps a root daemon",
+        "Rootless maps container root to host root; userns-remap does not"
+      ],
+      "correct_index": 2,
+      "explanation": "In rootless mode the daemon and the containers run as an ordinary user, which also protects against daemon bugs. With userns-remap the daemon still runs as root, but container root maps to an unprivileged UID range. userns-remap is the daemon.json setting."
+    }
+  ]
+}

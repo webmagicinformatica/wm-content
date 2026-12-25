@@ -1,0 +1,440 @@
+{
+  "course_slug": "docker-zero-to-pro",
+  "course_url": "https://webmagicinformatica.com/courses/docker-zero-to-pro",
+  "lesson_title": "Secrets done right: build secrets and Compose secrets",
+  "course_title": "Docker: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Secrets done right: build secrets and Compose secrets | Docker: Zero to Pro",
+    "description": "A secret copied into an image stays in its layer even after a later instruction deletes it. You'll see how to find leaked secrets with docker history and scanners, how BuildKit secret and SSH mounts lend a secret to one build step without storing it, and how Compose secrets and the _FILE convention give containers passwords as files at run time.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/docker-zero-to-pro\n\nBrand: WebMagic Informatica\n\n#Docker #DevSecOps #DevOps #WebMagicInformatica",
+    "tags": [
+      "docker secrets",
+      "docker build secret",
+      "RUN --mount=type=secret",
+      "docker compose secrets",
+      "POSTGRES_PASSWORD_FILE",
+      "docker ssh mount",
+      "secrets in docker images",
+      "docker history leak",
+      "container security",
+      "DevOps",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "docker-20",
+    "title": "Secrets done right: build secrets and Compose secrets",
+    "subtitle": "Keep tokens and passwords out of layers and out of environment variables",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A Dockerfile copies in a token, installs a private package, and deletes the token on the next line. The image looks clean."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "But anyone who pulls it can get the token out in a minute. Let's see why, and how to handle secrets properly at build time and at run time."
+      },
+      {
+        "id": "n1",
+        "scene": "never",
+        "emo": "calm",
+        "text": "An image is a stack of layers, and every layer is kept. Deleting a file in a later layer only hides it. The earlier layer still holds it."
+      },
+      {
+        "id": "n2",
+        "scene": "never",
+        "emo": "calm",
+        "text": "So a copied dot env file or key is still there, even if a later RUN removes it.",
+        "cap": "So a copied .env file or key is still there, even if a later RUN removes it."
+      },
+      {
+        "id": "n3",
+        "scene": "never",
+        "emo": "calm",
+        "text": "A token passed as a build argument is recorded in the image's history."
+      },
+      {
+        "id": "n4",
+        "scene": "never",
+        "emo": "calm",
+        "text": "And an ENV value is baked into the image config, where docker inspect and every container can read it."
+      },
+      {
+        "id": "n5",
+        "scene": "never",
+        "emo": "calm",
+        "text": "Push that image to a registry, and you've shared the secret with everyone who can pull it."
+      },
+      {
+        "id": "f1",
+        "scene": "find",
+        "emo": "calm",
+        "text": "To find leaks, start with docker history dash dash no trunc. It shows every instruction, including build argument values.",
+        "cap": "To find leaks, start with docker history --no-trunc. It shows every instruction, including build argument values."
+      },
+      {
+        "id": "f2",
+        "scene": "find",
+        "emo": "calm",
+        "text": "To look inside layers, docker save the image to a tar file and unpack it. Each layer is its own archive, and deleted files are still listed there."
+      },
+      {
+        "id": "f3",
+        "scene": "find",
+        "emo": "calm",
+        "text": "Secret scanners, such as Trivy and Gitleaks, automate the search."
+      },
+      {
+        "id": "f4",
+        "scene": "find",
+        "emo": "calm",
+        "text": "And if a secret ever reached an image, treat it as exposed. Rotate it first, then fix the build."
+      },
+      {
+        "id": "b1",
+        "scene": "build",
+        "emo": "calm",
+        "text": "The fix at build time is a secret mount. BuildKit lends the secret to one RUN instruction, and writes it to no layer at all."
+      },
+      {
+        "id": "b2",
+        "scene": "build",
+        "emo": "calm",
+        "text": "In the Dockerfile, the RUN line says mount type equals secret, with an id. The secret appears as a file under slash run slash secrets.",
+        "cap": "In the Dockerfile, the RUN line says --mount=type=secret, with an id. The secret appears as a file under /run/secrets."
+      },
+      {
+        "id": "b3",
+        "scene": "build",
+        "emo": "calm",
+        "text": "On the command line, docker build dash dash secret says where it comes from: a file on your machine, or an environment variable.",
+        "cap": "On the command line, docker build --secret says where it comes from: a file on your machine, or an environment variable."
+      },
+      {
+        "id": "b4",
+        "scene": "build",
+        "emo": "calm",
+        "text": "When the instruction finishes, the secret is gone. It's not in the layer, not in the history, and not in the cache. Think of a visitor badge, returned at the door."
+      },
+      {
+        "id": "b5",
+        "scene": "build",
+        "emo": "calm",
+        "text": "For private Git repositories, a mount of type SSH forwards your SSH agent to one instruction, so your key never enters the image."
+      },
+      {
+        "id": "c1",
+        "scene": "compose",
+        "emo": "calm",
+        "text": "At run time, Compose secrets hand a container its secrets as files."
+      },
+      {
+        "id": "c2",
+        "scene": "compose",
+        "emo": "calm",
+        "text": "A top level secrets section says where each one comes from, a file or a host environment variable. Each service lists the secrets it needs."
+      },
+      {
+        "id": "c3",
+        "scene": "compose",
+        "emo": "calm",
+        "text": "Compose mounts each one read only at slash run slash secrets slash its name. A service that doesn't list it can't see it.",
+        "cap": "Compose mounts each one read-only at /run/secrets/<name>. A service that doesn't list it can't see it."
+      },
+      {
+        "id": "c4",
+        "scene": "compose",
+        "emo": "calm",
+        "text": "Many official images, like postgres, accept a file version of their password variable. Postgres password file points at the secret, and the entrypoint reads it from there.",
+        "cap": "Many official images, like postgres, accept a _FILE version of their password variable. POSTGRES_PASSWORD_FILE points at the secret, and the entrypoint reads it from there."
+      },
+      {
+        "id": "c5",
+        "scene": "compose",
+        "emo": "calm",
+        "text": "Files are safer than environment variables. They don't show in docker inspect, child processes don't inherit them, and they rarely end up in logs."
+      },
+      {
+        "id": "s1",
+        "scene": "stores",
+        "emo": "calm",
+        "text": "On one host, Compose secrets from files are a big step up. Just keep the secret files out of Git."
+      },
+      {
+        "id": "s2",
+        "scene": "stores",
+        "emo": "calm",
+        "text": "Larger systems keep secrets in a dedicated store, such as HashiCorp Vault, a cloud secret manager, or Kubernetes Secrets."
+      },
+      {
+        "id": "s3",
+        "scene": "stores",
+        "emo": "calm",
+        "text": "Those add access control, audit logs and rotation. If your app reads secrets at start up, rotating one is just a restart."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A Dockerfile copies a key file in one instruction and deletes it in the next. Is the key in the image?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Yes. The layer created by the copy still contains it. Deleting it later only hides the file. Use a secret mount instead."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, never put secrets in layers, build arguments or ENV. Deleting later doesn't remove them."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Find leaks with docker history, saved layers and secret scanners, and rotate anything that leaked."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "At build time, use RUN with a secret mount, or an SSH mount for Git."
+      },
+      {
+        "id": "r4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "At run time, use Compose secrets at slash run slash secrets, with the file convention where images support it.",
+        "cap": "At run time, use Compose secrets at /run/secrets, with the _FILE convention where images support it."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Run docker history on one of your own images today, and check that nothing in it should be a secret."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Secrets done right: build secrets and Compose secrets",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "never",
+        "template": "bullets",
+        "title": "What never goes in an image",
+        "items": [
+          "Deleting later only **hides** a file",
+          "Copied **.env** files and keys",
+          "**ARG** values in the history",
+          "**ENV** values in the config"
+        ],
+        "cues": [
+          {
+            "line": "n1",
+            "keyword": "deleting",
+            "action": "show"
+          },
+          {
+            "line": "n2",
+            "keyword": "copied",
+            "action": "show"
+          },
+          {
+            "line": "n3",
+            "keyword": "argument",
+            "action": "show"
+          },
+          {
+            "line": "n4",
+            "keyword": "ENV",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "find",
+        "template": "bullets",
+        "title": "Finding leaks",
+        "items": [
+          "`docker history --no-trunc`",
+          "`docker save` and unpack the **layers**",
+          "**Trivy** and **Gitleaks** scanners",
+          "Leaked means **rotate**"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "history",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "layers",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "scanners",
+            "action": "show"
+          },
+          {
+            "line": "f4",
+            "keyword": "rotate",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "build",
+        "template": "code",
+        "title": "A build secret",
+        "items": [
+          "Only during **one RUN**",
+          "Not in layers, history or cache"
+        ],
+        "code": "# syntax=docker/dockerfile:1\nFROM python:3.13-slim\nRUN --mount=type=secret,id=pip_token \\\n    PIP_INDEX_URL=\"https://user:$(cat /run/secrets/pip_token)@pypi.example.com/simple\" \\\n    pip install --no-cache-dir private-package\n\n# docker build --secret id=pip_token,src=./pip_token.txt -t shop-api .",
+        "language": "dockerfile",
+        "cues": [
+          {
+            "line": "b2",
+            "keyword": "Dockerfile",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "command",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "compose",
+        "template": "code",
+        "title": "Compose secrets",
+        "items": [
+          "Mounted at **/run/secrets/**",
+          "The **_FILE** convention"
+        ],
+        "code": "services:\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_PASSWORD_FILE: /run/secrets/db_password\n    secrets:\n      - db_password\n\nsecrets:\n  db_password:\n    file: ./secrets/db_password.txt",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "Compose",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "top",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "stores",
+        "template": "bullets",
+        "title": "Bigger systems",
+        "items": [
+          "Secret files out of **Git**",
+          "**HashiCorp Vault** or a cloud store",
+          "**Kubernetes** Secrets",
+          "**Rotation** is a restart"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "Git",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "Vault",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "Kubernetes",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "rotation",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A Dockerfile copies a key in one instruction and deletes it in the next. Is the key in the image?",
+        "items": [
+          "No, the delete removes it",
+          "Yes, the earlier layer keeps it",
+          "Only if the build used the cache",
+          "Only in images built without BuildKit"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "layer",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "No secrets in **layers**, ARG or ENV",
+          "Find leaks, then **rotate**",
+          "**RUN --mount=type=secret** at build time",
+          "**Compose secrets** at run time"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "never",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "rotate",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "build",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "run",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
