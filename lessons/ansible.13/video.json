@@ -1,0 +1,444 @@
+{
+  "course_slug": "ansible-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/ansible-for-beginners",
+  "lesson_title": "Idempotency in practice: changed_when, failed_when and safe commands",
+  "course_title": "Ansible: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Idempotency in practice: changed_when, failed_when and safe commands | Ansible: Zero to Pro",
+    "description": "An idempotent playbook is safe to run again and reports changed only when it really changed something. This lesson shows why command and shell tasks always report changed, three ways to fix that (creates and removes, changed_when, or a real module), how failed_when defines failure, how register keeps a result, and why state: latest drifts over time.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/ansible-for-beginners\n\nBrand: WebMagic Informatica\n\n#Ansible #DevOps #Linux #WebMagicInformatica",
+    "tags": [
+      "Ansible idempotency",
+      "Ansible changed_when",
+      "Ansible failed_when",
+      "Ansible register",
+      "Ansible command module",
+      "Ansible creates",
+      "idempotent playbook",
+      "Ansible state latest",
+      "Ansible best practices",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "ansible-idempotency",
+    "title": "Idempotency in practice: changed_when, failed_when and safe commands",
+    "subtitle": "Make every task tell the truth and run safely again",
+    "lines": [
+      {
+        "id": "s1l1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "The changed count at the end of a run is one of the most useful numbers Ansible gives you. It tells you exactly what a run did."
+      },
+      {
+        "id": "s1l2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "But it's only useful if every task tells the truth. Some tasks don't, by default, and they're easy to fix once you know how."
+      },
+      {
+        "id": "s1l3",
+        "scene": "title",
+        "emo": "warm",
+        "text": "In this lesson you'll make command tasks honest, define failure yourself, and avoid one setting that quietly changes servers behind your back."
+      },
+      {
+        "id": "s2l1",
+        "scene": "switch",
+        "emo": "calm",
+        "text": "Idempotent means safe to repeat. Think of a light switch set to on. Pressing on again doesn't make the light brighter."
+      },
+      {
+        "id": "s2l2",
+        "scene": "switch",
+        "emo": "calm",
+        "text": "Most modules work this way. They compare the current state with the state you asked for. If it's already right, they report ok."
+      },
+      {
+        "id": "s2l3",
+        "scene": "switch",
+        "emo": "calm",
+        "text": "And if not, they fix it, and report changed. So a second run of a good playbook reports ok everywhere."
+      },
+      {
+        "id": "s3l1",
+        "scene": "command",
+        "emo": "calm",
+        "text": "Command and shell are different. They run anything you give them."
+      },
+      {
+        "id": "s3l2",
+        "scene": "command",
+        "emo": "calm",
+        "text": "Ansible has no way to know whether your script changed something, so it assumes it did, on every single run."
+      },
+      {
+        "id": "s3l3",
+        "scene": "command",
+        "emo": "calm",
+        "text": "A playbook full of these reports changes every time, and the one change that matters gets lost in the noise. There are three fixes, best first."
+      },
+      {
+        "id": "s4l1",
+        "scene": "fixes",
+        "emo": "calm",
+        "text": "The best fix is a real module. The user module instead of useradd, lineinfile instead of echo, the package module instead of apt install. Modules check before they act."
+      },
+      {
+        "id": "s4l2",
+        "scene": "fixes",
+        "emo": "calm",
+        "text": "When a command produces a file, add creates with that file's path. If the file exists, Ansible skips the task and reports ok. Removes is the opposite."
+      },
+      {
+        "id": "s4l3",
+        "scene": "fixes",
+        "emo": "calm",
+        "text": "And when the command's output says what happened, use changed when, with a test on that output.",
+        "cap": "And when the command's output says what happened, use changed_when, with a test on that output."
+      },
+      {
+        "id": "s4l4",
+        "scene": "fixes",
+        "emo": "calm",
+        "text": "Creates and removes have a bonus, too. They let check mode predict whether the command would run, instead of skipping it."
+      },
+      {
+        "id": "s5l1",
+        "scene": "changed",
+        "emo": "calm",
+        "text": "Here's how. Register saves the task's result in a variable, with its return code, its output and its errors."
+      },
+      {
+        "id": "s5l2",
+        "scene": "changed",
+        "emo": "calm",
+        "text": "A read-only command, like reading the kernel version, gets changed when false. It never changes anything, so it never reports changed.",
+        "cap": "A read-only command, like reading the kernel version, gets changed_when: false. It never changes anything, so it never reports changed."
+      },
+      {
+        "id": "s5l3",
+        "scene": "changed",
+        "emo": "calm",
+        "text": "The second task tests the output. If it says already enabled, nothing changed. Otherwise, it did."
+      },
+      {
+        "id": "s5l4",
+        "scene": "changed",
+        "emo": "calm",
+        "text": "A registered result holds more than output. It has rc, the return code, stdout and stderr, stdout lines as a list, and the changed and failed flags. You can test any of them.",
+        "cap": "A registered result holds more than output. It has rc, the return code, stdout and stderr, stdout_lines as a list, and the changed and failed flags. You can test any of them."
+      },
+      {
+        "id": "s6l1",
+        "scene": "failed",
+        "emo": "calm",
+        "text": "Failure works the same way. By default, any non-zero return code fails the task."
+      },
+      {
+        "id": "s6l2",
+        "scene": "failed",
+        "emo": "calm",
+        "text": "But grep returns one when it simply finds nothing, which isn't an error for a check. So failed when says: fail only if the return code isn't zero or one.",
+        "cap": "But grep returns 1 when it simply finds nothing, which isn't an error for a check. So failed_when says: fail only if the return code isn't 0 or 1."
+      },
+      {
+        "id": "s6l3",
+        "scene": "failed",
+        "emo": "calm",
+        "text": "Now only a real error, like a missing file, fails the task. And later tasks can test whether the setting was found. That's much better than ignore errors, which hides every failure.",
+        "cap": "Now only a real error, like a missing file, fails the task. And later tasks can test whether the setting was found. That's much better than ignore_errors, which hides every failure."
+      },
+      {
+        "id": "s7l1",
+        "scene": "latest",
+        "emo": "calm",
+        "text": "One more trap. State latest upgrades a package whenever a newer version is published.",
+        "cap": "One more trap. state: latest upgrades a package whenever a newer version is published."
+      },
+      {
+        "id": "s7l2",
+        "scene": "latest",
+        "emo": "calm",
+        "text": "So the same playbook does something different next month, and reports changes at random times. For servers you care about, use present, pin versions, and upgrade on purpose."
+      },
+      {
+        "id": "s7l3",
+        "scene": "latest",
+        "emo": "calm",
+        "text": "Then the two-run test becomes your everyday habit. Run every playbook twice. If the second run reports a change, find the task that lied, and fix it with one of the three fixes."
+      },
+      {
+        "id": "s8l1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. A command task only reads information. Which keyword stops it reporting changed on every run?"
+      },
+      {
+        "id": "s8l2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The answer is B, changed when false. It tells Ansible this task never changes anything. Ignore errors and failed when are about failure, not change.",
+        "cap": "The answer is B, changed_when: false. It tells Ansible this task never changes anything. ignore_errors and failed_when are about failure, not change."
+      },
+      {
+        "id": "s9l1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "To recap. Idempotent means safe to repeat. Prefer a real module, and when you must use a command, add creates, removes or changed when.",
+        "cap": "To recap. Idempotent means safe to repeat. Prefer a real module, and when you must use a command, add creates, removes or changed_when."
+      },
+      {
+        "id": "s9l2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Use failed when to say what failure means. And run every playbook twice: the second run should change nothing.",
+        "cap": "Use failed_when to say what failure means. And run every playbook twice: the second run should change nothing."
+      },
+      {
+        "id": "s10l1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Run one of your playbooks twice today, and fix every task that still says changed on the second run."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "switch",
+        "template": "diagram",
+        "title": "Idempotent means safe to repeat",
+        "items": [
+          "Desired state -> Module: compare",
+          "Module -> ok: already right",
+          "Module -> changed: fixed it"
+        ],
+        "cues": [
+          {
+            "line": "s2l1",
+            "keyword": "Idempotent",
+            "action": "show"
+          },
+          {
+            "line": "s2l2",
+            "keyword": "already",
+            "action": "show"
+          },
+          {
+            "line": "s2l3",
+            "keyword": "fix it",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "command",
+        "template": "bullets",
+        "title": "Why command and shell always say changed",
+        "items": [
+          "They run anything you give them",
+          "Ansible can't know what changed",
+          "So they report changed every time",
+          "Three fixes, best first"
+        ],
+        "cues": [
+          {
+            "line": "s3l1",
+            "keyword": "anything",
+            "action": "show"
+          },
+          {
+            "line": "s3l2",
+            "keyword": "assumes",
+            "action": "show"
+          },
+          {
+            "line": "s3l3",
+            "keyword": "fixes",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "fixes",
+        "template": "compare",
+        "title": "Three fixes",
+        "items": [
+          "Fix | Use it when",
+          "A real module | One exists, which is almost always",
+          "creates or removes | The command produces a file",
+          "changed_when | The output says what happened"
+        ],
+        "cues": [
+          {
+            "line": "s4l1",
+            "keyword": "module",
+            "action": "show"
+          },
+          {
+            "line": "s4l2",
+            "keyword": "creates",
+            "action": "show"
+          },
+          {
+            "line": "s4l3",
+            "keyword": "output",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "changed",
+        "template": "code",
+        "title": "register and changed_when",
+        "items": [
+          "register keeps rc, stdout, stderr",
+          "false for read-only commands"
+        ],
+        "code": "- name: Read the kernel version\n  ansible.builtin.command: uname -r\n  register: kernel\n  changed_when: false\n\n- name: Enable the site\n  ansible.builtin.command: /usr/local/bin/enable-site demo\n  register: enable\n  changed_when: \"'already enabled' not in enable.stdout\"",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "s5l1",
+            "keyword": "register",
+            "action": "show"
+          },
+          {
+            "line": "s5l2",
+            "keyword": "read-only",
+            "action": "show"
+          },
+          {
+            "line": "s5l3",
+            "keyword": "enabled",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "failed",
+        "template": "code",
+        "title": "failed_when",
+        "items": [
+          "grep returns 1 when nothing matches",
+          "Only rc 2 or more is a real error"
+        ],
+        "code": "- name: Look for the old setting\n  ansible.builtin.command: grep -q '^OldSetting' /etc/app.conf\n  register: old\n  changed_when: false\n  failed_when: old.rc not in [0, 1]",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "s6l2",
+            "keyword": "grep",
+            "action": "show"
+          },
+          {
+            "line": "s6l3",
+            "keyword": "real error",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "latest",
+        "template": "compare",
+        "title": "present versus latest",
+        "items": [
+          "state: present | state: latest",
+          "Installs once | Upgrades whenever a release appears",
+          "Same result next month | Different result next month",
+          "Upgrade on purpose | Upgrade by accident"
+        ],
+        "cues": [
+          {
+            "line": "s7l1",
+            "keyword": "Upgrades",
+            "action": "show"
+          },
+          {
+            "line": "s7l2",
+            "keyword": "next month",
+            "action": "show"
+          },
+          {
+            "line": "s7l2",
+            "keyword": "purpose",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A command task only reads information. Which keyword stops it reporting changed?",
+        "items": [
+          "ignore_errors: true",
+          "changed_when: false",
+          "failed_when: false",
+          "check_mode: true"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "s8l2",
+            "keyword": "answer",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "items": [
+          "Idempotent: safe to repeat",
+          "Prefer a real module",
+          "creates, removes, changed_when",
+          "failed_when defines failure",
+          "Run twice: changed=0"
+        ],
+        "cues": [
+          {
+            "line": "s9l1",
+            "keyword": "repeat",
+            "action": "show"
+          },
+          {
+            "line": "s9l1",
+            "keyword": "module",
+            "action": "show"
+          },
+          {
+            "line": "s9l1",
+            "keyword": "creates",
+            "action": "show"
+          },
+          {
+            "line": "s9l2",
+            "keyword": "failure",
+            "action": "show"
+          },
+          {
+            "line": "s9l2",
+            "keyword": "twice",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

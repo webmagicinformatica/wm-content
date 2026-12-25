@@ -1,0 +1,404 @@
+{
+  "course_slug": "ansible-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/ansible-for-beginners",
+  "lesson_title": "Keeping secrets out of output and logs: no_log, masking and secret stores",
+  "course_title": "Ansible: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Keeping secrets out of output and logs: no_log, masking and secret stores | Ansible: Zero to Pro",
+    "description": "A secret encrypted in Git can still leak through Ansible's output, logs and CI. This lesson covers no_log, the automatic masking of vaulted values in ansible-core 2.22 and its limits, the usual leaks such as debug tasks and verbose runs, reading secrets at run time with lookups for HashiCorp Vault, AWS Secrets Manager and Azure Key Vault, pipeline secrets, and least privilege for the automation user.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/ansible-for-beginners\n\nBrand: WebMagic Informatica\n\n#Ansible #DevOps #Security #WebMagicInformatica",
+    "tags": [
+      "Ansible no_log",
+      "Ansible secrets",
+      "Ansible masking",
+      "Ansible hashi_vault",
+      "AWS Secrets Manager Ansible",
+      "Azure Key Vault Ansible",
+      "Ansible CI secrets",
+      "Ansible least privilege",
+      "Ansible for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "ansible-no-log-secret-stores",
+    "title": "Keeping secrets out of output and logs: no_log, masking and secret stores",
+    "subtitle": "Encrypted at rest is only half the job",
+    "lines": [
+      {
+        "id": "s1l1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Vault keeps secrets safe in Git. But at run time, Ansible decrypts them, passes them to modules and prints results. A secret printed once lives forever in a CI log."
+      },
+      {
+        "id": "s1l2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "No log is closing the door during a private conversation. The work still happens, but nobody outside hears the details."
+      },
+      {
+        "id": "s1l3",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Encryption protects secrets at rest. This lesson is about the other half: keeping them out of everything Ansible prints while it works."
+      },
+      {
+        "id": "s2l1",
+        "scene": "nolog",
+        "emo": "calm",
+        "text": "No log true on a task hides its arguments and results from the output. In a loop, each item shows censored. The task still runs, and still reports changed.",
+        "cap": "no_log: true on a task hides its arguments and results from the output. In a loop, each item shows censored. The task still runs, and still reports changed."
+      },
+      {
+        "id": "s2l2",
+        "scene": "nolog",
+        "emo": "calm",
+        "text": "The catch is that failures are hidden too. To debug, remove it on a test system, never in production."
+      },
+      {
+        "id": "s2l3",
+        "scene": "nolog",
+        "emo": "calm",
+        "text": "Modules also protect their own password options, so those values are replaced even without the keyword."
+      },
+      {
+        "id": "s2l4",
+        "scene": "nolog",
+        "emo": "calm",
+        "text": "Put it on the tasks that handle secrets, not on a whole play. On a whole play, every error disappears, and troubleshooting turns into guesswork."
+      },
+      {
+        "id": "s3l1",
+        "scene": "masking",
+        "emo": "calm",
+        "text": "Ansible core two point two two tracks known secrets, such as values decrypted from Vault, and replaces them with redacted wherever they'd appear. In debug output, command lines and standard output.",
+        "cap": "ansible-core 2.22 tracks known secrets, such as values decrypted from Vault, and replaces them with $REDACTED$ wherever they'd appear. In debug output, command lines and standard output."
+      },
+      {
+        "id": "s3l2",
+        "scene": "masking",
+        "emo": "calm",
+        "text": "But masking matches the exact value. Run the secret through a filter, like upper, and it's a different string, printed in full. So masking is a safety net, not a reason to drop no log.",
+        "cap": "But masking matches the exact value. Run the secret through a filter, like upper, and it's a different string, printed in full. So masking is a safety net, not a reason to drop no_log."
+      },
+      {
+        "id": "s3l3",
+        "scene": "masking",
+        "emo": "calm",
+        "text": "Masking also covers values that modules mark as sensitive themselves, such as password options. And it works in registered results, so printing them later still shows redacted."
+      },
+      {
+        "id": "s4l1",
+        "scene": "leaks",
+        "emo": "calm",
+        "text": "Most leaks are ordinary. A debug task added just to check a secret. Verbose runs in CI, which print arguments and results."
+      },
+      {
+        "id": "s4l2",
+        "scene": "leaks",
+        "emo": "calm",
+        "text": "Secrets passed with dash e, which land in shell history. And templates that write secrets into files anyone on the server can read. Give those files mode six hundred and an owner.",
+        "cap": "Secrets passed with -e, which land in shell history. And templates that write secrets into files anyone on the server can read. Give those files mode 0600 and an owner."
+      },
+      {
+        "id": "s4l3",
+        "scene": "leaks",
+        "emo": "calm",
+        "text": "A good habit is to search your playbooks for debug tasks before every merge, and to run CI without extra verbosity unless you're investigating a problem."
+      },
+      {
+        "id": "s5l1",
+        "scene": "store",
+        "emo": "calm",
+        "text": "You can also keep secrets out of the repository entirely. A lookup reads them at run time from a secret store, such as HashiCorp Vault, AWS Secrets Manager or Azure Key Vault."
+      },
+      {
+        "id": "s5l2",
+        "scene": "store",
+        "emo": "calm",
+        "text": "Lookups run on the control node. It authenticates with its own identity, fetches the value, and sends it only to the tasks that use it. Rotation happens in the store, and the next run picks up the new value."
+      },
+      {
+        "id": "s5l3",
+        "scene": "store",
+        "emo": "calm",
+        "text": "Each store has a collection: community dot hashi vault, amazon dot aws, and azure dot azcollection. The pattern is the same for all of them.",
+        "cap": "Each store has a collection: community.hashi_vault, amazon.aws, and azure.azcollection. The pattern is the same for all of them."
+      },
+      {
+        "id": "s6l1",
+        "scene": "ci",
+        "emo": "calm",
+        "text": "In CI, keep the vault password or store credentials as pipeline secrets, which the CI system masks in its logs. Prefer short-lived credentials over long-lived keys."
+      },
+      {
+        "id": "s6l2",
+        "scene": "ci",
+        "emo": "calm",
+        "text": "And give the automation user only what it needs. SSH keys, a dedicated account, limited sudo where you can, and separate credentials for development and production, so a leak in one doesn't open the other."
+      },
+      {
+        "id": "s7l1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. D B password comes from Vault. Which debug message prints the secret in full?"
+      },
+      {
+        "id": "s7l2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The answer is B. The upper filter makes a new string, and masking only matches the exact secret. The other three print redacted."
+      },
+      {
+        "id": "s8l1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "To recap. Put no log on tasks that handle secrets. Ansible core two point two two masks exact known secrets, but not values a filter has changed.",
+        "cap": "To recap. Put no_log on tasks that handle secrets. ansible-core 2.22 masks exact known secrets, but not values a filter has changed."
+      },
+      {
+        "id": "s8l2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Read secrets from a store with a lookup where you can, keep CI credentials as pipeline secrets, and give the automation user least privilege."
+      },
+      {
+        "id": "s9l1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Search your playbooks for debug tasks and verbose CI runs, and check that no secret could reach the output."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "nolog",
+        "template": "code",
+        "title": "no_log",
+        "items": [
+          "Arguments and results hidden",
+          "Failures hidden too"
+        ],
+        "code": "- name: Application users exist\n  ansible.mariadb.mariadb_user:\n    name: shop_app\n    password: \"{{ db_app_password }}\"\n    priv: \"shop.*:ALL\"\n  no_log: true",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "s2l1",
+            "keyword": "hides",
+            "action": "show"
+          },
+          {
+            "line": "s2l2",
+            "keyword": "failures",
+            "action": "show"
+          },
+          {
+            "line": "s2l3",
+            "keyword": "password options",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "masking",
+        "template": "compare",
+        "title": "Masking in ansible-core 2.22",
+        "items": [
+          "Value | Output",
+          "{{ db_password }} from Vault | $REDACTED$",
+          "In a command line or stdout | $REDACTED$",
+          "{{ db_password | upper }} | Printed in full"
+        ],
+        "cues": [
+          {
+            "line": "s3l1",
+            "keyword": "tracks",
+            "action": "show"
+          },
+          {
+            "line": "s3l1",
+            "keyword": "redacted",
+            "action": "show"
+          },
+          {
+            "line": "s3l2",
+            "keyword": "exact",
+            "action": "show"
+          },
+          {
+            "line": "s3l2",
+            "keyword": "safety net",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "leaks",
+        "template": "bullets",
+        "title": "The usual leaks",
+        "items": [
+          "A debug task to check a secret",
+          "Verbose runs in CI",
+          "Secrets passed with -e",
+          "Files written world-readable"
+        ],
+        "cues": [
+          {
+            "line": "s4l1",
+            "keyword": "debug",
+            "action": "show"
+          },
+          {
+            "line": "s4l1",
+            "keyword": "Verbose",
+            "action": "show"
+          },
+          {
+            "line": "s4l2",
+            "keyword": "shell history",
+            "action": "show"
+          },
+          {
+            "line": "s4l2",
+            "keyword": "anyone",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "store",
+        "template": "diagram",
+        "title": "Reading a secret at run time",
+        "items": [
+          "Playbook on control node -> Lookup",
+          "Lookup -> Secret store",
+          "Secret store -> Value to the task",
+          "Value to the task -> Managed node"
+        ],
+        "cues": [
+          {
+            "line": "s5l1",
+            "keyword": "lookup",
+            "action": "show"
+          },
+          {
+            "line": "s5l1",
+            "keyword": "secret store",
+            "action": "show"
+          },
+          {
+            "line": "s5l2",
+            "keyword": "control node",
+            "action": "show"
+          },
+          {
+            "line": "s5l2",
+            "keyword": "Rotation",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "ci",
+        "template": "bullets",
+        "title": "CI and least privilege",
+        "items": [
+          "Pipeline secrets, masked by CI",
+          "Short-lived credentials over keys",
+          "SSH keys, a dedicated automation user",
+          "Separate credentials per environment"
+        ],
+        "cues": [
+          {
+            "line": "s6l1",
+            "keyword": "pipeline secrets",
+            "action": "show"
+          },
+          {
+            "line": "s6l1",
+            "keyword": "short-lived",
+            "action": "show"
+          },
+          {
+            "line": "s6l2",
+            "keyword": "SSH keys",
+            "action": "show"
+          },
+          {
+            "line": "s6l2",
+            "keyword": "separate",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "db_password comes from Vault. Which debug message prints the secret in full in ansible-core 2.22?",
+        "items": [
+          "msg: \"{{ db_password }}\"",
+          "msg: \"{{ db_password | upper }}\"",
+          "var: db_password",
+          "msg: \"Password: {{ db_password }}\""
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "s7l2",
+            "keyword": "answer",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "items": [
+          "no_log on tasks that handle secrets",
+          "2.22 masks exact known secrets",
+          "Filtered values are not masked",
+          "Lookups read from secret stores",
+          "Pipeline secrets and least privilege"
+        ],
+        "cues": [
+          {
+            "line": "s8l1",
+            "keyword": "secrets",
+            "action": "show"
+          },
+          {
+            "line": "s8l1",
+            "keyword": "exact",
+            "action": "show"
+          },
+          {
+            "line": "s8l2",
+            "keyword": "store",
+            "action": "show"
+          },
+          {
+            "line": "s8l2",
+            "keyword": "least privilege",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

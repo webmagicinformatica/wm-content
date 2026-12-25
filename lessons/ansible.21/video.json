@@ -1,0 +1,441 @@
+{
+  "course_slug": "ansible-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/ansible-for-beginners",
+  "lesson_title": "Handling errors: blocks, rescue, always and failure control",
+  "course_title": "Ansible: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Handling errors: blocks, rescue, always and failure control | Ansible: Zero to Pro",
+    "description": "Things fail: a download times out, a migration breaks, a host disappears. This lesson shows how to group tasks with block, recover with rescue, clean up with always, read ansible_failed_task and ansible_failed_result, and control how failures spread with ignore_errors, ignore_unreachable, any_errors_fatal and max_fail_percentage, plus fail and assert for clear messages.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/ansible-for-beginners\n\nBrand: WebMagic Informatica\n\n#Ansible #DevOps #Automation #WebMagicInformatica",
+    "tags": [
+      "Ansible block rescue always",
+      "Ansible error handling",
+      "Ansible ignore_errors",
+      "Ansible any_errors_fatal",
+      "Ansible max_fail_percentage",
+      "Ansible rescue rollback",
+      "Ansible fail module",
+      "ansible_failed_result",
+      "Ansible for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "ansible-blocks-errors",
+    "title": "Handling errors: blocks, rescue, always and failure control",
+    "subtitle": "Plan for failure, and recover cleanly",
+    "lines": [
+      {
+        "id": "s1l1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A trapeze act has three parts. The routine, the safety net, and the bow at the end, however the routine went."
+      },
+      {
+        "id": "s1l2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Ansible gives you the same three parts for risky changes. Block, rescue and always. Plus a few keywords that decide how far one failure spreads."
+      },
+      {
+        "id": "s2l1",
+        "scene": "default",
+        "emo": "calm",
+        "text": "By default, when a task fails on a host, Ansible stops working on that host, and carries on with the others."
+      },
+      {
+        "id": "s2l2",
+        "scene": "default",
+        "emo": "calm",
+        "text": "That's a sensible default, but it doesn't undo a half-finished change, and it doesn't tidy up temporary files. For that, you need blocks."
+      },
+      {
+        "id": "s3l1",
+        "scene": "block",
+        "emo": "calm",
+        "text": "A block groups tasks. Keywords on the block, like when, become and tags, apply to every task inside."
+      },
+      {
+        "id": "s3l2",
+        "scene": "block",
+        "emo": "calm",
+        "text": "Here, both tasks run with become, and only on Debian-family hosts, without repeating those lines on each task."
+      },
+      {
+        "id": "s3l3",
+        "scene": "block",
+        "emo": "calm",
+        "text": "Blocks can be nested, and can have a name of their own. But you can't loop over a block. To repeat a group of tasks, put them in a file, and loop over an include."
+      },
+      {
+        "id": "s4l1",
+        "scene": "rescue",
+        "emo": "calm",
+        "text": "Add rescue, and its tasks run only if a task in the block fails. That's your safety net: put the working configuration back, or roll back a release."
+      },
+      {
+        "id": "s4l2",
+        "scene": "rescue",
+        "emo": "calm",
+        "text": "Add always, and its tasks run whatever happened. Remove a temporary file, or send a note that the run finished."
+      },
+      {
+        "id": "s4l3",
+        "scene": "rescue",
+        "emo": "calm",
+        "text": "It's like try, except and finally in a programming language, if you've used one."
+      },
+      {
+        "id": "s5l1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's a real example. The block backs up the working config, installs the new one, and tests it with nginx dash t.",
+        "cap": "Here's a real example. The block backs up the working config, installs the new one, and tests it with nginx -t."
+      },
+      {
+        "id": "s5l2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "If the test fails, rescue copies the backup back, and reports which task failed using ansible failed task.",
+        "cap": "If the test fails, rescue copies the backup back, and reports which task failed using ansible_failed_task."
+      },
+      {
+        "id": "s5l3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Always removes the backup either way. And when the rescue succeeds, the host counts as rescued, not failed. The recap shows rescued equals one, and the play carries on for that host."
+      },
+      {
+        "id": "s5l4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "One limit: rescue handles failed tasks, not lost hosts. A host that becomes unreachable in the middle of a block is counted as unreachable, and drops out of the play."
+      },
+      {
+        "id": "s6l1",
+        "scene": "spread",
+        "emo": "calm",
+        "text": "Then there are keywords that decide how far a failure spreads. Ignore errors lets a host carry on past a failed task. Use it rarely, because it hides every failure, including the ones you didn't expect.",
+        "cap": "Then there are keywords that decide how far a failure spreads. ignore_errors lets a host carry on past a failed task. Use it rarely, because it hides every failure, including the ones you didn't expect."
+      },
+      {
+        "id": "s6l2",
+        "scene": "spread",
+        "emo": "calm",
+        "text": "Any errors fatal does the opposite. One failure on any host stops the play everywhere. That suits a database cluster, where nodes must stay in step.",
+        "cap": "any_errors_fatal does the opposite. One failure on any host stops the play everywhere. That suits a database cluster, where nodes must stay in step."
+      },
+      {
+        "id": "s6l3",
+        "scene": "spread",
+        "emo": "calm",
+        "text": "And max fail percentage stops the play when too many hosts in a batch have failed.",
+        "cap": "And max_fail_percentage stops the play when too many hosts in a batch have failed."
+      },
+      {
+        "id": "s6l4",
+        "scene": "spread",
+        "emo": "calm",
+        "text": "Max fail percentage pairs with serial, which runs a play on a batch of hosts at a time. If too many in a batch fail, the rest of the fleet never gets the bad release.",
+        "cap": "max_fail_percentage pairs with serial, which runs a play on a batch of hosts at a time. If too many in a batch fail, the rest of the fleet never gets the bad release."
+      },
+      {
+        "id": "s7l1",
+        "scene": "fail",
+        "emo": "calm",
+        "text": "You can also fail on purpose. The fail module stops a host with your own message, and assert does it when a condition is false."
+      },
+      {
+        "id": "s7l2",
+        "scene": "fail",
+        "emo": "calm",
+        "text": "A clear failure at the start, saying this playbook only supports Rocky Linux ten, is much kinder than a confusing one halfway through."
+      },
+      {
+        "id": "s7l3",
+        "scene": "fail",
+        "emo": "calm",
+        "text": "And remember the first line of defence: honest tasks with failed when, changed when and validate prevent many failures you'd otherwise have to rescue.",
+        "cap": "And remember the first line of defence: honest tasks with failed_when, changed_when and validate prevent many failures you'd otherwise have to rescue."
+      },
+      {
+        "id": "s8l1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. A task in a block fails, and every rescue task succeeds. How does the play recap count that host?"
+      },
+      {
+        "id": "s8l2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The answer is B, rescued equals one. The host isn't counted as failed, and the play carries on for it. Ignored is only for tasks with ignore errors.",
+        "cap": "The answer is B, rescued=1. The host isn't counted as failed, and the play carries on for it. Ignored is only for tasks with ignore_errors."
+      },
+      {
+        "id": "s9l1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "To recap. Block groups tasks, rescue is the safety net when one fails, and always runs whatever happened."
+      },
+      {
+        "id": "s9l2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Use ignore errors rarely, any errors fatal when hosts must stay in step, and fail or assert to stop early with a clear message.",
+        "cap": "Use ignore_errors rarely, any_errors_fatal when hosts must stay in step, and fail or assert to stop early with a clear message."
+      },
+      {
+        "id": "s10l1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Pick the riskiest change in one of your playbooks, and give it a block with a rescue that really puts things back."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "default",
+        "template": "bullets",
+        "title": "What happens by default",
+        "items": [
+          "A failed task stops that host",
+          "Other hosts carry on",
+          "No undo",
+          "No clean-up"
+        ],
+        "cues": [
+          {
+            "line": "s2l1",
+            "keyword": "stops",
+            "action": "show"
+          },
+          {
+            "line": "s2l1",
+            "keyword": "carries on",
+            "action": "show"
+          },
+          {
+            "line": "s2l2",
+            "keyword": "undo",
+            "action": "show"
+          },
+          {
+            "line": "s2l2",
+            "keyword": "tidy",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "block",
+        "template": "code",
+        "title": "block groups tasks",
+        "items": [
+          "Keywords apply to every task inside",
+          "when, become, tags, vars"
+        ],
+        "code": "- name: Debian-family setup\n  when: ansible_facts['os_family'] == 'Debian'\n  become: true\n  block:\n    - name: Tools are installed\n      ansible.builtin.apt: { name: [git, curl] }\n    - name: The firewall tool is installed\n      ansible.builtin.apt: { name: ufw }",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "s3l1",
+            "keyword": "groups",
+            "action": "show"
+          },
+          {
+            "line": "s3l2",
+            "keyword": "both",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "rescue",
+        "template": "diagram",
+        "title": "block, rescue, always",
+        "items": [
+          "block -> rescue: a task failed",
+          "block -> always: always",
+          "rescue -> always: always"
+        ],
+        "cues": [
+          {
+            "line": "s4l1",
+            "keyword": "rescue",
+            "action": "show"
+          },
+          {
+            "line": "s4l2",
+            "keyword": "always",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "code",
+        "title": "A safe configuration change",
+        "items": [
+          "ansible_failed_task in rescue",
+          "Rescued hosts carry on"
+        ],
+        "code": "block:\n  - ansible.builtin.copy: { src: /etc/nginx/nginx.conf, dest: /etc/nginx/nginx.conf.bak, remote_src: true }\n  - ansible.builtin.template: { src: nginx.conf.j2, dest: /etc/nginx/nginx.conf }\n  - ansible.builtin.command: nginx -t\nrescue:\n  - ansible.builtin.copy: { src: /etc/nginx/nginx.conf.bak, dest: /etc/nginx/nginx.conf, remote_src: true }\n  - ansible.builtin.debug: { msg: \"Rolled back after: {{ ansible_failed_task.name }}\" }\nalways:\n  - ansible.builtin.file: { path: /etc/nginx/nginx.conf.bak, state: absent }",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "s5l1",
+            "keyword": "block",
+            "action": "show"
+          },
+          {
+            "line": "s5l2",
+            "keyword": "failed task",
+            "action": "show"
+          },
+          {
+            "line": "s5l3",
+            "keyword": "rescued",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "spread",
+        "template": "compare",
+        "title": "How far a failure spreads",
+        "items": [
+          "Keyword | Effect",
+          "ignore_errors | Ignore this task's failure",
+          "any_errors_fatal | One failure stops every host",
+          "max_fail_percentage | Stop when too many fail"
+        ],
+        "cues": [
+          {
+            "line": "s6l1",
+            "keyword": "Ignore",
+            "action": "show"
+          },
+          {
+            "line": "s6l2",
+            "keyword": "One failure",
+            "action": "show"
+          },
+          {
+            "line": "s6l3",
+            "keyword": "too many",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "fail",
+        "template": "bullets",
+        "title": "Fail early, fail clearly",
+        "items": [
+          "fail: stop with your message",
+          "assert: stop when a condition is false",
+          "failed_when, changed_when, validate first"
+        ],
+        "cues": [
+          {
+            "line": "s7l1",
+            "keyword": "fail",
+            "action": "show"
+          },
+          {
+            "line": "s7l1",
+            "keyword": "assert",
+            "action": "show"
+          },
+          {
+            "line": "s7l2",
+            "keyword": "start",
+            "action": "show"
+          },
+          {
+            "line": "s7l3",
+            "keyword": "first line",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A task in a block fails, and every rescue task succeeds. How does the recap count that host?",
+        "items": [
+          "failed=1",
+          "rescued=1",
+          "ignored=1",
+          "unreachable=1"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "s8l2",
+            "keyword": "answer",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "items": [
+          "block groups tasks and keywords",
+          "rescue: the safety net",
+          "always: runs whatever happened",
+          "ignore_errors rarely, any_errors_fatal for clusters",
+          "fail and assert for clear messages"
+        ],
+        "cues": [
+          {
+            "line": "s9l1",
+            "keyword": "groups",
+            "action": "show"
+          },
+          {
+            "line": "s9l1",
+            "keyword": "safety net",
+            "action": "show"
+          },
+          {
+            "line": "s9l1",
+            "keyword": "always",
+            "action": "show"
+          },
+          {
+            "line": "s9l2",
+            "keyword": "rarely",
+            "action": "show"
+          },
+          {
+            "line": "s9l2",
+            "keyword": "step",
+            "action": "show"
+          },
+          {
+            "line": "s9l2",
+            "keyword": "clear",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
