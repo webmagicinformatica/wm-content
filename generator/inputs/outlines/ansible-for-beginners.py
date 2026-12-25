@@ -333,7 +333,7 @@ S.append({
             ["Write `site.yml` with a play for the `web` group that installs nginx, writes an index page with the host name and starts and enables the service.",
              "Run `--syntax-check`, `--list-tasks`, then the playbook, and read the PLAY RECAP.",
              "Open the pages through the forwarded ports and check them with `curl`.",
-             "Run the playbook again and confirm `changed=0`; add a second play for db1 that installs and starts chrony (time sync) on Rocky Linux."],
+             "Run the playbook again and confirm `changed=0`; add a second play for the `db` group that installs and starts cron (`cronie`) on Rocky Linux."],
             "Both web pages answer on their forwarded ports with their own host name, and a second run of `site.yml` reports changed=0 for all three hosts.",
             KEEP),
         LAB("Lab: Check mode, diff and honest commands", 4, 30,
