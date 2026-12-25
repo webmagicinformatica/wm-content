@@ -1,0 +1,480 @@
+{
+  "course_slug": "gitops-with-argo-cd",
+  "course_url": "https://webmagicinformatica.com/courses/gitops-with-argo-cd",
+  "lesson_title": "Monitoring Argo CD: metrics, dashboards and alerts",
+  "course_title": "GitOps with Argo CD",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Monitoring Argo CD: metrics, dashboards and alerts | GitOps with Argo CD",
+    "description": "How to monitor Argo CD with Prometheus and Grafana: the metrics each component exposes on ports 8082, 8083 and 8084, the key metrics such as argocd_app_info and argocd_app_sync_total, scraping with ServiceMonitors, the published Grafana dashboard, and alert rules for degraded apps, failed syncs and a growing work queue.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/gitops-with-argo-cd\n\nBrand: WebMagic Informatica\n\n#GitOps #ArgoCD #Prometheus #WebMagicInformatica",
+    "tags": [
+      "Argo CD metrics",
+      "Argo CD Prometheus",
+      "Argo CD Grafana dashboard",
+      "argocd_app_info",
+      "Argo CD alerts",
+      "ServiceMonitor Argo CD",
+      "Argo CD monitoring",
+      "GitOps",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "gitops-argocd-monitoring",
+    "title": "Monitoring Argo CD: metrics, dashboards and alerts",
+    "subtitle": "Vital signs, dashboards and the alerts that page you",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "For three days, every sync to production failed because a Git token had expired. The UI showed the errors, and nobody looked."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Argo CD's screens are for looking. Monitoring tells people when to look, and Argo CD exposes Prometheus metrics for exactly that."
+      },
+      {
+        "id": "s1",
+        "scene": "scrape",
+        "emo": "calm",
+        "text": "Metrics are Argo CD's vital signs. The application controller serves them on port 8082, with application state, syncs and the work queue."
+      },
+      {
+        "id": "s2",
+        "scene": "scrape",
+        "emo": "calm",
+        "text": "The API server uses port 8083. Its metrics show API requests and their results, which helps when the UI or the CLI feels slow."
+      },
+      {
+        "id": "s3",
+        "scene": "scrape",
+        "emo": "calm",
+        "text": "The repo server uses port 8084, for Git requests, manifest renders and requests waiting for a repository."
+      },
+      {
+        "id": "s4",
+        "scene": "scrape",
+        "emo": "calm",
+        "text": "The ApplicationSet controller and the notifications controller have metrics Services of their own. Check the documentation for their names in your version."
+      },
+      {
+        "id": "s5",
+        "scene": "scrape",
+        "emo": "calm",
+        "text": "Prometheus scrapes them all, and Grafana turns them into dashboards. The Argo CD project publishes a ready-made Grafana dashboard you can import."
+      },
+      {
+        "id": "m1",
+        "scene": "metrics",
+        "emo": "calm",
+        "text": "The most useful metric is argocd app info: one series per application, with labels for sync status and health status. Since 3.0, the separate status metrics are gone, so old dashboards may need updating.",
+        "say": "The most useful metric is argo C D app info: one series per application, with labels for sync status and health status. Since 3.0, the separate status metrics are gone, so old dashboards may need updating."
+      },
+      {
+        "id": "m2",
+        "scene": "metrics",
+        "emo": "calm",
+        "text": "argocd app sync total counts sync operations, with a phase label such as Succeeded, Failed or Error.",
+        "say": "argo C D app sync total counts sync operations, with a phase label such as Succeeded, Failed or Error."
+      },
+      {
+        "id": "m3",
+        "scene": "metrics",
+        "emo": "calm",
+        "text": "argocd app reconcile is a histogram of how long each comparison takes. If it keeps rising, the controller or the repo server is struggling.",
+        "say": "argo C D app reconcile is a histogram of how long each comparison takes. If it keeps rising, the controller or the repo server is struggling."
+      },
+      {
+        "id": "m4",
+        "scene": "metrics",
+        "emo": "calm",
+        "text": "And on the repo server side, Git request counts and pending repository requests show when Git or rendering is the bottleneck."
+      },
+      {
+        "id": "k1",
+        "scene": "sm",
+        "emo": "calm",
+        "text": "If you run the Prometheus Operator, for example with kube-prometheus-stack, create a ServiceMonitor per component. The release label must match what your Prometheus selects."
+      },
+      {
+        "id": "k2",
+        "scene": "sm",
+        "emo": "calm",
+        "text": "The selector picks the Argo CD metrics Service, and the endpoint scrapes its metrics port. Repeat for the API server and repo server."
+      },
+      {
+        "id": "k3",
+        "scene": "sm",
+        "emo": "calm",
+        "text": "If you install Argo CD with the community Helm chart, it can create these for you."
+      },
+      {
+        "id": "a1",
+        "scene": "alerts",
+        "emo": "calm",
+        "text": "Here's a worked example of alert rules. The first fires when an application has been Degraded for fifteen minutes."
+      },
+      {
+        "id": "a2",
+        "scene": "alerts",
+        "emo": "calm",
+        "text": "The second fires when an app has been out of sync for thirty minutes. Without the for duration, every normal sync would page someone."
+      },
+      {
+        "id": "a3",
+        "scene": "alerts",
+        "emo": "calm",
+        "text": "The third fires on any failed sync in the last ten minutes. That's the one that would have caught the expired Git token on day one."
+      },
+      {
+        "id": "a4",
+        "scene": "alerts",
+        "emo": "calm",
+        "text": "Add alerts for a work queue that keeps growing, for Git fetch errors, and for any component whose scrape target is down."
+      },
+      {
+        "id": "b1",
+        "scene": "trace",
+        "emo": "calm",
+        "text": "For deeper performance work, the API server and repo server can send OpenTelemetry traces to an OTLP endpoint.",
+        "say": "For deeper performance work, the API server and repo server can send OpenTelemetry traces to an O T L P endpoint."
+      },
+      {
+        "id": "b2",
+        "scene": "trace",
+        "emo": "calm",
+        "text": "The OTLP settings changed in 3.6, so read the upgrading notes before you configure them or upgrade.",
+        "say": "The O T L P settings changed in 3.6, so read the upgrading notes before you configure them or upgrade."
+      },
+      {
+        "id": "b3",
+        "scene": "trace",
+        "emo": "calm",
+        "text": "And remember the expired token. The UI and argocd app list are for investigating. Monitoring means someone is told without having to look.",
+        "say": "And remember the expired token. The UI and argo C D app list are for investigating. Monitoring means someone is told without having to look."
+      },
+      {
+        "id": "x1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Put it together. A platform team installs kube-prometheus-stack, adds three ServiceMonitors, imports the dashboard and writes those alerts. A week later, a Git token expires."
+      },
+      {
+        "id": "x2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "The next sync fails, and the sync counter with the failed phase label goes up by one."
+      },
+      {
+        "id": "x3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Within minutes, the failed sync alert fires, and Alertmanager routes it to the platform team, because Argo CD itself is their responsibility."
+      },
+      {
+        "id": "x4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "The platform on-call engineer is paged, and the repo server panel already shows the Git errors."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. Which of these alerts catches a real problem without paging someone on every normal sync?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The answer is B. A for duration of fifteen minutes skips the short Degraded or out of sync moments that happen during normal syncs."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "To recap. The controller, API server and repo server serve metrics on ports 8082, 8083 and 8084."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "argocd app info carries sync and health status as labels. Scrape with ServiceMonitors, and start from the published Grafana dashboard.",
+        "say": "argo C D app info carries sync and health status as labels. Scrape with ServiceMonitors, and start from the published Grafana dashboard."
+      },
+      {
+        "id": "r2b",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "Route alerts to the people who own each app, and alerts about Argo CD itself to the platform team."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "Write alerts with a for duration, on Degraded apps, failed syncs, Git errors and a growing queue."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try counting your applications by health with one PromQL query today, then turn the Degraded case into your first alert."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Monitoring Argo CD: metrics, dashboards and alerts",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "scrape",
+        "template": "diagram",
+        "title": "Who exposes what",
+        "items": [
+          "Prometheus -> Application controller: 8082",
+          "Prometheus -> API server: 8083",
+          "Prometheus -> Repo server: 8084",
+          "Prometheus -> ApplicationSet controller",
+          "Prometheus -> Grafana: dashboards"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "controller",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "API",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "repo",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "ApplicationSet",
+            "action": "show"
+          },
+          {
+            "line": "s5",
+            "keyword": "Grafana",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "metrics",
+        "template": "bullets",
+        "title": "Key metrics",
+        "items": [
+          "`argocd_app_info`: **sync** and **health** labels",
+          "`argocd_app_sync_total` by **phase**",
+          "`argocd_app_reconcile`: how long it takes",
+          "**Git** requests and **pending** repo requests"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "info",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "phase",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "reconcile",
+            "action": "show"
+          },
+          {
+            "line": "m4",
+            "keyword": "Git",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "sm",
+        "template": "code",
+        "title": "Scraping with a ServiceMonitor",
+        "items": [
+          "One per **component**",
+          "`release` label must match your Prometheus",
+          "Helm chart can create them"
+        ],
+        "code": "apiVersion: monitoring.coreos.com/v1\nkind: ServiceMonitor\nmetadata:\n  name: argocd-metrics\n  labels:\n    release: prometheus\n\nspec:\n  selector:\n    matchLabels:\n      app.kubernetes.io/name: argocd-metrics\n  endpoints:\n    - port: metrics",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "ServiceMonitor",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "selector",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "alerts",
+        "template": "code",
+        "title": "Alerts that matter",
+        "items": [
+          "**for:** skips short blips",
+          "Also: a growing **work queue**",
+          "Also: Git fetch errors, targets **down**"
+        ],
+        "code": "- alert: ArgoCDAppDegraded\n  expr: argocd_app_info{health_status=\"Degraded\"} == 1\n  for: 15m\n\n- alert: ArgoCDAppOutOfSync\n  expr: argocd_app_info{sync_status=\"OutOfSync\"} == 1\n  for: 30m\n\n- alert: ArgoCDSyncFailed\n  expr: increase(argocd_app_sync_total{phase=~\"Error|Failed\"}[10m]) > 0",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "Degraded",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "second",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "third",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "trace",
+        "template": "bullets",
+        "title": "Beyond metrics",
+        "items": [
+          "**OpenTelemetry** traces: API and repo server",
+          "OTLP settings **changed in 3.6**",
+          "UI and `app list` are **not** monitoring"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "OpenTelemetry",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "changed",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "investigating",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "diagram",
+        "title": "Worked example",
+        "items": [
+          "Git token expires -> Sync fails",
+          "Sync fails -> Prometheus: argocd_app_sync_total",
+          "Prometheus -> Alertmanager: ArgoCDSyncFailed",
+          "Alertmanager -> Platform on-call"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "expires",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "fails",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "Alertmanager",
+            "action": "show"
+          },
+          {
+            "line": "x4",
+            "keyword": "paged",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Which alert catches a real problem without paging on every normal sync?",
+        "items": [
+          "OutOfSync for any moment",
+          "Degraded for 15 minutes",
+          "Any change to argocd_app_info",
+          "Every API request"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "B",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Ports **8082**, **8083**, **8084**",
+          "`argocd_app_info` labels for **health** and sync",
+          "**ServiceMonitors** and the Grafana dashboard",
+          "Alerts with a **for** duration"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "8082",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "labels",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "alerts",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

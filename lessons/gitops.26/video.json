@@ -1,0 +1,464 @@
+{
+  "course_slug": "gitops-with-argo-cd",
+  "course_url": "https://webmagicinformatica.com/courses/gitops-with-argo-cd",
+  "lesson_title": "Upgrading, backing up and recovering Argo CD",
+  "course_title": "GitOps with Argo CD",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Upgrading, backing up and recovering Argo CD | GitOps with Argo CD",
+    "description": "How to back up, recover and upgrade Argo CD: what is already in Git and what is not, argocd admin export and import, and disaster recovery with a new cluster, the bootstrap and the root application. Covers upgrading one minor version at a time with server-side apply, reading the upgrading pages, Helm chart versions and rolling back.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/gitops-with-argo-cd\n\nBrand: WebMagic Informatica\n\n#GitOps #ArgoCD #Kubernetes #WebMagicInformatica",
+    "tags": [
+      "Argo CD upgrade",
+      "Argo CD backup",
+      "argocd admin export",
+      "Argo CD disaster recovery",
+      "Argo CD Helm chart upgrade",
+      "server-side apply Argo CD",
+      "Argo CD",
+      "GitOps",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "gitops-argocd-upgrade-backup",
+    "title": "Upgrading, backing up and recovering Argo CD",
+    "subtitle": "The plans are in Git; keep a spare set of keys",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your Argo CD is three minor versions behind and no longer gets security patches. And one day, the management cluster it runs on is gone."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "How do you upgrade without breaking hundreds of applications, and how fast can you get Argo CD back? With GitOps, most of the answer is already in Git, but not all of it."
+      },
+      {
+        "id": "w1",
+        "scene": "what",
+        "emo": "calm",
+        "text": "Backing up Argo CD is like keeping a spare set of house keys. The house plans are already in Git: Applications, ApplicationSets and AppProjects."
+      },
+      {
+        "id": "w2",
+        "scene": "what",
+        "emo": "calm",
+        "text": "In a mature setup, the settings ConfigMaps are in Git too, managed by Argo CD itself."
+      },
+      {
+        "id": "w3",
+        "scene": "what",
+        "emo": "calm",
+        "text": "What usually isn't in Git in plain form is the secrets: repository credentials, cluster credentials and SSO client secrets.",
+        "say": "What usually isn't in Git in plain form is the secrets: repository credentials, cluster credentials and S S O client secrets."
+      },
+      {
+        "id": "w4",
+        "scene": "what",
+        "emo": "calm",
+        "text": "And if you use Sealed Secrets, the sealing keys that decrypt everything else, or the credentials your secrets operator uses to reach its store."
+      },
+      {
+        "id": "e1",
+        "scene": "export",
+        "emo": "calm",
+        "text": "For a full snapshot, argocd admin export writes every Argo CD object to one YAML file.",
+        "say": "For a full snapshot, argo C D admin export writes every Argo CD object to one YAML file."
+      },
+      {
+        "id": "e2",
+        "scene": "export",
+        "emo": "calm",
+        "text": "argocd admin import restores it into a fresh installation of the same version.",
+        "say": "argo C D admin import restores it into a fresh installation of the same version."
+      },
+      {
+        "id": "e3",
+        "scene": "export",
+        "emo": "calm",
+        "text": "The export contains secrets, so store it encrypted, with restricted access. Run it on a schedule, and always just before an upgrade."
+      },
+      {
+        "id": "e4",
+        "scene": "export",
+        "emo": "calm",
+        "text": "A CronJob that runs the export and writes it to an encrypted bucket is a common pattern. Check now and then that the latest file actually restores."
+      },
+      {
+        "id": "d1",
+        "scene": "dr",
+        "emo": "calm",
+        "text": "If the management cluster is lost, recovery is short. Create a new cluster, then restore the keys and credentials that aren't in Git."
+      },
+      {
+        "id": "d2",
+        "scene": "dr",
+        "emo": "calm",
+        "text": "Install Argo CD with your bootstrap command, the same pinned manifest or Helm values you used originally."
+      },
+      {
+        "id": "d3",
+        "scene": "dr",
+        "emo": "calm",
+        "text": "Apply the root application. Argo CD reads Git and recreates projects, ApplicationSets, settings and every application."
+      },
+      {
+        "id": "d4",
+        "scene": "dr",
+        "emo": "calm",
+        "text": "The export is your safety net for anything that drifted from Git. And practise all of it on a test cluster, because an untested recovery plan is a guess."
+      },
+      {
+        "id": "u1",
+        "scene": "upgrade",
+        "emo": "calm",
+        "text": "A new minor version arrives about every three months, and only the latest three get patches. Before upgrading, read every upgrading page between your version and the target."
+      },
+      {
+        "id": "u2",
+        "scene": "upgrade",
+        "emo": "calm",
+        "text": "In production, upgrade one minor version at a time, for example 3.4 to 3.5, then 3.5 to 3.6."
+      },
+      {
+        "id": "u3",
+        "scene": "upgrade",
+        "emo": "calm",
+        "text": "Apply the install manifests with server-side apply. Some CRDs are too large otherwise, and since 3.3 the ApplicationSet CRD needs it.",
+        "say": "Apply the install manifests with server-side apply. Some C R Ds are too large otherwise, and since 3.3 the ApplicationSet C R D needs it."
+      },
+      {
+        "id": "u4",
+        "scene": "upgrade",
+        "emo": "calm",
+        "text": "Test in a staging Argo CD first. Afterwards, watch for apps that change status, new diffs, errors in the logs and changes on your dashboards."
+      },
+      {
+        "id": "h1",
+        "scene": "helm",
+        "emo": "calm",
+        "text": "If you install with the community Argo CD Helm chart, remember that the chart has its own version numbers, separate from Argo CD's."
+      },
+      {
+        "id": "h2",
+        "scene": "helm",
+        "emo": "calm",
+        "text": "A chart upgrade can change default values as well as the Argo CD version, so read the chart's changelog too, and compare the rendered output before applying."
+      },
+      {
+        "id": "h3",
+        "scene": "helm",
+        "emo": "calm",
+        "text": "To roll back, reapply the previous version's manifests or chart. If the newer version changed settings, restore them from the export you took just before."
+      },
+      {
+        "id": "x1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Here's the worked example. A team on 3.4 wants 3.6. They export to an encrypted store, and read the 3.4 to 3.5 and 3.5 to 3.6 pages."
+      },
+      {
+        "id": "x2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "They upgrade staging to 3.5, watch it for two days, then to 3.6, and watch again."
+      },
+      {
+        "id": "x3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Then production follows the same steps, one minor version at a time, each from a pull request that changes the pinned version."
+      },
+      {
+        "id": "x4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Later that year, they rebuild a test management cluster from scratch with the bootstrap and the root app, restoring only the sealing keys, and time it."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. You run Argo CD 3.4 and want 3.6 in production. What's the safe path?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The answer is B. Upgrade one minor version at a time, reading each upgrading page and watching after each step. Jumping skips changes you need to act on."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "To recap. Most of Argo CD's state should already be in Git. Secrets and sealing keys need their own backups."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "Take an encrypted export on a schedule and before upgrades. Recovery is a new cluster, the keys, the bootstrap and the root app."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "And upgrade one minor version at a time, after reading every upgrading page, staging first."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try a recovery drill on a test cluster: export, delete, bootstrap, import, and time how long it takes to get every app back."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Upgrading, backing up and recovering Argo CD",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "what",
+        "template": "bullets",
+        "title": "What to back up",
+        "items": [
+          "**Applications**, ApplicationSets, AppProjects",
+          "**Settings** ConfigMaps",
+          "**Repository** and **cluster** Secrets",
+          "The **sealing keys** or store credentials"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "Applications",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "settings",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "repository",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "sealing",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "export",
+        "template": "code",
+        "title": "Export and import",
+        "items": [
+          "One file with **everything**",
+          "Contains secrets: store **encrypted**",
+          "On a schedule and **before upgrades**"
+        ],
+        "code": "argocd admin export -n argocd > argocd-backup.yaml\n\nargocd admin import -n argocd - < argocd-backup.yaml",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "export",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "import",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "dr",
+        "template": "diagram",
+        "title": "Recovery the GitOps way",
+        "items": [
+          "New cluster -> Restore keys: not in Git",
+          "Restore keys -> Bootstrap Argo CD",
+          "Bootstrap Argo CD -> Root app: from Git",
+          "Root app -> Everything back"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "keys",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "Install",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "root",
+            "action": "show"
+          },
+          {
+            "line": "d4",
+            "keyword": "safety",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "upgrade",
+        "template": "bullets",
+        "title": "Upgrading safely",
+        "items": [
+          "Read **every upgrading page** in between",
+          "**One minor version** at a time",
+          "**Server-side apply** for the manifests",
+          "**Staging** first, then watch"
+        ],
+        "cues": [
+          {
+            "line": "u1",
+            "keyword": "upgrading",
+            "action": "show"
+          },
+          {
+            "line": "u2",
+            "keyword": "minor",
+            "action": "show"
+          },
+          {
+            "line": "u3",
+            "keyword": "server-side",
+            "action": "show"
+          },
+          {
+            "line": "u4",
+            "keyword": "staging",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "helm",
+        "template": "compare",
+        "title": "Manifests or Helm chart",
+        "items": [
+          "Install manifests | Community **Helm** chart",
+          "Version = Argo CD version | Chart has **its own** versions",
+          "Read the upgrading pages | Also read the **chart changelog**",
+          "Roll back: previous manifests | Roll back: previous chart"
+        ],
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "chart",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "changelog",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "roll",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "diagram",
+        "title": "Worked example: 3.4 to 3.6",
+        "items": [
+          "Export -> Read upgrading notes",
+          "Read upgrading notes -> Staging 3.5 -> Staging 3.6",
+          "Staging 3.6 -> Production: one minor at a time"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "export",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "staging",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "production",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "You run Argo CD 3.4 and want 3.6 in production. What is the safe path?",
+        "items": [
+          "Jump straight to 3.6",
+          "3.5 first, then 3.6",
+          "Reinstall 3.6 from scratch",
+          "Wait for 3.7 instead"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "B",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Most state is in **Git**; secrets and keys aren't",
+          "**Export** encrypted, on a schedule",
+          "Recovery: cluster, keys, **bootstrap**, root app",
+          "Upgrade **one minor** at a time, staging first"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "Git",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "export",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "upgrade",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

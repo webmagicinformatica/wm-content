@@ -1,0 +1,443 @@
+{
+  "course_slug": "gitops-with-argo-cd",
+  "course_url": "https://webmagicinformatica.com/courses/gitops-with-argo-cd",
+  "lesson_title": "Sealed Secrets: encrypting Secrets that are safe to commit",
+  "course_title": "GitOps with Argo CD",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Sealed Secrets: encrypting Secrets that are safe to commit | GitOps with Argo CD",
+    "description": "How Sealed Secrets lets you commit encrypted Secrets to Git: the controller's key pair, sealing with kubeseal, and the strict, namespace-wide and cluster-wide scopes. Covers key renewal every 30 days, re-sealing, and why backing up the sealing keys decides whether a rebuilt cluster can read anything in Git.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/gitops-with-argo-cd\n\nBrand: WebMagic Informatica\n\n#GitOps #ArgoCD #Kubernetes #WebMagicInformatica",
+    "tags": [
+      "Sealed Secrets",
+      "kubeseal",
+      "SealedSecret Argo CD",
+      "sealing key backup",
+      "Kubernetes secrets in Git",
+      "GitOps secrets",
+      "Argo CD",
+      "GitOps",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "gitops-sealed-secrets",
+    "title": "Sealed Secrets: encrypting Secrets that are safe to commit",
+    "subtitle": "A letterbox for your Secrets: anyone can seal, only the cluster can open",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A small team runs one cluster with no cloud secret store. They want the database password to come from Git, like everything else, and a reviewer to see when it changes."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Sealed Secrets was built for this. It turns a Secret into an encrypted resource that is safe to commit, and that only your cluster can open."
+      },
+      {
+        "id": "p1",
+        "scene": "parts",
+        "emo": "calm",
+        "text": "Think of a letterbox. Anyone can post a letter through the slot, but only the owner with the key can open it. Sealed Secrets has two parts."
+      },
+      {
+        "id": "p2",
+        "scene": "parts",
+        "emo": "calm",
+        "text": "A controller runs in the cluster. On first start it creates a key pair, and keeps the private key as a Secret in its own namespace."
+      },
+      {
+        "id": "p3",
+        "scene": "parts",
+        "emo": "calm",
+        "text": "On your laptop or in CI, the kubeseal tool encrypts a normal Secret with the controller's public key.",
+        "say": "On your laptop or in CI, the cube seal tool encrypts a normal Secret with the controller's public key."
+      },
+      {
+        "id": "p4",
+        "scene": "parts",
+        "emo": "calm",
+        "text": "The result is a SealedSecret resource, and that's what you commit. Argo CD applies it like any other manifest."
+      },
+      {
+        "id": "p5",
+        "scene": "parts",
+        "emo": "calm",
+        "text": "The controller decrypts it and creates the real Secret, which your pods use as usual."
+      },
+      {
+        "id": "s1",
+        "scene": "scopes",
+        "emo": "calm",
+        "text": "A SealedSecret is also bound to where it may be used, so a copy can't be replayed somewhere else."
+      },
+      {
+        "id": "s2",
+        "scene": "scopes",
+        "emo": "calm",
+        "text": "The default scope is strict: it decrypts only with the same name and namespace. Stay with strict unless you have a reason."
+      },
+      {
+        "id": "s3",
+        "scene": "scopes",
+        "emo": "calm",
+        "text": "Namespace wide allows any name in the same namespace, which helps when you need to rename the Secret."
+      },
+      {
+        "id": "s4",
+        "scene": "scopes",
+        "emo": "calm",
+        "text": "Cluster wide decrypts anywhere. Use it rarely, because anyone who can create a SealedSecret anywhere could reuse it."
+      },
+      {
+        "id": "c1",
+        "scene": "seal",
+        "emo": "calm",
+        "text": "Here's the worked example. Create the Secret with a dry run, so nothing is applied and nothing is written to disk."
+      },
+      {
+        "id": "c2",
+        "scene": "seal",
+        "emo": "calm",
+        "text": "Pipe it into kubeseal. The controller namespace and name flags tell kubeseal where your controller runs, so they must match how you installed it.",
+        "say": "Pipe it into cube seal. The controller namespace and name flags tell cube seal where your controller runs, so they must match how you installed it."
+      },
+      {
+        "id": "c3",
+        "scene": "seal",
+        "emo": "calm",
+        "text": "Then commit the sealed file. Argo CD syncs it, and the controller creates the db creds Secret in the shop namespace."
+      },
+      {
+        "id": "c4",
+        "scene": "seal",
+        "emo": "calm",
+        "text": "To seal without cluster access, for example in CI, save the public certificate once with fetch cert, and pass it with the cert flag. It's public, so it can live in Git."
+      },
+      {
+        "id": "k1",
+        "scene": "keys",
+        "emo": "calm",
+        "text": "By default the controller creates a new key pair every 30 days. New seals use the newest key."
+      },
+      {
+        "id": "k2",
+        "scene": "keys",
+        "emo": "calm",
+        "text": "Old keys are kept, so older SealedSecrets still decrypt. To move them to the new key, you re-seal them."
+      },
+      {
+        "id": "k2b",
+        "scene": "keys",
+        "emo": "calm",
+        "text": "kubeseal has a re-encrypt option for that. It asks the controller to encrypt the existing SealedSecret again with the latest key, without ever revealing the value.",
+        "say": "cube seal has a re-encrypt option for that. It asks the controller to encrypt the existing SealedSecret again with the latest key, without ever revealing the value."
+      },
+      {
+        "id": "k3",
+        "scene": "keys",
+        "emo": "calm",
+        "text": "Now the most important habit. Back up the keys: they're the Secrets in the controller's namespace with the sealed secrets key label. Without them, a rebuilt cluster can't decrypt anything in Git."
+      },
+      {
+        "id": "k4",
+        "scene": "keys",
+        "emo": "calm",
+        "text": "And remember, Sealed Secrets protects the value in Git. Rotating the real credential, such as the database password itself, is still your job."
+      },
+      {
+        "id": "f1",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "Let's follow a change end to end. A developer seals the new password with the saved public key, and opens a pull request."
+      },
+      {
+        "id": "f2",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "After review and merge, Argo CD syncs the folder, just like any other change."
+      },
+      {
+        "id": "f3",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "The SealedSecret lands in the cluster, where the controller watches for it."
+      },
+      {
+        "id": "f4",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "The controller decrypts it with the private key and updates the Secret. The team then restarts the Deployment so pods read the new value."
+      },
+      {
+        "id": "f5",
+        "scene": "flow",
+        "emo": "calm",
+        "text": "And after each key renewal, the platform team refreshes their encrypted backup of the sealing keys."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. A cluster is rebuilt, and nobody backed up the sealing keys. What happens to the SealedSecrets in Git?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The answer is B. A new controller creates new keys, and only the old private keys can open the old SealedSecrets. You would have to seal every value again."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "To recap. kubeseal encrypts a Secret with the controller's public key, and only that controller can decrypt it.",
+        "say": "To recap. cube seal encrypts a Secret with the controller's public key, and only that controller can decrypt it."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "Strict scope binds it to one name and namespace. Keys renew every 30 days, and you re-seal to use the new key."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "And back up the sealing keys, because without them nothing in Git can be decrypted again."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Before you trust Sealed Secrets with anything real, take a backup of the sealing keys and practise restoring it on a test cluster."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Sealed Secrets: encrypting Secrets that are safe to commit",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "parts",
+        "template": "bullets",
+        "title": "Two parts, one key pair",
+        "items": [
+          "**Controller** in the cluster holds the private key",
+          "**kubeseal** encrypts with the public key",
+          "You commit a **SealedSecret**",
+          "Controller creates the real **Secret**"
+        ],
+        "cues": [
+          {
+            "line": "p2",
+            "keyword": "controller",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "encrypts",
+            "action": "show"
+          },
+          {
+            "line": "p4",
+            "keyword": "SealedSecret",
+            "action": "show"
+          },
+          {
+            "line": "p5",
+            "keyword": "creates",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "scopes",
+        "template": "compare",
+        "title": "Scopes",
+        "items": [
+          "Scope | Must match to decrypt",
+          "**strict** (default) | Same name and namespace",
+          "**namespace-wide** | Same namespace, any name",
+          "**cluster-wide** | Anything, anywhere"
+        ],
+        "cues": [
+          {
+            "line": "s2",
+            "keyword": "strict",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "Namespace",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "Cluster",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "seal",
+        "template": "code",
+        "title": "Seal, commit, sync",
+        "items": [
+          "`--dry-run`: nothing is applied",
+          "Flags must match your **install**",
+          "Offline: `kubeseal --cert pub-cert.pem`"
+        ],
+        "code": "kubectl create secret generic db-creds -n shop \\\n  --from-literal=password='not-a-real-password' \\\n  --dry-run=client -o yaml \\\n| kubeseal --controller-namespace kube-system \\\n    --controller-name sealed-secrets-controller \\\n    -o yaml > db-creds-sealed.yaml\n\ngit add db-creds-sealed.yaml\ngit commit -m \"Add sealed db-creds for shop\"",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "Create",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "commit",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "keys",
+        "template": "bullets",
+        "title": "Renew, re-seal, back up",
+        "items": [
+          "New key every **30 days** by default",
+          "Old keys stay; **re-seal** to use the new one",
+          "**Back up** keys labelled `sealed-secrets-key`",
+          "Rotating the real **credential** is your job"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "default",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "re-seal",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "Back",
+            "action": "show"
+          },
+          {
+            "line": "k4",
+            "keyword": "Rotating",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "flow",
+        "template": "diagram",
+        "title": "From laptop to pod",
+        "items": [
+          "kubeseal + public key -> Git: SealedSecret",
+          "Git -> Argo CD: sync",
+          "Argo CD -> Controller: SealedSecret applied",
+          "Controller -> Secret: private key decrypts",
+          "Controller -> Key backup: keep it safe"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "seals",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "syncs",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "lands",
+            "action": "show"
+          },
+          {
+            "line": "f4",
+            "keyword": "decrypts",
+            "action": "show"
+          },
+          {
+            "line": "f5",
+            "keyword": "backup",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A cluster is rebuilt and no sealing keys were backed up. What happens to the SealedSecrets in Git?",
+        "items": [
+          "They decrypt with a new key",
+          "They can't be decrypted",
+          "Argo CD decrypts them instead",
+          "They become plain Secrets"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "B",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**kubeseal** encrypts; the controller decrypts",
+          "**Strict** scope by default",
+          "Keys renew every **30 days**; re-seal to use them",
+          "**Back up** the sealing keys"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "encrypts",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Strict",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "back",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

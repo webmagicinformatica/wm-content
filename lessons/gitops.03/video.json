@@ -1,0 +1,449 @@
+{
+  "course_slug": "gitops-with-argo-cd",
+  "course_url": "https://webmagicinformatica.com/courses/gitops-with-argo-cd",
+  "lesson_title": "Resource tracking and deletion: what Argo CD owns, orphans and finalizers",
+  "course_title": "GitOps with Argo CD",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Resource tracking and deletion: what Argo CD owns, orphans and finalizers | GitOps with Argo CD",
+    "description": "How Argo CD tracks the resources it manages with annotations, why two applications must never share a resource, and how projects warn about orphaned resources. Then what deleting an application really does, with and without the resources finalizer, and how to keep data and handle stuck deletions.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/gitops-with-argo-cd\n\nBrand: WebMagic Informatica\n\n#ArgoCD #GitOps #Kubernetes #WebMagicInformatica",
+    "tags": [
+      "Argo CD resource tracking",
+      "Argo CD tracking-id annotation",
+      "Argo CD cascade delete",
+      "resources-finalizer.argocd.argoproj.io",
+      "orphaned resources Argo CD",
+      "PreDelete hook",
+      "Argo CD",
+      "GitOps",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "argocd-tracking-and-deletion",
+    "title": "Resource tracking and deletion: what Argo CD owns, orphans and finalizers",
+    "subtitle": "Which resources Argo CD owns, and what deleting an app does",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Two people delete an Argo CD application on the same afternoon. For one, everything disappears with it. For the other, the app vanishes, but every pod keeps running."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "The difference is a finalizer. Behind it is a daily question: how does Argo CD know which resources belong to which application?"
+      },
+      {
+        "id": "k1",
+        "scene": "tracking",
+        "emo": "calm",
+        "text": "When Argo CD applies a resource, it marks it so it can find it again. That's resource tracking, and you choose the method in the argocd-cm ConfigMap.",
+        "say": "When Argo CD applies a resource, it marks it so it can find it again. That's resource tracking, and you choose the method in the argo C D config map."
+      },
+      {
+        "id": "k2",
+        "scene": "tracking",
+        "emo": "calm",
+        "text": "Since 3.0 the default is an annotation called tracking ID, which holds the app name, kind, namespace and name."
+      },
+      {
+        "id": "k3",
+        "scene": "tracking",
+        "emo": "calm",
+        "text": "The old default was the instance label. Helm charts and operators often set or copy that label, which confused Argo CD."
+      },
+      {
+        "id": "k4",
+        "scene": "tracking",
+        "emo": "calm",
+        "text": "Annotation tracking avoids that. If you need the label for other tools, the annotation plus label method sets both."
+      },
+      {
+        "id": "w1",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Tracking decides what Argo CD looks after. It only compares and prunes resources it tracks for that application."
+      },
+      {
+        "id": "w2",
+        "scene": "why",
+        "emo": "calm",
+        "text": "If two applications produce the same resource, they fight. Each sync rewrites the tracking ID, and both apps flip between Synced and OutOfSync."
+      },
+      {
+        "id": "w3",
+        "scene": "why",
+        "emo": "calm",
+        "text": "The opposite case is an orphan: something in the destination namespace that no application tracks, such as a config map someone created by hand."
+      },
+      {
+        "id": "w4",
+        "scene": "why",
+        "emo": "calm",
+        "text": "An AppProject can warn about orphaned resources, with an ignore list. Warnings delete nothing; they help you find drift that isn't in Git."
+      },
+      {
+        "id": "d1",
+        "scene": "delete",
+        "emo": "calm",
+        "text": "Now deletion. An Application is a Kubernetes resource, and its finalizers decide what deleting it does."
+      },
+      {
+        "id": "d2",
+        "scene": "delete",
+        "emo": "calm",
+        "text": "With the resources finalizer, Argo CD deletes the app's resources first, a cascading delete, and then the Application."
+      },
+      {
+        "id": "d3",
+        "scene": "delete",
+        "emo": "calm",
+        "text": "Without a finalizer, only the Application object goes. Its resources stay in the cluster, untracked."
+      },
+      {
+        "id": "d4",
+        "scene": "delete",
+        "emo": "calm",
+        "text": "From the command line, argocd app delete cascades, and cascade equals false keeps everything running.",
+        "say": "From the command line, argo C D app delete cascades, and cascade equals false keeps everything running."
+      },
+      {
+        "id": "e1",
+        "scene": "keep",
+        "emo": "calm",
+        "text": "To keep a single resource when its app or manifest goes away, annotate it with Delete equals false. That's common for a volume claim that holds data."
+      },
+      {
+        "id": "e2",
+        "scene": "keep",
+        "emo": "calm",
+        "text": "And hooks can run around deletion. A PreDelete hook, available since 3.3, can take a final backup before the resources go."
+      },
+      {
+        "id": "e3",
+        "scene": "keep",
+        "emo": "calm",
+        "text": "A PostDelete hook runs afterwards, for example to remove an external DNS record."
+      },
+      {
+        "id": "m1",
+        "scene": "move",
+        "emo": "calm",
+        "text": "Here's where this pays off. You want to move an app from a hand-written Application into an ApplicationSet, without restarting anything."
+      },
+      {
+        "id": "m2",
+        "scene": "move",
+        "emo": "calm",
+        "text": "First, delete the old Application with cascade false. The pods keep running."
+      },
+      {
+        "id": "m3",
+        "scene": "move",
+        "emo": "calm",
+        "text": "Then commit the ApplicationSet, which generates an app with the same name, source and destination."
+      },
+      {
+        "id": "m4",
+        "scene": "move",
+        "emo": "calm",
+        "text": "On its first sync, the new app finds the resources, updates their tracking annotation, and reports Synced. No pod restarts."
+      },
+      {
+        "id": "s1",
+        "scene": "stuck",
+        "emo": "calm",
+        "text": "Sometimes an application stays in Deleting. Usually the destination cluster is unreachable, so Argo CD can't delete anything there."
+      },
+      {
+        "id": "s2",
+        "scene": "stuck",
+        "emo": "calm",
+        "text": "Or one of the resources has its own finalizer that never completes, such as a custom resource whose operator is gone."
+      },
+      {
+        "id": "s3",
+        "scene": "stuck",
+        "emo": "calm",
+        "text": "Find the blocker first by reading each resource's finalizers and deletion timestamp. Removing a finalizer by hand can leave things behind."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. You delete an application that has no finalizer. What happens to its Deployment?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "B. Without the resources finalizer, only the Application object is deleted. The Deployment keeps running, and nothing tracks it any more."
+      },
+      {
+        "id": "x1",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "To recap. Argo CD marks what it manages with a tracking annotation, and each resource should belong to exactly one app."
+      },
+      {
+        "id": "x2",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "The resources finalizer makes deleting an app delete its resources; without it, they stay."
+      },
+      {
+        "id": "x3",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "Use Delete equals false and PreDelete hooks to protect data, and find the blocker before you touch a stuck finalizer."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try deleting a test app with cascade false and recreating it. Watching Argo CD adopt running resources makes tracking click."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Resource tracking and deletion: what Argo CD owns, orphans and finalizers",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "tracking",
+        "template": "compare",
+        "title": "Two ways to track",
+        "items": [
+          "Annotation (default) | Label (old default)",
+          "`argocd.argoproj.io/tracking-id` | `app.kubernetes.io/instance`",
+          "Not copied by other tools | Helm and operators copy it",
+          "Default since **3.0** | Still available"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "tracking",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "annotation",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "label",
+            "action": "show"
+          },
+          {
+            "line": "k4",
+            "keyword": "avoids",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "why",
+        "template": "bullets",
+        "title": "Why tracking matters",
+        "items": [
+          "Only **tracked** resources are compared and pruned",
+          "Two apps, one resource: they **fight**",
+          "**Orphans**: in the namespace, tracked by nobody",
+          "Projects can **warn** about orphans"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "tracks",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "fight",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "orphan",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "warn",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "delete",
+        "template": "compare",
+        "title": "Deleting an application",
+        "items": [
+          "With the finalizer | Without a finalizer",
+          "Resources deleted first | Only the Application goes",
+          "Then the Application | Resources keep running",
+          "`argocd app delete` | `--cascade=false`"
+        ],
+        "cues": [
+          {
+            "line": "d2",
+            "keyword": "resources",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "Without",
+            "action": "show"
+          },
+          {
+            "line": "d4",
+            "keyword": "cascades",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "keep",
+        "template": "code",
+        "title": "Keeping what matters",
+        "items": [
+          "`Delete=false` keeps a **PVC**",
+          "**PreDelete** runs first"
+        ],
+        "code": "metadata:\n  annotations:\n    argocd.argoproj.io/sync-options: Delete=false\n\n# PreDelete hook: back up before deletion\nmetadata:\n  annotations:\n    argocd.argoproj.io/hook: PreDelete",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "Delete",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "PreDelete",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "move",
+        "template": "diagram",
+        "title": "Worked example: moving an app",
+        "items": [
+          "argocd app delete --cascade=false -> Pods keep running",
+          "Pods keep running -> New Application: same source",
+          "New Application -> Adopts resources: no restarts"
+        ],
+        "cues": [
+          {
+            "line": "m2",
+            "keyword": "cascade",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "commit",
+            "action": "show"
+          },
+          {
+            "line": "m4",
+            "keyword": "sync",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "stuck",
+        "template": "bullets",
+        "title": "Stuck in Deleting",
+        "items": [
+          "Destination cluster **unreachable**",
+          "A resource's own **finalizer** never finishes",
+          "Find the **blocker** before removing finalizers"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "unreachable",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "finalizer",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "blocker",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "You delete an app that has no finalizer. What happens to its Deployment?",
+        "items": [
+          "It's deleted with the app",
+          "It keeps running, untracked",
+          "It's scaled to zero",
+          "Argo CD refuses the delete"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "B",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**Annotation** tracking is the default",
+          "One resource, **one** application",
+          "The **finalizer** decides cascading delete",
+          "`Delete=false` and **PreDelete** hooks protect data"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "annotation",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "finalizer",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "Delete",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,442 @@
+{
+  "course_slug": "gitops-with-argo-cd",
+  "course_url": "https://webmagicinformatica.com/courses/gitops-with-argo-cd",
+  "lesson_title": "Connecting CI to GitOps: build, push and update the manifest",
+  "course_title": "GitOps with Argo CD",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Connecting CI to GitOps: build, push and update the manifest | GitOps with Argo CD",
+    "description": "How a CI pipeline fits with GitOps: CI tests, builds and pushes an image with an immutable tag, then updates the image tag in the config repository, while Argo CD does the deploying. Covers credentials, avoiding pipeline loops, a GitHub Actions example, webhooks and Argo CD Image Updater as an alternative.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/gitops-with-argo-cd\n\nBrand: WebMagic Informatica\n\n#GitOps #GitHubActions #ArgoCD #WebMagicInformatica",
+    "tags": [
+      "CI CD GitOps",
+      "GitHub Actions Argo CD",
+      "update image tag GitOps",
+      "kustomize edit set image",
+      "immutable image tags",
+      "GitHub Container Registry",
+      "Argo CD",
+      "GitOps",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "ci-to-gitops",
+    "title": "Connecting CI to GitOps: build, push and update the manifest",
+    "subtitle": "CI builds and records the version, Argo CD deploys it",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your pipeline used to end with kubectl apply, using a kubeconfig stored as a secret. Moving to GitOps, you take that step out."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "So how does a new image reach the cluster now? Through a clean split: CI builds and records, Argo CD deploys."
+      },
+      {
+        "id": "s1",
+        "scene": "split",
+        "emo": "calm",
+        "text": "On one side, CI, such as GitHub Actions, runs the tests and builds the image."
+      },
+      {
+        "id": "s2",
+        "scene": "split",
+        "emo": "calm",
+        "text": "It scans the image and pushes it to a registry."
+      },
+      {
+        "id": "s3",
+        "scene": "split",
+        "emo": "calm",
+        "text": "Then it records the new version in Git, by changing the image tag in the config repository."
+      },
+      {
+        "id": "s4",
+        "scene": "split",
+        "emo": "calm",
+        "text": "On the other side, Argo CD notices that commit and syncs the cluster. The pipeline no longer needs any access to the cluster at all."
+      },
+      {
+        "id": "i1",
+        "scene": "tags",
+        "emo": "calm",
+        "text": "Tag every image with something that never changes meaning. The usual choice is the commit S H A it was built from."
+      },
+      {
+        "id": "i2",
+        "scene": "tags",
+        "emo": "calm",
+        "text": "A tag like latest can point at different images over time. Git doesn't change, so Argo CD sees nothing, and nobody can tell what's running."
+      },
+      {
+        "id": "i3",
+        "scene": "tags",
+        "emo": "calm",
+        "text": "A digest is stricter still: it identifies exactly one image, forever."
+      },
+      {
+        "id": "u1",
+        "scene": "update",
+        "emo": "calm",
+        "text": "After the push to the registry, the pipeline changes the image in the config repository. With Kustomize, kustomize edit set image does it in one command."
+      },
+      {
+        "id": "u2",
+        "scene": "update",
+        "emo": "calm",
+        "text": "Then it commits and pushes. For dev, a direct push is fine. For staging and production, the pipeline opens a pull request instead."
+      },
+      {
+        "id": "u3",
+        "scene": "update",
+        "emo": "calm",
+        "text": "With a Helm values file, a tool like y q changes the tag field the same way."
+      },
+      {
+        "id": "c1",
+        "scene": "creds",
+        "emo": "calm",
+        "text": "What does CI need? Write access to the config repository, and nothing more. No kubeconfig, no cluster token."
+      },
+      {
+        "id": "c2",
+        "scene": "creds",
+        "emo": "calm",
+        "text": "In the same repository on GitHub, the built-in token with contents write permission is enough."
+      },
+      {
+        "id": "c3",
+        "scene": "creds",
+        "emo": "calm",
+        "text": "For a separate config repository, use a GitHub App or a fine-grained token limited to that one repository."
+      },
+      {
+        "id": "c4",
+        "scene": "creds",
+        "emo": "calm",
+        "text": "And watch for loops. If the build runs on any push, its own commit starts it again. Path filters fix that: build only when the source folder changes."
+      },
+      {
+        "id": "c5",
+        "scene": "creds",
+        "emo": "calm",
+        "text": "On GitHub, commits pushed with the built-in token don't start new workflow runs, which also helps."
+      },
+      {
+        "id": "e1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Let's follow one change. A developer edits the web page and merges. The build workflow runs the tests and builds the image."
+      },
+      {
+        "id": "e2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "It pushes the image to GitHub Container Registry, tagged with the commit."
+      },
+      {
+        "id": "e3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Then it makes a bot commit that updates the dev overlay."
+      },
+      {
+        "id": "e4",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Argo CD sees the dev app go OutOfSync, syncs it, and new pods serve the changed page. A webhook from GitHub would make Argo CD notice at once instead of at the next poll."
+      },
+      {
+        "id": "a1",
+        "scene": "alt",
+        "emo": "calm",
+        "text": "There's an alternative. Instead of CI committing the tag, Argo CD Image Updater can watch the registry and update the application when a new tag appears."
+      },
+      {
+        "id": "a2",
+        "scene": "alt",
+        "emo": "calm",
+        "text": "CI then only builds and pushes. Committing from CI keeps everything in one pipeline you already understand; both approaches are common."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. In a GitOps setup, what access should the build pipeline have?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "B. Write access to the config repository is enough. Argo CD does the deploying from inside the cluster, so the pipeline needs no cluster credentials."
+      },
+      {
+        "id": "x1",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "To recap. CI tests, builds and pushes an image with an immutable tag, then records that tag in Git."
+      },
+      {
+        "id": "x2",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "Argo CD deploys from Git, so pipelines carry no cluster credentials."
+      },
+      {
+        "id": "x3",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "Scope CI's Git access to the config repository, and use path filters so a pipeline never triggers itself."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try removing the deploy step from one pipeline and replacing it with a commit that updates the image tag. It's the heart of CI with GitOps."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Connecting CI to GitOps: build, push and update the manifest",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "split",
+        "template": "compare",
+        "title": "Who does what",
+        "items": [
+          "CI | Argo CD",
+          "Tests and **builds** the image | Watches the config repo",
+          "**Pushes** to a registry | Renders and compares",
+          "Updates the tag in **Git** | **Syncs** the cluster"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "builds",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "pushes",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "Git",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "syncs",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "tags",
+        "template": "bullets",
+        "title": "Immutable tags",
+        "items": [
+          "Tag with the **commit SHA**",
+          "`latest` hides **what runs**",
+          "A **digest** names exactly one image"
+        ],
+        "cues": [
+          {
+            "line": "i1",
+            "keyword": "commit",
+            "action": "show"
+          },
+          {
+            "line": "i2",
+            "keyword": "latest",
+            "action": "show"
+          },
+          {
+            "line": "i3",
+            "keyword": "digest",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "update",
+        "template": "code",
+        "title": "Updating the manifest",
+        "items": [
+          "**Kustomize** or `yq` for Helm values",
+          "Dev: push; later stages: **PR**"
+        ],
+        "code": "cd apps/web/overlays/dev\nkustomize edit set image web=ghcr.io/my-org/web:4f2c9a1\n\ngit commit -am \"web: deploy 4f2c9a1 to dev\"\ngit push",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "u1",
+            "keyword": "kustomize",
+            "action": "show"
+          },
+          {
+            "line": "u2",
+            "keyword": "commits",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "creds",
+        "template": "bullets",
+        "title": "Credentials and loops",
+        "items": [
+          "CI needs **write** to the config repo only",
+          "Same repo: `GITHUB_TOKEN`, `contents: write`",
+          "Separate repo: a **GitHub App** or fine-grained token",
+          "**Path filters** stop self-triggering"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "Write",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "token",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "App",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "loops",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "diagram",
+        "title": "Worked example",
+        "items": [
+          "Developer merge -> GitHub Actions: build and test",
+          "GitHub Actions -> GitHub Container Registry: web:4f2c9a1",
+          "GitHub Actions -> Config repo: bot commit",
+          "Config repo -> Argo CD -> Cluster"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "merges",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "pushes",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "bot",
+            "action": "show"
+          },
+          {
+            "line": "e4",
+            "keyword": "Argo",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "alt",
+        "template": "compare",
+        "title": "CI commits, or Image Updater",
+        "items": [
+          "CI commits the tag | Argo CD Image Updater",
+          "One pipeline you know | CI only builds and pushes",
+          "Commit per build | Watches the **registry**",
+          "Works everywhere | Needs its rules set up"
+        ],
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "Updater",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "pipeline",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "In a GitOps setup, what access should the build pipeline have?",
+        "items": [
+          "Cluster admin, to deploy",
+          "Write to the config repository only",
+          "Read on the cluster, write on Git",
+          "None, Argo CD builds images"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "B",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "CI **builds**, Argo CD **deploys**",
+          "**Immutable** tags, never latest",
+          "CI writes the tag to **Git**",
+          "No **cluster** credentials in CI"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "CI",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "deploys",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "scope",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
