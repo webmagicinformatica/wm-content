@@ -1,25 +1,19 @@
 # Lab: Find risks with Defender CSPM: secure score, cloud security explorer, attack paths and a compliance standard
 
-**Goal:** compare foundational CSPM with the paid Defender CSPM plan: read your secure score, add a regulatory compliance standard, then turn on Defender CSPM briefly to query your environment with the cloud security explorer and look for attack paths created by a deliberately exposed VM.
+**Goal:** compare foundational CSPM with the paid Defender CSPM plan: read your secure score, then turn on Defender CSPM briefly to add a regulatory compliance standard, query your environment with the cloud security explorer and look for attack paths created by a deliberately exposed VM.
 
-**Where and cost:** the Azure portal, Microsoft Defender for Cloud and Azure Cloud Shell (Bash), in your lab subscription. About 45 minutes of work; attack paths can take up to a day to appear. Defender CSPM is billed per billable resource per month, prorated: a day with a handful of lab resources costs a few US cents. The VM costs about a US cent an hour. Turn the plan off and delete the VM the same day.
+**Where and cost:** the Azure portal, Microsoft Defender for Cloud and Azure Cloud Shell (Bash), in your lab subscription. About 45 minutes of work; attack paths can take up to a day to appear. Defender CSPM is billed per billable resource (VMs, storage accounts, SQL servers and so on) across the whole subscription, prorated by the hour: about 17 US cents per billable resource per day, so check how many resources your subscription has before turning it on. The VM costs about a US cent an hour. Turn the plan off and delete the VM the same day.
 
 **Before you start:** `rg-sc500-labs` exists and `Microsoft.Security` is registered. You did the governance lab in section 6. You are Owner of the subscription.
 
-## Read your secure score (free)
+## Read your secure score (free foundational CSPM)
 
 1. Open **Microsoft Defender for Cloud > Overview** and select the **Secure score** tile (or **Cloud security > Security posture**). Note your score and which environment it covers.
 2. Open **Recommendations**. Group or sort by **Risk level** (risk-based prioritisation) or by security control, and open the top item. Each recommendation shows the affected resources, the remediation steps, and often a **Fix** button or a policy that would prevent it.
 
-## Add a compliance standard (free)
-
-3. Open **Defender for Cloud > Environment settings >** your subscription **> Security policies**. The **Microsoft cloud security benchmark** is assigned by default.
-4. Find a regulatory standard such as **ISO 27001** or **PCI DSS v4** and set its status to **On** (assign it). Free foundational CSPM includes the Microsoft cloud security benchmark; some regulatory standards may need Defender CSPM, as the page shows.
-5. After the standard loads (it can take a few hours), **Regulatory compliance** shows it as a tab with each control and the assessments behind it. You can **Download report** for an auditor.
-
 ## Create something risky
 
-6. In Cloud Shell, create a VM with SSH open to the internet and a managed identity that can read a storage account. This is the kind of chain attack path analysis looks for:
+3. In Cloud Shell, create a VM with SSH open to the internet and a managed identity that can read a storage account. This is the kind of chain attack path analysis looks for:
 
    ```bash
    RG=rg-sc500-labs
@@ -34,8 +28,16 @@
 
 ## Turn on Defender CSPM
 
-7. Open **Environment settings >** your subscription **> Defender plans** and set **Defender CSPM** to **On**. Open its **Settings** and check that **Agentless scanning for machines** is on. Save. (Or `az security pricing create -n CloudPosture --tier standard`.)
-8. The cloud security graph builds within a few hours. Meanwhile, read what the paid plan adds: attack path analysis, the cloud security explorer, agentless scanning, data-aware posture, and governance rules.
+4. Open **Environment settings >** your subscription **> Defender plans** and set **Defender CSPM** to **On**. Open its **Settings** and check that **Agentless scanning for machines** is on. Save. (Or `az security pricing create -n CloudPosture --tier standard`.)
+5. The cloud security graph builds within a few hours. Meanwhile, read what the paid plan adds: attack path analysis, the cloud security explorer, agentless scanning, data-aware posture, and governance rules.
+
+## Add a compliance standard
+
+Regulatory compliance standards beyond the default benchmark need a paid Defender plan (any plan except Defender for Servers Plan 1 or Defender for APIs Plan 1), so add one now that Defender CSPM is on.
+
+6. Open **Defender for Cloud > Environment settings >** your subscription **> Security policies**. The **Microsoft cloud security benchmark** is assigned by default.
+7. Find a regulatory standard such as **ISO 27001** or **PCI DSS v4** and set its status to **On** (assign it).
+8. After the standard loads (it can take a few hours), **Regulatory compliance** shows it as a tab with each control and the assessments behind it. You can **Download report** for an auditor.
 
 ## Query with the cloud security explorer
 
@@ -54,7 +56,7 @@
 
 ## Clean up
 
-12. Turn the plan off and delete the risky resources:
+12. Set the regulatory standard back to **Off**, then turn the plan off and delete the risky resources:
 
     ```bash
     az security pricing create -n CloudPosture --tier free
@@ -62,11 +64,10 @@
     az network nic delete -g $RG -n vm-sc500-exposedVMNic
     az network public-ip delete -g $RG -n vm-sc500-exposedPublicIP
     az network nsg delete -g $RG -n vm-sc500-exposedNSG
+    az network vnet delete -g $RG -n vm-sc500-exposedVNET
     az disk list -g $RG --query "[?starts_with(name,'vm-sc500-exposed')].name" -o tsv | xargs -r -n1 az disk delete -g $RG --yes -n
     az storage account delete -g $RG -n $SA --yes
     ```
-
-13. Set the regulatory standard back to **Off** if you don't need it (it costs nothing either way).
 
 ## Troubleshooting
 

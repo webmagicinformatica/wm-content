@@ -1,8 +1,8 @@
 # Lab: Harden Azure Container Registry and pull images into Container Apps with a managed identity
 
-**Goal:** create a registry with the admin user off, push an image with Entra ID sign-in, have Azure Container Apps pull it with a user-assigned managed identity holding only `AcrPull`, restrict the app's ingress to your IP, and see which Defender for Containers features would scan the registry.
+**Goal:** create a registry with the admin user off, import an image into it with your Entra ID sign-in, have Azure Container Apps pull it with a user-assigned managed identity holding only `AcrPull`, restrict the app's ingress to your IP, and see which Defender for Containers features would scan the registry.
 
-**Where and cost:** Azure Cloud Shell (Bash) and the Azure portal, in your lab subscription. About 40 minutes. A Basic registry costs a few US cents a day. Container Apps on the Consumption plan has a monthly free grant and scales to zero; its Log Analytics workspace ingests very little. Delete everything the same day.
+**Where and cost:** Azure Cloud Shell (Bash) and the Azure portal, in your lab subscription. About 40 minutes. A Basic registry costs about 17 US cents a day, prorated. Container Apps on the Consumption plan bills per second of use and scales to zero, so this lab's usage costs a fraction of a cent; its Log Analytics workspace ingests very little. Check the current pricing pages before you start. Delete everything the same day.
 
 **Before you start:** `rg-sc500-labs` exists. You are Owner of the subscription.
 

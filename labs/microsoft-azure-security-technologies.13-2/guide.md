@@ -35,7 +35,7 @@
 ## Enable JIT on the VM
 
 4. Open the VM > **Settings > Configuration** (or **Defender for Cloud > Workload protections > Just-in-time VM access**). Select **Enable just-in-time**. Wait a minute for it to apply.
-5. Open **Defender for Cloud > Workload protections > Just-in-time VM access > Configured**, select `vm-sc500-jit` > **... > Edit**. The default policy includes ports 22, 3389 and 5985/5986 with a maximum request time of 3 hours. Change port 22's **Max request time** to `1` hour and save.
+5. Open **Defender for Cloud > Workload protections > Just-in-time VM access > Configured**, select `vm-sc500-jit` > **... > Edit**. Enabling JIT from the VM's **Configuration** page creates a policy for SSH port 22 only (on a Linux VM), with a maximum request time of 3 hours and allowed source **Any**. (Enabling it from this page's **Not configured** tab instead adds the default ports 22, 3389, 5985 and 5986.) Change port 22's **Max request time** to `1` hour and save.
 6. Test again:
 
    ```bash
@@ -46,21 +46,28 @@
 
 ## Request access
 
-7. Open the VM > **Connect**. The page shows that just-in-time access is required. Select **Request access** for port 22 with **My IP** (or open **Just-in-time VM access > Configured**, select the VM, **Request access**, tick port 22, **Allowed source IP**: your IP, **Time range** 1 hour, **Open ports**).
-8. The NSG now has an allow rule for port 22 from your IP only, ahead of the deny rule. From your own computer:
+7. Open the VM > **Connect**. The page shows that just-in-time access is required. Your SSH key is in Cloud Shell, so test from Cloud Shell. Get Cloud Shell's outgoing IP:
 
    ```bash
-   ssh azureuser@<VM public IP>
+   curl -s https://api.ipify.org; echo
    ```
 
-   (Cloud Shell's outgoing IP differs from your browser's; to test from Cloud Shell, request access with Cloud Shell's IP from `curl -s https://api.ipify.org` instead.) After an hour, the allow rule is removed by itself.
+   Open **Just-in-time VM access > Configured**, select the VM, **Request access**, tick port 22, choose **Allowed source IP** > **IP range** and enter that IP, **Time range** 1 hour, then **Open ports**. (The VM's **Connect** page offers **Request access** with **My IP**, which is your browser's IP, not Cloud Shell's.)
+8. The NSG now has an allow rule for port 22 from that IP only, ahead of the deny rule. In Cloud Shell:
+
+   ```bash
+   timeout 5 bash -c "</dev/tcp/$VMIP/22" && echo "SSH port open" || echo "SSH port blocked"
+   ssh -o StrictHostKeyChecking=accept-new azureuser@$VMIP hostname
+   ```
+
+   Expected: `SSH port open` and the VM's name. After an hour, the allow rule is removed by itself.
 9. Who requested access, and when? Open the VM's **Activity log** and find the `Initiate JIT Network Access Policy` operation with your name.
 
 ## Read the findings
 
 10. After a few hours, open **Defender for Cloud > Inventory** and select `vm-sc500-jit`. Look at:
     - **Recommendations**, such as installing endpoint protection or applying system updates
-    - **Vulnerabilities in your virtual machines should be remediated**: open it for the list of CVEs found by Defender Vulnerability Management or agentless scanning, with affected packages and fixes
+    - **Machines should have vulnerability findings resolved**: open it for the list of CVEs found by Defender Vulnerability Management or agentless scanning, with affected packages and fixes
 11. Open **Defender for Cloud > Recommendations** and search for `just-in-time`. The recommendation **Management ports of virtual machines should be protected with just-in-time network access control** shows this VM as healthy.
 
 You can do step 10 later, as long as the plan is still on; then come back for the clean-up.
@@ -81,6 +88,7 @@ You can do step 10 later, as long as the plan is still on; then come back for th
     az network nic delete -g $RG -n vm-sc500-jitVMNic
     az network public-ip delete -g $RG -n vm-sc500-jitPublicIP
     az network nsg delete -g $RG -n vm-sc500-jitNSG
+    az network vnet delete -g $RG -n vm-sc500-jitVNET
     az disk list -g $RG --query "[?starts_with(name,'vm-sc500-jit')].name" -o tsv | xargs -r -n1 az disk delete -g $RG --yes -n
     ```
 

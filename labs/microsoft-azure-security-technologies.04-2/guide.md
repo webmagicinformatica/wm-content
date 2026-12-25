@@ -2,7 +2,7 @@
 
 **Goal:** issue a self-signed certificate from Key Vault with an auto-renew policy, read how the certificate, its key and its secret relate, then turn on Microsoft Defender for Key Vault and review the alerts it raises, using Defender for Cloud's sample alerts.
 
-**Where and cost:** Azure Cloud Shell (Bash), the Azure portal and Microsoft Defender for Cloud, in your lab subscription. About 30 minutes. Certificate operations cost a fraction of a cent. Defender for Key Vault is billed per vault per month (or per transaction, depending on the plan option), prorated by the hour: turning it on for an hour costs a few US cents. Turn it off at the end.
+**Where and cost:** Azure Cloud Shell (Bash), the Azure portal and Microsoft Defender for Cloud, in your lab subscription. About 30 minutes. Certificate operations cost a fraction of a cent. Defender for Key Vault is billed per vault per month (or per transaction, depending on the plan option), prorated by the hour: turning it on for an hour costs a fraction of a US cent. Turn it off at the end.
 
 **Before you start:** `rg-sc500-labs` exists (first lab). You did the Key Vault lab of this section, or know how a vault with Azure RBAC works. You are Owner of the subscription.
 
@@ -29,12 +29,14 @@
 2. Start from the default policy (self-signed, RSA 2048, 12 months) and change the subject and the renewal trigger:
 
    ```bash
-   az keyvault certificate get-default-policy > policy.json
-   sed -i 's/"subject": "CN=CLIGetDefaultPolicy"/"subject": "CN=app.sc500.example"/' policy.json
+   az keyvault certificate get-default-policy > default.json
+   grep -n -A3 'lifetimeActions' default.json
+   jq '.x509CertificateProperties.subject = "CN=app.sc500.example"
+       | .lifetimeActions[0].trigger = {"lifetimePercentage": 80}' default.json > policy.json
    grep -n 'subject\|lifetimePercentage\|actionType' policy.json
    ```
 
-   The policy has a `lifetimeActions` entry that triggers `AutoRenew` at 80% of the lifetime. Keep it.
+   The default policy's `lifetimeActions` entry triggers `AutoRenew` 90 days before expiry (`daysBeforeExpiry`). The `jq` edit keeps `AutoRenew` but changes the trigger to 80% of the lifetime, which suits certificates of any validity period.
 3. Create the certificate:
 
    ```bash
@@ -99,7 +101,7 @@ Defender for Key Vault watches the vault's activity for unusual access patterns.
     ```bash
     az keyvault delete -n $KV
     az keyvault purge -n $KV
-    rm -f policy.json web-cert.cer
+    rm -f default.json policy.json web-cert.cer
     ```
 
 ## Troubleshooting

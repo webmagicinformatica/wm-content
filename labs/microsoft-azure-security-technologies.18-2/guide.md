@@ -2,7 +2,7 @@
 
 **Goal:** send a Linux VM's authentication Syslog and an application's own log file to a Sentinel workspace with one data collection rule (DCR), store the file in a custom table you create, query both, and give a colleague read-only Sentinel access.
 
-**Where and cost:** Azure Cloud Shell (Bash), the Azure portal and the Microsoft Defender portal, in your lab subscription. About 45 minutes. A `Standard_B1s` VM costs about a US cent an hour. The lab ingests a few kilobytes into the workspace: on a new Sentinel workspace the free trial covers it, otherwise it costs a fraction of a cent. Delete the VM and DCR the same day.
+**Where and cost:** Azure Cloud Shell (Bash), the Azure portal and the Microsoft Defender portal, in your lab subscription. About 45 minutes. A `Standard_B1s` VM costs about a US cent an hour. The lab ingests a few kilobytes into the workspace: that costs a fraction of a cent (check the current Microsoft Sentinel and Log Analytics pricing). Delete the VM and DCR the same day.
 
 **Before you start:** you did the Sentinel onboarding lab of this section. If you deleted its workspace, create `law-sc500-sentinel` in `rg-sc500-labs` (East US) again and add Microsoft Sentinel to it, as that lab shows. The test user `sc500-user` from the Entra lab exists. You are Owner of the subscription.
 

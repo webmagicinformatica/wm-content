@@ -2,7 +2,7 @@
 
 **Goal:** use Azure Virtual Network Manager to apply one security admin rule to a group of virtual networks, and prove it wins over a network security group (NSG) that allows the traffic.
 
-**Where and cost:** Azure Cloud Shell (Bash) and the Azure portal, in your lab subscription. About 40 minutes. A `Standard_B1s` VM and its public IP cost about a US cent an hour. Virtual Network Manager is billed for the virtual networks it manages, a fraction of a cent an hour for two networks. Delete everything the same day.
+**Where and cost:** Azure Cloud Shell (Bash) and the Azure portal, in your lab subscription. About 40 minutes. A `Standard_B1s` VM and its public IP cost about a US cent an hour. Virtual Network Manager is billed per managed virtual network with an active configuration, about 2 US cents an hour each, so the two networks add about 4 cents an hour: about 5 US cents an hour in total. Remove the deployment and delete everything as soon as you finish.
 
 **Before you start:** `rg-sc500-labs` exists and `Microsoft.Network` is registered (first lab). You did the NSG and ASG lab of this section. You are Owner of the subscription.
 

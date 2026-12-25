@@ -2,7 +2,7 @@
 
 **Goal:** import a Microsoft Foundry model deployment into Azure API Management, so callers use an API Management subscription key while API Management reaches the model with its own managed identity (no model key handed out), then add a rate limit and an IP filter, and see the token-limit policy that higher tiers support.
 
-**Where and cost:** the Azure portal and Azure Cloud Shell (Bash), in your lab subscription. About 45 minutes. API Management **Consumption** tier bills per call, and the first million calls a month are free; a handful of tiny chat calls to a small model cost a fraction of a cent. Delete everything at the end.
+**Where and cost:** the Azure portal and Azure Cloud Shell (Bash), in your lab subscription. About 45 minutes. API Management **Consumption** tier bills per call (check the current pricing page); a handful of tiny chat calls to a small model cost a fraction of a cent. Delete everything at the end.
 
 **Before you start:** you did the Foundry guardrail lab of this section. If you deleted its project, create a Foundry resource and project in `rg-sc500-labs` again and deploy a small chat model (for example `gpt-4.1-mini`, Global Standard, lowest tokens-per-minute) as that lab shows. Note the deployment name. You are Owner of the subscription.
 
@@ -50,7 +50,7 @@ The role is **Cognitive Services User** (or **Cognitive Services OpenAI User**) 
      -d '{"messages":[{"role":"user","content":"Say hello in five words."}],"max_tokens":20}' | head -c 400; echo
    ```
 
-   The wizard sets the API's subscription key header to `api-key`, so existing Azure OpenAI clients work unchanged. Without the key you get `401`.
+   Check the header name first: open the API > **Settings > Subscription > Header name**. The command above uses `api-key` (what Azure OpenAI clients send); if the page shows another name, such as `Ocp-Apim-Subscription-Key`, use that in `-H` instead. Without the key you get `401`.
 
 ## Add a rate limit and an IP filter
 

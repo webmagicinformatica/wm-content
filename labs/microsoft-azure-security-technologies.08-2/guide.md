@@ -33,19 +33,25 @@
 
 4. Select **View additional findings in Vulnerability Assessment** (or open **Vulnerability assessment** from the page) and select **Scan**. A scan of a small database takes a minute or two; scheduled scans also run weekly.
 5. Read the results. Each finding has an ID (`VA` followed by a number), a severity and remediation steps. Typical findings on a new server include server-level firewall rules or principals with broad permissions.
-6. Open the server's networking and add a firewall rule so the portal Query editor works, then re-scan later to see a rule-related finding appear:
+6. Open the server's networking and add a firewall rule so the portal Query editor works:
 
    ```bash
    MYIP=$(curl -s https://api.ipify.org)
    az sql server firewall-rule create -g $RG -s $SQL -n ClientIP --start-ip-address $MYIP --end-ip-address $MYIP
    ```
 
-   (Cloud Shell's outgoing IP isn't your browser's. If the Query editor still refuses, use **Allowlist IP** in the editor.)
+   (Cloud Shell's outgoing IP isn't your browser's. If the Query editor still refuses, use **Allowlist IP** in the editor.) Then select **Scan** again: a finding about server-level firewall rules lists your rules.
 
 ## Accept a baseline and fix a finding
 
-7. Pick a finding you've decided is expected (for example, the firewall rule you just added for your own IP). Open it and select **Add all results as baseline** (or **Approve as baseline**). The next scan reports it as passing as long as the results stay the same. Baselines are how you record accepted risk instead of ignoring the report.
-8. Pick a finding with a fix you can apply (for example, one about server firewall rules or permissions) and apply its remediation script in the **Query editor** or with a CLI change. Select **Scan** again: the finding moves to **Passed**.
+7. Pick a finding (other than the firewall one) that you've decided is expected, for example one about a principal you created on purpose. Open it and select **Add all results as baseline** (or **Approve as baseline**). The next scan reports it as passing as long as the results stay the same. Baselines are how you record accepted risk instead of ignoring the report.
+8. Apply a real fix: when you've finished with the Query editor, remove the firewall rules you added (`ClientIP` and any rule **Allowlist IP** created), then select **Scan** again:
+
+   ```bash
+   az sql server firewall-rule list -g $RG -s $SQL --query "[].name" -o tsv | xargs -r -n1 az sql server firewall-rule delete -g $RG -s $SQL -n
+   ```
+
+   The finding about server-level firewall rules moves to **Passed** once no rules are left.
 
 ## Check TDE and its key
 

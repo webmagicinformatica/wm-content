@@ -17,10 +17,12 @@
    SA_ID=$(az storage account show -g $RG -n $SA --query id -o tsv)
    ME=$(az ad signed-in-user show --query id -o tsv)
    az role assignment create --assignee-object-id $ME --assignee-principal-type User \
-     --role "Storage Blob Data Contributor" --scope $SA_ID
+     --role "Storage Blob Data Owner" --scope $SA_ID
    az storage container create --account-name $SA -n uploads --auth-mode login
    echo $SA
    ```
+
+   Storage Blob Data Owner (not Contributor) is needed to read blob index tags later.
 
 ## Turn on Defender for Storage for this account only
 
@@ -82,5 +84,5 @@ Enabling per account is useful for a lab or to protect only some accounts; in pr
 ## Troubleshooting
 
 - **No index tags after five minutes:** check that on-upload malware scanning is on for this account, and that the account allows index tags (hierarchical namespace accounts work, but premium page-blob accounts aren't supported).
-- **`AuthorizationPermissionMismatch` on upload or tag list:** the Storage Blob Data Contributor role hasn't applied yet; wait a minute.
+- **`AuthorizationPermissionMismatch` on upload or tag list:** the Storage Blob Data Owner role hasn't applied yet (wait a minute), or you assigned Contributor, which can't read index tags. You can also read the tags in the portal: open the blob > **Blob index tags**.
 - **The tag says `Scan aborted` or `Scan timed out`:** retry the upload; the size cap may also stop scans once reached.
