@@ -39,7 +39,7 @@ that politely and say a person will follow up.
 6. Choose **Add action group function**:
    - **Name**: `request_refund`, **Description**: `Request a refund for an order. Needs the order ID and the reason.`
    - Parameters: `order_id` (string, required) and `reason` (string, required).
-   - If offered, turn on **Enable confirmation** for this function only. (This asks the user to confirm before the action; the code below also adds its own check.)
+   - Leave **Enable confirmation** off. (It makes the agent ask the user to confirm first; the code below enforces its own rule instead.)
 7. Choose **Create**, then **Save** and **Prepare** at the top of the agent builder.
 
 There is no Lambda function anywhere. The agent can only **describe** the call; your application decides whether and how it runs.
@@ -128,8 +128,6 @@ Expected:
 - The first prints `[app ran get_order_status({'order_id': '4471'}) -> ...]` and an answer about delivery tomorrow.
 - The second runs `request_refund` with a reason the agent took from your sentence, and the answer confirms the refund of 59.90.
 - The third runs `request_refund`, your code **refuses** it (249.00 is over the limit), and the agent explains that a person will follow up.
-
-If you turned on **Enable confirmation**, the agent may first ask you to confirm the refund; then run the same command with `yes, please go ahead` added to the end of the sentence.
 
 ## 5. Why return of control
 
