@@ -159,13 +159,11 @@ You are done when the log prints `hello events`. If no workflow appears, read th
 
 ## Clean up
 
-Stop the port-forward with Ctrl+C. Then delete the Sensor, EventSource and EventBus, and the namespace with the rest (the workflows and RBAC):
+Stop the port-forward with Ctrl+C. Delete this lab's Sensor and EventSource, and keep the namespace, the EventBus and the RBAC for the next lab:
 
 ```bash
 kubectl delete sensor webhook -n argo-events
 kubectl delete eventsource webhook -n argo-events
-kubectl delete eventbus default -n argo-events
-kubectl delete namespace argo-events
 ```
 
-The install manifest also created cluster-wide objects such as CRDs and ClusterRoles. To remove them too, run `kubectl delete -f` with the same install URL. If you are done with the labs, delete the cluster with `kind delete cluster --name argo-lab`.
+The next lab, "Gate a deployment with Sensor filters and dependency conditions", removes the rest when it ends.
