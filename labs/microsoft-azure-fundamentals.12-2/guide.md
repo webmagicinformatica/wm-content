@@ -8,7 +8,7 @@ Use Azure Monitor beyond the portal's quick views: create a Log Analytics worksp
 
 - **Where:** your own Azure subscription, in the Azure portal.
 - **Time:** about 30 minutes, including about 10 minutes of waiting for data.
-- **Cost:** a workspace bills by the data it ingests and keeps; a few kilobytes of activity log records cost nothing measurable or a fraction of a cent. Delete the diagnostic setting and the workspace at the end.
+- **Cost:** a workspace bills by the data it ingests and keeps, but activity log data has no ingestion charge and is kept free for up to 90 days. Delete the diagnostic setting and the workspace at the end.
 
 ## Before you start
 
@@ -28,7 +28,7 @@ You need `rg-az900-labs` and your region. You queried the activity log in the po
 
 5. Open **Resource groups** > `rg-az900-labs` > **Tags**, add a tag `lab` with value `monitor` and select **Apply**.
 6. Create an empty resource group named `rg-az900-temp` (**Resource groups > + Create**, any region), then delete it (**Delete resource group**, type the name).
-7. Wait about 10 minutes: activity log records take a few minutes to reach the workspace.
+7. Wait 10 to 20 minutes: activity log records take 3 to 20 minutes to reach the workspace.
 
 ## Query with KQL
 
@@ -42,7 +42,7 @@ You need `rg-az900-labs` and your region. You queried the activity log in the po
    | order by TimeGenerated desc
    ```
 
-   Expected: rows for your tag change (`MICROSOFT.RESOURCES/TAGS/WRITE`) and the resource group create and delete (`MICROSOFT.RESOURCES/SUBSCRIPTIONS/RESOURCEGROUPS/WRITE` and `/DELETE`), with your account as `Caller` and statuses such as `Start` and `Success`.
+   Expected: rows for your tag change (`MICROSOFT.RESOURCES/TAGS/WRITE`) and the resource group create and delete (`MICROSOFT.RESOURCES/SUBSCRIPTIONS/RESOURCEGROUPS/WRITE` and `/DELETE`), with your account as `Caller` and statuses such as `Start` and `Success`. Letter case can vary (for example `Microsoft.Resources/...`).
 10. Count operations and chart them:
 
     ```kusto
@@ -66,7 +66,7 @@ You need `rg-az900-labs` and your region. You queried the activity log in the po
 ## Clean up
 
 13. In **Azure Monitor > Activity log > Export Activity Logs**, open `to-law-az900` and select **Delete**. Do this first: otherwise the subscription keeps sending records to the workspace.
-14. Open `law-az900` and select **Delete**, then confirm. Remove the `lab` tag from `rg-az900-labs` if you like, and delete the dashboard tile. Keep `rg-az900-labs`.
+14. Open `law-az900` and select **Delete**, then confirm. If the portal offers **Delete the workspace permanently**, tick it so the name can be reused at once. Remove the `lab` tag from `rg-az900-labs` if you like, and delete the dashboard tile (or the whole dashboard, if you created a new one). Keep `rg-az900-labs`.
 
 ## Troubleshooting
 

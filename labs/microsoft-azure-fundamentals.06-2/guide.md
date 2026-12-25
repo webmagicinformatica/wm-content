@@ -8,7 +8,7 @@ See what Azure DNS does: create a public DNS zone, add records, and ask Azure's 
 
 - **Where:** your own Azure subscription, in the Azure portal and Azure Cloud Shell (Bash).
 - **Time:** about 20 minutes.
-- **Cost:** a public DNS zone costs about 50 US cents a month, plus a tiny charge per million queries. Delete the zone at the end of the lab. Nothing else in this lab is billed.
+- **Cost:** a public DNS zone costs about 50 US cents a month, plus a tiny charge per million queries. The charge is calculated daily, so deleting the zone the same day costs about 2 US cents. Nothing else in this lab is billed.
 
 ## Before you start
 

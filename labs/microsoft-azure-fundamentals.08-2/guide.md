@@ -28,7 +28,7 @@ Groups are how you give access at scale: you assign a role to the group once, an
 
 ## Check security defaults
 
-5. Select **Entra ID > Overview > Properties**, then **Manage security defaults**. New tenants have **Security defaults** **Enabled**: every user must register for MFA within 14 days, administrators must use MFA at every sign-in, and legacy sign-in protocols that can't do MFA are blocked. Leave it enabled and close the pane.
+5. Select **Entra ID > Overview > Properties**, then **Manage security defaults**. Tenants are normally created with **Security defaults** **Enabled**: every user must register for MFA when they next sign in, administrators must use MFA every time, anyone using the Azure portal, CLI or PowerShell must use MFA, and legacy sign-in protocols that can't do MFA are blocked. Leave it enabled and close the pane.
 
 ## Sign in as the user and register MFA
 
@@ -40,7 +40,7 @@ Groups are how you give access at scale: you assign a role to the group once, an
 
 ## Look at passwordless options and Conditional Access
 
-11. Back in the Entra admin center as yourself, open **Entra ID > Authentication methods > Policies**. Read the methods you can enable, including **Passkey (FIDO2)**, **Microsoft Authenticator** and **Windows Hello for Business**: these are passwordless options, which are both easier and harder to phish than passwords.
+11. Back in the Entra admin center as yourself, open **Entra ID > Authentication methods > Policies**. Read the methods you can enable, including **Passkey (FIDO2)** and **Microsoft Authenticator** (passwordless sign-in). Windows Hello for Business is another passwordless option, set up on Windows devices. Passwordless methods are both easier to use and harder to phish than passwords.
 12. Open **Entra ID > Conditional Access**. Read **Overview** and the policy templates: Conditional Access applies "if this, then that" rules, such as requiring MFA for admins, blocking sign-ins from risky locations or requiring a compliant device. It needs Microsoft Entra ID P1 or P2, so on a free tenant you can only look; security defaults are the free baseline.
 
 ## Look at Defender for Cloud
@@ -55,7 +55,7 @@ Groups are how you give access at scale: you assign a role to the group once, an
 
 ## Clean up
 
-15. Delete the group (**Groups > AZ900 Readers > Delete**) and the user (**Users > AZ900 Learner > Delete**). In the Authenticator app, remove the `az900-learner` account.
+15. Delete the group (**Groups > AZ900 Readers > Delete**) and the user (**Users > AZ900 Learner > Delete**). In the Authenticator app, remove the `az900-learner` account. Deleted users stay under **Deleted users** for 30 days unless you delete them permanently there.
 
 ## Troubleshooting
 

@@ -19,12 +19,13 @@ You need `rg-az900-labs` and your region. Watch the lessons on IaaS, PaaS and Sa
 1. In the portal search bar, type `App Services`, select **App Services**, then **+ Create** > **Web App**.
 2. On the **Basics** tab, enter:
    - **Resource group:** `rg-az900-labs`
-   - **Name:** a globally unique name such as `app-az900-<your initials><digits>`. It becomes `https://<name>.azurewebsites.net` (the portal may add a short random suffix to the address).
+   - **Name:** a name such as `app-az900-<your initials><digits>`. With **Secure unique default hostname** on (the default), the address becomes `https://<name>-<random>.<region>.azurewebsites.net`.
    - **Publish:** **Code**
-   - **Runtime stack:** **Node 22 LTS**
+   - **Runtime stack:** the newest **Node LTS** listed (for example **Node 24 LTS**)
    - **Operating System:** **Linux**
    - **Region:** `<your-region>`
    - **Pricing plan:** create a new Linux plan named `plan-az900` and choose **Free F1** (select **Explore pricing plans** if needed).
+   - On the **Monitor + secure** (or **Monitoring**) tab, set **Enable Application Insights** to **No**.
 3. Select **Review + create**, then **Create**. When the deployment completes, select **Go to resource**.
 
 ## Browse to it
@@ -33,14 +34,14 @@ You need `rg-az900-labs` and your region. Watch the lessons on IaaS, PaaS and Sa
 
 ## See what the platform manages
 
-5. Select **Settings > Scale up (App Service plan)**. Browse the tiers: **Basic**, **Standard** and **Premium** add more CPU and memory, custom domains with your own certificates, deployment slots and autoscale. Changing tier is one click; you don't rebuild anything. Don't change it now.
+5. Select **Settings > Scale up (App Service plan)**. Browse the tiers: **Basic** adds more CPU and memory, custom domains with your own certificates and manual scale-out; **Standard** and **Premium** add deployment slots and autoscale. Changing tier is one click; you don't rebuild anything. Don't change it now.
 6. Select **Settings > Scale out (App Service plan)**. On Free F1, you can't add instances; on paid tiers you set an instance count or autoscale rules and the platform spreads traffic across them.
 7. Select **Deployment > Deployment Center**. You can connect GitHub, Azure Repos or another source, and the platform builds and deploys your code. There's no operating system to sign in to.
 8. Select **Settings > Environment variables** (or **Configuration**). App settings are injected into your app without editing files on a server.
 
 ## Compare IaaS, PaaS and SaaS
 
-9. Copy this table into your notes and fill in who manages each layer (**you** or **Microsoft**) for each model. Use the VM you created in the compute lab as the IaaS example.
+9. Copy this table into your notes and fill in who manages each layer (**you** or **Microsoft**) for each model. Think of an Azure virtual machine (you'll create one in a later lab) as the IaaS example.
 
    | Layer | IaaS (Azure VM) | PaaS (App Service) | SaaS (Microsoft 365) |
    |---|---|---|---|
@@ -59,10 +60,10 @@ You need `rg-az900-labs` and your region. Watch the lessons on IaaS, PaaS and Sa
 
 ## Clean up
 
-10. Open **Resource groups** > `rg-az900-labs`, tick the web app and the `plan-az900` App Service plan, and select **Delete**. Type `delete` to confirm. Keep the resource group.
+10. Open **Resource groups** > `rg-az900-labs`, tick the web app, the `plan-az900` App Service plan and any Application Insights resource named after the app, and select **Delete**. Type `delete` to confirm. Keep the resource group.
 
 ## Troubleshooting
 
 - **Free F1 isn't offered:** your subscription may have no Free quota in that region. Choose another region, or **Basic B1**, which is billed by the hour: delete it right after the lab.
-- **The name is taken:** add more digits; the name must be unique across Azure.
+- **The name is taken:** add more digits (with the unique default hostname off, the name must be unique across Azure).
 - **The page shows an error for a minute:** the app is starting. Refresh after a minute.
