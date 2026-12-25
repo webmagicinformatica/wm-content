@@ -1,0 +1,116 @@
+{
+  "section": "Identity and access with IAM",
+  "title": "Identity and access with IAM: Section Quiz",
+  "questions": [
+    {
+      "question": "Five developers need the same read-only access, and a nightly job on an Amazon EC2 instance needs to write to one bucket. Which setup follows IAM best practice?",
+      "options": [
+        "Put the developers and the instance in one group, and attach a policy that allows reading and writing",
+        "Give each developer and the job its own IAM user with access keys, and attach the same policy to each",
+        "Put the developers in a group with the read-only policy, and give the instance a role through an instance profile",
+        "Create one shared IAM user for the developers, and store an access key for the job in a file on the instance"
+      ],
+      "correct_index": 2,
+      "explanation": "Groups grant permissions by job function to people, and a role attached through an instance profile gives the job temporary credentials with no secret on disk. Access keys for the job are long-term credentials that can leak, and an instance can't be a member of a group."
+    },
+    {
+      "question": "An access key belonging to an IAM user was committed to a public repository. Why would a role have reduced the damage?",
+      "options": [
+        "A role's credentials are temporary and expire, while an access key works until someone rotates or deletes it",
+        "A role always has fewer permissions than an IAM user, so a leaked role key can do nothing",
+        "Roles hide their access keys from Git, so the key would never have been committed",
+        "Roles can't be used from the AWS CLI, so the key could not have been used outside the console"
+      ],
+      "correct_index": 0,
+      "explanation": "A role gives temporary credentials that expire on their own, so a leaked copy stops working soon. An IAM user's access key is a long-term credential that keeps working until it is rotated or deleted."
+    },
+    {
+      "question": "A policy statement has Effect Allow, Action s3:GetObject, Resource arn:aws:s3:::example-reports/* and a Condition that aws:SecureTransport is true. What does it allow?",
+      "options": [
+        "Reading objects in example-reports, but only when the request uses HTTPS",
+        "Listing and reading every bucket in the account, but only from the corporate network",
+        "Writing objects to example-reports, but only when the request comes through a VPC endpoint",
+        "Reading any object in any bucket, as long as the caller uses multi-factor authentication"
+      ],
+      "correct_index": 0,
+      "explanation": "The Action is reading objects, the Resource limits it to objects in example-reports, and the Condition requires the request to use TLS (HTTPS). Nothing in it tests MFA, the source network or a VPC endpoint."
+    },
+    {
+      "question": "You find a policy that contains a Principal element naming another account's role. What kind of policy is it most likely to be?",
+      "options": [
+        "A resource-based policy, such as an S3 bucket policy",
+        "An identity-based policy attached to an IAM group",
+        "An inline policy embedded in one IAM user",
+        "A customer managed policy attached to a role"
+      ],
+      "correct_index": 0,
+      "explanation": "Resource-based policies are attached to a resource and must name a Principal, which is also how another account is usually let in. Identity-based policies, whether managed or inline, never have a Principal because the principal is whoever they are attached to."
+    },
+    {
+      "question": "A role has the AdministratorAccess policy, but a bucket policy on one bucket has a statement that denies s3:DeleteBucket to everyone. What happens when the role tries to delete that bucket?",
+      "options": [
+        "The request is denied only if the role also has a permissions boundary attached",
+        "The request is denied, because an explicit deny in any applicable policy wins over every allow",
+        "The request is allowed, because the identity policy and the bucket policy are added together",
+        "The request is allowed, because AdministratorAccess overrides policies on individual resources"
+      ],
+      "correct_index": 1,
+      "explanation": "AWS checks for an explicit deny first, and a matching Deny in any applicable policy ends the evaluation. No allow, even AdministratorAccess, can override it."
+    },
+    {
+      "question": "A member account's SCP allows only Amazon S3 and Amazon EC2 actions. A user in that account has an identity policy that allows only s3:GetObject. What can the user do?",
+      "options": [
+        "Everything in Amazon S3 and Amazon EC2, because the SCP grants those services to the account",
+        "Only s3:GetObject, because the effective permission is the overlap of the identity policy and the SCP",
+        "Nothing, because an SCP replaces the identity policies in member accounts",
+        "Every action in every service, because SCPs only apply to the management account"
+      ],
+      "correct_index": 1,
+      "explanation": "An SCP is a fence: it limits permissions but never grants any, so the user gets only what both the identity policy and the SCP allow. SCPs apply to member accounts and do not affect the management account."
+    },
+    {
+      "question": "A role exists so that a Lambda function can read a DynamoDB table. Which policy decides that the Lambda service may use the role, and which decides that it can read the table?",
+      "options": [
+        "A permissions boundary decides who may assume the role, and a session policy decides that it can read the table",
+        "A service control policy decides who may use the role, and the table's resource policy decides the rest",
+        "The permissions policy decides who may use the role, and the trust policy decides that it can read the table",
+        "The trust policy decides who may assume the role, and the permissions policy decides that it can read the table"
+      ],
+      "correct_index": 3,
+      "explanation": "A role's trust policy names the principals that may assume it, such as lambda.amazonaws.com, and its permissions policy says what the role can do once assumed. The tempting swap gets the two the wrong way round."
+    },
+    {
+      "question": "A monitoring vendor assumes roles in many customers' accounts. What stops another of the vendor's customers from tricking the vendor into using your role?",
+      "options": [
+        "Giving the vendor an IAM user with access keys instead of a role in your account",
+        "Requiring an sts:ExternalId condition in your role's trust policy, with the unique value the vendor gave you",
+        "Trusting the vendor's whole account in your role's trust policy without any condition",
+        "Adding an aws:SourceIp condition so that only your own office network can assume the role"
+      ],
+      "correct_index": 1,
+      "explanation": "This is the confused deputy problem, and the fix is an external ID that ties your role to your relationship with the vendor, so a call made for another customer fails. An IP condition on your office network would block the vendor itself."
+    },
+    {
+      "question": "A company has thirty AWS accounts and uses Microsoft Entra ID for staff sign-in. It wants each engineer to sign in once and pick an account and access level. What should it set up?",
+      "options": [
+        "An IAM user for each engineer in each account, with a strong password policy",
+        "Access keys for each engineer, stored in AWS Secrets Manager in every account",
+        "IAM Identity Center with Entra ID as the identity source, and permission sets assigned to groups",
+        "One shared administrator role in the management account, with its password shared in a vault"
+      ],
+      "correct_index": 2,
+      "explanation": "IAM Identity Center gives one sign-in through the company's identity provider, and each permission set assigned to a group becomes an IAM role in the chosen accounts. IAM users in every account would mean thousands of credentials to manage and remove when people leave."
+    },
+    {
+      "question": "A security team wants to make sure no one in any workload account can stop CloudTrail logging, including administrators in those accounts. What should it use?",
+      "options": [
+        "An identity policy on each administrator that allows only CloudTrail read actions",
+        "An SCP on the management account that denies cloudtrail:StopLogging",
+        "An IAM password policy in each workload account",
+        "An SCP on the Workloads OU that denies cloudtrail:StopLogging"
+      ],
+      "correct_index": 3,
+      "explanation": "An SCP attached to an OU applies to every account below it and can't be removed from inside a member account, so it works as a guardrail. SCPs never affect the management account, so attaching one there would do nothing."
+    }
+  ]
+}
