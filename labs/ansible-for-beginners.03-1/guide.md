@@ -15,7 +15,6 @@
   ```
 
   All three hosts answer `pong`.
-- If you built the fleet before the Rocky Linux Dockerfile included `procps-ng`, add it to the `dnf -y install` line in `fleet/Dockerfile.rocky` and run `cd fleet && docker compose up -d --build && cd ..`, so the `uptime` command exists on db1.
 
 ## 1. Read module documentation
 
@@ -145,6 +144,10 @@
     ```
 
     The first run reports `CHANGED`. The second reports `SUCCESS` with `skipped, since /opt/app/installed.txt exists`: the command didn't run.
+
+## Troubleshooting
+
+- **`uptime: not found` on db1:** the Rocky Linux image is missing `procps-ng`. Add it to the `dnf -y install` line in `fleet/Dockerfile.rocky`, then run `cd fleet && docker compose up -d --build && cd ..`.
 
 ## Check your work
 

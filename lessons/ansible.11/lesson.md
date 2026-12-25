@@ -44,18 +44,18 @@ A playbook is a YAML file containing a list of **plays**. A play maps a set of *
 
 ## Task anatomy
 
+Each task has a `name` that says what should be true afterwards ("nginx is installed" reads better than "install nginx"), exactly one module with its arguments, and optional keywords such as `when`, `loop`, `notify`, `tags`, `become` and `register`. `{{ inventory_hostname }}` is a built-in variable: the host's name in the inventory.
 
 Use the fully qualified collection name (FQCN), such as `ansible.builtin.copy`, rather than the short name `copy`. Short names still work for built-in modules, but the full name says exactly which collection provides the module, avoids clashes when two collections ship a module with the same name, and is what the linter expects. Every example here uses full names.
-Each task has a `name` that says what should be true afterwards ("nginx is installed" reads better than "install nginx"), exactly one module with its arguments, and optional keywords such as `when`, `loop`, `notify`, `tags`, `become` and `register`. `{{ inventory_hostname }}` is a built-in variable: the host's name in the inventory.
 
 ## How a play runs
 
-
-Facts take a few seconds per host to collect. If a play doesn't use any facts, set `gather_facts: false` to make it start faster. A play can also set `serial` to work through hosts in batches rather than all at once, which matters for rolling updates.
 - Facts are gathered first (the `Gathering Facts` task), unless `gather_facts: false`.
 - Tasks run **in order**. Each task runs on all targeted hosts (up to `forks` at a time) before the next task starts. This is the default **linear strategy**.
 - If a task **fails** on a host, Ansible stops running further tasks on that host; the other hosts carry on.
 - `become` can be set at play level, as above, or on a single task. `become_user` picks a user other than root.
+
+Facts take a few seconds per host to collect. If a play doesn't use any facts, set `gather_facts: false` to make it start faster. A play can also set `serial` to work through hosts in batches rather than all at once, which matters for rolling updates.
 
 ## Running it and reading the output
 
@@ -83,9 +83,9 @@ The **PLAY RECAP** counts results per host: `ok` includes changed tasks, `change
 
 ## The second run
 
+Run the same playbook again. Every task now reports `ok`, and the recap says `changed=0`. That is idempotency you can see, and it's the first test of any playbook.
 
 If a task reports `changed` on every run, something is wrong with it: maybe it uses `command` without a guard, writes a file whose content includes a timestamp, or restarts a service unconditionally. Fix those before you rely on the playbook, because a recap full of changes hides the one change that matters. The tools for this are check mode, diff mode, and conditions that tell Ansible when a command really changed something.
-Run the same playbook again. Every task now reports `ok`, and the recap says `changed=0`. That is idempotency you can see, and it's the first test of any playbook.
 
 ## Several plays
 

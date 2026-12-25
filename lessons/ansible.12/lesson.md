@@ -51,6 +51,7 @@ A sensible production habit is to roll out to one host first: `--limit web1`, ch
 
 ## Seeing more
 
+Add `-v` to print each task's result, `-vv` for task paths and more detail, `-vvv` for connection details. Since ansible-core 2.22, `-vvv` no longer prints raw module output, and secrets are masked in results, so verbose logs are safer to share. `-vvvv` adds connection-plugin debugging, handy for SSH trouble.
 
 To print a value while you work, use the `ansible.builtin.debug` module:
 
@@ -63,7 +64,6 @@ To print a value while you work, use the `ansible.builtin.debug` module:
 `msg:` prints a sentence instead, and `verbosity: 1` keeps a debug task quiet unless you run with `-v`. With `result_format = yaml` under `[defaults]` in `ansible.cfg` (the default callback's option), results print as readable YAML rather than one long JSON line.
 
 When some hosts fail, you can rerun only those: list them with `--limit` (several hosts separated by commas), or turn on `retry_files_enabled = true` in `ansible.cfg`, which writes the failed hosts to a `site.retry` file that you pass back as `--limit @site.retry`. Retry files are off by default.
-Add `-v` to print each task's result, `-vv` for task paths and more detail, `-vvv` for connection details. Since ansible-core 2.22, `-vvv` no longer prints raw module output, and secrets are masked in results, so verbose logs are safer to share. `-vvvv` adds connection-plugin debugging, handy for SSH trouble.
 
 ## A safe routine
 

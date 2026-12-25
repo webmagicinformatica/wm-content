@@ -4,8 +4,6 @@ Before Ansible can do anything, it needs to know which machines exist and how yo
 
 ## What an inventory is
 
-
-Most real projects start with a static file and move to dynamic inventory when servers come and go often, for example in an autoscaling group. Both can live in the same inventory folder, and Ansible merges them into one list of hosts and groups before any play starts.
 An inventory is a list of **managed nodes** (hosts), organised into **groups**. It can be:
 
 - a static file, in INI or YAML format;
@@ -13,6 +11,8 @@ An inventory is a list of **managed nodes** (hosts), organised into **groups**. 
 - an **inventory plugin** that asks a cloud or service for the current list (dynamic inventory).
 
 You choose it with `-i`, or set `inventory` in `ansible.cfg`.
+
+Most real projects start with a static file and move to dynamic inventory when servers come and go often, for example in an autoscaling group. Both can live in the same inventory folder, and Ansible merges them into one list of hosts and groups before any play starts.
 
 ## INI format
 
@@ -60,12 +60,12 @@ INI is shorter for simple lists; YAML is easier when you have nested groups and 
 
 ## Built-in groups
 
-
-Groups are how you talk about your fleet. A playbook for web servers targets the web group; a security update targets all; a change for one data centre targets that location's group. Good group names describe what the hosts are or where they are, not who manages them, and they stay stable while hosts come and go.
 - **all** contains every host.
 - **ungrouped** contains hosts that are in no group other than `all`.
 
 A host can be in as many groups as you like: by role (`web`), by place (`mumbai`), by environment (`prod`).
+
+Groups are how you talk about your fleet. A playbook for web servers targets the web group; a security update targets all; a change for one data centre targets that location's group. Good group names describe what the hosts are or where they are, not who manages them, and they stay stable while hosts come and go.
 
 ## Ranges and aliases
 
@@ -90,14 +90,14 @@ On the command line, quote patterns that contain `!` or `&` so the shell leaves 
 
 ## Check what Ansible sees
 
-
-Make this a habit before any change against real servers: draw the graph, then list the hosts the pattern selects. It takes seconds and catches the classic mistake of a pattern that matches more hosts than you meant, or none at all.
 ```bash
 ansible-inventory --graph          # the group tree
 ansible-inventory --list           # everything as JSON, with variables
 ansible-inventory --host web1      # one host's variables
 ansible 'web:!web2' --list-hosts   # which hosts a pattern selects
 ```
+
+Make this a habit before any change against real servers: draw the graph, then list the hosts the pattern selects. It takes seconds and catches the classic mistake of a pattern that matches more hosts than you meant, or none at all.
 
 ## Try it
 

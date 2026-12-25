@@ -260,7 +260,7 @@ Ansible logs in to the servers with SSH. Make a key pair just for this lab, kept
     git push
     ```
 
-    `git status --short` lists `.gitignore`, `ansible.cfg`, `inventory.ini` and the three files in `fleet/`, but nothing in `.lab/` and not `fleet/ansible_key.pub`.
+    `git status --short` lists `.gitignore`, `ansible.cfg`, `fleet/` and `inventory.ini`, but nothing in `.lab/`. Git shows a new folder as one line; run `git status --short -uall` to see the files inside `fleet/`, and check that `fleet/ansible_key.pub` is not among them.
 
 ## Check your work
 

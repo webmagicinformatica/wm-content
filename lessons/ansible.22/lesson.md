@@ -61,8 +61,6 @@ A good default is import for structure and include for decisions made at run tim
 
 ## Tags
 
-
-Name tags after what they select, such as `web_config`, `packages` or `users`, not after when you happen to run them. A handful of well-chosen tags is more useful than one per task. Remember that `--tags` skips every untagged task, so a tagged task that depends on a variable set by an untagged task can fail when run on its own; tag that setup task `always`.
 A tag is a label on a task, block, role, import or play. Then:
 
 ```bash
@@ -73,6 +71,8 @@ ansible-playbook site.yml --tags web_config --list-tasks
 ```
 
 `--tags` runs only the tagged tasks; `--skip-tags` runs everything except them. Combine either with `--list-tasks` to see what would run before you run it. Tags on a block, play or import are inherited by every task inside.
+
+Name tags after what they select, such as `web_config`, `packages` or `users`, not after when you happen to run them. A handful of well-chosen tags is more useful than one per task. Remember that `--tags` skips every untagged task, so a tagged task that depends on a variable set by an untagged task can fail when run on its own; tag that setup task `always`.
 
 ## Special tags
 

@@ -4,8 +4,6 @@ By default, when a task fails on a host, Ansible stops running tasks on that hos
 
 ## block: group tasks
 
-
-Blocks can be nested, and a block can carry a `name`, which helps when you read the output or a long playbook. A block isn't a loop: you can't put `loop` on a block. To repeat a group of tasks, put them in a separate file and loop over `include_tasks` instead.
 A `block` groups tasks so keywords apply to all of them at once:
 
 ```yaml
@@ -22,6 +20,8 @@ A `block` groups tasks so keywords apply to all of them at once:
 ```
 
 `when`, `become`, `tags`, `vars` and most other task keywords can sit on a block, and each task inside inherits them.
+
+Blocks can be nested, and a block can carry a `name`, which helps when you read the output or a long playbook. A block isn't a loop: you can't put `loop` on a block. To repeat a group of tasks, put them in a separate file and loop over `include_tasks` instead.
 
 ## rescue and always
 
@@ -67,8 +67,6 @@ Inside `rescue`, `ansible_failed_task` holds the task that failed and `ansible_f
 
 ## Controlling how failures spread
 
-
-`max_fail_percentage` works together with `serial`, which runs a play on a batch of hosts at a time, for rolling updates. With `serial: 4` and `max_fail_percentage: 25`, the play stops if two or more hosts in a batch of four fail, so a bad release never reaches the rest of the fleet. You'll see this pattern again when you do rolling updates behind a load balancer.
 | Keyword | Effect |
 |---|---|
 | `ignore_errors: true` | the task's failure is ignored and the host carries on; the recap counts it as `ignored` |
@@ -77,6 +75,8 @@ Inside `rescue`, `ansible_failed_task` holds the task that failed and `ansible_f
 | `max_fail_percentage: 25` | the play stops when more than 25 percent of a batch fails |
 
 Use `ignore_errors` rarely. It hides every failure of the task, including ones you didn't expect, and the next task then works with a bad result. `failed_when` is usually better, because it says exactly what counts as failure. `any_errors_fatal` suits tasks where hosts must stay in step, such as a database cluster: if one node fails to upgrade, stop the others before they do the same.
+
+`max_fail_percentage` works together with `serial`, which runs a play on a batch of hosts at a time, for rolling updates. With `serial: 4` and `max_fail_percentage: 25`, the play stops if two or more hosts in a batch of four fail, so a bad release never reaches the rest of the fleet. This is the usual pattern for rolling updates behind a load balancer.
 
 ## Failing on purpose
 
@@ -93,9 +93,9 @@ Clear failures early are much kinder than confusing ones halfway through.
 
 ## The first line of defence
 
-
-Rescue also handles only task failures. A host that becomes unreachable in the middle of a block isn't rescued; it's counted as unreachable and dropped from the rest of the play, unless the task has `ignore_unreachable: true`.
 Before reaching for blocks, make sure each task reports honestly: `changed_when` for commands, `failed_when` for return codes that aren't errors, and `validate` on templates. Many failures that people catch with `rescue` are better prevented by a task that knows what success looks like.
+
+Rescue handles only task failures. A host that becomes unreachable in the middle of a block isn't rescued; it's counted as unreachable and dropped from the rest of the play, unless the task has `ignore_unreachable: true`.
 
 ## Try it
 

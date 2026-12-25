@@ -4,17 +4,17 @@
 
 ## Why command and shell always say changed
 
-
-Prefer `command` over `shell` when you can. `command` runs the program directly, without a shell, so pipes, redirects and variables like `$HOME` aren't interpreted, which removes a whole class of quoting and injection bugs. Use `shell` only when you really need a pipe or a redirect.
 `ansible.builtin.command` and `ansible.builtin.shell` run whatever you give them. Ansible can't know whether `useradd`, `./install.sh` or `systemctl daemon-reload` changed anything, so it assumes they did, every time. A playbook full of these reports changes on every run and hides the change that matters.
 
 There are three fixes, best first.
 
+Prefer `command` over `shell` when you can. `command` runs the program directly, without a shell, so pipes, redirects and variables like `$HOME` aren't interpreted, which removes a whole class of quoting and injection bugs. Use `shell` only when you really need a pipe or a redirect.
+
 ## Fix 1: use a real module
 
+Almost every common command has a module: `ansible.builtin.user` instead of `useradd`, `ansible.builtin.package` instead of `apt install`, `ansible.builtin.lineinfile` instead of `echo >>`, `ansible.builtin.systemd_service` with `daemon_reload: true` instead of `systemctl daemon-reload`. Modules check before they act and report honestly. Search the documentation before you reach for `command`.
 
 Modules also give you check mode and diff mode for free, and their arguments are validated, so a typo fails loudly before anything runs. A shell one-liner gives you none of that. Keep `command` and `shell` for the few jobs no module covers, such as running a vendor's installer or an application's own migration tool, and always pair them with one of the next two fixes.
-Almost every common command has a module: `ansible.builtin.user` instead of `useradd`, `ansible.builtin.package` instead of `apt install`, `ansible.builtin.lineinfile` instead of `echo >>`, `ansible.builtin.systemd_service` with `daemon_reload: true` instead of `systemctl daemon-reload`. Modules check before they act and report honestly. Search the documentation before you reach for `command`.
 
 ## Fix 2: creates and removes
 

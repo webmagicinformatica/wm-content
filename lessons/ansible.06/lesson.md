@@ -4,8 +4,6 @@ A playbook works perfectly on your laptop and fails in a teammate's terminal wit
 
 ## The search order
 
-
-Because files are never merged, a setting in `~/.ansible.cfg` disappears as soon as you run from a folder that has its own `ansible.cfg`. That surprises people who keep personal settings in their home directory. Put everything a project needs in the project file, and keep personal preferences out of shared runs.
 Ansible uses **the first** configuration file it finds, in this order, and ignores the rest:
 
 1. The file named by the **`ANSIBLE_CONFIG`** environment variable.
@@ -16,6 +14,8 @@ Ansible uses **the first** configuration file it finds, in this order, and ignor
 Files are not merged. For safety, Ansible ignores an `ansible.cfg` in a current directory that is world-writable (anyone could plant settings there).
 
 The normal choice is a project file: `ansible.cfg` at the root of the repository, committed with the playbooks, so everyone who runs from that folder gets the same settings. `ansible --version` shows which file is in use on its `config file` line.
+
+Because files are never merged, a setting in `~/.ansible.cfg` disappears as soon as you run from a folder that has its own `ansible.cfg`. That surprises people who keep personal settings in their home directory. Put everything a project needs in the project file, and keep personal preferences out of shared runs.
 
 ## A typical project file
 
@@ -62,8 +62,6 @@ The command line beats environment variables, which beat the configuration file.
 
 ## ansible-config
 
-
-When something behaves strangely, run `ansible-config dump --only-changed` from the same folder and with the same environment as the failing command. Each line names the setting, where it came from in brackets, and the value, so you can see straight away whether a file, an environment variable or a default is in charge.
 ```bash
 ansible-config dump --only-changed       # settings that differ from the defaults, and where each comes from
 ansible-config list                      # every setting with description, default, env var and ini key
@@ -73,6 +71,8 @@ ansible-config view                      # the file in use
 
 `dump --only-changed` is the quickest way to answer "what is Ansible actually using?". Since ansible-core 2.22, ansible-config looks at plugin settings by default too, so sections such as `[ssh_connection]` are checked rather than reported as unknown.
 
+When something behaves strangely, run `ansible-config dump --only-changed` from the same folder and with the same environment as the failing command. Each line names the setting, where it came from in brackets, and the value, so you can see straight away whether a file, an environment variable or a default is in charge.
+
 ## Keep secrets out
 
 `ansible.cfg` is committed with your project. Never put passwords or tokens in it. Point at a vault password file outside the repository, or use environment variables set by your CI system.
@@ -80,8 +80,8 @@ ansible-config view                      # the file in use
 ## Try it
 
 1. In a project folder, create `ansible.cfg` with `[defaults]` and `forks = 7`.
-2. Run `ansible-config dump --only-changed`: it shows `DEFAULT_FORKS(...ansible.cfg) = 7`.
-3. Run `ANSIBLE_FORKS=12 ansible-config dump --only-changed` and see the environment win.
+2. Run `ansible-config dump --only-changed -t base` (`-t base` skips plugin settings and the harmless deprecation warnings some callback plugins print): it shows `DEFAULT_FORKS(...ansible.cfg) = 7`.
+3. Run `ANSIBLE_FORKS=12 ansible-config dump --only-changed -t base` and see the environment win.
 4. Change to another folder and run `ansible --version`: the config file line no longer shows your project file.
 5. Clean up: delete the test `ansible.cfg`.
 

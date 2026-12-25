@@ -21,8 +21,6 @@ There are thousands of Ansible modules, but day-to-day server work uses about a 
 
 ## Services
 
-
-Not every container image or minimal server runs systemd. The generic service module picks the right backend for the host, which is why it's a good default; reach for systemd_service when you need a systemd-only feature, such as reloading unit files after you add one.
 `ansible.builtin.service` works with any init system; `ansible.builtin.systemd_service` adds systemd features such as `daemon_reload` and `masked`.
 
 ```yaml
@@ -34,6 +32,8 @@ Not every container image or minimal server runs systemd. The generic service mo
 ```
 
 States are `started`, `stopped`, `restarted` and `reloaded`. Only `started` and `stopped` are idempotent; restarts usually belong in handlers.
+
+Not every container image or minimal server runs systemd. The generic service module picks the right backend for the host, which is why it's a good default; reach for systemd_service when you need a systemd-only feature, such as reloading unit files after you add one.
 
 ## Files
 
@@ -65,12 +65,12 @@ States are `started`, `stopped`, `restarted` and `reloaded`. Only `started` and 
 
 ## Information and checks
 
-
-These modules are often used together with `register`: check something first, then decide what to do. For example, `stat` a file, and only download a large archive when it isn't already there, or call `uri` after a deployment and fail the play if the site doesn't answer with status 200.
 - `ansible.builtin.setup`: gather facts.
 - `ansible.builtin.stat`: does a file exist, what are its size and checksum?
 - `ansible.builtin.uri`: call a URL and check the status code, for example after a deployment.
 - `ansible.builtin.get_url`: download a file; `ansible.builtin.unarchive`: unpack an archive.
+
+These modules are often used together with `register`: check something first, then decide what to do. For example, `stat` a file, and only download a large archive when it isn't already there, or call `uri` after a deployment and fail the play if the site doesn't answer with status 200.
 
 ## command, shell and raw
 

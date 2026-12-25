@@ -4,8 +4,6 @@ It's late on a Friday and someone asks: "Which of our servers still need a reboo
 
 ## The form
 
-
-The pattern works exactly as in a playbook, so everything you know about groups, unions and exclusions applies. Quote the arguments with single quotes so your shell passes them to Ansible unchanged, especially when they contain spaces, `$` signs or wildcards.
 ```bash
 ansible <pattern> -m <module> -a '<arguments>'
 ```
@@ -19,6 +17,8 @@ ansible all -m ansible.builtin.ping
 ansible web -a 'uptime'
 ansible db -m ansible.builtin.setup -a 'filter=ansible_distribution*'
 ```
+
+The pattern works exactly as in a playbook, so everything you know about groups, unions and exclusions applies. Quote the arguments with single quotes so your shell passes them to Ansible unchanged, especially when they contain spaces, `$` signs or wildcards.
 
 ## Everyday ad hoc jobs
 
@@ -43,8 +43,6 @@ Without `-b`, a package install fails with a permissions error, which is a usefu
 
 ## Controlling the run
 
-
-Start small when a command changes something. Run it against one host with `--limit`, read the result, then widen the pattern. With `--check` first, you can see which hosts would change before any of them does.
 - `-f 20` (`--forks`): work on 20 hosts at once instead of the configured default.
 - `-v` to `-vvvv`: more detail; `-vvv` shows the connection, `-vvvv` adds connection plugin debugging.
 - `-i inventory.yml`: use a different inventory for this command.
@@ -53,6 +51,8 @@ Start small when a command changes something. Run it against one host with `--li
 - `--diff` (`-D`): show file differences for modules that support it.
 
 The one-line output option `-o` is deprecated in ansible-core 2.22 (the oneline callback will be removed in 2.23), so don't build scripts on it.
+
+Start small when a command changes something. Run it against one host with `--limit`, read the result, then widen the pattern. With `--check` first, you can see which hosts would change before any of them does.
 
 ## Idempotency still applies
 

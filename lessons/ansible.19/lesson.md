@@ -4,8 +4,6 @@ Many jobs repeat the same step with different values: create five users, open th
 
 ## loop over a list
 
-
-A loop is still one task. It runs on each host in turn as usual, and on each host it works through the items in order. If one item fails, the task is marked failed for that host after the remaining items have been tried, and the host stops running further tasks, just as with any failed task. `when` on a looped task is checked for each item separately, which lets you skip some items.
 ```yaml
 - name: Project folders exist
   ansible.builtin.file:
@@ -20,10 +18,10 @@ A loop is still one task. It runs on each host in turn as usual, and on each hos
 
 On each pass, `item` holds the current element. The output shows one line per item, such as `changed: [web1] => (item=releases)`. The list can also come from a variable: `loop: "{{ app_dirs }}"`.
 
+A loop is still one task. It runs on each host in turn as usual, and on each host it works through the items in order. If one item fails, the task is marked failed for that host after the remaining items have been tried, and the host stops running further tasks, just as with any failed task. `when` on a looped task is checked for each item separately, which lets you skip some items.
+
 ## A list of dictionaries
 
-
-Lists of dictionaries usually live in `group_vars`, so each environment can have its own team, and the task never changes. If some items lack a field, give a fallback in the task, such as `shell: "{{ item.shell | default('/bin/bash') }}"`, rather than repeating the same value in every entry. And to remove someone later, add `state: "{{ item.state | default('present') }}"` and set `state: absent` on their entry: deleting the entry from the list would just make Ansible forget them, leaving the account in place.
 When each item needs several values, loop over a list of dictionaries and read the fields with a dot:
 
 ```yaml
@@ -43,6 +41,8 @@ tasks:
     loop_control:
       label: "{{ item.name }}"
 ```
+
+Lists of dictionaries usually live in `group_vars`, so each environment can have its own team, and the task never changes. If some items lack a field, give a fallback in the task, such as `shell: "{{ item.shell | default('/bin/bash') }}"`, rather than repeating the same value in every entry. And to remove someone later, add `state: "{{ item.state | default('present') }}"` and set `state: absent` on their entry: deleting the entry from the list would just make Ansible forget them, leaving the account in place.
 
 ## Looping over a dictionary
 
@@ -96,8 +96,6 @@ Playbooks written before Ansible 2.5 use `with_items`, `with_dict`, `with_filegl
 
 ## Waiting with until
 
-
-The longest wait is `retries` times `delay`, here 30 seconds. If the condition is still false after the last retry, the task fails, which is usually what you want: a service that never comes up should stop the play rather than let it carry on.
 `until` repeats a task until a condition is true, with `retries` and `delay`:
 
 ```yaml
@@ -112,6 +110,8 @@ The longest wait is `retries` times `delay`, here 30 seconds. If the condition i
 ```
 
 This is how you wait for a service to finish starting before the next task depends on it.
+
+The longest wait is `retries` times `delay`, here 30 seconds. If the condition is still false after the last retry, the task fails, which is usually what you want: a service that never comes up should stop the play rather than let it carry on.
 
 ## Try it
 

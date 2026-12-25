@@ -12,8 +12,6 @@ Two people on a team install Ansible on the same day. One uses the operating sys
 
 ## The recommended ways
 
-
-Isolation matters because Ansible depends on many Python libraries, such as Jinja2, PyYAML and cryptography. If another tool on the same machine needs a different version of one of them, a shared install breaks one tool or the other. pipx, a virtual environment and uv each give Ansible its own private copy, so upgrading Ansible never breaks anything else, and removing it leaves nothing behind.
 Ansible is a Python application. Install it so it never fights with other Python software on the machine.
 
 ```bash
@@ -31,6 +29,8 @@ uv tool install ansible-core
 ```
 
 Operating system packages (`apt install ansible`, `dnf install ansible-core`) work too, but often lag behind the current release. Containers are another option: an execution environment image already contains Ansible.
+
+Isolation matters because Ansible depends on many Python libraries, such as Jinja2, PyYAML and cryptography. If another tool on the same machine needs a different version of one of them, a shared install breaks one tool or the other. pipx, a virtual environment and uv each give Ansible its own private copy, so upgrading Ansible never breaks anything else, and removing it leaves nothing behind.
 
 ## Python versions
 
@@ -72,8 +72,6 @@ ansible [core 2.22.1]
 
 ## Pin the version for the team
 
-
-When a new release comes out, one person upgrades the pinned version on a branch, runs the playbooks and tests, and opens a pull request. The team reviews the change like any other, and everyone moves to the new version together.
 Put exact versions in a file in the repository and install from it, so everyone, and every CI run, uses the same tools:
 
 ```text
@@ -83,6 +81,8 @@ ansible-lint==26.11.1
 ```
 
 A dev container or an execution environment pins versions in the same way.
+
+When a new release comes out, one person upgrades the pinned version on a branch, runs the playbooks and tests, and opens a pull request. The team reviews the change like any other, and everyone moves to the new version together.
 
 ## Windows
 

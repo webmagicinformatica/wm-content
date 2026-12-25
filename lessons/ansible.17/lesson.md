@@ -62,8 +62,6 @@ The template is rendered **on the control node**, with all of the host's variabl
 
 ## Filters
 
-
-Chain filters left to right: `{{ admins | sort | join(', ') | upper }}` sorts, joins and then upper-cases. When a template grows complicated, move the logic into variables (computed with `set_fact` or in `group_vars`) and keep the template itself simple. A template that a teammate can read at a glance is worth more than a clever one.
 Filters transform a value with a pipe: `{{ name | upper }}`.
 
 | Filter | Example | Result |
@@ -78,6 +76,8 @@ Filters transform a value with a pipe: `{{ name | upper }}`.
 | `int`, `bool` | `"42" \| int` | 42 |
 
 Network filters such as `ansible.utils.ipaddr` come from the `ansible.utils` collection and need the `netaddr` Python package on the control node.
+
+Chain filters left to right: `{{ admins | sort | join(', ') | upper }}` sorts, joins and then upper-cases. When a template grows complicated, move the logic into variables (computed with `set_fact` or in `group_vars`) and keep the template itself simple. A template that a teammate can read at a glance is worth more than a clever one.
 
 ## Tests
 

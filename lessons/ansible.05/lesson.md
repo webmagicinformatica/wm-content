@@ -4,8 +4,6 @@ Your web servers listen on port 8080 in testing and port 80 in production. One d
 
 ## Two places for inventory variables
 
-
-The folders have another advantage: each file has one job. When a reviewer sees a change to `group_vars/web.yml`, they know it affects every web server and nothing else. When a change touches `host_vars/db1.yml`, only one machine is affected. That makes the blast radius of a change obvious in a pull request.
 You can put variables directly in the inventory file:
 
 ```ini
@@ -40,10 +38,10 @@ site_title: Example shop
 
 The file name must match the group or host name exactly. Files are reviewed in pull requests like any other code.
 
+The folders have another advantage: each file has one job. When a reviewer sees a change to `group_vars/web.yml`, they know it affects every web server and nothing else. When a change touches `host_vars/db1.yml`, only one machine is affected. That makes the blast radius of a change obvious in a pull request.
+
 ## Which value wins
 
-
-In practice you rarely need more than three levels: sensible values for everyone in `all`, the differences between server types in group files, and the odd exception in a host file. If you find yourself setting one variable in five places, step back and simplify. A reader should be able to find the value a host gets by opening at most two or three files.
 When the same variable is set in several of these places:
 
 1. `group_vars/all.yml` is the weakest.
@@ -53,10 +51,10 @@ When the same variable is set in several of these places:
 
 Groups at the same level are merged in alphabetical order, so the last one wins; avoid setting the same variable in two sibling groups. (Playbooks, roles and the command line add more levels on top: variable precedence has its own lesson.)
 
+In practice you rarely need more than three levels: sensible values for everyone in `all`, the differences between server types in group files, and the odd exception in a host file. If you find yourself setting one variable in five places, step back and simplify. A reader should be able to find the value a host gets by opening at most two or three files.
+
 ## Connection variables
 
-
-Connection variables are ordinary variables, so they follow the same precedence rules. A common pattern is to set the login user and key once in `group_vars/all.yml`, and give only the hosts that differ their own `ansible_host` or `ansible_port`. Keep them out of playbooks: how to reach a host is a property of the inventory, not of the work being done.
 Some variable names change how Ansible connects. They are often called **behavioural** or connection variables:
 
 | Variable | Meaning |
@@ -82,6 +80,8 @@ ansible_ssh_private_key_file: ~/.ssh/ansible_key
 ansible_host: 203.0.113.11
 ansible_port: 2222
 ```
+
+Connection variables are ordinary variables, so they follow the same precedence rules. A common pattern is to set the login user and key once in `group_vars/all.yml`, and give only the hosts that differ their own `ansible_host` or `ansible_port`. Keep them out of playbooks: how to reach a host is a property of the inventory, not of the work being done.
 
 ## Check the merged result
 

@@ -228,13 +228,13 @@
     ansible-playbook site.yml --skip-tags web_content
     ```
 
-    The first runs fact gathering and the nginx configuration task only. The second runs only the include and the two cron tasks on db1. The third runs everything except the content templates.
+    The first runs fact gathering and the nginx configuration task only. The second runs only the include and the two cron tasks on db1 (plus fact gathering on every host). The third runs everything except the content templates.
 22. See why `apply` matters. Delete the two `apply:` lines from `db.yml` and run `ansible-playbook site.yml --tags cron` again. The include still runs, but the two cron tasks inside it don't, because they have no tag. Put the `apply` lines back.
 
 ## Troubleshooting
 
 - **`Could not find or access 'nginx.conf.j2'`:** the template task moved but `templates/` must stay next to the playbooks, not inside `tasks/`.
-- **An error that points at an `import_playbook` line:** `import_playbook` only works at the top level of `site.yml`, not inside a play's `tasks:`, and only `name` and the file name belong with it.
+- **An error that points at an `import_playbook` line:** `import_playbook` only works at the top level of `site.yml`, not inside a play's `tasks:`, and only `name`, `vars`, `tags`, `when` and the file name belong with it; task keywords such as `become` or `loop` don't.
 - **`Could not find or access 'tasks/cron_RedHat.yml'`:** the file name must match the fact exactly, including capitals: `RedHat` and `Debian`.
 - **The rescue didn't run:** the failing task must be inside `block:`, indented under it. Check the indentation of `rescue:`, which lines up with `block:`.
 

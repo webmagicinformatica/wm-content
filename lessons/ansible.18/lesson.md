@@ -4,8 +4,6 @@ Not every task should run on every host. A package might only exist on Ubuntu, a
 
 ## The basics
 
-
-Conditions can use anything Ansible knows about the host at that moment: facts gathered at the start of the play, inventory and play variables, magic variables such as `group_names`, and results registered by earlier tasks. They can't see the future, so a condition on a registered result must come after the task that registers it. If the variable might not exist on some hosts, test it with `is defined` first, or give it a fallback with `default()`, so the condition doesn't fail with an undefined-variable error.
 ```yaml
 - name: The firewall tool is installed on Debian-family hosts
   ansible.builtin.apt:
@@ -16,10 +14,10 @@ Conditions can use anything Ansible knows about the host at that moment: facts g
 
 `when` takes a **raw Jinja2 expression**. Don't wrap it in `{{ }}`: Ansible already treats the whole value as an expression. When a task's condition is false, the output shows `skipping: [host]`, and the recap's `skipped` count goes up.
 
+Conditions can use anything Ansible knows about the host at that moment: facts gathered at the start of the play, inventory and play variables, magic variables such as `group_names`, and results registered by earlier tasks. They can't see the future, so a condition on a registered result must come after the task that registers it. If the variable might not exist on some hosts, test it with `is defined` first, or give it a fallback with `default()`, so the condition doesn't fail with an undefined-variable error.
+
 ## Conditions must be real booleans
 
-
-The stricter rule catches real bugs. Under older versions, `when: enable_tls` with `enable_tls: "false"` was a non-empty string, so it counted as true and the task ran, which is the opposite of what anyone meant. Now Ansible refuses to guess and tells you exactly which file, line and column holds the condition. When you upgrade old playbooks, run them in check mode first and fix each conditional error as it appears.
 Since ansible-core 2.19, a condition must produce a real `true` or `false`. A string, a number or a list is an error:
 
 ```text
@@ -37,6 +35,8 @@ So test values explicitly:
 
 The `bool` filter turns `"true"`, `"yes"`, `"1"` and similar strings into a real boolean, which matters for values passed with `-e key=value`, which are always strings.
 
+The stricter rule catches real bugs. Under older versions, `when: enable_tls` with `enable_tls: "false"` was a non-empty string, so it counted as true and the task ran, which is the opposite of what anyone meant. Now Ansible refuses to guess and tells you exactly which file, line and column holds the condition. When you upgrade old playbooks, run them in check mode first and fix each conditional error as it appears.
+
 ## Common conditions
 
 ```yaml
@@ -53,8 +53,6 @@ A condition that starts with a quote must be quoted as a whole for YAML, as in t
 
 ## Combining conditions
 
-
-`or` needs care in a list: each list item is joined with `and`, so put an `or` inside a single item, with parentheses when it sits next to other tests: `(env == 'staging') or (force_deploy | bool)`.
 Use `and`, `or`, `not` and parentheses, or give a **list**, where every condition must be true:
 
 ```yaml
@@ -65,6 +63,8 @@ when:
 ```
 
 Lists are easier to read and to change than long `and` chains.
+
+`or` needs care in a list: each list item is joined with `and`, so put an `or` inside a single item, with parentheses when it sits next to other tests: `(env == 'staging') or (force_deploy | bool)`.
 
 ## when on blocks and imports
 

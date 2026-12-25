@@ -4,8 +4,6 @@ Before a play's first task, Ansible runs the `setup` module on every host and st
 
 ## Reading facts
 
-
-Facts are gathered fresh for each host at the start of each play, so they describe the host as it is right now. If a task changes something that a fact reports, such as installing a package that adds a network interface, run `ansible.builtin.setup` again to refresh the facts before a later task relies on them. Facts also differ on containers: the kernel and some hardware facts describe the machine the containers share, not each container.
 Facts live in the `ansible_facts` dictionary, without the `ansible_` prefix:
 
 ```yaml
@@ -18,6 +16,8 @@ Facts live in the `ansible_facts` dictionary, without the `ansible_` prefix:
 ```
 
 Useful facts include `os_family` (`Debian`, `RedHat`), `distribution`, `distribution_major_version`, `default_ipv4.address`, `processor_vcpus`, `memtotal_mb`, `mounts` and `hostname`.
+
+Facts are gathered fresh for each host at the start of each play, so they describe the host as it is right now. If a task changes something that a fact reports, such as installing a package that adds a network interface, run `ansible.builtin.setup` again to refresh the facts before a later task relies on them. Facts also differ on containers: the kernel and some hardware facts describe the machine the containers share, not each container.
 
 ## The old names are going away
 
@@ -64,8 +64,6 @@ Or collect only some groups of facts with `gather_subset`, for example `['!all',
 
 ## Custom (local) facts
 
-
-Create the directory and file with Ansible itself, using the `file` and `copy` modules, and the facts are available from the next fact gathering, which can be an explicit `setup` task in the same play. An executable fact script must be marked executable and print valid JSON; a script that fails makes fact gathering report an error for that file.
 Put a file ending in `.fact` in `/etc/ansible/facts.d/` on a managed host. It can be INI or JSON, or an executable that prints JSON. The next time facts are gathered, its contents appear under `ansible_facts['ansible_local']`:
 
 ```ini
@@ -81,6 +79,8 @@ owner=team-web
 ```
 
 The first `app` is the file name, the second the INI section. Local facts are a simple way for a host to carry information that isn't in the inventory, such as a role written at build time.
+
+Create the directory and file with Ansible itself, using the `file` and `copy` modules, and the facts are available from the next fact gathering, which can be an explicit `setup` task in the same play. An executable fact script must be marked executable and print valid JSON; a script that fails makes fact gathering report an error for that file.
 
 ## set_fact is not a gathered fact
 

@@ -4,14 +4,14 @@ The first playbook most people write fails before Ansible runs a single task, wi
 
 ## Indentation is structure
 
-
-Most editors can help. Set your editor to insert two spaces when you press Tab, show whitespace, and use an extension that understands YAML, such as the Ansible extension in VS Code, which underlines bad indentation as you type. Ansible itself doesn't care whether you indent by two or four spaces, as long as items at the same level line up exactly; two is the common convention in Ansible projects and the one the linter expects.
 YAML uses indentation to show what belongs to what. Two rules:
 
 - **Spaces only, never tabs.** A tab is an error.
 - Each level is indented consistently. Ansible content uses **two spaces** per level by convention.
 
 Moving a line one level left or right changes its meaning: it now belongs to a different parent.
+
+Most editors can help. Set your editor to insert two spaces when you press Tab, show whitespace, and use an extension that understands YAML, such as the Ansible extension in VS Code, which underlines bad indentation as you type. Ansible itself doesn't care whether you indent by two or four spaces, as long as items at the same level line up exactly; two is the common convention in Ansible projects and the one the linter expects.
 
 ## Two building blocks
 
@@ -46,8 +46,6 @@ Read it from the outside in: a list of plays; each play a mapping with `hosts` a
 
 ## Types: strings, numbers and booleans
 
-
-Booleans deserve one more word. YAML 1.1, which Ansible's parser follows, accepts `yes`, `no`, `on` and `off` as booleans as well as `true` and `false`. Older playbooks are full of `yes`. Today's convention, and the linter's default rule, is to write `true` and `false` only, so a reader never has to wonder whether a value is a word or a switch. Version numbers are the other classic surprise: `version: 1.10` is the number one point one, so quote it as `"1.10"` whenever it's really a label.
 YAML guesses the type of an unquoted value:
 
 | You write | YAML reads |
@@ -60,6 +58,8 @@ YAML guesses the type of an unquoted value:
 | `version: "1.10"` | the string "1.10" |
 
 Use `true` and `false` for booleans (ansible-lint's `yaml[truthy]` rule flags `yes`, `no`, `on` and `off`). **Quote values that only look like numbers or booleans**: version numbers, octal-looking modes such as `"0644"`, postcodes, country codes.
+
+Booleans deserve one more word. YAML 1.1, which Ansible's parser follows, accepts `yes`, `no`, `on` and `off` as booleans as well as `true` and `false`. Older playbooks are full of `yes`. Today's convention, and the linter's default rule, is to write `true` and `false` only, so a reader never has to wonder whether a value is a word or a switch. Version numbers are the other classic surprise: `version: 1.10` is the number one point one, so quote it as `"1.10"` whenever it's really a label.
 
 ## Quoting rules you'll need
 
@@ -82,11 +82,11 @@ description: >
 
 ## Catching mistakes early
 
-
-When a playbook won't load, read the error from the bottom up. Ansible prints the file, the line and the column where the parser gave up, and usually shows the offending line with a caret under it. The real mistake is often a line or two above the one it points at: an unclosed quote, a missing colon, or a list item that's indented one space too far.
 - `ansible-playbook site.yml --syntax-check` parses the playbook without running it.
 - **yamllint** checks YAML style and structure; **ansible-lint** checks Ansible practice and includes YAML rules.
 - The **Ansible extension for VS Code** highlights errors as you type and completes module names and options.
+
+When a playbook won't load, read the error from the bottom up. Ansible prints the file, the line and the column where the parser gave up, and usually shows the offending line with a caret under it. The real mistake is often a line or two above the one it points at: an unclosed quote, a missing colon, or a list item that's indented one space too far.
 
 ## Try it
 

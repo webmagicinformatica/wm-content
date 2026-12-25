@@ -15,7 +15,7 @@
   ```
 
   The run ends with `failed=0` for all three hosts, and nginx is running on web1 and web2.
-- From the inventory lab you have a `greeting` variable in four places: `group_vars/all.yml`, `group_vars/prod.yml`, `group_vars/web.yml` and `host_vars/web1.yml`. Check with:
+- From the host_vars and group_vars lab you have a `greeting` variable in four places: `group_vars/all.yml`, `group_vars/prod.yml`, `group_vars/web.yml` and `host_vars/web1.yml`. Check with:
 
   ```bash
   grep -r greeting group_vars host_vars

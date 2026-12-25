@@ -4,8 +4,6 @@ Every task returns a **result**: a dictionary that says whether it changed or fa
 
 ## register
 
-
-One detail surprises people: a registered variable is set even when the task is skipped by a `when` condition. It then holds `skipped: true` and no `stdout`, so a later task that reads `result.stdout` fails with an undefined-attribute error. Guard such tasks with `when: result is not skipped`, or give a default with `result.stdout | default('')`.
 ```yaml
 - name: Check free disk space on /
   ansible.builtin.command: df --output=pcent /
@@ -19,13 +17,15 @@ One detail surprises people: a registered variable is set even when the task is 
 
 A `command` result includes `rc` (return code), `stdout`, `stderr`, `stdout_lines` (stdout split into a list), `cmd`, `start`, `end`, `delta`, `changed` and `failed`. Other modules return their own keys: `ansible-doc` lists them under RETURN VALUES. A registered variable belongs to the host that ran the task, and it exists even when the task was skipped, with `skipped: true`.
 
+One detail surprises people: a registered variable is set even when the task is skipped by a `when` condition. It then holds `skipped: true` and no `stdout`, so a later task that reads `result.stdout` fails with an undefined-attribute error. Guard such tasks with `when: result is not skipped`, or give a default with `result.stdout | default('')`.
+
 ## debug
 
-
-Debug output follows the callback's result format. With `result_format = yaml` in `ansible.cfg`, a registered result prints as indented YAML, which is far easier to scan than one long JSON line. While you develop, `var: disk` on the whole result is the quickest way to discover which keys a module returns; once you know, print only the key you need.
 - `var: disk.stdout_lines` prints one variable, by name, without braces.
 - `msg: "Use is {{ disk.stdout_lines[1] | trim }}"` prints a templated sentence.
 - `verbosity: 1` shows the task only when you run with `-v`, so you can leave helpful debug tasks in a playbook without cluttering normal runs.
+
+Debug output follows the callback's result format. With `result_format = yaml` in `ansible.cfg`, a registered result prints as indented YAML, which is far easier to scan than one long JSON line. While you develop, `var: disk` on the whole result is the quickest way to discover which keys a module returns; once you know, print only the key you need.
 
 ## Results from a loop
 
@@ -93,8 +93,6 @@ The tests are `is succeeded` (or `is success`), `is failed`, `is changed` and `i
 
 ## assert
 
-
-`that` accepts a single expression or a list; every item must be true. Each item is a raw Jinja2 expression, so write it without `{{ }}`, the same as `when`. Since ansible-core 2.19, every condition must produce a real boolean, so compare explicitly (`my_list | length > 0`) rather than relying on a non-empty string or list counting as true.
 `ansible.builtin.assert` stops the run for a host, with your message, when a condition is false:
 
 ```yaml
@@ -107,6 +105,8 @@ The tests are `is succeeded` (or `is success`), `is failed`, `is changed` and `i
 ```
 
 Put assertions near the top of a playbook to check assumptions before anything changes: the right OS, enough disk, a required variable set.
+
+`that` accepts a single expression or a list; every item must be true. Each item is a raw Jinja2 expression, so write it without `{{ }}`, the same as `when`. Since ansible-core 2.19, every condition must produce a real boolean, so compare explicitly (`my_list | length > 0`) rather than relying on a non-empty string or list counting as true.
 
 ## Try it
 

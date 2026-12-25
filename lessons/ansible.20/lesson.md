@@ -32,12 +32,12 @@ When you change a service's configuration, the service has to reload or restart 
 
 ## When handlers run
 
-
-Strictly, handlers run at the end of each section of a play: after `pre_tasks`, after `roles` and `tasks` together, and after `post_tasks`. In a play with only `tasks`, that means the end of the play. Because they're queued per host, a handler runs only on the hosts where a notifying task changed something: if only web2's configuration changed, only web2 reloads.
 - Handlers run **at the end of the play**, after all tasks, not straight after the task that notified them.
 - Each handler runs **once** per host, however many tasks notified it. Five changed config files mean one reload.
 - Handlers run in the order they're **defined** in `handlers:`, not the order they were notified.
 - A handler that is never notified never runs. In the output, a run with nothing to do shows no `RUNNING HANDLER` lines at all.
+
+Strictly, handlers run at the end of each section of a play: after `pre_tasks`, after `roles` and `tasks` together, and after `post_tasks`. In a play with only `tasks`, that means the end of the play. Because they're queued per host, a handler runs only on the hosts where a notifying task changed something: if only web2's configuration changed, only web2 reloads.
 
 ## Notifying several handlers, or by topic
 
@@ -85,9 +85,9 @@ Validate the configuration in the task that writes it (`validate:` on `template`
 
 ## Handlers in roles
 
+In a role, handlers live in `handlers/main.yml`. Tasks in the role notify them by name, and so can tasks in the play that uses the role.
 
 Handler names share one namespace across the play, so give them clear, specific names such as `Reload nginx` rather than `restart`. In a role you can also notify a handler with the role's name in front, such as `nginx : Reload nginx`, to say exactly which role's handler you mean.
-In a role, handlers live in `handlers/main.yml`. Tasks in the role notify them by name, and so can tasks in the play that uses the role.
 
 ## Try it
 
