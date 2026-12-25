@@ -78,6 +78,7 @@ kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
 kubectl apply -n argocd --server-side --force-conflicts \
   -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml
 kubectl wait -n argocd --for=condition=Available deployment --all --timeout=300s
+kubectl -n argocd rollout status statefulset/argocd-application-controller --timeout=300s
 kubectl apply -n argocd -f clusters/lab/root.yaml
 ```
 

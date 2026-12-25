@@ -182,9 +182,13 @@ Keep Argo CD and `podinfo-dev` for the next lab.
 
 **Rebuilding after a restart.** If `./scripts/cluster-up.sh` ever says it had to create the cluster again, the new cluster is empty. Rebuild it like this, in any later lab:
 
-1. Repeat steps 1, 2 and 4 of this lab: install the same Argo CD version, serve it over plain HTTP, start the port-forward and log in. A fresh install has a new initial admin password, so change it again.
-2. Bring the applications back from Git. Before lab 6.1, apply each Application file you have created so far, for example `kubectl apply -f argocd/podinfo-dev.yaml` (in this lab, recreate `podinfo-dev` as in step 5). From lab 6.1 on, apply only the root app, `kubectl apply -f bootstrap/root.yaml`, and redo the `argocd-cm` health setting from that lab.
-3. Sync any app that uses manual sync, such as production, by hand.
-4. Anything the labs installed or created by hand rather than from Git must be done again; later labs remind you where that applies (for example, the Sealed Secrets keys backup in lab 7.1).
+1. From lab 7.1 on, restore the Sealed Secrets key first, so the controller reuses it when Git installs it: `kubectl create namespace sealed-secrets` and `kubectl apply -f ~/sealing-key-backup.yaml`.
+2. Repeat steps 1, 2 and 4 of this lab: install the same Argo CD version, serve it over plain HTTP, start the port-forward and log in. A fresh install has a new initial admin password, so change it again.
+3. Restore the Argo CD settings you patched in by hand: the Application health check from lab 6.1, and, once you have them, each file in `platform/argocd/` from labs 8.1, 11.1 and 11.2, patched in exactly as those labs did (`kubectl -n argocd patch configmap <name> --type merge --patch-file <file>`). Set the local users' passwords again too.
+4. Bring the applications back from Git. Before lab 6.1, apply each Application file you have created so far, for example `kubectl apply -f argocd/podinfo-dev.yaml` (in this lab, recreate `podinfo-dev` as in step 5). From lab 6.1 on, apply only the root app: `kubectl apply -f bootstrap/root.yaml`.
+5. From lab 7.2 on, create the `vault-sim` namespace and its `orders-db` Secret again, as in step 3 of that lab.
+6. Sync any app that uses manual sync, such as production, by hand.
+
+From the capstone on, `bootstrap.sh` does most of this for you.
 
 Stop the Codespace when you take a break, and delete it only after the last lab. Everything here fits in the free monthly Codespaces allowance.

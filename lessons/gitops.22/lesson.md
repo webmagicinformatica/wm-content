@@ -37,6 +37,7 @@ A trigger is a condition on the Application, written as an expression, plus the 
 ```yaml
   trigger.on-sync-failed: |
     - when: app.status.operationState != nil and app.status.operationState.phase in ['Error', 'Failed']
+      oncePer: app.status.operationState?.syncResult?.revision
       send: [app-sync-failed]
   trigger.on-deployed: |
     - when: app.status.operationState != nil and app.status.operationState.phase in ['Succeeded'] and app.status.health.status == 'Healthy'

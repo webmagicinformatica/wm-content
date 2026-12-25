@@ -16,7 +16,7 @@ In a mature GitOps setup, almost all of this is **already in Git**: the root app
 
 ## argocd admin export and import
 
-For a full snapshot, the CLI can export every Argo CD object to one YAML file:
+For a snapshot, the CLI can export Argo CD's applications, ApplicationSets, projects, main settings ConfigMaps and Secrets to one YAML file. It leaves out `argocd-cmd-params-cm` and the notifications configuration, so keep those in Git:
 
 ```bash
 argocd admin export -n argocd > argocd-backup.yaml
@@ -74,7 +74,7 @@ A team runs Argo CD 3.4 and wants 3.6. They export to an encrypted store, read t
 ## Try it
 
 1. Run `argocd admin export -n argocd > backup.yaml` against a test installation and look at the kinds it contains.
-2. Delete the test cluster's Argo CD namespace, reinstall the same version with server-side apply, and run `argocd admin import -n argocd - < backup.yaml`.
+2. Make sure no Application carries `resources-finalizer.argocd.argoproj.io` (set `preserveResourcesOnDeletion: true` on ApplicationSets), or deleting the namespace deletes their workloads too. Then delete the test cluster's Argo CD namespace, reinstall the same version with server-side apply, and run `argocd admin import -n argocd - < backup.yaml`.
 3. Check that `argocd app list` shows every application.
 4. Open the upgrading page for your next minor version and list the items that affect you.
 5. Clean up: securely delete `backup.yaml`, because it contains secrets.
@@ -89,7 +89,7 @@ A team runs Argo CD 3.4 and wants 3.6. They export to an encrypted store, read t
 
 ## Key terms
 
-- **argocd admin export / import:** CLI commands that save and restore all Argo CD objects.
+- **argocd admin export / import:** CLI commands that save and restore Argo CD's applications, projects, core settings and Secrets.
 - **Bootstrap:** the first install of Argo CD and its root application on a new cluster.
 - **Upgrading page:** the documentation page listing changes between two minor versions.
 - **Server-side apply:** applying manifests through the API server, needed for large CRDs.

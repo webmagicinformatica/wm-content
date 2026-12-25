@@ -151,8 +151,6 @@ spec:
       name: "podinfo-fleet-{{.name}}"
       labels:
         fleet: podinfo
-      finalizers:
-        - resources-finalizer.argocd.argoproj.io
     spec:
       project: default
       source:
@@ -173,7 +171,7 @@ EOF
 
 - `matchExpressions` with `operator: Exists` matches any value of `env`. `matchLabels: {env: edge}` would match only one exact value.
 - `{{.name}}` and `{{.server}}` come from each cluster Secret. The label `fleet: podinfo` on each generated app lets you list them with `argocd app list -l fleet=podinfo`.
-- The finalizer `resources-finalizer.argocd.argoproj.io` makes deleting a generated app also delete what it deployed. Without it, removing an app would leave podinfo running on the cluster.
+- Generated apps get the finalizer `resources-finalizer.argocd.argoproj.io` automatically, so deleting one also deletes what it deployed. (`kubectl -n argocd get application podinfo-fleet-in-cluster -o jsonpath='{.metadata.finalizers}'` shows it.)
 - The ApplicationSet has no `syncPolicy`, so it uses the default policy, which creates, updates **and deletes** generated apps to match the generator.
 
 ```bash

@@ -266,10 +266,6 @@ Where would it really go? Into a place built for secrets, separate from the clus
 
 ## Clean up
 
-Delete the local key backup when you finish; it is a lab key, and the capstone takes a fresh backup when it needs one:
-
-```bash
-rm ~/sealing-key-backup.yaml
-```
+Keep `~/sealing-key-backup.yaml`. If your cluster ever has to be created again (see "Rebuilding after a restart" in lab 2.1), it is the only way to decrypt the SealedSecret in Git. Your home directory survives a Codespace stop. The capstone replaces the backup with a fresh one and deletes it at the end.
 
 Keep the controller, the SealedSecret and the podinfo change for the next labs. Keep the kind cluster and Argo CD for the next lab. Stop the Codespace when you take a break (after a restart, run `./scripts/cluster-up.sh`; if it had to create the cluster again, follow "Rebuilding after a restart" in lab 2.1); delete it only after the last lab. Everything here fits in the free monthly Codespaces allowance.

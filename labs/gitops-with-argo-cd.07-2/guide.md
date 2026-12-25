@@ -309,4 +309,4 @@ The ExternalSecret is back to `SecretSynced` and `True`, and the app is `Synced`
 
 ## Clean up
 
-Leave ESO, the store and the ExternalSecret in place for now. Delete the `vault-sim` namespace when you finish the course; the capstone lab tells you when. Keep the kind cluster and Argo CD for the next lab. Stop the Codespace when you take a break (after a restart, run `./scripts/cluster-up.sh`; if it had to create the cluster again, follow "Rebuilding after a restart" in lab 2.1); delete it only after the last lab. Everything here fits in the free monthly Codespaces allowance.
+Leave ESO, the store and the ExternalSecret in place for now. The capstone removes the simulator from Git, and the `vault-sim` namespace goes when you delete the cluster in that lab. Keep the kind cluster and Argo CD for the next lab. Stop the Codespace when you take a break (after a restart, run `./scripts/cluster-up.sh`; if it had to create the cluster again, follow "Rebuilding after a restart" in lab 2.1); delete it only after the last lab. Everything here fits in the free monthly Codespaces allowance.

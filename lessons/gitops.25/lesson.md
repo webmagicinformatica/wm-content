@@ -49,7 +49,7 @@ The sync works, then the app is OutOfSync again. Something in the cluster change
 ## Sync fails
 
 - **Invalid manifest:** the message names the resource and the API error.
-- **A missing CRD or namespace:** order resources with **sync waves**, use the `CreateNamespace=true` sync option, or add `SkipDryRunOnMissingResource=true` to resources whose CRD is created in the same sync.
+- **A missing CRD or namespace:** order resources with **sync waves**, use the `CreateNamespace=true` sync option, or add `SkipDryRunOnMissingResource=true` to custom resources whose CRD is installed by another app or an operator. When the CRD is in the same sync, Argo CD orders it first by itself.
 - **RBAC refusals:** the AppProject doesn't allow that kind or destination, or (with impersonation) the service account lacks permission.
 - **A failed hook:** look at the hook Job's logs.
 
