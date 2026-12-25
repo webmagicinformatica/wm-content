@@ -19,7 +19,7 @@ pip3 install --user --quiet numpy
 python3 -c "import numpy; print('numpy', numpy.__version__)"
 ```
 
-You see `numpy` and a version number, such as `numpy 2.3.1`.
+You see `numpy` and a version number, such as `numpy 2.0.2`.
 
 ## Step 2: Create the experiment
 
@@ -55,7 +55,7 @@ What the script does:
 ## Step 3: Run it and read the results
 
 ```bash
-python3 -W ignore fit.py
+python3 fit.py
 ```
 
 You see a table like this (the last number can differ on your machine, but it will be very large):
@@ -72,8 +72,6 @@ Read each row:
 1. **Degree 1, underfitting.** The error is high on **both** training and test data. A straight line is too simple to follow a wave: the model has **high bias**. Adding more data won't help; the model needs more capacity or better features.
 2. **Degree 3, a good fit.** The error is low on both sets, and the test error is about as low as the training error. The model learned the pattern, not the noise. This is the one you would deploy.
 3. **Degree 11, overfitting.** The training error is `0.000`: the model memorised every training point, noise included. But on new data the error explodes. The model has **high variance**: it changes wildly with small changes in the data. A perfect training score is a warning sign, not a success.
-
-The `-W ignore` option hides a warning NumPy prints for degree 11, which is itself a hint that the model is too complex for 12 points.
 
 ## Step 4: Try one change
 

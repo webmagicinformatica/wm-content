@@ -1,6 +1,6 @@
 # Lab: Document a model with a SageMaker model card and read an AWS AI Service Card
 
-**Goal:** Practise AI transparency. Create a **model card** in Amazon SageMaker AI for the loan-approval model from the bias lab: its purpose, intended uses, risk rating, known limits and ethical considerations. Move it through review statuses and see its versions. Then read an **AWS AI Service Card**, AWS's own documentation of a service's intended uses and limits, and compare the two.
+**Goal:** Practise AI transparency. Create a **model card** in Amazon SageMaker AI for the loan-approval model from the bias lab: its purpose, intended uses, risk rating, known limits and ethical considerations. Edit it to create a new version, move it through review statuses and see its history. Then read an **AWS AI Service Card**, AWS's own documentation of a service's intended uses and limits, and compare the two.
 
 **Where and cost:** Your own AWS account, in AWS CloudShell and the SageMaker AI console, in US East (N. Virginia) `us-east-1`. The lab takes about 15 minutes. SageMaker model cards are free, and nothing else is created, so the lab costs nothing.
 
@@ -61,7 +61,17 @@ Output: the card's ARN, then `loan-screening-model  Draft  1`.
 
 ## Step 4: Send it for review and see the versions
 
-A model card has a status that follows your review process: **Draft**, **Pending review**, **Approved** and **Archived**. Each update creates a new version, so the history is kept:
+A model card has a status that follows your review process: **Draft**, **Pending review**, **Approved** and **Archived**. Edits to the **content** create a new version, so the history is kept; changing only the **status** doesn't. Content and status are changed in separate calls.
+
+First, the author adds a sentence to the caveats after a colleague's comment, and saves the change as version 2:
+
+```bash
+sed -i 's/without human review."/without human review. Do not use it for applicants under 21, who are missing from the training data."/' card.json
+aws sagemaker update-model-card --model-card-name loan-screening-model --content file://card.json \
+  --query ModelCardArn --output text > /dev/null
+```
+
+Then the card goes for review and is approved:
 
 ```bash
 aws sagemaker update-model-card --model-card-name loan-screening-model --model-card-status PendingReview \
@@ -72,7 +82,7 @@ aws sagemaker list-model-card-versions --model-card-name loan-screening-model \
   --query 'ModelCardVersionSummaryList[].[ModelCardVersion, ModelCardStatus]' --output text
 ```
 
-You see three versions: `1 Draft`, `2 PendingReview` and `3 Approved`. Refresh the console page: the card shows **Approved**. In a real team, the reviewer is someone other than the author, and IAM permissions decide who may approve.
+You see two versions: version 1, and version 2 with the status `Approved`. The two status changes didn't add versions; the content edit did. Refresh the console page: the card shows **Approved**. In a real team, the reviewer is someone other than the author, and IAM permissions decide who may approve.
 
 ## Step 5: Read an AWS AI Service Card
 
@@ -96,7 +106,7 @@ A good answer: the AI Service Card tells you how AWS built and tested its servic
 
 ## Check your work
 
-- `list-model-card-versions` shows versions 1 to 3, ending with `Approved`.
+- `list-model-card-versions` shows two versions, the latest one `Approved`.
 - The console shows the card with the risk rating **High** and your ethical considerations.
 - You noted an intended use, a limitation and a best practice from an AI Service Card.
 
@@ -110,6 +120,7 @@ rm -f card.json
 ## Troubleshooting
 
 - **`ValidationException` on `create-model-card`**: the content didn't match the model card schema; check `card.json` is exactly as in Step 1 (keys are lower case with underscores).
-- **`ConflictException` or a status error on `update-model-card`**: run the two updates in order, Draft to PendingReview to Approved.
-- **`delete-model-card` fails because the card is approved**: if the console offers it, change the status to **Archived** first, then delete. Otherwise run `aws sagemaker update-model-card --model-card-name loan-screening-model --model-card-status Archived` and try again.
+- **`ValidationException` on `update-model-card`**: send the content and the status in separate calls, as above.
+- **`sed` changed nothing**: check `card.json` with `cat card.json`; edit the caveats line with `nano card.json` instead.
+- **You want to keep a card but stop changes to it**: set its status to **Archived**, which means no more updates should be made.
 - **You can't find Model cards in the console**: the CLI commands do everything in this lab; the console step is only for looking.

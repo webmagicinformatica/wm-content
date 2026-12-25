@@ -1,6 +1,6 @@
 # Lab: Turn text into embeddings and find similar meanings
 
-**Goal:** Use the Amazon Titan Text Embeddings V2 model to turn sentences into **embeddings** (lists of numbers that capture meaning). Compare the sentences with **cosine similarity**, then build a five-line **semantic search** that finds the right help-desk answer even when the question shares no words with it. This is the core of vector search and RAG.
+**Goal:** Use the Amazon Titan Text Embeddings V2 model to turn sentences into **embeddings** (lists of numbers that capture meaning). Compare the sentences with **cosine similarity**, then build a small **semantic search** over five answers that finds the right help-desk answer even when the question shares no words with it. This is the core of vector search and RAG.
 
 **Where and cost:** Your own AWS account, in AWS CloudShell in the console, in US East (N. Virginia) `us-east-1`. The lab takes about 15 minutes. Titan Text Embeddings V2 costs US$0.00002 per 1,000 input tokens: the whole lab sends a few hundred tokens, far less than a cent, taken from your credits.
 
@@ -90,7 +90,7 @@ best = sorted(index, key=lambda item: similarity(q, item[1]), reverse=True)
 for a, v in best[:2]:
     print(f"{similarity(q, v):.2f}  {a}")
 EOF
-python3 search.py "I can't get into my account, I don't remember the secret word"
+python3 search.py "I can't log in, I don't remember the secret word"
 python3 search.py "working from home, can't reach the internal network"
 python3 search.py "I want some days off in August"
 ```

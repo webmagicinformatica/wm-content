@@ -66,7 +66,7 @@ if __name__ == "__main__":
     for name, answer in [
         ("correct  ", "Your refund is paid within 5 working days of the item reaching our warehouse."),
         ("made up  ", "Your refund is paid within 24 hours, and we add a 10% voucher for the delay."),
-        ("off topic", "Our warehouse is open Monday to Friday and ships most orders the same day."),
+        ("off topic", "Sale items can be exchanged but not refunded."),
     ]:
         action, scores, shown = check(answer)
         print(f"{name}  {action:21}  {scores}\n           the user sees: {shown}")
@@ -79,7 +79,7 @@ You see something like this (the scores vary a little):
 
 - **correct**: `NONE`, with high GROUNDING and RELEVANCE scores (around 0.9). The user sees the answer.
 - **made up**: `GUARDRAIL_INTERVENED`, with a **low GROUNDING** score. "24 hours" and the voucher aren't in the policy. The user sees "Sorry, I can't confirm that from our documents."
-- **off topic**: `GUARDRAIL_INTERVENED`, with a **low RELEVANCE** score. The statement might be true, but it doesn't answer the question.
+- **off topic**: `GUARDRAIL_INTERVENED`, with a **low RELEVANCE** score. The statement is true, it's in the source, so GROUNDING is high, but it doesn't answer the question.
 
 ## Step 3: Check a real model answer
 
@@ -94,7 +94,7 @@ for q in ["How long does it take to get my money back after I return something?"
           "Do you offer free shipping to Canada?"]:
     ground.QUESTION = q
     r = ground.rt.converse(
-        modelId="us.amazon.nova-micro-v1:0",
+        modelId="amazon.nova-micro-v1:0",
         messages=[{"role": "user", "content": [{"text": f"Policy: {ground.SOURCE}\n\nAnswer in one sentence: {q}"}]}],
         inferenceConfig={"maxTokens": 80, "temperature": 0})
     answer = r["output"]["message"]["content"][0]["text"].strip()
@@ -129,6 +129,6 @@ rm -rf __pycache__
 ## Troubleshooting
 
 - **`KeyError: 'GR'`**: run `export GR=$(aws bedrock list-guardrails --query "guardrails[?name=='aif-grounding'].id" --output text)` and try again.
-- **`AccessDeniedException` or `ValidationException` for the model in Step 3**: open **Amazon Bedrock > Model catalog** and check you can use **Amazon Nova Micro**. If the cross-Region profile `us.amazon.nova-micro-v1:0` isn't available, use `us.amazon.nova-lite-v1:0`.
+- **`AccessDeniedException` or `ValidationException` for the model in Step 3**: open **Amazon Bedrock > Model catalog** and check you can use **Amazon Nova Micro**. If the model ID `amazon.nova-micro-v1:0` gives a `ValidationException` about on-demand throughput, use the cross-Region inference profile `us.amazon.nova-micro-v1:0` instead.
 - **The made-up answer passes**: scores vary a little; a threshold of 0.75 normally blocks it. Read its GROUNDING score: a stricter threshold would block it, at the cost of blocking more correct paraphrases.
 - **`ConflictException` on `create-guardrail`**: a guardrail named `aif-grounding` already exists from an earlier try; delete it with the clean-up commands and start again.
