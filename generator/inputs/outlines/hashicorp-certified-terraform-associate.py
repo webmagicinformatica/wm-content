@@ -594,7 +594,7 @@ OUTLINE = {
         ],
         "seo_title": "Terraform Associate (004) Exam Prep: Course, Labs and Practice Tests",
         "seo_description": "Pass HashiCorp Terraform Associate (004): all eight objectives, 16 hands-on labs on Terraform 1.12 in a Codespace, HCP Terraform labs, quizzes and practice exams.",
-        "tools": ["Terraform", "HCP Terraform", "HashiCorp Vault", "Docker", "SeaweedFS", "Git", "GitHub", "GitHub Codespaces"],
+        "tools": ["Terraform", "HCP Terraform", "HashiCorp Vault", "Docker", "Git", "GitHub", "GitHub Codespaces"],
     },
     "sections": S,
     "notes": [
