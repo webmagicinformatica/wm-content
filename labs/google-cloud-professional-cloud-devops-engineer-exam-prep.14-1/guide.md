@@ -99,10 +99,11 @@ gcloud storage rm --recursive gs://${PROJECT_ID}_cloudbuild
 
 Delete any other bucket from the list whose name contains `clouddeploy` or `deploy-artifacts` the same way. `--recursive` removes every object version, then the bucket.
 
-If the Spot VM from the cost lab is still there, delete it (a "not found" error means it is already gone):
+If the Spot VM from the cost lab is still there, delete it (if it is already gone, the second line does nothing):
 
 ```bash
-gcloud compute instances delete spot-worker --zone=us-central1-a --quiet
+SPOT_ZONE=$(gcloud compute instances list --filter="name=spot-worker" --format="value(zone.basename())")
+[ -n "$SPOT_ZONE" ] && gcloud compute instances delete spot-worker --zone=$SPOT_ZONE --quiet
 ```
 
 ## 5. Service accounts and settings
