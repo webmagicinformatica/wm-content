@@ -62,7 +62,7 @@ Choose **Tempo** when you use Grafana and want cheap object storage. Choose **Ja
 
 ## Worked example: following spans into Tempo
 
-1. A Collector exports traces with the `otlp` exporter to `tempo:4317`.
+1. A Collector exports traces with the `otlp_grpc` exporter to `tempo:4317`.
 2. Tempo, in monolithic mode with local storage, groups spans by trace id and writes them as Parquet blocks.
 3. In Grafana Explore, you choose the Tempo data source, search for service `checkout` with status error in the last hour, and open one trace's waterfall.
 4. In a second lane, the same Collector also exports to a Jaeger v2 instance; in the Jaeger UI you pick service `checkout` and find the same trace by its id.

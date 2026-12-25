@@ -70,12 +70,15 @@ If you standardize on OpenTelemetry:
 - applications send **OTLP logs** to a Collector, using a logs bridge from their logging library; or
 - the Collector's **`filelog` receiver** reads log files, for example container log files on the node.
 
-The Collector then exports to **Loki's native OTLP endpoint** with the `otlphttp` exporter:
+The Collector then exports to **Loki's native OTLP endpoint** with the `otlp_http` exporter, batching in its sending queue:
 
 ```yaml
 exporters:
-  otlphttp/loki:
+  otlp_http/loki:
     endpoint: http://loki:3100/otlp
+    sending_queue:
+      batch:
+        flush_timeout: 5s
 ```
 
 Loki maps well-known resource attributes such as `service.name` to labels and stores the rest as structured metadata.

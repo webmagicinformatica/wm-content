@@ -1,6 +1,6 @@
 # Lab: Add manual spans, attributes and metrics with the SDK
 
-**Goal**: add what zero-code instrumentation can't know: a `reserve_stock` span with the item as an attribute, an event, a recorded exception and an error status when stock runs out, and an OpenTelemetry counter of orders. Then find all of it in the Collector's output.
+**Goal**: add what zero-code instrumentation can't know: a `reserve_stock` span with the item as an attribute, an event, a recorded exception and an error status when stock runs out, and an OpenTelemetry counter of items sold. Then find all of it in the Collector's output.
 
 **Where and cost**: the `obs-lab` stack in your Codespace or on your computer. About 30 minutes. No cost within the free hours.
 
@@ -48,7 +48,7 @@ INFLIGHT = Gauge("shop_inflight_requests", "Requests being handled right now", [
 
 tracer = trace.get_tracer("shop.app")
 meter = metrics.get_meter("shop.app")
-OTEL_ORDERS = meter.create_counter("shop.orders", unit="{order}", description="Orders created")
+ITEMS_SOLD = meter.create_counter("shop.items.sold", unit="{item}", description="Items sold")
 
 
 class JsonFormatter(logging.Formatter):
@@ -116,7 +116,7 @@ def checkout():
     if r.status_code != 200 or maybe_slow_or_fail():
         return jsonify(error="checkout failed", item=item), 500
     ORDERS.labels(item).inc()
-    OTEL_ORDERS.add(1, {"shop.item": item})
+    ITEMS_SOLD.add(1, {"shop.item": item})
     return jsonify(order="created", item=item)
 
 
@@ -147,7 +147,7 @@ What changed:
 - `span.set_attribute("shop.item", item)` adds the business detail that makes the span searchable later. Your own attributes get your own prefix (`shop.`), never a semantic convention name with a different meaning.
 - `span.add_event("stock checked")` records a timestamped moment inside the span.
 - When the reservation fails, `span.record_exception(error)` adds an `exception` event with the type and message, and `span.set_status(Status(StatusCode.ERROR, "out of stock"))` marks the span as failed. Without a status, an unhandled-looking failure would show as `Unset`.
-- `meter.create_counter("shop.orders", unit="{order}", ...)` creates an OpenTelemetry counter; `OTEL_ORDERS.add(1, {"shop.item": item})` counts an order with an attribute. Attributes on metrics are dimensions, like Prometheus labels, so keep their values few.
+- `meter.create_counter("shop.items.sold", unit="{item}", ...)` creates an OpenTelemetry counter; `ITEMS_SOLD.add(1, {"shop.item": item})` counts an item sold, with an attribute. It counts the same thing as the Prometheus counter `shop_orders_total`, under a different name so the two don't collide when both reach Prometheus later. Attributes on metrics are dimensions, like Prometheus labels, so keep their values few.
 
 ## Step 2: Export metrics too
 
@@ -282,7 +282,7 @@ It shows `Status message : out of stock`, the attribute `shop.item`, and two eve
 ## Step 4: Find your metric
 
 ```bash
-docker compose logs otel-collector --no-log-prefix --since 20s | grep -A12 'Name: shop.orders' | head -n 14
+docker compose logs otel-collector --no-log-prefix --since 20s | grep -A12 'Name: shop.items.sold' | head -n 14
 ```
 
 You see `DataType: Sum`, `IsMonotonic: true` (a counter only goes up), `AggregationTemporality: Cumulative` (each value is the total since the start, which is what Prometheus expects) and one data point per `shop.item` value. The data point may also carry an **exemplar**: a trace id from a request that added to it. Exemplars link metrics to traces, which you use later in Grafana.
@@ -293,13 +293,13 @@ List every metric the Collector received:
 docker compose logs otel-collector --no-log-prefix --since 20s | grep -E '^ +-> Name: ' | sort | uniq -c
 ```
 
-Besides `shop.orders`, the instrumentations produce `http.server.request.duration`, `http.server.active_requests` and `http.client.request.duration`, named by the semantic conventions. (The list also contains the event names `stock checked` and `exception`, because the same `-> Name:` pattern appears in span events.)
+Besides `shop.items.sold`, the instrumentations produce `http.server.request.duration`, `http.server.active_requests` and `http.client.request.duration`, named by the semantic conventions. (The list also contains the event names `stock checked` and `exception`, because the same `-> Name:` pattern appears in span events.)
 
 ## Check your work
 
 - The Collector's output shows a `reserve_stock` span as a child of the `GET /reserve` span, with the `shop.item` attribute and the `stock checked` event.
 - A failed `reserve_stock` span has `Status code : Error` and an `exception` event.
-- The `shop.orders` metric arrives with a `shop.item` attribute.
+- The `shop.items.sold` metric arrives with a `shop.item` attribute.
 
 ## Clean up
 

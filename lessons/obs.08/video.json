@@ -70,7 +70,7 @@
         "id": "c2",
         "scene": "components",
         "emo": "calm",
-        "text": "Processors change data in flight, such as the memory limiter, batch, filter and transform. They are the weighing and relabelling."
+        "text": "Processors change data in flight, such as the memory limiter, filter and transform. They are the weighing and relabelling."
       },
       {
         "id": "c3",
@@ -89,9 +89,9 @@
         "id": "c5",
         "scene": "components",
         "emo": "calm",
-        "text": "To run two components of the same type, add a name after a slash, such as otlp slash tempo and otlp slash jaeger.",
-        "cap": "To run two components of the same type, add a name after a slash, such as otlp/tempo and otlp/jaeger.",
-        "say": "To run two components of the same type, add a name after a slash, such as O T L P slash tempo and O T L P slash jaeger."
+        "text": "To run two components of the same type, add a name after a slash, such as otlp underscore grpc slash tempo. Older configs call these exporters otlp and otlphttp; those names still work but log a warning.",
+        "cap": "To run two components of the same type, add a name after a slash, such as otlp_grpc/tempo. Older configs call these exporters otlp and otlphttp; those names still work but log a warning.",
+        "say": "To run two components of the same type, add a name after a slash, such as O T L P underscore G R P C slash tempo. Older configs call these exporters O T L P and O T L P H T T P; those names still work but log a warning."
       },
       {
         "id": "p1",
@@ -103,8 +103,8 @@
         "id": "p2",
         "scene": "pipelines",
         "emo": "calm",
-        "text": "The traces pipeline takes OTLP in, runs the memory limiter, then batch, and exports to Tempo and to the span metrics connector.",
-        "say": "The traces pipeline takes O T L P in, runs the memory limiter, then batch, and exports to Tempo and to the span metrics connector."
+        "text": "The traces pipeline takes OTLP in, runs the memory limiter, and exports to Tempo and to the span metrics connector. The Tempo exporter batches spans in its own sending queue.",
+        "say": "The traces pipeline takes O T L P in, runs the memory limiter, and exports to Tempo and to the span metrics connector. The Tempo exporter batches spans in its own sending queue."
       },
       {
         "id": "p3",
@@ -116,8 +116,8 @@
         "id": "p4",
         "scene": "pipelines",
         "emo": "calm",
-        "text": "And the logs pipeline sends logs to Loki's OTLP endpoint. Processors always run in the order you list them, so the memory limiter comes first and batch comes last.",
-        "say": "And the logs pipeline sends logs to Loki's O T L P endpoint. Processors always run in the order you list them, so the memory limiter comes first and batch comes last."
+        "text": "And the logs pipeline sends logs to Loki's OTLP endpoint. Processors run in the order you list them, with the memory limiter first, and batching happens afterwards, in each exporter.",
+        "say": "And the logs pipeline sends logs to Loki's O T L P endpoint. Processors run in the order you list them, with the memory limiter first, and batching happens afterwards, in each exporter."
       },
       {
         "id": "d1",
@@ -260,10 +260,10 @@
         "title": "Collector components",
         "items": [
           "**Receivers**: otlp, prometheus, filelog",
-          "**Processors**: memory_limiter, batch, filter",
-          "**Exporters**: otlp, otlphttp, debug",
+          "**Processors**: memory_limiter, filter, transform",
+          "**Exporters**: otlp_grpc, otlp_http, debug",
           "**Connectors** and **extensions**",
-          "Two of a kind: `otlp/tempo`"
+          "Two of a kind: `otlp_grpc/tempo`"
         ],
         "cues": [
           {
@@ -299,9 +299,10 @@
         "title": "The service section",
         "items": [
           "Unlisted = **does nothing**",
-          "Processors run **in order**"
+          "Processors run **in order**",
+          "Exporters **batch** in their queue"
         ],
-        "code": "service:\n  pipelines:\n    traces:\n      receivers: [otlp]\n      processors: [memory_limiter, batch]\n      exporters: [otlp/tempo, spanmetrics]\n\n    metrics:\n      receivers: [otlp, spanmetrics]\n      processors: [memory_limiter, batch]\n      exporters: [prometheusremotewrite]\n\n    logs:\n      receivers: [otlp]\n      processors: [memory_limiter, batch]\n      exporters: [otlphttp/loki]",
+        "code": "exporters:\n  otlp_grpc/tempo:\n    endpoint: tempo:4317\n    tls:\n      insecure: true\n    sending_queue:\n      batch:\n        flush_timeout: 5s\n\nservice:\n  pipelines:\n    traces:\n      receivers: [otlp]\n      processors: [memory_limiter]\n      exporters: [otlp_grpc/tempo, spanmetrics]\n\n    metrics:\n      receivers: [otlp, spanmetrics]\n      processors: [memory_limiter]\n      exporters: [prometheusremotewrite]\n\n    logs:\n      receivers: [otlp]\n      processors: [memory_limiter]\n      exporters: [otlp_http/loki]",
         "language": "yaml",
         "cues": [
           {
@@ -427,7 +428,7 @@
         "items": [
           "Filters only work on logs",
           "It isn't listed in any pipeline",
-          "The batch processor removes it",
+          "The memory limiter blocks it",
           "Filters need a connector"
         ],
         "answer": "B",

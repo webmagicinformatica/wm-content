@@ -42,7 +42,7 @@ Jaeger 2.23, Thanos 0.42, kube-prometheus-stack chart 96.
 | `obs.06` | Instrumenting a service with the OpenTelemetry SDK: spans, attributes and metrics | 7 |
 | `obs.07` | Zero-code instrumentation: language agents and eBPF with OBI | 6 |
 | `obs.08` | The OpenTelemetry Collector: receivers, processors, exporters and pipelines | 7 |
-| `obs.09` | Collector processors in practice: memory_limiter, batch, filter and transform with OTTL | 7 |
+| `obs.09` | Collector processors in practice: memory_limiter, filter, transform with OTTL, and batching | 7 |
 | `obs.10` | Collector deployment and sampling: agent and gateway, head and tail sampling | 7 |
 | `obs.11` | OpenTelemetry and Prometheus together: OTLP ingestion, metric names and resource attributes | 7 |
 | `obs.12` | Trace backends: Grafana Tempo and Jaeger | 6 |

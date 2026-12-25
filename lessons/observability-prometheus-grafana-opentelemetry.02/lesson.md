@@ -20,7 +20,7 @@ Imagine a team hands you two services, shop and inventory, and says: "These go t
 ### Pipelines and storage
 
 - [ ] One **OpenTelemetry Collector** with **one pipeline per signal**: traces to Tempo, metrics to Prometheus, logs to Loki.
-- [ ] The Collector's processors start with `memory_limiter` and end with `batch`.
+- [ ] The Collector's processors start with `memory_limiter`, and exporters batch in their sending queue.
 - [ ] **Prometheus**, **Grafana Loki** and **Grafana Tempo** run from pinned images.
 
 ### Grafana, provisioned from files

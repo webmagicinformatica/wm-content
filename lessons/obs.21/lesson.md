@@ -71,7 +71,7 @@ If you would rather not run the storage yourself, the same remote write protocol
 
 1. Read the remote write tuning page of the Prometheus documentation and note what `max_shards` and `capacity` do.
 2. Read the architecture pages of Thanos and Grafana Mimir and draw each one's write and read paths.
-3. Start Prometheus in agent mode to see the difference: `docker run --rm -p 9090:9090 prom/prometheus:v3.17.0 --agent --config.file=/etc/prometheus/prometheus.yml`, open the UI and note that querying is not available.
+3. Start Prometheus in agent mode to see the difference. Agent mode refuses rule files and alerting settings, so give it a small config: save a file `agent.yml` with a `global:` block (`scrape_interval: 15s`) and one scrape job for `localhost:9090`, then run `docker run --rm -p 9090:9090 -v "$(pwd)/agent.yml:/etc/prometheus/agent.yml" prom/prometheus:v3.17.0 --agent --config.file=/etc/prometheus/agent.yml`. The log says `Starting Prometheus Agent`; open the UI and note that there is no query page.
 4. Clean up: stop the container with Ctrl+C.
 
 ## Common mistakes

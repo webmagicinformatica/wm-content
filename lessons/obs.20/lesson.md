@@ -45,14 +45,20 @@ spec:
           http:
             endpoint: 0.0.0.0:4318
     processors:
-      batch: {}
+      memory_limiter:
+        check_interval: 1s
+        limit_percentage: 80
+        spike_limit_percentage: 20
     exporters:
-      debug: {}
+      debug:
+        sending_queue:
+          batch:
+            flush_timeout: 5s
     service:
       pipelines:
         traces:
           receivers: [otlp]
-          processors: [batch]
+          processors: [memory_limiter]
           exporters: [debug]
 ```
 

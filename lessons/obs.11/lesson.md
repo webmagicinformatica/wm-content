@@ -10,7 +10,7 @@ You instrument a checkout service with OpenTelemetry and create a counter called
 | **Remote write** | The Collector's `prometheusremotewrite` exporter pushes to Prometheus | Prometheus must run with `--web.enable-remote-write-receiver` |
 | **Native OTLP** | Prometheus 3 receives OTLP itself | Start with `--web.enable-otlp-receiver`; endpoint `/api/v1/otlp/v1/metrics` |
 
-With native OTLP, an SDK or Collector sends metrics straight to Prometheus. From a Collector, use the `otlphttp` exporter with `endpoint: http://prometheus:9090/api/v1/otlp`; it adds `/v1/metrics` itself. The Prometheus documentation also recommends allowing out-of-order samples for OTLP, because pushed data can arrive slightly late:
+With native OTLP, an SDK or Collector sends metrics straight to Prometheus. From a Collector, use the `otlp_http` exporter with `endpoint: http://prometheus:9090/api/v1/otlp`; it adds `/v1/metrics` itself. The Prometheus documentation also recommends allowing out-of-order samples for OTLP, because pushed data can arrive slightly late:
 
 ```yaml
 # prometheus.yml
@@ -59,7 +59,7 @@ OpenTelemetry **exponential histograms** map to Prometheus **native histograms**
 ## Worked example: one counter, end to end
 
 1. The checkout service creates `meter.create_counter("checkout.orders", unit="{order}")` with resource `service.name=checkout`, `service.instance.id=pod-7f9c`, `deployment.environment.name=production`.
-2. It sends OTLP to a Collector, which exports with `otlphttp` to `http://prometheus:9090/api/v1/otlp`.
+2. It sends OTLP to a Collector, which exports with `otlp_http` to `http://prometheus:9090/api/v1/otlp`.
 3. Prometheus, started with `--web.enable-otlp-receiver` and the configuration above, stores:
 
 ```text

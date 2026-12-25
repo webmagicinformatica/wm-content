@@ -16,12 +16,14 @@ Think of it as a sorting office: parcels come in at the receiving dock, get weig
 | Kind | What it does | Examples |
 |---|---|---|
 | **Receivers** | Get data in, by listening or by pulling | `otlp`, `prometheus` (scrapes `/metrics`), `filelog` (reads log files), `hostmetrics` |
-| **Processors** | Change data in flight | `memory_limiter`, `batch`, `attributes`, `filter`, `transform` |
-| **Exporters** | Send data out | `otlp` (gRPC), `otlphttp`, `prometheus` (exposes a scrape endpoint), `prometheusremotewrite`, `debug` |
+| **Processors** | Change data in flight | `memory_limiter`, `attributes`, `filter`, `transform` |
+| **Exporters** | Send data out | `otlp_grpc`, `otlp_http`, `prometheus` (exposes a scrape endpoint), `prometheusremotewrite`, `debug` |
 | **Connectors** | Join pipelines: an exporter for one and a receiver for another | `spanmetrics` (traces to metrics), `count` |
 | **Extensions** | Things that are not about data flow | `health_check`, `pprof`, `zpages` |
 
-You can run several instances of one component type by giving each a name after a slash, such as `otlp/tempo` and `otlp/jaeger`.
+The OTLP exporters are now called `otlp_grpc` and `otlp_http`. Older configurations use `otlp` and `otlphttp` for them; those names are deprecated aliases that still work but log a warning. The receiver is still called `otlp`.
+
+You can run several instances of one component type by giving each a name after a slash, such as `otlp_grpc/tempo` and `otlp_grpc/jaeger`.
 
 ## The service section and pipelines
 
@@ -41,17 +43,22 @@ processors:
     check_interval: 1s
     limit_percentage: 80
     spike_limit_percentage: 20
-  batch:
 
 exporters:
-  otlp/tempo:
+  otlp_grpc/tempo:
     endpoint: tempo:4317
     tls:
       insecure: true
+    sending_queue:
+      batch:
+        flush_timeout: 5s
   prometheusremotewrite:
     endpoint: http://prometheus:9090/api/v1/write
-  otlphttp/loki:
+  otlp_http/loki:
     endpoint: http://loki:3100/otlp
+    sending_queue:
+      batch:
+        flush_timeout: 5s
   debug:
     verbosity: detailed
 
@@ -66,21 +73,22 @@ service:
   pipelines:
     traces:
       receivers: [otlp]
-      processors: [memory_limiter, batch]
-      exporters: [otlp/tempo, spanmetrics]
+      processors: [memory_limiter]
+      exporters: [otlp_grpc/tempo, spanmetrics]
     metrics:
       receivers: [otlp, spanmetrics]
-      processors: [memory_limiter, batch]
+      processors: [memory_limiter]
       exporters: [prometheusremotewrite]
     logs:
       receivers: [otlp]
-      processors: [memory_limiter, batch]
-      exporters: [otlphttp/loki, debug]
+      processors: [memory_limiter]
+      exporters: [otlp_http/loki, debug]
 ```
 
 Rules to remember:
 
-- **Processors run in the order listed.** Order matters: the memory limiter goes first and batch goes last.
+- **Processors run in the order listed.** Order matters: `memory_limiter` goes first, then processors that drop or change data.
+- **Batching happens in the exporter**, in its `sending_queue`, after the processors. The old `batch` processor is deprecated and logs a warning at start-up.
 - A receiver can feed several pipelines, and a pipeline can have several exporters, which each get a copy.
 - The `spanmetrics` connector is an exporter in the traces pipeline and a receiver in the metrics pipeline, turning spans into request metrics.
 - `tls: insecure: true` is only for a lab network; use TLS between hosts in production.
@@ -110,7 +118,7 @@ The Collector releases about every two weeks, and components move through stabil
 ## Worked example: reading the configuration above
 
 1. An application sends OTLP to port 4317 or 4318.
-2. Traces go through the memory limiter and batch, then to Tempo and to the `spanmetrics` connector.
+2. Traces go through the memory limiter, then to Tempo and to the `spanmetrics` connector. The Tempo exporter groups spans into batches in its sending queue.
 3. The metrics pipeline receives both the application's metrics and the span metrics, and remote-writes them to Prometheus.
 4. Logs go to Loki's OTLP endpoint and, while you debug, to the console.
 5. The `health_check` extension gives your orchestrator an endpoint to probe.
@@ -127,7 +135,8 @@ Swap Tempo for another trace backend by changing one exporter. No application ch
 ## Common mistakes
 
 - Defining a component but never adding it to a pipeline, then wondering why nothing happens.
-- Putting `batch` before `memory_limiter`.
+- Leaving out `memory_limiter`, or listing it anywhere but first.
+- Keeping the deprecated `batch` processor alongside exporter batching, instead of moving batching to the exporter.
 - Using `latest` images, so an upgrade arrives unannounced.
 - Sending OTLP over HTTP to the gRPC port.
 - Leaving the `debug` exporter on with `detailed` verbosity in production.
