@@ -121,7 +121,7 @@ Ansible logs in to the servers with SSH. Make a key pair just for this lab, kept
     # A lab "server": Rocky Linux 10 with systemd, OpenSSH and Python, and an
     # "ansible" user that logs in with the lab key and may use sudo without a password.
     FROM rockylinux/rockylinux:10
-    RUN dnf -y install systemd openssh-server python3 sudo \
+    RUN dnf -y install systemd openssh-server python3 sudo procps-ng \
      && dnf clean all \
      && systemctl enable sshd \
      && useradd --create-home --shell /bin/bash ansible \
