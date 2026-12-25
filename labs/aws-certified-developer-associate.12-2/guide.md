@@ -111,7 +111,7 @@ Thirty requests. The calls for `c2` (the gold customer) are visibly slower. Wait
    responsetime > 1
    ```
 
-   Only the slow traces are listed: the `c2` requests.
+   Only the slow traces are listed: the `c2` requests, and possibly the very first request, which included the cold starts of both functions.
 3. Open one. The timeline shows the `dva-front` invocation and, inside it, a span for the DynamoDB `GetItem` call (a few milliseconds) and a span for the Lambda `Invoke` call to `dva-pricing` (about 1.5 seconds). The **Invoke** span is where the time goes.
 4. Open a fast trace (`responsetime < 1`) and compare: the same two calls, with a short `Invoke`.
 

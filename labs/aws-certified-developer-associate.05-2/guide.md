@@ -143,7 +143,7 @@ aws logs filter-log-events --log-group-name /aws/vendedlogs/states/dva-pricing \
   --filter-pattern '"TaskFailed"' --query 'length(events)'
 ```
 
-The number counts the failed task attempts across your runs: for `B`, four per run (the first try and three retries). Express workflows have no execution history in the console list beyond what you log, so logging is how you debug them.
+The number counts the failed task attempts across your runs: at least four per run: four for `B` (the first try and three retries), plus any random failures of `C`. Express workflows have no execution history in the console list beyond what you log, so logging is how you debug them.
 
 ## 6. Run the same definition as a Standard workflow
 
@@ -160,7 +160,7 @@ aws stepfunctions get-execution-history --execution-arn $EXEC --query 'length(ev
 
 `start-execution` returns at once (asynchronous); 15 seconds later the status is `SUCCEEDED`, and the execution history has several dozen events, kept by Step Functions for 90 days.
 
-Open **Step Functions**, **State machines**, `dva-pricing-standard`, and choose the execution. In **Graph view**, choose the Map state, then **Map Run** or the iteration for `B`: you see each retry and the jump to `Fallback`, with inputs and outputs at every step.
+Open **Step Functions**, **State machines**, `dva-pricing-standard`, and choose the execution. In **Graph view**, choose the Map state, then pick the iteration for `B` in the iteration selector: you see each retry and the jump to `Fallback`, with inputs and outputs at every step.
 
 | | Standard | Express |
 |---|---|---|

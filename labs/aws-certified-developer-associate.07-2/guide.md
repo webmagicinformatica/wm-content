@@ -13,7 +13,7 @@ POOL=$(aws cognito-idp create-user-pool --pool-name dva-api-users --query UserPo
 CLIENT=$(aws cognito-idp create-user-pool-client --user-pool-id $POOL --client-name dva-cli \
   --explicit-auth-flows ALLOW_USER_PASSWORD_AUTH ALLOW_REFRESH_TOKEN_AUTH \
   --query UserPoolClient.ClientId --output text)
-read -s -p "Choose a password for the test user (8+ chars, upper, lower, number, symbol): " PW; echo
+read -s -p "Choose a password for the test user (8+ chars, upper, lower, number, and a symbol other than , = \" \\): " PW; echo
 aws cognito-idp admin-create-user --user-pool-id $POOL --username ana@example.com \
   --user-attributes Name=email,Value=ana@example.com Name=email_verified,Value=true \
   --message-action SUPPRESS --query User.UserStatus --output text
@@ -92,7 +92,7 @@ Now sign in and call again with the access token:
 
 ```bash
 read ACCESS ID <<< $(aws cognito-idp initiate-auth --client-id $CLIENT --auth-flow USER_PASSWORD_AUTH \
-  --auth-parameters USERNAME=ana@example.com,PASSWORD="$PW" \
+  --auth-parameters "{\"USERNAME\": \"ana@example.com\", \"PASSWORD\": \"$PW\"}" \
   --query 'AuthenticationResult.[AccessToken, IdToken]' --output text)
 curl -s -H "Authorization: Bearer $ACCESS" $URL/orders; echo
 curl -s -H "Authorization: Bearer $ID" $URL/orders; echo

@@ -31,7 +31,7 @@ Resources:
         - PolicyName: table-access
           PolicyDocument:
             Version: "2012-10-17"
-            Statement: [{Effect: Allow, Action: dynamodb:GetItem, Resource: !GetAtt Table.Arn}]
+            Statement: [{Effect: Allow, Action: dynamodb:PutItem, Resource: !Sub "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/dva-*"}]
   Function:
     Type: AWS::Lambda::Function
     Properties:
@@ -158,30 +158,29 @@ aws dynamodb list-tables --query 'TableNames[?starts_with(@, `dva-`)]' --output 
 aws lambda update-function-configuration --function-name dva-tickets-api \
   --environment 'Variables={TABLE_NAME=dva-tickets}' --query Environment.Variables --output text
 aws lambda wait function-updated-v2 --function-name dva-tickets-api
-create
+ID=$(curl -s -X POST -H "content-type: application/json" -d '{"subject":"printer on fire"}' $URL/tickets \
+  | python3 -c 'import sys, json; print(json.load(sys.stdin)["id"])')
+echo $ID
 ```
 
-## 5. Symptom 4: a 500 with an access error
+The POST works now (HTTP 201), and `echo` prints the new ticket's ID, for example `3f9a1c2e`.
+
+## 5. Symptom 4: reading the ticket back fails
 
 ```bash
+curl -s -w "  [HTTP %{http_code}]\n" $URL/tickets/$ID
 sleep 10
 aws logs filter-log-events --log-group-name /aws/lambda/dva-tickets-api --filter-pattern 'AccessDeniedException' \
   --query 'events[-1:].message' --output text
 ```
 
-`AccessDeniedException ... is not authorized to perform: dynamodb:PutItem on resource: ...table/dva-tickets because no identity-based policy allows the dynamodb:PutItem action`. The message names the role, the action and the resource. The role allows only `GetItem`. Add `PutItem`:
+`Internal Server Error [HTTP 500]`, and the log says `AccessDeniedException ... is not authorized to perform: dynamodb:GetItem on resource: ...table/dva-tickets because no identity-based policy allows the dynamodb:GetItem action`. The message names the role, the action and the resource. The role allows only `PutItem`, and on every table whose name starts with `dva-`, which is too broad. Replace the policy with both actions on this one table:
 
 ```bash
 ROLE=$(aws lambda get-function-configuration --function-name dva-tickets-api --query Role --output text | cut -d/ -f2)
 aws iam put-role-policy --role-name $ROLE --policy-name table-access --policy-document "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"dynamodb:GetItem\",\"dynamodb:PutItem\"],\"Resource\":\"arn:aws:dynamodb:us-east-1:$ACCOUNT:table/dva-tickets\"}]}"
 sleep 10
-create
-```
-
-Output: `{"id": "...", "subject": "printer on fire"}  [HTTP 201]`. Read it back with the ID it returned:
-
-```bash
-curl -s -w "  [HTTP %{http_code}]\n" $URL/tickets/<id>
+curl -s -w "  [HTTP %{http_code}]\n" $URL/tickets/$ID
 curl -s -w "  [HTTP %{http_code}]\n" $URL/tickets/nope
 ```
 
@@ -192,7 +191,7 @@ curl -s -w "  [HTTP %{http_code}]\n" $URL/tickets/nope
 | 500, no log group | `get-policy`: no resource policy | API Gateway not allowed to invoke Lambda |
 | 500 after 3 s | `Task timed out` in the logs | function timeout shorter than a slow call |
 | 500, `ResourceNotFoundException` | environment variable against `list-tables` | wrong table name |
-| 500, `AccessDeniedException` | the error names role, action and resource | execution role missing `PutItem` |
+| GET returns 500, `AccessDeniedException` | the error names role, action and resource | execution role missing `GetItem` |
 
 ## 6. Your fixes caused drift
 
@@ -206,11 +205,11 @@ aws cloudformation describe-stack-resource-drifts --stack-name dva-tickets \
   --stack-resource-drift-status-filters MODIFIED --query 'StackResourceDrifts[].LogicalResourceId' --output text
 ```
 
-Output: `DRIFTED`, and the modified resources `Function` and `Role`. The Lambda permission isn't listed: it isn't in the template at all, and drift detection only checks resources the stack manages. The real fix is to put all four changes in the template (an `AWS::Lambda::Permission`, the timeout, the table name, better still `!Ref Table`, and `PutItem`) and deploy it again. Try it now if you like.
+Output: `DRIFTED`, and the modified resources `Function` and `Role`. The Lambda permission isn't listed: it isn't in the template at all, and drift detection only checks resources the stack manages. The real fix is to put all four changes in the template (an `AWS::Lambda::Permission`, the timeout, the table name taken from the table resource itself with `Ref`, and both DynamoDB actions on that one table) and deploy it again. Try it now if you like.
 
 ## Check your work
 
-- `POST /tickets` returns 201 and `GET /tickets/<id>` returns 200.
+- `POST /tickets` returns 201 and `GET /tickets/$ID` returns 200.
 - You can name the evidence for each of the four faults.
 - Drift detection shows `Function` and `Role` as `MODIFIED`.
 

@@ -137,7 +137,7 @@ aws appconfig delete-deployment-strategy --deployment-strategy-id $STRATEGY
 rm -f flags.json flags-v2.json flags-bad.json version-out.json app.py
 ```
 
-`--deletion-protection-check BYPASS` is needed because AppConfig protects profiles and environments that were read in the last hour, so you don't delete a configuration an application is still using.
+`--deletion-protection-check BYPASS` skips AppConfig's deletion protection, which can block deleting a profile or environment that an application read recently. Resources less than an hour old are normally exempt, so the flag is a safety net here.
 
 ## Troubleshooting
 

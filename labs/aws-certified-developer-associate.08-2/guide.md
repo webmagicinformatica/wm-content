@@ -4,7 +4,7 @@
 
 **Where and cost:** your own AWS account, in AWS CloudShell and the CloudWatch console (us-east-1). About 20 minutes. Data protection is charged per GB of log data scanned (US$0.12 per GB at the time of writing); this lab writes a few KB, so the cost is far under a cent.
 
-**Before you start:** sign in as your admin identity (not root), set the Region to **US East (N. Virginia) us-east-1** and open **AWS CloudShell**. Use one CloudShell tab for the whole lab. The email addresses and card number below are made-up test values.
+**Before you start:** sign in as your admin identity (not root), set the Region to **US East (N. Virginia) us-east-1** and open **AWS CloudShell**. Use one CloudShell tab for the whole lab. The email address and card number below are made-up values.
 
 ## 1. A log group with a data protection policy
 
@@ -51,7 +51,7 @@ logs = boto3.client("logs")
 now = int(time.time() * 1000)
 lines = [
     {"level": "INFO", "msg": "order placed", "order": 1001, "customer": "ana.silva@example.com"},
-    {"level": "ERROR", "msg": "payment failed", "order": 1002, "credit card number": "4111111111111111"},
+    {"level": "ERROR", "msg": "payment failed", "order": 1002, "credit card number": "4532015112830366"},
     {"level": "INFO", "msg": "order shipped", "order": 1001},
 ]
 logs.put_log_events(logGroupName=sys.argv[1], logStreamName="app-1",
@@ -112,7 +112,7 @@ rm -f dp-policy.json
 
 ## Troubleshooting
 
-- **The card number isn't masked**: some identifiers, card numbers among them, also look for a nearby keyword such as "credit card"; keep the key `credit card number` as in the lab, and use a number that passes the Luhn check, like `4111111111111111`.
+- **The card number isn't masked**: some identifiers, card numbers among them, also look for a nearby keyword such as "credit card"; keep the key `credit card number` as in the lab, and use a number that passes the Luhn check but isn't a well-known public test number (CloudWatch ignores those, such as `4111111111111111`).
 - **Nothing is masked at all**: the events were written before the policy; write them again with the step 2 script (as a new stream, for example `app-2`).
 - **`InvalidParameterException` on `put-data-protection-policy`**: the document needs exactly one Audit and one Deidentify statement, listing the same identifiers.
 - **The Data protection tab shows no findings**: the counts appear after a few minutes.

@@ -2,7 +2,7 @@
 
 **Goal:** connect an Amazon SQS queue to an AWS Lambda function with an event source mapping, return **partial batch failures** so that only the failed messages are retried, and watch the poison messages land in a dead-letter queue while the good ones are processed once.
 
-**Where and cost:** your own AWS account, in AWS CloudShell and the AWS console (us-east-1). About 25 minutes. A few dozen Lambda invocations and SQS requests are covered by your Free Tier credits (a fraction of a cent).
+**Where and cost:** your own AWS account, in AWS CloudShell and the AWS console (us-east-1). About 25 minutes. A few dozen Lambda invocations and SQS requests fit within the Lambda and SQS always-free allowances; anything beyond is a fraction of a cent, deducted from your credits.
 
 **Before you start:** sign in as your admin identity (not root), set the Region to **US East (N. Virginia) us-east-1** and open **AWS CloudShell**. Use one CloudShell tab for the whole lab: later steps use variables set in earlier ones.
 
@@ -64,7 +64,13 @@ aws lambda create-event-source-mapping --function-name dva-jobs --event-source-a
   --function-response-types ReportBatchItemFailures --query State --output text
 ```
 
-Output: `Creating`; it becomes `Enabled` within a minute. Lambda now polls the queue for you, collects up to 10 messages or waits up to 5 seconds, and invokes the function with the batch. `ReportBatchItemFailures` tells Lambda to read `batchItemFailures` from the response.
+Output: `Creating`. Wait until it is `Enabled` before sending messages:
+
+```bash
+until [ "$(aws lambda list-event-source-mappings --function-name dva-jobs --query 'EventSourceMappings[0].State' --output text)" = Enabled ]; do sleep 5; done; echo Enabled
+```
+
+ Lambda now polls the queue for you, collects up to 10 messages or waits up to 5 seconds, and invokes the function with the batch. `ReportBatchItemFailures` tells Lambda to read `batchItemFailures` from the response.
 
 ## 4. Send a batch with two poison messages
 
@@ -76,12 +82,12 @@ print(json.dumps([{"Id": str(i), "MessageBody": json.dumps({"job": i, "sku": "BR
 aws sqs send-message-batch --queue-url $Q_URL --entries file://batch.json --query 'length(Successful)'
 ```
 
-Output: `10`. The two broken messages need two receives each, 30 seconds apart, so give them time.
+Output: `10`. The two broken messages need two receives each, 30 seconds apart, so give them time. If the DLQ count in step 5 is still below 2, wait 30 seconds and run the step 5 commands again.
 
 ## 5. See what happened
 
 ```bash
-sleep 90
+sleep 120
 aws logs filter-log-events --log-group-name /aws/lambda/dva-jobs --filter-pattern '{ $.result = "*" }' \
   --query 'events[].message' --output text | tr '\t' '\n' | sort | uniq -c
 aws sqs get-queue-attributes --queue-url $DLQ_URL --attribute-names ApproximateNumberOfMessages \
@@ -121,5 +127,5 @@ rm -f q-attrs.json lambda-trust.json app.py fn.zip batch.json
 - **`InvalidParameterValueException: The role defined for the function cannot be assumed by Lambda`**: the role is a few seconds old; wait 10 seconds and run `create-function` again.
 - **`create-event-source-mapping` fails with a visibility timeout error**: the queue's visibility timeout must be at least the function timeout; keep 30 and 5 as in the lab.
 - **No log lines yet**: the mapping may still be `Creating`; check with `aws lambda list-event-source-mappings --function-name dva-jobs --query 'EventSourceMappings[0].State'` and wait.
-- **All ten messages show up twice**: `ReportBatchItemFailures` is missing from the mapping; add it with `aws lambda update-event-source-mapping --uuid <uuid> --function-response-types ReportBatchItemFailures`.
+- **Jobs 3 and 7 fail only once and the DLQ stays empty**: `ReportBatchItemFailures` is missing from the mapping, so Lambda ignores `batchItemFailures` and deletes the whole batch; add it with `aws lambda update-event-source-mapping --uuid <uuid> --function-response-types ReportBatchItemFailures`.
 - **Variables are empty after CloudShell restarted**: get the queue URLs again with `aws sqs get-queue-url --queue-name dva-jobs` (and `dva-jobs-dlq`).
