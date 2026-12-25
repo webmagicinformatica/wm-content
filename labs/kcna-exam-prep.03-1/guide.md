@@ -11,7 +11,7 @@
 
 ## 1. Open a Codespace and install the tools
 
-1. Go to github.com/codespaces and select **Explore templates** (or **Templates** in the left menu). Choose **Blank** and select **Use this template**. VS Code opens in the browser after a minute or so. The blank template's image already includes Docker. The default 2-core machine is enough for these labs; creating the cluster just takes a little longer than on a larger machine.
+1. If you did the container image lab, open that Codespace from github.com/codespaces and go to step 2. Otherwise, go to github.com/codespaces and select **Explore templates** (or **Templates** in the left menu). Choose **Blank** and select **Use this template**. VS Code opens in the browser after a minute or so. The blank template's image already includes Docker. The default 2-core machine is enough for these labs; creating the cluster just takes a little longer than on a larger machine.
 2. If no terminal is open, use **Terminal > New Terminal** from the menu (the three-line icon at the top left). Make the lab folder and check that Docker works:
 
    ```bash

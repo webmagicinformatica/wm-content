@@ -1,6 +1,6 @@
 # Lab: Install an app with Helm and change it per environment with Kustomize
 
-**Goal:** install, upgrade and roll back a packaged app with Helm, then build one set of manifests with Kustomize and render it two ways for two environments. This is the last lab, so it ends by deleting the cluster.
+**Goal:** install, upgrade and roll back a packaged app with Helm, then build one set of manifests with Kustomize and render it two ways for two environments.
 
 **Where and cost:** your Codespace and the `kcna` kind cluster, namespace `kcna`. The Helm chart is podinfo, a small open source demo app, pulled from its public OCI registry. No cost beyond Codespace time. About 25 minutes.
 
@@ -10,7 +10,7 @@ Continue in the `kcna-lab` folder; the cluster is running and your context's nam
 
 ## 1. Install Helm
 
-1. Install Helm v4.3.3 and check it:
+1. Install Helm v4.3.3 and check it (if `helm version` already prints `v4.3.3` from the Gateway API lab, skip this step):
 
    ```bash
    curl -fsSL "https://get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz" | tar -xz -C /tmp linux-amd64/helm
@@ -142,17 +142,12 @@ Continue in the `kcna-lab` folder; the cluster is running and your context's nam
 
 - `helm history demo` shows the install, the upgrade and the rollback.
 - `kubectl kustomize` renders 1 replica for `dev` and 3 for `prod`.
-- After the clean-up below, `kind get clusters` lists nothing.
 
 ## Clean up
-
-This is the last lab, so remove everything:
 
 ```bash
 helm uninstall demo
 kubectl delete -k kustomize/overlays/prod
-kind delete cluster --name kcna
-kind get clusters
 ```
 
-`kind get clusters` prints `No kind clusters found.` Then stop or delete the Codespace: on github.com/codespaces, select **...** next to it and choose **Stop codespace**, or **Delete** if you don't need the files. A stopped Codespace still uses storage from your free allowance until you delete it.
+Keep Helm installed; the monitoring lab uses it. Keep the cluster for the next lab; stop the Codespace when you take a break (the kind node containers come back with `docker start kcna-control-plane kcna-worker kcna-worker2`).
