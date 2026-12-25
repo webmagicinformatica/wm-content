@@ -83,5 +83,7 @@ echo "---- collector"
 kubectl logs -n shop deploy/otel-collector --tail=-1 > col.log || true
 head -40 col.log
 echo "spans: $(grep -c 'Span #' col.log || true)"
-grep -E "k8s\.(pod|namespace|deployment)\.name|service\.name|Name +:" col.log | sort | uniq -c | sort -rn | head -20 || true
+grep -E "k8s\.(pod|namespace|deployment|node)\.name|service\.name|Name +:" col.log | sort | uniq -c | sort -rn | head -20 || true
+grep -iE "error|forbidden" col.log | head -5 || true
+kubectl get clusterrole,clusterrolebinding | grep -i otel || true
 echo DONE
