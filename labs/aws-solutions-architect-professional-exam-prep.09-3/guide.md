@@ -23,7 +23,7 @@ node --version
 python3 --version
 ```
 
-You need Node.js 20.12 or later. If CloudShell shows an older version, install a current one with `nvm`:
+You need Node.js 20.12 or later. Install a current one with `nvm` even if CloudShell's version is new enough: `nvm` keeps Node and global npm packages in your home folder, so `npm install -g` works without `sudo` and survives CloudShell restarts:
 
 ```bash
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
@@ -108,7 +108,10 @@ From the `sapagent` folder:
 agentcore remove all --yes
 agentcore deploy --yes
 cd .. && rm -rf sapagent
+uv cache clean
 ```
+
+`uv cache clean` frees space in your CloudShell home folder, which is limited to 1 GB.
 
 `remove all` empties the project specification, and the follow-up deploy sees the empty state and deletes the project's stack (runtime, endpoint, memory and roles). Check **CloudFormation > Stacks**: the project's stack is gone. The `CDKToolkit` bootstrap stack stays; delete it only if no other CDK project in this account and Region uses it (empty its S3 bucket and ECR repository first). Delete any leftover `/aws/bedrock-agentcore/...` log groups in CloudWatch Logs if you do not want to keep them.
 

@@ -49,11 +49,11 @@ The last command prints `True 1 30 None`. With no `--changeable-for-days`, the l
 JOB=$(aws backup start-backup-job --backup-vault-name sap-locked \
   --resource-arn arn:aws:ec2:us-east-1:$ACCOUNT:volume/$VOL --iam-role-arn $ROLE \
   --lifecycle DeleteAfterDays=1 --query BackupJobId --output text)
-until [ "$(aws backup describe-backup-job --backup-job-id $JOB --query State --output text)" = "COMPLETED" ]; do sleep 15; echo waiting; done
+while S=$(aws backup describe-backup-job --backup-job-id $JOB --query State --output text); [[ $S =~ ^(CREATED|PENDING|RUNNING)$ ]]; do sleep 15; echo $S; done; echo $S
 RP=$(aws backup describe-backup-job --backup-job-id $JOB --query RecoveryPointArn --output text); echo $RP
 ```
 
-The job completes in a few minutes; the recovery point is an EBS snapshot ARN. The retention (`DeleteAfterDays=1`) must lie inside the lock's minimum and maximum, or the job is rejected.
+Each loop stops when the job reaches a final state and prints it: it should be `COMPLETED`. If it prints `FAILED`, `ABORTED` or `EXPIRED`, read the reason with the same `describe-...` command (field `StatusMessage`) and see Troubleshooting. The job completes in a few minutes; the recovery point is an EBS snapshot ARN. The retention (`DeleteAfterDays=1`) must lie inside the lock's minimum and maximum, or the job is rejected.
 
 ## Step 4: Try to delete it
 
@@ -69,7 +69,7 @@ It fails with an `InvalidRequestException` (or an access error) saying the recov
 COPY=$(aws backup start-copy-job --recovery-point-arn $RP --source-backup-vault-name sap-locked \
   --destination-backup-vault-arn arn:aws:backup:us-west-2:$ACCOUNT:backup-vault:sap-dr \
   --iam-role-arn $ROLE --lifecycle DeleteAfterDays=1 --query CopyJobId --output text)
-until [ "$(aws backup describe-copy-job --copy-job-id $COPY --query CopyJob.State --output text)" = "COMPLETED" ]; do sleep 15; echo waiting; done
+while S=$(aws backup describe-copy-job --copy-job-id $COPY --query CopyJob.State --output text); [[ $S =~ ^(CREATED|RUNNING)$ ]]; do sleep 15; echo $S; done; echo $S
 DRRP=$(aws backup describe-copy-job --copy-job-id $COPY --query CopyJob.DestinationRecoveryPointArn --output text); echo $DRRP
 ```
 
@@ -82,7 +82,7 @@ META=$(aws backup get-recovery-point-restore-metadata --region us-west-2 --backu
 echo $META
 RJOB=$(aws backup start-restore-job --region us-west-2 --recovery-point-arn $DRRP --iam-role-arn $ROLE \
   --metadata "$META" --resource-type EBS --query RestoreJobId --output text)
-until [ "$(aws backup describe-restore-job --region us-west-2 --restore-job-id $RJOB --query Status --output text)" = "COMPLETED" ]; do sleep 15; echo waiting; done
+while S=$(aws backup describe-restore-job --region us-west-2 --restore-job-id $RJOB --query Status --output text); [[ $S =~ ^(PENDING|RUNNING)$ ]]; do sleep 15; echo $S; done; echo $S
 aws backup describe-restore-job --region us-west-2 --restore-job-id $RJOB --query CreatedResourceArn --output text
 ```
 

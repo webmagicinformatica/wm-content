@@ -59,7 +59,7 @@ for R in us-east-1 us-west-2; do
 done
 ```
 
-Both Regions show the **same** value, one of the two. Global tables with multi-Region eventual consistency resolve concurrent writes with **last writer wins**: the write with the later internal timestamp is kept everywhere, and the other is lost without an error. Designs avoid this by giving each item a "home" Region for writes, or by using conditional writes and version attributes. Global tables can also be created with **multi-Region strong consistency**, which rejects conflicting writes instead, at the cost of higher write latency and at least three Regions (or two Regions and a witness).
+Both Regions show the **same** value, one of the two. Global tables with multi-Region eventual consistency resolve concurrent writes with **last writer wins**: the write with the later internal timestamp is kept everywhere, and the other is lost without an error. Designs avoid this by giving each item a "home" Region for writes, or by using conditional writes and version attributes. Global tables can also be created with **multi-Region strong consistency**, which rejects conflicting writes instead, at the cost of higher write latency and exactly three Regions (three replicas, or two replicas and a witness).
 
 ## Step 4: Turn on point-in-time recovery and delete an item
 
@@ -77,9 +77,10 @@ The first command prints `ENABLED`. The deletion of `order-1` replicates to us-w
 
 ## Step 5: Restore into a new table
 
-Restore the table as it was at `$T`, just before the delete:
+Restore the table as it was at `$T`, just before the delete. The latest time you can restore to is usually about 5 minutes behind the current time, so first wait until `$T` is restorable (a few minutes):
 
 ```bash
+until [ "$(aws dynamodb describe-continuous-backups --table-name sap-orders --query 'ContinuousBackupsDescription.PointInTimeRecoveryDescription.LatestRestorableDateTime' --output text)" \> "$T" ]; do sleep 30; echo waiting; done
 aws dynamodb restore-table-to-point-in-time --source-table-name sap-orders \
   --target-table-name sap-orders-restored --restore-date-time $T \
   --billing-mode-override PAY_PER_REQUEST --query TableDescription.TableStatus --output text
@@ -88,11 +89,11 @@ aws dynamodb restore-table-to-point-in-time --source-table-name sap-orders \
 Output: `CREATING`. A restore always creates a new table, in this Region only and without the replica, streams or auto scaling settings of the source. Wait for it (10 to 20 minutes), then read the deleted item:
 
 ```bash
-aws dynamodb wait table-exists --table-name sap-orders-restored
+until [ "$(aws dynamodb describe-table --table-name sap-orders-restored --query Table.TableStatus --output text)" = ACTIVE ]; do sleep 30; echo restoring; done
 aws dynamodb get-item --table-name sap-orders-restored --key '{"pk":{"S":"order-1"}}' --query Item.status.S --output text
 ```
 
-Output: `placed`. If the restore call fails with `InvalidRestoreTimeException`, `$T` was earlier than the first restorable time: check it with `aws dynamodb describe-continuous-backups --table-name sap-orders` and use a time between `EarliestRestorableDateTime` and the delete.
+Output: `placed`. If the restore call fails with `InvalidRestoreTimeException`, `$T` is outside the restorable window: check it with `aws dynamodb describe-continuous-backups --table-name sap-orders` and use a time between `EarliestRestorableDateTime` and `LatestRestorableDateTime` that is before the delete (wait a few minutes if `$T` is later than `LatestRestorableDateTime`).
 
 ## Check your work
 
