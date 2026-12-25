@@ -67,7 +67,8 @@ gcloud compute health-checks create http lb-hc --port=80 --request-path=/
 
    ```bash
    gcloud compute backend-services get-health lb-web-be --global \
-     --format="table(status.healthStatus[].instance.basename(),status.healthStatus[].healthState)"
+     --flatten="status.healthStatus[]" \
+     --format="table(status.healthStatus.instance.basename(),status.healthStatus.healthState)"
    ```
 
    Repeat until both instances are `HEALTHY`.
@@ -90,7 +91,8 @@ VM_ZONE=$(gcloud compute instance-groups managed list-instances lb-web-mig --reg
 gcloud compute ssh $VM --zone=$VM_ZONE --command="sudo systemctl stop nginx"
 sleep 30
 gcloud compute backend-services get-health lb-web-be --global \
-  --format="table(status.healthStatus[].instance.basename(),status.healthStatus[].healthState)"
+  --flatten="status.healthStatus[]" \
+  --format="table(status.healthStatus.instance.basename(),status.healthStatus.healthState)"
 for i in $(seq 1 6); do curl -s http://$LB_IP/; done
 ```
 

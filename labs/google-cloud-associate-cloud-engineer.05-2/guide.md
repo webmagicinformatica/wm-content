@@ -12,7 +12,7 @@ VM Manager needs its API and the `enable-osconfig` metadata key. The OS Config a
 
 ```bash
 export ZONE=us-central1-a
-gcloud services enable osconfig.googleapis.com containeranalysis.googleapis.com
+gcloud services enable osconfig.googleapis.com
 gcloud compute project-info add-metadata --metadata=enable-osconfig=TRUE
 ```
 
@@ -53,7 +53,7 @@ gcloud compute os-config vulnerability-reports describe web-1 --location=$ZONE \
   --format="value(vulnerabilities.len())"
 ```
 
-The number of known vulnerabilities in the installed packages. A fresh image usually has few or none; an older image would show more.
+The number of known vulnerabilities in the installed packages. The count varies with the image and the day, even on a current image, because unfixed low-severity issues are listed too; look at the severities rather than the total.
 
 **UI alternative:** **Compute Engine > VM Manager > OS inventory** shows the same data for all VMs; open `web-1` for packages and vulnerabilities.
 
@@ -76,7 +76,7 @@ The command waits and prints the job's progress, then a summary. When it ends, t
 List the result per VM:
 
 ```bash
-JOB=$(gcloud compute os-config patch-jobs list --limit=1 --format="value(name.basename())")
+JOB=$(gcloud compute os-config patch-jobs list --sort-by=~createTime --limit=1 --format="value(name.basename())")
 gcloud compute os-config patch-jobs list-instance-details $JOB
 ```
 
@@ -132,4 +132,5 @@ You can leave `enable-osconfig=TRUE` on the project; it costs nothing. To remove
 
 - **The inventory is never found.** Check that `enable-osconfig` is `TRUE` with `gcloud compute project-info describe --format="value(commonInstanceMetadata.items)"`, and that the VMs have a service account and internet access. Restarting the VM makes the agent re-read the metadata.
 - **The patch job shows `NO_AGENT_DETECTED` for a VM.** The agent hasn't reported yet. Wait a few minutes and run the job again.
+- **Creating the patch job is refused, or VM Manager says it is in limited mode.** Patch jobs need the full feature set: run `gcloud compute os-config project-feature-settings update --patch-and-config-feature-set=full` and try again.
 - **The patch job fails with a permission error.** The VM's service account needs to reach the OS Config API; the default service account with default scopes works. If you created VMs with no service account, recreate them with the default one.

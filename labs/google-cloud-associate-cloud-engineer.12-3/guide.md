@@ -2,7 +2,7 @@
 
 **Goal:** connect two teams' networks privately. You peer two VPC networks, check that VMs reach each other on internal addresses, read the routes each side imports, and learn the limits that decide when you would use Shared VPC or Network Connectivity Center instead.
 
-**Where and cost:** your `ace-lab` project, in Cloud Shell. About 25 minutes. Peering itself has no charge; two `e2-micro` VMs for under an hour cost a few cents. Traffic between zones in the same region is billed at a small rate, and a few pings round to zero. Delete everything at the end.
+**Where and cost:** your `ace-lab` project, in Cloud Shell. About 25 minutes. Peering itself has no charge; two `e2-micro` VMs for under an hour cost a few cents. Both VMs are in the same zone, and internal traffic within one zone is free. Delete everything at the end.
 
 **Before you start:** watch the lesson "Connecting networks: VPC Network Peering, Shared VPC, Cloud VPN and Cloud Interconnect". Continue in the project from the first lab, with the Compute Engine API enabled. In real life the two networks are often in different projects; peering works the same way.
 

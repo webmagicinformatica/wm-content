@@ -10,6 +10,7 @@
 
 ```bash
 export PROJECT_ID=$(gcloud config get-value project)
+gcloud services enable iamcredentials.googleapis.com
 gcloud iam service-accounts create contractor --display-name="Contractor for the reports project"
 export SA=contractor@${PROJECT_ID}.iam.gserviceaccount.com
 gcloud iam service-accounts add-iam-policy-binding $SA \
@@ -115,4 +116,5 @@ rm -f report.txt draft.txt
 - **`Adding a binding with a condition to a policy... requires version 3`** or a prompt about conditions. Add `--condition` exactly as shown; gcloud then writes a version 3 policy for you.
 - **The first read fails with `403` too.** Wait a minute: IAM changes take time to apply. Check the condition's bucket name with the table in step 5.
 - **`Permission 'iam.serviceAccounts.getAccessToken' denied`.** The Token Creator grant in step 1 is missing or hasn't applied yet. Wait a minute and try again.
+- **`IAM Service Account Credentials API has not been used in project ...`.** Impersonation needs that API. Run `gcloud services enable iamcredentials.googleapis.com`, wait a minute and try again.
 - **The upload still works after the expiry.** Compare the current UTC time (`date -u`) with `$EXPIRY`; the condition uses UTC.

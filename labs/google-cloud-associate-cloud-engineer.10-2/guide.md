@@ -30,7 +30,7 @@ Cloud Storage encrypts with your key through its own service agent. One command 
 gcloud storage service-agent --authorize-cmek=$KEY
 ```
 
-The command prints the service agent's email, `service-PROJECT_NUMBER@gs-project-accounts.iam.gserviceaccount.com`, and confirms the grant.
+The command prints `Authorized project PROJECT_ID to encrypt and decrypt with key: ...`. It granted the project's Cloud Storage service agent the Encrypter/Decrypter role on the key. To see that agent's email (`service-PROJECT_NUMBER@gs-project-accounts.iam.gserviceaccount.com`), run `gcloud storage service-agent` with no flag.
 
 ## Step 3: Create a bucket that uses the key by default
 

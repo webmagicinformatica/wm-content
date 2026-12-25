@@ -33,9 +33,10 @@ The output shows `type: FIRESTORE_NATIVE`, `locationId: us-central1` and `POINT_
 
    ```bash
    cat > write.py <<'EOF'
+   import os
    from google.cloud import firestore
 
-   db = firestore.Client(database="ace-orders")
+   db = firestore.Client(project=os.environ["PROJECT_ID"], database="ace-orders")
    orders = [
        ("o-1001", "alice", 120, "shipped"),
        ("o-1002", "bob", 45, "pending"),
@@ -57,10 +58,11 @@ The output shows `type: FIRESTORE_NATIVE`, `locationId: us-central1` and `POINT_
 
    ```bash
    cat > query.py <<'EOF'
+   import os
    from google.cloud import firestore
    from google.cloud.firestore_v1.base_query import FieldFilter
 
-   db = firestore.Client(database="ace-orders")
+   db = firestore.Client(project=os.environ["PROJECT_ID"], database="ace-orders")
    q = (db.collection("orders")
           .where(filter=FieldFilter("status", "==", "pending"))
           .where(filter=FieldFilter("total", ">", 40)))
@@ -98,8 +100,9 @@ The list shows one daily schedule with a retention of `604800s`. The first backu
 
    ```bash
    python - <<'EOF'
+   import os
    from google.cloud import firestore
-   firestore.Client(database="ace-orders").collection("orders").document("o-1003").delete()
+   firestore.Client(project=os.environ["PROJECT_ID"], database="ace-orders").collection("orders").document("o-1003").delete()
    print("Deleted o-1003")
    EOF
    python query.py
@@ -118,14 +121,21 @@ gcloud firestore databases clone \
   --destination-database=ace-orders-recovered
 ```
 
-The command starts a long-running operation and waits for it; a tiny database clones in a few minutes. Then read the lost document from the clone and copy it back:
+The command starts a long-running operation and returns at once, before the clone is ready. Wait until the new database can be described (a tiny database clones in a few minutes):
+
+```bash
+until gcloud firestore databases describe --database=ace-orders-recovered --format="value(name)" 2>/dev/null; do sleep 20; done
+```
+
+Then read the lost document from the clone and copy it back:
 
 ```bash
 python - <<'EOF'
+import os
 from google.cloud import firestore
-src = firestore.Client(database="ace-orders-recovered").collection("orders").document("o-1003").get()
+src = firestore.Client(project=os.environ["PROJECT_ID"], database="ace-orders-recovered").collection("orders").document("o-1003").get()
 print("In the clone:", src.to_dict())
-firestore.Client(database="ace-orders").collection("orders").document("o-1003").set(src.to_dict())
+firestore.Client(project=os.environ["PROJECT_ID"], database="ace-orders").collection("orders").document("o-1003").set(src.to_dict())
 print("Restored o-1003")
 EOF
 python query.py
@@ -157,4 +167,5 @@ If a backup was already taken, list it with `gcloud firestore backups list --loc
 
 - **`The query requires an index`.** Open the link in the error and create the composite index, or create it in **Firestore > ace-orders > Indexes**.
 - **The clone fails with `snapshot time ... must be a whole minute`.** `$BEFORE` must end in `:00Z`. Check it with `echo $BEFORE`; if you opened a new tab, set it again to a time before the delete.
+- **The read of the clone says the database is not found.** The clone is still being created. Run the `until` loop again and wait.
 - **`Database ID ... already exists` when creating.** Database IDs can't be reused for a while after a delete. Use another name, for example `ace-orders-2`, in every command.

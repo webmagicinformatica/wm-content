@@ -11,6 +11,7 @@
 ```bash
 export PROJECT_ID=$(gcloud config get-value project)
 export ZONE=us-central1-a
+gcloud services enable iamcredentials.googleapis.com
 gcloud iam service-accounts create vm-deployer --display-name="Deploys VMs"
 gcloud iam service-accounts create web-runtime --display-name="Identity of the web VMs"
 export DEPLOYER=vm-deployer@${PROJECT_ID}.iam.gserviceaccount.com
@@ -34,7 +35,7 @@ gcloud compute instances create web-1 --zone=$ZONE --machine-type=e2-micro \
   --impersonate-service-account=$DEPLOYER
 ```
 
-It fails with an error that `vm-deployer` lacks `iam.serviceAccounts.actAs` on `web-runtime`. Compute Instance Admin lets it create VMs, but not choose an identity for them: otherwise anyone who can create a VM could borrow any service account's access.
+It fails with an error like `The user does not have access to service account 'web-runtime@...'. User: 'vm-deployer@...'. Ask a project owner to grant you the iam.serviceAccountUser role on the service account`. That is the `iam.serviceAccounts.actAs` check: `vm-deployer` may not act as `web-runtime`. Compute Instance Admin lets it create VMs, but not choose an identity for them: otherwise anyone who can create a VM could borrow any service account's access.
 
 ## Step 3: Allow the deployer to use that one service account
 
@@ -89,6 +90,7 @@ gcloud iam service-accounts delete $RUNTIME --quiet
 
 ## Troubleshooting
 
-- **Step 2 fails with `getAccessToken` denied instead of `actAs`.** Your Token Creator grant on `vm-deployer` hasn't applied yet. Wait a minute.
-- **Step 3 still fails with `actAs`.** Wait another minute for the grant to apply, and check it with `gcloud iam service-accounts get-iam-policy $RUNTIME`.
+- **Step 2 fails with `getAccessToken` denied instead of `does not have access to service account`.** Your Token Creator grant on `vm-deployer` hasn't applied yet. Wait a minute.
+- **`IAM Service Account Credentials API has not been used in project ...`.** Impersonation needs that API. Run `gcloud services enable iamcredentials.googleapis.com`, wait a minute and try again.
+- **Step 3 still fails with `does not have access to service account`.** Wait another minute for the grant to apply, and check it with `gcloud iam service-accounts get-iam-policy $RUNTIME`.
 - **The service agent table is empty.** Check the filter text, or open the console view with Google-provided grants included.

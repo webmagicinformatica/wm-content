@@ -12,6 +12,7 @@
 export PROJECT_ID=$(gcloud config get-value project)
 export REGION=us-central1
 export ZONE=us-central1-a
+gcloud services enable dns.googleapis.com
 gcloud compute networks create pga-vpc --subnet-mode=custom
 gcloud compute networks subnets create pga-sub --network=pga-vpc --region=$REGION \
   --range=10.30.0.0/24 --no-enable-private-ip-google-access

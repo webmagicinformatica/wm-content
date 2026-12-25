@@ -49,11 +49,13 @@ The runtime is a VM. You pay for it while it exists, whether a cell is running o
    ORDER BY total DESC
    LIMIT 10
    """
-   df = client.query(sql).to_dataframe()
+   job = client.query(sql)
+   df = job.to_dataframe()
+   print(f"{job.total_bytes_processed / 1e6:.0f} MB processed")
    df
    ```
 
-   The cell shows a table of 10 names with totals. The notebook used your identity through Application Default Credentials: no key, no login code.
+   The cell prints how many megabytes the query read, then a table of 10 names with totals. The notebook used your identity through Application Default Credentials: no key, no login code.
 
    If `project_id` comes back empty, replace it with your project id as a string, for example `"ace-lab-123456"`.
 
@@ -65,7 +67,7 @@ The runtime is a VM. You pay for it while it exists, whether a cell is running o
 
    A horizontal bar chart appears below the cell.
 
-3. Check how much the query read, which is what BigQuery bills on demand:
+3. BigQuery bills on-demand queries by bytes read. Run the same query again and compare:
 
    ```python
    job = client.query(sql)
@@ -73,7 +75,7 @@ The runtime is a VM. You pay for it while it exists, whether a cell is running o
    print(f"{job.total_bytes_processed / 1e6:.0f} MB processed, cache hit: {job.cache_hit}")
    ```
 
-   The second run is usually a cache hit with 0 bytes processed: BigQuery returns cached results for an identical query at no charge.
+   Compare the figure with the first cell. The second run is usually a cache hit with 0 bytes processed: BigQuery returns cached results for an identical query at no charge.
 
 ## Step 5: Manage the runtime's cost
 

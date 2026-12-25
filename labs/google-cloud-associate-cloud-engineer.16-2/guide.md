@@ -34,7 +34,7 @@ Ask Policy Analyzer for every principal with a given permission on one resource.
 gcloud asset analyze-iam-policy --project=$PROJECT_ID \
   --full-resource-name="//storage.googleapis.com/projects/_/buckets/${BUCKET}" \
   --permissions=storage.objects.delete \
-  --format="table(analysisResults[].iamBinding.role,analysisResults[].iamBinding.members.flatten())"
+  --format="table(policy.attachedResource.basename(),policy.binding.role,policy.binding.members.flatten())"
 ```
 
 The result lists `roles/storage.objectAdmin` with `batch-runner`, and the project-level roles that include the permission, such as `roles/owner` with your user. Policy changes can take a few minutes to appear; if `batch-runner` is missing, run it again shortly.
@@ -49,7 +49,7 @@ Acting as a service account gives you all its access. Find who has that power:
 gcloud asset analyze-iam-policy --project=$PROJECT_ID \
   --full-resource-name="//iam.googleapis.com/projects/${PROJECT_ID}/serviceAccounts/${RUNNER}" \
   --permissions=iam.serviceAccounts.actAs \
-  --format="table(analysisResults[].iamBinding.role,analysisResults[].iamBinding.members.flatten())"
+  --format="table(policy.attachedResource.basename(),policy.binding.role,policy.binding.members.flatten())"
 ```
 
 You see `ci-deployer` through **Service Account User**, and the project's Owners. So anyone who controls `ci-deployer` can effectively delete objects in the bucket. Indirect paths like this are what audits are for.
