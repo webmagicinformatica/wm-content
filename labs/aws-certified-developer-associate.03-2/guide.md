@@ -2,7 +2,7 @@
 
 **Goal:** connect an Amazon SQS queue to an AWS Lambda function with an event source mapping, return **partial batch failures** so that only the failed messages are retried, and watch the poison messages land in a dead-letter queue while the good ones are processed once.
 
-**Where and cost:** your own AWS account, in AWS CloudShell and the AWS console (us-east-1). About 25 minutes. A few dozen Lambda invocations and SQS requests fit well within the Lambda and SQS free allowances, or cost a fraction of a cent on your credits.
+**Where and cost:** your own AWS account, in AWS CloudShell and the AWS console (us-east-1). About 25 minutes. A few dozen Lambda invocations and SQS requests are covered by your Free Tier credits (a fraction of a cent).
 
 **Before you start:** sign in as your admin identity (not root), set the Region to **US East (N. Virginia) us-east-1** and open **AWS CloudShell**. Use one CloudShell tab for the whole lab: later steps use variables set in earlier ones.
 

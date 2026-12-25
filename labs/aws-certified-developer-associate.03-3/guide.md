@@ -2,7 +2,7 @@
 
 **Goal:** measure how memory changes a CPU-bound Lambda function's duration and cost, read cold start time in the `REPORT` line, find your account's concurrency limit, and cause throttling on purpose so you recognise `TooManyRequestsException` and the `Throttles` metric.
 
-**Where and cost:** your own AWS account, in AWS CloudShell and the CloudWatch console (us-east-1). About 25 minutes. About 50 short invocations, even at 1,769 MB, use a few hundred GB-seconds at most, inside the Lambda free allowance or a fraction of a cent on your credits.
+**Where and cost:** your own AWS account, in AWS CloudShell and the CloudWatch console (us-east-1). About 25 minutes. About 50 short invocations, even at 1,769 MB, use a few hundred GB-seconds at most, covered by your Free Tier credits (a fraction of a cent).
 
 **Before you start:** sign in as your admin identity (not root), set the Region to **US East (N. Virginia) us-east-1** and open **AWS CloudShell**. Use one CloudShell tab for the whole lab.
 
