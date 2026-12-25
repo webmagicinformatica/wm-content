@@ -8,7 +8,7 @@ You use a failing test and its stack trace to find and fix a planted date-compar
 
 - **Environment:** GitHub Codespaces in your browser, using your fork of the sample app.
 - **Time:** about 15 minutes.
-- **Cost:** a few chat requests from your Copilot allowance (Copilot Free is enough) and some of your free monthly Codespaces usage. The default model is enough.
+- **Cost:** a few chat prompts (AI credits) from your Copilot allowance (Copilot Free is enough) and some of your free monthly Codespaces usage. The default model is enough.
 
 **Before you start**
 

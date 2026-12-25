@@ -52,7 +52,7 @@ Expected output: your username on its own line.
 
 7. Still in **Settings > Copilot**, open the **Policies** page.
 8. Find **Suggestions matching public code** and set it to **Blocked**. Copilot will now hide completions that match public code for everyone with a seat from this organization.
-9. Find the policy for the **Copilot coding agent**. Choose **Disabled** for this lab, because you will not use the agent here. In a real team, you would enable it only after you agree how its pull requests are reviewed.
+9. Find the policy for **Copilot cloud agent** (older pages: **Copilot coding agent**; newer: **Copilot in the cloud**). Choose **Disabled** for this lab, because you will not use the agent here. In a real team, you would enable it only after you agree how its pull requests are reviewed.
 10. Find the policy for **MCP servers** in Copilot. Choose **Disabled** for this lab. In a real team, you would enable it only for servers you trust.
 11. Open the **Models** page (on some layouts the models are on the **Policies** page). Enable only the models you want members to use. For this lab, leave the default model enabled and disable one other model, so you have a change to find in the audit log later.
 12. Save any page that has a **Save** button. Many policy controls save as soon as you change them.

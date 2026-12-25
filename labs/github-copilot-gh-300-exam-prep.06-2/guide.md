@@ -8,7 +8,7 @@ You give Copilot the real code instead of a description of it. You close unrelat
 
 - **Environment:** a GitHub Codespace on your fork of the course sample app.
 - **Time:** about 7 minutes.
-- **Cost:** one chat request from your Copilot allowance (Copilot Free is enough) and some of your free monthly Codespaces usage.
+- **Cost:** one chat prompt (AI credits) from your Copilot allowance (Copilot Free is enough) and some of your free monthly Codespaces usage.
 
 **Before you start**
 

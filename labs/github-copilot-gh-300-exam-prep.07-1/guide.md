@@ -9,8 +9,8 @@ You measure the test coverage of the course sample app, a small Python FastAPI t
 - **Environment:** GitHub Codespaces in your browser, using your fork of the sample app. About 70% of the work happens in the VS Code interface and about 30% in the terminal.
 - **Time:** about 15 minutes.
 - **Cost:** nothing if you stay inside the free monthly Codespaces usage for personal accounts and use Copilot Free or a plan you already have.
-  - Copilot Free has monthly limits on completions and chat requests. The labs in this section use roughly 10 to 20 chat requests in total. Check the current limits in the GitHub Copilot plans documentation.
-  - The default model is enough. You don't need to pick a premium model.
+  - Copilot Free has a monthly limit on completions and an allowance of AI credits for chat. The labs in this section send roughly 10 to 20 chat prompts in total. Check the current limits in the GitHub Copilot plans documentation.
+  - The default model is enough (**Auto** on Copilot Free). You don't need to pick a different model.
   - **Before you start a Codespace**, check the Codespaces budget or spending limit in your GitHub billing settings. When it is set to zero, usage stops at the free quota instead of being charged. Billing page names change from time to time, so check the current Codespaces billing documentation if you can't find it.
 
 **Before you start**
@@ -51,7 +51,7 @@ The planted bugs are in the sample app on purpose. Your files may differ in smal
 
 7. Open `app/services.py` from the Explorer.
 8. Open the Chat view. Either select the Copilot chat icon in the title bar, or press **Ctrl+Shift+P** (**Cmd+Shift+P** on macOS), type `Chat: Open Chat` and press Enter.
-9. In the mode picker at the bottom of the chat input, choose **Ask**. Ask mode answers without changing your files, so you decide what goes into the project.
+9. In the agent picker at the bottom of the chat input (also called the mode picker), choose **Ask**. Ask mode answers without changing your files, so you decide what goes into the project.
 10. Type this prompt and press Enter:
 
     ```text

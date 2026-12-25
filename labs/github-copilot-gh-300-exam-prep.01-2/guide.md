@@ -8,7 +8,7 @@ You write a small function from a Copilot suggestion, and ask Copilot Chat to de
 
 - **Environment:** your GitHub Codespace, which runs VS Code in your browser.
 - **Time:** about 11 minutes.
-- **Cost:** none if you stay inside the Copilot Free limits and the free monthly Codespaces usage. This lab uses only a few completions and chat messages.
+- **Cost:** none if you stay inside the Copilot Free limits and the free monthly Codespaces usage. This lab uses only a few completions and chat prompts.
 
 **Before you start**
 
@@ -47,7 +47,7 @@ Continue in your sample app Codespace from **Lab: Turn on Copilot Free and open 
 ## Ask Copilot Chat about the project
 
 10. Open the **Chat** view. Select the Copilot chat icon at the top of the window, or press `Ctrl+Alt+I` (Windows and Linux) or `Ctrl+Cmd+I` (macOS).
-11. If the chat box has a mode picker, choose **Ask**. This mode answers questions without changing files.
+11. Set the agent picker at the bottom of the chat box (also called the mode picker) to **Ask**. This mode answers questions without changing files.
 12. Type this prompt and press **Enter**:
 
     ```text

@@ -8,8 +8,8 @@ You turn a repeated task, adding a new endpoint with its schema and tests, into 
 
 - **Environment:** a GitHub Codespace on your fork of the course sample app.
 - **Time:** about 13 minutes.
-- **Cost:** a few chat requests from your Copilot allowance (Copilot Free is enough) and some of your free monthly Codespaces usage.
-  - On a paid Copilot plan, agent requests can use premium requests. The number depends on the model you pick. Check the current premium request documentation.
+- **Cost:** a few chat prompts (AI credits) from your Copilot allowance (Copilot Free is enough) and some of your free monthly Codespaces usage.
+  - Agent requests use AI credits from your monthly allowance. How many depends on the model; on Copilot Free, **Auto** chooses it. Check the current Copilot billing documentation.
   - Stop the Codespace at the end (see **Clean up**).
 
 **Before you start**
@@ -41,7 +41,7 @@ Continue in your sample app Codespace from **Lab: Write repository custom instru
 
 ## Run the prompt file in agent mode
 
-4. Start a new chat (**+**). In the mode picker, choose **Agent**, so that Copilot can edit files and run the tests.
+4. Start a new chat (**+**). In the agent picker (also called the mode picker), choose **Agent**, so that Copilot can edit files and run the tests.
 5. Type `/new-endpoint`. It appears in the list as you type, so select it from there. Then add the endpoint description after it on the same line and press **Enter**:
 
    ```text
@@ -50,7 +50,7 @@ Continue in your sample app Codespace from **Lab: Write repository custom instru
 
    If `/new-endpoint` doesn't appear in the list, run **Chat: Run Prompt** from the Command Palette and choose `new-endpoint`. If it still isn't listed, search **Settings** for `prompt files` and make sure prompt files are enabled and that `.github/prompts` is one of the locations.
 
-6. When the agent asks to run a terminal command, such as `python -m pytest`, read the command first. Approve it only if it does what you expect.
+6. When the agent asks to run a terminal command, such as `python -m pytest`, read the command first. Select **Allow Once** only if it does what you expect, and **Skip** otherwise. If no approval appears, check that the permissions picker is on **Manual permissions**.
 7. Review every change before you keep it:
    - Open each changed file from the list in the chat response and read the diff.
    - Check that the route uses type hints and `Depends`, and that a missing id returns 404.

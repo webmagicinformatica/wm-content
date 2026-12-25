@@ -8,7 +8,7 @@ You look behind Copilot's answers: which files and context it used for a chat re
 
 - **Environment:** GitHub Codespaces in your browser, on your fork of the sample app.
 - **Time:** about 15 minutes.
-- **Cost:** a few chat requests from your monthly Copilot allowance (Copilot Free is enough; on Free, **Auto** chooses the model) and some of your free monthly Codespaces usage.
+- **Cost:** a few chat prompts (AI credits) from your monthly Copilot allowance (Copilot Free is enough; on Free, **Auto** chooses the model) and some of your free monthly Codespaces usage.
 
 **Before you start**
 

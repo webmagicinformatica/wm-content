@@ -8,7 +8,7 @@ You write the project rules down once, in `.github/copilot-instructions.md`, so 
 
 - **Environment:** a GitHub Codespace on your fork of the course sample app.
 - **Time:** about 10 minutes.
-- **Cost:** one or two chat requests from your Copilot allowance (Copilot Free is enough) and some of your free monthly Codespaces usage.
+- **Cost:** one or two chat prompts (AI credits) from your Copilot allowance (Copilot Free is enough) and some of your free monthly Codespaces usage.
 
 **Before you start**
 

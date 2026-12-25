@@ -8,7 +8,7 @@ You refactor the longest function in the sample app with inline chat and prove w
 
 - **Environment:** GitHub Codespaces in your browser, using your fork of the sample app.
 - **Time:** about 12 minutes.
-- **Cost:** a few chat requests from your Copilot allowance (Copilot Free is enough) and some of your free monthly Codespaces usage. Stop the Codespace at the end.
+- **Cost:** a few chat prompts (AI credits) from your Copilot allowance (Copilot Free is enough) and some of your free monthly Codespaces usage. Stop the Codespace at the end.
 
 **Before you start**
 

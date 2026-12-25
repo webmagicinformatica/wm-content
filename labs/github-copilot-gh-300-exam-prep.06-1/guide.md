@@ -9,7 +9,7 @@ You ask Copilot Chat a vague question about the sample app and save the answer. 
 - **Environment:** a GitHub Codespace on your fork of the course sample app (the small Python FastAPI to-do API). You work in the browser.
 - **Time:** about 12 minutes.
 - **Cost:** the lab fits Copilot Free and the free monthly Codespaces usage that personal accounts get.
-  - Copilot Free has monthly limits on chat messages and completions. The labs in this section use roughly 10 to 15 chat requests in total. Check the current limits in the GitHub Copilot plans documentation before you start.
+  - Copilot Free has a monthly limit on completions and an allowance of AI credits for chat. The labs in this section send roughly 10 to 15 chat prompts in total. Check the current limits in the GitHub Copilot plans documentation before you start.
   - Codespaces time counts against your free monthly quota while the codespace is running. Stop it when you take a break. Check your billing settings at **Settings > Billing and licensing** if you are not sure whether usage beyond the free quota can be charged.
 
 **Before you start**
@@ -40,7 +40,7 @@ You ask Copilot Chat a vague question about the sample app and save the answer. 
 ## Ask a vague question and save the answer
 
 6. Open the Chat view. Select the chat icon in the title bar, or open the Command Palette (**Ctrl+Shift+P**, macOS **Cmd+Shift+P**) and run **Chat: Open Chat**.
-7. In the mode picker under the chat input box, choose **Ask**. Ask mode answers without changing your files, which is what you want while you compare prompts.
+7. In the agent picker under the chat input box (also called the mode picker), choose **Ask**. Ask mode answers without changing your files, which is what you want while you compare prompts.
 8. Type exactly this and press **Enter**:
 
    ```text

@@ -10,7 +10,7 @@ You write a well-scoped issue with clear acceptance criteria, then assign it to 
 - **Time:** about 12 minutes, plus the time the coding agent takes to work.
 - **Cost:** creating an issue is free. The coding agent depends on your plan, so check the current plans comparison page in the GitHub Copilot documentation. If your plan does not include it, create the issue and read through the agent steps without doing them.
 
-> **Cost warning:** the coding agent runs on GitHub Actions and uses premium requests. On a paid plan, both count against your monthly allowances. If you have set a spending budget above zero, going over an allowance can cost money. Check **Settings > Billing and licensing** before you assign the issue.
+> **Cost warning:** the coding agent (now called Copilot cloud agent in the docs) runs on GitHub Actions and uses AI credits. Both count against your monthly allowances. If you have set a spending budget above zero, going over an allowance can cost money. Check **Settings > Billing and licensing** before you assign the issue.
 
 **Before you start**
 
