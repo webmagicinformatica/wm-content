@@ -34,7 +34,7 @@
    ```json
    {
      "name": "ansible-lab",
-     "image": "mcr.microsoft.com/devcontainers/python:3.13",
+     "image": "mcr.microsoft.com/devcontainers/python:3.13-trixie",
      "features": {
        "ghcr.io/devcontainers/features/docker-in-docker:2": {}
      },
@@ -48,7 +48,7 @@
    }
    ```
 
-   The file asks for a Python 3.13 image with Docker running inside the Codespace. After the container is created, it installs the pinned tools: the Ansible 15 package (ansible-core 2.22 and its collections) and the Ansible development tools (ansible-navigator, ansible-lint, Molecule, ansible-builder and ansible-creator). The extension adds YAML and Ansible support to the editor.
+   The file asks for a Python 3.13 image on Debian 13 ("trixie"), pinned so the system packages used in later labs are there, with Docker running inside the Codespace. After the container is created, it installs the pinned tools: the Ansible 15 package (ansible-core 2.22 and its collections) and the Ansible development tools (ansible-navigator, ansible-lint, Molecule, ansible-builder and ansible-creator). The extension adds YAML and Ansible support to the editor.
 6. Commit it the same way.
 
 ## 2. Open the Codespace and check the tools

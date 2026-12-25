@@ -89,7 +89,7 @@ Each `noqa` is a decision someone can review. A project full of them has stopped
 
 - The **Ansible extension for VS Code** runs ansible-lint as you type and underlines findings.
 - **pre-commit** runs it, and `yamllint`, before every commit, so findings never reach the repository.
-- **CI** runs it on every pull request, which the CI lesson covers.
+- **CI** runs it on every pull request.
 
 ## Try it
 

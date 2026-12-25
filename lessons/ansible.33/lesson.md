@@ -70,7 +70,7 @@ If your servers are only reachable on your machine's own loopback address, as in
 Every run can save a **playbook artifact**: a JSON file with every play, task and result. Open it later, even on another machine:
 
 ```bash
-ansible-navigator replay .artifacts/site-2026-12-25T06:19:41.json
+ansible-navigator replay .artifacts/site-2026-12-25T06:19:41.123437+00:00.json
 ```
 
 Replay opens the same interactive view as the original run, without connecting to any server. Attach an artifact to a ticket and a colleague can see exactly what happened. Artifacts can contain sensitive values that weren't masked, so keep them out of Git (`.artifacts/` in `.gitignore`) and treat them like logs.

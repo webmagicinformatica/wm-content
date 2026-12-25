@@ -1,6 +1,6 @@
 # Event-Driven Ansible: rulebooks that react to events
 
-So far a person, a schedule or a pipeline started every run. **Event-Driven Ansible (EDA)** starts automation when something happens: a monitoring alert, a webhook from another tool, a message on a queue. Think of a smoke alarm wired to a sprinkler: the event triggers the rule, and the rule runs the response.
+Usually a person, a schedule or a pipeline starts a run. **Event-Driven Ansible (EDA)** starts automation when something happens: a monitoring alert, a webhook from another tool, a message on a queue. Think of a smoke alarm wired to a sprinkler: the event triggers the rule, and the rule runs the response.
 
 ## Rulebooks
 
@@ -54,7 +54,7 @@ condition: event.payload.severity in ["critical", "high"]
 condition: event.payload.host is defined
 ```
 
-Conditions can combine with `and` and `or`, and a rule can wait for several events with `all` or `any`. Keep them specific: a rule that matches too much runs automation you didn't intend.
+Conditions can combine with `and` and `or`, and a rule can wait for several events with `all` or `any`. Rules are checked in order, and by default only the first rule that matches an event fires; set `match_multiple_rules: true` on the ruleset to let every matching rule fire. Keep them specific: a rule that matches too much runs automation you didn't intend.
 
 ## Actions
 
@@ -74,7 +74,7 @@ ansible-rulebook -r rulebooks/web-alerts.yml -i inventory/ --print-events
 
 - It needs a **Java runtime** (version 17 or later) for its rules engine, plus the `ansible-rulebook` Python package and the `ansible.eda` collection.
 - It keeps running and listening; it prints nothing until an event arrives.
-- `run_playbook` runs a copy of the playbook from a temporary folder, so settings that depend on the project folder, such as `group_vars/` beside your playbooks and relative paths in `ansible.cfg`, don't follow it. Point `ANSIBLE_CONFIG` at your `ansible.cfg` and give connection settings as environment variables or in the inventory.
+- `run_playbook` runs a copy of the playbook from a temporary folder, where Ansible doesn't find your `ansible.cfg` and the `group_vars/` beside your playbooks aren't loaded. Point `ANSIBLE_CONFIG` at your `ansible.cfg`, and give connection settings such as the user as environment variables or in the inventory.
 
 In Ansible Automation Platform, the **Event-Driven Ansible controller** runs rulebooks as a service, in decision environments (EEs for rulebooks), and usually launches job templates on automation controller, so RBAC, credentials and logs apply to every response.
 

@@ -156,9 +156,10 @@
         forbid-explicit-octal: true
       truthy:
         allowed-values: ["true", "false"]
+        check-keys: false
     ```
 
-    The encrypted vault file isn't YAML a linter can read, so it's ignored. Run `yamllint .`: no output means no problems.
+    The encrypted vault file isn't YAML a linter can read, so it's ignored. `check-keys: false` lets keys such as `on:` in GitHub Actions workflows through, while values must still be `true` or `false`. Run `yamllint .`: no output means no problems.
 17. Install pre-commit, and pin it with your other tools:
 
     ```bash

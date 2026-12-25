@@ -32,7 +32,7 @@
    find roles -type f | sort
    ```
 
-   Each role gets `defaults/`, `handlers/`, `meta/`, `tasks/`, `vars/` and `tests/` folders with `main.yml` files, plus a `README.md`. There's no `templates/` folder yet; you'll add one.
+   Each role gets `defaults/`, `handlers/`, `meta/`, `tasks/` and `vars/` folders with `main.yml` files, a `tests/` folder with `inventory` and `test.yml`, and a `README.md`. It also gets empty `files/` and `templates/` folders, which `find -type f` doesn't show because they hold no files yet.
 
 ## 2. The common role
 

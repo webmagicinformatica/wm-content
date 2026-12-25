@@ -122,13 +122,14 @@
 
 ## 4. Run it and break something
 
-7. `run_playbook` runs a copy of the playbook from a temporary folder. Settings that depend on the project folder don't follow the copy: the `ansible_user` in `group_vars/all.yml` beside your playbooks, and the relative key path in `ansible.cfg`. Give them to it as environment variables, in the terminal you'll start the rulebook from:
+7. `run_playbook` runs a copy of the playbook from a temporary folder. Two things don't follow the copy: Ansible doesn't find your `ansible.cfg` from there, and the `group_vars/` beside your playbooks (with `ansible_user` in `all.yml`) aren't loaded. In the terminal you'll start the rulebook from, point Ansible at the configuration file and give it the user:
 
    ```bash
    export ANSIBLE_CONFIG=$PWD/ansible.cfg
    export ANSIBLE_REMOTE_USER=ansible
-   export ANSIBLE_PRIVATE_KEY_FILE=$PWD/.lab/ansible_key
    ```
+
+   Paths in `ansible.cfg`, such as the private key, are resolved from the file's own folder, so they work once Ansible finds it.
 
 8. Start the rulebook:
 
@@ -185,7 +186,7 @@
 
 - **ansible-rulebook stops at once with an error about Java or the JVM:** step 1 didn't run in this Codespace; install the JDK again. A rebuilt Codespace needs it again too.
 - **`Could not find source plugin for ansible.eda.webhook`:** the `ansible.eda` collection isn't installed; repeat step 3.
-- **The playbook fails with `Permission denied (publickey,password)` for `root@127.0.0.1`:** the variables in step 7 aren't set in the terminal running ansible-rulebook.
+- **The playbook fails with `Permission denied (publickey,password)` for `vscode@127.0.0.1` (your Codespace user):** the variables in step 7 aren't set in the terminal running ansible-rulebook.
 - **`curl: (7) Failed to connect to 127.0.0.1 port 5000`:** the rulebook isn't running, or something else uses port 5000. Check the first terminal.
 - **The event arrives but no playbook runs:** compare the JSON with the condition. Values are case sensitive, so `"Down"` doesn't match `"down"`.
 

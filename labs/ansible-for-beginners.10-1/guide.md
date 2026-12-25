@@ -137,10 +137,10 @@
 
     ```bash
     ls .artifacts
-    ansible-navigator replay .artifacts/site-*.json
+    ansible-navigator replay .artifacts/site-<timestamp>.json
     ```
 
-    If there are two files, give the full name of one. The same interactive view opens, with the same plays and results, but nothing connects to any server. Open a task result, then type `:q`.
+    There's one file per run, named like `site-2026-12-25T06:19:13.121598+00:00.json`. Replace `site-<timestamp>.json` with the full name of the first file `ls` lists; copy it from the `ls` output. The same interactive view opens, with the same plays and results, but nothing connects to any server. Open a task result, then type `:q`.
 
 ## Troubleshooting
 

@@ -170,7 +170,7 @@
     ansible-navigator collections --mode stdout | grep -E "^  (name|path):"
     ```
 
-    Every path is under `/usr/share/ansible/collections/` inside the image: the project brings no collections of its own.
+    Every collection except `ansible.builtin`, which comes with ansible-core itself, is under `/usr/share/ansible/collections/` inside the image: the project brings no collections of its own.
 14. Check the inventory:
 
     ```bash
