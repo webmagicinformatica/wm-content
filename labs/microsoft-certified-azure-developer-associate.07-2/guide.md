@@ -99,7 +99,7 @@ Read what you've built and what the managed options add:
 
 ```bash
 az cosmosdb delete -g rg-ai200-labs -n $COSMOS --yes
-rm -f lease.json
+rm -f lease.json orders.py feed.py
 ```
 
 ## Troubleshooting

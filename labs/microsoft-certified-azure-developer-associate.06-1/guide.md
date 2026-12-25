@@ -41,20 +41,21 @@ def charge(c):
     return float(c.client_connection.last_response_headers["x-ms-request-charge"])
 PY
 cat > load.py <<'PY'
-import random
+import random, sys
 from common import container, charge
 
+prefix = sys.argv[1] if len(sys.argv) > 1 else "p"
 c = container()
 cats = ["bikes", "helmets", "lights", "locks"]
 total = 0.0
 for i in range(200):
-    c.upsert_item({"id": f"p{i}", "category": cats[i % 4], "name": f"Product {i}",
+    c.create_item({"id": f"{prefix}{i}", "category": cats[i % 4], "name": f"Product {i}",
                    "price": round(random.uniform(5, 900), 2), "stock": random.randint(0, 50),
                    "description": "A long marketing description that nobody filters on. " * 5})
     total += charge(c)
 print(f"200 writes: {total:.0f} RU, about {total/200:.1f} RU each")
 PY
-python load.py
+python load.py p
 
 cat > reads.py <<'PY'
 from common import container, charge
@@ -70,7 +71,7 @@ PY
 python reads.py
 ```
 
-Expected: about 10 RU per write (the long description is indexed too), about 1 RU for the point read, and a few RU for each query. A point read by `id` and partition key is always the cheapest way to fetch one item. (For a multi-page query, the charge printed is for the last page only.)
+Expected: about 5 to 7 RU per write (the long description is indexed too), about 1 RU for the point read, and a few RU for each query. A point read by `id` and partition key is always the cheapest way to fetch one item. (For a multi-page query, the charge printed is for the last page only.)
 
 ## 3. Fix an ORDER BY with a composite index
 
@@ -101,10 +102,10 @@ J
 az cosmosdb sql container update -g rg-ai200-labs -a $COSMOS -d shop -n products --idx @index.json -o none
 sleep 30
 python sorted.py
-python load.py
+python load.py q
 ```
 
-Expected: `sorted.py` now prints five products sorted by category and then by price, and `load.py` reports noticeably fewer RU per write than before, because `description` is no longer indexed. Index changes are applied in the background (an index transformation); on a big container, wait for it to finish before relying on the new index.
+Expected: `sorted.py` now prints five products sorted by category and then by price, and `load.py q` (200 new items, so inserts again, compared like for like) reports a little fewer RU per write than before, because `description` is no longer indexed. Fewer indexed paths means cheaper writes; replacing an existing item costs more than inserting one. Index changes are applied in the background (an index transformation); on a big container, wait for it to finish before relying on the new index.
 
 ## 4. Choose consistency per client
 
@@ -125,12 +126,13 @@ Expected: both reads cost about 1 RU. A client can ask for a weaker consistency 
 
 - `reads.py` shows a point read at about 1 RU and two queries with their charges.
 - `sorted.py` failed before the composite index and succeeded after it.
-- `load.py` used fewer RU per write after `description` was excluded.
+- `load.py q` used a little fewer RU per write than `load.py p`, after `description` was excluded.
 
 ## Clean up
 
 ```bash
 az cosmosdb delete -g rg-ai200-labs -n $COSMOS --yes
+rm -f common.py load.py reads.py sorted.py consistency.py index.json
 ```
 
 If Cloud Shell lost `$COSMOS`, find it with `az cosmosdb list -g rg-ai200-labs --query "[].name" -o tsv`.

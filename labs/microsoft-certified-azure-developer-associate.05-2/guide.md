@@ -2,7 +2,7 @@
 
 **Goal:** practise the troubleshooting loop for containers on AKS: deploy three broken workloads (a bad image tag, a crashing container and a service that selects no pods), find each cause with `kubectl get`, `describe`, events and logs, test connectivity from inside the cluster, and fix them.
 
-**Where and cost:** your own Azure subscription, in Azure Cloud Shell (Bash). About 40 minutes. A Free-tier AKS cluster with one `Standard_B2s` node costs about 5 US cents an hour with its disk and load balancer. Delete the cluster the same day.
+**Where and cost:** your own Azure subscription, in Azure Cloud Shell (Bash). About 40 minutes. A Free-tier AKS cluster with one `Standard_B2s` node costs about 10 US cents an hour with its disk, load balancer and public IP. Delete the cluster the same day.
 
 **Before you start:**
 
@@ -99,7 +99,7 @@ kubectl rollout status deployment/web-badtag
 ```bash
 kubectl logs deploy/worker-crash
 kubectl logs deploy/worker-crash --previous
-kubectl get events --field-selector reason=BackOff --sort-by=.lastTimestamp | tail -5
+kubectl get events --field-selector reason=BackOff,involvedObject.kind=Pod --sort-by=.lastTimestamp | grep worker-crash | tail -5
 ```
 
 Expected: the logs show `starting worker` and `ERROR: DB_URL is not set` (`--previous` shows the last crashed container if the current one has just restarted), and the events show `Back-off restarting failed container`. The container starts and exits with code 1: an application error, not a platform one. `kubectl describe pod -l app=worker-crash` also shows **Last State: Terminated, Exit Code: 1**.
@@ -124,7 +124,7 @@ kubectl get endpointslices -l kubernetes.io/service-name=api
 kubectl get pods -l app=api --show-labels
 ```
 
-Expected: `connection failed` (or `000`), an EndpointSlice with no endpoints, and pods labelled `app=api`, while the service selects `app=api-v2`. A service routes only to pods whose labels match its selector.
+Expected: `000` and/or `connection failed`, an EndpointSlice with no endpoints, and pods labelled `app=api`, while the service selects `app=api-v2`. A service routes only to pods whose labels match its selector.
 
 Fix it and test again:
 

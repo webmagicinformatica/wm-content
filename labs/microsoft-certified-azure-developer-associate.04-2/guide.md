@@ -85,7 +85,7 @@ Expected: the replica count rises from `0` to `5` within a minute or two (50 mes
 
 ```bash
 python fill.py drain
-for i in $(seq 1 12); do sleep 30; az containerapp replica list -g rg-ai200-labs -n worker-ca --query "length(@)"; done
+for i in $(seq 1 16); do sleep 30; az containerapp replica list -g rg-ai200-labs -n worker-ca --query "length(@)"; done
 ```
 
 Expected: `drained 50 messages`, then the replica count falls back to `0` after the cool-down period (5 minutes by default). In the portal, the app's **Monitoring > Metrics** chart **Replica Count** shows the rise and fall.
@@ -104,10 +104,11 @@ az servicebus namespace delete -g rg-ai200-labs -n $SB
 az monitor log-analytics workspace list -g rg-ai200-labs --query "[?starts_with(name,'workspace-')].name" -o tsv
 ```
 
-Delete the workspace the environment created (the last command lists it) with `az monitor log-analytics workspace delete -g rg-ai200-labs -n <name> --yes`. Keep `rg-ai200-labs`.
+Delete the workspace the environment created today (the last command lists it; skip any left from earlier labs you still use) with `az monitor log-analytics workspace delete -g rg-ai200-labs -n <name> --yes`. Keep `rg-ai200-labs`.
 
 ## Troubleshooting
 
 - **Replicas stay at 0:** the identity's role hasn't applied, or the metadata is wrong. Check the system logs: `az containerapp logs show -g rg-ai200-labs -n worker-ca --type system --tail 50` and look for KEDA scaler errors.
+- **A preview warning for `--scale-rule-identity`:** expected; the flag is in preview in the CLI extension.
 - **`unrecognized arguments: --scale-rule-identity`:** update the extension with `az extension update --name containerapp`.
 - **`fill.py` fails with `Unauthorized`:** your own role assignment hasn't applied yet; wait a minute and run it again.
