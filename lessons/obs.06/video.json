@@ -1,0 +1,437 @@
+{
+  "course_slug": "observability-prometheus-grafana-opentelemetry",
+  "course_url": "https://webmagicinformatica.com/courses/observability-prometheus-grafana-opentelemetry",
+  "lesson_title": "Instrumenting a service with the OpenTelemetry SDK: spans, attributes and metrics",
+  "course_title": "Observability: Prometheus, Grafana and OpenTelemetry",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Instrumenting a service with the OpenTelemetry SDK: spans, attributes and metrics",
+    "description": "Learn how to set up the OpenTelemetry SDK in a Python service and add your own spans, attributes, events and error status around business steps. You will also create counters, histograms and gauges, and understand temporality and exponential histograms when sending metrics to Prometheus.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/observability-prometheus-grafana-opentelemetry\n\nBrand: WebMagic Informatica\n\n#OpenTelemetry #Python #Observability #WebMagicInformatica",
+    "tags": [
+      "OpenTelemetry Python SDK",
+      "start_as_current_span",
+      "OpenTelemetry manual instrumentation",
+      "span attributes and events",
+      "OpenTelemetry metrics counter histogram",
+      "BatchSpanProcessor",
+      "metric temporality cumulative delta",
+      "exponential histogram",
+      "OpenTelemetry tutorial",
+      "observability",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "observability-promet-obs-06",
+    "title": "Instrumenting a service with the OpenTelemetry SDK: spans, attributes and metrics",
+    "subtitle": "Add the business detail automatic instrumentation can't see",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Automatic instrumentation tells you a request took nine hundred milliseconds. It can't tell you which business step was slow, or why the order failed."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "For that, you add your own spans, attributes and metrics with the OpenTelemetry SDK. The examples here use Python, but every language has the same pieces.",
+        "say": "For that, you add your own spans, attributes and metrics with the Open Telemetry S D K. The examples here use Python, but every language has the same pieces."
+      },
+      {
+        "id": "s1",
+        "scene": "setup",
+        "emo": "calm",
+        "text": "Set up tracing once, when the service starts. First, create a resource that names the service, with service dot name and a version.",
+        "cap": "Set up tracing once, when the service starts. First, create a resource that names the service, with service.name and a version.",
+        "say": "Set up tracing once, when the service starts. First, create a resource that names the service, with service dot name and a version."
+      },
+      {
+        "id": "s2",
+        "scene": "setup",
+        "emo": "calm",
+        "text": "Then create a tracer provider with that resource, and add a batch span processor. It collects finished spans and exports them in batches, off the request path."
+      },
+      {
+        "id": "s3",
+        "scene": "setup",
+        "emo": "calm",
+        "text": "The processor hands batches to an OTLP exporter. With no arguments, it reads the standard endpoint variable, or sends to port forty three eighteen on localhost.",
+        "cap": "The processor hands batches to an OTLP exporter. With no arguments, it reads the standard endpoint variable, or sends to port 4318 on localhost.",
+        "say": "The processor hands batches to an O T L P exporter. With no arguments, it reads the standard endpoint variable, or sends to port forty three eighteen on localhost."
+      },
+      {
+        "id": "s4",
+        "scene": "setup",
+        "emo": "calm",
+        "text": "For a quick local test, swap in the console span exporter, which simply prints each span to your terminal."
+      },
+      {
+        "id": "c1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Now the business step. Get a tracer, then wrap the step in start as current span, with a name that describes the operation: reserve stock.",
+        "cap": "Now the business step. Get a tracer, then wrap the step in start_as_current_span, with a name that describes the operation: reserve stock."
+      },
+      {
+        "id": "c2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Inside, add attributes such as the product code. Use a semantic convention name where one exists, and a prefix such as app for your own."
+      },
+      {
+        "id": "c3",
+        "scene": "code",
+        "emo": "calm",
+        "text": "After checking stock, add an event: a timestamped note inside the span, here with the amount available."
+      },
+      {
+        "id": "c4",
+        "scene": "code",
+        "emo": "calm",
+        "text": "If there isn't enough stock, record the exception and set the status to error. Now error queries will find this span, with the stack trace attached."
+      },
+      {
+        "id": "n1",
+        "scene": "nesting",
+        "emo": "calm",
+        "text": "Because the span is current, anything started inside the block becomes its child automatically, including spans from instrumented libraries."
+      },
+      {
+        "id": "n2",
+        "scene": "nesting",
+        "emo": "calm",
+        "text": "So in the trace view, the automatic post reserve server span sits on top, and your reserve stock span appears underneath it, with its attribute and its events.",
+        "cap": "So in the trace view, the automatic POST /reserve server span sits on top, and your reserve stock span appears underneath it, with its attribute and its events."
+      },
+      {
+        "id": "n2b",
+        "scene": "nesting",
+        "emo": "calm",
+        "text": "This is the usual way to combine the two. Install instrumentation packages, for example for Flask and the requests library, to get server and client spans for free."
+      },
+      {
+        "id": "n2c",
+        "scene": "nesting",
+        "emo": "calm",
+        "text": "Then add manual spans only for the business steps you care about. Because both use the same context, they join into one trace without any extra work from you."
+      },
+      {
+        "id": "n3",
+        "scene": "nesting",
+        "emo": "calm",
+        "text": "One rule for names: name spans by operation, not by id. Reserve stock, not reserve S K U twelve thirty four. Put the id in an attribute instead.",
+        "cap": "One rule for names: name spans by operation, not by id. reserve stock, not reserve SKU-1234. Put the id in an attribute instead."
+      },
+      {
+        "id": "m1",
+        "scene": "metrics",
+        "emo": "calm",
+        "text": "Metrics work the same way. A meter provider with a periodic exporting metric reader exports on a timer, over the same OTLP exporter.",
+        "say": "Metrics work the same way. A meter provider with a periodic exporting metric reader exports on a timer, over the same O T L P exporter."
+      },
+      {
+        "id": "m2",
+        "scene": "metrics",
+        "emo": "calm",
+        "text": "A counter is for values that only go up, such as reservations made. An up down counter goes both ways, such as items in a queue."
+      },
+      {
+        "id": "m3",
+        "scene": "metrics",
+        "emo": "calm",
+        "text": "A histogram records distributions, such as durations. An observable gauge reads a value through a callback at export time, such as memory in use."
+      },
+      {
+        "id": "m4",
+        "scene": "metrics",
+        "emo": "calm",
+        "text": "The attributes you pass become dimensions, just like Prometheus labels. So the same cardinality rules apply: a result with three values is fine, a user id is not."
+      },
+      {
+        "id": "x1",
+        "scene": "model",
+        "emo": "calm",
+        "text": "Two details of the metric model matter. Temporality says whether each export carries the running total, called cumulative, or only the change, called delta."
+      },
+      {
+        "id": "x2",
+        "scene": "model",
+        "emo": "calm",
+        "text": "Prometheus expects cumulative, which is the default for the OTLP exporter in most SDKs. Some backends prefer delta, and an environment variable switches it.",
+        "say": "Prometheus expects cumulative, which is the default for the O T L P exporter in most S D Ks. Some backends prefer delta, and an environment variable switches it."
+      },
+      {
+        "id": "x3",
+        "scene": "model",
+        "emo": "calm",
+        "text": "Exponential histograms choose their bucket boundaries automatically, and they map to Prometheus native histograms."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. You want to find every failed reservation for one product. Should the product code go in the span name, or in an attribute?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "In an attribute. Keep the span name as the operation, reserve stock, so spans group together, and search by the attribute value."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, set up a tracer provider once, with a resource, a batch span processor and an OTLP exporter.",
+        "say": "So, set up a tracer provider once, with a resource, a batch span processor and an O T L P exporter."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Wrap business steps in spans, add attributes and events, and record errors with an error status."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Use counters, histograms and gauges for metrics, keep attributes low in cardinality, and remember Prometheus wants cumulative values."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Pick the one step in your service that matters most to the business, and give it its own span."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Instrumenting a service with the OpenTelemetry SDK: spans, attributes and metrics",
+        "items": [
+          "Add the business detail automatic instrumentation can't see"
+        ],
+        "cues": []
+      },
+      {
+        "id": "setup",
+        "template": "diagram",
+        "title": "Set up tracing once",
+        "items": [
+          "Resource: service.name -> Tracer provider",
+          "Tracer provider -> Batch span processor",
+          "Batch span processor -> OTLP exporter: port 4318",
+          "Console exporter: local tests"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "resource",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "batch",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "exporter",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "console",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "A span around a business step",
+        "items": [
+          "Name by **operation**",
+          "Errors: **record** and set **status**"
+        ],
+        "code": "with tracer.start_as_current_span(\"reserve stock\") as span:\n    span.set_attribute(\"app.sku\", sku)\n\n    available = check_stock(sku)\n    span.add_event(\"stock checked\", {\"app.available\": available})\n\n    if available < qty:\n        err = ValueError(\"out of stock\")\n        span.record_exception(err)\n        span.set_status(Status(StatusCode.ERROR, \"out of stock\"))\n        raise err",
+        "language": "python",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "start",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "attributes",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "event",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "exception",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "nesting",
+        "template": "diagram",
+        "title": "Where your span appears",
+        "items": [
+          "POST /reserve (automatic) -> reserve stock (manual)",
+          "reserve stock -> attribute: app.sku",
+          "reserve stock -> events: stock checked, exception"
+        ],
+        "cues": [
+          {
+            "line": "n1",
+            "keyword": "child",
+            "action": "show"
+          },
+          {
+            "line": "n2",
+            "keyword": "attribute",
+            "action": "show"
+          },
+          {
+            "line": "n2",
+            "keyword": "events",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "metrics",
+        "template": "bullets",
+        "title": "Metric instruments",
+        "items": [
+          "**Counter**: only goes up",
+          "**UpDownCounter**: up and down",
+          "**Histogram**: distributions",
+          "**Observable gauge**: read by a callback",
+          "Attributes = **dimensions**, mind cardinality"
+        ],
+        "cues": [
+          {
+            "line": "m2",
+            "keyword": "counter",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "up",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "histogram",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "gauge",
+            "action": "show"
+          },
+          {
+            "line": "m4",
+            "keyword": "dimensions",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "model",
+        "template": "compare",
+        "title": "The metric model",
+        "items": [
+          "Cumulative | Delta",
+          "Running total since start | Change since last export",
+          "What Prometheus expects | Some backends prefer it",
+          "Default in most OTLP exporters | Switched with a variable"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "cumulative",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "Prometheus",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "default",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Find every failed reservation for one product: where does the product code go?",
+        "items": [
+          "In the span name",
+          "In a span attribute",
+          "In the resource",
+          "In the trace id"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "attribute",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Tracer provider, **batch** processor, OTLP exporter",
+          "Spans for business steps, **errors** recorded",
+          "Low-cardinality metric **attributes**"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "tracer",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "business",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "counters",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

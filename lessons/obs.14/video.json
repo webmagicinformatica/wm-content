@@ -1,0 +1,458 @@
+{
+  "course_slug": "observability-prometheus-grafana-opentelemetry",
+  "course_url": "https://webmagicinformatica.com/courses/observability-prometheus-grafana-opentelemetry",
+  "lesson_title": "Grafana Loki: streams, labels, chunks and structured metadata",
+  "course_title": "Observability: Prometheus, Grafana and OpenTelemetry",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Grafana Loki: streams, labels, chunks and structured metadata",
+    "description": "Learn how Grafana Loki stores logs as streams of compressed chunks in object storage, indexed only by labels. You will see how to choose a few low-cardinality labels, when to use structured metadata for fields such as trace_id, how OTLP logs are mapped, and which limits and schema settings you will meet.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/observability-prometheus-grafana-opentelemetry\n\nBrand: WebMagic Informatica\n\n#GrafanaLoki #Logging #Observability #WebMagicInformatica",
+    "tags": [
+      "Grafana Loki",
+      "Loki labels best practices",
+      "Loki streams and chunks",
+      "Loki structured metadata",
+      "Loki cardinality",
+      "Loki OTLP logs",
+      "Loki schema v13 tsdb",
+      "too many streams Loki",
+      "log management",
+      "observability",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "observability-promet-obs-14",
+    "title": "Grafana Loki: streams, labels, chunks and structured metadata",
+    "subtitle": "How Loki stores logs, and which fields to index",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A team moves its logs to Grafana Loki and adds the user id and request path as labels, to make searching easy. Within a day, Loki is slow and throwing errors."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Nothing is broken. Loki is doing exactly what it was designed to do. Here's how it stores logs, and which fields should be labels."
+      },
+      {
+        "id": "i1",
+        "scene": "diagram",
+        "emo": "calm",
+        "text": "Full-text search engines index every word of every line. Loki doesn't. It indexes only a small set of labels, and stores the text compressed."
+      },
+      {
+        "id": "i2",
+        "scene": "diagram",
+        "emo": "calm",
+        "text": "A stream is every log line with one unique set of labels, such as service name checkout, environment production, and level error."
+      },
+      {
+        "id": "i3",
+        "scene": "diagram",
+        "emo": "calm",
+        "text": "Lines in each stream are packed into compressed chunks in object storage, and a small index maps each label set to its chunks."
+      },
+      {
+        "id": "i4",
+        "scene": "diagram",
+        "emo": "calm",
+        "text": "It's like a library that only catalogues each shelf's label. To find a sentence, you go to the right shelf and read through the books there."
+      },
+      {
+        "id": "d1",
+        "scene": "diagram",
+        "emo": "calm",
+        "text": "Picture three services writing logs. Loki groups their lines into streams by label set: one for checkout errors, one for checkout info, one for inventory, and so on."
+      },
+      {
+        "id": "d2",
+        "scene": "diagram",
+        "emo": "calm",
+        "text": "Each stream fills its own chunks, which go to object storage. On top sits the index, which holds only the labels."
+      },
+      {
+        "id": "d3",
+        "scene": "diagram",
+        "emo": "calm",
+        "text": "A query picks streams with labels first, then scans the text of just those chunks."
+      },
+      {
+        "id": "l1",
+        "scene": "labels",
+        "emo": "calm",
+        "text": "That's why label choice matters so much. Every new combination of label values creates a new stream, with its own chunks."
+      },
+      {
+        "id": "l2",
+        "scene": "labels",
+        "emo": "calm",
+        "text": "Good labels are few, low in cardinality, and known up front: the service name, namespace, environment and level."
+      },
+      {
+        "id": "l3",
+        "scene": "labels",
+        "emo": "calm",
+        "text": "Bad labels have many values: a user id, a trace id, a request path or an order id. They create thousands of tiny streams, a big index and slow queries."
+      },
+      {
+        "id": "s1",
+        "scene": "meta",
+        "emo": "calm",
+        "text": "So where do those fields go? Into structured metadata: key value pairs attached to each line that Loki stores but doesn't index."
+      },
+      {
+        "id": "s2",
+        "scene": "meta",
+        "emo": "calm",
+        "text": "It's the right place for a trace id or a pod name. You can still filter on it after the stream selector, without creating new streams."
+      },
+      {
+        "id": "s3",
+        "scene": "meta",
+        "emo": "calm",
+        "text": "When logs arrive over OTLP, Loki maps a few well-known resource attributes, such as the service name, to labels. Everything else goes to structured metadata.",
+        "say": "When logs arrive over O T L P, Loki maps a few well-known resource attributes, such as the service name, to labels. Everything else goes to structured metadata."
+      },
+      {
+        "id": "p1",
+        "scene": "paths",
+        "emo": "calm",
+        "text": "On the write path, a client pushes to a distributor, which checks limits and sends each stream to ingesters. Ingesters build chunks in memory and flush them to object storage."
+      },
+      {
+        "id": "p2",
+        "scene": "paths",
+        "emo": "calm",
+        "text": "On the read path, a querier finds chunks through the index, reading recent data from ingesters and older data from object storage. Small setups run all of this in one process, in monolithic mode."
+      },
+      {
+        "id": "x1",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "You'll meet a few limits. Loki rejects lines that are much older than the newest line it has for that stream."
+      },
+      {
+        "id": "x2",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "A per-tenant limit on active streams protects Loki. Hitting it almost always means a bad label."
+      },
+      {
+        "id": "x3",
+        "scene": "limits",
+        "emo": "calm",
+        "text": "Retention needs the compactor and a retention period, or logs are never deleted. And current setups use the TSDB index with schema v thirteen, which structured metadata needs.",
+        "cap": "Retention needs the compactor and a retention period, or logs are never deleted. And current setups use the tsdb index with schema v13, which structured metadata needs.",
+        "say": "Retention needs the compactor and a retention period, or logs are never deleted. And current setups use the T S D B index with schema v thirteen, which structured metadata needs."
+      },
+      {
+        "id": "w1",
+        "scene": "worked",
+        "emo": "calm",
+        "text": "Here's the difference in numbers. Three services, one environment and three levels make at most nine streams. The index stays tiny."
+      },
+      {
+        "id": "w2",
+        "scene": "worked",
+        "emo": "calm",
+        "text": "Add the user id as a label with fifty thousand active users, and you can have hundreds of thousands of streams, most with a few lines each."
+      },
+      {
+        "id": "w3",
+        "scene": "worked",
+        "emo": "calm",
+        "text": "Move the user id into the log line or structured metadata, and you're back to nine streams, and you can still find one user's lines."
+      },
+      {
+        "id": "c1",
+        "scene": "worked",
+        "emo": "calm",
+        "text": "Compared with a full-text search engine, Loki is cheaper to run and faster to write. The trade-off is at query time, so filter by labels first."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Loki starts rejecting logs with a too many streams error after a deploy. What's the most likely cause?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "A new high-cardinality label, such as a user id or request path. Move that field into the log line or structured metadata."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, Loki indexes labels, not text. A stream is one unique label set, stored as compressed chunks in object storage."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Keep labels few, low in cardinality and known up front. Put ids and trace ids in structured metadata."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Filter by labels first, use the TSDB index with schema v thirteen, and turn on retention.",
+        "cap": "Filter by labels first, use the tsdb index with schema v13, and turn on retention.",
+        "say": "Filter by labels first, use the T S D B index with schema v thirteen, and turn on retention."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Look at the labels on your busiest log stream, and ask whether each one really needs to be indexed."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Grafana Loki: streams, labels, chunks and structured metadata",
+        "items": [
+          "How Loki stores logs, and which fields to index"
+        ],
+        "cues": []
+      },
+      {
+        "id": "diagram",
+        "template": "diagram",
+        "title": "Labels, not text: lines to chunks",
+        "items": [
+          "Three services -> Streams: grouped by labels",
+          "Streams -> Chunks -> Object storage",
+          "Index: labels only -> Chunks"
+        ],
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "streams",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "chunks",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "index",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "labels",
+        "template": "compare",
+        "title": "Good and bad labels",
+        "items": [
+          "Good labels | Bad labels",
+          "service_name, namespace | user id, order id",
+          "environment, level | trace id",
+          "Few, known up front | request path, IP address"
+        ],
+        "cues": [
+          {
+            "line": "l2",
+            "keyword": "service",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "trace",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "path",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "meta",
+        "template": "bullets",
+        "title": "Structured metadata",
+        "items": [
+          "Stored per line, **not indexed**",
+          "For **trace_id**, pod names",
+          "OTLP: well-known resource attributes become **labels**"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "stores",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "trace",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "OTLP",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "paths",
+        "template": "diagram",
+        "title": "Write and read paths",
+        "items": [
+          "Client -> Distributor -> Ingester",
+          "Ingester -> Object storage: chunks",
+          "Querier -> Index -> Object storage"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "distributor",
+            "action": "show"
+          },
+          {
+            "line": "p1",
+            "keyword": "flush",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "querier",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "limits",
+        "template": "bullets",
+        "title": "Limits you'll meet",
+        "items": [
+          "**Out-of-order** lines rejected",
+          "**Too many streams**: a bad label",
+          "**Retention** needs the compactor",
+          "`tsdb` index, schema **v13**"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "older",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "streams",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "Retention",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "TSDB",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "worked",
+        "template": "bullets",
+        "title": "Three labels or a user id",
+        "items": [
+          "service, environment, level: **9 streams**",
+          "Add `user_id`: **hundreds of thousands**",
+          "Move it to metadata: back to **9**",
+          "Cheaper than full-text, **filter by labels** first"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "nine",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "fifty",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "back",
+            "action": "show"
+          },
+          {
+            "line": "c1",
+            "keyword": "cheaper",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "After a deploy, Loki rejects logs with a too many streams error. Likely cause?",
+        "items": [
+          "The chunk size is too small",
+          "A new high-cardinality label",
+          "Retention is turned off",
+          "The schema is v13"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "label",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Loki indexes **labels**, not text",
+          "Few, **low-cardinality** labels",
+          "IDs in **structured metadata**"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "indexes",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "labels",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "Filter",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

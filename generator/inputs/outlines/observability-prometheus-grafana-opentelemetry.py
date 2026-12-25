@@ -410,9 +410,9 @@ S.append({
         LAB("Lab: Add manual spans, attributes and metrics with the SDK", 4, 30,
             ["Add a reserve_stock span with an item attribute and an event to the inventory handler.",
              "Record an exception and set the span status to error when the reservation fails.",
-             "Add an OpenTelemetry counter shop.orders with an item attribute.",
+             "Add an OpenTelemetry counter shop.items.sold with an item attribute.",
              "Rebuild, generate traffic and find the new span, attribute, event and metric in the Collector's debug output."],
-            "The Collector's debug output shows the reserve_stock span as a child of the server span with its attribute, event and status, and the shop.orders metric.",
+            "The Collector's debug output shows the reserve_stock span as a child of the server span with its attribute, event and status, and the shop.items.sold metric.",
             KEEP),
     ],
     "quiz": {"focus": [
