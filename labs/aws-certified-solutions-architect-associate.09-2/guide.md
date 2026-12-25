@@ -2,10 +2,11 @@
 
 **Goal:** create a MySQL database on Amazon RDS with a **Multi-AZ** standby. Force a **failover** and watch the endpoint stay the same while it moves to the other Availability Zone. Then add a **read replica** and compare the two features: the standby is for availability, the replica is for read scaling.
 
-**Where and cost:** your own AWS account, in AWS CloudShell and the RDS console, Region us-east-1. About 50 minutes, most of it waiting for RDS. **This lab costs money**, covered by your Free Tier credits:
+**Where and cost:** your own AWS account, in AWS CloudShell, the RDS console and the CloudWatch console, Region us-east-1. About 50 minutes, most of it waiting for RDS. **This lab costs money**, covered by your Free Tier credits:
 
 - A Multi-AZ `db.t4g.micro` costs about US$0.03 an hour, plus storage.
 - The read replica costs about US$0.016 an hour.
+- Storage (doubled for Multi-AZ) and the managed password secret in Secrets Manager (US$0.40 a month, prorated) add a few cents.
 - The whole lab costs well under US$0.20 if you delete everything at the end.
 - Multi-AZ isn't part of the RDS free usage, so don't leave it running.
 
@@ -106,7 +107,7 @@ aws rds wait db-instance-deleted --db-instance-identifier saa-lab-db-replica
 aws rds delete-db-instance --db-instance-identifier saa-lab-db --skip-final-snapshot --delete-automated-backups \
   --query DBInstance.DBInstanceStatus --output text
 aws rds wait db-instance-deleted --db-instance-identifier saa-lab-db
-aws rds describe-db-instances --query 'DBInstances[?starts_with(DBInstanceIdentifier, `saa-lab-db`)].DBInstanceIdentifier'
+aws rds describe-db-instances --query "DBInstances[?starts_with(DBInstanceIdentifier, 'saa-lab-db')].DBInstanceIdentifier"
 ```
 
 The last command prints `[]`. RDS deletes the master user secret it created in Secrets Manager along with the instance.
@@ -118,4 +119,4 @@ The last command prints `[]`. RDS deletes the master user secret it created in S
 - **`create-db-instance-read-replica` fails saying automated backups are off**: check `BackupRetentionPeriod` is 1 with `describe-db-instances`; set it with `modify-db-instance --backup-retention-period 1 --apply-immediately`.
 - **`getent` prints the same IP after the failover**: wait a minute (the DNS record has a short TTL) and run it again.
 - **The `wait` command times out**: it gives up after about 30 minutes; run it again.
-- **Your account's plan doesn't allow Multi-AZ**: read the error message; on some free accounts you may need to choose **Upgrade plan** in the Billing console. If you don't want to, do Parts 4 onwards without `--multi-az`, and read Parts 2 and 3.
+- **Your account's plan doesn't allow Multi-AZ**: read the error message; on some free accounts you may need to choose **Upgrade plan** in the Billing console. If you don't want to, run Part 1 again without `--multi-az`, read Parts 2 and 3 without running them, then do Part 4.

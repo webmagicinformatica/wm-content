@@ -71,7 +71,7 @@ run
 aws s3 ls s3://$DST --recursive
 ```
 
-The status goes through `LAUNCHING`, `PREPARING`, `TRANSFERRING` and `VERIFYING`, then `SUCCESS 5 ...`. Five files were transferred and verified. The destination lists `archive/reports/r1.csv` to `r5.csv`, and no `tmp/` folder: the **exclude filter** skipped it.
+The status goes through `LAUNCHING`, `PREPARING`, `TRANSFERRING` and `VERIFYING`, then `SUCCESS` with the counts. In Basic mode the file counters include folders, so you see a number such as `7`: the five reports plus the folders `/` and `/reports`. The destination lists `archive/reports/r1.csv` to `r5.csv` (plus empty folder objects ending in `/`, which is how DataSync writes folders to S3), and no `tmp/` folder: the **exclude filter** skipped it.
 
 The options you set:
 
@@ -89,7 +89,7 @@ run
 aws s3 cp s3://$DST/archive/reports/r2.csv -
 ```
 
-Output: `SUCCESS 2 ...`: only the changed `r2.csv` and the new `r6.csv` were copied, and `r2.csv` in the destination now says `version 2`. This is how a migration usually runs: one big initial copy while the old system is still in use, then short incremental runs, and a final run during a brief cut-over window. A task can also run on a **schedule**.
+Output: `SUCCESS` with a much smaller count than the first run (the two files plus a folder or two): only the changed `r2.csv` and the new `r6.csv` were copied, and `r2.csv` in the destination now says `version 2`. This is how a migration usually runs: one big initial copy while the old system is still in use, then short incremental runs, and a final run during a brief cut-over window. A task can also run on a **schedule**.
 
 In the console, open **AWS DataSync**, **Tasks**, `saa-lab-reports`: the **History** tab shows both executions, with files and bytes transferred and the throughput. The **Configuration** tab shows the locations, the filter and the options.
 
@@ -102,8 +102,8 @@ In the console, open **AWS DataSync**, **Tasks**, `saa-lab-reports`: the **Histo
 
 ## Check your work
 
-- The first run transferred and verified 5 files and skipped `tmp/`.
-- The second run transferred only 2 files, and `r2.csv` in the destination is version 2.
+- The first run transferred and verified the 5 reports (the count also includes folders) and skipped `tmp/`.
+- The second run transferred only the 2 changed or new files (plus folders), and `r2.csv` in the destination is version 2.
 
 ## Clean up
 
@@ -122,5 +122,5 @@ rm -rf ds-data ds-trust.json ds-access.json
 
 - **`create-location-s3` fails with an error about assuming the role**: the role is a few seconds old; wait 10 seconds and run it again.
 - **The execution ends with `ERROR`**: read the reason with `aws datasync describe-task-execution --task-execution-arn $EXEC --query Result`; a missing S3 permission in `ds-access.json` is the usual cause.
-- **The first run copies 6 files, including `tmp/scratch.log`**: the filter didn't match; the exclude path is relative to the source location (`/tmp`), not the bucket.
+- **`tmp/scratch.log` appears in the destination**: the filter didn't match; the exclude path is relative to the source location (`/tmp`), not the bucket.
 - **The second run copies all files again**: check the task options with `aws datasync describe-task --task-arn $TASK --query Options.TransferMode`; it should be `CHANGED`.

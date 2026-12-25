@@ -74,10 +74,10 @@ Ask the simulator **why** one action is denied:
 
 ```bash
 aws iam simulate-principal-policy --policy-source-arn $ROLE_ARN --action-names dynamodb:ListTables \
-  --query 'EvaluationResults[0].[EvalDecision, PermissionsBoundaryDecisionDetail.AllowedByPermissionsBoundary, length(MatchedStatements)]' --output text
+  --query 'EvaluationResults[0].[EvalDecision, PermissionsBoundaryDecisionDetail.AllowedByPermissionsBoundary]' --output text
 ```
 
-Output: `implicitDeny  False  1`. One statement matched (from the DynamoDB managed policy), but the boundary doesn't allow the action.
+Output: `implicitDeny  False`. The DynamoDB managed policy allows the action, but the boundary doesn't, so the boundary decides.
 
 ## Part 3: Confirm with real calls
 
@@ -95,7 +95,7 @@ unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
 aws sts get-caller-identity --query Arn --output text
 ```
 
-You see the assumed-role ARN, then `inside the boundary`. Then `rm` and `list-tables` both fail with `AccessDenied`. The message says the action isn't allowed **because no permissions boundary allows** it. After `unset`, you're back to your admin identity. The simulator was right.
+You see the assumed-role ARN, then `inside the boundary`. Then `rm` and `list-tables` both fail with an access denied error (`AccessDenied` from S3, `AccessDeniedException` from DynamoDB). The message says the action isn't allowed **because no permissions boundary allows** it. After `unset`, you're back to your admin identity. The simulator was right.
 
 Where boundaries are used: an administrator lets developers create their own roles, but only if every role they create carries a boundary (an IAM condition on `iam:PermissionsBoundary`). The developers can then never create a role more powerful than the boundary. A service control policy in AWS Organizations caps a whole account in the same way.
 
@@ -118,7 +118,7 @@ done
 
 Output: `us-east-1: allowed`, `eu-west-1: implicitDeny`. `simulate-custom-policy` tests a policy you haven't attached to anything, and `--context-entries` supplies the request details a condition checks. Use it to test a policy before you roll it out.
 
-In the console you can do the same: open **IAM**, then **Policy simulator** (from the IAM dashboard's **Tools** section). Choose **Roles**, `saa-lab-capped`, select **Amazon S3** and the action `DeleteObject`, and choose **Run simulation**. The result shows **denied**, with the permissions boundary as the reason.
+In the console you can do the same: open **IAM**, then **Policy simulator** (from the IAM dashboard's **Tools** section). Choose **Roles**, `saa-lab-capped`, select **Amazon S3** and the action `DeleteObject`, and choose **Run simulation**. The result shows **denied**; expand the result to see that the permissions boundary doesn't allow it.
 
 ## Check your work
 

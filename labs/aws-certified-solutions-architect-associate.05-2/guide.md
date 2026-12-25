@@ -25,12 +25,14 @@ aws ec2 create-launch-template --launch-template-name saa-lab-mixed \
   --launch-template-data "{\"ImageId\":\"$AMI\",\"InstanceType\":\"t3.micro\",
     \"TagSpecifications\":[{\"ResourceType\":\"instance\",\"Tags\":[{\"Key\":\"Name\",\"Value\":\"saa-lab-mixed\"}]}]}" \
   --query LaunchTemplate.LaunchTemplateId --output text
-SUBNETS=$(aws ec2 describe-subnets --filters Name=default-for-az,Values=true \
+ZONES=$(aws ec2 describe-instance-type-offerings --location-type availability-zone \
+  --filters Name=instance-type,Values=t3.micro --query 'InstanceTypeOfferings[].Location' --output text | tr '\t' ',')
+SUBNETS=$(aws ec2 describe-subnets --filters Name=default-for-az,Values=true Name=availability-zone,Values=$ZONES \
   --query 'Subnets[].SubnetId' --output text | tr '\t' ',')
 echo $SUBNETS
 ```
 
-The instances run nothing; they only show how the group buys capacity. `SUBNETS` lists your default VPC's subnets, one per Availability Zone, so that Spot can use whichever zone has capacity.
+The instances run nothing; they only show how the group buys capacity. `SUBNETS` lists your default VPC's subnets in every Availability Zone that offers `t3.micro` (one us-east-1 zone doesn't), so that Spot can use whichever zone has capacity.
 
 ## Part 3: The group with a mixed instances policy
 
@@ -70,7 +72,7 @@ After 90 seconds the table lists four instances, `InService` or `Pending`, sprea
 
 ```bash
 aws ec2 describe-instances --filters Name=tag:Name,Values=saa-lab-mixed Name=instance-state-name,Values=pending,running \
-  --query 'Reservations[].Instances[].[InstanceId, InstanceType, InstanceLifecycle || `on-demand`, Placement.AvailabilityZone]' \
+  --query "Reservations[].Instances[].[InstanceId, InstanceType, InstanceLifecycle || 'on-demand', Placement.AvailabilityZone]" \
   --output table
 ```
 
@@ -80,7 +82,7 @@ In the console, open **EC2**, **Auto Scaling groups**, `saa-lab-mixed`:
 
 - The **Details** tab shows the instance purchase options: 1 On-Demand base, then 0% On-Demand and 100% Spot above it.
 - The **Activity** tab shows each launch.
-- In **EC2**, **Spot Requests**, you see the three Spot requests the group made for you, `fulfilled`.
+- In **EC2**, **Spot Requests**, you see the three Spot requests the group made for you, with state **active** and status `fulfilled`.
 
 ## Part 5: Change the mix
 
@@ -123,6 +125,6 @@ rm -f mixed.json
 ## Troubleshooting
 
 - **`describe-subnets` returns nothing**: your account has no default VPC. Create one with `aws ec2 create-default-vpc`, and delete it after the lab if you didn't have one.
-- **Fewer than four instances, with Spot errors in the Activity tab**: Spot capacity, or your account's Spot vCPU quota, can be short. New accounts, including accounts on the Free plan, sometimes have low Spot limits. Read the message in the **Activity** tab, and check **Service Quotas**, **Amazon EC2**, "All Standard (A, C, D, H, I, M, R, T, Z) Spot Instance Requests". The On-Demand base still launches.
+- **Fewer than four instances, with Spot errors in the Activity tab**: Spot capacity, or your account's Spot vCPU quota, can be short. New accounts, including accounts on the Free plan, sometimes have low Spot limits. Read the message in the **Activity** tab, and check **Service Quotas**, **Amazon EC2**, "All Standard (A, C, D, H, I, M, R, T, Z) Spot Instance Requests". The On-Demand base still launches. If Spot isn't available on your account's plan, only the On-Demand base launches; read Parts 3 to 5 to see how it would work.
 - **`InvalidParameterCombination` about `$Latest`**: check the launch template name in `mixed.json` is `saa-lab-mixed`.
 - **The instance refresh fails**: read the reason with the `describe-instance-refreshes` command; you can still delete the group.

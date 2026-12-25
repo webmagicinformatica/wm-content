@@ -1,8 +1,8 @@
 # Lab: Route events by content with EventBridge rules, and schedule one with EventBridge Scheduler
 
-**Goal:** create a custom **event bus**, write **event patterns** that match on content (a list of values, a numeric range, a prefix), test a pattern before using it, route matching events to two SQS queues, and send a one-time message later with **EventBridge Scheduler**.
+**Goal:** create a custom **event bus**, write **event patterns** that match on content (a list of values and a numeric range), test a pattern before using it, route matching events to two SQS queues, and send a one-time message later with **EventBridge Scheduler**.
 
-**Where and cost:** your own AWS account, in AWS CloudShell and the EventBridge console, Region us-east-1. About 25 minutes. Custom events cost US$1 per million, and SQS and Scheduler requests cost even less per call; a few dozen events and messages cost a fraction of a cent on your credits.
+**Where and cost:** your own AWS account, in AWS CloudShell and the EventBridge console, Region us-east-1. About 25 minutes. Custom events cost US$1 per million, SQS costs US$0.40 per million requests, and EventBridge Scheduler includes 14 million free invocations a month; a few dozen events and messages cost a fraction of a cent on your credits.
 
 **Before you start:** sign in as your admin identity (not root), switch the console to **US East (N. Virginia) us-east-1**, and open **CloudShell** from the top bar. Use one CloudShell tab for the whole lab.
 
@@ -112,7 +112,7 @@ aws scheduler create-schedule --name saa-lab-reminder --schedule-expression "at(
 echo "fires at $AT UTC"
 ```
 
-Wait until the time shown (about two minutes), then:
+The next block waits about two and a half minutes for the schedule to fire, then reads the queue:
 
 ```bash
 sleep 150

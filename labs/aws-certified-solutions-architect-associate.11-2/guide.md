@@ -67,7 +67,7 @@ You don't want to wait until 05:00, so start a backup now with the same role and
 JOB=$(aws backup start-backup-job --backup-vault-name saa-lab-vault --resource-arn $TABLE_ARN \
   --iam-role-arn $ROLE_ARN --query BackupJobId --output text)
 until s=$(aws backup describe-backup-job --backup-job-id $JOB --query State --output text); \
-  [ "$s" = COMPLETED ] || [ "$s" = FAILED ] || [ "$s" = ABORTED ] || [ "$s" = EXPIRED ]; do echo $s; sleep 20; done; echo $s
+  [ "$s" = COMPLETED ] || [ "$s" = FAILED ] || [ "$s" = ABORTED ] || [ "$s" = EXPIRED ] || [ "$s" = PARTIAL ]; do echo $s; sleep 20; done; echo $s
 RP=$(aws backup describe-backup-job --backup-job-id $JOB --query RecoveryPointArn --output text)
 echo $RP
 ```
@@ -88,11 +88,8 @@ aws dynamodb scan --table-name saa-lab-inventory --select COUNT --query Count
 Output: `2`. Restore the recovery point to a **new** table. AWS Backup never overwrites the original; you compare, then switch or copy back:
 
 ```bash
-aws backup get-recovery-point-restore-metadata --backup-vault-name saa-lab-vault --recovery-point-arn $RP \
-  --query RestoreMetadata --output json > meta.json
-python3 -c "import json; m=json.load(open('meta.json')); m['targetTableName']='saa-lab-inventory-restored'; json.dump(m, open('meta.json','w'))"
 RJOB=$(aws backup start-restore-job --recovery-point-arn $RP --iam-role-arn $ROLE_ARN \
-  --metadata file://meta.json --query RestoreJobId --output text)
+  --metadata targetTableName=saa-lab-inventory-restored,encryptionType=Default --query RestoreJobId --output text)
 until s=$(aws backup describe-restore-job --restore-job-id $RJOB --query Status --output text); \
   [ "$s" = COMPLETED ] || [ "$s" = FAILED ] || [ "$s" = ABORTED ]; do echo $s; sleep 20; done; echo $s
 aws dynamodb wait table-exists --table-name saa-lab-inventory-restored
@@ -136,7 +133,7 @@ for p in AWSBackupServiceRolePolicyForBackup AWSBackupServiceRolePolicyForRestor
   aws iam detach-role-policy --role-name saa-lab-backup --policy-arn arn:aws:iam::aws:policy/service-role/$p
 done
 aws iam delete-role --role-name saa-lab-backup
-rm -f backup-trust.json plan.json meta.json
+rm -f backup-trust.json plan.json
 ```
 
 A vault can only be deleted when it's empty, so the recovery points go first. If the plan ran its scheduled backup before you cleaned up, the loop deletes that recovery point too.
@@ -144,6 +141,6 @@ A vault can only be deleted when it's empty, so the recovery points go first. If
 ## Troubleshooting
 
 - **The backup job fails with an IAM error**: the role is a few seconds old; start the backup job again.
-- **`start-restore-job` fails with a metadata error**: check `meta.json` contains `"targetTableName": "saa-lab-inventory-restored"`, and that no table with that name exists yet.
+- **`start-restore-job` fails with a metadata error**: check that no table named `saa-lab-inventory-restored` exists yet; for the full list of accepted keys, run `aws backup get-recovery-point-restore-metadata --backup-vault-name saa-lab-vault --recovery-point-arn $RP`.
 - **`delete-backup-vault` fails with `InvalidRequestException` about recovery points**: a deletion is still in progress; wait 30 seconds and run it again.
 - **`delete-recovery-point` says the recovery point is still being created**: a scheduled backup may be running; wait for it to finish and run the loop again.

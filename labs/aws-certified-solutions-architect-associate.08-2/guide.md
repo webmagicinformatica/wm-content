@@ -78,7 +78,7 @@ aws s3 ls s3://$DST --recursive --region us-west-2
 
 Output:
 
-- `PENDING`, then `COMPLETED` on the source object.
+- `PENDING` (or already `COMPLETED`), then `COMPLETED` on the source object.
 - `REPLICA  STANDARD_IA` on the destination copy.
 - The destination lists **only** `docs/report.txt`.
 
