@@ -8,9 +8,9 @@ You ask Copilot in agent mode to build a `GET /todos/overdue` endpoint with test
 
 - **Environment:** GitHub Codespaces in your browser, on your fork of the sample app.
 - **Time:** about 15 minutes.
-- **Copilot plan:** Copilot Free is enough. Agent mode uses chat requests, so a long agent session uses more of your monthly allowance. Check the current GitHub Copilot plans page for the limits.
+- **Copilot plan:** Copilot Free is enough. Agent mode uses AI credits, and a long agent session uses more of your monthly allowance because it makes several model calls. Check the current GitHub Copilot plans page for the limits.
 - **Codespaces:** this uses your free monthly Codespaces allowance. Stop the Codespace when you finish (see **Clean up**).
-- **Model:** keep the default model in the chat model picker. Some other models count as premium requests.
+- **Model:** keep the default model in the chat model picker (**Auto** on Copilot Free). On paid plans, each model uses your monthly AI credits at a different rate.
 
 **Before you start**
 
@@ -19,7 +19,7 @@ Continue in your sample app Codespace from **Lab: Add a priority field across fi
 ## Build GET /todos/overdue in agent mode
 
 1. In the chat view, select **New Chat** (the `+` icon) so the earlier conversation does not affect this task.
-2. Set the mode picker to **Agent**.
+2. Set the agent picker (also called the mode picker) to **Agent**. Leave the permissions picker on **Manual permissions** (**Default permissions** in older builds), so you approve each command yourself.
 3. Type this prompt and press `Enter`:
 
    ```text
@@ -28,9 +28,9 @@ Continue in your sample app Codespace from **Lab: Add a priority field across fi
 
 4. Watch the agent work. It reads files, edits them, and then asks to run terminal commands such as `python -m pytest`.
 5. Each time it asks to run a command, read the command first:
-   - Approve it with **Allow** (or **Continue**, depending on your version) only if you understand it and it stays inside the project, for example running tests or installing a package listed in `requirements.txt`.
-   - Choose **Skip** or **Cancel** for anything unexpected, such as deleting files, installing packages you don't recognise or changing files outside the repository.
-   - Approve one command at a time. Do not choose an option that allows all commands automatically.
+   - Approve it with **Allow Once** (older builds: **Allow** or **Continue**) only if you understand it and it stays inside the project, for example running tests or installing a package listed in `requirements.txt`.
+   - Choose **Skip** for anything unexpected, such as deleting files, installing packages you don't recognise or changing files outside the repository.
+   - Approve one command at a time. Don't choose **In this Session** or **Always Allow** from the approval's dropdown, and don't switch the permissions picker to **Allow all**.
 6. Let the agent run pytest and fix its own failures until the tests pass. If it keeps going round in a loop, stop it with the **Stop** button and give it a more specific follow-up.
 7. Review the result. One point to check carefully: in FastAPI, routes are matched in the order they are declared. `GET /todos/overdue` must be declared **before** a route such as `GET /todos/{id}`. Otherwise the word "overdue" is treated as an id and the request fails. If the order is wrong, ask the agent to fix it, or move the route yourself.
 

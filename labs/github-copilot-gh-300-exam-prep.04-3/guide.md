@@ -2,21 +2,21 @@
 
 **Goal**
 
-You use the chat view in edit mode to make one change across several files you choose: a new `priority` field on to-dos. You review each file's diff, keep what you agree with and check the tests.
+You use the chat view in edit mode (or Agent limited to the files you attach) to make one change across several files you choose: a new `priority` field on to-dos. You review each file's diff, keep what you agree with and check the tests.
 
 **Where and cost**
 
 - **Environment:** GitHub Codespaces in your browser, on your fork of the sample app.
 - **Time:** about 8 minutes.
-- **Cost:** one or two chat requests from your Copilot allowance (Copilot Free is enough) and some of your free monthly Codespaces usage. Keep the default chat model, because some other models count as premium requests.
+- **Cost:** one or two chat prompts (AI credits) from your Copilot allowance (Copilot Free is enough) and some of your free monthly Codespaces usage. Keep the default chat model (**Auto** on Copilot Free); on paid plans, each model uses your monthly AI credits at a different rate.
 
 **Before you start**
 
 Continue in your sample app Codespace from **Lab: Explain a route with /explain and fix a bug with /fix**.
 
-## Choose edit mode and attach the files
+## Choose edit mode (or Agent) and attach the files
 
-1. In the chat view, open the mode picker. It is the dropdown at the bottom of the chat input and normally shows **Ask** or **Agent**. Choose **Edit**. If your version of VS Code no longer lists Edit, choose **Agent** and include the instruction "Change only the files I have attached".
+1. In the chat view, open the agent picker (also called the mode picker). It is the dropdown at the bottom of the chat input and normally shows **Ask** or **Agent**. Choose **Edit** if it's listed. Current builds may list only **Ask**, **Agent** and **Plan**: then choose **Agent**, add the instruction "Change only the files I have attached and don't run commands" to your prompt, and select **Skip** if it asks to run anything (keep the permissions picker on **Manual permissions** so it asks). The rest of the lab works the same way.
 2. Attach the files you want changed. Select **Add Context** (the paperclip icon) and choose:
    - the file with the to-do model (`app/models.py`),
    - the file with the routes (`app/main.py`),

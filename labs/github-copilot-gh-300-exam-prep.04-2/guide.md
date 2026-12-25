@@ -8,7 +8,7 @@ You use the `/explain` slash command to understand the route that lists to-dos, 
 
 - **Environment:** GitHub Codespaces in your browser, on your fork of the sample app.
 - **Time:** about 10 minutes.
-- **Cost:** a few chat requests from your Copilot allowance (Copilot Free is enough) and some of your free monthly Codespaces usage. Keep the default chat model.
+- **Cost:** a few chat prompts (AI credits) from your Copilot allowance (Copilot Free is enough) and some of your free monthly Codespaces usage. Keep the default chat model.
 
 **Before you start**
 

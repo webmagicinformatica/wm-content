@@ -23,7 +23,7 @@ Open your sample app Codespace. On your fork on github.com, check **Settings** >
 
 ## Look at the tools
 
-5. Open the chat view (`Ctrl+Alt+I`), select **New Chat**, and set the agent picker (mode picker in older builds) to **Agent**.
+5. Open the chat view (`Ctrl+Alt+I`), select **New Chat**, and set the agent picker (also called the mode picker) to **Agent**.
 6. Select **Configure Tools** (the tools symbol in the chat box) if it's shown. If not, run **Chat: Open Customizations** from the Command Palette and open **Tools**. Expand the GitHub MCP server entry. Each tool, such as listing issues, reading a file or creating an issue, has a checkbox. The agent can call only the tools that are ticked.
 7. Untick the tools you don't need for this lab, if you like, and close the picker. Fewer tools means less for the model to choose from and less that can go wrong.
 

@@ -8,7 +8,7 @@ You practise the checks from the exam's troubleshooting objective in your own Co
 
 - **Environment:** GitHub Codespaces in your browser, on your fork of the sample app.
 - **Time:** about 15 minutes.
-- **Cost:** a couple of completions and one chat request (Copilot Free is enough), and some of your free monthly Codespaces usage.
+- **Cost:** a couple of completions and one chat prompt (Copilot Free is enough), and some of your free monthly Codespaces usage.
 
 **Before you start**
 

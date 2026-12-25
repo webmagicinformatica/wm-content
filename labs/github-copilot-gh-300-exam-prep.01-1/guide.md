@@ -9,7 +9,7 @@ You turn on GitHub Copilot for your personal account and fork the course sample 
 - **Environment:** the GitHub website and a GitHub Codespace, which runs VS Code in your browser. You don't need to install anything on your computer.
 - **Time:** about 10 minutes.
 - **Cost:** none if you stay inside the free allowances.
-  - Copilot Free has monthly limits on code completions and chat messages. This lab and the next use only a few of each. Check the current limits in the GitHub Copilot plans documentation.
+  - Copilot Free has a monthly limit on code completions and an allowance of AI credits for chat. This lab and the next use only a few completions and chat prompts. Check the current limits in the GitHub Copilot plans documentation.
   - Personal accounts get a monthly allowance of free Codespaces usage, covering compute hours and storage. A Codespace uses compute hours while it runs and storage while it exists. Check the current allowance in the GitHub Codespaces billing documentation.
   - Stopping the Codespace when you take a break keeps your usage low.
 

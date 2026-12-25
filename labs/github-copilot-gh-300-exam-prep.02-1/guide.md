@@ -8,7 +8,7 @@ You ask Copilot three questions designed to go wrong: one about a library functi
 
 - **Environment:** GitHub Codespaces in your browser, on your fork of the sample app.
 - **Time:** about 20 minutes.
-- **Cost:** a few chat requests from your Copilot allowance (Copilot Free is enough) and some of your free monthly Codespaces usage. Keep the default model.
+- **Cost:** a few chat prompts (AI credits) from your Copilot allowance (Copilot Free is enough) and some of your free monthly Codespaces usage. Keep the default model.
 
 **Before you start**
 

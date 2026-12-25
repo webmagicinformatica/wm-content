@@ -8,9 +8,9 @@ You open the course sample app, a small Python FastAPI to-do API, and record a t
 
 - **Environment:** GitHub Codespaces in your browser, on your fork of the sample app.
 - **Time:** about 13 minutes.
-- **Copilot plan:** Copilot Free is enough. Copilot Free has monthly limits on completions and chat requests. Check the current GitHub Copilot plans page for the limits. Verified students and teachers may get Copilot Pro at no cost.
+- **Copilot plan:** Copilot Free is enough. Copilot Free has a monthly limit on completions and an allowance of AI credits for chat. Check the current GitHub Copilot plans page for the limits. Verified students and teachers may get Copilot Pro at no cost.
 - **Codespaces:** personal accounts get a free monthly allowance of Codespaces usage. Check the current Codespaces billing documentation for the amounts. A running Codespace uses that allowance, so stop it when you take a break. Do not choose a larger machine type than the default.
-- **Model:** keep the default model in the chat model picker. Some other models count as premium requests.
+- **Model:** keep the default model in the chat model picker (**Auto** on Copilot Free). On paid plans, each model uses your monthly AI credits at a different rate.
 
 **Before you start**
 
