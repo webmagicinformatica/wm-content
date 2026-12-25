@@ -64,8 +64,11 @@ cat > detect.py <<'PY'
 import os, sys
 import azure.cognitiveservices.speech as speechsdk
 
+# Translation with language identification needs the v2 endpoint
 config = speechsdk.translation.SpeechTranslationConfig(
-    subscription=os.environ["SPEECH_KEY"], region=os.environ["SPEECH_REGION"])
+    subscription=os.environ["SPEECH_KEY"],
+    endpoint=f"wss://{os.environ['SPEECH_REGION']}.stt.speech.microsoft.com/speech/universal/v2")
+config.speech_recognition_language = "en-GB"  # required by the SDK, ignored when auto-detecting
 config.add_target_language("en")
 auto = speechsdk.languageconfig.AutoDetectSourceLanguageConfig(languages=["en-GB", "es-ES", "de-DE", "fr-FR"])
 audio = speechsdk.audio.AudioConfig(filename=sys.argv[1])

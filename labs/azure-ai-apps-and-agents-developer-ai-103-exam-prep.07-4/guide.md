@@ -4,7 +4,7 @@
 
 **Where and cost:** your own Azure subscription, in Azure Cloud Shell and the Microsoft Foundry portal. About 40 minutes. The agent runs and the judge model both use your chat deployment: two runs of six questions cost a few cents.
 
-**Before you start:** finish the agent lab, so `bike-support` (with its file search and `get_order_status` tools) exists, and the evaluation lab, so you know where **Evaluations** is in your project. Have the `~/ai103` virtual environment with `PROJECT_ENDPOINT`, `MODEL_DEPLOYMENT` and `VECTOR_STORE_ID` exported. Run `source ~/ai103/bin/activate && mkdir -p ~/agenteval && cd ~/agenteval`. If `VECTOR_STORE_ID` is empty, find the id under your project's **Data** or **Vector stores** page.
+**Before you start:** finish the agent lab and the MCP lab, so `bike-support` (with its file search and `get_order_status` tools) exists, and the evaluation lab, so you know where **Evaluations** is in your project. Have the `~/ai103` virtual environment with `PROJECT_ENDPOINT`, `MODEL_DEPLOYMENT` and `VECTOR_STORE_ID` exported. Run `source ~/ai103/bin/activate && mkdir -p ~/agenteval && cd ~/agenteval`. If `VECTOR_STORE_ID` is empty, find the id under your project's **Data** or **Vector stores** page.
 
 ## 1. Write the test set
 
@@ -27,9 +27,9 @@ Expect `6`. The set covers a policy question, two order lookups, a warranty ques
 ## 2. Run an agent evaluation
 
 1. Open your project in https://ai.azure.com and go to **Evaluations** > **Create** (or **New evaluation**).
-2. Choose to evaluate an **Agent** (not a dataset or model), and select `bike-support` and its latest version.
-3. Upload `agent_tests.jsonl` as the test data (download it from Cloud Shell first with **Manage files > Download**) and map `query` to the query field if asked.
-4. Select the agent evaluators **Intent Resolution**, **Task Adherence** and **Tool Call Accuracy**. You can add **Relevance** too. Choose your chat deployment as the judge model.
+2. Choose the **Agent** target, then the scope **Individual turns** (the agent evaluators are offered there). Under **Configure agents**, select `bike-support` and its latest version.
+3. For the data source, choose to upload a new dataset (or **Existing dataset** once it's uploaded) with `agent_tests.jsonl` (download it from Cloud Shell first with **Manage files > Download**). In the field mapping, map `query` to the query.
+4. Select the agent evaluators **Intent Resolution**, **Task Adherence** and **Tool Call Accuracy** (the list also offers others, such as **Tool Selection** and **Tool Input Accuracy**). Choose your chat deployment as the judge model.
 5. Name the run `agent-v1` and submit. The portal runs each question through the agent, records the responses and tool calls, and then scores them.
 
 Portal labels move between releases: if you don't see an **Agent** target, open the agent in **Build > Agents**, select its **Evaluation** (or **Evaluate**) tab and start the run from there.
@@ -38,13 +38,13 @@ Portal labels move between releases: if you don't see an **Agent** target, open 
 
 Open `agent-v1` when it completes:
 
-1. Note the pass rate and average score of each evaluator (scores are 1 to 5 with a pass threshold).
-2. Open the row-level results. For the two order questions, **Tool Call Accuracy** should pass: the agent called `get_order_status` with the right `order_id`. For the warranty question there's no function call (file search answers it), so tool call accuracy may show as not applicable. (The `get_order_status` function lives in your client code, not in the agent, so the portal can't run it: rows that need the tool show the call and may end without a final answer. That's expected; the call itself is what's scored.)
+1. Note each evaluator's results: **Task Adherence** is a pass or fail per row; **Intent Resolution** and **Tool Call Accuracy** score 1 to 5, passing at 3 or more.
+2. Open the row-level results. For the two order questions, **Tool Call Accuracy** should pass: the agent called `get_order_status` with the right `order_id`. For the warranty question there's no function call (file search answers it), so tool call accuracy may show as not applicable. (The `get_order_status` function lives in your client code, not in the agent, so the portal can't run it: rows that need the tool show the call and may end without a final answer. That's expected; the call itself is what's scored, and Task Adherence and Intent Resolution can be noisy on those rows in both runs.)
 3. Read one reason from each evaluator to see how the judge explains a score.
 
 ## 4. Introduce a regression
 
-Create a new version of the agent whose instructions no longer mention the tool and invite it to guess:
+Create a new version of the agent whose instructions no longer mention the tools and invite it to guess (it also leaves out the Microsoft Learn MCP tool from the MCP lab, which none of the six questions needs):
 
 ```bash
 cat > regress.py <<'PY'
@@ -73,19 +73,19 @@ PY
 python regress.py
 ```
 
-Expect `bike-support version 2` (or one higher than your last version).
+Expect `bike-support version 3` (one more than your latest version; the MCP lab created version 2).
 
 Run the same evaluation again against the new version, named `agent-v2`.
 
 ## 5. Find the cause
 
 1. Compare `agent-v1` and `agent-v2` (select both and **Compare**, if offered, or put the averages side by side).
-2. Expect lower scores on **Task Adherence** (the agent now recommends pizza places and makes up order details instead of staying in its role) and on **Tool Call Accuracy** or **Intent Resolution** for the order questions if it answers without calling the tool.
+2. Expect more **Task Adherence** fails (the agent now recommends pizza places and makes up order details instead of staying in its role) and on **Tool Call Accuracy** or **Intent Resolution** for the order questions if it answers without calling the tool.
 3. Open the failing rows and read the reasons. Write a one-line error analysis for each failure: the question, what went wrong, and which instruction change caused it. This is the loop you'd use in CI: the evaluators tell you *what* changed, the row-level reasons tell you *why*.
 
 ## 6. Fix it
 
-Restore the original instructions by running `create_agent.py` from the agent lab again (in its folder), which creates a new version with the good instructions. Optionally evaluate it as `agent-v3` and check the scores are back to the baseline.
+Restore the baseline by running `add_mcp.py` from the MCP lab again (`cd ~/agent && python add_mcp.py`), which creates a new version with the good instructions and both tools. Optionally evaluate it as `agent-v3` and check the scores are back to the baseline.
 
 ## Check your work
 

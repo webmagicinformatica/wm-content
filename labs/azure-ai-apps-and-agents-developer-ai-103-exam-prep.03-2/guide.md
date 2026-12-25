@@ -2,7 +2,7 @@
 
 **Goal:** put a model deployment under CI/CD: describe it in a Bicep file in a GitHub repository, let a GitHub Actions workflow sign in to Azure with workload identity federation (no secret), preview and apply the change, and fail the run if a smoke test against the new deployment doesn't answer.
 
-**Where and cost:** your own Azure subscription and a free GitHub account: Azure Cloud Shell (Bash) and github.com. About 40 minutes. GitHub Actions minutes for a private repository come out of your account's included minutes (a run takes about two minutes). The small Global Standard deployment costs nothing while idle; the smoke test costs a tiny fraction of a cent.
+**Where and cost:** your own Azure subscription and a free GitHub account: Azure Cloud Shell (Bash) and github.com. About 40 minutes. GitHub Actions minutes for a private repository come out of your plan's included minutes and can be billed beyond them; each run takes about two minutes. The small Global Standard deployment costs nothing while idle; the smoke test costs a tiny fraction of a cent.
 
 **Before you start:** finish the deployment lab of this section (you know how a pinned deployment is created). Have `rg-ai103-labs`, your Foundry resource (`ai103-xx-foundry`: use your own name) and the `~/ai103` virtual environment with `PROJECT_ENDPOINT` and `MODEL_DEPLOYMENT` exported. You need **Owner** on the subscription (to assign roles) and permission to register applications in Microsoft Entra ID.
 
@@ -33,18 +33,31 @@ Keep the output in a text file: you'll enter these values in GitHub. They identi
 
 ## 3. Let the workflow sign in without a secret
 
-Create an app registration with a federated credential that trusts GitHub's token for the `main` branch of this repository only (replace `<your-user>`):
+GitHub signs each run's token with a **subject** naming the repository and branch, and Microsoft Entra ID trusts only the exact subject you register. Repositories created since mid-2026 use a subject that includes the owner's and repository's numeric IDs (`repo:<user>@<owner-id>/ai103-ci@<repo-id>:ref:refs/heads/main`); older ones use `repo:<user>/ai103-ci:ref:refs/heads/main`. Get the IDs with the GitHub CLI in Cloud Shell (sign in when asked; choose **GitHub.com**, **HTTPS** and **Login with a web browser**):
 
 ```bash
-GH_REPO=<your-user>/ai103-ci
+gh auth login
+GH_USER=<your-user>
+OWNER_ID=$(gh api users/$GH_USER --jq .id)
+REPO_ID=$(gh api repos/$GH_USER/ai103-ci --jq .id)
+echo "$OWNER_ID $REPO_ID"
+```
+
+Then create an app registration with federated credentials for both subject forms, for the `main` branch of this repository only:
+
+```bash
 APP_ID=$(az ad app create --display-name ai103-ci --query appId -o tsv)
 az ad sp create --id $APP_ID -o none
-az ad app federated-credential create --id $APP_ID --parameters "{
-  \"name\": \"ai103-ci-main\",
-  \"issuer\": \"https://token.actions.githubusercontent.com\",
-  \"subject\": \"repo:$GH_REPO:ref:refs/heads/main\",
-  \"audiences\": [\"api://AzureADTokenExchange\"]
-}"
+for SUBJECT in "repo:$GH_USER@$OWNER_ID/ai103-ci@$REPO_ID:ref:refs/heads/main" "repo:$GH_USER/ai103-ci:ref:refs/heads/main"; do
+  NAME=ai103-ci-main-$(echo -n "$SUBJECT" | md5sum | cut -c1-6)
+  az ad app federated-credential create --id $APP_ID -o none --parameters "{
+    \"name\": \"$NAME\",
+    \"issuer\": \"https://token.actions.githubusercontent.com\",
+    \"subject\": \"$SUBJECT\",
+    \"audiences\": [\"api://AzureADTokenExchange\"]
+  }"
+done
+az ad app federated-credential list --id $APP_ID --query "[].subject" -o tsv
 SP_ID=$(az ad sp show --id $APP_ID --query id -o tsv)
 AI_ID=$(az cognitiveservices account show -g $RG -n $AI --query id -o tsv)
 az role assignment create --assignee-object-id $SP_ID --assignee-principal-type ServicePrincipal \
@@ -210,7 +223,7 @@ If Cloud Shell has forgotten the variables, set them again from step 1 and `APP_
 
 ## Troubleshooting
 
-- **Azure Login fails with `AADSTS70021: No matching federated identity record found`:** the subject doesn't match. It must be exactly `repo:<your-user>/ai103-ci:ref:refs/heads/main` (case matters), and the run must be on `main`.
+- **Azure Login fails with `AADSTS70021: No matching federated identity record found`:** the subject doesn't match (case matters), or the run isn't on `main`. The error message quotes the subject GitHub presented: add a federated credential with exactly that subject (**App registrations > ai103-ci > Certificates & secrets > Federated credentials > Add credential**, scenario **Other issuer**) and re-run.
 - **Azure Login fails asking for a client secret or `id-token`:** the workflow is missing `permissions: id-token: write`.
 - **Deploy fails with `AuthorizationFailed`:** the Cognitive Services Contributor assignment hasn't applied yet; wait a few minutes and select **Re-run jobs**.
 - **Deploy fails with `InsufficientQuota`:** lower `capacity` to `2` in the Bicep file.

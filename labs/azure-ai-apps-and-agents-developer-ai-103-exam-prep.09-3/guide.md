@@ -66,7 +66,7 @@ PY
 python image_safety.py bike.png
 ```
 
-Expected: four categories, `Hate`, `SelfHarm`, `Sexual` and `Violence`, each with a severity (0, 2, 4 or 6 for images). The bike scores `0` everywhere. Your app decides the threshold: for example, reject an upload when any category is 4 or higher. To see non-zero severities without making harmful images yourself, open the Foundry portal's **Guardrails + controls** (or **Content Safety**) try-it page for images and run its built-in samples.
+Expected: four categories, `Hate`, `SelfHarm`, `Sexual` and `Violence`, each with a severity (0, 2, 4 or 6 for images). The bike scores `0` everywhere. Your app decides the threshold: for example, reject an upload when any category is 4 or higher. To see non-zero severities without making harmful images yourself, use the Content Safety try-it-out page for image moderation (in the Foundry portal, look for **Content Safety** or **Guardrails** and its **Try it out** samples; the location differs between portal versions) and run its built-in samples.
 
 ## 4. Catch the hidden instruction
 
