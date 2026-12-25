@@ -68,13 +68,20 @@ step "13-2 annotate the shop and inventory"
 kubectl patch deployment shop inventory -n shop --type merge \
   -p '{"spec":{"template":{"metadata":{"annotations":{"instrumentation.opentelemetry.io/inject-python":"true"}}}}}'
 kubectl rollout status deployment/shop deployment/inventory -n shop --timeout=300s
-kubectl get pod -n shop -l app=shop -o jsonpath='{.items[0].spec.initContainers[*].name}{"\n"}'
-kubectl get pod -n shop -l app=shop -o jsonpath='{range .items[0].spec.containers[0].env[*]}{.name}={.value}{"\n"}{end}' | head -30
+NEWPOD=$(kubectl get pod -n shop -l app=shop --field-selector=status.phase=Running -o jsonpath='{.items[-1:].metadata.name}')
+echo "pod $NEWPOD"
+kubectl get pod -n shop $NEWPOD -o jsonpath='{.spec.initContainers[*].name} {.spec.initContainers[*].image}{"\n"}'
+kubectl get pod -n shop $NEWPOD -o jsonpath='{range .spec.containers[0].env[*]}{.name}={.value}{"\n"}{end}' | head -40
 sleep 60
-kubectl logs -n shop deploy/shop --tail=15
+echo "---- app start-up lines"
+kubectl logs -n shop $NEWPOD --tail=-1 | grep -v '"msg"' | head -30 || true
+echo "---- python version in the agent"
+kubectl exec -n shop $NEWPOD -- sh -c 'python -V; ls /otel-auto-instrumentation-python | head; ls /otel-auto-instrumentation-python/opentelemetry/instrumentation 2>/dev/null | head -50 | tr "\n" " "' || true
+echo "---- collector previous crash"
+kubectl logs -n shop deploy/otel-collector --previous --tail=30 || true
 echo "---- collector"
-kubectl logs -n shop deploy/otel-collector --tail=400 > col.log || true
-grep -cE "Span #" col.log || true
-grep -E "k8s\.(pod|namespace|deployment)\.name|service\.name|Name +:" col.log | sort | uniq -c | sort -rn | head -20
-grep -iE "error|warn" col.log | head -10 || true
+kubectl logs -n shop deploy/otel-collector --tail=-1 > col.log || true
+head -40 col.log
+echo "spans: $(grep -c 'Span #' col.log || true)"
+grep -E "k8s\.(pod|namespace|deployment)\.name|service\.name|Name +:" col.log | sort | uniq -c | sort -rn | head -20 || true
 echo DONE
