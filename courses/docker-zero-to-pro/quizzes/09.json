@@ -1,0 +1,116 @@
+{
+  "section": "Data: back up, restore, migrate",
+  "title": "Data: back up, restore, migrate: Section Quiz",
+  "questions": [
+    {
+      "question": "Why is POSTGRES_PASSWORD_FILE pointing at a Compose secret safer than setting POSTGRES_PASSWORD directly?",
+      "options": [
+        "The value stays out of docker inspect and env listings",
+        "PostgreSQL rotates the password on every restart",
+        "The password is encrypted and stored inside the image layers",
+        "The variable is deleted after the first login"
+      ],
+      "correct_index": 0,
+      "explanation": "An environment variable shows up in docker inspect and in any tool that lists the container's settings. With the _FILE form the entrypoint reads the password from a file such as /run/secrets/db_password, so the value never appears in the container's configuration."
+    },
+    {
+      "question": "You edit 01-schema.sql in /docker-entrypoint-initdb.d and restart the stack, but the database does not change. Why?",
+      "options": [
+        "Init scripts run only when the image tag changes",
+        "Init scripts need the .sh extension to run again",
+        "Init scripts run again only after you rebuild the postgres image",
+        "Init scripts run only when the data directory is empty"
+      ],
+      "correct_index": 3,
+      "explanation": "The entrypoint runs init scripts only on the very first start with an empty data directory. Once the volume holds a database, they are skipped. Changes to an existing database need a migration."
+    },
+    {
+      "question": "Where should a postgres:18 container keep its data so it survives docker rm?",
+      "options": [
+        "In a tmpfs mount at /var/lib/postgresql",
+        "In the container's own writable layer, under /var/lib",
+        "In a named volume at /var/lib/postgresql",
+        "In an environment variable set at start"
+      ],
+      "correct_index": 2,
+      "explanation": "The writable layer disappears with the container and a tmpfs lives in memory. A named volume mounted at /var/lib/postgresql keeps the data; postgres:18 stores it in a version-specific folder below that path."
+    },
+    {
+      "question": "What happens if you point postgres:18 at a volume written by PostgreSQL 17?",
+      "options": [
+        "The data files are upgraded in place on the first start of 18",
+        "The container stops with an error and asks you to migrate",
+        "The server starts in read-only mode until you run VACUUM",
+        "The old data is moved aside and a fresh cluster starts"
+      ],
+      "correct_index": 1,
+      "explanation": "Major versions use an incompatible on-disk format. Nothing is upgraded automatically: the container exits with an error. The usual path is a dump from the old version restored into the new one."
+    },
+    {
+      "question": "What does docker compose run --rm migrate do in a deployment?",
+      "options": [
+        "Restarts every service with the migrate profile",
+        "Runs migrations inside the running db container",
+        "Starts the migrate service once, then deletes it",
+        "Schedules the migration for the next docker compose up"
+      ],
+      "correct_index": 2,
+      "explanation": "run starts a one-off container for the service (with its dependencies), and --rm removes it when it exits. Running migrations as their own step means a failed migration stops the deployment before the new application starts."
+    },
+    {
+      "question": "Which need is the strongest reason to choose a managed database service over a database container?",
+      "options": [
+        "Point-in-time recovery with standby replicas",
+        "Loading sample data on the very first start",
+        "Connecting from another container by name",
+        "Using one specific PostgreSQL major version everywhere"
+      ],
+      "correct_index": 0,
+      "explanation": "A container runs any version, runs init scripts and is reachable by service name. Point-in-time recovery, replication to a standby, automatic backups and patching are the operational work that a managed service takes off your hands."
+    },
+    {
+      "question": "Which statement about pg_dump compared with a tarball of the volume is correct?",
+      "options": [
+        "pg_dump needs the database stopped first",
+        "A volume tarball restores cleanly into any newer major version",
+        "A tarball is always smaller than a pg_dump file",
+        "pg_dump output can be restored into a newer major version"
+      ],
+      "correct_index": 3,
+      "explanation": "pg_dump is a logical backup taken while the database runs, and it restores into the same or a newer major version, which makes it the standard upgrade path. A volume tarball copies raw files, needs the same major version and is usually larger."
+    },
+    {
+      "question": "Why do you stop the database before archiving its volume with a tar helper container?",
+      "options": [
+        "A running container holds a lock that blocks any second volume mount",
+        "Files copied mid-write can give an archive that won't start",
+        "Docker refuses to mount a volume read-only while in use",
+        "tar cannot read files owned by the postgres user"
+      ],
+      "correct_index": 1,
+      "explanation": "While PostgreSQL writes, the files are captured at different moments, so the archive can be inconsistent. Stopping the database first makes the copy consistent. Mounting a volume in two containers at once is allowed."
+    },
+    {
+      "question": "A host cannot reach your registry. How do you move the image my-app:1.4 to it?",
+      "options": [
+        "docker save to a tar file, then docker load on the other",
+        "docker cp the image's folder out of /var/lib/docker on the first host",
+        "docker export on one host, docker import on the other",
+        "docker commit the image, then docker pull it by digest"
+      ],
+      "correct_index": 0,
+      "explanation": "docker save -o app.tar my-app:1.4 writes the image with all its layers to a file, and docker load -i app.tar loads it on the other host. export and import work on a container's filesystem and lose the image's history and settings."
+    },
+    {
+      "question": "What is the only real proof that a backup works?",
+      "options": [
+        "The dump file is larger than the last one",
+        "Restoring it into a fresh database and checking the rows",
+        "Keeping the file next to the database volume",
+        "The scheduled backup job finished with exit code 0 every night"
+      ],
+      "correct_index": 1,
+      "explanation": "Backups fail silently: wrong database, empty file, missing permission. A restore test into a fresh database or volume, with a count of the rows you expect, is the proof. Do it on a schedule, and keep copies off the host."
+    }
+  ]
+}

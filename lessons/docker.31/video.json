@@ -1,0 +1,458 @@
+{
+  "course_slug": "docker-zero-to-pro",
+  "course_url": "https://webmagicinformatica.com/courses/docker-zero-to-pro",
+  "lesson_title": "Multi-platform images: amd64 and arm64 with buildx",
+  "course_title": "Docker: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Multi-platform images: amd64 and arm64 with buildx | Docker: Zero to Pro",
+    "description": "Build one Docker image tag that runs on both amd64 and arm64. You will see how an image index points a tag to one image per platform, why a missing platform causes exec format error, how to build and push with docker buildx, and when to use QEMU emulation, cross-compilation with TARGETARCH or native Arm builders, locally and in GitHub Actions.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/docker-zero-to-pro\n\nBrand: WebMagic Informatica\n\n#Docker #DevOps #Arm #WebMagicInformatica",
+    "tags": [
+      "multi-platform Docker image",
+      "docker buildx platform",
+      "amd64 and arm64",
+      "image index manifest list",
+      "exec format error",
+      "QEMU emulation buildx",
+      "TARGETARCH cross-compilation",
+      "Docker buildx",
+      "DevOps",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "docker-31-multi-platform-images",
+    "title": "Multi-platform images: amd64 and arm64 with buildx",
+    "subtitle": "One tag, one image per CPU architecture, built with emulation or cross-compilation",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A teammate on an Apple silicon laptop pulls your image, and it crawls under emulation. Then your servers move to Arm, and the deployment fails with exec format error."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "An image holds programs compiled for one kind of CPU. To run everywhere, one tag has to offer more than one image. Here is how that works, and how to build it."
+      },
+      {
+        "id": "w1",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Arm CPUs are now common. Apple silicon Macs and many new laptops use them."
+      },
+      {
+        "id": "w2",
+        "scene": "why",
+        "emo": "calm",
+        "text": "So do cloud servers such as AWS Graviton, often cheaper for the same work, and small devices such as the Raspberry Pi."
+      },
+      {
+        "id": "w3",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Most servers and CI runners still use x86, which Docker calls amd64. So a modern image should usually ship both linux amd64 and linux arm64.",
+        "cap": "Most servers and CI runners still use x86, which Docker calls amd64. So a modern image should usually ship both linux/amd64 and linux/arm64."
+      },
+      {
+        "id": "i1",
+        "scene": "index",
+        "emo": "calm",
+        "text": "The trick is an image index, also called a manifest list. It is a small document in the registry that lists one image per platform, each with its own digest."
+      },
+      {
+        "id": "i2",
+        "scene": "index",
+        "emo": "calm",
+        "text": "When you pull the tag, the client reads the index and downloads only the image for its own platform."
+      },
+      {
+        "id": "i3",
+        "scene": "index",
+        "emo": "calm",
+        "text": "A multi-platform tag is a bilingual menu. One name, and each customer reads their own language."
+      },
+      {
+        "id": "i4",
+        "scene": "index",
+        "emo": "calm",
+        "text": "If the platform you need is missing, the kernel cannot run the binaries, and the container fails with exec format error."
+      },
+      {
+        "id": "b1",
+        "scene": "build",
+        "emo": "calm",
+        "text": "To build one, pass both platforms to docker buildx build, and add push. Every platform's image and the index go to the registry together."
+      },
+      {
+        "id": "b2",
+        "scene": "build",
+        "emo": "calm",
+        "text": "The builder must be able to store multi-platform results. The containerd image store, the default on new Docker Engine installs, can do it with the default builder."
+      },
+      {
+        "id": "b3",
+        "scene": "build",
+        "emo": "calm",
+        "text": "Elsewhere, create a builder with the docker container driver, and it works the same way."
+      },
+      {
+        "id": "b4",
+        "scene": "build",
+        "emo": "calm",
+        "text": "Afterwards, check the result with docker buildx imagetools inspect. It lists every platform behind the tag, with its digest."
+      },
+      {
+        "id": "b5",
+        "scene": "build",
+        "emo": "calm",
+        "text": "You can also test one platform locally with the platform flag on docker run. Without emulation installed, an Arm image fails on an x86 machine with the same exec format error."
+      },
+      {
+        "id": "e1",
+        "scene": "emulate",
+        "emo": "calm",
+        "text": "There is one more problem. The builder has to run the RUN steps for each platform. There are two ways to do that."
+      },
+      {
+        "id": "e2",
+        "scene": "emulate",
+        "emo": "calm",
+        "text": "The first is QEMU emulation. Register it once, and an x86 machine can run Arm instructions, with no change to your Dockerfile.",
+        "say": "The first is Q emu emulation. Register it once, and an x86 machine can run Arm instructions, with no change to your Dockerfile."
+      },
+      {
+        "id": "e3",
+        "scene": "emulate",
+        "emo": "calm",
+        "text": "But emulation is slow. A dependency install that compiles native code can take many times longer than a native build."
+      },
+      {
+        "id": "e4",
+        "scene": "emulate",
+        "emo": "calm",
+        "text": "The second way is cross-compilation. The build tools run natively, and you ask them to produce code for the target platform."
+      },
+      {
+        "id": "e5",
+        "scene": "emulate",
+        "emo": "calm",
+        "text": "A third option is native nodes: one builder with an amd64 machine and an Arm machine, each building its own platform at full speed."
+      },
+      {
+        "id": "c1",
+        "scene": "cross",
+        "emo": "calm",
+        "text": "BuildKit passes every build a few arguments. BUILDPLATFORM is the machine doing the build, and TARGETPLATFORM, TARGETOS and TARGETARCH describe the platform being built.",
+        "say": "Build kit passes every build a few arguments. Build platform is the machine doing the build, and target platform, target O S and target arch describe the platform being built."
+      },
+      {
+        "id": "c2",
+        "scene": "cross",
+        "emo": "calm",
+        "text": "So the build stage starts from the build platform, and tells the compiler which operating system and architecture to target."
+      },
+      {
+        "id": "c3",
+        "scene": "cross",
+        "emo": "calm",
+        "text": "The final stage has no platform flag. It is built for each target, but it only copies the finished program, so there is nothing to emulate."
+      },
+      {
+        "id": "c4",
+        "scene": "cross",
+        "emo": "calm",
+        "text": "Go, Rust and dot NET cross-compile well. For interpreted languages, the packages are often already prebuilt for both platforms.",
+        "cap": "Go, Rust and .NET cross-compile well. For interpreted languages, the packages are often already prebuilt for both platforms."
+      },
+      {
+        "id": "k1",
+        "scene": "ci",
+        "emo": "calm",
+        "text": "In GitHub Actions, the setup QEMU action registers emulation, the setup buildx action creates a builder, and build push takes a platforms input.",
+        "say": "In GitHub Actions, the setup Q emu action registers emulation, the setup build X action creates a builder, and build push takes a platforms input."
+      },
+      {
+        "id": "k2",
+        "scene": "ci",
+        "emo": "calm",
+        "text": "GitHub also offers Arm runners. Each platform can then build natively, and a final step joins the two images into one index."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A container fails on a new Arm server with exec format error. What is the most likely cause?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The tag has no linux arm64 image, so the server ran an amd64 binary it cannot execute. Rebuild with both platforms.",
+        "cap": "The tag has no linux/arm64 image, so the server ran an amd64 binary it cannot execute. Rebuild with both platforms."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, an image index points one tag to one image per platform, and each client pulls its own."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "docker buildx build with two platforms and push builds them all. imagetools inspect checks the result."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "QEMU is easy but slow. Cross-compilation with the target arguments, or native nodes, is faster.",
+        "say": "Q emu is easy but slow. Cross-compilation with the target arguments, or native nodes, is faster."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Inspect one of your own tags with imagetools, and check that arm64 is on the list."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Multi-platform images: amd64 and arm64 with buildx",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "why",
+        "template": "bullets",
+        "title": "Why two architectures",
+        "items": [
+          "Arm laptops, such as Apple silicon",
+          "**AWS** Graviton servers and Raspberry Pi",
+          "x86 servers and runners: **amd64**"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "Apple",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "Graviton",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "amd64",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "index",
+        "template": "diagram",
+        "title": "One tag, two images",
+        "items": [
+          "my-app:1.0 -> Image index",
+          "Image index -> linux/amd64 image",
+          "Image index -> linux/arm64 image",
+          "Missing platform -> exec format error"
+        ],
+        "cues": [
+          {
+            "line": "i1",
+            "keyword": "index",
+            "action": "show"
+          },
+          {
+            "line": "i1",
+            "keyword": "platform",
+            "action": "show"
+          },
+          {
+            "line": "i2",
+            "keyword": "own",
+            "action": "show"
+          },
+          {
+            "line": "i4",
+            "keyword": "missing",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "build",
+        "template": "code",
+        "title": "Build and push both platforms",
+        "items": [
+          "containerd image store or a docker-container builder"
+        ],
+        "code": "docker buildx build \\\n  --platform linux/amd64,linux/arm64 \\\n  -t registry.example.com/my-app:1.0 --push .\n\ndocker buildx create --name multi \\\n  --driver docker-container --use\n\ndocker buildx imagetools inspect \\\n  registry.example.com/my-app:1.0",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "platforms",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "create",
+            "action": "show"
+          },
+          {
+            "line": "b4",
+            "keyword": "imagetools",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "emulate",
+        "template": "compare",
+        "title": "Emulation or cross-compilation",
+        "items": [
+          "QEMU emulation | Cross-compilation",
+          "No Dockerfile changes | Uses target arguments",
+          "Slow for native builds | Native speed",
+          "Any language | Go, Rust, .NET"
+        ],
+        "cues": [
+          {
+            "line": "e2",
+            "keyword": "Register",
+            "action": "show"
+          },
+          {
+            "line": "e3",
+            "keyword": "slow",
+            "action": "show"
+          },
+          {
+            "line": "e4",
+            "keyword": "cross",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "cross",
+        "template": "code",
+        "title": "Cross-compiling with BuildKit arguments",
+        "items": [
+          "Build stage runs **natively**",
+          "Final stage only **copies**"
+        ],
+        "code": "FROM --platform=$BUILDPLATFORM golang:1.27 AS build\nARG TARGETOS TARGETARCH\n\nRUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \\\n    go build -o /out/app .\n\nFROM gcr.io/distroless/static-debian13\nCOPY --from=build /out/app /app",
+        "language": "dockerfile",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "BUILDPLATFORM",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "compiler",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "final",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "ci",
+        "template": "bullets",
+        "title": "Multi-platform builds in CI",
+        "items": [
+          "**GitHub Actions**: setup-qemu and setup-buildx",
+          "`platforms:` input on build-push",
+          "Or Arm runners, merged into one index"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "setup",
+            "action": "show"
+          },
+          {
+            "line": "k1",
+            "keyword": "platforms",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "Arm",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A container fails on a new Arm server with exec format error. Most likely cause?",
+        "items": [
+          "The registry rate limit was reached",
+          "The tag has no linux/arm64 image",
+          "The container ran out of memory",
+          "The Dockerfile has no ENTRYPOINT"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "arm64",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "An **image index**: one tag, one image per platform",
+          "`buildx build --platform ... --push`; inspect with `imagetools`",
+          "QEMU is slow; cross-compile or use native nodes"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "index",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "push",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "slow",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
