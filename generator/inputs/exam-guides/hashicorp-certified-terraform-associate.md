@@ -18,8 +18,9 @@ US$70.50 plus local taxes and fees, free retake not included. English. Online pr
 2 years. Prerequisites: basic terminal skills and a basic understanding of on-premises and cloud architecture;
 professional experience helps but is not required.
 
-**What 004 added over 003:** objectives 4f (resource dependencies), 4g (custom conditions), 4h (sensitive data and
-Vault) and 8c (HCP Terraform workspaces and projects). The 003 topics `terraform taint` and "Terraform Cloud" naming
+**What 004 added over 003** (HashiCorp's "content differences"; 003 had nine objectives, 004 has eight): 4f
+`depends_on` and `create_before_destroy` lifecycle rules, 4g custom conditions, 4h ephemeral values and write-only
+arguments, 8c HCP Terraform workspaces and projects. The 003 topics `terraform taint` and "Terraform Cloud" naming
 are gone: the product is **HCP Terraform** (renamed from Terraform Cloud in April 2024); `-replace` replaced taint.
 
 **Product facts (late 2026):** Terraform 1.17.3 is current (the exam tests 1.12, so features from 1.13 onwards, such as

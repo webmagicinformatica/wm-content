@@ -46,7 +46,7 @@ Configuration has the most sub-objectives, and the core workflow comes next. Tho
 
 ## What the questions feel like
 
-The official sample questions are short and concrete. A true/false item might state that a password set through a variable still ends up in plain text in the state file (it does). A multiple-choice item might ask which expression reads one value from a map variable. A multiple-answer item might ask which two commands refresh state by default (`terraform plan` and `terraform apply`). HashiCorp says the questions are not meant to trick you: if you have run the commands yourself, the right answer usually looks familiar.
+The official sample questions are short and concrete. A true/false item might state that a password set through a variable still ends up in plain text in the state file (it does, unless the variable is ephemeral and goes only to write-only arguments, which objective 4h covers). A multiple-choice item might ask which expression reads one value from a map variable. A multiple-answer item might ask which two commands refresh state by default (`terraform plan` and `terraform apply`). HashiCorp says the questions are not meant to trick you: if you have run the commands yourself, the right answer usually looks familiar.
 
 ## A study loop that works
 

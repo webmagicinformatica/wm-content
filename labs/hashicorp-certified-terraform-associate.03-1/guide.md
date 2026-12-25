@@ -140,7 +140,7 @@
    grep '"provider"' terraform.tfstate
    ```
 
-   One line ends in `kreuzwerker/docker\"].lab"` (the aliased network) and others in `kreuzwerker/docker\"]"` (the default configuration). A resource without a `provider` argument always uses the default, un-aliased configuration.
+   One line shows `…kreuzwerker/docker\"].lab` (the aliased network), another `…kreuzwerker/docker\"]` (the default configuration), and a third the random provider. A resource without a `provider` argument always uses the default, un-aliased configuration.
 
 ## 4. Lock checksums for other platforms
 

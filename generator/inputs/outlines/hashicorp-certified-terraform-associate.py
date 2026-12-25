@@ -85,7 +85,7 @@ S.append({
           "Tell which Terraform features and names the 004 exam expects, which newer features it does not test, and what changed from 003.",
           ["the exam tests Terraform 1.12: answer with 1.12 behaviour; newer features (list resources and terraform query, action blocks, deprecated on variables, import blocks inside modules, Terraform Policy from 1.14 to 1.17) are useful at work but not examined",
            "features that are in 1.12 and fair game: import blocks with -generate-config-out (1.5), check blocks (1.5), terraform test (1.6), removed blocks (1.7), ephemeral values (1.10), write-only arguments (1.11), S3 native locking with use_lockfile",
-           "new objectives in 004 over 003: 4f resource dependencies, 4g custom conditions, 4h sensitive data and Vault, 8c HCP Terraform workspaces and projects",
+           "new topics in 004 over 003 (003 had nine objectives, 004 has eight): 4f depends_on and create_before_destroy, 4g custom conditions, 4h ephemeral values and write-only arguments, 8c HCP Terraform workspaces and projects",
            "names: HCP Terraform (Terraform Cloud until April 2024) and Terraform Enterprise (self-hosted); Terraform Community Edition; the CLI; the Terraform Registry",
            "retired habits the exam now treats as legacy: terraform taint (use apply -replace), terraform refresh (use -refresh-only), the remote backend (use the cloud block), DynamoDB locking for S3 (use use_lockfile)",
            "the licence: Terraform is BUSL 1.1 since 1.6, OpenTofu is the open-source fork; the exam is about Terraform"],

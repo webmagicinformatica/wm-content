@@ -81,8 +81,8 @@
        replace_triggered_by = [terraform_data.release]
 
        precondition {
-         condition     = can(regex("alpine", docker_image.nginx.name))
-         error_message = "The app container must use an Alpine-based image."
+         condition     = var.app_version != "0.0"
+         error_message = "Version 0.0 is a placeholder: set a real app_version."
        }
 
        postcondition {
@@ -121,7 +121,7 @@
 
    During the apply you see `Warning: Check block assertion failed` with your message about the restart policy, and then `Apply complete! Resources: 5 added, 0 changed, 0 destroyed.` A failed `check` assertion only warns: it never stops a run. The precondition and postcondition passed silently.
 
-## 3. Validation stops a bad value
+## 3. Validation and a precondition stop bad values
 
 4. Plan with an image tag the validation rule rejects:
 
@@ -129,11 +129,19 @@
    terraform plan -var image_tag=1.27
    ```
 
-   It fails with `Error: Invalid value for variable` and `Use an -alpine image tag to keep the lab small.` Nothing runs. Validation, preconditions and postconditions are errors; check blocks are warnings.
+   It fails with `Error: Invalid value for variable` and `Use an -alpine image tag to keep the lab small.` Nothing runs.
+
+5. Now plan with an app version the container's precondition rejects:
+
+   ```bash
+   terraform plan -var app_version=0.0
+   ```
+
+   It fails with `Error: Resource precondition failed` and `Version 0.0 is a placeholder: set a real app_version.` A precondition is checked before Terraform plans that resource. Validation, preconditions and postconditions are errors; check blocks are warnings.
 
 ## 4. ignore_changes and replace_triggered_by
 
-5. Change the container's `env` in the configuration, then plan:
+6. Change the container's `env` in the configuration, then plan:
 
    ```bash
    sed -i 's/env   = \["APP_VERSION=${var.app_version}"\]/env   = ["APP_VERSION=${var.app_version}", "MODE=lab"]/' main.tf
@@ -142,7 +150,7 @@
    ```
 
    `grep` shows the changed line, and the plan reports `No changes.` (the check block warning appears on every plan until you fix the restart policy; that is expected) because `ignore_changes = [env]` tells Terraform not to act on differences in `env`. Teams use it for attributes that another system changes after creation.
-6. Plan a new app version:
+7. Plan a new app version:
 
    ```bash
    terraform plan -var app_version=2.0
@@ -152,7 +160,7 @@
 
 ## 5. create_before_destroy
 
-7. Add `create_before_destroy` and make the container name unique per version. Two containers can't share one name, and with this setting both exist for a moment:
+8. Add `create_before_destroy` and make the container name unique per version. Two containers can't share one name, and with this setting both exist for a moment:
 
    ```bash
    sed -i 's/    ignore_changes       = \[env\]/    ignore_changes       = [env]\n    create_before_destroy = true/' main.tf
@@ -165,7 +173,7 @@
 
 ## 6. prevent_destroy
 
-8. Try to destroy:
+9. Try to destroy:
 
    ```bash
    terraform destroy -var app_version=2.0
@@ -173,7 +181,7 @@
 
    It fails before asking with `Error: Instance cannot be destroyed` for `docker_volume.data`. `prevent_destroy` protects an object for as long as the setting stays in the code.
 
-9. Exam check, answer before reading:
+10. Exam check, answer before reading:
     - Which fails the run: a `check` assertion or a `postcondition`? **The postcondition.**
     - Which plan symbol shows `create_before_destroy`? **`+/-`.**
     - When do you need `depends_on`? **Only when there is no reference that shows the dependency.**

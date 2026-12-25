@@ -20,14 +20,14 @@ Features that arrived **after 1.12** are useful at work but are not what the que
 
 ## What changed from 003 to 004
 
-The 004 content list keeps the 003 structure of eight objectives and adds four sub-objectives:
+004 regroups the content into eight objectives (003 had nine) and, in HashiCorp's own list of differences, adds four new topics:
 
-- **4f** Define resource dependencies in configuration: implicit dependencies through references, and `depends_on`.
+- **4f** Define resource dependencies in configuration: HashiCorp names `depends_on` and the `create_before_destroy` lifecycle rule as the new part (implicit dependencies through references were already tested).
 - **4g** Validate configuration using custom conditions: variable `validation`, `precondition`, `postcondition` and `check` blocks.
-- **4h** Understand best practices for managing sensitive data, including secrets management with **Vault**.
+- **4h** Understand best practices for managing sensitive data, including secrets management with Vault: the new part is **ephemeral values and write-only arguments**.
 - **8c** Describe how to organize and use HCP Terraform **workspaces and projects**.
 
-HCP Terraform as a whole also gets more attention, with its own objective covering creating infrastructure, collaboration and governance, workspaces and projects, and the integration with the CLI.
+003 already had a Terraform Cloud objective; in 004 the HCP Terraform objective has four sub-objectives: creating infrastructure, collaboration and governance, workspaces and projects, and the integration with the CLI.
 
 ## Names: what the exam calls things
 
@@ -51,7 +51,7 @@ Terraform has been released under the Business Source License (BUSL 1.1) since v
 | `terraform import` one object at a time | `import` blocks, reviewed in a plan (the command still works) |
 | DynamoDB table for S3 state locking | `use_lockfile = true` on the `s3` backend |
 
-The commands on the left still exist, apart from DynamoDB locking, which is deprecated. But when a question asks for the **recommended** way, the right column is the answer.
+All of these still work in 1.12 (DynamoDB locking is deprecated but still works). But when a question asks for the **recommended** way, the right column is the answer.
 
 ## Worked example: reading an option through the version line
 
@@ -69,7 +69,7 @@ A question asks how to replace one misbehaving virtual machine without changing 
 - Answer with Terraform 1.12 behaviour; a feature from a later release is a hint that an option is wrong.
 - "Recommended" or "best practice" in a question points to `-replace`, `-refresh-only`, `moved`, `removed` and `import` blocks.
 - Expect HCP Terraform, not Terraform Cloud, in the wording.
-- Custom conditions, dependencies, Vault and HCP Terraform projects are new in 004: give them extra practice.
+- `depends_on` and `create_before_destroy`, custom conditions, ephemeral values and write-only arguments, and HCP Terraform projects are new in 004: give them extra practice.
 
 ## Key terms
 

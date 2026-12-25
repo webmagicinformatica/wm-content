@@ -139,7 +139,7 @@
    terraform apply
    ```
 
-   Terraform creates the random suffix and the TLS key first (they depend on nothing), then the network and image, then the container, and the file last. It ends with `Apply complete! Resources: 6 added, 0 changed, 0 destroyed.` and `url = "http://localhost:8082"`.
+   Terraform starts everything that depends on nothing (the random suffix, the TLS key and the image) first, in parallel, then the network, then the container, and the file last. It ends with `Apply complete! Resources: 6 added, 0 changed, 0 destroyed.` and `url = "http://localhost:8082"`.
 
 8. Check the result:
 
