@@ -2,7 +2,7 @@
 
 **Goal:** see why the partition key decides cost and scale in Azure Cosmos DB: load the same orders into a container, compare the request units (RU) of a single-partition query and a cross-partition query, and look at the consistency levels you can choose.
 
-**Where and cost:** your own Azure subscription: Azure Cloud Shell (Bash) and the Azure portal's Data Explorer. About 30 minutes. Free with the Cosmos DB free tier (the first 1,000 RU/s and 25 GB of an account, one free-tier account per subscription). If you've already used free tier in this subscription, the 400 RU/s container costs a few US cents an hour: delete it the same day.
+**Where and cost:** your own Azure subscription: Azure Cloud Shell (Bash) and the Azure portal's Data Explorer. About 30 minutes. If your subscription hasn't used it yet, the Cosmos DB free tier discounts the first 1,000 RU/s and 25 GB of one account, which covers this lab; otherwise the 400 RU/s container costs a few US cents an hour. Delete it the same day.
 
 **Before you start:** sign in as Owner or Contributor of the practice subscription and open Cloud Shell (Bash). Watch the lessons on semi-structured data and Cosmos DB in this section.
 
@@ -43,20 +43,19 @@ Account creation takes about five minutes. If it fails with a message that free 
 
 In **Data Explorer**, select `orders` > **New SQL Query** and run each query. After each, open **Query Stats** and note **Request Charge**.
 
-1. Point read: open item `o1` from the **Items** list. Reading one item by its `id` and partition key is the cheapest operation, about 1 RU for a small item.
-2. Single-partition query:
+1. Single-partition query:
 
    ```sql
    SELECT * FROM c WHERE c.customerId = "c-asha"
    ```
 
-3. Cross-partition query:
+2. Cross-partition query:
 
    ```sql
    SELECT * FROM c WHERE c.status = "open"
    ```
 
-With four items the numbers are small (a few RU each), but the cross-partition query costs more and its cost grows with the number of physical partitions, because it fans out to all of them. A query that includes the partition key goes to one partition only.
+With four items in a 400 RU/s container, all data sits in one physical partition, so the two charges are nearly equal (a few RU each). The difference appears at scale: a query that includes the partition key goes to one partition only, while a cross-partition query fans out to every physical partition, so its cost grows once the container has many (high RU/s or more than 50 GB). Reading one item by its `id` and partition key (a point read) is the cheapest operation of all, about 1 RU for a small item.
 
 Design rule: pick a partition key with many distinct values that appears in most queries (here `customerId` for "my orders"). A key like `status` would put most items in a few hot partitions.
 
@@ -80,7 +79,7 @@ Design rule: pick a partition key with many distinct values that appears in most
 ## Clean up
 
 ```bash
-az group delete -n $RG --yes
+az group delete -n rg-az305-cosmos --yes
 ```
 
 Deleting the account also frees its free-tier slot for another account in the subscription.
@@ -88,5 +87,6 @@ Deleting the account also frees its free-tier slot for another account in the su
 ## Troubleshooting
 
 - **`Free tier has already been applied`:** another account in the subscription uses free tier. Create the account without it and delete it the same day.
+- **Account creation fails with a capacity error in the region:** set `LOC=swedencentral` and run step 1 again.
 - **Query Stats are missing:** select **Query Stats** next to **Results** after the query finishes.
 - **`--throughput` is rejected:** the account was created as serverless, which has no provisioned throughput. Recreate it with the command in step 1.

@@ -1,10 +1,10 @@
-# Lab: Assess servers for migration with Azure Migrate using an imported inventory
+# Lab: Assess servers for migration with Azure Catalyst (formerly Azure Migrate) using an imported inventory
 
-**Goal:** run the first two phases of a migration without installing anything: create an Azure Migrate project, import a small server inventory from a CSV file, create an Azure VM assessment, and read its readiness, recommended sizes and monthly cost estimate.
+**Goal:** run the first two phases of a migration without installing anything: create a project in Azure Catalyst (formerly Azure Migrate), import a small server inventory from a CSV file, create an Azure VM assessment, and read its readiness, recommended sizes and monthly cost estimate.
 
-**Where and cost:** your own Azure subscription: the Azure portal and Azure Cloud Shell (Bash). About 35 minutes. Azure Migrate discovery and assessment are free; no servers or appliances are created.
+**Where and cost:** your own Azure subscription: the Azure portal and Azure Cloud Shell (Bash). About 35 minutes. Discovery and assessment are free; no servers or appliances are created.
 
-**Before you start:** sign in as Owner or Contributor of the practice subscription. Watch the lessons on migration in this section. The CSV import is the documented way to assess servers when you can't deploy the Azure Migrate appliance yet (for example, from a CMDB export or RVTools).
+**Before you start:** sign in as Owner of the practice subscription (creating a project needs Azure Migrate Owner or higher). Watch the lessons on migration in this section. The CSV import is the documented way to assess servers when you can't deploy the discovery appliance yet (for example, from a CMDB export or RVTools).
 
 ## 1. Create the project
 
@@ -17,13 +17,13 @@
    az provider register --namespace Microsoft.OffAzure --wait
    ```
 
-2. In the portal, open **Azure Migrate**. Under **Migration goals > Servers, databases and web apps**, select **Create project**.
+2. In the portal, search for **Catalyst** and open **Azure Catalyst** (formerly Azure Migrate). Select **Get started > Create project** (portal labels change: look for **Create project** nearby).
 3. Choose your subscription, resource group `rg-az305-migrate`, project name `migrate-az305` and a **Geography** such as **Europe** (where the project's metadata is stored). Select **Create**.
 
 ## 2. Import an inventory
 
-1. In the project, under **Azure Migrate: Discovery and assessment**, select **Discover**.
-2. Choose **Using import**, file type **CSV**, and select **Download** to get the template. Open it in a spreadsheet; required columns are marked with `*`.
+1. In the project, select **Discover > Import using CSV**.
+2. Select **Download** to get the template. Open it in a spreadsheet; required columns are marked with `*`.
 3. Fill in four servers (leave optional columns empty):
 
    | Server name | Cores | Memory (MB) | OS name | Disks | Disk 1 size (GB) | CPU utilization % | Memory utilization % |
@@ -35,12 +35,12 @@
 
    Use the template's exact column headers, save as CSV, and keep the template's header row.
 4. Back in **Discover**, upload the file and select **Import**. When the status shows the import completed (a minute or two; warnings about empty optional columns are fine), close the pane.
-5. Open **Azure Migrate: Discovery and assessment > Discovered servers** (or the project's inventory). The four servers are listed with source **Import**.
+5. Open the project's discovered servers (inventory). The four servers are listed with source **Import**.
 
 ## 3. Create an Azure VM assessment
 
-1. Under **Azure Migrate: Discovery and assessment**, select **Assess > Azure VM**.
-2. **Discovery source:** **Servers imported via file** (the wording can differ slightly). Select **Edit** on the assessment settings:
+1. In the project, select **Assess > Azure VM**.
+2. **Discovery source:** **Imported servers**. Select **Edit** on the assessment settings:
    - **Target location:** West Europe.
    - **Sizing criteria:** **Performance-based** (it uses the utilisation columns you filled in), with **Comfort factor** 1.3.
    - **Pricing:** **Pay as you go**; note the **Reserved Instances** and **Azure Hybrid Benefit** options and what they'd change.
@@ -69,7 +69,7 @@ Record your migration choice for `sql01`: an Azure SQL Managed Instance or SQL S
 az group delete -n rg-az305-migrate --yes
 ```
 
-Deleting the resource group deletes the Azure Migrate project and its imported data.
+Deleting the resource group deletes the project and its imported data.
 
 ## Troubleshooting
 

@@ -4,7 +4,7 @@
 
 **Where and cost:** your own Azure subscription: Azure Cloud Shell (Bash) and the Azure portal. About 25 minutes. A few kilobytes in an RA-GRS account cost a fraction of a cent. Delete it at the end.
 
-**Before you start:** sign in as Owner or Contributor of the practice subscription and open Cloud Shell (Bash). Watch the lessons on business continuity and data redundancy in this section.
+**Before you start:** sign in as Owner of the practice subscription (or Contributor plus Role Based Access Control Administrator, to assign yourself a data role) and open Cloud Shell (Bash). Watch the lessons on business continuity and data redundancy in this section.
 
 ## 1. Create an RA-GRS account and upload a blob
 
@@ -66,7 +66,7 @@ Use this table in your designs. Fill in the last column for a workload you know.
 | GRS / RA-GRS | LRS + 3 in the paired region | A region outage | RA-GRS only |
 | GZRS / RA-GZRS | ZRS + 3 in the paired region | A zone and a region outage | RA-GZRS only |
 
-Change the account to zone-redundant plus geo (a conversion request, which can take time) or back to LRS to see what's allowed:
+Change the account back to LRS to see how quickly redundancy can be lowered:
 
 ```bash
 az storage account update -g $RG -n $SA --sku Standard_LRS
@@ -84,7 +84,7 @@ Moving from geo-redundant to LRS is instant; moving to ZRS or GZRS is a conversi
 ## Clean up
 
 ```bash
-az group delete -n $RG --yes
+az group delete -n rg-az305-geo --yes
 rm -f status.txt
 ```
 
@@ -92,4 +92,5 @@ rm -f status.txt
 
 - **`AuthorizationPermissionMismatch`:** the Storage Blob Data Contributor role hasn't applied yet; wait a minute and try again.
 - **`geoReplicationStats` is `null`:** add `--expand geoReplicationStats`, and check the SKU is still geo-redundant (there are no stats for LRS or ZRS accounts).
+- **`status` is `Bootstrap` and `lastSyncTime` is `null`:** the account is new and the first copy to the secondary is still running. Wait a few minutes and run the command again.
 - **The secondary returns `AuthenticationFailed`:** the token is for the wrong resource. Use `--resource https://storage.azure.com/`.

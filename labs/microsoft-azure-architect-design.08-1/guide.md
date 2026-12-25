@@ -1,4 +1,4 @@
-# Lab: Copy and filter data with an Azure Data Factory pipeline that uses a managed identity
+# Lab: Copy data with an Azure Data Factory pipeline that uses a managed identity
 
 **Goal:** build the simplest data integration an architect is asked about: an Azure Data Factory pipeline that copies CSV files from a landing container to a curated container, signing in to storage with the factory's managed identity instead of a key, and run it on demand and on a schedule.
 
@@ -18,6 +18,7 @@ az storage account create -g $RG -n $SA -l $LOC --sku Standard_LRS --allow-blob-
 ME=$(az ad signed-in-user show --query id -o tsv)
 SA_ID=$(az storage account show -g $RG -n $SA --query id -o tsv)
 az role assignment create --assignee-object-id $ME --assignee-principal-type User --role "Storage Blob Data Contributor" --scope $SA_ID
+sleep 60   # let the role assignment apply
 az storage container create --account-name $SA -n landing --auth-mode login
 az storage container create --account-name $SA -n curated --auth-mode login
 printf 'orderId,country,total\n1,IN,40\n2,DE,15\n3,IN,99\n' > orders-2026-12.csv
@@ -59,7 +60,7 @@ No key or connection string is stored in the factory.
    ```
 
    The CSV is in `curated/sales/`.
-2. In the studio, open the pipeline > **Add trigger > New/Edit > + New**: **Type** **Schedule**, recurrence every **1 Day**, start now. Select **OK**, then **Publish all**. Under **Monitor > Trigger runs** you'll see it fire; under **Pipeline runs** each run with its duration.
+2. In the studio, open the pipeline > **Add trigger > New/Edit > + New**: **Type** **Schedule**, recurrence every **1 Day**, and a **Start date** 5 minutes from now (a start time in the past means the first run is tomorrow). Select **OK**, then **Publish all**. Wait until the start time, then open **Monitor > Trigger runs** to see it fire, and **Pipeline runs** for each run with its duration. To run it at once instead, use **Add trigger > Trigger now**.
 
 For bigger designs, compare this with a **Mapping Data Flow** (transformations on Spark, billed per vCore-hour) and with Microsoft Fabric Data Factory for new analytics platforms.
 
@@ -75,7 +76,7 @@ For bigger designs, compare this with a **Mapping Data Flow** (transformations o
 2. Delete everything:
 
    ```bash
-   az group delete -n $RG --yes
+   az group delete -n rg-az305-adf --yes
    rm -f orders-2026-12.csv
    ```
 

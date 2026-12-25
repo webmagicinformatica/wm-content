@@ -2,7 +2,7 @@
 
 **Goal:** design for high availability inside one region: put two VMs in different availability zones behind a zone-redundant Standard Load Balancer with a health probe, then "lose" one zone and watch traffic move to the other.
 
-**Where and cost:** your own Azure subscription: Azure Cloud Shell (Bash). About 35 minutes. Two `Standard_B1s` VMs, a Standard Load Balancer rule and a public IP cost about 5 US cents an hour together. Delete everything the same day.
+**Where and cost:** your own Azure subscription: Azure Cloud Shell (Bash). About 35 minutes. Two `Standard_B1s` VMs, a Standard Load Balancer rule and a public IP with their disks cost about 7 US cents an hour together. Delete everything the same day.
 
 **Before you start:** sign in as Owner or Contributor of the practice subscription and open Cloud Shell (Bash). Pick a region with availability zones (this lab uses `westeurope`). Watch the lessons on high availability in this section.
 
@@ -110,7 +110,7 @@ for i in $(seq 1 10); do curl -s --max-time 5 http://$LBIP/; done
 ## Clean up
 
 ```bash
-az group delete -n $RG --yes
+az group delete -n rg-az305-ha --yes
 rm -f cloud-init.yaml
 ```
 

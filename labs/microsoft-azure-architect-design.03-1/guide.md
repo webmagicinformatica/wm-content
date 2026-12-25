@@ -4,7 +4,7 @@
 
 **Where and cost:** your own Azure subscription and its Microsoft Entra tenant: the Microsoft Entra admin center, the Azure portal and Azure Cloud Shell (Bash). About 25 minutes. A single guest costs nothing in practice; external users are billed per monthly active user at scale, so check the current Microsoft Entra External ID pricing before inviting many.
 
-**Before you start:** you're a Global Administrator or User Administrator in the tenant and Owner of the practice subscription. You need a second email address you can open (a personal mailbox works) to play the partner. Watch the lessons on authentication and identity management in this section.
+**Before you start:** you're a Global Administrator or External Identity Provider Administrator in the tenant (to change external collaboration settings) and Owner of the practice subscription. You need a second email address you can open (a personal mailbox works) to play the partner. Watch the lessons on authentication and identity management in this section.
 
 ## 1. Check the external collaboration settings
 
@@ -60,7 +60,7 @@ These need Microsoft Entra ID P1 or P2 or ID Governance licences; you don't need
 ## Clean up
 
 ```bash
-az group delete -n $RG --yes
+az group delete -n rg-az305-b2b --yes
 az ad group delete --group "Partner Contoso Readers"
 ```
 

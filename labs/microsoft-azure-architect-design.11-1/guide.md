@@ -30,15 +30,13 @@ The scale rule says: add a replica for every 10 concurrent HTTP requests, betwee
 
 ## 2. Send a burst and watch it scale out
 
-In a second Cloud Shell tab (or the portal), you'll watch replicas while the first tab sends load.
-
-1. Send 3,000 requests, 50 at a time, for a bit over a minute:
+1. Send 10,000 requests, 50 at a time, in the background:
 
    ```bash
-   seq 3000 | xargs -P 50 -I{} curl -s -o /dev/null $URL
+   seq 10000 | xargs -P 50 -I{} curl -s -o /dev/null $URL &
    ```
 
-2. While it runs (or right after), list the replicas:
+2. While it runs, list the replicas (run it a few times over a minute):
 
    ```bash
    az containerapp replica list -g $RG -n ca-az305-web --query "[].name" -o tsv
@@ -79,13 +77,13 @@ Write one sentence for each of the three workloads naming the service and the re
 ## Clean up
 
 ```bash
-az group delete -n $RG --yes
+az group delete -n rg-az305-aca --yes
 ```
 
 The environment's Log Analytics workspace is in the same resource group and is deleted with it.
 
 ## Troubleshooting
 
-- **Only one replica under load:** the burst was too short or too small. Run the `xargs` command again with `seq 6000`; each replica handles 10 concurrent requests before another is added.
+- **Only one replica under load:** the burst was too short or too small. Run the `xargs` command again with `seq 20000`; each replica handles 10 concurrent requests before another is added.
 - **Replicas don't drop to zero:** check `--min-replicas` is `0` (`az containerapp show -g $RG -n ca-az305-web --query properties.template.scale`), and wait the full cool-down.
 - **`MissingSubscriptionRegistration`:** run the two `az provider register` commands and wait for them to finish.

@@ -42,7 +42,7 @@ Design notes:
 
 - **Priority** routing sends everyone to the healthy endpoint with the lowest priority number: active-passive. **Performance**, **Weighted** and **Geographic** suit other designs.
 - The apps are added as **external** endpoints because Azure (App Service) endpoints need the Standard tier or higher. The custom `host` header makes each health probe reach the right app.
-- A probe every 10 seconds with 2 allowed failures, plus a 30-second DNS TTL, means failover in about a minute. The defaults (30 seconds, 3 failures, 60-second TTL) are slower but cheaper.
+- A probe every 10 seconds with 2 allowed failures, plus a 30-second DNS TTL, means failover in about a minute. A 10-second interval is billed as fast endpoint health checks, at a higher price per endpoint than the 30-second default, so production profiles often keep 30 seconds.
 
 ## 3. Check health and DNS
 
@@ -93,7 +93,7 @@ Traffic Manager is DNS-based and works for any protocol, but clients keep a cach
 ## Clean up
 
 ```bash
-az group delete -n $RG --yes
+az group delete -n rg-az305-tm --yes
 ```
 
 ## Troubleshooting

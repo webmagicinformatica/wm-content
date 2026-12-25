@@ -2,7 +2,7 @@
 
 **Goal:** protect a virtual machine with Azure Backup: create a Recovery Services vault, enable backup with a policy, take an on-demand backup, restore the disks from the recovery point, and see how storage redundancy and soft delete fit a business continuity design.
 
-**Where and cost:** your own Azure subscription: Azure Cloud Shell (Bash) and the Azure portal. About 45 minutes of work plus waiting time (the first backup takes 20 to 60 minutes). A `Standard_B1s` VM costs about a US cent an hour. Azure Backup bills a small monthly fee per protected instance plus the backup storage, prorated: a day costs a few US cents. Delete everything the same day.
+**Where and cost:** your own Azure subscription: Azure Cloud Shell (Bash) and the Azure portal. About 45 minutes of work plus waiting time (the first backup takes 20 to 60 minutes). A `Standard_B1s` VM costs about a US cent an hour. Azure Backup bills a monthly fee per protected instance (about 17 US cents a day for a small VM) plus backup storage; the disks and snapshots add a little more. The lab costs under 1 US dollar if you delete everything the same day. Delete everything the same day.
 
 **Before you start:** sign in as Owner or Contributor of the practice subscription and open Cloud Shell (Bash). Watch the lessons on backup and recovery in this section.
 
@@ -14,13 +14,14 @@ LOC=westeurope
 VAULT=rsv-az305-$RANDOM
 az group create -n $RG -l $LOC
 az vm create -g $RG -n vm-az305-app --image Ubuntu2404 --size Standard_B1s \
-  --admin-username azureuser --generate-ssh-keys --public-ip-sku Standard --nsg-rule NONE
+  --admin-username azureuser --generate-ssh-keys --public-ip-address "" --nsg-rule NONE
 az backup vault create -g $RG -n $VAULT -l $LOC
-az backup vault backup-properties set -g $RG -n $VAULT --backup-storage-redundancy LocallyRedundant --soft-delete-feature-state Disable
+az backup vault backup-properties set -g $RG -n $VAULT --backup-storage-redundancy LocallyRedundant
+az backup vault backup-properties set -g $RG -n $VAULT --soft-delete-feature-state Disable
 az backup vault backup-properties show -g $RG -n $VAULT -o json | grep -i 'storageModelType\|softDeleteFeatureState'
 ```
 
-Expected: `LocallyRedundant` and `Disabled`. The VM has a public IP with no inbound rules only so its backup extension has outbound access (new subnets are private by default). Two design notes:
+Expected: `LocallyRedundant` and `Disabled`. (The two settings are separate commands: given together, the CLI applies only the soft delete change.) The VM needs no public IP: Azure VM backup doesn't need explicit outbound connectivity. Two design notes:
 
 - **Storage redundancy** can only be changed before the first item is protected. Production vaults usually keep the default **geo-redundant** storage, optionally with **Cross Region Restore**. This lab uses LRS to keep it cheap.
 - **Soft delete** keeps deleted backup data for 14 days to protect against ransomware and mistakes. It's on by default and should stay on in production; you turn it off here only so the vault can be deleted at the end of the lab.
@@ -85,7 +86,7 @@ Stop protection and delete the backup data, then delete the resource group:
 ```bash
 az backup protection disable -g $RG -v $VAULT -c $CONTAINER -i $ITEM \
   --backup-management-type AzureIaasVM --delete-backup-data true --yes
-az group delete -n $RG --yes
+az group delete -n rg-az305-backup --yes
 ```
 
 If the group deletion fails because the vault still holds items, wait a few minutes and run it again. The instant restore snapshots live in a resource group named like `AzureBackupRG_westeurope_1`; delete it too:
@@ -99,5 +100,5 @@ az group delete -n <that group name> --yes
 
 - **`backup-storage-redundancy` can't be changed:** an item is already protected. Delete the vault and start again.
 - **The vault can't be deleted, with items in soft-deleted state:** soft delete was still on when you stopped protection. Undelete the item in the portal (**Backup items > ... > Undelete**), turn soft delete off, then stop protection with delete data again.
-- **The backup job fails with an extension or connectivity error:** the VM agent or backup extension can't reach Azure. Check the VM is running and has its public IP (outbound access), then retry `backup-now`.
+- **The backup job fails with an extension or connectivity error:** the VM agent or backup extension can't reach Azure. Check the VM is running and its VM agent is **Ready** (**Properties** in the portal), then retry `backup-now`.
 - **`date: invalid date`:** on macOS use `date -v+7d +%d-%m-%Y`; in Cloud Shell the command works as written.

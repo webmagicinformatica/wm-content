@@ -49,5 +49,5 @@ Nothing to delete. The assessment stays in your Learn profile; the estimate is a
 ## Troubleshooting
 
 - **The assessment doesn't save:** sign in to Microsoft Learn before you start; anonymous assessments are lost when you close the tab.
-- **Advisor shows no score:** the score appears once Advisor has evaluated resources; create any small resource (or wait a day) on an empty subscription.
+- **Advisor shows no score:** the score appears once Advisor has evaluated resources; on an empty subscription, wait up to a day after you first deploy something.
 - **Prices differ from a colleague's:** the calculator uses the currency, region and offer you selected; agreements and reservations change the price.
