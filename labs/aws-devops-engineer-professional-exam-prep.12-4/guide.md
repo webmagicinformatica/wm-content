@@ -61,7 +61,7 @@ aws cloudwatch get-insight-rule-report --rule-name dop-top-5xx \
   --query 'Contributors[].[Keys[0],Keys[1],ApproximateAggregateValue]' --output text
 ```
 
-The top rows are `/payments` with each client, and `client-3` appears on other paths too. In the console, **CloudWatch > Insights > Contributor Insights > dop-top-5xx** draws the same ranking over time. A rule like this can also feed an alarm (with the `INSIGHT_RULE_METRIC` metric math function), for example when one contributor causes more than half of all errors.
+The top row is usually `/orders` with `client-3` (most traffic goes to `/orders`, and `client-3` fails a quarter of its requests everywhere), followed by `/search` with `client-3` and several `/payments` pairs with different clients. Exact numbers vary because the data is random. In the console, **CloudWatch > Insights > Contributor Insights > dop-top-5xx** draws the same ranking over time. A rule like this can also feed an alarm (with the `INSIGHT_RULE_METRIC` metric math function), for example when one contributor causes more than half of all errors.
 
 ## Step 3: Follow up with Logs Insights
 

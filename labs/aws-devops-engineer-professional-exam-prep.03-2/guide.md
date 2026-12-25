@@ -48,7 +48,7 @@ aws inspector-scan scan-sbom --sbom file://sbom.json --output-format CYCLONE_DX_
 jq '[.sbom.vulnerabilities[]?.ratings[]?.severity] | group_by(.) | map({(.[0]): length}) | add' scan.json
 ```
 
-The result counts findings by severity, for example `{"critical": 2, "high": 5, "medium": 7, ...}` (numbers vary as new CVEs are published). If your output has the vulnerabilities at the top level instead of under `.sbom`, use `.vulnerabilities[]?` in the `jq` filter.
+The result counts ratings by severity (a vulnerability can carry more than one rating, from different sources, so the totals can be higher than the number of vulnerabilities), for example `{"critical": 2, "high": 5, "medium": 7, ...}` (numbers vary as new CVEs are published). If your output has the vulnerabilities at the top level instead of under `.sbom`, use `.vulnerabilities[]?` in the `jq` filter.
 
 ## Step 4: Turn the scan into a gate
 
@@ -66,6 +66,8 @@ chmod +x gate.sh
 ./gate.sh scan.json; echo "exit code: $?"
 ```
 
+These versions were current when the lab was written. New CVEs are published all the time, so if the gate still finds a critical or high issue in them, look up the newest releases with `pip index versions django` and `pip index versions requests` (the first line shows the latest), put those versions in `requirements.txt`, and run the three commands again. That loop is exactly what the gate is for.
+
 Output: a count above zero and `exit code: 1`. In CodeBuild, these commands go in the `build` phase of the buildspec, and the non-zero exit code fails the build and stops the pipeline.
 
 ## Step 5: Fix the dependencies and pass the gate
@@ -79,6 +81,8 @@ $SBOMGEN directory --path ./app -o sbom.json
 aws inspector-scan scan-sbom --sbom file://sbom.json --output-format CYCLONE_DX_1_5 > scan.json
 ./gate.sh scan.json; echo "exit code: $?"
 ```
+
+These versions were current when the lab was written. New CVEs are published all the time, so if the gate still finds a critical or high issue in them, look up the newest releases with `pip index versions django` and `pip index versions requests` (the first line shows the latest), put those versions in `requirements.txt`, and run the three commands again. That loop is exactly what the gate is for.
 
 With current versions the gate passes (`critical or high findings: 0`, `exit code: 0`). If a new CVE has been published for these exact versions since this lab was written, upgrade to the newest version on PyPI and scan again: that is the gate doing its job.
 

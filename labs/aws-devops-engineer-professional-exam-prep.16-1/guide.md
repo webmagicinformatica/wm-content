@@ -48,7 +48,7 @@ aws events put-rule --name dop-macie-high --event-pattern \
 aws events put-targets --rule dop-macie-high --targets "Id=email,Arn=$TOPIC" --query FailedEntryCount
 ```
 
-Replace `you@example.com` with your email address and confirm the subscription. If `enable-macie` says Macie is already enabled, continue. Macie publishes every finding to EventBridge on the default bus; the rule forwards only high-severity ones.
+Replace `you@example.com` with your email address and confirm the subscription. If `enable-macie` says Macie is already enabled, continue. Macie publishes every finding to EventBridge on the default bus; the rule forwards only high-severity ones. `set-topic-attributes` replaces the topic's default access policy with one that only lets EventBridge publish; that is enough for this lab, but in real work add the EventBridge statement next to the existing owner statements.
 
 ## Step 3: Run a one-time discovery job
 
@@ -56,7 +56,7 @@ Replace `you@example.com` with your email address and confirm the subscription. 
 JOB=$(aws macie2 create-classification-job --job-type ONE_TIME --name dop-scan-$(date +%s) \
   --s3-job-definition "{\"bucketDefinitions\":[{\"accountId\":\"$ACCOUNT\",\"buckets\":[\"$B\"]}]}" \
   --query jobId --output text)
-until [ "$(aws macie2 describe-classification-job --job-id $JOB --query jobStatus --output text)" = "COMPLETE" ]; do sleep 30; echo running; done
+for i in $(seq 1 60); do S=$(aws macie2 describe-classification-job --job-id $JOB --query jobStatus --output text); echo $S; case $S in RUNNING|IDLE) sleep 30;; *) break;; esac; done
 ```
 
 The job takes 10 to 20 minutes, even for a few files: Macie queues it, inventories the bucket and then inspects each object. While it runs, open the **Macie** console and look at **Summary** and **S3 buckets**: Macie already reports the bucket's encryption, public access and sharing.

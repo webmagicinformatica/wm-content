@@ -8,12 +8,12 @@ Build DNS failover: a **health check** watches a primary endpoint, and a pair of
 
 - Your own AWS account: AWS CloudShell and the Route 53 console (Route 53 is global; the endpoint runs in us-east-1).
 - About 35 minutes.
-- Cost: under US$1, most likely a few cents. A hosted zone is US$0.50 a month, but it is not charged if you delete it within 12 hours of creating it. A health check is charged by the month (US$0.50 to US$0.75 for a standard check; check the Route 53 pricing page). The test endpoint (Lambda and an HTTP API) stays in the free allowances.
+- Cost: under US$1, most likely a few cents. A hosted zone is US$0.50 a month, but it is not charged if you delete it within 12 hours of creating it. A health check is charged by the month, prorated: about US$0.75 for a standard check on a non-AWS endpoint (an API Gateway hostname counts as one), plus US$2.00 a month for the HTTPS option; check the Route 53 pricing page. Delete the health check the same day. The test endpoint (Lambda and an HTTP API) stays in the free allowances.
 
 ## Before you start
 
 - Watch the lessons "Multi-Region designs: Route 53 failover, DynamoDB global tables, Aurora Global Database, S3 replication and CloudFront" and "Amazon Route 53: hosted zones, records, alias, routing policies, health checks and query logging".
-- Sign in as your admin identity in **us-east-1** and open CloudShell.
+- Sign in as your admin identity in **us-east-1** and open CloudShell. Use one CloudShell tab for the whole lab: later steps use shell variables set in earlier ones.
 - You do not need a registered domain: you query Route 53 directly with its DNS test tool.
 
 ## Step 1: A primary endpoint you can break

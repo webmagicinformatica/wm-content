@@ -8,7 +8,7 @@ Make your AWS account safe for every DOP-C02 lab: the root user is protected, yo
 
 - Your own AWS account, in the AWS console and AWS CloudShell in your browser.
 - About 15 minutes.
-- Cost: nothing. Budgets (the first two are free), Cost Anomaly Detection and CloudShell have no charge.
+- Cost: nothing. Budgets without actions, Cost Anomaly Detection and CloudShell have no charge.
 
 ## Before you start
 

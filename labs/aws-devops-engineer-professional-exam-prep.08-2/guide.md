@@ -57,13 +57,13 @@ The baseline approves Critical and Important security updates seven days after r
 ```bash
 CMD=$(aws ssm send-command --document-name AWS-RunPatchBaseline --targets Key=tag:Patch\ Group,Values=dop-web \
   --parameters Operation=Scan --query Command.CommandId --output text)
-sleep 60
+sleep 5; aws ssm wait command-executed --command-id $CMD --instance-id $I
 aws ssm list-command-invocations --command-id $CMD --query 'CommandInvocations[].Status' --output text
 aws ssm describe-instance-patch-states --instance-ids $I \
   --query 'InstancePatchStates[0].[BaselineId,PatchGroup,InstalledCount,MissingCount,Operation]' --output text
 ```
 
-The command shows `Success`; the patch state names your baseline, the patch group `dop-web`, and a count of missing patches (often a few on a fresh AMI, sometimes 0 if the image is very new). A scan changes nothing on the instance.
+The command shows `Success`; the patch state names your baseline, the patch group `dop-web`, and the counts of installed and missing patches. On an instance launched from the latest Amazon Linux 2023 AMI, `MissingCount` is usually `0`: the AMI already contains every update in its release, and your baseline only approves security updates seven days after release. That is the expected result; in a real fleet, older instances show missing patches here. A scan changes nothing on the instance either way.
 
 ## Step 4: Install in a maintenance window
 
@@ -91,7 +91,7 @@ aws ssm describe-instance-patch-states --instance-ids $I \
   --query 'InstancePatchStates[0].[InstalledCount,MissingCount,Operation,OperationEndTime]' --output text
 ```
 
-The window execution is `SUCCESS`, the operation is `Install` and `MissingCount` is `0`.
+The window execution is `SUCCESS`, the operation is `Install` and `MissingCount` is `0`. If the scan found nothing missing, the install run still applies the baseline, reports `Install`, and records the instance as compliant; it just has nothing to install.
 
 ## Step 5: Read compliance
 
@@ -100,8 +100,8 @@ Open **Systems Manager > Patch Manager > Compliance reporting** (or **Dashboard*
 ## Check your work
 
 - The instance uses `dop-al2023-baseline` through its `Patch Group` tag.
-- The scan reported missing patches without installing them.
-- The maintenance window installed them, and the instance is compliant.
+- The scan reported the instance's patch state (usually 0 missing on a current AMI) without installing anything.
+- The maintenance window ran the `Install` operation, and the instance is compliant.
 
 ## Clean up
 

@@ -31,7 +31,7 @@ aws logs create-log-stream --log-group-name /dop/app --log-stream-name web-1
 2. Source: **Direct PUT**. Destination: **Amazon S3**. Name: `dop-logs`.
 3. Under **Transform records** (or **Decompress source records from Amazon CloudWatch Logs**): turn on **decompression**, and turn on **message extraction** so each record is the original log message instead of the CloudWatch Logs envelope.
 4. Destination settings: bucket `dop-log-archive-...`. Turn on **New line delimiter**. S3 bucket prefix: `logs/`. S3 bucket error output prefix: `errors/`.
-5. Buffer hints: **Buffer interval** `60` seconds (the lowest), size as it is.
+5. Buffer hints: **Buffer interval** `60` seconds, size as it is. (Zero buffering is possible too, but it writes many more small objects and S3 PUT requests.)
 6. Keep **Create or update IAM role**, and choose **Create Firehose stream**. It becomes **Active** in a minute.
 
 Console labels change from time to time; if yours differ, follow **Send CloudWatch Logs to Firehose** in the Amazon Data Firehose Developer Guide.
@@ -98,6 +98,7 @@ The last query prints a header and a row for `/checkout` and `/search` with requ
 aws logs delete-subscription-filter --log-group-name /dop/app --filter-name to-archive
 aws logs delete-log-group --log-group-name /dop/app
 aws firehose delete-delivery-stream --delivery-stream-name dop-logs
+aws logs delete-log-group --log-group-name /aws/kinesisfirehose/dop-logs 2>/dev/null
 q "DROP TABLE dop_logs.app"; q "DROP DATABASE dop_logs"
 aws iam delete-role-policy --role-name dop-logs-to-firehose --policy-name put
 aws iam delete-role --role-name dop-logs-to-firehose

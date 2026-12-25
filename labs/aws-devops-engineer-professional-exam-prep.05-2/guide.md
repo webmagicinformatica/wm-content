@@ -21,19 +21,21 @@ Replace every instance in an Auto Scaling group with a new launch template versi
 VPC=$(aws ec2 describe-vpcs --filters Name=is-default,Values=true --query 'Vpcs[0].VpcId' --output text)
 SUBNETS=$(aws ec2 describe-subnets --filters Name=vpc-id,Values=$VPC Name=default-for-az,Values=true \
   --query 'Subnets[0:2].SubnetId' --output text | tr '\t' ',')
+AMI=$(aws ssm get-parameter --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 \
+  --query Parameter.Value --output text); echo $AMI
 ud() { printf '#!/bin/bash\necho "release %s" > /etc/release-note\n' $1 | base64 -w0; }
 aws ec2 create-launch-template --launch-template-name dop-lt --version-description v1 --launch-template-data \
-  "{\"ImageId\":\"resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64\",\"InstanceType\":\"t3.micro\",\"UserData\":\"$(ud v1)\",\"TagSpecifications\":[{\"ResourceType\":\"instance\",\"Tags\":[{\"Key\":\"release\",\"Value\":\"v1\"}]}]}" \
+  "{\"ImageId\":\"$AMI\",\"InstanceType\":\"t3.micro\",\"UserData\":\"$(ud v1)\",\"TagSpecifications\":[{\"ResourceType\":\"instance\",\"Tags\":[{\"Key\":\"release\",\"Value\":\"v1\"}]}]}" \
   --query 'LaunchTemplate.LatestVersionNumber' --output text
 ```
 
-Output: `1`. The `release` tag on each instance tells you which version launched it.
+Output: `1`. The `release` tag on each instance tells you which version launched it. The AMI ID is looked up once and written into the template, rather than using `resolve:ssm:` inside the template: instance refresh **rollback** is not supported when the launch template's image is a Systems Manager parameter.
 
 ## Step 2: The Auto Scaling group
 
 ```bash
 aws autoscaling create-auto-scaling-group --auto-scaling-group-name dop-fleet \
-  --launch-template LaunchTemplateName=dop-lt,Version='$Latest' \
+  --launch-template LaunchTemplateName=dop-lt,Version=1 \
   --min-size 2 --max-size 4 --desired-capacity 2 --vpc-zone-identifier $SUBNETS
 sleep 90
 show() { aws ec2 describe-instances --filters Name=tag:aws:autoscaling:groupName,Values=dop-fleet Name=instance-state-name,Values=pending,running \
@@ -41,7 +43,7 @@ show() { aws ec2 describe-instances --filters Name=tag:aws:autoscaling:groupName
 show
 ```
 
-Two instances tagged `v1` are `running`.
+Two instances tagged `v1` are `running`. The group points at version `1`, not `$Latest` or `$Default`: rollback is also not supported for groups that use those. A successful refresh moves the group to the version you ask for.
 
 ## Step 3: Version 2 and a refresh with a checkpoint
 
@@ -59,7 +61,7 @@ The second command prints an `InstanceRefreshId`. With `MinHealthyPercentage` 50
 ```bash
 st() { aws autoscaling describe-instance-refreshes --auto-scaling-group-name dop-fleet --max-records 1 \
   --query 'InstanceRefreshes[0].[Status,PercentageComplete,StatusReason]' --output text; }
-for i in $(seq 1 16); do st; show; echo ---; sleep 30; done
+for i in $(seq 1 30); do st; show; echo ---; case "$(st)" in Successful*|Failed*|Cancelled*) break;; esac; sleep 30; done
 ```
 
 You see the status `InProgress`, then the percentage stop at 50 with a reason mentioning the checkpoint, one `v2` instance next to one `v1`, then the second replacement and `Successful`. Both instances are `v2` at the end.
@@ -93,7 +95,7 @@ Wait until `st` shows the refresh at its 50% checkpoint (one `v3` instance), the
 
 ```bash
 aws autoscaling rollback-instance-refresh --auto-scaling-group-name dop-fleet
-for i in $(seq 1 10); do st; show; echo ---; sleep 30; done
+for i in $(seq 1 30); do st; show; echo ---; case "$(st)" in RollbackSuccessful*|RollbackFailed*) break;; esac; sleep 30; done
 ```
 
 The status goes `RollbackInProgress`, then `RollbackSuccessful`, and the `v3` instance is replaced by one launched from the previous configuration. With `"AutoRollback": true` and CloudWatch alarms in the preferences (`"AlarmSpecification"`), the group rolls back by itself when an alarm fires during the refresh.
@@ -118,4 +120,5 @@ aws ec2 delete-launch-template --launch-template-name dop-lt --query LaunchTempl
 
 - **`start-instance-refresh` fails with `InstanceRefreshInProgress`:** wait for the current refresh to finish, or cancel it with `aws autoscaling cancel-instance-refresh --auto-scaling-group-name dop-fleet`.
 - **`rollback-instance-refresh` says there is nothing to roll back:** the refresh already finished; increase `CheckpointDelay` and try Step 5 again.
+- **`AutoRollback` or `rollback-instance-refresh` is rejected as not supported:** the group uses `$Latest` or `$Default`, or the launch template uses a `resolve:ssm:` image ID. Recreate them as in Steps 1 and 2 (a fixed AMI ID and `Version=1`).
 - **Instances do not launch:** check the group's **Activity** tab in **EC2 > Auto Scaling groups**; a common cause is a subnet with no free IP addresses or an instance type not offered in that Availability Zone.

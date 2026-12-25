@@ -121,7 +121,7 @@ npx cdk destroy --force
 cd ~ && rm -rf ~/dop-cdk
 ```
 
-`destroy` deletes the bucket (and its objects, through the auto-delete custom resource) and the queues. Keep the `CDKToolkit` stack if you use CDK elsewhere; otherwise empty its S3 bucket and ECR repository and delete the stack in the CloudFormation console.
+`destroy` deletes the bucket (and its objects, through the auto-delete custom resource) and the queues. Keep the `CDKToolkit` stack if you use CDK elsewhere; otherwise empty its S3 bucket (it is versioned: in the S3 console choose **Empty**, which deletes every object version too) and its ECR repository, and delete the stack in the CloudFormation console.
 
 ## Troubleshooting
 

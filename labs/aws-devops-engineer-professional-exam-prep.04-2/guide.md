@@ -77,6 +77,7 @@ for P in AmazonSSMManagedInstanceCore EC2InstanceProfileForImageBuilder; do
   aws iam detach-role-policy --role-name dop-imagebuilder-instance --policy-arn arn:aws:iam::aws:policy/$P
 done
 aws iam delete-role --role-name dop-imagebuilder-instance
+aws logs delete-log-group --log-group-name /aws/imagebuilder/dop-golden-al2023 2>/dev/null
 ```
 
 4. **EC2 > Instances**: check that no `Build instance for dop-golden-al2023` or test instance is still running.
