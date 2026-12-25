@@ -78,9 +78,9 @@ In GitHub Actions, `docker/setup-qemu-action` registers emulation and `docker/se
 ## Try it
 
 1. Inspect a multi-platform tag: `docker buildx imagetools inspect alpine:3.22`. Note the list of platforms.
-2. Check your builder: `docker buildx ls`. The `PLATFORMS` column shows what it can build without emulation.
+2. Check your builder: `docker buildx ls`. The `PLATFORMS` column shows what it can build: its own platform, plus any that QEMU emulation adds.
 3. If `linux/arm64` is not listed, try `docker run --rm --platform linux/arm64 alpine:3.22 uname -m`. Without emulation it fails with `exec format error`; with QEMU registered it prints `aarch64`.
-4. Clean up: `docker image rm alpine:3.22`.
+4. Clean up: `docker image rm alpine:3.22` (only if step 3 pulled it).
 
 ## Common mistakes
 

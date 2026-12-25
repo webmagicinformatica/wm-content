@@ -34,7 +34,7 @@ Mounting the socket lets Trivy read the local image; you can also scan an image 
 
 ## Docker Scout
 
-**Docker Scout** is built into the Docker CLI and Docker Desktop. It needs a Docker account sign-in.
+**Docker Scout** ships with Docker Desktop as a `docker scout` command; on Docker Engine you add it as a CLI plugin. It needs a Docker account sign-in.
 
 - `docker scout quickview my-app:1.0` prints a summary of findings by severity, and the same for the base image.
 - `docker scout cves my-app:1.0` lists each CVE and the package it is in.
@@ -94,7 +94,7 @@ The same thinking applies to your pipeline: **pin third-party CI actions to a fu
 
 - **CVE**: a public ID for a known vulnerability.
 - **Trivy**: an open source scanner for images, files and configuration.
-- **Docker Scout**: Docker's built-in image analysis with base image recommendations.
+- **Docker Scout**: Docker's image analysis tool, with base image recommendations.
 - **SBOM**: a list of every component in an image, in SPDX or CycloneDX format.
-- **Provenance attestation**: a signed record of how and from what an image was built.
+- **Provenance attestation**: a record of how and from what an image was built.
 - **cosign**: Sigstore's tool to sign and verify images, keyless in CI.

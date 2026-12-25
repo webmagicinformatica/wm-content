@@ -260,7 +260,7 @@
     git push origin v1.0.0
     ```
 
-13. A new run starts for the tag. When it is green, open the **shop-api** package page again. Two new tags have appeared, `1.0.0` and `1.0`, pointing at the same image digest as a new `sha-...` tag. There is no `latest`.
+13. A new run starts for the tag. When it is green, open the **shop-api** package page again. Two new tags have appeared, `1.0.0` and `1.0`, pointing at the same image digest as that commit's `sha-...` tag. There is no `latest`.
 
 14. Check the release image from the Codespace. Because the package is private, log in first, or make the package public (next step). To make it public, which the deployment lab relies on: on the package page select **Package settings**, scroll to **Danger Zone**, select **Change visibility**, choose **Public**, type the package name `shop-api` to confirm, and select **I understand the consequences, change package visibility**. The image contains no secrets, so this is safe. Then:
 

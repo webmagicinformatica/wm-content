@@ -196,8 +196,8 @@ A real deployment target is a Linux server that you reach over SSH. Here a `dock
 ## Clean up
 
 ```bash
-docker rm -f engine2
+docker rm -fv engine2
 rm -rf engine2-certs
 ```
 
-Removing the `engine2` container deletes everything that was deployed inside it. Keep the `12-deploy` folder and the GHCR package: the capstone project uses the same approach. Stop the Codespace when you take a break; it keeps your files. Delete it only after the last lab. Nothing here costs money within the free monthly Codespaces allowance.
+Removing the `engine2` container with `-v` also removes its anonymous volume, where the engine kept every image and container deployed inside it. Without `-v` that volume stays behind and keeps using disk space. Keep the `12-deploy` folder and the GHCR package: the capstone project uses the same approach. Stop the Codespace when you take a break; it keeps your files. Delete it only after the last lab. Nothing here costs money within the free monthly Codespaces allowance.

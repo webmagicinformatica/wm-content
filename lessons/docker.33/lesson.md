@@ -81,7 +81,7 @@ Containers don't remove the work of running a server:
 
 ## When one server is not enough
 
-One server is a single point of failure, and it can only grow so far. When you need several machines, zero-downtime rollouts or automatic scaling, a **managed container service** runs your images for you: **AWS App Runner** and **Amazon ECS** on **AWS Fargate**, **Azure Container Apps** and **Google Cloud Run**. You give them an image and settings; they handle servers, scaling and rollouts. Beyond that sits an orchestrator such as **Kubernetes**, for many services across many machines.
+One server is a single point of failure, and it can only grow so far. When you need several machines, zero-downtime rollouts or automatic scaling, a **managed container service** runs your images for you: **Amazon ECS** on **AWS Fargate**, **Azure Container Apps** and **Google Cloud Run**. You give them an image and settings; they handle servers, scaling and rollouts. Beyond that sits an orchestrator such as **Kubernetes**, for many services across many machines.
 
 ## Try it
 
@@ -90,7 +90,8 @@ You need a second Docker engine. If you don't have a server, start one in a cont
 1. Start the engine and copy out the client certificates it generates:
    ```bash
    docker run -d --privileged --name engine2 -p 127.0.0.1:2376:2376 docker:dind
-   sleep 10 && docker cp engine2:/certs/client ./engine2-certs
+   until docker exec engine2 test -f /certs/client/key.pem; do sleep 1; done
+   docker cp engine2:/certs/client ./engine2-certs
    ```
 2. Create a context for it and ask who it is:
    ```bash
@@ -99,7 +100,7 @@ You need a second Docker engine. If you don't have a server, start one in a cont
    ```
    It prints the container's short ID as the host name, not your machine's name.
 3. Run `docker --context engine2 run -d --name hello nginx:alpine`, then compare `docker ps` with `docker --context engine2 ps`: the container exists only on the second engine.
-4. Clean up: `docker context rm engine2 && docker rm -f engine2 && rm -r engine2-certs`.
+4. Clean up: `docker context rm engine2 && docker rm -fv engine2 && rm -r engine2-certs`. The `-v` also removes the engine's anonymous volume, which holds everything it pulled.
 
 A real server would use `ssh://` instead of a TCP port and certificates.
 

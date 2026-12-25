@@ -145,7 +145,7 @@
    for i in $(seq 1 40); do curl -s -o /dev/null -w "%{http_code} " localhost:8000/report; done; echo
    ```
 
-   The first twenty or so print `200`. Then the output changes to `000`: the API has stopped answering. In the second terminal, two events appear: `oom exitCode=<no value>` and then `die exitCode=137`.
+   The first dozen or so print `200` (the requests in step 6 already filled part of the memory). Then the output changes to `000`: the API has stopped answering. In the second terminal, two events appear: `oom exitCode=<no value>` and then `die exitCode=137`.
 
 9. Confirm the cause:
 

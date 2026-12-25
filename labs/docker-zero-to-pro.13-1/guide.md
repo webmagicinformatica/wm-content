@@ -19,7 +19,7 @@ Only `web` publishes a port. The database password exists in one file, passed to
 ## Before you start
 
 - Finish the earlier labs, especially the CI pipeline and deployment labs: this one reuses their patterns.
-- Start your `docker-lab` Codespace, open a terminal, and make sure nothing from earlier labs is still running on port 8080: `docker ps --format '{{.Names}} {{.Ports}}'`. Stop anything you find with `docker compose down` in its folder (or `docker rm -f engine2` for the stand-in server).
+- Start your `docker-lab` Codespace, open a terminal, and make sure nothing from earlier labs is still running on port 8080: `docker ps --format '{{.Names}} {{.Ports}}'`. Stop anything you find with `docker compose down` in its folder (or `docker rm -fv engine2` for the stand-in server).
 
 ## Part 1: the starter code (15 minutes)
 
@@ -870,10 +870,10 @@ Only `web` publishes a port. The database password exists in one file, passed to
     docker exec restore-test createdb -U postgres shop
     docker exec -i restore-test pg_restore -U postgres -d shop --no-owner < shop.dump
     docker exec restore-test psql -U postgres -d shop -tc "SELECT count(*) FROM products"
-    docker rm -f restore-test
+    docker rm -fv restore-test
     ```
 
-    The count is `5`.
+    The count is `5`. The `-v` in the last line also removes the throwaway container's anonymous data volume.
 
 27. Release a change: edit the page heading, commit, and tag `capstone-v1.1.0`. CI builds all three images as `1.1.0`:
 
@@ -950,7 +950,7 @@ Remove the deployment, the stand-in server and the context, then the development
 prod down -v
 unalias prod
 docker context rm engine2
-docker rm -f engine2
+docker rm -fv engine2
 rm -rf engine2-certs shop.dump
 docker compose down -v
 docker volume rm trivy-cache

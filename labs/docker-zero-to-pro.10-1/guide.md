@@ -82,7 +82,7 @@
      ghcr.io/aquasecurity/trivy:0.77.0 image --scanners vuln shop-api:old
    ```
 
-   The first run downloads the database (a minute or so). The Docker socket mount lets Trivy read your local image. Scroll to the summary at the top of the report: a row for the operating system (`shop-api:old (debian 12.8)`) and one for Python packages. Under each table, a `Total:` line counts findings by severity, for example `Total: 492 (UNKNOWN: 26, LOW: 162, MEDIUM: 221, HIGH: 74, CRITICAL: 9)`. Almost all of them are in Debian packages: the base image, not your code.
+   The first run downloads the database (a minute or so). The Docker socket mount lets Trivy read your local image. Scroll to the summary at the top of the report: a row for the operating system (`shop-api:old (debian 12.8)`), then one row for each Python package. Under each table, a `Total:` line counts findings by severity, for example `Total: 492 (UNKNOWN: 26, LOW: 162, MEDIUM: 221, HIGH: 74, CRITICAL: 9)`. Almost all of them are in Debian packages: the base image, not your code.
 
 5. Show only what matters for a decision, the serious findings that already have a fix:
 
