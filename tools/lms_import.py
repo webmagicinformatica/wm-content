@@ -93,10 +93,12 @@ def changed_courses(base: str, head: str) -> list[str]:
 
 
 def post(slug: str, bundle: dict, *, apply: bool, token: str, replace: bool = False,
-         clear_progress: bool = False) -> tuple[int, dict]:
+         clear_progress: bool = False, rebuild_published: bool = False) -> tuple[int, dict]:
     payload = {"bundle": bundle, "dry_run": not apply}
     if replace:
         payload.update({"replace": True, "clear_progress": clear_progress})
+        if rebuild_published:  # sent only when set, so older sites see the same body as before
+            payload["rebuild_published"] = True
     body = json.dumps(payload).encode()
     req = urllib.request.Request(
         f"{API}/api/content-library/courses/{slug}/import",
@@ -142,10 +144,10 @@ def _replace_log(log: list[str]) -> list[str]:
 
 
 def run(slugs: list[str], *, apply: bool, token: str, replace: bool = False,
-        clear_progress: bool = False) -> tuple[list[str], bool]:
+        clear_progress: bool = False, rebuild_published: bool = False) -> tuple[list[str], bool]:
     """Returns the summary lines (Markdown) and whether anything failed."""
     mode = ("import" if apply else "dry run") + (" with replace" if replace else "") + \
-        (" and clear progress" if clear_progress else "")
+        (" and clear progress" if clear_progress else "") + (" (rebuild published)" if rebuild_published else "")
     lines = [f"## Content library {mode}: {len(slugs)} course(s)", ""]
     failed = False
     if not slugs:
@@ -161,7 +163,8 @@ def run(slugs: list[str], *, apply: bool, token: str, replace: bool = False,
             lines.append(f"| `{slug}` | **can't build** | {_cell(e)} |")
             continue
         if replace:
-            status, data = post(slug, bundle, apply=apply, token=token, replace=True, clear_progress=clear_progress)
+            status, data = post(slug, bundle, apply=apply, token=token, replace=True, clear_progress=clear_progress,
+                                rebuild_published=rebuild_published)
         else:
             status, data = post(slug, bundle, apply=apply, token=token)
         if status == 200:
@@ -216,9 +219,15 @@ def main(argv: list[str] | None = None) -> int:
                     help="also remove what the bundle doesn't have (one course from --courses; manual runs only)")
     ap.add_argument("--clear-progress", action="store_true",
                     help="with --replace: back up and delete learner lesson progress on removed lessons")
+    ap.add_argument("--rebuild-published", action="store_true",
+                    help="with --replace: rebuild an old Published course in place; lessons and labs whose only video "
+                         "is a YouTube link are deleted after the site's backup (wm-lms OC3)")
     args = ap.parse_args(argv)
     if args.clear_progress and not args.replace:
         print("--clear-progress only works with --replace")
+        return 2
+    if args.rebuild_published and not args.replace:
+        print("--rebuild-published only works with --replace")
         return 2
     if args.replace:
         if not args.courses or len(args.courses) != 1:
@@ -252,7 +261,7 @@ def main(argv: list[str] | None = None) -> int:
             print("::warning title=Not imported::LMS_CONTENT_TOKEN isn't set, so nothing was loaded into the site.")
     else:
         lines, failed = run(slugs, apply=args.apply, token=token, replace=args.replace,
-                            clear_progress=args.clear_progress)
+                            clear_progress=args.clear_progress, rebuild_published=args.rebuild_published)
     text = "\n".join(lines) + "\n"
     print(text)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
