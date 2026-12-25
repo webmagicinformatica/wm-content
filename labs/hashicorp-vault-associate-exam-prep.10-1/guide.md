@@ -172,11 +172,4 @@ The role's tokens have a 1-hour max TTL and the secret ID is single-use, so an a
    rm -rf ~/vault-lab/agent
    ```
 
-3. These labs end here. When you have finished with them, remove the dev server and the network:
-
-   ```bash
-   docker rm -f vault-lab
-   docker network rm vault-net
-   ```
-
-   The dev server keeps everything in memory, so this deletes all the lab data.
+3. Keep the dev server `vault-lab` for the next lab.
