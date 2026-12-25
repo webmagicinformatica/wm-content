@@ -139,6 +139,8 @@ DROP TABLE clf_lake.sales;
 DROP DATABASE clf_lake;
 ```
 
+If you set a query result location in step 2, it points at the bucket you are about to delete: in Athena, open **Workgroups**, choose `primary`, **Edit**, and clear or change **Location of query result** (later labs can set their own).
+
 Then in CloudShell (dropping an external table leaves its files in S3):
 
 ```bash

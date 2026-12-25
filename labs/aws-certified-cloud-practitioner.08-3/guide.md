@@ -71,10 +71,10 @@ Output: `shutting-down`.
 
 ```bash
 aws autoscaling describe-scaling-activities --auto-scaling-group-name clf-lab-asg \
-  --max-items 4 --query 'Activities[].[StartTime,StatusCode,Description]' --output table
+  --max-items 4 --query 'Activities[].[StartTime,StatusCode,Description,Cause]' --output table
 ```
 
-The newest activity says it launched an instance, and its cause mentions that an instance was taken out of service because it was no longer running.
+The newest activity says it launched an instance; its cause mentions an increase in capacity to bring the group back to its desired size. The activity before it, **Terminating** your instance, has the cause: the instance was taken out of service because a health check found it terminated or stopped. (Long causes are cut off in the table; add `--output json` to read them in full.)
 
 You can watch the same thing in the console: open **EC2**, then **Auto Scaling Groups**, choose `clf-lab-asg`, and open the **Activity** and **Instance management** tabs.
 

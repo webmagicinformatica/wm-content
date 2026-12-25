@@ -18,7 +18,10 @@ aws iam attach-role-policy --role-name clf-lab-ssm-ec2 \
   --policy-arn arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
 aws iam create-instance-profile --instance-profile-name clf-lab-ssm-ec2 --query InstanceProfile.Arn --output text
 aws iam add-role-to-instance-profile --instance-profile-name clf-lab-ssm-ec2 --role-name clf-lab-ssm-ec2
+sleep 15
 ```
+
+The pause gives IAM a few seconds to make the new instance profile usable by EC2.
 
 ## 2. Launch an instance with no way in
 
@@ -30,11 +33,11 @@ sleep 10
 INST=$(aws ec2 run-instances --image-id resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 \
   --instance-type t3.micro --security-group-ids $SG --iam-instance-profile Name=clf-lab-ssm-ec2 \
   --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=clf-lab-ssm}]' \
-  --query 'Instances[0].InstanceId' --output text); echo $INST
+  --query 'Instances[0].InstanceId' --output text); echo "instance: $INST"
 aws ec2 describe-security-groups --group-ids $SG --query 'SecurityGroups[0].IpPermissions'
 ```
 
-The last command prints `[]`: the security group allows **no** inbound traffic. There is no key pair either. Amazon Linux 2023 has the SSM Agent installed already.
+Check that `instance:` shows an ID such as `i-0abc...`; if it is empty, read the error above it (see Troubleshooting) and run the `INST=...` command again. The last command prints `[]`: the security group allows **no** inbound traffic. There is no key pair either. Amazon Linux 2023 has the SSM Agent installed already.
 
 Wait until Systems Manager sees the instance (2 to 4 minutes; run it again until it prints `Online`):
 

@@ -153,4 +153,5 @@ Disabling takes 5 to 15 minutes. If you have to leave, come back later and run t
 - **CloudFront returns `403 AccessDenied`**: check the bucket policy's `AWS:SourceArn` has your distribution ID, and that the origin `DomainName` is the bucket's Regional name (`BUCKET.s3.us-east-1.amazonaws.com`).
 - **The browser downloads the page instead of showing it**: the object's content type is wrong; upload it again with `--content-type text/html`.
 - **`DistributionNotDisabled` when deleting**: the disable hasn't finished deploying; run the `wait` command again.
+- **`Your account must be verified before you can add new CloudFront resources`**: some new accounts need a check by AWS first. Open **Support**, create a case under **Account and billing**, and ask for CloudFront to be enabled; try the lab again when they reply.
 - **`PreconditionFailed`**: the ETag changed; run the command again so it reads the current ETag.

@@ -57,12 +57,12 @@ AWS publishes the global infrastructure as public parameters in Systems Manager 
 for r in us-east-1 ap-south-1; do
   n=$(aws ssm get-parameters-by-path \
         --path /aws/service/global-infrastructure/regions/$r/services \
-        --query 'length(Parameters)' --output text --region us-east-1 | tr '\t' '\n' | awk '{s+=$1} END {print s}')
+        --query 'length(Parameters)' --output json --region us-east-1)
   echo "$r: $n services"
 done
 ```
 
-With text output the CLI applies the query to each page of results, so it prints one count per page; `awk` adds them up. The numbers differ: not every service is in every Region, and new services usually start in a few Regions.
+The CLI fetches every page of results (about 40 small requests) and, with JSON output, counts them all at once. The numbers differ: not every service is in every Region, and new services usually start in a few Regions.
 
 Check one service, for example Amazon Bedrock, in a Region:
 
@@ -91,6 +91,6 @@ Nothing to delete: you only read information. Close CloudShell.
 
 ## Troubleshooting
 
-- **The count looks too small**: check the Region code is spelled correctly; an unknown code returns no parameters, and the sum prints nothing.
+- **The count looks too small**: check the Region code is spelled correctly; an unknown code returns no parameters, so the count is `0`.
 - **An opt-in Region doesn't appear without `--all-regions`**: that's expected; only enabled Regions are listed by default.
 - **`AccessDenied` on `ssm get-parameters-by-path`**: you're not signed in as the admin identity; switch and try again.

@@ -2,7 +2,7 @@
 
 **Goal:** create a small managed PostgreSQL database with Amazon RDS, let RDS keep its password in AWS Secrets Manager, connect from AWS CloudShell and store some rows, take a manual snapshot, and see the Multi-AZ and read replica options that make a database highly available and scalable.
 
-**Where and cost:** your own AWS account, in AWS CloudShell and the AWS Management Console in your browser, Region US East (N. Virginia) `us-east-1`. About 40 minutes, most of it waiting. A Single-AZ `db.t4g.micro` instance with 20 GB of storage is Free Tier eligible and covered by your credits; outside the Free Tier it costs about US$0.02 an hour plus storage. Because the database is publicly accessible for this lab, it also gets a public IPv4 address, charged at US$0.005 an hour. The secret RDS creates costs a fraction of a cent for the hour. Delete everything at the end: a forgotten database keeps charging.
+**Where and cost:** your own AWS account, in AWS CloudShell and the AWS Management Console in your browser, Region US East (N. Virginia) `us-east-1`. About 40 minutes, most of it waiting. A Single-AZ `db.t4g.micro` instance with 20 GB of storage is covered by your Free Tier credits; outside the Free Tier it costs about US$0.02 an hour plus storage. Because the database is publicly accessible for this lab, it also gets a public IPv4 address, charged at US$0.005 an hour. The secret RDS creates costs a fraction of a cent for the hour. Delete everything at the end: a forgotten database keeps charging.
 
 **Before you start:** sign in as your admin identity, check the Region is `us-east-1`, and open **AWS CloudShell**. This lab uses the default VPC.
 

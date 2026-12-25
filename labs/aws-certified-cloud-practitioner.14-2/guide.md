@@ -73,13 +73,13 @@ Together with the budget you created in the first lab, this is how you notice a 
 
 ## Clean up
 
+If `project` hasn't appeared under **Cost allocation tags** yet, keep the empty bucket (it costs nothing) until you have activated the tag, then delete it with the `aws s3 rb` line below. You can leave the tag active; it's free and useful for later labs.
+
 ```bash
 aws sns delete-topic --topic-arn $TOPIC
 aws s3 rb s3://$BUCKET
 aws resource-groups delete-group --group clf-lab --query Group.Name --output text
 ```
-
-You can leave the `project` cost allocation tag active; it's free and useful for later labs.
 
 ## Troubleshooting
 

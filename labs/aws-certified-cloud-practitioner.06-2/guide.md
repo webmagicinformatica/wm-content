@@ -89,8 +89,9 @@ You see the user's `email`, `cognito:username`, the issuer `iss` (your user pool
 
 ## Clean up
 
-1. In the Cognito console, open the user pool and choose **Delete user pool** (top right). If **Deletion protection** is on, choose **Settings**, turn deletion protection off, and try again.
-2. Type the user pool name to confirm, and choose **Delete**. This also deletes the users, the app clients and the Cognito domain.
+1. Pools created in the console have **deletion protection** turned on. Open the user pool, choose **Settings**, and turn **Deletion protection** off.
+2. A pool with a domain can't be deleted. In the left menu, under **Branding**, choose **Domain**, then **Actions**, **Delete Cognito domain**, and confirm.
+3. Back on the pool's overview, choose **Delete user pool** (top right), type the user pool name to confirm, and choose **Delete**. This also deletes the users and the app clients.
 
 ## Troubleshooting
 

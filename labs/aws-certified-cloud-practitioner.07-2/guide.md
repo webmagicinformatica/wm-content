@@ -2,7 +2,7 @@
 
 **Goal:** create an Amazon S3 bucket and upload a file from the AWS Management Console, list and download it with the AWS CLI, and do the same from a short Python program that uses the AWS SDK (boto3), so you can see that all three call the same AWS APIs.
 
-**Where and cost:** your own AWS account, in the AWS Management Console and AWS CloudShell in your browser, Region US East (N. Virginia) `us-east-1`. About 20 minutes. A bucket with a few small files and a few requests is inside the S3 free allowance and costs nothing or a fraction of a cent. Delete the bucket at the end.
+**Where and cost:** your own AWS account, in the AWS Management Console and AWS CloudShell in your browser, Region US East (N. Virginia) `us-east-1`. About 20 minutes. A bucket with a few small files and a few requests costs a fraction of a cent, covered by your Free Tier credits. Delete the bucket at the end.
 
 **Before you start:** sign in as your admin identity and check the Region is `us-east-1`.
 
@@ -87,7 +87,7 @@ The SDK is how applications use AWS: the same `PutObject` and `ListObjectsV2` AP
 ## 4. See that they all called the same API
 
 1. Open **CloudTrail**, then **Event history**. Management events are recorded for free; reading and writing objects are data events, which are only recorded if a trail is set up for them, so look for the bucket-level calls instead.
-2. Set the filter **Event source** to `s3.amazonaws.com`. Find **CreateBucket** (from the console) and two **ListBuckets** events (one from `aws s3 ls`, one from your Python program). Open each and compare **userAgent**: the console, the CLI (`aws-cli/2...`) and boto3 (`Boto3/...`) identify themselves differently, but the API action and your identity are the same.
+2. Set the filter **Event source** to `s3.amazonaws.com`. Set the filter to **User name** and your user name if the list is long. Find **CreateBucket** (from the console) and the **ListBuckets** events: the console makes some itself, `aws s3 ls` made one, and your Python program made one. Open each and compare **userAgent**: the console, the CLI (`aws-cli/2...`) and boto3 (`Boto3/...`) identify themselves differently, but the API action and your identity are the same.
 
 Events can take up to 5 minutes to appear.
 
@@ -97,13 +97,13 @@ A fourth way, infrastructure as code with AWS CloudFormation, describes the buck
 
 - The bucket holds three objects: one uploaded in the console, one from the CLI and one from boto3.
 - `head-object` shows `ServerSideEncryption` set to `AES256`.
-- CloudTrail shows **CreateBucket** and two **ListBuckets** events for your user, with different user agents.
+- CloudTrail shows **CreateBucket**, and **ListBuckets** events with an `aws-cli` user agent and a `Boto3` user agent.
 
 ## Clean up
 
 ```bash
 aws s3 rb s3://$BUCKET --force
-rm -f hello.txt from-cli.txt list_bucket.py
+rm -f hello.txt from-cli.txt list_bucket.py   # use your file's name instead of hello.txt if different
 ```
 
 `rb --force` deletes every object and then the bucket. The output ends with `remove_bucket: clf-lab-3ways-...`.
