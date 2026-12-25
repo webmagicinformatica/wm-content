@@ -72,6 +72,6 @@ Your project has a budget with three alerts (50%, 90%, 100%), your notes list fo
 
 ## Clean up
 
-Shut down the project (**IAM & Admin > Settings > Shut down**, then type the project ID to confirm) if you made it only for this lab. The project is scheduled for deletion and all its resources stop. Or keep it with the budget for later practice. A few prompts cost a few cents at most.
+Shut down the project (**IAM & Admin > Settings > Shut down**, then type the project ID to confirm) if you made it only for this lab. Later labs (08-4, 12-2 and 13-2) reuse this project, so keep it if you plan to do them. The project is scheduled for deletion and all its resources stop. Or keep it with the budget for later practice. A few prompts cost a few cents at most.
 
 Fallback: `gcloud projects delete PROJECT_ID`
