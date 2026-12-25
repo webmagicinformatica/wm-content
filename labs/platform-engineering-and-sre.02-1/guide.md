@@ -54,7 +54,7 @@ Fill in the **User journeys** and **SLIs** sections. Use podinfo's home page req
 
 - **Exclude** the probe endpoints `/healthz` and `/readyz` and the `/metrics` scrape: they come from Kubernetes and Prometheus, not from users.
 - **Exclude** the test endpoints `/status/...` and `/delay/...` for real users, but note that later labs deliberately count them to simulate failures.
-- **Count** server errors (5xx) as bad; client errors (4xx) as good, because the service did its job.
+- **Count** server errors (5xx) as bad. Client errors (4xx) caused by the user, such as a mistyped URL, are best left out of valid events. To keep the lab's queries simple, you'll count them as good instead: when they're rare the result is almost the same, and the game day lab shows when it isn't.
 
 A completed SLIs section looks like this:
 
@@ -163,7 +163,7 @@ Fill in the last two sections of `slo/podinfo-slo.md`. Use the numbers you just 
 | Budget state | What the team does |
 |---|---|
 | More than 50% left | Ship normally. Experiments and risky changes are fine. |
-| 10% to 50% left | Slow down risky changes. The top reliability item in the backlog starts this week. |
+| 50% or less left | Slow down risky changes. The top reliability item in the backlog starts this week. |
 | Exhausted | Freeze feature releases until the window recovers. Fixes, security patches and reliability work still ship. |
 
 ## Exceptions

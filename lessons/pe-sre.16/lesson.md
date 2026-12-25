@@ -31,7 +31,7 @@ The **blast radius** is how much of the system (and how many users) an experimen
 Every experiment needs:
 
 - an **abort switch** that stops the fault at once;
-- **someone watching** the SLO dashboard;
+- **someone watching** the SLO dashboard, and the on-call team **told in advance**, so a page isn't mistaken for a real incident;
 - **stop conditions** ("abort if the error rate passes 1%");
 - for production, **agreement** from the service owners and enough **error budget** left.
 
@@ -72,7 +72,7 @@ spec:
       app.kubernetes.io/name: podinfo
 ```
 
-Deleting the resource stops the experiment: that's your abort switch.
+A pod kill happens at once, so there's nothing left to stop. For faults that run over time, such as a `Schedule` of pod kills, a `pod-failure` or a `NetworkChaos` delay, deleting the resource ends the fault: that's your abort switch. Chaos Mesh can also pause a Schedule with an annotation.
 
 ## Game days
 

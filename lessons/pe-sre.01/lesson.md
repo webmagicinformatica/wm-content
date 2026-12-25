@@ -33,7 +33,7 @@ Nobody argues about whether a release is "too risky" any more. The data decides,
 
 ## Toil, and why SRE caps it
 
-**Toil** is the kind of operational work that is manual, repetitive, automatable, tactical, has no lasting value, and grows as the service grows. Restarting a stuck process by hand every night is toil. Designing the fix so it never gets stuck is not.
+**Toil** is the kind of operational work that is manual, repetitive, automatable, tactical, has no lasting value, and grows as the service grows: twice the traffic often means twice the manual fixes. Restarting a stuck process by hand every night is toil. Designing the fix so it never gets stuck is not.
 
 Google caps operational work, including toil and on-call, at about **50% of an SRE's time**. The other half goes to engineering work that makes the service better and reduces future toil. If toil keeps growing past the cap, that is a signal to automate, fix the service, or give the operational load back to the developers.
 

@@ -128,12 +128,14 @@ mkdir -p load
 cat > load/traffic.js <<'EOF'
 // Steady traffic for podinfo, with an optional share of errors and slow requests.
 // Options (pass with -e): RATE requests per second (20), DURATION (5m),
-// ERRORS share sent to /status/500 (0), SLOW share sent to /delay/1 (0).
+// ERRORS share sent to /status/500 (0), SLOW share sent to /delay/1 (0),
+// TARGET path for normal requests (/).
 import http from 'k6/http';
 
 const BASE = __ENV.BASE_URL || 'http://localhost:9898';
 const ERRORS = parseFloat(__ENV.ERRORS || '0');
 const SLOW = parseFloat(__ENV.SLOW || '0');
+const TARGET = __ENV.TARGET || '/';
 
 export const options = {
   scenarios: {
@@ -155,7 +157,7 @@ export default function () {
   } else if (r < ERRORS + SLOW) {
     http.get(`${BASE}/delay/1`);
   } else {
-    http.get(`${BASE}/`);
+    http.get(`${BASE}${TARGET}`);
   }
 }
 EOF

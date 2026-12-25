@@ -27,7 +27,7 @@ An error budget policy is a short document that says what the team does as the b
 | Budget state | What the team does |
 |---|---|
 | Healthy (for example more than 50% left) | Ship as normal. Use spare budget for experiments, migrations and faster rollouts |
-| Burning fast or below 25% | Slow down risky changes, review recent deploys, fix the top sources of errors, check alerts |
+| Burning fast, or 50% or less left | Slow down risky changes, review recent deploys, fix the top sources of errors, check alerts |
 | Exhausted | Freeze feature releases until the window recovers. Only fixes, security patches and reliability work ship. Reliability work goes to the top of the backlog |
 
 Some policies add a further step: if a single incident uses more than a set share of the budget (for example a fifth), it needs a postmortem with at least one high-priority action item.
@@ -62,7 +62,7 @@ A budget that is never used may mean the SLO is too loose, or the team is being 
 ## A short example policy
 
 > **Checkout API error budget policy.** SLO: 99.9% of checkout requests succeed over a rolling 28 days.
-> If more than 50% of the budget remains, releases proceed normally. Below 25%, every release needs a second reviewer and a canary of at least one hour. At 0%, feature releases stop until the budget is above 10%; fixes and security patches continue. Any incident that uses more than 20% of the budget gets a postmortem. Exceptions are approved by the head of engineering and recorded in the SLO document.
+> If more than 50% of the budget remains, releases proceed normally. At 50% or less, every release needs a second reviewer and a canary of at least one hour. At 0%, feature releases stop until the budget is above 10%; fixes and security patches continue. Any incident that uses more than 20% of the budget gets a postmortem. Exceptions are approved by the head of engineering and recorded in the SLO document.
 
 ## Try it
 

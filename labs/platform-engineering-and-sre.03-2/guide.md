@@ -152,10 +152,33 @@ slo:sli_error:ratio_rate30m{sloth_service="podinfo"}
 ```
 
 - The 5m ratio drops to `0` about five minutes after the errors stop. That's the job of the short window: it shows the burn is over, even though the 1h window still contains the bad minutes.
-- The 30m ratio still contains your six bad minutes, about 0.2 × 6 ÷ 30 = 4% errors, which is over 2.8%. So the page alert stays **Firing** through the slower pair until enough bad minutes slide out of the 30-minute window, roughly 25 to 30 minutes after the burst ended.
+- The 30m ratio still contains your six bad minutes. With 20% errors in six of the last sixteen minutes of traffic, it's about 0.2 × 6 ÷ 16 = 7.5%, far over 2.8%. So the page alert stays **Firing** through the slower pair until enough bad minutes slide out of the 30-minute window, roughly 25 to 30 minutes after the burst ended.
 - The ticket alert checks even longer windows, so it stays firing longer still.
 
 You don't need to wait: carry on, and check the **Alerts** page again later. A burst of a minute or two can trip at most the 5m and 1h pair, so a page from it clears within minutes. A longer burn spends more budget, so the alert stays on for longer.
+
+## Save a rebuild script
+
+If you ever reset the cluster, you'll want everything from the last three labs back in one step. Every file it needs is already in your repository:
+
+```bash
+cat > scripts/rebuild.sh <<'EOT'
+#!/usr/bin/env bash
+# Rebuilds the lab cluster from the files in this repository, for example after scripts/reset.sh.
+set -euo pipefail
+bash scripts/cluster.sh
+kubectl apply -f apps/podinfo/podinfo.yaml
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts >/dev/null 2>&1 || true
+helm repo update >/dev/null
+helm upgrade --install kps prometheus-community/kube-prometheus-stack \
+  --namespace monitoring --create-namespace -f monitoring/values.yaml --wait --timeout 10m
+kubectl apply -f apps/podinfo/servicemonitor.yaml
+kubectl apply -f slo/podinfo.prometheusrule.yaml
+EOT
+chmod +x scripts/rebuild.sh
+```
+
+Later labs add their own lines to it.
 
 Write down how long each step took in `slo/alert-notes.md`, then commit:
 

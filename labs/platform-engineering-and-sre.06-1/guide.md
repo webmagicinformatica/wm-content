@@ -61,21 +61,21 @@ EOT
 
 ## Summary, impact and timeline
 
-1. **Summary.** For example: "After release 2026.12.1 turned on a random-error setting, about 9% of requests to the podinfo home page failed for N minutes. The burn-rate alert paged after M minutes and a rollback restored service."
+1. **Summary.** For example: "After release 2026.12.1 turned on a random-error setting, about one request in three to the podinfo home page failed (about 11% with a 5xx) for N minutes. The burn-rate alert paged after M minutes and a rollback restored service."
 2. **Timeline.** Copy the rows from `incidents/2026-game-day.md`, keeping UTC times.
-3. **Impact.** Work out the error budget used. Count the minutes between the release and the rollback finishing, and estimate the failed requests. Your traffic was 20 requests per second, so one minute is 1,200 requests, and about 9% of them failed. For example, for 12 minutes:
+3. **Impact.** Work out the error budget used. Count the minutes between the release and the rollback finishing, and estimate the failed requests. Your traffic was 20 requests per second, so one minute is 1,200 requests, and about 11% of them failed with a 5xx. For example, for 12 minutes:
 
 ```bash
-python3 -c "print(12 * 60 * 20 * 0.09)"
+python3 -c "print(12 * 60 * 20 * 0.11)"
 ```
 
-That prints `1296.0` failed requests. Compare it with the budget for a typical 28 days at the same traffic (20 requests per second is 48,384,000 requests):
+That prints `1584.0` failed requests. Compare it with the budget for a typical 28 days at the same traffic (20 requests per second is 48,384,000 requests):
 
 ```bash
 python3 slo/budget.py --target 99.5 --days 28 --requests 48384000
 ```
 
-It shows `Failed requests allowed: 241,920`. So 12 minutes at 9% errors used about 0.5% of the 28-day budget: write the share for your own numbers in the Impact section. Then note the other view: the same error ratio for a whole day would have used a far larger share, which is why the page alert matters.
+It shows `Failed requests allowed: 241,920`. So 12 minutes at 11% errors used about 0.65% of the 28-day budget: write the share for your own numbers in the Impact section. Then note the other view: the same error ratio for a whole day would have used a far larger share, which is why the page alert matters.
 
 4. **Detection** and **Response.** Time to detect is the alert time minus the release time. Time to mitigate is the rollback time minus the alert time. Write both.
 
@@ -84,8 +84,9 @@ It shows `Failed requests allowed: 241,920`. So 12 minutes at 9% errors used abo
 Write at least three. None of them names a person or says "human error". Ask how the system made the problem possible and how it made it worse. Ideas from this game day:
 
 - The release changed a runtime setting, and nothing in the pipeline tested the home page before rollout.
-- The rollout replaced every pod at once, so all users saw the errors; there was no canary.
+- The release rolled out to all pods within a minute, with no canary and no automated check, so every user was exposed.
 - Detection depended on a burn-rate alert, which by design waits until a meaningful share of budget is spent.
+- The SLI counts every 4xx as good, so it saw about a third of the failures users saw.
 - The change cause was only in a Deployment annotation, not linked from the alert or a deploy dashboard.
 
 ## What went well and where you got lucky

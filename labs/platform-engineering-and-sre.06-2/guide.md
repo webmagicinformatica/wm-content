@@ -20,6 +20,8 @@ kubectl get pods -n demo
 kubectl get pods -n monitoring
 ```
 
+If you reset the cluster, run `bash scripts/rebuild.sh` first.
+
 ```bash
 kubectl port-forward -n monitoring svc/kps-prometheus 9090:9090
 ```
@@ -38,11 +40,13 @@ helm install chaos-mesh chaos-mesh/chaos-mesh \
   --set chaosDaemon.runtime=containerd \
   --set chaosDaemon.socketPath=/run/containerd/containerd.sock \
   --set dashboard.create=false \
+  --set controllerManager.replicaCount=1 \
+  --set dnsServer.create=false \
   --wait --timeout 10m
 kubectl get pods -n chaos-mesh
 ```
 
-You see a `chaos-controller-manager` pod and one `chaos-daemon` pod per worker node, all `Running`. This lab uses resources and Prometheus, not the Chaos Mesh dashboard, so it isn't installed.
+You see a `chaos-controller-manager` pod and one `chaos-daemon` pod per worker node, all `Running`. The extra settings keep the install small for a Codespace: one controller instead of three, no Chaos Mesh dashboard (this lab uses resources and Prometheus), and no DNS fault server (this lab doesn't inject DNS faults).
 
 ## Write the experiment card
 
@@ -55,6 +59,7 @@ cat > chaos/experiment-card.md <<'EOT'
 
 ## Steady state
 - Availability SLI (`1 - slo:sli_error:ratio_rate5m{sloth_service="podinfo"}`) at 1, above the 0.995 target.
+- For quick checks during a fault, the 1-minute availability SLI query from the Prometheus lab.
 - Latency SLI (share of requests under 250 ms, 1m window) close to 1.
 - k6 at 20 requests per second with `http_req_failed` at 0%.
 
@@ -63,7 +68,7 @@ cat > chaos/experiment-card.md <<'EOT'
   and the page alert doesn't fire.
 - Blast radius: one pod at a time, namespace `demo` only, lab cluster.
 - Duration: 3 minutes.
-- Abort: delete the Schedule if k6 shows more than 5% failed requests.
+- Abort: pause the Schedule if the 1-minute availability SLI in Prometheus falls below 0.95.
 - Result:
 
 ## Experiment 2: network latency
@@ -71,25 +76,32 @@ cat > chaos/experiment-card.md <<'EOT'
   drops by about the share of traffic that pod serves, and the availability alert doesn't fire.
 - Blast radius: one pod, namespace `demo` only.
 - Duration: 3 minutes (set in the resource).
-- Abort: delete the NetworkChaos resource.
+- Abort: delete the NetworkChaos resource if the 1-minute availability SLI falls below 0.95.
 - Result:
 
 ## Improvement
 EOT
 ```
 
-Check the steady state now: start traffic in a terminal and leave it running for the whole lab (20 minutes):
+Each experiment gets its own k6 run, so each k6 summary belongs to one fault. Check the steady state first, with two minutes of traffic:
 
 ```bash
 kubectl run k6 -n demo --rm -i --restart=Never --quiet --image=grafana/k6 -- \
-  run --quiet -e BASE_URL=http://podinfo.demo:9898 -e DURATION=20m - < load/traffic.js
+  run --quiet -e BASE_URL=http://podinfo.demo:9898 -e DURATION=2m - < load/traffic.js
 ```
 
-After two minutes, run the availability and latency SLI queries from the card on the Prometheus **Query** page. Both should be at or near `1`.
+While it runs, run the availability and latency SLI queries on the Prometheus **Query** page. Both should be at or near `1`, and k6's summary at the end shows `http_req_failed` at `0.00%`.
 
 ## Experiment 1: kill a pod every 30 seconds
 
-A **Schedule** creates a new PodChaos experiment on a timetable. Each one kills one podinfo pod:
+Start four minutes of traffic in one terminal:
+
+```bash
+kubectl run k6 -n demo --rm -i --restart=Never --quiet --image=grafana/k6 -- \
+  run --quiet -e BASE_URL=http://podinfo.demo:9898 -e DURATION=4m - < load/traffic.js
+```
+
+In another terminal, apply a **Schedule**. It creates a new PodChaos experiment on a timetable, and each one kills one podinfo pod:
 
 ```bash
 cat > chaos/pod-kill.yaml <<'EOT'
@@ -117,11 +129,14 @@ kubectl apply -f chaos/pod-kill.yaml
 
 Watch the pods in another terminal with `kubectl get pods -n demo -w`. Every 30 seconds one podinfo pod is terminated and the Deployment creates a replacement, which joins the Service once its readiness probe passes.
 
-After **3 minutes**, stop the experiment by deleting the Schedule. Deleting the resource is the abort switch:
+Every minute, re-run the 1-minute availability SLI query. If it falls below 0.95, abort at once (next command). After **3 minutes**, stop the experiment the same way, by pausing the Schedule. Pausing stops new pod kills and keeps the PodChaos records, so you can read them later:
 
 ```bash
-kubectl delete -f chaos/pod-kill.yaml
+kubectl annotate schedule kill-podinfo -n demo experiment.chaos-mesh.org/pause=true
+kubectl get schedule,podchaos -n demo
 ```
+
+You see the Schedule and up to three PodChaos objects it created, one per kill it kept in its history.
 
 Look at the results:
 
@@ -132,7 +147,14 @@ Write the result under **Experiment 1** in the card.
 
 ## Experiment 2: add latency to one pod
 
-A **NetworkChaos** resource adds a delay to the network traffic of the selected pod for a fixed duration:
+Start another four minutes of traffic in one terminal:
+
+```bash
+kubectl run k6 -n demo --rm -i --restart=Never --quiet --image=grafana/k6 -- \
+  run --quiet -e BASE_URL=http://podinfo.demo:9898 -e DURATION=4m - < load/traffic.js
+```
+
+In another terminal, apply a **NetworkChaos** resource. It adds a delay to the network traffic of the selected pod for a fixed duration:
 
 ```bash
 cat > chaos/latency.yaml <<'EOT'

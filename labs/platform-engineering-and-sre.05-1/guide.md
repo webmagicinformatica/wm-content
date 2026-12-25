@@ -20,6 +20,8 @@ kubectl get pods -n demo
 kubectl get prometheusrule -n monitoring podinfo-slo
 ```
 
+If you reset the cluster, run `bash scripts/rebuild.sh` first. Also check the timing: if you ran a load test against the home page in the last hour, the alert's 1-hour window is full of clean requests and may not fire. The load-test lab sends its traffic to `/api/info`, which the SLI leaves out, so that one doesn't matter.
+
 Start the Prometheus port-forward in its own terminal, and open the Prometheus UI from the **PORTS** tab (port 9090):
 
 ```bash
@@ -32,7 +34,7 @@ In this lab, traffic comes from k6 running **inside the cluster**. A port-forwar
 
 ## Add the break script
 
-This script simulates a bad release. It turns on podinfo's random error mode, so roughly one request in ten returns a 500 (and some return 4xx), and records a change cause so the release shows in the rollout history:
+This script simulates a bad release. It turns on podinfo's random error mode, so about one request in three fails, with a 500, 400 or 409 in roughly equal shares, and records a change cause so the release shows in the rollout history:
 
 ```bash
 cat > scripts/break.sh <<'EOT'
@@ -93,11 +95,11 @@ date -u +%H:%M
 
 ## Break it
 
-1. Start steady traffic in the first terminal. It runs for 15 minutes, long enough for the whole incident:
+1. Start steady traffic in the first terminal. It runs for 30 minutes, long enough for the whole incident and the recovery:
 
 ```bash
 kubectl run k6 -n demo --rm -i --restart=Never --quiet --image=grafana/k6 -- \
-  run --quiet -e BASE_URL=http://podinfo.demo:9898 -e DURATION=15m - < load/traffic.js
+  run --quiet -e BASE_URL=http://podinfo.demo:9898 -e DURATION=30m - < load/traffic.js
 ```
 
 2. In another terminal, ship the bad release:
@@ -118,7 +120,7 @@ On the **Query** page, check the impact:
 slo:sli_error:ratio_rate5m{sloth_service="podinfo"}
 ```
 
-It shows an error ratio of about `0.09`: around 9% of requests are failing with a 5xx, against an SLO that allows 0.5%.
+It shows an error ratio of about `0.11`: around 11% of requests are failing with a 5xx, against an SLO that allows 0.5%. Users actually see more: another 22% or so get a 400 or 409, which your SLI counts as good because it treats every 4xx as the user's fault. That's worth a line in the postmortem: an SLI can hide part of what users feel.
 
 ## Declare
 
@@ -127,13 +129,13 @@ Fill in the header of the incident file:
 - **Status:** mitigating
 - **Severity:** SEV2 (a key journey is failing for some users)
 - **Incident commander**, **Operations lead**, **Communications lead:** your names, or yours three times
-- **Impact:** About 9% of requests to the podinfo home page fail.
+- **Impact:** About one request in three to the podinfo home page fails (about 11% with a 5xx).
 - **Next update by:** 15 minutes from now
 
 Add a timeline row: `incident declared, SEV2`. Then write the first status update under **Status updates**, in the three-part form:
 
 ```markdown
-**<time> UTC.** Some users can't load the podinfo home page: about one request in ten fails.
+**<time> UTC.** Some users can't load the podinfo home page: about one request in three fails.
 We are investigating a recent change. Next update by <time + 15 min> UTC.
 ```
 
@@ -149,9 +151,10 @@ The newest revision has the change cause `release 2026.12.1: new home page`. Com
 
 ```bash
 kubectl rollout history deployment podinfo -n demo --revision=<newest number>
+kubectl rollout history deployment podinfo -n demo --revision=<newest number minus 1>
 ```
 
-The pod template shows the new environment variable `PODINFO_RANDOM_ERROR=true`. The errors started right after this release, so roll it back. Say it out loud (or write it in the timeline) before you do it: "Rolling back podinfo to the previous revision."
+The newest pod template shows the new environment variable `PODINFO_RANDOM_ERROR=true`. The errors started right after this release, so roll it back. Say it out loud (or write it in the timeline) before you do it: "Rolling back podinfo to the previous revision."
 
 ```bash
 kubectl rollout undo deployment podinfo -n demo

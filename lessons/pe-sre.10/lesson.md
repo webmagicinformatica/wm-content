@@ -17,7 +17,7 @@ Many failures are brief, so retrying helps. But:
 - Retry only **safe, idempotent** operations (a read, or a write with an idempotency key), never a payment that might have succeeded.
 - Use **exponential backoff with jitter**: wait longer after each try (for example 100 ms, 200 ms, 400 ms), plus a random amount, so thousands of clients don't retry at the same instant.
 - Set a **retry budget**: retries may add at most, say, 10% extra load.
-- Retry at **one layer only**. If the browser, the gateway, the service and the client library each retry three times, one failing call becomes 81 attempts. That is a **retry storm**, and it can keep a recovering service down.
+- Retry at **one layer only**. If the browser, the gateway, the service and the client library each make up to three attempts, one failing call becomes 81 attempts. That is a **retry storm**, and it can keep a recovering service down.
 
 ## Circuit breakers and bulkheads
 

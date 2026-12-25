@@ -32,7 +32,7 @@ A page should be:
 
 Anything else becomes a ticket for working hours, or is deleted. Alerting on SLO burn rates instead of CPU thresholds removes most of the noise, because it pages only when users are affected.
 
-Hold a short **weekly page review**: list every page from the week and decide for each one to **fix** (the cause), **tune** (the alert) or **delete** (it wasn't useful).
+Hold a short **weekly page review**: list every page from the week and decide for each one to **fix** (the cause), **tune** (the alert) or **delete** (it wasn't useful). Twenty minutes a week is usually enough.
 
 ## Handoffs
 

@@ -55,11 +55,11 @@ You can run it as a **CLI** (`sloth generate -i spec.yaml -o rules.yaml`), in CI
 
 ## Other options
 
-Grafana has a built-in SLO feature; observability vendors such as Datadog and dedicated SLO platforms such as Nobl9 do the same job with their own data. The clouds also offer SLO monitoring: Google Cloud Monitoring SLOs, Amazon CloudWatch Application Signals and Azure Monitor. The idea is the same everywhere: define the SLI and target once, get consistent budget tracking and alerts.
+Grafana Cloud has a built-in SLO feature; observability vendors such as Datadog and dedicated SLO platforms such as Nobl9 do the same job with their own data. The clouds also offer SLO monitoring: Google Cloud Monitoring SLOs, Amazon CloudWatch Application Signals and Azure Monitor. The idea is the same everywhere: define the SLI and target once, get consistent budget tracking and alerts.
 
 ## The alert pattern you get
 
-These tools follow the Google SRE workbook. For a 30-day window:
+These are Sloth's defaults, based on the Google SRE workbook's pattern (the workbook's own table has the first three rows). For a 30-day window:
 
 | Severity | Burn rate | Long window | Short window |
 |---|---|---|---|

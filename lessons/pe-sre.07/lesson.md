@@ -15,7 +15,7 @@ Every service with SLOs gets one standard dashboard, the same layout everywhere.
 
 Annotations are what make the dashboard useful in a hurry: when the budget line drops, you can see the deploy that happened a minute before. Below these tiles, link to the debugging dashboards (CPU, saturation, dependencies), but keep them off the SLO view.
 
-Generated SLOs make this easy: Sloth and Pyrra produce the same recording rules for every service, so one dashboard template, with a variable for the service, works for all of them. Pyrra's UI and Grafana's SLO feature give a ready-made version.
+Generated SLOs make this easy: Sloth and Pyrra produce the same recording rules for every service, so one dashboard template, with a variable for the service, works for all of them. Pyrra's UI and Grafana Cloud's SLO feature give a ready-made version.
 
 ## The SLO review
 

@@ -13,7 +13,7 @@ The **incident commander (IC)** owns the incident from declaration to resolution
 - sets priorities ("first, stop the bleeding; we'll find the cause later");
 - assigns work to named people and checks back;
 - decides, when a decision is needed (roll back or not, escalate or not);
-- keeps everyone's understanding current with short summaries;
+- keeps everyone's understanding current with short summaries, every 15 to 20 minutes or after any big change;
 - **does not type commands or debug** themselves.
 
 The IC doesn't have to be the most senior or most expert person. They have to be calm, organised and clear. In a long incident, the IC **hands over explicitly**: "I'm handing incident command to Ravi. Ravi, you have command." Everyone hears it.

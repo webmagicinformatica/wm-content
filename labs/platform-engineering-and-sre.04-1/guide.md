@@ -20,6 +20,8 @@ kubectl get pods -n demo
 ls load/traffic.js
 ```
 
+If you reset the cluster since the last lab, run `bash scripts/rebuild.sh` first.
+
 In this lab k6 runs **inside the cluster**, as a short-lived pod that calls podinfo's Service. A port-forward always sends traffic to one pod, so it can't show what happens when the autoscaler adds pods.
 
 ## Install metrics-server
@@ -68,13 +70,15 @@ The CPU limit of 100m (a tenth of a core) makes the limit easy to reach in a Cod
 
 ## Find the limit of one replica
 
+The load tests call podinfo's `/api/info` endpoint (`-e TARGET=/api/info`) instead of the home page. Its requests carry the path label `api_info`, which your SLI queries leave out, so a load test doesn't flood the SLO data with thousands of easy, successful requests. That matters for the next lab, where the burn-rate alert has to notice errors.
+
 Run a series of one-minute tests at rising request rates. Each line runs k6 in a pod, feeds it the script on standard input, and deletes the pod when it finishes:
 
 ```bash
 for rate in 50 100 200 400; do
   echo "=== $rate requests per second"
   kubectl run k6 -n demo --rm -i --restart=Never --quiet --image=grafana/k6 -- \
-    run --quiet -e BASE_URL=http://podinfo.demo:9898 -e RATE=$rate -e DURATION=1m - < load/traffic.js \
+    run --quiet -e BASE_URL=http://podinfo.demo:9898 -e TARGET=/api/info -e RATE=$rate -e DURATION=1m - < load/traffic.js \
     | grep -E "http_req_duration|http_req_failed|dropped_iterations"
 done
 ```
@@ -138,16 +142,29 @@ Pick the first rate that broke one replica (the one where p95 went over 250 ms).
 ```bash
 RATE=400
 kubectl run k6 -n demo --rm -i --restart=Never --quiet --image=grafana/k6 -- \
-  run --quiet -e BASE_URL=http://podinfo.demo:9898 -e RATE=$RATE -e DURATION=4m - < load/traffic.js \
+  run --quiet -e BASE_URL=http://podinfo.demo:9898 -e TARGET=/api/info -e RATE=$RATE -e DURATION=4m - < load/traffic.js \
   | grep -E "http_req_duration|dropped_iterations"
 kubectl run k6 -n demo --rm -i --restart=Never --quiet --image=grafana/k6 -- \
-  run --quiet -e BASE_URL=http://podinfo.demo:9898 -e RATE=$RATE -e DURATION=1m - < load/traffic.js \
+  run --quiet -e BASE_URL=http://podinfo.demo:9898 -e TARGET=/api/info -e RATE=$RATE -e DURATION=1m - < load/traffic.js \
   | grep -E "http_req_duration|dropped_iterations"
 ```
 
 In the watch terminal, `REPLICAS` grows above 2 within a minute or two as `TARGETS` (shown as `cpu: <use>%/60%`) goes over 60%. During the warm-up p95 may still be high: scaling takes time, because new pods must be scheduled, start and pass their readiness probe. In the measured run, with more replicas sharing the load, p95 should be back under 250 ms.
 
 After the test, the autoscaler waits about five minutes before it scales back down, to avoid flapping.
+
+## Add to the rebuild script
+
+So that `scripts/rebuild.sh` also restores this lab's work:
+
+```bash
+cat >> scripts/rebuild.sh <<'EOT'
+kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+kubectl patch deployment metrics-server -n kube-system --type=json \
+  -p '[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
+kubectl apply -f apps/podinfo/hpa.yaml
+EOT
+```
 
 ## Write the capacity plan
 
