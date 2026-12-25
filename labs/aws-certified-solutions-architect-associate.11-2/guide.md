@@ -110,7 +110,7 @@ Open **AWS Backup**:
 - **Backup plans**, `saa-lab-daily`: the rule, its schedule and lifecycle, and the resource assignment by tag.
 - **Protected resources**: `saa-lab-inventory` is listed.
 - **Jobs**: the backup job and the restore job, both **Completed**.
-- **Backup vaults**, `saa-lab-vault`: the recovery point, with its creation time and expiry (7 days after creation only applies to scheduled backups; your on-demand one has no lifecycle).
+- **Backup vaults**, `saa-lab-vault`: the recovery point and its creation time. It has no expiry date: the plan's 7-day rule applies to the backups the plan takes, and you started this one on demand without a lifecycle.
 
 ## Check your work
 
