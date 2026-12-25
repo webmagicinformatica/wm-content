@@ -23,7 +23,7 @@ MEETING NOTES END
 
 ## Material first, question after
 
-For long inputs, put the material first and your question after it. The major AI providers recommend this order for long documents, and it tends to give better answers. Then anchor the question to the material:
+For long inputs, put the material first and your question after it. Putting the material first and the question after it tends to give better answers with long documents. Then anchor the question to the material:
 
 > Use only the material above. If the answer is not in it, say so.
 
@@ -35,7 +35,7 @@ To make an answer easy to check, ask the assistant to point to its sources insid
 
 > For each point, quote the sentence from the notes it comes from.
 
-Now every claim has a short quote next to it. If a point has no quote, or the quote does not say what the point claims, you know to look closer. This takes seconds to read and catches most misreadings.
+Now every claim has a short quote next to it. If a point has no quote, or the quote does not say what the point claims, you know to look closer. This takes seconds to read and catches many misreadings.
 
 ## Long documents: summary first, then questions
 
@@ -56,12 +56,12 @@ Your material is valuable precisely because it is specific, and that is also why
 
 ## Worked example: messy notes to an action list
 
-Here are made-up notes from a project meeting at Northwind Traders:
+Here are made-up notes from a project meeting at Riverbend Retail:
 
 ```text
 NOTES START
 Kavya: website launch still 14 May? Dev says yes if
-images arrive by Fri. Rahul to chase design agency.
+images arrive by Fri. Rahul to chase design agency by Fri.
 Budget ok. Meera worried about the returns page,
 needs legal review, who? Agreed: soft launch to staff first.
 NOTES END

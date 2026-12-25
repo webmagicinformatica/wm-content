@@ -67,7 +67,7 @@ Unreleased financial results, payroll data and customer financial data stay out 
 
 ## Worked example
 
-Priya Nair is an analyst at Northwind Traders, a made-up company. Her March table (in rupees):
+Priya Nair is an analyst at Kestrel Supply Co., a made-up company. Her March table (in rupees):
 
 | Category | Budget | Actual |
 |---|---|---|

@@ -58,9 +58,9 @@ There is one rule to follow from the very first prompt:
 
 > Practise with made-up material, and never paste real customer, employee or company data into a tool your company has not approved.
 
-Every lab gives you made-up practice material: invented team notes, a fictional client, a sample report. The people and companies in it, such as Kavya Rao at Northwind Traders, do not exist, and email addresses use example.com. Use that material, or invent your own.
+Every lab gives you made-up practice material: invented team notes, a fictional client, a sample report. The people and companies in it, such as Kavya Rao at Riverbend Retail, do not exist, and email addresses use example.com. Use that material, or invent your own.
 
-Why so strict? Text you paste into a consumer AI tool leaves your company. Depending on the product and your settings, it may be stored, reviewed or used to improve the service. Customer details, employee records, contracts, unreleased numbers and passwords should never go there unless your company has approved both the tool and the use. Data-protection laws, such as India's DPDP Act and the EU's GDPR, also apply to personal data. Using AI safely at work gets its own lesson later, but the rule starts now.
+Why so strict? Text you paste into a consumer AI tool leaves your company. Depending on the product and your settings, it may be stored, reviewed or used to improve the service. Customer details, employee records, contracts, unreleased numbers and passwords should never go there unless your company has approved both the tool and the use. Data-protection laws, such as India's DPDP Act and the EU's GDPR, also apply to personal data. We come back to this when we look at what never goes into AI at work, but the rule starts now.
 
 ## A useful way to think about it
 

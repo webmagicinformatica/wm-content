@@ -34,6 +34,8 @@ A simple way to decide before you paste:
 - **Amber, anonymise first**: real situations that you can describe without identifying anyone or anything confidential.
 - **Red, never** (unless the tool and the use are approved): the items on the never-paste list below.
 
+If you are not sure which colour something is, treat it as red until you have asked.
+
 ## A never-paste list
 
 Unless your company has approved both the tool and the use, never paste or upload:
@@ -50,7 +52,7 @@ For amber material, replace identifying details with placeholders:
 
 ```text
 Before:
-Hi Mr Verma, your order 48213 for Rs 2,40,000 will be delayed until 14 March
+Hi Mr Verma, your order 48213 for Rs 240,000 will be delayed until 14 March
 because our Pune warehouse is short of stock.
 
 After:
@@ -74,7 +76,7 @@ If you are not sure whether something may go into a tool, stop and ask: your man
 
 ## Worked example
 
-Kavya Rao at Northwind Traders, a made-up company, wants help with a delay email to a customer. Her company has not approved her assistant for customer data. She replaces the customer's name, order number, amount, date and warehouse location with placeholders, asks for a calmer version, then puts the real details back in the company's email system before sending.
+Kavya Rao at Kestrel Supply Co., a made-up company, wants help with a delay email to a customer. Her company has not approved her assistant for customer data. She replaces the customer's name, order number, amount, date and warehouse location with placeholders, asks for a calmer version, then puts the real details back in the company's email system before sending. No personal details went into the tool.
 
 ## Try it
 

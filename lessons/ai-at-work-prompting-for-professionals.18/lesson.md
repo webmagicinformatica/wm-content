@@ -91,7 +91,7 @@ Underneath the kit is one method, and it works with any assistant, whatever it i
 
 ## Worked example
 
-Kavya Rao, a team lead at Northwind Traders (a made-up company), builds her kit in one afternoon. She copies her custom instructions, writes templates for her weekly update, her meeting notes and her customer delay reply, and tests each on three made-up cases. The delay reply fails once by offering a refund, so she adds "Promise nothing that is not in the confirmed facts", re-tests and saves it. She adds her two lists and sets a reminder for a review in two months.
+Kavya Rao, a team lead at Kestrel Supply Co. (a made-up company), builds her kit in one afternoon. She copies her custom instructions, writes templates for her weekly update, her meeting notes and her customer delay reply, and tests each on three made-up cases. The delay reply fails once by offering a refund, so she adds "Promise nothing that is not in the confirmed facts", re-tests and saves it. She adds her two lists and sets a reminder for a review in two months.
 
 ## Try it
 

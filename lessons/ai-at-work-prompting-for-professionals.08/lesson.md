@@ -52,7 +52,7 @@ This often surfaces a sentence that sounds like a promise, a missing caveat, or 
 
 Some invented details are easy to miss because they make the text sound stronger. Be suspicious of:
 
-- **Statistics with no source**: "studies show 70% of customers...". If you did not provide it and cannot find a real source, delete it.
+- **Statistics with no source**: "studies show [N]% of customers...". If you did not provide it and cannot find a real source, delete it.
 - **Made-up references**: a report title, a book or a web page you cannot find.
 - **Promises nobody approved**: "we will refund the full amount", "delivery is guaranteed by Monday".
 - **Vivid quotes**: words attributed to a real person that you did not supply.
@@ -81,7 +81,7 @@ Keep this short list and use it every time:
 
 ## Worked example
 
-Rohan asks an assistant to summarise a made-up project report for his director at Northwind Traders. He then asks it to list every claim and tag its source.
+Rohan asks an assistant to summarise a made-up project report for his director at Riverbend Retail. He then asks it to list every claim and tag its source.
 
 | Claim in the summary | Tag | Rohan's check |
 |---|---|---|
@@ -89,7 +89,7 @@ Rohan asks an assistant to summarise a made-up project report for his director a
 | Finished two weeks ahead of schedule | Assumed | Wrong: the report says "on schedule" |
 | Costs came in at budget | From report | Correct |
 | Client said they were "delighted" | Assumed | Invented: no quote in the report |
-| Industry average delays are 30% | Assumed | Unsourced statistic: deleted |
+| Industry average delays are [N]% (no source given) | Assumed | Unsourced statistic: deleted |
 
 He asks for a corrected summary that uses only the report, runs the check-before-you-send list, and sends it. It takes five minutes and saves an awkward correction later.
 

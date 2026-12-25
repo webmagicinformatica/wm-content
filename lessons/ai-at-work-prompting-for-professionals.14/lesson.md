@@ -66,7 +66,7 @@ Before you send, read the reply as the customer would: tired, annoyed and expect
 
 ## Worked example
 
-Sana Khan works in support at Northwind Traders, a made-up company. A customer is angry about a late order. Sana replaces the name and order number with placeholders, pastes the email with the confirmed facts and asks for a reply. The draft is calm and well structured, but it ends: "As a gesture of goodwill, we'll add a 10 percent discount to your next order." No discount was approved. Sana removes the line, reads the reply as the customer, puts the real details back in the support system and sends it.
+Sana Khan works in support at Kestrel Supply Co., a made-up company. A customer is angry about a late order. Sana replaces the name and order number with placeholders, pastes the email with the confirmed facts and asks for a reply. The draft is calm and well structured, but it ends: "As a gesture of goodwill, we'll add a 10 percent discount to your next order." No discount was approved. Sana removes the line, reads the reply as the customer, puts the real details back in the support system and sends it.
 
 ## Try it
 

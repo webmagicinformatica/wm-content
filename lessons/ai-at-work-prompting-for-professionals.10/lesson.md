@@ -41,7 +41,7 @@ A CRM (customer relationship management system) can export your deals as a sprea
 
 ## Campaigns in your brand voice
 
-Adjectives like "bold but friendly" mean different things to different people. Examples work better. Paste two or three real past posts or emails that you were happy with, label them, and say what to copy:
+Adjectives like "bold but friendly" mean different things to different people, so the assistant falls back on a generic tone. Examples work better. Paste two or three real past posts or emails that you were happy with, label them, and say what to copy:
 
 > "Example 1 and Example 2 are past posts in our brand voice. Match their length, tone and structure, not their content. Now write three posts announcing our new delivery tracking feature, using only the facts below."
 
@@ -71,7 +71,7 @@ This is where sales and marketing differ from internal writing: what you send re
 
 ## Worked example
 
-Arjun Mehta sells delivery software at Northwind Traders, a made-up company. After a call with a made-up prospect, Riverbend Retail, he pastes his notes and asks for a follow-up with one next step. The draft is good, but it says "our customers see faster deliveries within weeks". That claim is not in his notes and he cannot support it. He deletes it, confirms the proposed demo date with his calendar, and sends.
+Arjun Mehta sells delivery software at Kestrel Supply Co., a made-up company. After a call with a made-up prospect, Riverbend Retail, he pastes his notes and asks for a follow-up with one next step. The draft is good, but it says "our customers see faster deliveries within weeks". That claim is not in his notes and he cannot support it. He deletes it, confirms the proposed demo date with his calendar, and sends.
 
 ## Try it
 

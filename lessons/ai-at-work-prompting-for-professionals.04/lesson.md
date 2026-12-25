@@ -6,7 +6,7 @@ There is a faster way: show it what good looks like.
 
 ## Examples teach style better than adjectives
 
-One or two good examples carry a huge amount of information: the length, the tone, how sentences open, how much detail goes in, how the message ends. The assistant picks up all of it at once. Vendor guidance from the major AI providers agrees that examples are one of the strongest ways to steer the style of an answer.
+One or two good examples carry a huge amount of information: the length, the tone, how sentences open, how much detail goes in, how the message ends. The assistant picks up all of it at once. Examples are one of the most reliable ways to steer the style of an answer.
 
 A pasted example does in two seconds what a paragraph of adjectives cannot. It is like handing a tailor a shirt that fits you instead of trying to describe the fit in words.
 
@@ -96,7 +96,7 @@ Match the length, tone and structure of the examples,
 not their content.
 ```
 
-The result opens with the result, uses three short sentences and ends with one question, just like the examples, and contains only Lakeside Clinic's facts. Imran did not write a single adjective about tone.
+The new update leads with the outcome, uses a few short sentences and ends with one question, just like the examples, and contains only Lakeside Clinic's facts. Imran did not write a single adjective about tone.
 
 ## Try it
 

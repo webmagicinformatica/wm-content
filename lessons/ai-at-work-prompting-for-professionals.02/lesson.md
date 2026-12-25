@@ -18,7 +18,7 @@ The details that turn a generic answer into a useful one are almost always thing
 
 | What only you know | Example for the delay email |
 |---|---|
-| **Who it is for** | Arjun Mehta, operations head at Northwind Traders, who is direct and short on time |
+| **Who it is for** | Arjun Mehta, operations head at Riverbend Retail, who is direct and short on time |
 | **What it is for** | Keep his trust and get his approval for a new delivery date |
 | **What has already happened** | The supplier missed a shipment; this is the second delay this quarter |
 | **What good looks like** | Under 150 words, one clear new date, one question for him to answer |
@@ -60,7 +60,7 @@ The assistant will usually list the same questions a good colleague would ask. A
 
 **Result:** a polite, vague apology that could be sent by any company to any client.
 
-**Better prompt:** "Write a short email to Arjun Mehta, operations head at Northwind Traders. Our supplier missed a shipment, so the delivery of his office chairs moves from 10 March to 24 March. This is the second delay this quarter, so acknowledge that plainly. He is direct and busy: keep it under 150 words, give the new date clearly and ask him to confirm by Friday whether the new date works. Do not offer a discount."
+**Better prompt:** "Write a short email to Arjun Mehta, operations head at Riverbend Retail. Our supplier missed a shipment, so the delivery of his office chairs moves from 10 March to 24 March. This is the second delay this quarter, so acknowledge that plainly. He is direct and busy: keep it under 150 words, give the new date clearly and ask him to confirm by Friday whether the new date works. Do not offer a discount."
 
 **Result:** an email you could send after a quick read. The model did not get smarter. It simply stopped guessing.
 

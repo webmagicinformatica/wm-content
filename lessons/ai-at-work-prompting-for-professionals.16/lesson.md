@@ -65,7 +65,7 @@ Keep a short note at the top of the brief, or in a separate document: the date, 
 
 ## Worked example
 
-Kavya Rao manages the Riverbend Retail account at Northwind Traders. Both companies are made up. She creates a project called "Weekly client update", adds the standing brief above and two past updates as examples, and tests three cases. The missing-date case fails: the assistant estimates a date. She adds a clearer limit, re-runs all three cases, and they pass. She writes a version note and shares the project with her colleague through the company workspace. Her Friday update now takes ten minutes instead of forty.
+Leena Thomas manages the Riverbend Retail account at Kestrel Supply Co. Both companies are made up. She creates a project called "Weekly client update", adds the standing brief above and two past updates as examples, and tests three cases. The missing-date case fails: the assistant estimates a date. She adds a clearer limit, re-runs all three cases, and they pass. She writes a version note and shares the project with her colleague through the company workspace. Her Friday update now takes ten minutes instead of forty.
 
 ## Try it
 

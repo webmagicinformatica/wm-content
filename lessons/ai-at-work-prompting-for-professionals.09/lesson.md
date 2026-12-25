@@ -70,7 +70,7 @@ If your company has approved a tool for this kind of work, follow its rules. Oth
 
 ## Worked example
 
-Kavya Rao leads a support team at Northwind Traders, a made-up company. Her notes say: "Portal launch, move to 12 Mar? R to confirm with vendor. Training, someone from ops. Budget ok per S." She pastes them with the prompt above, and the table comes back:
+Kavya Rao leads a support team at Kestrel Supply Co., a made-up company. Her notes say: "Portal launch, move to 12 Mar? R to confirm with vendor. Training, someone from ops. Budget ok per S." She pastes them with the prompt above, and the table comes back:
 
 | Owner | Action | Due date |
 |---|---|---|

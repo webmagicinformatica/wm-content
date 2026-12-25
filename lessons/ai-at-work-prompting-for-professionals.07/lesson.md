@@ -10,7 +10,7 @@ AI assistants now work the same way. By late 2026, the main assistants, includin
 |---|---|---|
 | **Fast (default)** | Answers straight away | Drafting, rewriting, short questions, quick ideas |
 | **Thinking (reasoning)** | Works through the problem before answering; slower | Analysis, planning, maths, tricky trade-offs |
-| **Deep research** | Searches the web over several minutes and writes a report with cited sources | Questions that need current, outside information |
+| **Deep research** | Searches widely over several minutes and writes a report with cited sources | Questions that need current, outside information |
 | **Agent** | Takes actions for you in a browser or connected apps | Multi-step tasks such as filling forms or organising files |
 
 The names and menus differ by product and change often. One assistant calls it "thinking", another "reasoning", another lets you pick a model that thinks. Some switch modes automatically. **Look for the mode, not the brand name**, and check the current help pages for where it sits and which plans include it.
@@ -19,7 +19,7 @@ It is like choosing between a quick hallway question, a sit-down working session
 
 ## Fast mode
 
-The default mode is right for most everyday writing: drafting an email, rewriting a paragraph, turning notes into bullets, suggesting subject lines. Everything you have learned about briefing, examples and your own material applies here.
+The default mode is right for most everyday writing: drafting an email, rewriting a paragraph, turning notes into bullets, suggesting subject lines. Many assistants may also run a quick web search in this mode and show a few links, but it is not the same as a deep research report. Everything you have learned about briefing, examples and your own material applies here.
 
 ## Thinking mode
 
@@ -64,9 +64,9 @@ These are powerful and need care:
 
 ## Worked example: one market question, two modes
 
-Kavya at Northwind Traders (a made-up company) asks: "What are mid-sized retailers in India doing with same-day delivery?"
+Kavya at Riverbend Retail (a made-up company) asks: "What are mid-sized retailers in India doing with same-day delivery?"
 
-- In **fast mode**, she gets a fluent overview in seconds. It is general, has no sources and may be out of date, because it comes from the model's training rather than current information.
+- In **fast mode**, she gets a fluent overview in seconds. It is a quick, general overview with few or no sources, and it may not reflect the latest information.
 - In **research mode**, with the scope (mid-sized retailers in India), the time period (the last 12 months) and trusted sources (company announcements and established business news), she waits several minutes and gets a structured report with links.
 
 She opens the links behind the three claims she wants to use in her presentation. Two check out. One link points to an article about a different company, so she drops that claim.

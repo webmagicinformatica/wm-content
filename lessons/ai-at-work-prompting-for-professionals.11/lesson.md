@@ -34,7 +34,7 @@ Structured interviews ask every candidate the same questions and judge the answe
 - for each question, what a strong answer, an acceptable answer and a weak answer would include
 - a simple scorecard the panel can use
 
-| Question | Strong answer includes | Score (1 to 4) |
+| Question | Strong answer includes | Score (1 to 3) |
 |---|---|---|
 | Tell us about a time you found an error in a report before it went out. | How they spotted it, what they checked, how they told others | |
 | How would you explain a complex spreadsheet to a non-finance manager? | Plain language, focus on the decision, checks for understanding | |
@@ -67,7 +67,7 @@ AI should not make or rank hiring decisions on its own. Assistants can reflect b
 
 ## Worked example
 
-Meera Iyer, an HR partner at Northwind Traders (a made-up company), receives the three-line brief above. She asks for a job ad with [CHECK] for anything missing. The draft marks location and salary range as [CHECK], which she fills in. She then asks the assistant to flag biased wording: it flags "team player who can keep up in a fast, young team" and suggests "someone who works well with others in a busy team". She agrees, removes one must-have the manager admits is optional, and asks for structured interview questions linked to the final must-haves.
+Meera Iyer, an HR partner at Kestrel Supply Co. (a made-up company), receives the three-line brief above. She asks for a job ad with [CHECK] for anything missing. The draft marks location and salary range as [CHECK], which she fills in. She then asks the assistant to flag biased wording: it flags "team player who can keep up in a fast, young team" and suggests "someone who works well with others in a busy team". She agrees, moves one must-have, which the manager admits is optional, to the nice-to-haves, and asks for structured interview questions linked to the final must-haves.
 
 ## Try it
 

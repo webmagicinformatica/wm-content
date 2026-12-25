@@ -23,7 +23,7 @@ A few lines per part is enough. Long instructions full of rules tend to be follo
 
 ## Worked example: before and after
 
-Rohan Desai is a sales manager at Northwind Traders, a made-up company. Without instructions, he asks: "Draft a note to my team about this quarter's targets." The answer is long, formal and written for a generic company, with a motivational quote at the end.
+Rohan Desai is a sales manager at Kestrel Supply Co., a made-up company. Without instructions, he asks: "Draft a note to my team about this quarter's targets." The answer is long, formal and written for a generic company, with a motivational quote at the end.
 
 He adds instructions using the four parts above and asks the same question in a new chat. This time the note is short, written for a team of account executives, in plain Indian English, with no quote, and it marks the actual target figures as [CHECK] because he has not given them. One set of instructions improved every chat that followed.
 
@@ -46,6 +46,8 @@ Most assistants offer a **temporary** or **incognito** chat: a conversation that
 - one-off questions that should not shape future answers
 - trying a different role or style without changing your setup
 - sensitive personal questions you would not want remembered
+
+Exactly what a temporary chat keeps, and whether your custom instructions still apply, differs by product: check the help pages.
 
 A temporary chat is not a licence to paste confidential data. Your company's rules on what may go into an AI tool still apply.
 

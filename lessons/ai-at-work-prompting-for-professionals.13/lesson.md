@@ -57,7 +57,7 @@ Student and participant records are personal data. Keep names, grades, attendanc
 
 ## Worked example
 
-Anil Kumar is a trainer at Northwind Traders, a made-up company. He uses the prompt above and gets a clear timeline with two practice activities. He asks for a five-question quiz with explanations. One question asks which part of feedback "describes the effect on the team", and the key marks "behaviour" as correct; the right answer is "impact". He fixes the key, then asks for an extension task for his two experienced participants.
+Anil Kumar is a trainer at Kestrel Supply Co., a made-up company. He uses the prompt above and gets a clear timeline with two practice activities. He asks for a five-question quiz with explanations. One question asks which part of feedback "describes the effect on the team", and the key marks "behaviour" as correct; the right answer is "impact". He fixes the key, then asks for an extension task for his two experienced participants.
 
 ## Try it
 

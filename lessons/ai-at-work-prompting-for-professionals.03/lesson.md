@@ -45,7 +45,7 @@ Other common limits: "use only the notes below", "do not promise dates", "no jar
 
 ## Worked example: the weekly team update
 
-Kavya Rao leads a small support team at Northwind Traders (a made-up company). Every Friday she sends an update to her director.
+Kavya Rao leads a small support team at Riverbend Retail (a made-up company). Every Friday she sends an update to her director.
 
 **Lazy prompt:**
 
