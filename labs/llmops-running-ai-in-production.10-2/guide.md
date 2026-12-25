@@ -47,12 +47,12 @@
 |---|---|---|
 | 1 Serving and capacity | `docs/benchmarks.md`, `k8s/ollama.yaml` | Amber: measured on a CPU only; one Ollama pod; no autoscaling or GPU sizing |
 | 2 Gateway and resilience | `helpdesk/llm.py`, `helpdesk/cache.py` | Green for the lab: timeouts, retries with jitter, fallback, cache; no circuit breaker; the cache is per process |
-| 3 Prompts and models as code | `helpdesk/prompts/`, `config/models.yaml`, `config/prices.yaml` | Green: versioned and reviewed; model tags pinned, not digests |
+| 3 Prompts and models as code | `helpdesk/prompts/`, `config/models.yaml`, `config/prices.yaml`, `models.lock.json` | Green: versioned and reviewed; model digests recorded and checked by `scripts/check_models.sh` |
 | 4 Evals and CI gates | `evals/`, `docs/evals.md`, `.github/workflows/evals.yml`, the failed and passed pull request runs | Amber: the gate runs 6 smoke cases on the 0.5B model only; v2 pass rate about 75%; the judge was wrong at least once |
 | 5 Tracing and metrics | `helpdesk/telemetry.py`, `helpdesk/metrics.py`, `prometheus/` | Amber: works locally; no long-term storage or dashboard; GenAI conventions still in Development status |
 | 6 SLOs, alerts and runbooks | `docs/slo.md`, `prometheus/alerts.yml`, `docs/runbook.md` | Amber: alerts load and fired in the drill, but nobody is paged |
 | 7 Cost and budgets | `docs/cost.md`, `helpdesk/cost.py`, `helpdesk/router.py` | Amber: prices are illustrative; the budget is in memory and resets on restart |
-| 8 Guardrails and supply chain | `helpdesk/guardrails.py`, `evals/attacks.yaml`, `requirements.txt`, the pinned image tags | Amber: keyword filters with 2 false negatives and 1 false positive; dependencies pinned but not scanned |
+| 8 Guardrails and supply chain | `helpdesk/guardrails.py`, `evals/attacks.yaml`, `requirements.lock`, `docs/pip-audit.md`, `ollama-image.lock`, `.github/dependabot.yml` | Amber: keyword filters with 2 false negatives and 1 false positive; dependencies scanned and hash-locked, findings recorded but not yet fixed, and the build doesn't use the lock yet |
 | 9 Governance | `docs/runbook.md`, the tracing notes (no prompt content captured) | Red: no written data-retention or logging policy, no AI inventory entry, no owner named |
 | 10 Release plan and rollback | `k8s/helpdesk.yaml`, the rollout and `rollout undo` you ran | Amber: zero-downtime rollout and rollback proven in kind; no kill switch or feature flag for the assistant |
 
