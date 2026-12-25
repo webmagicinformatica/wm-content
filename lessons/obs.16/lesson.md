@@ -112,7 +112,7 @@ Both can do both: Alloy has OpenTelemetry components, and the Collector can send
 1. Four containers write JSON logs to stdout.
 2. **Route A**: Alloy, with the configuration above, discovers them through the Docker socket, labels each stream with `service_name`, drops `GET /healthz` lines and pushes to Loki.
 3. **Route B**: the same applications send OTLP logs to a Collector, which exports to `http://loki:3100/otlp`; `service.name` becomes `service_name`, and `trace_id` lands in structured metadata.
-4. In Grafana, `{service_name="checkout"}` returns the same lines either way.
+4. In Grafana, `{service_name="checkout"}` returns the same events either way.
 
 ## Try it
 

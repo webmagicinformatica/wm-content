@@ -9,7 +9,7 @@ An **agent** Collector runs close to the application:
 - as a **sidecar** container next to each app, or
 - as a **DaemonSet** (one per node) on Kubernetes, or one per virtual machine.
 
-Applications send OTLP to `localhost` or the node address, so the hop is short and cheap. Agents are good at local jobs: adding host and Kubernetes attributes (`k8sattributes`, `resourcedetection`), collecting host metrics and reading log files from the node.
+Applications send OTLP to `localhost` or the node address, so the hop is short and cheap. Agents are good at local jobs: adding host and Kubernetes attributes (`k8s_attributes`, `resourcedetection`), collecting host metrics and reading log files from the node.
 
 ## Gateway pattern
 

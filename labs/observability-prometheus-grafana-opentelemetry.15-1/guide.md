@@ -80,6 +80,7 @@ How to read the alerts:
 - A **burn rate** is the error ratio divided by the budget. A burn rate of 1 spends the budget exactly over 30 days. At 14.4, two percent of a month's budget goes in one hour, and the whole budget in about two days.
 - **Fast burn**: the ratio is above 14.4% (14.4 times the 1% budget) over the last hour **and** over the last 5 minutes. The long window makes sure the problem is big enough to matter; the short window makes the alert clear quickly once the problem is fixed.
 - **Slow burn**: above 6% over 6 hours and over 30 minutes, which catches a smaller leak that would still empty the budget in five days.
+- **`for`**: the long window already proves the burn has lasted, so the classic multi-window alerts use no `for` at all. Here a short `for: 2m` keeps a single evaluation from paging anyone, and the slow pair's `for: 15m` is a deliberate extra guard against a brief spike inside the 30-minute window. Both are choices, not requirements.
 - Both page. A third, slower pair (1 times the budget over 3 days and 6 hours) usually opens a ticket instead; this lab leaves it out because a lab stack doesn't run for days.
 - The SLI counts only `/checkout` on the shop, the request users care about. The home page never fails and would dilute the ratio.
 
@@ -596,14 +597,14 @@ The dashboard provider reads the file within about 30 seconds. Open **Dashboards
 3. Watch the **Burn rate** panel and the **Alerts** page:
    - The 5-minute burn rate jumps above 14.4 within a minute or two. The 1-hour line climbs slowly, because one bad minute is a small part of an hour.
    - `ShopHighErrorRatio`, the simple alert from the alerting lab, fires first, after about three minutes.
-   - After about seven minutes the 1-hour ratio crosses 14.4% and `CheckoutErrorBudgetFastBurn` turns **Pending**; two minutes later it is **Firing** and the webhook prints it with `severity: page`.
+   - After seven to nine minutes (sooner if Prometheus has run for less than an hour) the 1-hour ratio crosses 14.4% and `CheckoutErrorBudgetFastBurn` turns **Pending**; two minutes later it is **Firing** and the webhook prints it with `severity: page`.
    - `CheckoutErrorBudgetSlowBurn` turns **Pending** too, but needs 15 minutes of sustained burn to fire.
 4. Fix the outage: set the shop's `ERROR_RATE` back to `"0.002"` and run `docker compose up -d shop`.
 5. About five minutes later the fast-burn alert clears, even though the 1-hour ratio is still high. That is the short window at work: without it, the alert would keep paging for most of an hour after the fix.
 
 The slow-burn alert may still fire some minutes after the fix, because its short window is 30 minutes long. Once the 30-minute ratio drops below 6% it clears.
 
-Look at the **Error budget left** panel: a nine-minute full outage used a large share of it. That is the conversation an SLO makes possible: not "were there errors?" but "how much of our reliability budget did this cost?"
+Look at the **Error budget left** panel: it has dropped below zero, to around -150% or lower. Ten minutes of full outage in a 6-hour window is an error ratio of almost 3%, and at that rate the whole month's budget would already be gone. That is the conversation an SLO makes possible: not "were there errors?" but "how much of our reliability budget did this cost?"
 
 ## Check your work
 

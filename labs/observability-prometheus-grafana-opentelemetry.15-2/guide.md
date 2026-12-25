@@ -313,7 +313,7 @@ Within about five minutes `ShopHighErrorRatio` fires for the `shop` service. Dep
 - What: the share of failed requests is above 10%.
 - What it doesn't tell you: why.
 
-Open **Dashboards** > **Shop** > **Shop RED**. The **Error ratio** panel shows the shop's line climbing while inventory's stays at zero. The **Latency p95** panel shows both services slower than before. The availability and burn-rate panels from the SLO lab confirm that checkout is losing budget.
+Open **Dashboards** > **Shop** > **Shop RED**. The **Error ratio** panel shows the shop's line climbing while inventory's stays at zero. The **Latency p95 (seconds)** panel shows both services slower than before. The availability and burn-rate panels from the SLO lab confirm that checkout is losing budget.
 
 ## Step 3: Narrow it down with metrics
 
@@ -349,7 +349,7 @@ Open one trace and read the waterfall:
 
 Select the `reserve_stock` span and look at its attributes. Note the value of `shop.item`. Open two or three more failing traces: is it the same each time?
 
-Confirm it across all requests, not just a few examples, with TraceQL metrics (switch the query type to **Metrics**):
+Confirm it across all requests, not just a few examples, with TraceQL metrics (keep the **TraceQL** query type; a query that ends in `rate()` is drawn as a graph):
 
 ```traceql
 { resource.service.name = "inventory" && name = "reserve_stock" && duration > 3s } | rate() by (span.shop.item)

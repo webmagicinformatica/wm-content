@@ -171,4 +171,4 @@ In a real cluster, the Collector would export to Tempo or another backend instea
 
 ## Clean up
 
-Delete the cluster with `kind delete cluster --name obs`. Start the Compose stack again with `docker compose start` for the next labs, and stop the Codespace when you finish for the day.
+Stop the port forwards with `pkill -f "kubectl port-forward"` (they hold ports 9090 and 3000), then delete the cluster with `kind delete cluster --name obs`. Start the Compose stack again with `docker compose start` for the next labs, and stop the Codespace when you finish for the day.

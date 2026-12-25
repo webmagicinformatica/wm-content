@@ -216,6 +216,8 @@ service:
       exporters: [otlp_http/prometheus]
 ```
 
+The traces pipeline now ends at `otlp_grpc/tempo` instead of `debug`. The `debug` exporter stays defined for quick troubleshooting, without its `sending_queue` block: nothing sends to it, so it has nothing to batch.
+
 Add Tempo as a Grafana data source. Replace the whole of `grafana/provisioning/datasources/datasources.yaml` with:
 
 ```yaml
@@ -302,7 +304,7 @@ curl -s -G localhost:3200/api/search --data-urlencode 'q={ duration > 500ms }' -
 
 TraceQL metrics turn spans into time series, without any Prometheus metric.
 
-1. In Explore with Tempo, choose the **TraceQL** query type and set the query type option to **Metrics** (in some versions, select **Metrics** under **Query type** or **Search** > **Metrics**).
+1. In Explore with Tempo, choose the **TraceQL** query type. There is no separate switch for metrics: a query that ends in a metrics function such as `rate()` is drawn as a graph instead of a trace table, and **Metrics Options** under the editor sets the step and **Range** or **Instant**.
 2. Enter:
 
 ```traceql

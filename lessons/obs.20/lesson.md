@@ -114,7 +114,7 @@ A Collector can scrape Prometheus targets, but several replicas scraping the sam
 
 ## Adding Kubernetes context
 
-The **k8sattributes** processor in the Collector looks up the pod that sent each item and adds pod, namespace, deployment and node names, so every signal can be filtered by workload. It needs RBAC permission to read pods and related objects.
+The **k8s_attributes** processor (formerly `k8sattributes`) in the Collector looks up the pod that sent each item and adds pod, namespace, deployment and node names, so every signal can be filtered by workload. It needs RBAC permission to read pods and related objects.
 
 ## Alternatives
 

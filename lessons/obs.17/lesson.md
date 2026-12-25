@@ -29,7 +29,7 @@ In Loki, the trace id belongs in **structured metadata** (or in the line), **not
 | Data source | Setting | What it gives you |
 |---|---|---|
 | Prometheus | **Exemplars**: internal link to the Tempo data source, label `trace_id` | Exemplar dots that open the trace |
-| Tempo | **Trace to logs**: the Loki data source, tag mapping (for example `service.name` to `service_name`), filter by trace id | A **Logs for this span** button in the trace view |
+| Tempo | **Trace to logs**: the Loki data source, tag mapping (for example `service.name` to `service_name`), filter by trace id | A **Related logs** button in the trace view |
 | Tempo | **Trace to metrics**: the Prometheus data source and queries | Links from a span to its service's metrics |
 | Loki | **Derived fields**: match `trace_id` (from structured metadata or a regex on the line) and link to Tempo | A link next to each log line that opens its trace |
 | Tempo | **Service graph**: the Prometheus data source with span metrics | A map of which services call which |
@@ -38,14 +38,14 @@ The service graph and span-metric panels come from span metrics, produced by Tem
 
 ## Consistent resource attributes
 
-Links work by matching values across signals. Use the same `service.name` and `deployment.environment.name` on metrics, logs and traces, ideally from the same OpenTelemetry resource. If traces say `checkout` and log labels say `checkout-svc`, "Logs for this span" finds nothing.
+Links work by matching values across signals. Use the same `service.name` and `deployment.environment.name` on metrics, logs and traces, ideally from the same OpenTelemetry resource. If traces say `checkout` and log labels say `checkout-svc`, "Related logs" finds nothing.
 
 ## The investigation loop
 
 1. A latency or error panel shows a spike.
 2. Click an **exemplar** dot at the spike: the trace opens in Tempo.
 3. Read the waterfall: find the span where time or the error starts.
-4. Click **Logs for this span**: Loki opens with that trace's lines, in the right time range.
+4. Click **Related logs**: Loki opens with that trace's lines, in the right time range.
 5. Read the error message; go back to metrics to see how widespread it is.
 
 ## When links come up empty
@@ -59,7 +59,7 @@ Links work by matching values across signals. Use the same `service.name` and `d
 
 1. The `http_server_request_duration_seconds` panel for `checkout` jumps at 10:42, with an exemplar dot near the top.
 2. Clicking it opens trace `4bf9...4736`. The waterfall shows `reserve stock` in the inventory service taking 2.8 seconds.
-3. **Logs for this span** opens `{service_name="inventory"}` filtered to that trace id: "connection pool exhausted, waited 2.7s".
+3. **Related logs** opens `{service_name="inventory"}` filtered to that trace id: "connection pool exhausted, waited 2.7s".
 4. Back in metrics, the inventory pool-usage panel confirms it. Three clicks from symptom to cause.
 
 ## Try it

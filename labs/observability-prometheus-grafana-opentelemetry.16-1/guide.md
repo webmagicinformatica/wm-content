@@ -31,12 +31,14 @@ Create `check.sh`:
 #!/usr/bin/env bash
 # Checks that every part of the obs-lab stack is up and receiving data.
 # Run it from the obs-lab folder: ./check.sh
+# If you changed Grafana's admin password: GRAFANA_AUTH=admin:yourpassword ./check.sh
 ok=0; bad=0
 check() {  # check "description" command...
   if "${@:2}" >/dev/null 2>&1; then echo "OK    $1"; ok=$((ok+1)); else echo "FAIL  $1"; bad=$((bad+1)); fi
 }
 prom() { curl -sf localhost:9090/api/v1/query --data-urlencode "query=$1" | jq -e '.data.result | length > 0'; }
 since=$(( $(date +%s) - 900 ))
+auth=${GRAFANA_AUTH:-admin:admin}
 
 check "Prometheus: every target is up"          sh -c "curl -sf localhost:9090/api/v1/targets | jq -e '[.data.activeTargets[].health] | all(. == \"up\")'"
 check "Prometheus: recording rules have data"   prom 'service:shop_requests:rate5m'
@@ -49,8 +51,8 @@ check "Loki: container logs from Alloy"         sh -c "curl -sf -G localhost:310
 check "Tempo: shop traces"                      sh -c "curl -sf -G localhost:3200/api/search --data-urlencode 'q={ resource.service.name = \"shop\" }' -d limit=1 | jq -e '.traces | length > 0'"
 check "Pyroscope: shop profiles"                sh -c "curl -sf -X POST localhost:4040/querier.v1.QuerierService/LabelValues -H 'content-type: application/json' -d '{\"name\":\"service_name\"}' | jq -e '.names | index(\"shop\")'"
 check "Mimir: shop metrics via remote write"    sh -c "curl -sf localhost:9009/prometheus/api/v1/query --data-urlencode 'query=shop_requests_total' | jq -e '.data.result | length > 0'"
-check "Grafana: every data source is healthy"   sh -c "for uid in prometheus tempo loki pyroscope mimir; do curl -sf -u admin:admin localhost:3000/api/datasources/uid/\$uid/health | jq -e '.status == \"OK\"' || exit 1; done"
-check "Grafana: Shop RED dashboard provisioned" sh -c "curl -sf -u admin:admin localhost:3000/api/dashboards/uid/shop-red | jq -e '.dashboard.panels | length >= 6'"
+check "Grafana: every data source is healthy"   sh -c "for uid in prometheus tempo loki pyroscope mimir; do curl -sf -u $auth localhost:3000/api/datasources/uid/\$uid/health | jq -e '.status == \"OK\"' || exit 1; done"
+check "Grafana: Shop RED dashboard provisioned" sh -c "curl -sf -u $auth localhost:3000/api/dashboards/uid/shop-red | jq -e '.dashboard.panels | length >= 6'"
 
 echo "$ok passed, $bad failed"
 [ "$bad" -eq 0 ]
@@ -63,7 +65,7 @@ chmod +x check.sh
 ./check.sh
 ```
 
-You see 13 lines starting with `OK` and `13 passed, 0 failed`. If a line fails, the description tells you which lab's part to look at.
+You see 13 lines starting with `OK` and `13 passed, 0 failed`. If you changed Grafana's admin password in an earlier lab, run it as `GRAFANA_AUTH=admin:yourpassword ./check.sh`. If a line fails, the description tells you which lab's part to look at.
 
 ## Step 2: Start from nothing
 

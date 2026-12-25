@@ -12,10 +12,10 @@ Imagine a team hands you two services, shop and inventory, and says: "These go t
 
 ### Instrumentation
 
-- [ ] Both services use **OpenTelemetry**, with resource attributes `service.name`, `service.version` and `deployment.environment.name`.
+- [ ] Both services use **OpenTelemetry**, with the resource attribute `service.name`, plus `deployment.environment.name` added by the Collector.
 - [ ] Requests produce **traces** that cross from shop to inventory as one trace.
 - [ ] **Metrics** cover rate, errors and duration for each route.
-- [ ] **Logs** are JSON and carry `trace_id` and `span_id`.
+- [ ] **Logs** are structured records that carry `trace_id` and `span_id`.
 
 ### Pipelines and storage
 
@@ -33,7 +33,7 @@ Provisioning from files means the whole setup is reviewed, versioned and identic
 
 ### Alerts
 
-- [ ] **Burn-rate alerts** on the checkout availability SLO, a fast one that pages and a slow one that opens a ticket.
+- [ ] **Burn-rate alerts** on the checkout availability SLO, a fast one and a slow one, both paging.
 - [ ] A **target-down alert** for each scraped service.
 - [ ] Alerts route to **one place** (one Alertmanager or Grafana Alerting, not both), so nobody is paged twice.
 - [ ] Each alert has a **summary**, a **description** and a **runbook link** in its annotations.
@@ -64,7 +64,7 @@ loadgen -> shop -> inventory
 Grafana (provisioned) reads Prometheus, Loki and Tempo, with links between them
 ```
 
-You stop inventory. Within a few minutes the target-down alert fires, the fast burn-rate alert follows, the RED panel shows checkout errors, an exemplar opens a trace whose reserve span fails with a connection error, and the logs for that span confirm inventory is unreachable. Time to cause: a few minutes, all from links.
+You stop inventory. Within a few minutes the target-down alert fires, the fast burn-rate alert follows, the RED panel shows checkout errors, an exemplar opens a trace whose call to inventory fails with a connection error, and the logs for that span confirm inventory is unreachable. Time to cause: a few minutes, all from links.
 
 ## Try it
 

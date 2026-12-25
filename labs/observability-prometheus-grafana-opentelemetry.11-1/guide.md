@@ -49,12 +49,18 @@ schema_config:
 limits_config:
   allow_structured_metadata: true
   retention_period: 168h
+
+compactor:
+  working_directory: /loki/compactor
+  retention_enabled: true
+  delete_request_store: filesystem
 ```
 
 - `auth_enabled: false` runs Loki with a single tenant, so clients need no tenant header.
 - `common.storage.filesystem` keeps chunks and the index on the container's disk. In production this would be object storage.
 - `schema_config` uses the `tsdb` index and schema `v13`, the current defaults. The date only marks when this schema starts.
 - `allow_structured_metadata: true` lets Loki keep extra per-line fields that are not labels, such as trace ids. You will use it in the correlation lab.
+- `retention_period: 168h` keeps logs for seven days. The limit alone deletes nothing: the `compactor` block with `retention_enabled: true` is what removes old chunks, and `delete_request_store` tells it where to keep delete requests.
 
 ## Step 2: Tell Alloy which logs to collect
 

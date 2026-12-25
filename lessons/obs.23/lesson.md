@@ -34,7 +34,7 @@ Read the waterfall from the top. Find the **first** span where time balloons or 
 
 ## 4. Explain it with logs and profiles
 
-- **Logs**: from the failing span, open **Logs for this span**. The log lines for that request usually contain the actual error message, such as a timeout, a refused connection or a validation error.
+- **Logs**: from the failing span, open **Related logs**. The log lines for that request usually contain the actual error message, such as a timeout, a refused connection or a validation error.
 - **Profiles**: if the slow span shows only time inside the service, with no downstream calls, open a CPU profile for the same minutes. A wide function in the flame graph explains CPU-bound slowness.
 
 ## 5. Confirm, fix and watch
@@ -79,7 +79,7 @@ Nothing to clean up: these steps only read.
 
 - Starting with a free-text log search instead of the alert and metrics.
 - Fixing the first plausible cause without checking it against data.
-- Reading a waterfall from the bottom and blaming the wrong service.
+- Blaming the top span that shows the error, instead of following it down to the first span where the error starts.
 - Closing the incident without asking what telemetry was missing.
 
 ## Key terms

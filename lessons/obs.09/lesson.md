@@ -11,7 +11,7 @@ processors: [memory_limiter, resource, filter/health, transform/redact]
 ```
 
 1. **`memory_limiter` first**, so the Collector refuses new data before it runs out of memory.
-2. **Processors that drop or change data** next (`resource`, `attributes`, `filter`, `transform`, `k8sattributes`), so you don't spend effort on data you are about to drop.
+2. **Processors that drop or change data** next (`resource`, `attributes`, `filter`, `transform`, `k8s_attributes`), so you don't spend effort on data you are about to drop.
 3. **Sampling** last among the processors, if you use it (`tail_sampling`).
 4. **Batching after the processors**, in each exporter's sending queue, so the final data leaves in fewer, larger exports.
 
@@ -112,10 +112,10 @@ Useful functions:
 
 Redacting in the Collector means personal data never reaches your backend. It does not replace fixing the code that added it.
 
-## Where did it come from? k8sattributes and resourcedetection
+## Where did it come from? k8s_attributes and resourcedetection
 
 - **`resourcedetection`** adds attributes about the host or cloud the Collector runs on (host name, cloud provider, region).
-- **`k8sattributes`** looks up the pod that sent the data and adds pod, namespace, deployment and node names, so every signal can be filtered by workload.
+- **`k8s_attributes`** (formerly `k8sattributes`) looks up the pod that sent the data and adds pod, namespace, deployment and node names, so every signal can be filtered by workload.
 
 ## Worked example: two spans through the pipeline
 

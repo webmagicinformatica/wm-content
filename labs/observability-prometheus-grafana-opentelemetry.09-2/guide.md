@@ -153,11 +153,11 @@ scrape_configs:
 - The `otlp` block configures OTLP ingestion. By default, `service.name` becomes `job`, `service.instance.id` becomes `instance`, and every other resource attribute goes only to `target_info`. `promote_resource_attributes` copies `deployment.environment.name` onto **every** series as a label, so you can filter any metric by environment without a join.
 - The `otel-collector` scrape job on port 8889 is gone: metrics now arrive by push. The `otel-collector-internal` job stays.
 
-Recreate Prometheus (the flag only applies at start-up) and check the file:
+Check the file first, in a throwaway container, then recreate Prometheus (the flag only applies at start-up). Checking first matters here: a recreated Prometheus with a broken file exits, and `docker compose exec` would then have nothing to run in.
 
 ```bash
+docker compose run --rm --no-deps --entrypoint promtool prometheus check config /etc/prometheus/prometheus.yml
 docker compose up -d prometheus
-docker compose exec prometheus promtool check config /etc/prometheus/prometheus.yml
 ```
 
 ## Step 2: Point the Collector's metrics at Prometheus, and add tail sampling
@@ -289,7 +289,7 @@ sum(increase(http_server_request_duration_seconds_count{job="shop", http_route="
 docker compose logs otel-collector --no-log-prefix --since 60s | grep -c 'Name           : GET /checkout'
 ```
 
-The second number is roughly a quarter of the first: the errors, the slow ones (the app is slow on purpose for about 1 request in 20 in each service), and 10% of the rest.
+The second number is about a fifth of the first: the errors, the slow ones (the app is slow on purpose for about 1 request in 20 in each service), and 10% of the rest.
 
 3. Ask the sampler itself, on the Prometheus **Query** page:
 

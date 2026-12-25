@@ -255,7 +255,7 @@ Apply it:
 kubectl apply -f k8s/servicemonitor.yaml
 ```
 
-After about a minute, **Target health** in Prometheus shows the pool `serviceMonitor/shop/shop/0` with two targets, `shop` and `inventory`, both **UP**. The Operator adds Kubernetes labels to every series: run `shop_requests_total` in **Query** and look at `namespace`, `pod`, `service` and `job`.
+After about a minute, **Target health** in Prometheus shows the pool `serviceMonitor/shop/shop/0` with two targets, `shop` and `inventory`, both **UP**. The Operator adds Kubernetes labels to every series: run `shop_requests_total` in **Query** and look at `namespace`, `pod`, `service` and `job`. The app's own `service` label clashes with the Operator's, so Prometheus keeps the app's value as `exported_service`. Both hold the same name here, so queries that group by `service` still work.
 
 ## Step 7: Add a rule with a PrometheusRule
 
@@ -302,7 +302,7 @@ After a minute, open **Status** > **Rule health** in Prometheus: the group `shop
 service:shop_errors:ratio_rate5m
 ```
 
-You get one value per service, around 0.02 for each: the app's built-in error rate.
+You get one value per service: about 0.02 for inventory, its built-in error rate, and about 0.04 for the shop. Here the load generator calls only `/checkout`, and a checkout fails when the shop's own check fails or when its inventory call fails.
 
 ## Check your work
 
@@ -312,4 +312,4 @@ You get one value per service, around 0.02 for each: the app's built-in error ra
 
 ## Clean up
 
-Keep the cluster if you are going straight on to the OpenTelemetry Operator lab, which uses it. Otherwise delete it with `kind delete cluster --name obs`, start the Compose stack again with `docker compose start`, and stop the Codespace when you finish for the day.
+Keep the cluster if you are going straight on to the OpenTelemetry Operator lab, which uses it. Otherwise stop the port forwards with `pkill -f "kubectl port-forward"` (they hold ports 9090 and 3000), delete the cluster with `kind delete cluster --name obs`, start the Compose stack again with `docker compose start`, and stop the Codespace when you finish for the day.
