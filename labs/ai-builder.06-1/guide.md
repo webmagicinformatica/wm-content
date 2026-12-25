@@ -98,7 +98,7 @@ One file holds the whole workflow, in four parts:
 
 - **Routing.** `route()` asks the model for `{"lane", "order_id"}` in JSON mode and validates it with a Pydantic model whose `lane` is a `Literal`. Anything invalid becomes `other`, which a person handles. The order id is taken from the message with a regular expression, because code copies ids more reliably than a small model. Set `ROUTER_MODEL=qwen2.5:0.5b` in `.env` to try routing with a smaller, faster model.
 - **Parallel checks.** For returns, `run_checks()` starts three independent checks at once with `asyncio.gather`: the order status and days since delivery, the policy passages, and the item's condition as the customer describes it. Each has its own timeout, and `return_exceptions=True` turns a failed check into a reported result instead of a crash. The item check also tests the model's answer against the text: `wrong_item` means a free pickup, so it is accepted only if the message has words such as "wrong" or "different". In testing, a small model called a fleece that didn't fit a wrong item.
-- **Decision in code.** `decide()` applies the returns policy (30-day window, fuel not returnable, sale items exchange only, free pickup for damaged or wrong items). The model never decides these rules.
+- **Decision in code.** `decide()` applies the returns policy (fuel not returnable, then the 30-day window, then free pickup for damaged or wrong items, sale items exchange only). The window comes before the condition: a tent or backpack reported damaged after 30 days becomes a `warranty_claim` under its 2-year warranty, and anything else outside the window is `outside_window`. The model never decides these rules.
 - **Evaluator-optimizer.** `reply_with_revisions()` drafts a reply, and `evaluate()` checks three rules: the order id is in the reply, the 30-day window is stated when it matters, and no refund is promised before inspection. The first two are plain code; only the third needs a model. Failed rules go back to the writer as feedback, at most `MAX_REVISIONS = 2` times. A reply that still fails is flagged `needs_person`.
 
 Create `copilot/router.py`:
@@ -135,6 +135,7 @@ ORDER_ID = re.compile(r"\bTM-\d{5}\b", re.I)
 # The returns policy in code: the model never decides these numbers.
 WINDOW_DAYS = 30
 NOT_RETURNABLE = {"fuel"}
+WARRANTY = {"tents": 730, "backpacks": 730}  # days of warranty against manufacturing defects
 
 # ---------------------------------------------------------------- routing
 
@@ -244,10 +245,13 @@ def decide(checks: dict) -> dict:
     if it["category"] in NOT_RETURNABLE:
         return {"decision": "not_returnable", "why": f"{it['category']} can't be returned for safety reasons"}
     condition = item.get("condition", "unknown") if item.get("ok") else "unknown"
+    days = order["days_since_delivery"]
+    if days > WINDOW_DAYS:  # the window comes first: late damage is a warranty case, not a free return
+        if condition == "damaged" and days <= WARRANTY.get(it["category"], 0):
+            return {"decision": "warranty_claim", "why": f"delivered {days} days ago, after the {WINDOW_DAYS}-day window; {it['category']} have a 2-year warranty"}
+        return {"decision": "outside_window", "why": f"delivered {days} days ago; the window is {WINDOW_DAYS} days"}
     if condition in ("damaged", "wrong_item"):
         return {"decision": "return_free_pickup", "why": f"item reported {condition}; return pickup is free"}
-    if order["days_since_delivery"] > WINDOW_DAYS:
-        return {"decision": "outside_window", "why": f"delivered {order['days_since_delivery']} days ago; the window is {WINDOW_DAYS} days"}
     if it["sale"]:
         return {"decision": "exchange_only", "why": "sale items can be exchanged, not refunded"}
     if condition == "used":
@@ -262,7 +266,7 @@ def evaluate(draft: str, order_id: str | None, decision: dict) -> list[str]:
     failed = []
     if order_id and order_id not in draft:
         failed.append(f"Include the order id {order_id}.")
-    if decision["decision"] in ("return_allowed", "outside_window") and not re.search(r"\b30\b|thirty", draft, re.I):
+    if decision["decision"] in ("return_allowed", "outside_window", "warranty_claim") and not re.search(r"\b30\b|thirty", draft, re.I):
         failed.append("State the 30-day return window.")
     if re.search(r"refund", draft, re.I):
         verdict = chat([{"role": "system", "content": (
@@ -460,7 +464,10 @@ def test_decisions():
     assert router.decide({"order": order_check(days=40), "item": ok_item})["decision"] == "outside_window"
     assert router.decide({"order": order_check(category="fuel"), "item": ok_item})["decision"] == "not_returnable"
     assert router.decide({"order": order_check(sale=True), "item": ok_item})["decision"] == "exchange_only"
-    assert router.decide({"order": order_check(days=40), "item": {"ok": True, "condition": "damaged"}})["decision"] == "return_free_pickup"
+    assert router.decide({"order": order_check(days=10), "item": {"ok": True, "condition": "damaged"}})["decision"] == "return_free_pickup"
+    assert router.decide({"order": order_check(days=40), "item": {"ok": True, "condition": "damaged"}})["decision"] == "warranty_claim"
+    assert router.decide({"order": order_check(days=40), "item": {"ok": True, "condition": "wrong_item"}})["decision"] == "outside_window"
+    assert router.decide({"order": order_check(category="footwear", days=40), "item": {"ok": True, "condition": "damaged"}})["decision"] == "outside_window"
     assert router.decide({"order": {"ok": False, "error": "no order id"}, "item": ok_item})["decision"] == "need_order_id"
 
 

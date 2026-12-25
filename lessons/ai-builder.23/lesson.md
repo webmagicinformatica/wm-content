@@ -44,7 +44,7 @@ Each fix gets **test cases**: add the failing examples to the golden set, so the
 
 ## A worked example
 
-The TrailMart assistant fails 35 cases. Reading them shows 18 retrieval failures: most are questions that contain an order number like TM-48213, and vector search alone doesn't match exact codes well. The fix is in retrieval, not in the prompt: add keyword search alongside vector search. After the change, the whole golden set is re-run, and the retrieval group drops to 4. The next biggest group, ignored instructions, becomes the next week's work.
+The TrailMart assistant fails 35 cases. Reading them shows 18 retrieval failures: most are questions built around a short code or term, such as COD (cash on delivery), UPI or "pin code", and vector search alone doesn't match exact codes well. The fix is in retrieval, not in the prompt: add keyword search alongside vector search. After the change, the whole golden set is re-run, and the retrieval group drops to 4. The next biggest group, ignored instructions, becomes the next week's work.
 
 ## Make it a habit
 

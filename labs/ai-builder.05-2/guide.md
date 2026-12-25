@@ -359,7 +359,7 @@ E       AssertionError: quality gate failed:
 E         overall pass rate 30% is below the minimum 60%
 ...
 FAILED tests/test_eval_regression.py::test_fast_subset_keeps_quality - Assert...
-1 failed, 62 deselected
+1 failed, 45 deselected
 ```
 
 Without the passages, the model invents policy ("7 to 10 days", "we don't accept cash") or the citation check turns its answers into "I don't know". Nothing crashed, so only an eval could catch this.
@@ -455,7 +455,8 @@ instruction after `<help_pages>` asks for the passage id at the end of every sen
 | answer_v1 | 0.68 | 2/6 | 4/4 | 3/5 | 4/4 | 1/3 | 3/3 |
 | answer_v3 | 0.68 | 2/6 | 3/4 | 5/5 | 3/4 | 1/3 | 3/3 |
 
-v3 fixed two answers the citation check had thrown away (prd-01, prd-05), but two others changed and
+v3 fixed both failing product answers: prd-05 (thrown away by the citation check) and prd-01 (the
+incomplete warranty answer, which now states the length with a citation). But two others changed and
 now fail: acc-01 refuses, and del-02 says express delivery isn't available in Mumbai. Overall the
 pass rate didn't move, and one case is 4 points on 25 cases, so this is within run-to-run noise.
 
@@ -532,7 +533,7 @@ git push
 
 ## Check your work
 
-- `PROMPT_VERSION=answer_tidy uv run pytest -m ollama -s` fails with a message naming the broken minimum, and `uv run pytest -m ollama -s` passes with your default prompt.
+- On the `tidy-prompt` branch (`git switch tidy-prompt`; `prompts/answer_tidy.md` exists only there), `PROMPT_VERSION=answer_tidy uv run pytest -m ollama -s` fails with a message naming the broken minimum. Back on `main` (`git switch main`), `uv run pytest -m ollama -s` passes with your default prompt.
 - The **Actions** tab shows `ci` runs for your push to `main` and for the pull request.
 - `evals/analysis.md` lists failure categories with counts, the fix you tried, the numbers before and after, and your decision.
 

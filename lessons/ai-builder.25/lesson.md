@@ -17,7 +17,7 @@ A **chain** runs fixed steps in sequence, with a check between them. For example
 
 Each lane has a shorter, more focused prompt, its own tools and even its own model. A refund lane might use a larger model because mistakes cost money, while product questions use a small fast one.
 
-The router itself is a classification task, and **a small model can often do it**. Ask for structured output (a JSON object with a `route` field limited to the allowed values), validate it, and send anything unexpected to "other". Measure the router on your golden set like any other step: a wrong route sends the question to a lane that can't answer it.
+The router itself is a classification task, and **a small model can often do it**. Ask for structured output (a JSON object with a `lane` field limited to the allowed values), validate it, and send anything unexpected to "other". Measure the router on your golden set like any other step: a wrong route sends the question to a lane that can't answer it.
 
 ## Parallelisation by sectioning
 
@@ -54,7 +54,7 @@ async def check_return(order_id: str, category: str) -> dict:
     return out
 ```
 
-`return_exceptions=True` matters: without it, one failed check would cancel the result of the others. **Handle partial failures** explicitly: if the stock check fails, you can still answer about the refund, and say that exchange stock is unknown. Set a timeout for each call so one slow check doesn't hold up the reply.
+`return_exceptions=True` matters: without it, `gather` raises the first exception, and the results of the other checks are lost to your code (the other checks aren't cancelled; they keep running in the background). **Handle partial failures** explicitly: if the stock check fails, you can still answer about the refund, and say that exchange stock is unknown. Set a timeout for each call so one slow check doesn't hold up the reply.
 
 ## Why these patterns are easy to test
 

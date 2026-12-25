@@ -11,8 +11,10 @@ skills/trailmart-returns/
   SKILL.md          instructions, with name and description at the top
   reference.md      the full returns policy table
   scripts/
-    check_return.py a checklist script the agent can run
+    checklist.py    a checklist script the agent can run
 ```
+
+The lab builds the same skill without `reference.md`, since the policy table there is short enough to stay in `SKILL.md`.
 
 ## SKILL.md
 
@@ -27,7 +29,7 @@ description: Handle TrailMart return and refund requests. Use when a customer wa
 # Handling a return
 
 1. Get the order id (TM- plus five digits) and look up the order.
-2. Run `scripts/check_return.py <order_id>` and read its checklist.
+2. Run `scripts/checklist.py <order_id> <condition>` and read its checklist.
 3. If the item is outside the window, explain the policy in `reference.md`.
 4. Never promise a refund before inspection. Propose refunds for approval.
 ```
@@ -36,7 +38,7 @@ description: Handle TrailMart return and refund requests. Use when a customer wa
 
 The key idea is **progressive disclosure**: the agent loads only as much as it needs, in stages.
 
-1. At the start, the agent sees only each skill's **name and description**, about one line each. Fifty skills cost only a few hundred words of context.
+1. At the start, the agent sees only each skill's **name and description**, about one line each. Fifty skills cost only a couple of thousand tokens of context.
 2. When a task matches a description, the agent loads that skill's **SKILL.md body**.
 3. Only if the instructions call for them does it read **linked files** or run **scripts**.
 

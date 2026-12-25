@@ -36,7 +36,7 @@ from pydantic import BaseModel
 
 class LineItem(BaseModel):
     description: str
-    quantity: int
+    quantity: float  # 2.5 kg or 1.5 m is a real quantity
     unit_price: float
     amount: float
 
@@ -45,9 +45,11 @@ class Invoice(BaseModel):
     invoice_number: str
     invoice_date: date
     currency: str
-    lines: list[LineItem]
+    line_items: list[LineItem]
     total: float
 ```
+
+The lab's version adds a few more constraints, such as `due_date` and quantities greater than zero, but the shape is the same.
 
 Ask the model for JSON that matches it, and parse the reply with the schema. A reply that doesn't parse is an exception, not something to patch by hand.
 

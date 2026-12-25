@@ -43,7 +43,7 @@ The current MCP specification is dated **2026-07-28**. Its main changes:
 - **Roots, Sampling and Logging** are deprecated, along with the HTTP+SSE transport;
 - stricter OAuth checks for remote servers.
 
-Further revisions are planned for 2027. Always check the specification's changelog before relying on a feature.
+Always check the specification's changelog before relying on a feature.
 
 ## Build with an official SDK
 
@@ -80,7 +80,7 @@ Before connecting a real client, open your server in the **MCP Inspector**, a br
 
 ## How a client uses the server
 
-When a host connects, the client and server **initialise**: they agree a protocol version and exchange capabilities. The client then **lists** the tools, resources and prompts, passes the tool definitions to the model, and calls a tool when the model asks. Your agent loop doesn't change: the tools simply come from the server instead of being written into your code.
+Under the 2026-07-28 revision the protocol layer is stateless: there is no session to set up first. Each request carries the protocol version and the client's capabilities. The client **lists** the tools, resources and prompts, passes the tool definitions to the model, and calls a tool when the model asks. Your agent loop doesn't change: the tools simply come from the server instead of being written into your code.
 
 ## Try it
 

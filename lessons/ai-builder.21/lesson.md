@@ -60,6 +60,8 @@ Before you trust a judge:
 3. Count agreement and look at the disagreements. A small table (a confusion matrix) shows where they differ: does the judge pass answers you failed, or the opposite?
 4. Improve the rubric where it disagrees, and run again.
 
+Raw agreement can flatter a judge. If you passed 7 of 10 answers, a judge that passes everything agrees with you 70% of the time without reading a word. So also count how many of the answers you failed the judge caught, or use **Cohen's kappa**, which takes away the agreement you would expect by chance (1 is perfect, 0 is no better than guessing).
+
 Trust the judge only for criteria where agreement is high, and re-check whenever you change the judge model or prompt. The agreement level you need depends on the decision. For a nightly trend, a judge that agrees with you on most cases is useful. To block a release, you want high agreement and a person to look at the failures.
 
 ## Code first, judge second
@@ -88,3 +90,4 @@ Judges are slower, cost model calls and can be wrong. Use code checks for everyt
 - **Rubric**: the written definition of each score, with examples.
 - **Pairwise comparison**: asking which of two outputs is better on one criterion.
 - **Calibration**: measuring how often the judge agrees with human labels.
+- **Cohen's kappa**: agreement corrected for chance; 0 means no better than guessing.

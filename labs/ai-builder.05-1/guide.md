@@ -2,7 +2,7 @@
 
 **Goal.** Stop judging the TrailMart Copilot by trying a few questions. You write a golden set of 25 realistic cases, a runner that measures retrieval (hit@5 and mean reciprocal rank) and answers (required facts, pass rate per type), and a faithfulness judge. Then you label ten answers yourself and find out how far you can trust the judge.
 
-**Where and cost.** Your `ai-builder-lab` Codespace, with Ollama running inside it. No API key or paid service. Time: about 45 minutes, much of it waiting for model runs.
+**Where and cost.** Your `ai-builder-lab` Codespace, with Ollama running inside it. No API key or paid service. Time: about 40 minutes, much of it waiting for model runs.
 
 **Before you start.** Continue in your `ai-builder-lab` Codespace from the previous lab, where the Copilot answers from the help-centre index with hybrid search, reranking and citations:
 
@@ -312,7 +312,18 @@ def report(labels: list[dict]) -> None:
     print("                you: PASS   you: FAIL")
     print(f"judge: PASS     {cell[('PASS', 'PASS')]:>6}      {cell[('FAIL', 'PASS')]:>6}")
     print(f"judge: FAIL     {cell[('PASS', 'FAIL')]:>6}      {cell[('FAIL', 'FAIL')]:>6}")
-    print(f"agreement: {agree}/{len(labels)} = {agree / len(labels):.0%}")
+    n = len(labels)
+    print(f"agreement: {agree}/{n} = {agree / n:.0%}")
+    # Raw agreement flatters a judge when most answers pass: a judge that always says PASS
+    # would score the share of answers you passed. So also look at the answers you failed,
+    # and at Cohen's kappa, which takes agreement by chance away.
+    you_fail = cell[("FAIL", "PASS")] + cell[("FAIL", "FAIL")]
+    if you_fail:
+        print(f"on the answers you failed, the judge also failed: {cell[('FAIL', 'FAIL')]}/{you_fail}")
+    you_pass, judge_pass = n - you_fail, cell[("PASS", "PASS")] + cell[("FAIL", "PASS")]
+    chance = (you_pass * judge_pass + you_fail * (n - judge_pass)) / (n * n)
+    kappa = (agree / n - chance) / (1 - chance) if chance < 1 else 0.0
+    print(f"Cohen's kappa: {kappa:.2f} (1 = perfect, 0 = no better than chance)")
     for l in labels:
         if l["human"] != l["judge"]:
             print(f"  disagree on {l['id']}: you {l['human']}, judge {l['judge']}")
@@ -348,14 +359,16 @@ At the end you see a table like this one (your numbers will differ):
 judge: PASS          7           3
 judge: FAIL          0           0
 agreement: 7/10 = 70%
+on the answers you failed, the judge also failed: 0/3
+Cohen's kappa: 0.00 (1 = perfect, 0 = no better than chance)
   disagree on ret-05: you FAIL, judge PASS
   disagree on ret-06: you FAIL, judge PASS
   disagree on prd-01: you FAIL, judge PASS
 ```
 
-With a 1.5B judge it is common to see the judge pass almost everything, including an answer that says a gas canister can be returned when the policy table says it can't. That is **leniency**, one of the known judge biases. Your labels are saved in `evals/labels.jsonl`; print the table again at any time with `uv run python -m evals.agreement --report`.
+With a 1.5B judge it is common to see the judge pass almost everything, including an answer that says a gas canister can be returned when the policy table says it can't. That is **leniency**, one of the known judge biases. Notice how 70% agreement hides it: seven of your ten labels were PASS, so a judge that passed everything would score exactly 70% here. That is why the script also prints how many of the answers you failed the judge caught (0 of 3) and **Cohen's kappa**, which removes the agreement you would get by chance. A kappa of 0.00 means this judge is no better than always saying PASS. Your labels are saved in `evals/labels.jsonl`; print the table again at any time with `uv run python -m evals.agreement --report`.
 
-Don't trust the faithfulness number until agreement is high. Ways to improve it: add a FAIL example to the rubric that matches the disagreements you found, or try a larger judge model with `JUDGE_MODEL` if your Codespace has room for one, then run `--judge` and the agreement check again.
+Don't trust the faithfulness number until agreement is high and the judge catches the answers you failed. Ways to improve it: add a FAIL example to the rubric that matches the disagreements you found, or try a larger judge model with `JUDGE_MODEL` if your Codespace has room for one, then run `--judge` and the agreement check again.
 
 ## 5. Record the numbers and commit
 
@@ -378,8 +391,8 @@ Per type: returns 2/6, delivery 4/4, product 3/5, account 4/4, order 1/3, off-to
 
 ## Judge check
 
-I labelled 10 judged answers myself (`evals/labels.jsonl`). Agreement with the judge: 7/10 (70%).
-The judge passed 3 answers I failed (leniency): a gas canister and sale boots said to be returnable,
+I labelled 10 judged answers myself (`evals/labels.jsonl`). Agreement with the judge: 7/10 (70%), Cohen's kappa 0.00.
+The judge passed all 3 answers I failed (leniency), so it is no better than always saying PASS yet: a gas canister and sale boots said to be returnable,
 and a warranty claim "after the warranty period". Until agreement is high, I use the judge's number
 only as a rough trend and rely on the fact checks.
 ```
@@ -397,7 +410,7 @@ The results files are small JSON files, so committing them keeps a history of ev
 ## Check your work
 
 - `uv run python -m evals.run --judge` prints, in one run, hit@5, MRR, the pass rate of the fact checks, judge faithfulness and the result per type, and saves a file in `evals/results/`.
-- `uv run python -m evals.agreement --report` prints your ten labels against the judge's verdicts with an agreement percentage.
+- `uv run python -m evals.agreement --report` prints your ten labels against the judge's verdicts with the agreement percentage, the judge's catch rate on the answers you failed, and Cohen's kappa.
 - `evals/README.md` records the numbers and what you concluded about the judge, and the commit is on GitHub.
 
 ## Clean up

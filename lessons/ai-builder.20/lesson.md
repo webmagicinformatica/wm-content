@@ -8,7 +8,7 @@ A retrieval-augmented generation (RAG) system has two stages: **retrieval** find
 
 For each golden case you know which document, or chunk, should be found. Retrieval metrics check whether it was found, and how high it ranked.
 
-- **Hit rate**, also called **recall at k** or hit@k: the share of questions where at least one correct chunk appears in the top k results. With k = 5, "hit@5 = 0.84" means the right passage was in the top five for 84 percent of questions.
+- **Hit rate**, or hit@k: the share of questions where at least one correct chunk appears in the top k results. With k = 5, "hit@5 = 0.84" means the right passage was in the top five for 84 percent of questions. **Recall at k** is different: the share of *all* relevant chunks that appear in the top k. The two are the same only when each question has exactly one relevant chunk; when an answer needs two passages, finding one gives a hit but only half the recall.
 - **Mean reciprocal rank (MRR)**: for each question, take 1 divided by the rank of the first correct chunk (1 for first place, 0.5 for second, 0.33 for third, 0 if it's missing), then average. MRR rewards putting the right passage near the top, which matters because models pay most attention to the first passages and you may keep only a few after reranking.
 
 These need no model calls to score, so they are fast and cheap. You can run them on every change to chunking, embeddings, hybrid search or reranking.
@@ -72,7 +72,8 @@ These numbers are illustrative. The pattern is what matters: hybrid search raise
 
 ## Key terms
 
-- **Hit rate (recall at k)**: the share of questions with a correct chunk in the top k results.
+- **Hit rate (hit@k)**: the share of questions with at least one correct chunk in the top k results.
+- **Recall at k**: the share of all relevant chunks found in the top k; equal to hit rate only with one relevant chunk per question.
 - **Mean reciprocal rank (MRR)**: the average of 1 divided by the rank of the first correct chunk.
 - **Faithfulness**: every claim in the answer is supported by the retrieved text.
 - **Answer relevance**: the answer addresses the question that was asked.

@@ -631,7 +631,7 @@ S.append({
     ],
     "labs": [
         LAB("Lab: Extract invoices into validated JSON and SQLite", 2, 40,
-            ["Download the sample invoice pack from the guide (three digital PDFs and one scanned image) into `data/invoices/`.",
+            ["Generate the sample invoice pack (three digital PDFs and one scanned image) with the guide's script into `data/invoices/`.",
              "Extract text from the PDFs and send it with a Pydantic `Invoice` schema to the model; optionally pull `qwen2.5vl:3b` and read the scanned image with the vision model.",
              "Validate: line items must add up to the total, dates must be valid, the supplier must be in `suppliers.csv`; failed records go to `review_queue.jsonl`.",
              "Store valid invoices in SQLite keyed by file hash so a re-run creates no duplicates; report field accuracy against the guide's expected values and commit."],

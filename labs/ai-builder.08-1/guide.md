@@ -169,7 +169,7 @@ You see `inv-1001.pdf`, `inv-1002.pdf`, `inv-1003.pdf`, `inv-1004-scan.png`, `su
 """Invoice extraction pipeline: document -> text (or image) -> model -> validated Invoice -> SQLite.
 
     uv run python -m extract.invoices              # process data/invoices/, then print the accuracy report
-    VISION_MODEL=qwen2.5vl:3b uv run python -m extract.invoices --retry-review   # read the scan with a vision model
+    TIMEOUT_S=600 LLM_FALLBACK_MODEL= VISION_MODEL=qwen2.5vl:3b uv run python -m extract.invoices --retry-review
 """
 
 import base64
@@ -185,7 +185,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field, ValidationError
 from pypdf import PdfReader
 
-from copilot.llm import chat
+from copilot.llm import LLMError, chat
 
 FOLDER = Path("data/invoices")
 DB = Path("invoices.db")
@@ -293,7 +293,7 @@ def reviewed_hashes() -> set[str]:
 
 
 def process(folder: Path = FOLDER, retry_review: bool = False) -> dict:
-    con, suppliers = connect(), load_suppliers()
+    con, suppliers = connect(), load_suppliers(folder / "suppliers.csv")
     queued = set() if retry_review else reviewed_hashes()
     counts = {"stored": 0, "review": 0, "skipped": 0}
     results = {}
@@ -313,7 +313,8 @@ def process(folder: Path = FOLDER, retry_review: bool = False) -> dict:
             problems = validate(inv, suppliers)
         except (ValueError, ValidationError) as e:  # json errors are ValueErrors too
             problems = [str(e).splitlines()[0]]
-            inv = None
+        except LLMError as e:  # the model timed out or failed: a person looks at it, the run goes on
+            problems = [f"model call failed: {e}"]
         if raw:
             results[path.name] = raw
         if problems:
@@ -477,14 +478,39 @@ docker exec ollama ollama list
 2. Process again with the vision model. `--retry-review` gives queued files another try:
 
 ```bash
-VISION_MODEL=qwen2.5vl:3b uv run python -m extract.invoices --retry-review
+TIMEOUT_S=600 LLM_FALLBACK_MODEL= VISION_MODEL=qwen2.5vl:3b uv run python -m extract.invoices --retry-review
 ```
 
-The scan is now sent to the vision model as an image. If its fields pass validation, the invoice is stored; if not, it goes back to the review queue with the reasons. Reading an image on CPU is slow, so this can take several minutes. `inv-1003.pdf` is queued again, because its totals still don't add up. Each retry adds a new line to the queue; in a real system a person would clear the queue after reviewing it.
+The two extra settings matter. Reading an image on CPU takes longer than the usual request timeout, so `TIMEOUT_S=600` allows up to ten minutes per call. And `LLM_FALLBACK_MODEL=` (empty) turns off the fallback model for this run: the fallback is a small text-only model, and sending it the image would only produce a wrong answer. If the vision call still fails or times out, `process()` catches the `LLMError` and sends the scan to the review queue with the reason `model call failed`, so the run finishes either way.
+
+```text
+skip    inv-1001.pdf (already processed)
+skip    inv-1002.pdf (already processed)
+REVIEW  inv-1003.pdf: line items add up to 23600 but the total is 25600
+stored  inv-1004-scan.png: NILGIRI GAS & STOVES, NGS-0907, total 12000
+
+stored 1, sent to review 1, skipped 2
+invoices.db now holds 3 invoices
+
+  inv-1001.pdf: 7/7 fields right
+  inv-1002.pdf: 7/7 fields right
+  inv-1003.pdf: 7/7 fields right
+  inv-1004-scan.png: 7/7 fields right
+field accuracy over 4 extracted documents:
+  supplier        4/4
+  invoice_number  4/4
+  invoice_date    4/4
+  due_date        4/4
+  currency        4/4
+  total           4/4
+  line_items      4/4
+```
+
+The scan was sent to the vision model as an image, its fields passed validation, and the invoice was stored. Your run can differ: if a field is misread, the scan goes back to the review queue with the reasons. In this run the call took about a minute; on a busy Codespace allow several. `inv-1003.pdf` is queued again, because its totals still don't add up. Each retry adds a new line to the queue; in a real system a person would clear the queue after reviewing it.
 
 ## 5. Add tests and commit
 
-1. Create `tests/test_invoices.py`. It tests the validation rules without a model:
+1. Create `tests/test_invoices.py`. It tests the validation rules without a model, and checks that a failed model call sends the file to review instead of crashing the run:
 
 ```python
 """Validation rules for extracted invoices: no model needed."""
@@ -519,6 +545,28 @@ def test_unknown_supplier_and_bad_dates():
     assert any("due date" in p for p in problems)
     future = (date.today() + timedelta(days=30)).isoformat()
     assert any("future" in p for p in validate(invoice(invoice_date=future, due_date=None), SUPPLIERS))
+
+
+def test_a_failed_model_call_goes_to_review(tmp_path, monkeypatch):
+    import json
+
+    from copilot.llm import LLMError
+    from extract import invoices
+
+    folder = tmp_path / "invoices"
+    folder.mkdir()
+    (folder / "suppliers.csv").write_text("supplier\nHimalaya Tent Works\n", encoding="utf-8")
+    (folder / "scan.png").write_bytes(b"not really an image")
+    monkeypatch.chdir(tmp_path)  # invoices.db and review_queue.jsonl are written here
+
+    def timed_out(path):
+        raise LLMError("request timed out")
+
+    monkeypatch.setattr(invoices, "extract", timed_out)
+    invoices.process(folder)  # must not crash
+    queued = [json.loads(l) for l in (tmp_path / "review_queue.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert queued[0]["file"] == "scan.png"
+    assert "model call failed" in queued[0]["problems"][0]
 ```
 
 2. Run the code-only tests, then commit and push:

@@ -21,7 +21,7 @@ Re-running `make_orders.py` refreshes the order dates relative to today.
 
 - **Tools.** `TOOLS` maps each tool name to its function (`fn`), its OpenAI function schema (`schema`), a Pydantic model for its arguments (`args`), and whether it changes anything (`write`). The schemas are generated from the Pydantic models, so the description the model sees and the validation your code runs can't drift apart. `get_order` and `search_help` only read; `create_refund` writes.
 - **Validation and errors.** `run_tool()` validates the model's arguments before anything runs. An invalid order id, an unknown tool or a crashing tool comes back to the model as `{"error": "..."}` with a hint on how to fix the call. The loop never crashes on a tool problem. Every result reaches the model through `tool_message()`.
-- **Approval.** A write tool never runs directly. The model only names the order and a reason: `propose()` looks the order up and sets the amount to the item price, because a model should never choose an amount of money. It then enforces `MAX_REFUND_INR` in code (a refund above it is refused before any person sees it), stores the action in `pending_actions.jsonl`, asks `approve(action)`, and runs `create_refund` only on a yes. Both the proposal and the decision are stored, which gives you an audit trail.
+- **Approval.** A write tool never runs directly. The model only names the order and a reason: `propose()` looks the order up and sets the amount to the item price, because a model should never choose an amount of money. It then enforces `MAX_REFUND_INR` in code (a refund above it is refused before any person sees it), stores the action in `pending_actions.jsonl`, asks `approve(action)`, and runs `create_refund` only on a yes. Both the proposal and the decision are stored, which gives you an audit trail. The tool keeps the name `create_refund` because that is what the action does once approved; what the model gets is a proposal, the same idea as the `propose_refund` tool in the lessons, and the tool's description says so.
 - **The loop.** `run_agent()` calls the model with the tool schemas, runs any tool calls, appends the results and repeats until the model answers in plain text. Before each model call it checks the step limit (`MAX_STEPS` model calls), the token budget and the deadline. A model can ask for several tool calls in one step, so the step limit also caps tool calls per run (`MAX_TOOL_CALLS`). After each step the loop stops if the model repeats an identical call. An empty reply, which small models sometimes produce, gets one nudge and counts as a step. When a limit stops the run, the customer gets a hand-off message, never a half-finished answer. `run_agent(message, user=..., approve=..., tools=[...])` returns an `AgentRun` with the final text, every tool call, the pending actions, the step count and the run id.
 
 ## 2. Create the agent
@@ -380,7 +380,7 @@ Every run writes `traces/<run id>.jsonl`: a `start` line, one `model` line per s
 ```bash
 uv run python -c "
 import json, pathlib
-path = sorted(pathlib.Path('traces').glob('*.jsonl'))[-1]
+path = max(pathlib.Path('traces').glob('*.jsonl'), key=lambda p: p.stat().st_mtime)  # newest file
 for line in path.read_text().splitlines():
     e = json.loads(line)
     print(e['event'], {k: e[k] for k in ('step', 'name', 'args', 'wanted', 'stopped_by') if k in e})

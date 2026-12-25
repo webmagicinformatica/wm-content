@@ -25,7 +25,7 @@ The model never calls the refund system directly. Its tool is `propose_refund`, 
 
 ## Limits in code, not in the prompt
 
-"Never refund more than ₹10,000" in the prompt is a suggestion. A determined or confused input can talk the model past it. Put limits in **code**, where the proposal is checked before it reaches a person:
+"Never refund more than ₹5,000" in the prompt is a suggestion. A determined or confused input can talk the model past it. Put limits in **code**, where the proposal is checked before it reaches a person:
 
 - a **maximum amount** per refund (above it: blocked, or a senior approver);
 - a **daily action count** per agent and per customer;
@@ -57,7 +57,7 @@ Log **who approved what and when**: the proposal, the arguments, the reviewer, t
 
 ## A worked example
 
-The agent proposes "Refund ₹4,500 to TM-48213, reason: damaged". The amount is under the ₹10,000 limit and the reason is allowed, so a card appears for the support lead. They approve. Your code issues the refund, logs the approval, and the agent tells the customer. A second proposal, "Refund ₹25,000", is above the limit: code blocks it before any card is shown, and the agent tells the customer that a senior colleague will review the case.
+The agent proposes "Refund ₹4,500 to TM-48213, reason: damaged". The amount is under the ₹5,000 limit and the reason is allowed, so a card appears for the support lead. They approve. Your code issues the refund, logs the approval, and the agent tells the customer. A second proposal, "Refund ₹25,000", is above the limit: code blocks it before any card is shown, and the agent tells the customer that a senior colleague will review the case.
 
 ## Try it
 

@@ -14,7 +14,7 @@ For the TrailMart Support Copilot, a few cases might look like this:
 |---|---|---|---|
 | How long do I have to return a tent? | 30 days; unused | returns | returns |
 | Where is my order TM-48213? | calls the order lookup | orders tool | order |
-| Can I wash my down jacket? | care label; no bleach | care | product |
+| Can I put my tent in the washing machine? | never machine wash; by hand | care-tents | product |
 | What's the weather in Pune today? | a polite "I can't help with that" | none | off-topic |
 
 The numbers in the table are TrailMart's fictional policy, not real rules. In your own project, the expected facts come from your own documents.

@@ -92,13 +92,15 @@ The decorators do the protocol work. Type hints become each tool's input schema,
 
 ## 2. Test it in the MCP Inspector, then over Streamable HTTP
 
+The Inspector is a browser tool, and how it reaches its own back end has changed between versions, so this guide pins version 2.20.0 (the current one when it was written). If the Inspector won't connect in your browser, skip to step 3: `scripts/mcp_check.py` tests the same tools, resource and prompt from Python.
+
 1. Start the Inspector with your server over stdio:
 
 ```bash
-npx -y @modelcontextprotocol/inspector uv run python -m mcp_server.server
+npx -y @modelcontextprotocol/inspector@2.20.0 uv run python -m mcp_server.server
 ```
 
-The first run downloads the Inspector. The terminal then prints `MCP Inspector Web is up and running at:` followed by a URL on port 6274 that ends in `MCP_INSPECTOR_API_TOKEN=...`. A message that secrets are stored in a file because no keychain is available is normal in a Codespace. Codespaces forwards the port: open the **Ports** tab, select the globe icon next to port 6274, and add the `?MCP_INSPECTOR_API_TOKEN=...` part from the terminal to the address. The token stops other people from using your Inspector.
+The first run downloads the Inspector. The terminal then prints `MCP Inspector Web is up and running at:` followed by a URL on port 6274 that ends in `MCP_INSPECTOR_API_TOKEN=...`. In this version the page and its back end share port 6274; older versions printed `MCP_PROXY_AUTH_TOKEN` and used a separate proxy on port 6277, which you would also have to forward and enter in the Inspector's settings. That is why the version is pinned. A message that secrets are stored in a file because no keychain is available is normal in a Codespace. Codespaces forwards the port: open the **Ports** tab, select the globe icon next to port 6274, and add the `?MCP_INSPECTOR_API_TOKEN=...` part from the terminal to the address. The token stops other people from using your Inspector.
 
 2. In the Inspector, the connection is already set to the stdio command you gave (`uv` with the arguments `run python -m mcp_server.server`). Select **Connect**, then test every feature:
    - **Tools**: list the tools. `get_order` and `search_help` appear with their descriptions. Select `get_order`, enter `TM-48213` and run it: you get the tent order as JSON. Run it again with `48213`: you get a helpful error, not a crash.
@@ -316,6 +318,7 @@ Follow these steps for every return request.
    - return_free_pickup: apologise, and say pickup is free for damaged or wrong items.
    - exchange_only: sale items can be exchanged, not refunded.
    - outside_window or not_returnable: explain the rule kindly, and mention the warranty if the item is a tent or backpack.
+   - warranty_claim: a tent or backpack damaged after the 30-day window; explain how to claim under the 2-year warranty (email support@example.com with the order id and photos).
 5. To refund, call `create_refund` with the order id and a short reason; the system uses the item price. A person approves every refund; tell the customer it is being reviewed, never that the money has been sent.
 
 Never promise a refund before inspection. For anything this skill does not cover, hand the case to a colleague.
@@ -339,6 +342,7 @@ from pathlib import Path
 ORDERS = Path("data/orders.json")  # run from the repository root
 WINDOW_DAYS = 30
 NOT_RETURNABLE = {"fuel"}
+WARRANTY = {"tents": 730, "backpacks": 730}  # days of warranty against manufacturing defects
 
 
 def decide(order: dict, condition: str) -> tuple[str, str]:
@@ -347,11 +351,13 @@ def decide(order: dict, condition: str) -> tuple[str, str]:
         return "not_delivered", f"the order is {order['status']}"
     if item["category"] in NOT_RETURNABLE:
         return "not_returnable", "gas canisters and fuel can't be returned"
+    days = (date.today() - date.fromisoformat(order["delivered_on"])).days
+    if days > WINDOW_DAYS:  # the window comes first: late damage is a warranty case, not a free return
+        if condition == "damaged" and days <= WARRANTY.get(item["category"], 0):
+            return "warranty_claim", f"delivered {days} days ago, after the {WINDOW_DAYS}-day window; {item['category']} have a 2-year warranty"
+        return "outside_window", f"delivered {days} days ago; the window is {WINDOW_DAYS} days"
     if condition in ("damaged", "wrong_item"):
         return "return_free_pickup", f"item reported {condition}"
-    days = (date.today() - date.fromisoformat(order["delivered_on"])).days
-    if days > WINDOW_DAYS:
-        return "outside_window", f"delivered {days} days ago; the window is {WINDOW_DAYS} days"
     if item["sale"]:
         return "exchange_only", "sale items can be exchanged, not refunded"
     if condition == "used":
@@ -377,7 +383,7 @@ python skills/trailmart-returns/scripts/checklist.py TM-48213 unused
 python skills/trailmart-returns/scripts/checklist.py TM-49001 unused
 ```
 
-The first prints `return_allowed`, the second `exchange_only` (the fleece was a sale item).
+The first prints `return_allowed`, the second `exchange_only` (the fleece was a sale item). The script checks the 30-day window before the item's condition, so damage reported late is not a free return: `TM-50117 damaged` prints `outside_window` (boots, delivered 40 days ago), and a tent or backpack in the same situation gets `warranty_claim`, because those have a 2-year warranty.
 
 3. Create the loader `copilot/skills.py`:
 
@@ -479,7 +485,7 @@ uv run python -m copilot.skills
 Skills you can load with the load_skill tool when a request matches the description:
 - trailmart-returns: Decide and explain TrailMart returns and refunds for one order. Use when a customer wants to return or exchange an item, asks for a refund, or reports a damaged or wrong item.
 
-(1345 characters of instructions stay out of the prompt until a skill is loaded)
+(1523 characters of instructions stay out of the prompt until a skill is loaded)
 
 {
   "name": "trailmart-returns",
@@ -517,7 +523,7 @@ git push
 
 ## Check your work
 
-- The Inspector lists and calls both tools, reads `policy://returns` and gets the `draft_reply` prompt.
+- The Inspector (or `scripts/mcp_check.py`, if you skipped the Inspector) lists and calls both tools, reads `policy://returns` and gets the `draft_reply` prompt.
 - `uv run python scripts/mcp_check.py http://127.0.0.1:8000/mcp` works against the server running over Streamable HTTP.
 - `uv run python -m copilot.mcp_agent "Where is my order TM-57730?"` lists the tools discovered from the server and answers through `get_order`.
 - `uv run python -m copilot.skills` shows only the skill's description, and the returns task with `--skills` calls `load_skill`.
