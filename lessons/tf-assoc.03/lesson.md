@@ -38,7 +38,7 @@ In remote mode, `terraform plan` in your terminal streams the output of a run th
 
 Workspaces often depend on each other. Two features connect them:
 
-- **Remote state sharing**: a workspace setting decides which other workspaces may read its state. A consumer reads outputs with the `tfe_outputs` data source (from the `tfe` provider, which keeps sensitive outputs sensitive) or with `terraform_remote_state`. Share narrowly: reading state can expose everything in it.
+- **Remote state sharing**: a workspace setting decides which other workspaces may read its state with `terraform_remote_state`. The `tfe_outputs` data source (from the `tfe` provider, which keeps sensitive outputs sensitive) reads outputs too, but the sharing setting doesn't apply to it: what it can read depends on the permissions of the token it uses. Share narrowly: reading state can expose everything in it.
 - **Run triggers**: a workspace can name source workspaces. When a source workspace finishes an apply, HCP Terraform queues a run in the downstream workspace, so the application picks up new subnet IDs without anyone clicking.
 
 ## VCS-driven runs and speculative plans
@@ -78,7 +78,7 @@ The network workspace has remote state sharing set to the app workspaces only. T
 
 - `terraform login` stores a token; the `cloud` block names the organization and workspaces; `terraform init` migrates existing state.
 - A speculative plan, from a pull request or the CLI, can never be applied.
-- Run triggers chain workspaces; `tfe_outputs` and `terraform_remote_state` read another workspace's outputs, if sharing allows it.
+- Run triggers chain workspaces; `terraform_remote_state` reads another workspace's outputs if remote state sharing allows it; `tfe_outputs` depends on the token's permissions instead.
 - Dynamic provider credentials replace stored cloud keys with short-lived ones per run.
 - Hard mandatory policies can't be overridden; soft mandatory can, by someone with permission.
 

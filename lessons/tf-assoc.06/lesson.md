@@ -31,7 +31,7 @@ A week before the exam, you don't need more material. You need to check what you
 
 **6. Terraform state management**
 - The local backend writes `terraform.tfstate` in the working directory.
-- Remote backends (`s3`, `azurerm`, `gcs`, HCP Terraform) share state; locking prevents two runs writing at once; the backend block can't use variables.
+- Remote backends (`s3`, `azurerm`, `gcs`), and HCP Terraform through the `cloud` block, share state; locking prevents two runs writing at once; the backend block can't use variables.
 - Drift: `-refresh-only` updates state to match reality; a normal apply puts reality back to the configuration.
 
 **7. Maintain infrastructure**
@@ -51,7 +51,7 @@ A week before the exam, you don't need more material. You need to check what you
 | 1 | Practice exam 1 under exam conditions: one sitting, timed, no notes |
 | 2 | Review **every** question, right or wrong; write a gap list with the objective and lesson for each miss |
 | 3 | Rewatch the lessons for your biggest gaps; redo their labs |
-| 4 | Redo the labs for configuration and state, the areas with the most sub-objectives; review the CLI and the traps |
+| 4 | Redo the labs for configuration and the workflow, the areas with the most sub-objectives; review the CLI and the traps |
 | 5 | Practice exam 2 under exam conditions, then review it |
 | 6 | Read these summaries and your gap list once; check your exam-day setup |
 | 7 | Rest. A light recap at most |
@@ -60,7 +60,7 @@ If you score well below your target on practice exam 2, move the exam date rathe
 
 ## Worked example: a gap list entry
 
-You missed a question about reading another workspace's outputs. The entry reads: "Objective 8, remote state sharing and `tfe_outputs`; rewatch the HCP Terraform workflows lesson; redo the VCS-driven lab, step on shared outputs." On day 3 you do exactly that, and the entry gets a tick.
+You missed a question about reading another workspace's outputs. The entry reads: "Objective 8, remote state sharing and `tfe_outputs`; rewatch the lesson "HCP Terraform for the exam: integrations, run triggers, health and dynamic credentials"; redo the VCS-driven lab, step on shared outputs." On day 3 you do exactly that, and the entry gets a tick.
 
 ## Try it
 

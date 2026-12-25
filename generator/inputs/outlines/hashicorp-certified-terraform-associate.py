@@ -456,7 +456,7 @@ S.append({
           "Answer exam questions on HCP Terraform features beyond the basics: the cloud block and terraform login, remote state sharing, run triggers, health assessments, dynamic provider credentials, Explorer and change requests.",
           ["connecting the CLI: terraform login stores an API token in credentials.tfrc.json; the cloud block names the organization and workspaces (by name or tags); terraform init migrates local state into the workspace",
            "remote and local execution modes: in remote mode plans and applies run on HCP Terraform agents or workers and variables come from the workspace; in local mode only state is stored remotely",
-           "sharing outputs: the tfe_outputs data source or terraform_remote_state, limited by the workspace's remote state sharing setting; run triggers start a run in one workspace after another applies",
+           "sharing outputs: terraform_remote_state, limited by the workspace's remote state sharing setting, or the tfe_outputs data source, limited by its token's permissions instead; run triggers start a run in one workspace after another applies",
            "speculative plans on pull requests in VCS-driven workspaces; plan-only runs cannot apply",
            "dynamic provider credentials: workload identity (OIDC) so runs get short-lived cloud credentials instead of stored keys",
            "health: drift detection and continuous validation of checks (health assessments) on Plus or higher plans; Explorer to view workspaces, modules and providers across the organization; change requests to ask a workspace owner for a change",
