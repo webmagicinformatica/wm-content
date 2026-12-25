@@ -8,14 +8,16 @@
 
 ## Create a VM and a custom table
 
-1. In Cloud Shell, create a small VM with no public IP:
+1. In Cloud Shell, create a small VM with no inbound access:
 
    ```bash
    RG=rg-sc500-labs
    WS=law-sc500-sentinel
    az vm create -g $RG -n vm-sc500-log --image Ubuntu2404 --size Standard_B1s \
-     --admin-username azureuser --generate-ssh-keys --public-ip-address ""
+     --admin-username azureuser --generate-ssh-keys --public-ip-sku Standard --nsg-rule NONE
    ```
+
+   The VM gets a public IP only for outbound traffic: new virtual networks have private subnets by default (no default outbound access), and the agent needs to reach Azure endpoints. `--nsg-rule NONE` leaves no inbound rule open; you manage the VM with Run Command.
 
 2. Create a custom table for the application's log file. Tables fed from text files need `TimeGenerated` and `RawData`; custom table names end in `_CL`:
 
@@ -106,6 +108,7 @@ Collecting only the facilities and levels you need keeps cost down; collecting e
     az role assignment delete --assignee $USER_ID --role "Microsoft Sentinel Reader" --scope $(az group show -n $RG --query id -o tsv)
     az vm delete -g $RG -n vm-sc500-log --yes
     az network nic delete -g $RG -n vm-sc500-logVMNic
+    az network public-ip delete -g $RG -n vm-sc500-logPublicIP
     az network nsg delete -g $RG -n vm-sc500-logNSG
     az disk list -g $RG --query "[?starts_with(name,'vm-sc500-log')].name" -o tsv | xargs -r -n1 az disk delete -g $RG --yes -n
     ```

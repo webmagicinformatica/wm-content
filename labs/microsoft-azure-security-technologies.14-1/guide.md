@@ -6,15 +6,17 @@
 
 **Before you start:** `rg-sc500-labs` exists. You did the Azure Policy lab in section 6. You are Owner of the subscription.
 
-## Create a VM without a public IP
+## Create a VM with no inbound access
 
 1. In Cloud Shell:
 
    ```bash
    RG=rg-sc500-labs
    az vm create -g $RG -n vm-sc500-mc --image Ubuntu2404 --size Standard_B1s \
-     --admin-username azureuser --generate-ssh-keys --public-ip-address ""
+     --admin-username azureuser --generate-ssh-keys --public-ip-sku Standard --nsg-rule NONE
    ```
+
+   The VM gets a public IP only for outbound traffic: new virtual networks have private subnets by default (no default outbound access), and the agent needs to reach Azure endpoints. `--nsg-rule NONE` leaves no inbound rule open; you manage the VM with Run Command.
 
 ## Install the prerequisites
 
@@ -91,6 +93,7 @@
    az policy assignment delete -n mc-no-empty-passwords --scope $RG_ID
    az vm delete -g $RG -n vm-sc500-mc --yes
    az network nic delete -g $RG -n vm-sc500-mcVMNic
+   az network public-ip delete -g $RG -n vm-sc500-mcPublicIP
    az network nsg delete -g $RG -n vm-sc500-mcNSG
    az disk list -g $RG --query "[?starts_with(name,'vm-sc500-mc')].name" -o tsv | xargs -r -n1 az disk delete -g $RG --yes -n
    ```
