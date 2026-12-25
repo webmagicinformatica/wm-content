@@ -21,7 +21,7 @@ A **flame graph** draws all sampled stacks at once:
 - the horizontal order is not time; boxes are usually sorted by name;
 - in the classic layout the root is at the bottom and stacks grow upward; Grafana and Pyroscope draw it the other way up, with the root at the top. The reading rules are the same.
 
-Look for **wide plateaus**: a wide box with nothing (or little) on top of it is a function spending time in its own code. A wide box with many narrow children is spending time in what it calls.
+Look for **wide plateaus**: a wide box with few or no child boxes (the functions it calls) is a function spending time in its own code. A wide box with many narrow children is spending time in what it calls.
 
 Next to the graph, a **table** lists functions by **self** time (in the function's own code) and **total** time (including its callees). A big gap between the two means the cost is further down the stack.
 
@@ -61,7 +61,7 @@ Alpha means formats and components can still change. Experiment with it, but don
 ## Worked example: a wide box
 
 1. The checkout service's CPU doubles after a release.
-2. In Grafana's profiles view, you select the checkout service, the CPU profile type and the last hour. The flame graph has one wide plateau: `render_receipt` calling `json.dumps` with almost nothing on top.
+2. In Grafana's profiles view, you select the checkout service, the CPU profile type and the last hour. The flame graph has one wide plateau: `render_receipt` calling `json.dumps` with almost no child boxes.
 3. The comparison view, last hour against the same hour yesterday, shows `render_receipt` in red: it is new in the hot path.
 4. The code now builds the full receipt JSON on every request instead of once. Caching it brings CPU back down, and the next diff shows it.
 
@@ -69,7 +69,7 @@ Alpha means formats and components can still change. Experiment with it, but don
 
 1. Read the "Get started" page of the Grafana Pyroscope documentation and note the three ways to send profiles.
 2. If you run a Go service, open its `/debug/pprof/` page (when the `net/http/pprof` package is imported) to see the profile types it exposes.
-3. Open any flame graph example in the Pyroscope documentation and find the widest box with nothing on top of it.
+3. Open any flame graph example in the Pyroscope documentation and find the widest box with no child boxes.
 
 Nothing to clean up: these steps only read.
 

@@ -171,7 +171,7 @@ Open Prometheus (port 9090) and run these on the **Query** page.
 sum by (item) (rate(shop_orders_total[5m])) * 60
 ```
 
-Three series, each around 2 to 5 orders a minute with the load generator's traffic.
+Three series, each roughly 20 to 30 orders a minute with the load generator's traffic.
 
 2. All orders per minute, and how it compares with checkouts:
 
@@ -187,12 +187,12 @@ It is a little lower than the checkout rate times 60, because failed checkouts d
 max_over_time(shop_inflight_requests[5m])
 ```
 
-The shop shows `1` now and then: a scrape happened while a slow checkout was running. The inventory usually shows `0`, because its requests are shorter. An in-flight gauge is most useful under real load, where it shows saturation building up.
+Both services show `1`: at least one scrape in the last five minutes happened while a request was running. With one request at a time from the load generator, the gauge never goes higher. An in-flight gauge is most useful under real load, where it shows saturation building up.
 
 ## Check your work
 
 - `shop_orders_total` (with an `item` label) and `shop_inflight_requests` appear on the shop's `/metrics` page.
-- Both queries in Step 4 return data in Prometheus with sensible values: a few orders per item per minute, and an in-flight value of 0 or 1.
+- Both queries in Step 4 return data in Prometheus with sensible values: roughly 20 to 30 orders per item per minute, and an in-flight value of 0 or 1.
 
 ## Clean up
 

@@ -24,12 +24,14 @@ obs-lab/
   app/                  the shop and inventory services (one app.py)
   prometheus/           prometheus.yml and, later, rules
   alertmanager/         added with alerting
-  grafana/provisioning/ data sources and dashboards as files
+  webhook/              a small receiver that prints notifications
+  grafana/              data sources, dashboards and their provisioning files
   otel/                 the OpenTelemetry Collector configuration
   tempo/  loki/  alloy/ traces, logs and log shipping
+  k8s/                  the Kubernetes version, for the kind labs
 ```
 
-Each lab gives you the full content of every file it changes, so you can always rebuild the folder from scratch.
+Each lab gives you the full content of every file it changes, or the exact lines to change in a small edit, so you can always rebuild the folder from scratch.
 
 ## The shop app
 
@@ -100,7 +102,7 @@ docker compose down            # stop and remove the containers
 
 Add `-v` to `down` only when you want to delete stored data as well.
 
-The last two labs use **kind** (Kubernetes in Docker), which runs a small Kubernetes cluster inside containers in the same Codespace or on the same computer.
+The two Kubernetes labs use **kind** (Kubernetes in Docker), which runs a small Kubernetes cluster inside containers in the same Codespace or on the same computer.
 
 ## Worked example: the first start
 

@@ -29,7 +29,7 @@ A **contact point** says how and where to send notifications.
 sum(rate(shop_requests_total{service="shop", code=~"5.."}[2m])) / sum(rate(shop_requests_total{service="shop"}[2m]))
 ```
 
-4. Under the query, set the **alert condition** to **IS ABOVE** `0.1`. In the advanced view this is two expressions: a **Reduce** (last value) and a **Threshold** (is above 0.1). Select **Preview** (or **Run queries**): the shop's current error ratio shows as about 0.04 to 0.06, and the condition as **Normal**.
+4. Under the query, set the **alert condition** to **IS ABOVE** `0.1`. In the advanced view this is two expressions: a **Reduce** (last value) and a **Threshold** (is above 0.1). Select **Preview** (or **Run queries**): the shop's current error ratio shows as about 0.02, and the condition as **Normal**.
 5. **Add folder and labels**: create a new folder `Shop alerts`. Add two labels: `team` = `shop` and `severity` = `page`.
 6. **Set evaluation behavior**: create a new evaluation group `shop` with an evaluation interval of `30s`. Set the **Pending period** to `1m`.
 7. **Configure notifications**: choose **Use notification policy** (not a contact point directly), so routing follows the policy tree you build next.
@@ -60,7 +60,7 @@ docker compose up -d shop
 docker compose logs -f webhook
 ```
 
-2. Watch **Alerting > Alert rules**. Within about a minute the rule turns **Pending**; after the 1-minute pending period it turns **Firing**.
+2. Watch **Alerting > Alert rules**. Within about a minute the rule turns **Pending**; after the 1-minute pending period it turns **Firing** (the Alerting state).
 3. The webhook prints Grafana's notification:
 
 ```text
@@ -81,10 +81,11 @@ Grafana groups by folder and alert name by default, so the group labels differ f
 
 That file is exactly what file provisioning reads: saved under `grafana/provisioning/alerting/`, it creates the rule at start-up, as the dashboard lab did for dashboards. Contact points and policies export the same way.
 
-You can also do Steps 1 to 3 through Grafana's HTTP API, which is how automation creates alerting resources. For example, the contact point:
+You can also do Steps 1 to 3 through Grafana's HTTP API, which is how automation creates alerting resources. For example, the contact point (use your Grafana password if you changed it from `admin`):
 
 ```bash
-curl -s -u admin:admin -H 'Content-Type: application/json' -X POST localhost:3000/api/v1/provisioning/contact-points \
+curl -s -u admin:admin -H 'Content-Type: application/json' -H 'X-Disable-Provenance: true' \
+  -X POST localhost:3000/api/v1/provisioning/contact-points \
   -d '{"name":"shop-webhook-api","type":"webhook","settings":{"url":"http://webhook:9000/"}}'
 ```
 

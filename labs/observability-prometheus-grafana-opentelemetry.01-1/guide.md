@@ -218,7 +218,7 @@ services:
 
 - `--web.enable-lifecycle` lets you reload Prometheus's configuration with an HTTP POST instead of a restart. You use it in the next labs.
 - `build: ./app` builds the shop image from your Dockerfile; both `shop` and `inventory` use it with a different `ROLE`.
-- `loadgen` calls the shop twice a second so there is always traffic.
+- `loadgen` calls the checkout and the home page in a loop, about 1.4 times a second each, so there is always traffic.
 
 Start the stack (the first run downloads images and builds the app, which takes a minute or two):
 

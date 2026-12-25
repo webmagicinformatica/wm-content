@@ -274,10 +274,10 @@ You see `Kind : Internal` (it is work inside the service, not a network call), i
 Now find a failed one:
 
 ```bash
-docker compose logs otel-collector --no-log-prefix --since 60s | grep -A20 'Status code    : Error' | head -n 24
+docker compose logs otel-collector --no-log-prefix --since 60s | grep -B9 -A22 'Status message : out of stock' | head -n 32
 ```
 
-It shows `Status message : out of stock`, the attribute `shop.item`, and two events: `stock checked` and `exception`, with `exception.type: Str(RuntimeError)` and `exception.message`. Failures happen about 1 request in 50, so if nothing shows yet, wait a minute and run it again.
+Searching for the status message picks the `reserve_stock` span itself: the Flask and `requests` spans of a failed request are marked as errors too, but without that message. The output shows the span name `reserve_stock`, `Status code    : Error`, `Status message : out of stock`, the attribute `shop.item`, and two events: `stock checked` and `exception`, with `exception.type: Str(RuntimeError)` and `exception.message`. Failures happen about 1 request in 50, so if nothing shows yet, wait a minute and run it again.
 
 ## Step 4: Find your metric
 

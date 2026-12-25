@@ -31,7 +31,7 @@ A **Grafana-managed rule** is stored and evaluated by Grafana itself. It has:
 
 ## States: Normal, Pending, Alerting
 
-When the condition becomes true, the rule moves from **Normal** to **Pending**. If it stays true for the whole pending period, it moves to **Alerting** and a notification is sent. When the condition clears, it returns to **Normal** and, if configured, a resolved message is sent.
+When the condition becomes true, the rule moves from **Normal** to **Pending**. If it stays true for the whole pending period, it moves to **Alerting** (the rule list shows it as **Firing**) and a notification is sent. When the condition clears, it returns to **Normal** and, if configured, a resolved message is sent.
 
 ## Labels, annotations and templates
 

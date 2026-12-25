@@ -47,7 +47,7 @@ A raw counter is hard to read. `rate()` gives the per-second increase over a win
 rate(shop_requests_total{service="shop"}[1m])
 ```
 
-Each series is now requests per second; the home page and checkout are each about 1 per second, because the load generator calls both in a loop. Switch to **Graph** and change `[1m]` to `[5m]`: the line is smoother, because each point averages over a longer window. Note that `rate()` drops the metric name from the result.
+Each series is now requests per second; the home page and checkout are each about 1.4 per second, because the load generator calls both in a loop. Switch to **Graph** and change `[1m]` to `[5m]`: the line is smoother, because each point averages over a longer window. Note that `rate()` drops the metric name from the result.
 
 `increase()` is the same calculation expressed as a count over the window:
 
@@ -83,7 +83,15 @@ sum by (service) (rate(shop_requests_total{code=~"5.."}[5m]))
 sum by (service) (rate(shop_requests_total[5m]))
 ```
 
-The inventory service fails about 2% of its requests (`0.02`). The shop is higher, around 4 to 6%, because a checkout fails when the shop fails **or** when its inventory call fails. That is the first sign of a dependency problem you can read from metrics alone. Multiply by 100 to show a percentage:
+Both services show about 2% (`0.02`). That hides something: half of the shop's requests are home-page calls, which never fail. Look at checkout alone:
+
+```promql
+sum by (service) (rate(shop_requests_total{route="/checkout", code=~"5.."}[5m]))
+/
+sum by (service) (rate(shop_requests_total{route="/checkout"}[5m]))
+```
+
+Checkout fails about 4% of the time, twice the inventory's rate, because a checkout fails when the shop fails **or** when its inventory call fails. Averaging over every route can hide the request users care about, and splitting by route is the first sign of a dependency problem you can read from metrics alone. Multiply by 100 to show a percentage:
 
 ```promql
 100 * sum by (service) (rate(shop_requests_total{code=~"5.."}[5m])) / sum by (service) (rate(shop_requests_total[5m]))

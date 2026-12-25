@@ -18,7 +18,7 @@ RED stands for Rate, Errors and Duration. The shop exposes all three through two
 curl -s localhost:8080/metrics | grep shop_requests_total
 ```
 
-Each line is one combination of labels. `route="/checkout",code="200"` counts successful checkouts, `code="500"` failed ones. **Rate** and **Errors** both come from this counter: the rate of all requests, and the rate of the ones with a 5xx code.
+Each line is one combination of labels; the client lists them in alphabetical order. `code="200"` with `route="/checkout"` counts successful checkouts, `code="500"` failed ones. **Rate** and **Errors** both come from this counter: the rate of all requests, and the rate of the ones with a 5xx code.
 
 2. Read the duration histogram for the checkout route:
 
