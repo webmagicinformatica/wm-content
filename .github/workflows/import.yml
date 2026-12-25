@@ -37,6 +37,10 @@ on:
         description: 'With replace: back up and delete learner lesson progress on removed lessons (learner data: ask the owner)'
         type: boolean
         default: false
+      rebuild_published:
+        description: 'With replace: rebuild an old Published course in place (YouTube-only lessons deleted after the backup; owner, OC3)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -90,6 +94,7 @@ jobs:
           MODE: ${{ inputs.mode }}
           REPLACE: ${{ inputs.replace }}
           CLEAR_PROGRESS: ${{ inputs.clear_progress }}
+          REBUILD_PUBLISHED: ${{ inputs.rebuild_published }}
         run: |
           set -euo pipefail
           apply=""
@@ -97,10 +102,12 @@ jobs:
           # Replace exists only here (manual runs), for exactly one course; lms_import refuses anything else.
           extra=""
           [ "$CLEAR_PROGRESS" = "true" ] && [ "$REPLACE" != "true" ] && { echo "clear_progress only works with replace"; exit 1; }
+          [ "$REBUILD_PUBLISHED" = "true" ] && [ "$REPLACE" != "true" ] && { echo "rebuild_published only works with replace"; exit 1; }
           if [ "$REPLACE" = "true" ]; then
             [ "$COURSES" = "all" ] && { echo "replace is refused with all: name one course"; exit 1; }
             extra="--replace"
             [ "$CLEAR_PROGRESS" = "true" ] && extra="--replace --clear-progress"
+            [ "$REBUILD_PUBLISHED" = "true" ] && extra="$extra --rebuild-published"
           fi
           if [ "$COURSES" = "all" ]; then
             python3 -m tools.lms_import --all $apply

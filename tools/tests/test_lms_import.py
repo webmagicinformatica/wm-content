@@ -112,6 +112,11 @@ class ReplaceTest(unittest.TestCase):
         with mock.patch.object(lms_import.urllib.request, "urlopen", fake_urlopen):
             lms_import.post("x", {}, apply=False, token="t", replace=True, clear_progress=True)
         self.assertEqual((seen["replace"], seen["clear_progress"], seen["dry_run"]), (True, True, True))
+        self.assertNotIn("rebuild_published", seen)  # sent only when set
+        seen.clear()
+        with mock.patch.object(lms_import.urllib.request, "urlopen", fake_urlopen):
+            lms_import.post("x", {}, apply=False, token="t", replace=True, rebuild_published=True)
+        self.assertTrue(seen["rebuild_published"])
         seen.clear()
         with mock.patch.object(lms_import.urllib.request, "urlopen", fake_urlopen):
             lms_import.post("x", {}, apply=True, token="t")
