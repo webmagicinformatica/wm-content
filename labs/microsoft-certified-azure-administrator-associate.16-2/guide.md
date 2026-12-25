@@ -2,7 +2,7 @@
 
 **Goal:** diagnose network problems the way the exam asks: build a VM whose outbound HTTPS is blocked by an NSG rule and whose internet traffic is sent to a missing appliance by a route table, then find both causes with Network Watcher's IP flow verify and next hop, and with the NIC's effective security rules and effective routes.
 
-**Where and cost:** your own Azure subscription, in Azure Cloud Shell (Bash) and the Azure portal. About 30 minutes. A `Standard_B1s` VM and its disk cost about 2 US cents an hour; these Network Watcher checks have no extra charge in the amounts used here. Delete the VM the same day.
+**Where and cost:** your own Azure subscription, in Azure Cloud Shell (Bash) and the Azure portal. About 30 minutes. A `Standard_B1s` VM and its disk cost about 2 US cents an hour; Network Watcher diagnostic checks are billed per check (about 0.1 US cent each), so the few in this lab cost under a cent. Delete the VM the same day.
 
 **Before you start:**
 
@@ -56,17 +56,17 @@ Expected: for the public address, `"nextHopType": "VirtualAppliance"`, `"nextHop
 
 ```bash
 az network nic list-effective-nsg -g $RG -n vm-appVMNic \
-  --query "value[].effectiveSecurityRules[?direction=='Outbound'].{name:name, access:access, ports:destinationPortRange, priority:priority}" -o table
+  --query "value[].effectiveSecurityRules[] | [?direction=='Outbound'].{name:name, access:access, ports:destinationPortRange, priority:priority}" -o table
 az network nic show-effective-route-table -g $RG -n vm-appVMNic \
   --query "value[].{source:source, prefix:addressPrefix[0], nextHop:nextHopType, ip:nextHopIpAddress[0], state:state}" -o table
 ```
 
-Expected: the outbound rules include `deny-https-out` at priority 200 ahead of the defaults; in the routes, the **User** route `0.0.0.0/0` to `VirtualApplianceIp` is **Active** and the **Default** `0.0.0.0/0` to `Internet` is **Invalid** (overridden). The same views are in the portal: the VM's **Networking** page and **Help > Effective routes** on the NIC.
+Expected: the outbound rules include `securityRules/deny-https-out` at priority 200 ahead of the `defaultSecurityRules/...`; in the routes, the **User** route `0.0.0.0/0` to `VirtualAppliance` `10.60.2.4` is **Active** and the **Default** `0.0.0.0/0` to `Internet` is **Invalid** (overridden). The same views are in the portal: the VM's **Networking** page and **Help > Effective routes** on the NIC.
 
 ## 5. Fix and verify
 
 ```bash
-az network vnet subnet update -g $RG --vnet-name vnet-nw -n app --route-table ""
+az network vnet subnet update -g $RG --vnet-name vnet-nw -n app --route-table null
 az network nsg rule delete -g $RG --nsg-name nsg-app -n deny-https-out
 az network watcher show-next-hop -g $RG --vm vm-app --source-ip $VMIP --dest-ip 13.107.21.200 --query nextHopType -o tsv
 az network watcher test-ip-flow -g $RG --vm vm-app --direction Outbound --protocol TCP \

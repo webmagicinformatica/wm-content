@@ -78,4 +78,4 @@ The **usage location** matters for licences: a licence can't be assigned to a us
 
 - **Bulk create fails with a template error:** you changed or removed the first two rows. Download the template again and paste your rows below them.
 - **A row fails with `The domain portion of the userPrincipalName property is invalid`:** use your tenant's domain from step 1.
-- **The guest invitation email doesn't arrive:** check spam, or copy the redemption URL from the guest's **Overview** > **Resend invitation** page and open it in a private window signed in with the second address.
+- **The guest invitation email doesn't arrive:** check spam, or open the guest's **Overview** and select **Resend invitation**.

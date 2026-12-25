@@ -81,7 +81,7 @@ LBIP=$(az network public-ip show -g $RG -n pip-lb-web --query ipAddress -o tsv)
 for i in $(seq 1 8); do curl -s --max-time 5 http://$LBIP/; done
 ```
 
-Expected (after a minute or two of boot time): a mix of `vm-web1` and `vm-web2`.
+Expected (after a minute or two of boot time): a mix of `vm-web1` and `vm-web2`. The rule also gives the VMs outbound access through the load balancer's IP (outbound SNAT), unless you create it with `--disable-outbound-snat true`.
 
 ## 4. An inbound NAT rule for SSH to one VM
 
@@ -117,9 +117,9 @@ Expected: all eight answers come from the same VM. With **Client IP** session pe
 ```bash
 RG=rg-az104-labs
 for N in 1 2; do az vm delete -g $RG -n vm-web$N --yes; done
+for N in 1 2; do az network nic delete -g $RG -n vm-web${N}VMNic; done
 az network lb delete -g $RG -n lb-web
 az network public-ip delete -g $RG -n pip-lb-web
-for N in 1 2; do az network nic delete -g $RG -n vm-web${N}VMNic; done
 az disk list -g $RG --query "[?starts_with(name,'vm-web')].name" -o tsv | xargs -r -n1 az disk delete -g $RG --yes -n
 az vm availability-set delete -g $RG -n avset-web
 az network vnet delete -g $RG -n vnet-lb
@@ -127,7 +127,7 @@ az network nsg delete -g $RG -n nsg-lb
 rm -f web-init.yaml
 ```
 
-Keep `rg-az104-labs`. Check the resource group in the portal: nothing with `web` or `lb` in its name should be left.
+The NICs go before the load balancer: a load balancer can't be deleted while a NIC still uses its pool or NAT rule. Check with `az resource list -g $RG -o table`: no `vm-web`, `lb-web`, `pip-lb-web` or `avset-web` resources should be left. Keep `rg-az104-labs`.
 
 ## Troubleshooting
 

@@ -21,7 +21,7 @@ The VM gets a public IP with no inbound rules only so it has outbound internet a
 
 ## 2. Enable replication
 
-1. In the portal, open `vm-dr` > **Backup + disaster recovery > Disaster recovery**.
+1. In the portal, open `vm-dr` > **Backup + disaster recovery > Disaster recovery** (in some portal versions **Operations > Disaster recovery**).
 2. On **Basics**, set **Target region** to **West US** (East US's pair). Select **Next**.
 3. On **Advanced settings**, read the defaults Azure creates for you, and note their names:
    - a target resource group (named like `rg-az104-labs-asr`) and a target virtual network (ending in `-asr`) in West US;
@@ -60,7 +60,7 @@ Write one line each: your RPO and RTO for this VM with Site Recovery, and with a
 
 Order matters: disable replication first, then delete the resources.
 
-1. In the vault, open **Replicated items** > `vm-dr` > **...** > **Disable replication**. Choose a reason (for example **Other**), confirm, and wait for the **Disable replication** job to finish in **Site Recovery jobs**. This removes the replica disks and the extension.
+1. In the vault, open **Replicated items** > `vm-dr` > **...** > **Disable replication**. Choose a reason (for example **Other**), confirm, and wait for the **Disable replication** job to finish in **Site Recovery jobs**. This removes the replica disks and the replication; the Site Recovery extension stays on the VM, which you delete next.
 2. Delete the source VM and its resources:
 
    ```bash
@@ -71,10 +71,10 @@ Order matters: disable replication first, then delete the resources.
    az network nsg delete -g $RG -n vm-drNSG
    az network vnet delete -g $RG -n vm-drVNET
    az disk list -g $RG --query "[?starts_with(name,'vm-dr')].name" -o tsv | xargs -r -n1 az disk delete -g $RG --yes -n
-   az storage account list -g $RG --query "[?contains(name,'asrcache')].name" -o tsv
+   az storage account list --query "[?contains(name,'asrcache')].{name:name, rg:resourceGroup}" -o table
    ```
 
-   If the last command prints a cache storage account, delete it with `az storage account delete -g $RG -n <name> --yes`.
+   The last command searches the whole subscription for the cache storage account. Delete each one it lists with `az storage account delete -g <its resource group> -n <name> --yes`.
 3. Delete the target and vault resource groups that Site Recovery created in West US (check the names you noted in step 2; typically one ends in `-asr` and the vault's is named like `site-recovery-vault-RG`):
 
    ```bash
@@ -89,5 +89,7 @@ Order matters: disable replication first, then delete the resources.
 
 - **Enabling replication fails with a Mobility service or extension error (for example `151196`):** the VM has no outbound connectivity. Check it has the public IP from step 1 and is running, then retry from **Replicated items > ... > Repair** or enable replication again.
 - **Status stays at 0% for a long time:** initial replication of a small disk can still take up to an hour; check **Replication health** for errors.
+- **Replication fails because the kernel isn't supported:** Site Recovery supports specific kernel versions per distribution. Update the VM (`sudo apt-get update && sudo apt-get -y upgrade` needs outbound access, which it has) or check the support matrix, then retry.
+- **The vault's resource group won't delete:** open the vault and select **Delete**: the portal lists what still blocks it (replicated items, replication policies, container mappings) and lets you remove them.
 - **West US isn't offered as a target:** choose any other region; the pair is only the default suggestion.
 - **The test failover VM fails to start because of a size:** pick another target VM size in the replicated item's **Compute** settings and run the test again.

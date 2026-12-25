@@ -2,7 +2,7 @@
 
 **Goal:** practise the governance and cost tasks around subscriptions: build a small management group hierarchy, move your subscription into it and see how role assignments inherit, then create a budget at resource group scope with an action group and analyse costs by tag.
 
-**Where and cost:** your own Azure subscription, in the Azure portal and Azure Cloud Shell (Bash). About 30 minutes. Management groups, budgets, action groups that only send email, and cost analysis cost nothing.
+**Where and cost:** your own Azure subscription, in the Azure portal and Azure Cloud Shell (Bash). About 30 minutes. Management groups, budgets and cost analysis cost nothing; an action group's few emails cost a fraction of a cent at most.
 
 **Before you start:**
 
@@ -47,7 +47,7 @@ az group update -n rg-az104-labs --tags costCenter=cc-104 env=lab
 az tag list --resource-id $(az group show -n rg-az104-labs --query id -o tsv)
 ```
 
-Tags on a resource group don't flow down to the resources in it automatically (an Azure Policy such as **Inherit a tag from the resource group** can do that), but cost analysis can still group by resource group tags.
+Tags on a resource group don't flow down to the resources in it automatically: an Azure Policy such as **Inherit a tag from the resource group** can copy them, and on EA and Microsoft Customer Agreement billing accounts Cost Management's **tag inheritance** setting applies them to cost records. On a pay-as-you-go subscription, cost analysis groups only by tags on the resources themselves, so in a real environment you'd tag resources (or use the policy).
 
 ## 4. Create a budget at resource group scope with an action group
 
@@ -60,7 +60,7 @@ A budget scoped to a resource group only counts that group's costs. Forecasted a
 ## 5. Analyse costs
 
 1. Open **Cost Management > Cost analysis** for the subscription.
-2. Change the view to **Cost by resource** (or use **Group by**) and group by **Resource group name**, then by **Tag** > `costCenter`. With little spending, numbers are small or zero, but the grouping shows how chargeback reports are built.
+2. Change the view to **Cost by resource** (or use **Group by**) and group by **Resource group name**, then try **Tag**. With little spending, numbers are small or zero, and a tag appears only on costs of resources that carry it, but the grouping shows how chargeback reports are built.
 3. Open **Advisor > Cost** and read any recommendations, such as resizing or shutting down underused VMs or buying reservations.
 
 ## Check your work
@@ -72,6 +72,9 @@ A budget scoped to a resource group only counts that group's costs. Forecasted a
 ## Clean up
 
 ```bash
+SUB=$(az account show --query id -o tsv)
+ME=$(az ad signed-in-user show --query id -o tsv)
+MG_ID=$(az account management-group show --name mg-az104 --query id -o tsv)
 az role assignment delete --assignee $ME --role "Reader" --scope $MG_ID
 az account management-group subscription remove --name mg-az104-dev --subscription $SUB
 az account management-group delete --name mg-az104-dev
@@ -84,4 +87,4 @@ Removing the subscription from a management group puts it back under the tenant 
 
 - **`AuthorizationFailed` creating the first management group:** in the Entra admin center, open **Entra ID > Properties** and set **Access management for Azure resources** to **Yes** (this elevates a Global Administrator to User Access Administrator at the root), wait a few minutes, sign out and in, and try again. Set it back to **No** when you finish.
 - **The subscription move fails:** you need Owner on the subscription and on the target management group (Management Group Contributor or higher).
-- **Cost analysis shows nothing for the tag:** cost data takes up to a day to appear, and only costs incurred after you added the tag carry it.
+- **Cost analysis shows nothing for the tag:** only resources tagged directly (or with tag inheritance on EA/MCA billing) carry the tag in cost data, and cost data takes up to a day to appear.
