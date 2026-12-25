@@ -2,7 +2,7 @@
 
 **Goal:** see the **confused deputy** problem and its two standard fixes. First, a role for a third-party vendor that can only be assumed with the right **external ID** (`sts:ExternalId`). Second, a resource policy that lets an AWS service act for **one specific source** only (`aws:SourceArn` and `aws:SourceAccount`), so another customer's resource can't trick the service into using your permissions.
 
-**Where and cost:** your own AWS account, in AWS CloudShell and the IAM console, Region us-east-1. About 20 minutes. IAM and STS are free; an SNS topic, an SQS queue and a few messages cost nothing noticeable.
+**Where and cost:** your own AWS account, in AWS CloudShell, Region us-east-1. About 20 minutes. IAM and STS are free; an SNS topic, an SQS queue and a few messages cost nothing noticeable.
 
 **Before you start:** sign in as your admin identity (not root), switch the console to **US East (N. Virginia) us-east-1**, and open **CloudShell**. Use one CloudShell tab for the whole lab.
 
@@ -52,7 +52,7 @@ Find the evidence in CloudTrail (it can take a few minutes to appear):
 
 ```bash
 sleep 120
-aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=AssumeRole --max-results 10 \
+aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=AssumeRole --start-time $(date -u -d '-30 min' +%FT%TZ) --max-items 50 \
   --query 'Events[].CloudTrailEvent' --output text | tr '\t' '\n' | python3 -c "
 import sys, json
 for line in sys.stdin:
@@ -62,7 +62,15 @@ for line in sys.stdin:
         print(p.get('roleSessionName'), e.get('errorCode', 'success'), 'externalId' in p)"
 ```
 
-You see `right-id success True`, and the failed attempts with `AccessDenied`. CloudTrail records whether an external ID was sent.
+You see three lines, newest first:
+
+```text
+right-id success True
+wrong-id AccessDenied True
+no-id AccessDenied False
+```
+
+ CloudTrail records the failed attempts too, and whether an external ID was sent, even on a denied call.
 
 ## Part 4: The same problem with AWS services
 
@@ -76,6 +84,7 @@ cat > qpolicy.json <<EOF
 {"Policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"sns.amazonaws.com\"},\"Action\":\"sqs:SendMessage\",\"Resource\":\"$Q_ARN\",\"Condition\":{\"ArnEquals\":{\"aws:SourceArn\":\"$TOPIC_ARN\"},\"StringEquals\":{\"aws:SourceAccount\":\"$ACCOUNT_ID\"}}}]}"}
 EOF
 aws sqs set-queue-attributes --queue-url $Q_URL --attributes file://qpolicy.json
+sleep 60  # a new queue policy can take up to a minute to apply
 aws sns subscribe --topic-arn $TOPIC_ARN --protocol sqs --notification-endpoint $Q_ARN --query SubscriptionArn --output text
 aws sns publish --topic-arn $TOPIC_ARN --message "from the right topic" --query MessageId --output text
 sleep 5
@@ -128,6 +137,6 @@ Deleting a topic also deletes its subscriptions.
 ## Troubleshooting
 
 - **The third `assume-role` also fails**: the role is a few seconds old; wait 10 seconds and try again. Check `$EXT_ID` is still set with `echo $EXT_ID`.
-- **The CloudTrail script prints nothing**: events can take up to 15 minutes to appear in `lookup-events`; try again later.
-- **The first message doesn't arrive**: check the queue policy names the topic ARN exactly: `aws sqs get-queue-attributes --queue-url $Q_URL --attribute-names Policy`.
+- **The CloudTrail script prints nothing**: events can take up to 15 minutes to appear in `lookup-events`; try again later. AWS services that assume roles in your account also create `AssumeRole` events; if there are many, raise `--max-items`.
+- **The first message doesn't arrive**: SNS doesn't retry a delivery that SQS refused, so if the policy wasn't active yet the message is lost. Wait a minute and publish again. Also check the queue policy names the topic ARN exactly: `aws sqs get-queue-attributes --queue-url $Q_URL --attribute-names Policy`.
 - **The script prints nothing**: the message hadn't arrived yet; wait a few seconds and run it again.

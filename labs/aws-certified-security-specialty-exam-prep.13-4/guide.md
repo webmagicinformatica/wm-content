@@ -2,7 +2,7 @@
 
 **Goal:** turn on **automatic rotation** for a Secrets Manager secret with your own rotation Lambda function. Follow the four rotation steps (`createSecret`, `setSecret`, `testSecret`, `finishSecret`), watch the **staging labels** `AWSPENDING`, `AWSCURRENT` and `AWSPREVIOUS` move between versions, and see how applications keep working during a rotation and can roll back.
 
-**Where and cost:** your own AWS account, in AWS CloudShell and the Secrets Manager console, Region us-east-1. About 25 minutes. A secret costs US$0.40 a month, prorated by the hour, so about a cent for the time this lab takes; API calls cost US$0.05 per 10,000. A few Lambda invocations are within the Lambda always-free allowance. You delete the secret at the end with no recovery window, so it stops costing at once.
+**Where and cost:** your own AWS account, in AWS CloudShell and the Secrets Manager console, Region us-east-1. About 25 minutes. A secret costs US$0.40 a month, prorated by the hour, so about a cent for the time this lab takes, or nothing while your account is in the Secrets Manager free trial for new secrets; API calls cost US$0.05 per 10,000. A few Lambda invocations are within the Lambda always-free allowance. You delete the secret at the end with no recovery window, so it stops costing at once.
 
 **Before you start:** sign in as your admin identity (not root), switch the console to **US East (N. Virginia) us-east-1**, and open **CloudShell**. Use one CloudShell tab for the whole lab.
 
@@ -85,7 +85,7 @@ sleep 20
 aws secretsmanager list-secret-version-ids --secret-id $SECRET_ARN --query 'Versions[].[VersionId, join(`,`, VersionStages)]' --output text
 ```
 
-`rotate-secret` sets the schedule (every 30 days) and, by default, **rotates immediately**. Twenty seconds later there are two versions: the new one is `AWSCURRENT`, and the original is `AWSPREVIOUS`.
+`rotate-secret` sets the schedule (every 30 days) and, by default, **rotates immediately**. Twenty seconds later there are two versions: the new one is `AWSCURRENT` (it may also still show `AWSPENDING`, which is normal), and the original is `AWSPREVIOUS`.
 
 Read the four steps in the function's log:
 
@@ -119,7 +119,7 @@ aws secretsmanager update-secret-version-stage --secret-id $SECRET_ARN --version
 [ "$(aws secretsmanager get-secret-value --secret-id $SECRET_ARN --query SecretString --output text)" = "$OLD" ] && echo "rolled back"
 ```
 
-Output: `rolled back`.
+Output: `rolled back`. If a rollback leaves `AWSPENDING` on a version that isn't `AWSCURRENT`, the next rotation fails with "A previous rotation isn't complete"; remove the label first with `update-secret-version-stage --version-stage AWSPENDING --remove-from-version-id <id>`.
 
 In the console, open **Secrets Manager**, `scs-lab/partner-api-key`, the **Rotation** tab: rotation is **Enabled**, with the schedule, the Lambda function and the last and next rotation dates. For Amazon RDS, Aurora, Redshift and DocumentDB, **managed rotation** and AWS-provided rotation functions do the same without your own code.
 

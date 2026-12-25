@@ -48,7 +48,7 @@ How it works:
 
 - The **trust policy** allows `sts:TagSession`, so the caller can attach tags when assuming the role. The conditions accept only the tag key `project`, with the values `alpha` or `beta`.
 - The **permissions policy** allows reading a parameter only when the parameter's `project` tag **equals** the session's `project` tag. `${aws:PrincipalTag/project}` is a policy variable, filled in for each request.
-- The **deny** stops developers from changing tags. Otherwise they could retag another project's parameter and give themselves access. Protecting the tags is essential for ABAC.
+- The **deny** stops developers from changing tags. This role has no tagging permission anyway, but if it ever gets broader write permissions (for example from a managed policy), a developer could retag another project's parameter and give themselves access. The explicit deny protects the tags whatever else is attached. Protecting the tags is essential for ABAC.
 
 In a company, the `project` tag usually comes from the identity provider: IAM Identity Center or SAML passes it as a session tag when the person signs in, so nobody chooses their own.
 
@@ -56,8 +56,10 @@ In a company, the `project` tag usually comes from the identity provider: IAM Id
 
 ```bash
 as_project() {
-  read AK SK ST <<< $(aws sts assume-role --role-arn $ROLE_ARN --role-session-name dev-$1 \
-    --tags Key=project,Value=$1 --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text)
+  creds=$(aws sts assume-role --role-arn $ROLE_ARN --role-session-name dev-$1 \
+    --tags Key=project,Value=$1 --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text) \
+    || { echo "assume-role failed for project $1"; return 1; }
+  read AK SK ST <<< "$creds"
   AWS_ACCESS_KEY_ID=$AK AWS_SECRET_ACCESS_KEY=$SK AWS_SESSION_TOKEN=$ST "${@:2}"
 }
 as_project alpha aws ssm get-parameter --name /scs-lab/alpha/db-host --query Parameter.Value --output text
@@ -66,7 +68,7 @@ as_project alpha aws ssm add-tags-to-resource --resource-type Parameter --resour
   --tags Key=project,Value=alpha
 ```
 
-`as_project` assumes the role with a session tag and runs one command with those credentials only; your own shell keeps your admin identity. The results:
+`as_project` assumes the role with a session tag and runs one command with those credentials only; your own shell keeps your admin identity. If `assume-role` fails, the function stops instead of running the command: otherwise the CLI would quietly fall back to your admin credentials, and every test would seem to pass. The results:
 
 1. `alpha-db.internal.example`: the tags match.
 2. `AccessDeniedException ... is not authorized to perform: ssm:GetParameter on resource: ...beta/db-host`: the tags don't match.
@@ -79,7 +81,7 @@ as_project beta aws ssm get-parameter --name /scs-lab/beta/db-host --query Param
 as_project gamma aws ssm get-parameter --name /scs-lab/beta/db-host --query Parameter.Value --output text
 ```
 
-Beta reads its own parameter. `gamma` can't even assume the role: the trust policy only accepts `alpha` and `beta`, so the `assume-role` call fails with `AccessDenied`.
+Beta reads its own parameter. `gamma` can't even assume the role: the trust policy only accepts `alpha` and `beta`, so the `assume-role` call fails with `AccessDenied`, and the function prints `assume-role failed for project gamma` and doesn't run the command.
 
 ## Part 4: A new resource, no policy change
 
