@@ -1,0 +1,116 @@
+{
+  "section": "Packaging manifests: Helm, Kustomize, OCI and plugins",
+  "title": "Packaging manifests: Helm, Kustomize, OCI and plugins: Section Quiz",
+  "questions": [
+    {
+      "question": "How does Argo CD deploy a Helm chart?",
+      "options": [
+        "It renders the chart with helm template and applies the output",
+        "It runs helm install and keeps a Helm release in the cluster",
+        "It asks the chart's maintainer to publish plain YAML first",
+        "It converts the chart into a Kustomize overlay before every sync"
+      ],
+      "correct_index": 0,
+      "explanation": "Argo CD renders charts with helm template and applies the result like any other manifests, so helm list shows no release. Helm hooks are mapped to Argo CD hooks."
+    },
+    {
+      "question": "A value set with argocd app set -p differs from the value in valuesObject. Which wins, and why is that a problem?",
+      "options": [
+        "The parameter wins, and it lives only in the cluster, not in Git",
+        "Neither: Argo CD refuses to sync until you pick one of the two",
+        "valuesObject wins, so the CLI change is silently ignored on the next sync",
+        "The chart's default wins, because overrides only apply to Kustomize"
+      ],
+      "correct_index": 0,
+      "explanation": "Parameters are applied on top of values, so the override wins, but it's stored only in the Application object. Nobody reading Git sees it, and recreating the app from Git drops it."
+    },
+    {
+      "question": "A dev overlay must run image tag 7.1.0 while the base says 7.0.0. What is the cleanest way?",
+      "options": [
+        "Copy the whole Deployment into the overlay and edit the tag there",
+        "Use the overlay's images field to set newTag: 7.1.0",
+        "Set the tag with argocd app set after every sync of the dev app",
+        "Change the base to 7.1.0 and patch staging and prod back down to 7.0.0"
+      ],
+      "correct_index": 1,
+      "explanation": "Kustomize's images field changes an image's name or tag without touching the base. Copying whole files defeats the point of overlays and makes them drift."
+    },
+    {
+      "question": "Why do parameter overrides break the source of truth?",
+      "options": [
+        "They make Helm charts fail validation against the values schema on every sync",
+        "They are stored in the Application, so Git no longer describes what runs",
+        "They delete the values file from the repository",
+        "They force every sync to be manual from then on"
+      ],
+      "correct_index": 1,
+      "explanation": "An override changes what's deployed without any commit, so Git and the cluster tell different stories. Put lasting values in Git instead."
+    },
+    {
+      "question": "When does an Application with multiple sources make most sense?",
+      "options": [
+        "When Kustomize and plain YAML live in the same folder",
+        "When you want two clusters to receive the same application",
+        "When one source has grown too big for a single Git repository to hold comfortably",
+        "When a chart from someone else's registry needs values from your repository"
+      ],
+      "correct_index": 3,
+      "explanation": "The common case is a third-party chart combined with values you own. A second cluster needs a second Application or an ApplicationSet, not a second source."
+    },
+    {
+      "question": "In a multi-source app, what does $values/envs/prod.yaml mean?",
+      "options": [
+        "A file named $values in the folder envs, read from the chart itself",
+        "A Helm parameter that points at the production cluster's values",
+        "The file envs/prod.yaml in the source whose ref is values",
+        "An environment variable called values set on the repo server"
+      ],
+      "correct_index": 2,
+      "explanation": "A source with ref: values gives the other sources a name to read files from. $values/envs/prod.yaml is the path envs/prod.yaml in that source."
+    },
+    {
+      "question": "What changed for OCI artifacts in Argo CD 3.1?",
+      "options": [
+        "OCI registries can no longer hold Helm charts at all",
+        "Argo CD can pull manifests from any OCI artifact as a source",
+        "OCI sources need a Config Management Plugin to work",
+        "Every application must now be packaged and stored in an OCI registry first"
+      ],
+      "correct_index": 1,
+      "explanation": "Since 3.1, an OCI artifact in a registry can be an application source in its own right, alongside the older support for Helm charts stored in OCI registries."
+    },
+    {
+      "question": "Twenty applications read from private repositories in the same GitHub organisation. How do you avoid twenty sets of credentials?",
+      "options": [
+        "Use a credential template Secret matching the organisation's URL prefix",
+        "Store one shared token in argocd-cm under the repositories key for all of them",
+        "Put the token in each Application's spec",
+        "Make every repository public for the duration of the sync"
+      ],
+      "correct_index": 0,
+      "explanation": "A Secret labelled as a repository credential template applies to every repository URL that starts with its prefix. Tokens never belong in Application specs, and since 3.0 repositories are configured only through Secrets."
+    },
+    {
+      "question": "What is a Config Management Plugin, and where does it run?",
+      "options": [
+        "A UI extension that runs in the browser",
+        "A controller that patches resources after every sync, run on each node",
+        "A tool that renders manifests, run as a sidecar of the repo server",
+        "A Helm chart that installs extra Argo CD components in every cluster"
+      ],
+      "correct_index": 2,
+      "explanation": "A CMP renders manifests with a tool Argo CD doesn't support natively. It runs as a sidecar container next to the repo server and returns plain YAML."
+    },
+    {
+      "question": "Why might a team commit rendered manifests instead of writing a plugin?",
+      "options": [
+        "Argo CD can't read templates that live in Git",
+        "Rendered YAML is shorter than templates",
+        "Plugins are not allowed to run in production clusters by Argo CD's default policy",
+        "Reviewers see the real output, and there's no plugin to run"
+      ],
+      "correct_index": 3,
+      "explanation": "Rendering in CI and committing the YAML means pull requests show the exact change, and Argo CD only syncs plain files, with no extra code running in the repo server."
+    }
+  ]
+}

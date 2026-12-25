@@ -1,0 +1,428 @@
+{
+  "course_slug": "gitops-with-argo-cd",
+  "course_url": "https://webmagicinformatica.com/courses/gitops-with-argo-cd",
+  "lesson_title": "Sync windows and change control in production",
+  "course_title": "GitOps with Argo CD",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Sync windows and change control in production | GitOps with Argo CD",
+    "description": "How Argo CD sync windows on an AppProject allow or deny syncs on a cron schedule, why deny wins over allow, and how manualSync lets an operator ship a hotfix during a freeze. Also covers what windows do not stop, and how branch protection, reviews and CODEOWNERS make the pull request your change record.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/gitops-with-argo-cd\n\nBrand: WebMagic Informatica\n\n#GitOps #ArgoCD #Kubernetes #WebMagicInformatica",
+    "tags": [
+      "Argo CD sync windows",
+      "AppProject syncWindows",
+      "change freeze Kubernetes",
+      "Argo CD manual sync",
+      "GitOps change control",
+      "CODEOWNERS",
+      "Argo CD",
+      "GitOps",
+      "Kubernetes",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "gitops-sync-windows",
+    "title": "Sync windows and change control in production",
+    "subtitle": "When Argo CD may apply a change, and who approved it",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "It's three in the morning. A developer merges a small change to production, automated sync applies it at once, and nobody on call knows until the alerts start."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your organisation allows production changes only in a Tuesday change slot, and none during the end-of-year freeze. Git reviews decide what may change. Sync windows decide when Argo CD may apply it."
+      },
+      {
+        "id": "w1",
+        "scene": "what",
+        "emo": "calm",
+        "text": "A sync window is like a loading dock's opening hours. Deliveries are accepted only while the door is open. Windows are defined on an AppProject."
+      },
+      {
+        "id": "w2",
+        "scene": "what",
+        "emo": "calm",
+        "text": "Each window is either an allow window, which opens the door for a while, or a deny window, which keeps it shut for a while."
+      },
+      {
+        "id": "w3",
+        "scene": "what",
+        "emo": "calm",
+        "text": "It opens on a cron schedule, stays open for a duration such as three hours, and uses a time zone you set. Without one, the schedule is read in UTC."
+      },
+      {
+        "id": "w4",
+        "scene": "what",
+        "emo": "calm",
+        "text": "And it applies to chosen applications, namespaces or clusters, by name or by pattern, such as every app ending in prod."
+      },
+      {
+        "id": "y1",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "Here's a project with two windows. The allow window opens every Tuesday at nine, for three hours, for production apps. That's the weekly change slot."
+      },
+      {
+        "id": "y2",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "The deny window starts on the twentieth of December and lasts two weeks: the end-of-year freeze, for every application."
+      },
+      {
+        "id": "y2b",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "Both windows set the time zone, so nine o'clock means nine in London, and the slot doesn't move when the clocks change."
+      },
+      {
+        "id": "y3",
+        "scene": "yaml",
+        "emo": "calm",
+        "text": "Notice manual sync set to true on the freeze. Automated sync waits, but an operator can still sync a hotfix by hand."
+      },
+      {
+        "id": "r1",
+        "scene": "rules",
+        "emo": "calm",
+        "text": "If no windows match an application, it can sync at any time."
+      },
+      {
+        "id": "r2",
+        "scene": "rules",
+        "emo": "calm",
+        "text": "Once an allow window matches it, it can sync only while one of those windows is open. Every other hour is closed."
+      },
+      {
+        "id": "r3",
+        "scene": "rules",
+        "emo": "calm",
+        "text": "When an allow and a deny window are both active, deny wins and syncs are blocked."
+      },
+      {
+        "id": "r3b",
+        "scene": "rules",
+        "emo": "calm",
+        "text": "So be careful with your first allow window. Adding it quietly closes every hour it doesn't cover, for every application it matches."
+      },
+      {
+        "id": "r4",
+        "scene": "rules",
+        "emo": "calm",
+        "text": "And a window blocks syncs, not comparison. Argo CD still fetches Git, and the app still shows out of sync when something changes. When the window closes, automated sync applies what Git says then."
+      },
+      {
+        "id": "x1",
+        "scene": "week",
+        "emo": "calm",
+        "text": "Here's the worked example. On Monday night, a developer merges a change to the shop production overlay. Argo CD shows shop prod as out of sync, but holds it."
+      },
+      {
+        "id": "x2",
+        "scene": "week",
+        "emo": "calm",
+        "text": "On Tuesday at nine, the allow window opens and automated sync applies the change while the team is at work."
+      },
+      {
+        "id": "x3",
+        "scene": "week",
+        "emo": "calm",
+        "text": "During the December freeze, a security fix is approved. An operator syncs shop prod by hand, which manual sync allows, and the pull request records who approved it."
+      },
+      {
+        "id": "x3b",
+        "scene": "week",
+        "emo": "calm",
+        "text": "Meanwhile, the development and staging apps sit outside these windows, so the team keeps testing all through the freeze."
+      },
+      {
+        "id": "x4",
+        "scene": "week",
+        "emo": "calm",
+        "text": "You can check all of this with argocd proj windows list, which shows each window and whether it's active right now.",
+        "say": "You can check all of this with argo C D proj windows list, which shows each window and whether it's active right now."
+      },
+      {
+        "id": "g1",
+        "scene": "git",
+        "emo": "calm",
+        "text": "Sync windows only control timing. Approval lives in Git, where everyone can see it."
+      },
+      {
+        "id": "g2",
+        "scene": "git",
+        "emo": "calm",
+        "text": "Branch protection means changes arrive only through pull requests, with required checks and reviews."
+      },
+      {
+        "id": "g3",
+        "scene": "git",
+        "emo": "calm",
+        "text": "CODEOWNERS makes the production approvers review any change under the production folders."
+      },
+      {
+        "id": "g4",
+        "scene": "git",
+        "emo": "calm",
+        "text": "And the pull request becomes the change record: who asked, who approved, and when it merged. Link it from your change ticket. Argo CD 3.7, in release candidate, also adds metrics for sync windows."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. During a deny window, someone merges a change for a production app. What does Argo CD do?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The answer is B. Windows block syncs, not comparison, so the app shows out of sync and the change waits. It goes out when the window closes, unless someone reverts it."
+      },
+      {
+        "id": "p1",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "To recap. Sync windows live on the AppProject, as allow or deny, with a schedule, a duration and a time zone."
+      },
+      {
+        "id": "p2",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "Deny wins over allow, and manual sync lets an operator ship a hotfix during a freeze. Drift is still detected the whole time."
+      },
+      {
+        "id": "p3",
+        "scene": "recap",
+        "emo": "warm",
+        "text": "And Git change control, with protected branches, reviews and CODEOWNERS, decides what may change."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try writing down your team's real change rules, then express them as one allow window and one deny window on a test project."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Sync windows and change control in production",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "what",
+        "template": "bullets",
+        "title": "What a sync window is",
+        "items": [
+          "Defined on an **AppProject**",
+          "**allow** or **deny**",
+          "Cron **schedule**, duration, time zone",
+          "For chosen **applications**, namespaces, clusters"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "AppProject",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "allow",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "schedule",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "applications",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "yaml",
+        "template": "code",
+        "title": "A change slot and a freeze",
+        "items": [
+          "Tuesdays 09:00, **three hours**",
+          "Freeze from 20 December, **two weeks**",
+          "`manualSync`: hotfixes by hand"
+        ],
+        "code": "syncWindows:\n  - kind: allow\n    schedule: \"0 9 * * 2\"\n    duration: 3h\n    timeZone: Europe/London\n    applications: [\"*-prod\"]\n\n  - kind: deny\n    schedule: \"0 0 20 12 *\"\n    duration: 336h\n    timeZone: Europe/London\n    applications: [\"*\"]\n    manualSync: true",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "y1",
+            "keyword": "allow",
+            "action": "show"
+          },
+          {
+            "line": "y2",
+            "keyword": "deny",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "rules",
+        "template": "bullets",
+        "title": "The rules",
+        "items": [
+          "No windows: sync **any time**",
+          "Allow windows: only while **open**",
+          "**Deny wins** over allow",
+          "Drift is still **detected**"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "any",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "open",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "deny",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "fetches",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "week",
+        "template": "diagram",
+        "title": "One week in production",
+        "items": [
+          "Monday night merge -> shop-prod: OutOfSync, held",
+          "Tuesday 9am allow window -> shop-prod: auto sync",
+          "Freeze hotfix -> Manual sync: allowed"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "merges",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "Tuesday",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "freeze",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "git",
+        "template": "compare",
+        "title": "Timing and approval",
+        "items": [
+          "Sync windows | Git change control",
+          "Decide **when** | Decide **what**",
+          "On the AppProject | Branch protection, reviews",
+          "Freeze, change slot | **CODEOWNERS** for prod folders",
+          "Held syncs | The **pull request** is the record"
+        ],
+        "cues": [
+          {
+            "line": "g1",
+            "keyword": "timing",
+            "action": "show"
+          },
+          {
+            "line": "g2",
+            "keyword": "Branch",
+            "action": "show"
+          },
+          {
+            "line": "g3",
+            "keyword": "CODEOWNERS",
+            "action": "show"
+          },
+          {
+            "line": "g4",
+            "keyword": "record",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "During a deny window, someone merges a change. What does Argo CD do?",
+        "items": [
+          "Rejects the commit in Git",
+          "Shows OutOfSync and waits",
+          "Syncs it, then rolls back",
+          "Deletes the application"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "B",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Windows on the **AppProject**: allow or deny",
+          "**Deny wins**; manualSync for hotfixes",
+          "Drift is still **detected**",
+          "Git reviews and **CODEOWNERS** decide what"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "AppProject",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "Deny",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "CODEOWNERS",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

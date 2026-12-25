@@ -1,0 +1,116 @@
+{
+  "section": "Syncing: policies, options, order and drift",
+  "title": "Syncing: policies, options, order and drift: Section Quiz",
+  "questions": [
+    {
+      "question": "Automated sync is on, but prune and selfHeal are off. Someone deletes a Deployment by hand. What happens?",
+      "options": [
+        "The app stays OutOfSync until a new commit or a manual sync",
+        "Argo CD recreates it straight away, because automated sync watches the cluster",
+        "Argo CD deletes the rest of the application's resources too",
+        "Argo CD removes the Deployment from Git to match the cluster"
+      ],
+      "correct_index": 0,
+      "explanation": "Automated sync on its own reacts to new commits. Without selfHeal, a change made in the cluster just shows as OutOfSync; it's fixed by the next sync."
+    },
+    {
+      "question": "What is the difference between prune and selfHeal?",
+      "options": [
+        "prune removes old ReplicaSets and pods; selfHeal restarts any pod that crashes",
+        "prune rewrites Git history; selfHeal repairs a corrupted repository",
+        "prune deletes what left Git; selfHeal undoes changes in the cluster",
+        "They are two names for the same setting in different Argo CD versions"
+      ],
+      "correct_index": 2,
+      "explanation": "prune lets automated sync delete resources that are no longer in Git. selfHeal makes Argo CD sync again when the live cluster drifts from Git."
+    },
+    {
+      "question": "A CRD and the custom resources that use it are in the same app, and the first sync fails because the kind isn't known yet. Which sync option helps?",
+      "options": [
+        "PruneLast=true, so old resources are removed at the very end",
+        "Replace=true, so the CRD is replaced instead of being applied",
+        "CreateNamespace=true, so the namespace exists before the CRD",
+        "SkipDryRunOnMissingResource=true"
+      ],
+      "correct_index": 3,
+      "explanation": "SkipDryRunOnMissingResource=true lets Argo CD skip the dry run for resources whose kind doesn't exist yet, so the CRD can be created in the same sync. Sync waves can also put the CRD first."
+    },
+    {
+      "question": "In which order does Argo CD run sync phases?",
+      "options": [
+        "PreSync, then PostSync, then Sync",
+        "PreSync, then Sync, then PostSync",
+        "PostSync, then Sync, then PreSync",
+        "Sync, then PreSync, then PostSync"
+      ],
+      "correct_index": 1,
+      "explanation": "PreSync hooks run first, then the Sync phase with the normal resources and Sync hooks, then PostSync hooks once everything is healthy. SyncFail hooks run only if the sync fails."
+    },
+    {
+      "question": "Resources have sync waves -1, 0 and 2. What does Argo CD do?",
+      "options": [
+        "Applies wave 0 only, because negative waves and gaps are invalid",
+        "Applies the highest wave first and the lowest wave last",
+        "Applies them all at once, since waves only change the order shown in the UI",
+        "Wave -1, then 0, then 2, each waiting for the one before to be healthy"
+      ],
+      "correct_index": 3,
+      "explanation": "Within a phase, lower waves go first, and Argo CD waits for each wave to be applied and healthy before starting the next. Negative waves are allowed and common for namespaces and CRDs."
+    },
+    {
+      "question": "A migration Job runs on every sync. Which hook delete policy removes successful runs but keeps a failed one for debugging?",
+      "options": [
+        "HookFailed only, so failed runs are removed straight away",
+        "HookSucceeded with BeforeHookCreation",
+        "No policy at all, so every Job from every sync is kept",
+        "BeforeHookCreation only, so nothing is ever cleaned up"
+      ],
+      "correct_index": 1,
+      "explanation": "HookSucceeded deletes the Job when it succeeds, and BeforeHookCreation removes a leftover Job before the next run creates a new one. A failed Job stays until then, so you can read its logs."
+    },
+    {
+      "question": "A Horizontal Pod Autoscaler changes a Deployment's replicas, and the app stays OutOfSync. What fits best?",
+      "options": [
+        "Ignore /spec/replicas, or leave replicas out of Git",
+        "Turn on selfHeal so Argo CD resets the replicas every time",
+        "Turn off automated sync for the app so the autoscaler always wins",
+        "Delete the autoscaler and set the replica count in Git instead"
+      ],
+      "correct_index": 0,
+      "explanation": "When another controller owns a field, tell Argo CD to ignore it, or leave the field out of Git. selfHeal would fight the autoscaler instead."
+    },
+    {
+      "question": "Argo CD notices new commits only every few minutes. How do you make it react at once?",
+      "options": [
+        "Add a webhook from the Git provider",
+        "Restart the repo server so it polls Git more often than before",
+        "Give the application a sync wave of -1 so it goes first",
+        "Turn on prune so new commits are applied straight away"
+      ],
+      "correct_index": 0,
+      "explanation": "By default Argo CD polls Git about every three minutes. A webhook from GitHub or GitLab tells it about a push straight away."
+    },
+    {
+      "question": "How does Argo CD 3.x know which application a resource belongs to?",
+      "options": [
+        "From the name prefix Argo CD adds to every resource it creates",
+        "From an annotation it adds to the resource",
+        "From the namespace the resource was created in",
+        "From a list of resources kept only in Redis"
+      ],
+      "correct_index": 1,
+      "explanation": "Since 3.0 the default is annotation tracking: Argo CD writes an annotation naming the app on each resource it manages. That's also how a new Application with the same name can adopt running resources."
+    },
+    {
+      "question": "What happens when you delete an Application that has the resources finalizer, and one that doesn't?",
+      "options": [
+        "With it, nothing can ever be deleted; without it, the namespace goes too",
+        "Neither deletes resources; only kubectl delete can remove them",
+        "With it, resources go too; without it, they keep running",
+        "Both delete all of their resources and their namespaces"
+      ],
+      "correct_index": 2,
+      "explanation": "resources-finalizer.argocd.argoproj.io makes Argo CD delete the app's resources before the Application goes. Without the finalizer, only the Application object is removed, which is useful for handing apps over."
+    }
+  ]
+}

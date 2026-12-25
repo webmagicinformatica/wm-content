@@ -1,0 +1,116 @@
+{
+  "section": "Many clusters and Argo CD at scale",
+  "title": "Many clusters and Argo CD at scale: Section Quiz",
+  "questions": [
+    {
+      "question": "What is the main risk of one hub Argo CD managing every cluster?",
+      "options": [
+        "It needs a separate license for each spoke cluster",
+        "Spoke clusters must all run exactly the same Kubernetes version as the hub cluster",
+        "It's a single point of failure that holds every cluster's credentials",
+        "It can't show applications from more than one cluster"
+      ],
+      "correct_index": 2,
+      "explanation": "A hub is simple to run and gives one view, but if it's down nothing syncs, and if it's compromised every cluster is. One Argo CD per cluster isolates them at the cost of more installations."
+    },
+    {
+      "question": "What does a cluster Secret hold, and how should it reach Git?",
+      "options": [
+        "Address, credentials and labels; committed sealed or as an ExternalSecret",
+        "A list of every application deployed to that cluster, committed in plain YAML",
+        "The cluster's name only, committed in plain YAML",
+        "The cluster's kubeconfig, committed as a plain file"
+      ],
+      "correct_index": 0,
+      "explanation": "A Secret labelled argocd.argoproj.io/secret-type: cluster stores the API address, credentials and labels. Because it holds credentials, never commit it in plain form."
+    },
+    {
+      "question": "An ApplicationSet should deploy to every production cluster, including ones added later. What do you use?",
+      "options": [
+        "A list generator that names each production cluster",
+        "A cluster generator selecting clusters labelled env=prod",
+        "A Git directory generator with one folder per cluster",
+        "A separate Application for every cluster, added by hand each time"
+      ],
+      "correct_index": 1,
+      "explanation": "The cluster generator selects registered clusters by label. Add a new cluster Secret with env=prod and every ApplicationSet selecting production deploys to it automatically."
+    },
+    {
+      "question": "What does the Argo CD Agent change about network direction?",
+      "options": [
+        "The hub must now reach every workload cluster's API server directly",
+        "Git pushes changes straight into each cluster",
+        "Every cluster must share one flat network with the hub",
+        "Agents in the workload clusters connect out to the principal"
+      ],
+      "correct_index": 3,
+      "explanation": "With the Agent, each workload cluster runs an agent that connects out to the principal, so the hub needs no inbound access or API credentials for those clusters."
+    },
+    {
+      "question": "In the Argo CD Agent's autonomous mode, where are applications defined?",
+      "options": [
+        "In the agent's own ConfigMap, typed in by an operator on each cluster",
+        "Nowhere: autonomous mode only syncs cluster settings",
+        "On the control plane, which pushes them to every agent",
+        "On the workload cluster, with the control plane showing status"
+      ],
+      "correct_index": 3,
+      "explanation": "In managed mode the control plane defines apps and pushes them to agents. In autonomous mode the workload cluster defines its own apps from Git, and the control plane only shows them."
+    },
+    {
+      "question": "What does the HA install add?",
+      "options": [
+        "Support for managing clusters that have no worker nodes, using only the control plane",
+        "Several API and repo server replicas, Redis HA, and a shardable controller",
+        "Automatic backups of every application to an object store",
+        "A second Argo CD UI in another namespace for the same cluster"
+      ],
+      "correct_index": 1,
+      "explanation": "The HA manifests run several API server and repo server replicas, Redis with Sentinel, and the controller as a StatefulSet that can be sharded. They need several nodes."
+    },
+    {
+      "question": "Controller sharding helps least in which situation?",
+      "options": [
+        "One cluster that holds nearly all of the applications",
+        "Many small clusters added one by one over time",
+        "A hub with two equally busy production clusters",
+        "Twenty clusters with about the same number of apps each"
+      ],
+      "correct_index": 0,
+      "explanation": "Sharding splits work by cluster. If one cluster holds most apps, one shard still does most of the work."
+    },
+    {
+      "question": "What do status processors and operation processors do?",
+      "options": [
+        "Status processors compare apps with Git; operation processors run syncs",
+        "Status processors run syncs, and operation processors compare each app with Git",
+        "Both render Helm charts inside the repo server",
+        "Status processors send notifications; operation processors write logs"
+      ],
+      "correct_index": 0,
+      "explanation": "Inside the controller, status processors handle comparisons and operation processors handle syncs. The HA documentation's example for about 1,000 apps is 50 and 25, a starting point to tune from."
+    },
+    {
+      "question": "In a monorepo, every push makes Argo CD refresh hundreds of apps. What helps most?",
+      "options": [
+        "Turn off the Redis cache",
+        "Lower the number of repo server replicas so fewer renders run at the same time",
+        "Add the manifest-generate-paths annotation and use webhooks",
+        "Move every application into one project"
+      ],
+      "correct_index": 2,
+      "explanation": "With manifest-generate-paths, only apps whose paths changed are refreshed, and webhooks replace polling. More repo server replicas and a parallelism limit help with the renders that remain."
+    },
+    {
+      "question": "Why exclude resource kinds Argo CD doesn't manage?",
+      "options": [
+        "It's required before you can use ApplicationSets",
+        "The controller watches less, saving memory and CPU",
+        "It makes those resources invisible to kubectl and to the Kubernetes API",
+        "Excluded kinds are deleted from the cluster"
+      ],
+      "correct_index": 1,
+      "explanation": "The controller caches every kind it watches in every cluster. Resource exclusions and ignoreResourceUpdates cut that work; since 3.0 a default list already excludes high-churn kinds."
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "section": "Many applications: app of apps and ApplicationSets",
+  "title": "Many applications: app of apps and ApplicationSets: Section Quiz",
+  "questions": [
+    {
+      "question": "What problem does the app of apps pattern solve?",
+      "options": [
+        "It lets two Argo CD instances share a cluster",
+        "Argo CD can only manage one application per cluster unless the pattern is used",
+        "Someone would otherwise apply every Application by hand",
+        "Applications can't use Helm charts without it"
+      ],
+      "correct_index": 2,
+      "explanation": "One root Application points at a folder of Application manifests, so adding or removing an app is a commit and nobody runs kubectl apply for each one."
+    },
+    {
+      "question": "You want one Application per folder under apps/*. Which generator fits?",
+      "options": [
+        "The pull request generator, with one pull request per folder",
+        "The Git directory generator",
+        "The cluster generator, with one cluster per folder",
+        "The list generator, with one element per folder typed by hand"
+      ],
+      "correct_index": 1,
+      "explanation": "The Git directory generator makes one parameter set per folder matching a path pattern, so a new folder becomes a new Application without editing the ApplicationSet."
+    },
+    {
+      "question": "Every app must go to every cluster labelled env=prod. How do you combine generators?",
+      "options": [
+        "Two ApplicationSets that each generate half of the apps",
+        "One Application with two destinations",
+        "A list generator that repeats every app for every cluster",
+        "A matrix of a Git generator and a cluster generator"
+      ],
+      "correct_index": 3,
+      "explanation": "The matrix generator combines two generators, producing every pair: each app folder for each matching cluster."
+    },
+    {
+      "question": "Why add goTemplateOptions: [\"missingkey=error\"]?",
+      "options": [
+        "It makes templates render faster",
+        "A misspelt parameter fails instead of becoming an empty string",
+        "It enables the pull request generator",
+        "It stops the ApplicationSet from ever deleting the applications it generated"
+      ],
+      "correct_index": 1,
+      "explanation": "Without it, a typo such as {{ .path.basnme }} quietly renders an empty value, which can produce broken names. With it, the ApplicationSet reports an error."
+    },
+    {
+      "question": "Every environment except prod needs automated sync. What does the job?",
+      "options": [
+        "A templatePatch with an if block around the sync policy",
+        "missingkey=error in the template options",
+        "A second ApplicationSet for prod only",
+        "A sync wave on the prod Application so it always syncs last and by hand"
+      ],
+      "correct_index": 0,
+      "explanation": "A template must produce the same fields for every element. A templatePatch is rendered per element and merged in, so it can add automated sync only when the environment isn't prod."
+    },
+    {
+      "question": "What does the pull request generator do when a pull request is merged?",
+      "options": [
+        "It stops generating that Application, so the preview goes away",
+        "It keeps the preview until someone deletes it by hand",
+        "It promotes the preview to production",
+        "It reopens the pull request so that the preview environment stays available"
+      ],
+      "correct_index": 0,
+      "explanation": "The generator lists open pull requests. Once one is merged or closed, its parameters disappear, and the ApplicationSet removes the matching preview Application."
+    },
+    {
+      "question": "A renamed folder must never delete a production app. Which setting protects you most directly?",
+      "options": [
+        "applicationsSync: create-update",
+        "A templatePatch for prod",
+        "requeueAfterSeconds: 60",
+        "goTemplate: true, so names are checked"
+      ],
+      "correct_index": 0,
+      "explanation": "With create-update, the controller creates and updates Applications but never deletes them, so a vanished folder leaves the app in place. preserveResourcesOnDeletion is the other safety net: it keeps the workloads even if an Application is deleted."
+    },
+    {
+      "question": "What does a progressive sync (RollingSync) do?",
+      "options": [
+        "It syncs only the resources that changed in each generated app, one at a time",
+        "It syncs every generated app at the same moment",
+        "It updates generated apps in labelled steps, each waiting for health",
+        "It splits traffic between two versions of one app"
+      ],
+      "correct_index": 2,
+      "explanation": "RollingSync groups generated Applications by label, for example dev, then staging, then prod, and moves to the next step only when the previous one is healthy. Traffic splitting is Argo Rollouts' job."
+    },
+    {
+      "question": "What is the smallest sensible bootstrap for a new cluster?",
+      "options": [
+        "A script that installs every add-on and app with kubectl",
+        "Install Argo CD, then apply one root Application",
+        "Copy etcd from the old cluster",
+        "Ask each team to apply their own Applications"
+      ],
+      "correct_index": 1,
+      "explanation": "Install Argo CD once, apply the root app, and let Git provide everything else. A big bootstrap script means Git is no longer the record of what the cluster runs."
+    },
+    {
+      "question": "Argo CD manages its own installation through an Application. What needs care?",
+      "options": [
+        "It can only be upgraded by uninstalling the old version and installing the new one",
+        "Nothing: it works like any other app",
+        "It must use the pull request generator",
+        "Prune and deletion, since removing that app could remove Argo CD"
+      ],
+      "correct_index": 3,
+      "explanation": "If the Application that deploys Argo CD is pruned or deleted with cascade, it can take Argo CD down with it, so teams turn prune off for it and use server-side apply for its large CRDs."
+    }
+  ]
+}
