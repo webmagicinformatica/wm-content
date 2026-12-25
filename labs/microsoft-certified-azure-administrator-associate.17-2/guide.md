@@ -89,7 +89,7 @@ Order matters: disable replication first, then delete the resources.
 
 - **Enabling replication fails with a Mobility service or extension error (for example `151196`):** the VM has no outbound connectivity. Check it has the public IP from step 1 and is running, then retry from **Replicated items > ... > Repair** or enable replication again.
 - **Status stays at 0% for a long time:** initial replication of a small disk can still take up to an hour; check **Replication health** for errors.
-- **Replication fails because the kernel isn't supported:** Site Recovery supports specific kernel versions per distribution. Update the VM (`sudo apt-get update && sudo apt-get -y upgrade` needs outbound access, which it has) or check the support matrix, then retry.
+- **Replication fails because the kernel isn't supported:** Site Recovery supports specific kernel versions per distribution. Update the VM's packages with `az vm run-command invoke -g rg-az104-labs -n vm-dr --command-id RunShellScript --scripts "apt-get update && apt-get -y upgrade"`, restart it, or check the support matrix, then retry.
 - **The vault's resource group won't delete:** open the vault and select **Delete**: the portal lists what still blocks it (replicated items, replication policies, container mappings) and lets you remove them.
 - **West US isn't offered as a target:** choose any other region; the pair is only the default suggestion.
 - **The test failover VM fails to start because of a size:** pick another target VM size in the replicated item's **Compute** settings and run the test again.
