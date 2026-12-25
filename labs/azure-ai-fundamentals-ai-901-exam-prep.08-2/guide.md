@@ -2,7 +2,7 @@
 
 **Goal:** write a small Python app that turns text into an audio file with a neural voice, changes the voice and speed with SSML, then transcribes a recorded conversation back into text, using Azure Speech on your Foundry resource.
 
-**Where and cost:** your own Azure subscription: the Azure portal and Python in Azure Cloud Shell (Bash) in your browser. About 25 minutes. Azure Speech bills per character synthesised and per hour of audio transcribed: a few hundred characters and under a minute of audio cost a fraction of a cent.
+**Where and cost:** your own Azure subscription: the Azure portal and Python in Azure Cloud Shell (Bash) in your browser. About 25 minutes. Azure Speech bills per character synthesised and per hour of audio transcribed: a few hundred characters and about half a minute of audio cost about one US cent (a little more if you rerun).
 
 **Before you start:**
 
@@ -35,6 +35,7 @@ import azure.cognitiveservices.speech as speechsdk
 
 config = speechsdk.SpeechConfig(subscription=os.environ["SPEECH_KEY"], region=os.environ["SPEECH_REGION"])
 config.speech_synthesis_voice_name = "en-US-AvaMultilingualNeural"
+config.set_speech_synthesis_output_format(speechsdk.SpeechSynthesisOutputFormat.Riff16Khz16BitMonoPcm)
 out = speechsdk.audio.AudioOutputConfig(filename="hello.wav")
 synth = speechsdk.SpeechSynthesizer(speech_config=config, audio_config=out)
 
@@ -48,7 +49,7 @@ PY
 python3 speak.py
 ```
 
-Expected: `saved hello.wav (... bytes)`. To listen, select **Manage files** > **Download** in the Cloud Shell toolbar and enter `speech-app/hello.wav`.
+Expected: `saved hello.wav (... bytes)`. To listen, run `realpath hello.wav`, then select **Manage files** > **Download** in the Cloud Shell toolbar and paste the full path it printed (for example `/home/<you>/speech-app/hello.wav`).
 
 ## 4. Control the voice with SSML
 
@@ -73,7 +74,7 @@ PY
 python3 ssml.py
 ```
 
-Expected: `ResultReason.SynthesizingAudioCompleted`. Download `speech-app/ssml.wav`: a different voice spells out "B 4 2", pauses, then speaks the last sentence more slowly. SSML (Speech Synthesis Markup Language) controls voice, pauses, speed, pitch and pronunciation.
+Expected: `ResultReason.SynthesizingAudioCompleted`. Download `ssml.wav` the same way (its full path from `realpath ssml.wav`): a different voice spells out "B 4 2", pauses, then speaks the last sentence more slowly. SSML (Speech Synthesis Markup Language) controls voice, pauses, speed, pitch and pronunciation.
 
 ## 5. Speech to text from a recording
 
@@ -127,4 +128,4 @@ Nothing new was created in Azure: Speech runs on your Foundry resource. If you'v
 - **`CANCELED` with `AuthenticationFailure` or `401`:** the key or region is wrong. Check `echo $SPEECH_REGION` against the **Keys and Endpoint** page and paste the key again.
 - **The voice isn't found:** voice names change; pick one from the Speech **Voice gallery** in the Foundry portal and set `speech_synthesis_voice_name`.
 - **`curl` saves a tiny file:** the sample address moved; use any short WAV file (16 kHz mono works best) and pass its name to `listen.py`.
-- **Import error mentioning `libssl` or `libasound`:** use Cloud Shell as described (it has the libraries), or follow the Speech SDK install page for your own computer.
+- **Import error mentioning `libssl` or `libasound`:** file input and output don't need audio libraries, and Cloud Shell has OpenSSL; on your own computer, follow the Speech SDK install page.

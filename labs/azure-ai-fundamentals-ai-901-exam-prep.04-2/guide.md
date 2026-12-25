@@ -19,9 +19,10 @@ cd ~/chat-client && source .venv/bin/activate
 export PROJECT_ENDPOINT="https://<your-resource>.services.ai.azure.com/api/projects/<your-project>"
 export MODEL_DEPLOYMENT="gpt-5.4-mini"
 export EMBEDDING_DEPLOYMENT="text-embedding-3-small"
+export OPENAI_ENDPOINT="https://<your-resource>.openai.azure.com/openai/v1/"
 ```
 
-Use the project endpoint from your project's **Overview** page.
+Use the project endpoint from your project's home page, as in the chat client lab. `OPENAI_ENDPOINT` is your resource's Azure OpenAI endpoint (shown with the model deployment's details) followed by `/openai/v1/`. Embeddings use it because the project endpoint doesn't route embedding requests.
 
 ## 3. Count tokens and hit the output limit
 
@@ -55,11 +56,11 @@ Expected: input tokens grow with the text (the fixed instruction adds a constant
 ```bash
 cat > embed.py <<'PY'
 import os, math
-from azure.ai.projects import AIProjectClient
-from azure.identity import DefaultAzureCredential
+from openai import OpenAI
+from azure.identity import DefaultAzureCredential, get_bearer_token_provider
 
-project = AIProjectClient(endpoint=os.environ["PROJECT_ENDPOINT"], credential=DefaultAzureCredential())
-client = project.get_openai_client()
+client = OpenAI(base_url=os.environ["OPENAI_ENDPOINT"],
+                api_key=get_bearer_token_provider(DefaultAzureCredential(), "https://ai.azure.com/.default"))
 
 docs = ["How do I reset my password?",
         "My parcel hasn't arrived yet.",
@@ -82,7 +83,7 @@ PY
 python3 embed.py
 ```
 
-Expected: `dimensions: 1536` for text-embedding-3-small (3072 for the large model), then the password sentence ranked first even though it shares no words with "I forgot my login details", and the weather sentence last. Embeddings capture meaning, not exact words: that's why vector search finds relevant documents that keyword search would miss.
+Expected: `dimensions: 1536` for text-embedding-3-small (3072 for the large model), then the password sentence should rank first even though it shares no words with "I forgot my login details", and the weather sentence last. Embeddings capture meaning, not exact words: that's why vector search finds relevant documents that keyword search would miss.
 
 Try your own query, for example `query = "where is my delivery"`, and run it again.
 
@@ -97,7 +98,7 @@ In the Foundry portal, open **Models**, select the `text-embedding-3-small` depl
 
 ## Troubleshooting
 
-- **`DeploymentNotFound` or `404`:** the deployment name doesn't match; check it under **Models** and fix the `export` line.
+- **`DeploymentNotFound` or `404`:** the deployment name doesn't match (check it under **Models**), or for `embed.py` the `OPENAI_ENDPOINT` doesn't end in `/openai/v1/`. Fix the `export` line.
 - **`AttributeError: 'OpenAI' object has no attribute 'responses'`:** upgrade the packages with `pip install --upgrade openai "azure-ai-projects>=2.3.0"`.
 - **`401` or `403`:** your account needs a role such as **Azure AI User** on the Foundry project or resource; run `az login` again in Cloud Shell if the token expired.
 - **The incomplete call shows no text:** expected for reasoning models with a small limit; raise `max_output_tokens` to 300 and compare.

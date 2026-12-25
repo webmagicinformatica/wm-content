@@ -96,4 +96,4 @@ Clear the playground's **Instructions** if you'll use the deployment in other la
 
 - **The model refuses or a guardrail blocks a prompt:** that's the content filter from the guardrails lab working; note it and rephrase.
 - **The disclosure doesn't appear:** check that you applied the instructions and started a new chat.
-- **Answers differ every time:** that's normal sampling. Lower the temperature (if the model offers it) or run each prompt twice before drawing a conclusion.
+- **Answers differ every time:** that's normal sampling. Run each prompt two or three times before drawing a conclusion (gpt-5 models don't offer a temperature setting).

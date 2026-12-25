@@ -2,7 +2,7 @@
 
 **Goal:** reuse your `extract.py` app to analyse a recorded conversation with the `prebuilt-audioSearch` analyzer: get the transcript with speakers and times and a generated summary, then try a call-centre analyzer and compare what each one extracts.
 
-**Where and cost:** your own Azure subscription: Python in Azure Cloud Shell (Bash) in your browser. About 15 minutes. Content Understanding bills audio per minute of content plus the generative model tokens it uses for fields such as the summary: two runs on a half-minute recording cost a fraction of a cent.
+**Where and cost:** your own Azure subscription: Python in Azure Cloud Shell (Bash) in your browser. About 15 minutes. Content Understanding bills audio per minute of content plus the generative model tokens it uses for fields such as the summary: two runs on a half-minute recording cost under a cent.
 
 **Before you start:** you need the Content Understanding setup from the extraction labs (the Foundry resource with its default model deployments) and `~/extract/extract.py` from the lab on analysing a receipt from Python. If your Cloud Shell session lost the folder, repeat that lab's steps 1 to 3.
 
@@ -35,14 +35,14 @@ The transcript is extracted content (speech to text); the summary is a generated
 python3 extract.py prebuilt-callCenter
 ```
 
-Expected: the same transcript plus more fields, such as a summary, topics, the people mentioned or the sentiment of the call. The exact field names depend on the analyzer's current schema. Note which fields appear for each analyzer.
+Expected: the transcript with speakers labelled by role (`Agent` and `Customer`) instead of `Speaker 1` and `Speaker 2`, plus fields such as `Summary`, `Topics`, `Companies`, `People`, `Sentiment` and `Categories`. Note which fields appear for each analyzer. Role detection is a call-centre feature worth remembering for the exam.
 
 ## 4. Look at the raw result (optional)
 
 Add one line at the end of `extract.py` to see the full JSON, then run it again:
 
 ```bash
-echo 'import json; print(json.dumps(data, indent=1)[:3000])' >> extract.py
+echo 'import json; print(json.dumps(data, indent=1)[:8000])' >> extract.py
 python3 extract.py prebuilt-audioSearch
 ```
 
@@ -68,5 +68,5 @@ Nothing new was created in Azure. If you've finished the course labs, delete the
 
 - **`Analyzer not found` or `404`:** check the spelling (analyzer IDs are case-sensitive) and that your Content Understanding resource is in a region that supports it; the portal's **Content Understanding** page lists the analyzers you can use.
 - **An error about default model deployments:** the prebuilt analyzers need the defaults you set up in the extraction labs. In the Foundry portal, open **Content Understanding** settings and check the default model deployments.
-- **`401` or `403`:** your account needs a role such as **Cognitive Services User** on the Foundry resource, as in the receipt lab.
+- **`401` or `403`:** your account needs the role you assigned in the receipt lab on the Foundry resource.
 - **The download fails:** set `FILE_URL` to any public WAV or MP3 recording you can open in your browser.
