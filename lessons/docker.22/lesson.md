@@ -44,7 +44,7 @@ Alpine is excellent when everything you need supports it. Test your app on it ra
 
 ## Pin it, and keep it fresh
 
-A tag like `python:3.13-slim` moves as new patches are published. For repeatable builds, **pin the version and the digest**:
+A tag like `python:3.13-slim` moves as new patches are published. For repeatable builds, **pin the version and the digest**. The digest below is only an example: it was current in December 2026 and changes with every update of the tag.
 
 ```dockerfile
 FROM python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f

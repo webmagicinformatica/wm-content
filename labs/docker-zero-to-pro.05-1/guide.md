@@ -120,7 +120,7 @@
    docker build -t shop-api:05 api
    ```
 
-   The build ends with `naming to docker.io/library/shop-api:05`.
+   Near the end, the build output shows `naming to docker.io/library/shop-api:05 done`.
 
 ## 2. The default bridge has no names
 

@@ -39,7 +39,7 @@ services:
     volumes:
       - dbdata:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U shop -d shop"]
+      test: ["CMD-SHELL", "pg_isready -h localhost -U shop -d shop"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -92,7 +92,7 @@ Plain `depends_on: [api]` only controls **start order**: Compose starts `api` be
 | `service_healthy` | reports **healthy** from its healthcheck |
 | `service_completed_successfully` | has run and exited with code 0, such as a migration job |
 
-`service_healthy` needs a **healthcheck** on the dependency. For PostgreSQL, `pg_isready` checks that the server accepts connections. `start_period` gives the database time to initialise before failures count, `interval` sets how often to test, and `retries` how many failures in a row mark it unhealthy. Think of it as waiting for the oven to reach temperature before putting the bread in.
+`service_healthy` needs a **healthcheck** on the dependency. For PostgreSQL, `pg_isready` checks that the server accepts connections. `-h localhost` makes it test over TCP, the way other containers connect: on its first start the image runs a temporary setup server that listens only on a local socket, and a check without `-h` can pass too early. `start_period` gives the database time to initialise before failures count, `interval` sets how often to test, and `retries` how many failures in a row mark it unhealthy. Think of it as waiting for the oven to reach temperature before putting the bread in.
 
 `depends_on` matters only at start-up. If the database restarts later, your app should still retry connections on its own.
 
@@ -132,7 +132,7 @@ This prints the final file after interpolation and merging, with defaults filled
 ## Key terms
 
 - **Service**: one part of the app; one or more containers from the same image.
-- **Healthcheck**: a command Compose runs inside a container to decide if it is healthy.
+- **Healthcheck**: a command Docker runs inside a container to decide if it is healthy.
 - **depends_on condition**: what Compose waits for before starting a service.
 - **Interpolation**: replacing `${VAR}` in the Compose file with values from the shell or `.env`.
 - **docker compose config**: prints the final, merged and interpolated configuration.

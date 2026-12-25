@@ -184,7 +184,7 @@
     cd ..
     ```
 
-    The history shows the `RUN --mount` line without any token value, and the layer search prints nothing before `search finished`.
+    The history shows the `RUN` line (recorded as `RUN /bin/sh -c echo ...`) without any token value, and the layer search prints nothing before `search finished`.
 
 ## 5. A Compose secret for PostgreSQL
 

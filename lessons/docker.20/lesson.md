@@ -91,7 +91,7 @@ On one host, Compose secrets from files are a big step up. In larger systems, se
 
 ## Try it
 
-1. Write a Dockerfile with `RUN --mount=type=secret,id=demo cat /run/secrets/demo > /dev/null && echo used`.
+1. Write a Dockerfile with `FROM alpine` and `RUN --mount=type=secret,id=demo cat /run/secrets/demo > /dev/null && echo used`.
 2. Build it with `echo hello > demo.txt` and `docker build --secret id=demo,src=demo.txt -t secret-demo .`.
 3. Run `docker history --no-trunc secret-demo` and confirm that `hello` appears nowhere.
 4. Run `docker run --rm secret-demo ls /run/secrets` and see that the folder is empty or missing.

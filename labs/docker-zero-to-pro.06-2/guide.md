@@ -145,10 +145,10 @@ docker compose ps
    sed -i 's/"status": "ok"/"status": "ok, edited live"/' api/app/main.py
    sleep 3
    curl -s localhost:8080/api/health; echo
-   docker compose logs api --tail 4
+   docker compose logs api --tail 10
    ```
 
-   The answer now says `ok, edited live`, with no rebuild. The log shows uvicorn restarting its server process after it noticed the change.
+   The answer now says `ok, edited live`, with no rebuild. The log shows `StatReload detected changes in 'app/main.py'. Reloading...`, then uvicorn starting a new server process.
 10. Put the code back:
 
     ```bash
