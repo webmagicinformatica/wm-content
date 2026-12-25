@@ -1,0 +1,116 @@
+{
+  "section": "Configuration and secrets",
+  "title": "Configuration and secrets: Section Quiz",
+  "questions": [
+    {
+      "question": "Your API needs different database hosts in development, test and production. What is the recommended approach?",
+      "options": [
+        "Build three images, each with its own settings inside",
+        "Build one image and pass the settings as environment variables",
+        "Edit the settings inside each running container with exec",
+        "Bake all three settings into the image and pick one with ARG"
+      ],
+      "correct_index": 1,
+      "explanation": "Twelve-factor config keeps one image for every environment and supplies the configuration from outside, so the image you tested is the one you ship. Separate images per environment mean you ship something you never tested."
+    },
+    {
+      "question": "You run `docker run --env-file prod.env -e LOG_LEVEL=debug shop-api`, and prod.env contains LOG_LEVEL=warning. What does the app see?",
+      "options": [
+        "LOG_LEVEL=debug",
+        "No LOG_LEVEL, because the values conflict",
+        "Both values, separated by a comma",
+        "LOG_LEVEL=warning"
+      ],
+      "correct_index": 0,
+      "explanation": "-e wins over --env-file for the same key, and both win over an ENV default in the image. The env file still supplies every other variable it lists."
+    },
+    {
+      "question": "A .env file next to compose.yaml contains `LOG_LEVEL=debug`, and nothing in compose.yaml mentions LOG_LEVEL. What does the container see?",
+      "options": [
+        "LOG_LEVEL with an empty value",
+        "LOG_LEVEL=debug, but only after a restart",
+        "LOG_LEVEL=debug",
+        "No LOG_LEVEL variable at all"
+      ],
+      "correct_index": 3,
+      "explanation": ".env is used only to fill in ${VAR} placeholders in the Compose file. To set a variable inside the container, use environment: or env_file:."
+    },
+    {
+      "question": "A Compose service sets LOG_LEVEL in env_file: as warning and in environment: as error, and the image has ENV LOG_LEVEL=info. Which value does the container get?",
+      "options": [
+        "warning",
+        "error",
+        "info",
+        "The first one Compose reads"
+      ],
+      "correct_index": 1,
+      "explanation": "In Compose, environment: wins over env_file:, which wins over the image's ENV. Only a -e on docker compose run would beat environment:."
+    },
+    {
+      "question": "A Dockerfile copies a key file in one instruction and runs `rm` on it in the next. Is the key still in the image?",
+      "options": [
+        "No, the rm removes it from every layer",
+        "Only if the build used the cache",
+        "Only when the image is run as root",
+        "Yes, the earlier layer still contains it"
+      ],
+      "correct_index": 3,
+      "explanation": "Each instruction creates a layer, and every layer is kept; deleting the file later only hides it. Anyone who pulls the image can extract it from the earlier layer."
+    },
+    {
+      "question": "A token was passed to a build with --build-arg NPM_TOKEN and used in a RUN line. Where can someone find it?",
+      "options": [
+        "Nowhere, because build arguments are never stored",
+        "In docker history output for the image",
+        "Only in the build machine's shell history",
+        "Only inside the running container's environment"
+      ],
+      "correct_index": 1,
+      "explanation": "Build arguments used in RUN instructions are recorded in the image's history, which docker history --no-trunc shows. Build secrets should use a secret mount instead."
+    },
+    {
+      "question": "A build needs a private package index token for one pip install step. Which approach keeps the token out of the image?",
+      "options": [
+        "ARG PIP_TOKEN with a default value",
+        "COPY the token, install, then delete it in the same RUN",
+        "RUN --mount=type=secret with docker build --secret",
+        "ENV PIP_TOKEN set before the RUN line"
+      ],
+      "correct_index": 2,
+      "explanation": "A secret mount makes the token available only during that one RUN instruction and writes it to no layer, history or cache. ENV and ARG values are stored in the image config or history."
+    },
+    {
+      "question": "A Dockerfile clones a private Git repository during the build. How should it get access without putting a key in the image?",
+      "options": [
+        "RUN --mount=type=ssh with docker build --ssh default",
+        "Set the key as an ENV variable for git",
+        "Pass the key with --build-arg SSH_KEY",
+        "COPY the SSH private key and delete it afterwards"
+      ],
+      "correct_index": 0,
+      "explanation": "An SSH mount forwards your SSH agent to that one RUN instruction, so git can authenticate while the key never enters the image. Copying or passing the key leaves it in a layer or the history."
+    },
+    {
+      "question": "A Compose service lists the secret db_password, defined at the top level with file: ./secrets/db_password.txt. Where does the container find it?",
+      "options": [
+        "In /etc/secrets/db_password.txt",
+        "In the image's history under the secret name",
+        "As a file at /run/secrets/db_password",
+        "In the environment variable DB_PASSWORD"
+      ],
+      "correct_index": 2,
+      "explanation": "Compose mounts each secret a service lists as a read-only file at /run/secrets/<name>. Services that don't list the secret can't see it."
+    },
+    {
+      "question": "The postgres container gets `POSTGRES_PASSWORD_FILE=/run/secrets/db_password`. What does the official image do with it?",
+      "options": [
+        "Reads the password from that file at initialisation",
+        "Ignores it unless POSTGRES_PASSWORD is also set",
+        "Copies the file into the database data volume",
+        "Writes a new random password into that file"
+      ],
+      "correct_index": 0,
+      "explanation": "Many official images support a _FILE variant of sensitive variables: the entrypoint reads the value from the file. The password never appears in the container's environment or in docker inspect."
+    }
+  ]
+}

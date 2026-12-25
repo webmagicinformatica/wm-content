@@ -1,0 +1,116 @@
+{
+  "section": "Smaller, faster images",
+  "title": "Smaller, faster images: Section Quiz",
+  "questions": [
+    {
+      "question": "A single-stage Python image is over a gigabyte, mostly compilers, headers and pip's cache. How does a multi-stage build make it smaller?",
+      "options": [
+        "It copies only the build results into a clean final stage",
+        "It compresses every layer before the image is pushed",
+        "It deletes the compilers at the end of the same stage",
+        "It merges all of the image's layers into a single layer"
+      ],
+      "correct_index": 0,
+      "explanation": "Only the final stage becomes the image, and COPY --from brings across just the finished results, such as a virtual environment. Deleting tools later in the same stage leaves them in earlier layers."
+    },
+    {
+      "question": "In a multi-stage Dockerfile, what does `COPY --from=builder /venv /venv` do?",
+      "options": [
+        "Copies /venv from a registry image called builder",
+        "Creates a link that is resolved when the container runs",
+        "Copies /venv from the build context on your machine",
+        "Copies /venv from the earlier stage named builder"
+      ],
+      "correct_index": 3,
+      "explanation": "COPY --from with a stage name copies files out of that earlier stage into the current one. Without --from, COPY reads from the build context."
+    },
+    {
+      "question": "Your Dockerfile has stages builder, test and runtime. In CI you want to build only up to the test stage and run the tests. Which option?",
+      "options": [
+        "docker build --from test .",
+        "docker build --stage test .",
+        "docker build --only test .",
+        "docker build --target test ."
+      ],
+      "correct_index": 3,
+      "explanation": "--target stops the build at the named stage. BuildKit also skips stages the target doesn't need, so a normal production build doesn't pay for the test stage."
+    },
+    {
+      "question": "You move a Python API from python:3.13-slim to python:3.13-alpine, and pip suddenly compiles a dependency from source. Why?",
+      "options": [
+        "Alpine images can't reach the Python package index",
+        "Alpine uses musl libc, and that package has no musl wheel",
+        "Alpine disables pip's binary wheels by default",
+        "Alpine ships an older Python than the slim image"
+      ],
+      "correct_index": 1,
+      "explanation": "Slim uses glibc, where the prebuilt manylinux wheel works; Alpine uses musl and needs a musllinux wheel. When none exists, pip compiles from source, which needs compilers and is slow."
+    },
+    {
+      "question": "What is the main trade-off of a distroless runtime image?",
+      "options": [
+        "A small attack surface, but no shell for debugging",
+        "Larger images, but faster start-up",
+        "Easier debugging, but slower builds",
+        "No vulnerabilities, but no support for Python"
+      ],
+      "correct_index": 0,
+      "explanation": "Distroless images have no shell or package manager, so an attacker finds almost no tools. You can't exec a shell into them; you debug with docker debug or a sidecar container."
+    },
+    {
+      "question": "A Go service is built as one static binary with CGO_ENABLED=0. Which final base image gives the smallest result?",
+      "options": [
+        "python:3.13-slim",
+        "golang",
+        "scratch",
+        "debian"
+      ],
+      "correct_index": 2,
+      "explanation": "scratch is an empty image, so the final image is just the binary. It contains nothing else, not even CA certificates, unless you copy them in."
+    },
+    {
+      "question": "Which statement about Docker Hardened Images is accurate as of December 2026?",
+      "options": [
+        "They are free as DHI Community, pulled from dhi.io after signing in",
+        "They are the same images as the Docker Official Images, renamed",
+        "They include a full shell and compilers to make debugging easy",
+        "They require a paid Docker Business subscription before you can pull"
+      ],
+      "correct_index": 0,
+      "explanation": "Since December 2025, Docker Hardened Images are free under Apache 2.0 as DHI Community, pulled from dhi.io after signing in. They are minimal images kept as close to zero known CVEs as possible, separate from the Official Images."
+    },
+    {
+      "question": "You add one package to requirements.txt. How does a pip cache mount differ from the normal layer cache here?",
+      "options": [
+        "The cache mount stores the packages inside the image layer",
+        "The install layer rebuilds, but pip reuses already-downloaded packages",
+        "Both are skipped, so every package downloads again",
+        "The layer cache reuses the install layer; the cache mount is not used"
+      ],
+      "correct_index": 1,
+      "explanation": "The changed file invalidates the install layer, but the cache mount keeps pip's download cache between builds, so only the new package is fetched. The cache folder is never written into the image."
+    },
+    {
+      "question": "Every CI run starts on a fresh runner and rebuilds the image from scratch. What brings back cache hits?",
+      "options": [
+        "Adding --no-cache so every layer is built fresh",
+        "An external cache via --cache-to and --cache-from",
+        "Adding a RUN --mount=type=cache line to the install step",
+        "Building with --target set to the last stage"
+      ],
+      "correct_index": 1,
+      "explanation": "An external cache, for example type=registry or type=gha with mode=max, survives between runs. A cache mount lives on the builder, so a fresh runner starts without it."
+    },
+    {
+      "question": "A project has separate Dockerfiles for an API and a web front end, described as targets in docker-bake.hcl. What does `docker buildx bake` do?",
+      "options": [
+        "Pushes the last built images without building",
+        "Merges both images into one multi-service image",
+        "Builds every target in the default group with one command",
+        "Starts the containers described in the bake file"
+      ],
+      "correct_index": 2,
+      "explanation": "Bake builds several targets from one file, in parallel where it can; name a target to build only that one. Running containers is Compose's job, not bake's."
+    }
+  ]
+}

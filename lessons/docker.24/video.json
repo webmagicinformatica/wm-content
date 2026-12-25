@@ -1,0 +1,445 @@
+{
+  "course_slug": "docker-zero-to-pro",
+  "course_url": "https://webmagicinformatica.com/courses/docker-zero-to-pro",
+  "lesson_title": "Databases in containers: init scripts, configuration and when not to",
+  "course_title": "Docker: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Databases in containers: init scripts, configuration and when not to | Docker: Zero to Pro",
+    "description": "Run PostgreSQL in a Docker container the safe way: environment variables and the _FILE form for passwords, data in a named volume and health checks with pg_isready. You will see why init scripts run only on an empty data directory, how to run schema migrations as one-off containers, why major version upgrades need a dump or pg_upgrade, and when a managed database service is the better choice.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/docker-zero-to-pro\n\nBrand: WebMagic Informatica\n\n#Docker #PostgreSQL #DevOps #WebMagicInformatica",
+    "tags": [
+      "PostgreSQL in Docker",
+      "docker-entrypoint-initdb.d",
+      "postgres 18 docker volume",
+      "pg_isready healthcheck",
+      "database schema migration",
+      "managed database vs container",
+      "Docker Compose database",
+      "Docker tutorial",
+      "DevOps",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "docker-24-databases-in-containers",
+    "title": "Databases in containers: init scripts, configuration and when not to",
+    "subtitle": "Run PostgreSQL in a container safely, and know when a managed service is the better home",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You need a Postgres database for a new service. With Docker, one command gives you the exact version you want, and removing it leaves nothing behind."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Starting the container is the easy part. Keeping its data, configuring it safely, upgrading it and knowing when not to run it yourself is what this is about."
+      },
+      {
+        "id": "c1",
+        "scene": "config",
+        "emo": "calm",
+        "text": "The official images, such as postgres eighteen, MySQL and Redis, are configured with environment variables that the image reads on its first start.",
+        "cap": "The official images, such as postgres:18, MySQL and Redis, are configured with environment variables that the image reads on its first start."
+      },
+      {
+        "id": "c2",
+        "scene": "config",
+        "emo": "calm",
+        "text": "For Postgres, POSTGRES_PASSWORD sets the superuser password. POSTGRES_USER and POSTGRES_DB choose the user name and the first database.",
+        "say": "For Postgres, postgres password sets the superuser password. Postgres user and postgres D B choose the user name and the first database."
+      },
+      {
+        "id": "c3",
+        "scene": "config",
+        "emo": "calm",
+        "text": "There is also a file form, POSTGRES_PASSWORD_FILE. It reads the password from a file, such as a Compose secret, so the password never shows up in docker inspect.",
+        "say": "There is also a file form, postgres password file. It reads the password from a file, such as a Compose secret, so the password never shows up in docker inspect."
+      },
+      {
+        "id": "c4",
+        "scene": "config",
+        "emo": "calm",
+        "text": "And the data itself must live in a named volume. For postgres eighteen you mount it at slash var slash lib slash postgresql, because the writable layer disappears with the container.",
+        "cap": "And the data itself must live in a named volume. For postgres:18 you mount it at /var/lib/postgresql, because the writable layer disappears with the container.",
+        "say": "And the data itself must live in a named volume. For postgres eighteen you mount it at slash var slash lib slash postgres Q L, because the writable layer disappears with the container."
+      },
+      {
+        "id": "k1",
+        "scene": "compose",
+        "emo": "calm",
+        "text": "Here is a database service in a Compose file. The image tag pins the major version, and the password comes from a secret file."
+      },
+      {
+        "id": "k2",
+        "scene": "compose",
+        "emo": "calm",
+        "text": "The volumes section mounts the named volume for data, and a read-only folder of init scripts."
+      },
+      {
+        "id": "k2b",
+        "scene": "compose",
+        "emo": "calm",
+        "text": "Older guides mount slash var slash lib slash postgresql slash data. That path belongs to the images before version eighteen, so check which one your tag expects.",
+        "cap": "Older guides mount /var/lib/postgresql/data. That path belongs to the images before version 18, so check which one your tag expects.",
+        "say": "Older guides mount slash var slash lib slash postgres Q L slash data. That path belongs to the images before version eighteen, so check which one your tag expects."
+      },
+      {
+        "id": "k3",
+        "scene": "compose",
+        "emo": "calm",
+        "text": "The health check runs pg_isready, a tool in the image that answers only when the server accepts connections. Other services can wait for healthy instead of guessing with a sleep.",
+        "say": "The health check runs P G is ready, a tool in the image that answers only when the server accepts connections. Other services can wait for healthy instead of guessing with a sleep."
+      },
+      {
+        "id": "i1",
+        "scene": "init",
+        "emo": "calm",
+        "text": "Now the part that surprises people. Files in the docker entrypoint init d folder run on start, in alphabetical order. SQL files and shell scripts both work.",
+        "cap": "Now the part that surprises people. Files in /docker-entrypoint-initdb.d run on start, in alphabetical order. SQL files and shell scripts both work."
+      },
+      {
+        "id": "i2",
+        "scene": "init",
+        "emo": "calm",
+        "text": "But they run only when the data directory is empty. On the first start, with a new volume, the entrypoint creates the database and then runs your scripts."
+      },
+      {
+        "id": "i3",
+        "scene": "init",
+        "emo": "calm",
+        "text": "On the second start, the volume already holds data. The entrypoint sees that and skips every script."
+      },
+      {
+        "id": "i4",
+        "scene": "init",
+        "emo": "calm",
+        "text": "So if you edit a schema file and restart, nothing changes. Init scripts create the first state of a fresh database. Changes to an existing database need a migration."
+      },
+      {
+        "id": "i5",
+        "scene": "init",
+        "emo": "calm",
+        "text": "That makes init scripts a good fit for a role, an extension, or sample data for development, and a poor fit for anything that has to change later."
+      },
+      {
+        "id": "m1",
+        "scene": "migrate",
+        "emo": "calm",
+        "text": "A schema migration is a versioned change to a database's structure, such as adding a column."
+      },
+      {
+        "id": "m2",
+        "scene": "migrate",
+        "emo": "calm",
+        "text": "Run it as a one-off container. docker compose run, dash dash rm, migrate starts the migrate service once, applies the changes, and deletes the container when it exits.",
+        "cap": "Run it as a one-off container. docker compose run --rm migrate starts the migrate service once, applies the changes, and deletes the container when it exits."
+      },
+      {
+        "id": "m3",
+        "scene": "migrate",
+        "emo": "calm",
+        "text": "Because it is a separate step, a failed migration stops the deployment before the new version of your application starts."
+      },
+      {
+        "id": "m4",
+        "scene": "migrate",
+        "emo": "calm",
+        "text": "Upgrades need the same care. A minor update only changes the server, so a new tag is enough. A major version, such as seventeen to eighteen, uses a different on-disk format.",
+        "cap": "Upgrades need the same care. A minor update only changes the server, so a new tag is enough. A major version, such as 17 to 18, uses a different on-disk format."
+      },
+      {
+        "id": "m5",
+        "scene": "migrate",
+        "emo": "calm",
+        "text": "Point postgres eighteen at a volume written by seventeen and the container stops with an error. You need a dump and restore, or pg_upgrade, tested on a copy first.",
+        "cap": "Point postgres:18 at a volume written by 17 and the container stops with an error. You need a dump and restore, or pg_upgrade, tested on a copy first.",
+        "say": "Point postgres eighteen at a volume written by seventeen and the container stops with an error. You need a dump and restore, or P G upgrade, tested on a copy first."
+      },
+      {
+        "id": "w1",
+        "scene": "whennot",
+        "emo": "calm",
+        "text": "Running your own database is like keeping chickens. You get fresh eggs, but someone has to feed them every single day."
+      },
+      {
+        "id": "w2",
+        "scene": "whennot",
+        "emo": "calm",
+        "text": "For development, tests and small systems you are ready to look after, a container is excellent. You control the version and the setup is repeatable."
+      },
+      {
+        "id": "w3",
+        "scene": "whennot",
+        "emo": "calm",
+        "text": "A production database often needs replication, automatic backups, point-in-time recovery, which restores to any second, and regular patching."
+      },
+      {
+        "id": "w4",
+        "scene": "whennot",
+        "emo": "calm",
+        "text": "A managed database service does that work for you, at a price. A sensible rule is containers for development everywhere, and a managed service in production unless your team can operate the database."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. You add a new table to an init script and restart your Postgres stack, but the table never appears. Why?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The volume already held data, so the init scripts were skipped. They run only on an empty data directory, so use a migration for changes."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, configure official images with their environment variables, and prefer the file form for passwords."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Keep the data in a named volume, and let pg_isready tell other services when the database is healthy.",
+        "say": "Keep the data in a named volume, and let P G is ready tell other services when the database is healthy."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Init scripts run once, migrations run as one-off containers, and major upgrades need a dump or pg_upgrade. In production, weigh a managed service.",
+        "say": "Init scripts run once, migrations run as one-off containers, and major upgrades need a dump or P G upgrade. In production, weigh a managed service."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it yourself: start a database with an init script, restart it with the same volume, and watch the script get skipped."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Databases in containers: init scripts, configuration and when not to",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "config",
+        "template": "bullets",
+        "title": "Configuring an official database image",
+        "items": [
+          "**PostgreSQL**, MySQL and Redis: official images",
+          "`POSTGRES_PASSWORD`, `POSTGRES_USER`, `POSTGRES_DB`",
+          "`POSTGRES_PASSWORD_FILE`: keeps it out of **inspect**",
+          "Data in a **named volume** at `/var/lib/postgresql`"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "official",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "superuser",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "file",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "volume",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "compose",
+        "template": "code",
+        "title": "A database service in Compose",
+        "items": [
+          "Pin the **major** version",
+          "Data in a **named volume**",
+          "`pg_isready` for health"
+        ],
+        "code": "db:\n  image: postgres:18\n  environment:\n    POSTGRES_PASSWORD_FILE: /run/secrets/db_password\n\n  volumes:\n    - db-data:/var/lib/postgresql\n    - ./initdb:/docker-entrypoint-initdb.d:ro\n\n  healthcheck:\n    test: [\"CMD-SHELL\", \"pg_isready -U postgres\"]\n    interval: 5s",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "secret",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "volumes",
+            "action": "show"
+          },
+          {
+            "line": "k3",
+            "keyword": "health",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "init",
+        "template": "diagram",
+        "title": "Init scripts run only once",
+        "items": [
+          "First start -> Empty volume -> Init scripts run",
+          "Second start -> Data found -> Scripts skipped",
+          "Edited script -> Migration"
+        ],
+        "cues": [
+          {
+            "line": "i2",
+            "keyword": "first",
+            "action": "show"
+          },
+          {
+            "line": "i3",
+            "keyword": "second",
+            "action": "show"
+          },
+          {
+            "line": "i4",
+            "keyword": "edit",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "migrate",
+        "template": "bullets",
+        "title": "Migrations and upgrades",
+        "items": [
+          "**Migration**: a versioned schema change",
+          "`docker compose run --rm migrate`",
+          "Minor update: **new tag** is enough",
+          "Major version: **dump and restore** or `pg_upgrade`"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "migration",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "one-off",
+            "action": "show"
+          },
+          {
+            "line": "m4",
+            "keyword": "minor",
+            "action": "show"
+          },
+          {
+            "line": "m5",
+            "keyword": "dump",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "whennot",
+        "template": "compare",
+        "title": "Container or managed service",
+        "items": [
+          "Database in a container | Managed database service",
+          "Development and tests | Production with strict uptime",
+          "You patch and back up | Provider patches and backs up",
+          "Exact version, repeatable | Replication and point-in-time recovery"
+        ],
+        "cues": [
+          {
+            "line": "w2",
+            "keyword": "development",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "production",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "managed",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "You add a table to an init script and restart. The table never appears. Why?",
+        "items": [
+          "Init scripts need a rebuilt image",
+          "The volume had data, so scripts were skipped",
+          "SQL files must be named in upper case"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "volume",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Configure with variables; prefer `_FILE` for passwords",
+          "Data in a **named volume**; health with `pg_isready`",
+          "Init scripts run once; migrations run as one-off containers",
+          "Major upgrades need a dump or `pg_upgrade`; weigh managed services"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "configure",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "volume",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "Init",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "production",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

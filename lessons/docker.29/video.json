@@ -1,0 +1,456 @@
+{
+  "course_slug": "docker-zero-to-pro",
+  "course_url": "https://webmagicinformatica.com/courses/docker-zero-to-pro",
+  "lesson_title": "Resource limits in production: CPU throttling, OOM kills, PIDs and docker stats",
+  "course_title": "Docker: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Resource limits in production: CPU throttling, OOM kills, PIDs and docker stats",
+    "description": "Set and read resource limits for Docker containers in production. You will see what happens at a memory limit (an OOM kill and exit code 137), why a CPU quota slows a service without crashing it and how to read throttling in cpu.stat, why PIDs limits protect the host, and how to read every column of docker stats and spot a memory leak.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/docker-zero-to-pro\n\nBrand: WebMagic Informatica\n\n#Docker #DevOps #Performance #WebMagicInformatica",
+    "tags": [
+      "docker stats explained",
+      "Docker memory limit",
+      "OOMKilled exit code 137",
+      "CPU throttling container",
+      "cpu.stat nr_throttled",
+      "pids-limit",
+      "Compose deploy resources",
+      "Docker in production",
+      "DevOps",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "docker-29-resource-limits",
+    "title": "Resource limits in production: CPU throttling, OOM kills, PIDs and docker stats",
+    "subtitle": "Size containers with limits, read docker stats, and diagnose throttling and out-of-memory kills",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "An API is fast in the afternoon and slow every evening, yet the server shows plenty of idle CPU. Another service restarts every few hours with exit code one three seven.",
+        "cap": "An API is fast in the afternoon and slow every evening, yet the server shows plenty of idle CPU. Another service restarts every few hours with exit code 137."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Both are resource limit stories. Once you know how limits behave, each one becomes a five-minute diagnosis."
+      },
+      {
+        "id": "m1",
+        "scene": "memory",
+        "emo": "calm",
+        "text": "Start with memory. The memory flag sets a hard limit. If the processes in the container need more, the kernel's out-of-memory killer ends one, usually the main process."
+      },
+      {
+        "id": "m2",
+        "scene": "memory",
+        "emo": "calm",
+        "text": "The container exits with code one three seven, and docker inspect shows OOMKilled true.",
+        "cap": "The container exits with code 137, and docker inspect shows OOMKilled true."
+      },
+      {
+        "id": "m3",
+        "scene": "memory",
+        "emo": "calm",
+        "text": "A memory reservation is a soft limit. When the host runs short, Docker pushes the container back towards that amount."
+      },
+      {
+        "id": "m4",
+        "scene": "memory",
+        "emo": "calm",
+        "text": "And the application must fit inside its limit. Give a Java runtime a heap setting, give Node a maximum old space size, and size Python by its number of workers, because each worker is a full copy of the app."
+      },
+      {
+        "id": "c1",
+        "scene": "cpu",
+        "emo": "calm",
+        "text": "Now CPU. The cpus flag, set to zero point five, lets a container use half of one CPU's time in each short scheduling period.",
+        "cap": "Now CPU. --cpus 0.5 lets a container use half of one CPU's time in each short scheduling period."
+      },
+      {
+        "id": "c2",
+        "scene": "cpu",
+        "emo": "calm",
+        "text": "A CPU quota is a speed limiter on a hire van. It never breaks down. It just can't go faster."
+      },
+      {
+        "id": "c3",
+        "scene": "cpu",
+        "emo": "calm",
+        "text": "Under load, requests wait for the next period. Latency rises, while the host still looks idle. That is throttling."
+      },
+      {
+        "id": "c4",
+        "scene": "cpu",
+        "emo": "calm",
+        "text": "The kernel counts it. Inside the container, the file cpu dot stat shows nr periods, and nr throttled, the periods where the container wanted more than its quota.",
+        "cap": "The kernel counts it. Inside the container, the file cpu.stat shows nr_periods, and nr_throttled, the periods where the container wanted more than its quota."
+      },
+      {
+        "id": "c5",
+        "scene": "cpu",
+        "emo": "calm",
+        "text": "If nr throttled climbs fast while the service is slow, the quota is too small for the load. Raise it, or add replicas.",
+        "cap": "If nr_throttled climbs fast while the service is slow, the quota is too small for the load. Raise it, or add replicas."
+      },
+      {
+        "id": "c6",
+        "scene": "cpu",
+        "emo": "calm",
+        "text": "Do not confuse this with CPU shares. Shares only set a relative weight when every CPU is busy. They never cap a container on a quiet host.",
+        "say": "Do not confuse this with C P U shares. Shares only set a relative weight when every C P U is busy. They never cap a container on a quiet host."
+      },
+      {
+        "id": "p1",
+        "scene": "pids",
+        "emo": "calm",
+        "text": "The third limit is easy to forget. A PIDs limit caps how many processes and threads a container can create.",
+        "say": "The third limit is easy to forget. A pids limit caps how many processes and threads a container can create."
+      },
+      {
+        "id": "p2",
+        "scene": "pids",
+        "emo": "calm",
+        "text": "It stops a fork bomb, or a bug that starts threads in a loop, from exhausting the host and taking every other container down with it."
+      },
+      {
+        "id": "p3",
+        "scene": "pids",
+        "emo": "calm",
+        "text": "Pick a value well above normal use. Watch the real count for a while first, then leave plenty of room above it."
+      },
+      {
+        "id": "s1",
+        "scene": "stats",
+        "emo": "calm",
+        "text": "To see all of this live, run docker stats. CPU percent is a share of one CPU. Stuck near your quota means throttling."
+      },
+      {
+        "id": "s2",
+        "scene": "stats",
+        "emo": "calm",
+        "text": "Mem usage over limit shows current memory against the hard limit, and mem percent is the share of that limit in use."
+      },
+      {
+        "id": "s3",
+        "scene": "stats",
+        "emo": "calm",
+        "text": "Net I O and block I O show network and disk traffic. And PIDS shows how many processes and threads are running.",
+        "cap": "NET I/O and BLOCK I/O show network and disk traffic. And PIDS shows how many processes and threads are running.",
+        "say": "Net I O and block I O show network and disk traffic. And pids shows how many processes and threads are running."
+      },
+      {
+        "id": "s4",
+        "scene": "stats",
+        "emo": "calm",
+        "text": "Add no stream to print a single snapshot instead of a live table. That is handy in scripts and in bug reports.",
+        "cap": "Add --no-stream to print a single snapshot instead of a live table. That is handy in scripts and in bug reports."
+      },
+      {
+        "id": "l1",
+        "scene": "leak",
+        "emo": "calm",
+        "text": "A memory leak always looks the same. Under steady load, memory climbs and never falls back."
+      },
+      {
+        "id": "l2",
+        "scene": "leak",
+        "emo": "calm",
+        "text": "It reaches the limit, the kernel kills the process, and the container exits with one three seven. docker events shows an oom event, then die.",
+        "cap": "It reaches the limit, the kernel kills the process, and the container exits with 137. docker events shows an oom event, then die."
+      },
+      {
+        "id": "l3",
+        "scene": "leak",
+        "emo": "calm",
+        "text": "Raising the limit only delays the next kill. Fix the code, then set the limit from measured use plus some headroom."
+      },
+      {
+        "id": "k1",
+        "scene": "compose",
+        "emo": "calm",
+        "text": "In Compose, the same limits live under deploy, resources. Limits hold the CPU, memory and PIDs caps.",
+        "say": "In Compose, the same limits live under deploy, resources. Limits hold the C P U, memory and pids caps."
+      },
+      {
+        "id": "k2",
+        "scene": "compose",
+        "emo": "calm",
+        "text": "Reservations hold the soft memory amount. docker compose up applies them on a single host, not only in a cluster."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A service with a half CPU quota gets slow under load, but the host is mostly idle. Which number confirms the cause?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "nr throttled in cpu dot stat. If it climbs during the slow period, the container is waiting on its quota, not on the host.",
+        "cap": "nr_throttled in cpu.stat. If it climbs during the slow period, the container is waiting on its quota, not on the host."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, a memory limit over its size means an OOM kill and exit one three seven. The app must fit its limit.",
+        "cap": "So, a memory limit over its size means an OOM kill and exit 137. The app must fit its limit.",
+        "say": "So, a memory limit over its size means an O O M kill and exit one three seven. The app must fit its limit."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "A CPU quota never crashes a container, it throttles it, and cpu dot stat counts it. A PIDs limit protects the host.",
+        "cap": "A CPU quota never crashes a container, it throttles it, and cpu.stat counts it. A PIDs limit protects the host.",
+        "say": "A C P U quota never crashes a container, it throttles it, and C P U dot stat counts it. A pids limit protects the host."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And docker stats, inspect and events tell you which of these is happening."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Run docker stats on a busy host, and check whether any container is pressed against its limit."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Resource limits in production",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "memory",
+        "template": "bullets",
+        "title": "Memory limits",
+        "items": [
+          "`--memory`: a **hard** limit",
+          "Over it: **OOM kill**, exit 137",
+          "`--memory-reservation`: a **soft** limit",
+          "The app must **fit**: heap and workers"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "hard",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "OOMKilled",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "soft",
+            "action": "show"
+          },
+          {
+            "line": "m4",
+            "keyword": "fit",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "cpu",
+        "template": "code",
+        "title": "CPU quotas and throttling",
+        "items": [
+          "Half of one CPU per period",
+          "**nr_throttled** climbing: quota too small"
+        ],
+        "code": "docker run -d --name api --cpus 0.5 my-api:1.0\n\ndocker exec api cat /sys/fs/cgroup/cpu.stat\n\nnr_periods 4210\nnr_throttled 3875\nthrottled_usec 91822311",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "cpus",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "file",
+            "action": "show"
+          },
+          {
+            "line": "c5",
+            "keyword": "climbs",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "pids",
+        "template": "bullets",
+        "title": "PIDs limits",
+        "items": [
+          "`--pids-limit 100`: caps processes and threads",
+          "Stops **fork bombs** and runaway threads"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "caps",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "fork",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "stats",
+        "template": "bullets",
+        "title": "Reading docker stats",
+        "items": [
+          "**CPU %**: near the quota means throttling",
+          "**MEM USAGE / LIMIT** and **MEM %**",
+          "**NET I/O**, **BLOCK I/O** and **PIDS**"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "CPU",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "Mem",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "Net",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "leak",
+        "template": "diagram",
+        "title": "A memory leak, step by step",
+        "items": [
+          "Steady load -> Memory climbs",
+          "Memory climbs -> Limit reached",
+          "Limit reached -> oom event -> die: exit 137"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "climbs",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "reaches",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "events",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "compose",
+        "template": "code",
+        "title": "Limits in Compose",
+        "items": [
+          "Applied by `docker compose up`"
+        ],
+        "code": "deploy:\n  resources:\n    limits:\n      cpus: \"0.5\"\n      memory: 256M\n      pids: 100\n\n    reservations:\n      memory: 128M",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "Limits",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "Reservations",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A service on a 0.5 CPU quota is slow, but the host is idle. Which number confirms why?",
+        "items": [
+          "MEM % in docker stats",
+          "nr_throttled in cpu.stat",
+          "The PIDS column in docker stats",
+          "The exit code in docker inspect"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "throttled",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Over the memory limit: OOM kill, exit 137",
+          "CPU quotas throttle; `cpu.stat` counts it",
+          "PIDs limits protect the host",
+          "`stats`, `inspect` and `events` show which"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "memory",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "throttles",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "PIDs",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "stats",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,419 @@
+{
+  "course_slug": "docker-zero-to-pro",
+  "course_url": "https://webmagicinformatica.com/courses/docker-zero-to-pro",
+  "lesson_title": "The daemon and the host: the Docker socket risk, rootless mode and user namespaces",
+  "course_title": "Docker: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "The daemon and the host: the Docker socket risk, rootless mode and user namespaces",
+    "description": "Understand why the Docker daemon runs as root and why access to /var/run/docker.sock is access to the whole host. You will see the risk of mounting the socket into containers, safer options such as a socket proxy, and how rootless Docker, user namespace remapping, Enhanced Container Isolation and Podman reduce the damage of a container escape.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/docker-zero-to-pro\n\nBrand: WebMagic Informatica\n\n#Docker #Security #DevSecOps #WebMagicInformatica",
+    "tags": [
+      "Docker socket security",
+      "docker.sock mount risk",
+      "rootless Docker",
+      "userns-remap",
+      "user namespaces Docker",
+      "privileged containers",
+      "Docker socket proxy",
+      "Podman rootless",
+      "Docker security",
+      "DevSecOps",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "docker-27-socket-rootless-userns",
+    "title": "The daemon and the host: the Docker socket risk, rootless mode and user namespaces",
+    "subtitle": "Why the Docker socket is root on the host, and how rootless mode and user namespaces reduce the risk",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A dashboard tool's guide says: mount the Docker socket so it can see your containers. It is one line in a Compose file, and countless setups do it."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "That one line hands the dashboard, and anyone who breaks into it, full control of the host. Here is why, and what to do instead."
+      },
+      {
+        "id": "d1",
+        "scene": "daemon",
+        "emo": "calm",
+        "text": "On a standard Linux install, the Docker daemon runs as root. Creating namespaces, cgroups, network interfaces and mounts needs root privileges.",
+        "say": "On a standard Linux install, the Docker daemon runs as root. Creating namespaces, C groups, network interfaces and mounts needs root privileges."
+      },
+      {
+        "id": "d2",
+        "scene": "daemon",
+        "emo": "calm",
+        "text": "The docker command is only a client. It sends API requests to the daemon through a Unix socket, slash var slash run slash docker dot sock.",
+        "cap": "The docker command is only a client. It sends API requests to the daemon through a Unix socket, /var/run/docker.sock."
+      },
+      {
+        "id": "d3",
+        "scene": "daemon",
+        "emo": "calm",
+        "text": "Whoever can write to that socket can ask the daemon for anything. For example, a privileged container that mounts the host's root filesystem and opens a shell in it."
+      },
+      {
+        "id": "d4",
+        "scene": "daemon",
+        "emo": "calm",
+        "text": "That is a root shell on the host. So being in the docker group is effectively being root, and the socket deserves the same care as a root password."
+      },
+      {
+        "id": "m1",
+        "scene": "mount",
+        "emo": "calm",
+        "text": "Now mount that socket into a container. CI agents, dashboards and reverse proxies such as Traefik often ask for it."
+      },
+      {
+        "id": "m2",
+        "scene": "mount",
+        "emo": "calm",
+        "text": "Mounting the socket is handing a guest the master key to the building, not just the key to their room."
+      },
+      {
+        "id": "m3",
+        "scene": "mount",
+        "emo": "calm",
+        "text": "If the tool has a vulnerability, the attacker does not get a container. They get the host. And mounting it read-only does not help, because it blocks changes to the file, not API calls through it."
+      },
+      {
+        "id": "m4",
+        "scene": "mount",
+        "emo": "calm",
+        "text": "Safer choices: avoid the mount when the tool has another way, or put a socket proxy in between that allows only the few API calls the tool needs."
+      },
+      {
+        "id": "m5",
+        "scene": "mount",
+        "emo": "calm",
+        "text": "For builds in a pipeline, a dedicated build machine or a remote BuildKit builder keeps the production daemon out of reach altogether.",
+        "say": "For builds in a pipeline, a dedicated build machine or a remote build kit builder keeps the production daemon out of reach altogether."
+      },
+      {
+        "id": "e1",
+        "scene": "equal",
+        "emo": "calm",
+        "text": "A few other settings carry the same risk. Privileged mode gives a container every capability and every device."
+      },
+      {
+        "id": "e2",
+        "scene": "equal",
+        "emo": "calm",
+        "text": "Mounting the host's root or system folders lets it rewrite host files. Sharing the host's process or network namespace removes more walls."
+      },
+      {
+        "id": "e2b",
+        "scene": "equal",
+        "emo": "calm",
+        "text": "Adding the sys admin capability belongs on the same list. It allows mounts and much more, so it is close to privileged mode in practice."
+      },
+      {
+        "id": "e3",
+        "scene": "equal",
+        "emo": "calm",
+        "text": "Treat each of these as, this container is the host, and allow it only with a clear reason."
+      },
+      {
+        "id": "r1",
+        "scene": "rootless",
+        "emo": "calm",
+        "text": "So how do you shrink the risk? Rootless mode runs the daemon and the containers as an ordinary user, with user namespaces."
+      },
+      {
+        "id": "r2",
+        "scene": "rootless",
+        "emo": "calm",
+        "text": "Root inside a container is then that ordinary user on the host. If a container escapes, the attacker lands in an unprivileged account."
+      },
+      {
+        "id": "r3",
+        "scene": "rootless",
+        "emo": "calm",
+        "text": "Plan for its limits. Ports below one thousand twenty-four need extra host settings, some storage and network features differ, and resource limits need cgroup version two.",
+        "cap": "Plan for its limits. Ports below 1024 need extra host settings, some storage and network features differ, and resource limits need cgroup v2.",
+        "say": "Plan for its limits. Ports below one thousand twenty-four need extra host settings, some storage and network features differ, and resource limits need C group version two."
+      },
+      {
+        "id": "r3b",
+        "scene": "rootless",
+        "emo": "calm",
+        "text": "You install it per user with Docker's rootless setup tool, and point your client at that user's own socket. Check the current rootless documentation for your distribution."
+      },
+      {
+        "id": "r4",
+        "scene": "rootless",
+        "emo": "calm",
+        "text": "A middle path is user namespace remapping. The daemon stays root, but root inside each container maps to an unprivileged range of user IDs on the host."
+      },
+      {
+        "id": "r5",
+        "scene": "rootless",
+        "emo": "calm",
+        "text": "You turn it on with one daemon setting, userns remap. It applies to the whole daemon, so plan for volume ownership before you switch it on.",
+        "cap": "You turn it on with one daemon setting, userns-remap. It applies to the whole daemon, so plan for volume ownership before you switch it on.",
+        "say": "You turn it on with one daemon setting, user N S remap. It applies to the whole daemon, so plan for volume ownership before you switch it on."
+      },
+      {
+        "id": "x1",
+        "scene": "others",
+        "emo": "calm",
+        "text": "On Docker Desktop, companies can turn on Enhanced Container Isolation, which runs containers in user namespaces and blocks socket mounts by policy."
+      },
+      {
+        "id": "x2",
+        "scene": "others",
+        "emo": "calm",
+        "text": "And Podman is a daemonless, rootless-first engine with a Docker-compatible command line. Each container is a child process of the user who started it."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A monitoring container has the Docker socket mounted read-only. An attacker takes over the container. What can they do?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "They can start a privileged container and take over the host. Read-only protects the socket file, not the API calls sent through it."
+      },
+      {
+        "id": "c1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, the daemon runs as root, and anyone who can reach its socket controls the host."
+      },
+      {
+        "id": "c2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Avoid socket mounts, or put a socket proxy in between. Privileged mode and host mounts carry the same risk."
+      },
+      {
+        "id": "c3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Rootless mode runs everything as an ordinary user. User namespace remapping maps container root to an unprivileged range."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Look through your Compose files for the Docker socket, and ask whether each mount really needs it."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "The daemon and the host",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "daemon",
+        "template": "diagram",
+        "title": "Why the socket is root",
+        "items": [
+          "docker CLI -> docker.sock: API calls",
+          "docker.sock -> dockerd (root)",
+          "dockerd (root) -> Privileged container: anything",
+          "Privileged container -> Host root shell"
+        ],
+        "cues": [
+          {
+            "line": "d2",
+            "keyword": "client",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "socket",
+            "action": "show"
+          },
+          {
+            "line": "d3",
+            "keyword": "privileged",
+            "action": "show"
+          },
+          {
+            "line": "d4",
+            "keyword": "root",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "mount",
+        "template": "bullets",
+        "title": "Mounting the socket into a container",
+        "items": [
+          "CI agents, dashboards, **Traefik**",
+          "A break-in means the **host**, not a container",
+          "`:ro` does **not** stop API calls",
+          "Avoid it, or use a **socket proxy**"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "CI",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "host",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "read-only",
+            "action": "show"
+          },
+          {
+            "line": "m4",
+            "keyword": "proxy",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "equal",
+        "template": "bullets",
+        "title": "The same level of risk",
+        "items": [
+          "`--privileged`: every capability and device",
+          "Host mounts such as `-v /:/host`",
+          "`--pid=host` and `--network=host`"
+        ],
+        "cues": [
+          {
+            "line": "e1",
+            "keyword": "Privileged",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "Mounting",
+            "action": "show"
+          },
+          {
+            "line": "e2",
+            "keyword": "Sharing",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "rootless",
+        "template": "compare",
+        "title": "Rootless mode or userns-remap",
+        "items": [
+          "Rootless Docker | userns-remap",
+          "Daemon runs as a user | Daemon still runs as root",
+          "Container root is that user | Container root is a high UID",
+          "Limits: low ports, cgroup v2 | One daemon-wide setting"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "ordinary",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "maps",
+            "action": "show"
+          },
+          {
+            "line": "r5",
+            "keyword": "daemon",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "others",
+        "template": "bullets",
+        "title": "Other options",
+        "items": [
+          "**Docker Desktop** Enhanced Container Isolation",
+          "**Podman**: daemonless and rootless-first"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "Enhanced",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "Podman",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A container with the socket mounted read-only is taken over. What can the attacker do?",
+        "items": [
+          "Only read the list of running containers",
+          "Nothing, because the socket is read-only",
+          "Start a privileged container and own the host",
+          "Only stop and restart their own container"
+        ],
+        "answer": "C",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "privileged",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "The daemon is root; the socket controls the host",
+          "Avoid socket mounts or use a socket proxy",
+          "Rootless mode and userns-remap reduce the risk"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "root",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "proxy",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "Rootless",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

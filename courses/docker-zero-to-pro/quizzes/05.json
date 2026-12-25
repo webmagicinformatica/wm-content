@@ -1,0 +1,116 @@
+{
+  "section": "Networking and storage",
+  "title": "Networking and storage: Section Quiz",
+  "questions": [
+    {
+      "question": "Two containers, web and api, run on Docker's default bridge network. From web, `ping api` fails with \"bad address\". What is the simplest fix?",
+      "options": [
+        "Run both containers on a user-defined network",
+        "Publish port 80 on the api container with -p",
+        "Run both containers with --network none",
+        "Add an EXPOSE 80 line to the api image's Dockerfile"
+      ],
+      "correct_index": 0,
+      "explanation": "The default bridge has no name resolution between containers, while a user-defined network resolves container names through Docker's DNS. Publishing a port opens the container to the host, but it does not add names."
+    },
+    {
+      "question": "You run `docker run -d -p 8080:80 nginx`. What does the -p option do?",
+      "options": [
+        "Forwards traffic from host port 8080 to port 80 in the container",
+        "Documents port 80 in the image for other users",
+        "Forwards traffic from container port 8080 to host port 80",
+        "Lets the container reach the internet on port 8080"
+      ],
+      "correct_index": 0,
+      "explanation": "The order is host:container, so traffic arriving at the host on 8080 is forwarded to port 80 inside the container. Outbound traffic needs no -p at all; Docker NATs it through the host."
+    },
+    {
+      "question": "A batch job must process files and must not be able to make any network connection at all. Which network setting fits?",
+      "options": [
+        "--network host",
+        "A user-defined bridge network",
+        "--network none",
+        "The default bridge network"
+      ],
+      "correct_index": 2,
+      "explanation": "With --network none the container has only a loopback interface. Host networking does the opposite: it shares the host's whole network stack with no isolation."
+    },
+    {
+      "question": "A database runs on a server with a public IP and only tools on that server need to reach it. Which port mapping is safest?",
+      "options": [
+        "-p 5432:5432",
+        "-p 127.0.0.1:5432:5432",
+        "-p 0.0.0.0:5432:5432",
+        "-p 5432"
+      ],
+      "correct_index": 1,
+      "explanation": "Binding to 127.0.0.1 makes the port reachable only from the host itself. Without an address, a published port listens on all of the host's addresses, so anyone who can reach the server can reach the database."
+    },
+    {
+      "question": "Inside a container on a user-defined network, /etc/resolv.conf shows `nameserver 127.0.0.11`. What is that address?",
+      "options": [
+        "Docker's embedded DNS server for the container",
+        "The host's own DNS resolver",
+        "The gateway of the default bridge network",
+        "A public DNS service that Docker configures"
+      ],
+      "correct_index": 0,
+      "explanation": "Docker runs an embedded DNS server for containers on user-defined networks, reachable at 127.0.0.11 inside each one. It answers container and alias names and passes other names on to the host's DNS servers."
+    },
+    {
+      "question": "PostgreSQL runs as `db` with -p 15432:5432 on the same user-defined network as an API container. Which address should the API use?",
+      "options": [
+        "localhost:15432",
+        "127.0.0.11:5432",
+        "db:15432",
+        "db:5432"
+      ],
+      "correct_index": 3,
+      "explanation": "Between containers on the same network you use the service name and the container port. The published port 15432 exists only on the host, for traffic coming from outside Docker."
+    },
+    {
+      "question": "You stop a container, start it again, and later remove it with docker rm and run a new one from the same image. Which files does the new container have?",
+      "options": [
+        "The image's files plus the old logs",
+        "Only files written before the stop",
+        "Only the image's files",
+        "Every file the old container wrote"
+      ],
+      "correct_index": 2,
+      "explanation": "Stop and start keep a container's writable layer, but docker rm deletes it. A new container starts with an empty writable layer on top of the image."
+    },
+    {
+      "question": "You need storage for a PostgreSQL container's data files, and separately want your source code edits to appear in a development container at once. Which pairing fits?",
+      "options": [
+        "The writable layer for the data and tmpfs for the code",
+        "A bind mount for the data and a named volume for the code",
+        "tmpfs for the data and a named volume for the code",
+        "A named volume for the data and a bind mount for the code"
+      ],
+      "correct_index": 3,
+      "explanation": "Named volumes are managed by Docker and suit database files; bind mounts map a host folder, so code edits show up straight away. Putting database files in a bind mount ties them to the host's paths and permissions."
+    },
+    {
+      "question": "Which file is the best fit for a tmpfs mount?",
+      "options": [
+        "Uploaded images that users need later",
+        "A temporary token the app writes at start-up",
+        "A database's data directory",
+        "The app's source code during development"
+      ],
+      "correct_index": 1,
+      "explanation": "A tmpfs mount lives in memory, is never written to disk and disappears when the container stops, which suits temporary and sensitive files. Anything that must last, such as data or uploads, belongs in a volume."
+    },
+    {
+      "question": "You mount a brand new, empty named volume at /usr/share/nginx/html in an nginx container. What is in that folder when the container starts?",
+      "options": [
+        "Nothing, because the volume is empty",
+        "The image's files, copied into the volume",
+        "Only files created by the entrypoint",
+        "A copy of the host's current folder"
+      ],
+      "correct_index": 1,
+      "explanation": "When a new, empty named volume is mounted over a path that has files in the image, Docker copies those files into the volume first. A bind mount behaves differently: it hides the image's files and shows the host folder."
+    }
+  ]
+}

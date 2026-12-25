@@ -1,0 +1,116 @@
+{
+  "section": "CI/CD with Docker",
+  "title": "CI/CD with Docker: Section Quiz",
+  "questions": [
+    {
+      "question": "In a GitHub Actions workflow, which official Docker action turns the Git event into image tags such as sha-1a2b3c4 and 1.4.2?",
+      "options": [
+        "docker/setup-buildx-action",
+        "docker/login-action",
+        "docker/build-push-action",
+        "docker/metadata-action"
+      ],
+      "correct_index": 3,
+      "explanation": "metadata-action reads the event (branch, pull request, tag, commit) and outputs tags and OCI labels. setup-buildx creates the builder, login signs in, and build-push builds and pushes with the tags it is given."
+    },
+    {
+      "question": "How should a workflow authenticate to push images to GHCR?",
+      "options": [
+        "A personal access token saved as a repository secret",
+        "An SSH deploy key added to the repository settings",
+        "The GITHUB_TOKEN with permissions set to packages: write",
+        "The owner's GitHub password stored as an encrypted variable"
+      ],
+      "correct_index": 2,
+      "explanation": "Every run gets a short-lived GITHUB_TOKEN that expires when the job ends. Grant it packages: write (and contents: read) in the workflow's permissions block and log in with it; no personal token is needed."
+    },
+    {
+      "question": "Which metadata-action tag rule produces the image tag 1.4.2 when you push the Git tag v1.4.2?",
+      "options": [
+        "type=schedule,pattern={{date 'YYYYMMDD'}}",
+        "type=semver,pattern={{version}}",
+        "type=sha,format=long",
+        "type=ref,event=tag"
+      ],
+      "correct_index": 1,
+      "explanation": "type=semver with pattern {{version}} reads a version tag such as v1.4.2 and outputs 1.4.2. type=ref,event=tag would keep the v (v1.4.2), type=sha gives a commit tag and type=schedule a date."
+    },
+    {
+      "question": "What does cache-to: type=gha,mode=max add compared with the default cache mode?",
+      "options": [
+        "It also caches the layers of intermediate build stages",
+        "It shares the cache with every repository in the org",
+        "It pushes the whole cache to GHCR next to the final image",
+        "It keeps the cache forever, without any size limit"
+      ],
+      "correct_index": 0,
+      "explanation": "The gha cache stores BuildKit's cache in the GitHub Actions cache service. mode=max also exports the layers of intermediate stages of a multi-stage build, so later runs rebuild only what changed."
+    },
+    {
+      "question": "Why does the pipeline build with load: true and run the tests in the image before the push step?",
+      "options": [
+        "So the push step can skip the cache entirely",
+        "So a failing image never reaches the registry",
+        "Because GHCR refuses images that have no test stage",
+        "Because load: true is needed to create an SBOM"
+      ],
+      "correct_index": 1,
+      "explanation": "Loading the image into the runner lets you run docker run --rm app:test with your test command. If the tests or the scan fail, the job stops before the push, so a broken image is never published."
+    },
+    {
+      "question": "In CI, what does adding --exit-code 1 to a Trivy image scan do?",
+      "options": [
+        "It writes the findings to a file named after the image",
+        "It makes the step fail when matching findings exist",
+        "It limits the scan to the first layer of the image",
+        "It retries the scan once if the database download fails"
+      ],
+      "correct_index": 1,
+      "explanation": "With --exit-code 1, Trivy exits with an error when it finds anything that matches the severity filter (with --ignore-unfixed, only fixable findings), so the job fails and the push never runs."
+    },
+    {
+      "question": "Why do many teams pin third-party actions to a full commit SHA instead of a tag such as @v4?",
+      "options": [
+        "Because a tag can be moved by whoever controls the repo",
+        "Because GitHub stops running actions pinned by tag",
+        "Because Dependabot only reads actions pinned by tag",
+        "Because SHA pins download and start faster than tags do"
+      ],
+      "correct_index": 0,
+      "explanation": "A tag can be moved to different code. A full commit SHA cannot change, so nobody can slip new code into your build. Keep the version as a comment and let Dependabot open pull requests for updates."
+    },
+    {
+      "question": "What does docker context create prod --docker host=ssh://deploy@203.0.113.10 let you do?",
+      "options": [
+        "Copy local images to the server over SSH as compressed tar files",
+        "Sync the project folder to the server before each deploy",
+        "Run docker and docker compose against the server's engine",
+        "Open an interactive SSH shell inside a running container"
+      ],
+      "correct_index": 2,
+      "explanation": "A context stores where the docker client sends its API calls. With --context prod, every docker and docker compose command runs against the server's engine, authenticated with your normal SSH key."
+    },
+    {
+      "question": "Version 1.5.0 is broken in production. With image: shop-api:${API_TAG}, how do you roll back?",
+      "options": [
+        "Set API_TAG to the previous tag and run compose up -d",
+        "Run docker compose down -v, then up with latest again",
+        "Rebuild the old commit on the server and restart it",
+        "Delete the 1.5.0 tag in the registry and wait for a pull"
+      ],
+      "correct_index": 0,
+      "explanation": "Because the server only runs images from the registry, a rollback is a redeploy of the previous tag. The old image is usually still on the server, so it takes seconds. Never use down -v, which deletes volumes."
+    },
+    {
+      "question": "Kubernetes removed dockershim in v1.24. Why do images built with Docker still run on those clusters?",
+      "options": [
+        "Kubernetes converts each image to its own format on pull",
+        "Every Kubernetes node still installs Docker Engine",
+        "Docker images carry a copy of runc inside every layer",
+        "They are OCI images that containerd or CRI-O can run"
+      ],
+      "correct_index": 3,
+      "explanation": "Docker builds standard OCI images. Nodes now use containerd or CRI-O directly, and any OCI-compliant runtime runs the same image. You move to an orchestrator when one host can no longer handle scheduling, restarts, scaling and rollouts."
+    }
+  ]
+}

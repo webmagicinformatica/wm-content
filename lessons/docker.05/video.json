@@ -1,0 +1,451 @@
+{
+  "course_slug": "docker-zero-to-pro",
+  "course_url": "https://webmagicinformatica.com/courses/docker-zero-to-pro",
+  "lesson_title": "Limits and clean-up: memory, CPU, disk usage and prune",
+  "course_title": "Docker: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Limits and clean-up: memory, CPU, disk usage and prune | Docker: Zero to Pro",
+    "description": "Without limits, one container can use all of a host's memory and CPU, and old images and volumes quietly fill the disk. You will learn how memory limits and the OOM killer work, the difference between a CPU quota and CPU shares, how to change limits with docker update, and what each prune command really deletes.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/docker-zero-to-pro\n\nBrand: WebMagic Informatica\n\n#Docker #Containers #DevOps #WebMagicInformatica",
+    "tags": [
+      "docker memory limit",
+      "docker OOMKilled exit 137",
+      "docker cpus vs cpu-shares",
+      "docker pids-limit",
+      "docker update",
+      "docker system df",
+      "docker system prune",
+      "docker volume prune",
+      "Docker for beginners",
+      "containers",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "docker-limits-and-cleanup",
+    "title": "Limits and clean-up: memory, CPU, disk usage and prune",
+    "subtitle": "Keep one container from taking the whole host",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "One container on a shared server has a memory leak. By the afternoon it has used all the host's memory, and three unrelated services go down with it."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "A week later, the same server's disk is full of old images. Both problems have simple fixes: limits on containers, and deliberate clean-up."
+      },
+      {
+        "id": "w1",
+        "scene": "why",
+        "emo": "calm",
+        "text": "A container is an ordinary process in a control group, or cgroup. Unless you set limits, that group may use everything the host has.",
+        "say": "A container is an ordinary process in a control group, or C group. Unless you set limits, that group may use everything the host has."
+      },
+      {
+        "id": "w2",
+        "scene": "why",
+        "emo": "calm",
+        "text": "So one busy or leaking container can starve every other process on the machine."
+      },
+      {
+        "id": "w3",
+        "scene": "why",
+        "emo": "calm",
+        "text": "Limits work like the fuse box of a building. One tenant can trip their own fuse, but they can't black out the whole block."
+      },
+      {
+        "id": "m1",
+        "scene": "memory",
+        "emo": "calm",
+        "text": "Dash dash memory sets a hard ceiling. Dash dash memory swap sets memory plus swap, so making them equal means no swap at all.",
+        "cap": "--memory sets a hard ceiling. --memory-swap sets memory plus swap, so making them equal means no swap at all."
+      },
+      {
+        "id": "m2",
+        "scene": "memory",
+        "emo": "calm",
+        "text": "When a process tries to go over the limit, the kernel's out of memory killer ends it."
+      },
+      {
+        "id": "m3",
+        "scene": "memory",
+        "emo": "calm",
+        "text": "The container exits with code one three seven, and its state shows OOMKilled true. That flag is how you tell an out of memory kill from someone running docker kill.",
+        "cap": "The container exits with code 137, and its state shows OOMKilled true. That flag is how you tell an out-of-memory kill from someone running docker kill.",
+        "say": "The container exits with code one three seven, and its state shows O O M killed true. That flag is how you tell an out of memory kill from someone running docker kill."
+      },
+      {
+        "id": "m4",
+        "scene": "memory",
+        "emo": "calm",
+        "text": "A limit doesn't make the app use less memory. It makes a leak fail fast in one container, instead of slowly across the whole host."
+      },
+      {
+        "id": "m5",
+        "scene": "memory",
+        "emo": "calm",
+        "text": "You can watch this happen. Give a small Alpine container sixty four megabytes, and run a shell loop that keeps doubling a string. Within a second, the kernel ends it, and docker inspect shows both the exit code and the flag.",
+        "cap": "You can watch this happen. Give a small Alpine container 64 MB, and run a shell loop that keeps doubling a string. Within a second, the kernel ends it, and docker inspect shows both the exit code and the flag."
+      },
+      {
+        "id": "c1",
+        "scene": "cpu",
+        "emo": "calm",
+        "text": "For CPU there are two different tools. Dash dash cpus one point five is a hard quota. Over it, the container is throttled, slowed down, but never killed.",
+        "cap": "For CPU there are two different tools. --cpus=1.5 is a hard quota. Over it, the container is throttled, slowed down, but never killed."
+      },
+      {
+        "id": "c2",
+        "scene": "cpu",
+        "emo": "calm",
+        "text": "Dash dash cpu shares is a relative weight, with a default of ten twenty four. It only matters when the CPUs are busy. On an idle host, the container can still use everything.",
+        "cap": "--cpu-shares is a relative weight, with a default of 1024. It only matters when the CPUs are busy. On an idle host, the container can still use everything."
+      },
+      {
+        "id": "c3",
+        "scene": "cpu",
+        "emo": "calm",
+        "text": "And dash dash pids limit caps the number of processes, which stops a fork bomb from filling the host.",
+        "cap": "And --pids-limit caps the number of processes, which stops a fork bomb from filling the host."
+      },
+      {
+        "id": "u1",
+        "scene": "update",
+        "emo": "calm",
+        "text": "You don't need to recreate a container to change its limits. docker update sets new memory and CPU limits on a running one."
+      },
+      {
+        "id": "u2",
+        "scene": "update",
+        "emo": "calm",
+        "text": "Check the result in docker stats. The mem usage over limit column now shows the new ceiling."
+      },
+      {
+        "id": "u3",
+        "scene": "update",
+        "emo": "calm",
+        "text": "That makes it easy to start with a careful limit, watch real usage for a while, and then adjust it, instead of guessing once and forgetting about it."
+      },
+      {
+        "id": "s1",
+        "scene": "disk",
+        "emo": "calm",
+        "text": "Docker keeps images, stopped containers, volumes and build cache until you remove them. docker system df shows the totals."
+      },
+      {
+        "id": "s2",
+        "scene": "disk",
+        "emo": "calm",
+        "text": "Reclaimable is the space nothing running uses. Dangling images are untagged ones, usually old builds whose tag moved to a newer image."
+      },
+      {
+        "id": "s3",
+        "scene": "disk",
+        "emo": "calm",
+        "text": "Add dash v for a line per item, so you can see which image or volume is the big one before you delete anything.",
+        "cap": "Add -v for a line per item, so you can see which image or volume is the big one before you delete anything."
+      },
+      {
+        "id": "p1",
+        "scene": "prune",
+        "emo": "calm",
+        "text": "Container prune removes all stopped containers. Image prune removes dangling images, and with dash a, every image no container uses.",
+        "cap": "Container prune removes all stopped containers. Image prune removes dangling images, and with -a, every image no container uses."
+      },
+      {
+        "id": "p2",
+        "scene": "prune",
+        "emo": "calm",
+        "text": "System prune combines them: stopped containers, unused networks, dangling images and build cache."
+      },
+      {
+        "id": "p3",
+        "scene": "prune",
+        "emo": "calm",
+        "text": "Add dash a and dash dash volumes, and it also removes every unused image and unused anonymous volumes.",
+        "cap": "Add -a and --volumes, and it also removes every unused image and unused anonymous volumes."
+      },
+      {
+        "id": "p4",
+        "scene": "prune",
+        "emo": "calm",
+        "text": "Be careful with volumes. Images can be pulled again, but a volume may hold the only copy of a database. On a shared host, remove things by name or with a filter."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A container runs with CPU shares of five hundred and twelve, on a host where nothing else is busy. How much CPU can it use?",
+        "cap": "Quick question. A container runs with --cpu-shares=512, on a host where nothing else is busy. How much CPU can it use?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "All it wants. Shares are only a relative weight under contention. For a hard ceiling, use dash dash cpus.",
+        "cap": "All it wants. Shares are only a relative weight under contention. For a hard ceiling, use --cpus."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, without limits one container can take the whole host. Over its memory limit, it's killed with exit one three seven.",
+        "cap": "So, without limits one container can take the whole host. Over its memory limit, it's killed with exit 137."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "A CPU quota throttles, while shares only set priorities when CPUs are busy."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And prune on purpose, with extra care for volumes."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Run docker system df on your own machine, and see how much is reclaimable before you prune anything."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Limits and clean-up: memory, CPU, disk usage and prune",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "why",
+        "template": "bullets",
+        "title": "No limits by default",
+        "items": [
+          "A container is a process in a **cgroup**",
+          "No limit: it can use **all** memory and CPU",
+          "Limits are a **fuse box** for each tenant"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "control",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "starve",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "fuse",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "memory",
+        "template": "diagram",
+        "title": "Over the memory limit",
+        "items": [
+          "Container -> Memory limit: --memory 64m",
+          "Memory limit -> OOM killer: over the limit",
+          "OOM killer -> Exit 137: OOMKilled true"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "ceiling",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "killer",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "exits",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "cpu",
+        "template": "compare",
+        "title": "CPU quota or CPU shares",
+        "items": [
+          "--cpus=1.5 | --cpu-shares=512",
+          "A hard ceiling | A relative weight",
+          "Throttled over the quota | Only matters when CPUs are busy",
+          "Applies on an idle host | Can use everything when idle"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "hard",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "busy",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "idle",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "update",
+        "template": "code",
+        "title": "Change limits without a restart",
+        "items": [
+          "**docker update**: no restart needed",
+          "**docker stats** shows the new limit"
+        ],
+        "code": "docker update --memory 512m --memory-swap 512m --cpus 1 api\n\ndocker stats --no-stream api\n# MEM USAGE / LIMIT   41MiB / 512MiB",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "u1",
+            "keyword": "update",
+            "action": "show"
+          },
+          {
+            "line": "u2",
+            "keyword": "stats",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "disk",
+        "template": "code",
+        "title": "What is using the disk",
+        "items": [
+          "**Reclaimable**: nothing running uses it",
+          "**Dangling** images: untagged old builds"
+        ],
+        "code": "docker system df\n\nTYPE           TOTAL  ACTIVE  SIZE    RECLAIMABLE\nImages         9      2       1.81GB  1.63GB (90%)\nLocal Volumes  3      1       2.04GB  1.2GB (58%)\nBuild Cache    8      0       43MB    43MB",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "totals",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "Reclaimable",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "prune",
+        "template": "bullets",
+        "title": "What each prune deletes",
+        "items": [
+          "**container prune**: stopped containers",
+          "**image prune**: dangling images; `-a`: all unused",
+          "**system prune**: containers, networks, dangling images, cache",
+          "**-a --volumes**: plus unused images and anonymous volumes"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "Container",
+            "action": "show"
+          },
+          {
+            "line": "p1",
+            "keyword": "Image",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "System",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "volumes",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "--cpu-shares=512 on an otherwise idle host. How much CPU can the container use?",
+        "items": [
+          "Exactly half of one CPU",
+          "All the CPU it wants",
+          "None until others finish",
+          "512 millicores at most"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "All",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Without limits, one container can take the host",
+          "Over --memory: OOM kill, exit 137",
+          "--cpus throttles; shares only weigh",
+          "Prune deliberately, and guard volumes"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "without",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "killed",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "quota",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "prune",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

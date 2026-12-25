@@ -1,0 +1,488 @@
+{
+  "course_slug": "docker-zero-to-pro",
+  "course_url": "https://webmagicinformatica.com/courses/docker-zero-to-pro",
+  "lesson_title": "Why containers forget: the writable layer",
+  "course_title": "Docker: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Why containers forget: the writable layer | Docker: Zero to Pro",
+    "description": "Every container adds a thin writable layer on top of its read-only image layers, and that layer is deleted when the container is removed. You'll see copy-on-write, what docker diff shows, when changes survive, why docker commit is not a build process, and why data belongs in volumes or external services.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/docker-zero-to-pro\n\nBrand: WebMagic Informatica\n\n#Docker #Containers #DevOps #WebMagicInformatica",
+    "tags": [
+      "docker writable layer",
+      "container data lost",
+      "docker copy on write",
+      "docker diff",
+      "docker commit vs dockerfile",
+      "container layers",
+      "docker storage basics",
+      "containers",
+      "DevOps",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "docker-13",
+    "title": "Why containers forget: the writable layer",
+    "subtitle": "Where a container's file changes go, and why they vanish",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You run a database in a container and add some rows. A week later you replace the container with a newer image, and the rows are gone."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Nothing crashed, and no error appeared. Let's see where a container's changes really go, and why they disappear."
+      },
+      {
+        "id": "l1",
+        "scene": "layers",
+        "emo": "calm",
+        "text": "An image is a stack of read-only layers. Many containers can share one image, so those layers never change."
+      },
+      {
+        "id": "l2",
+        "scene": "layers",
+        "emo": "calm",
+        "text": "When Docker creates a container, it adds one thin writable layer on top. The container sees everything merged into one filesystem."
+      },
+      {
+        "id": "l3",
+        "scene": "layers",
+        "emo": "calm",
+        "text": "Every file the process creates, changes or deletes is recorded in that top layer, and only there."
+      },
+      {
+        "id": "l4",
+        "scene": "layers",
+        "emo": "calm",
+        "text": "Changing a file from the image uses copy on write. The first write copies the whole file up into the writable layer, and the image's original stays untouched."
+      },
+      {
+        "id": "l5",
+        "scene": "layers",
+        "emo": "calm",
+        "text": "Think of the writable layer as a whiteboard in a meeting room. You can write on it all day, but when the room is handed back, it's wiped."
+      },
+      {
+        "id": "s1",
+        "scene": "survive",
+        "emo": "calm",
+        "text": "So when do changes survive? Stop a container and start it again, and its writable layer is still there."
+      },
+      {
+        "id": "s2",
+        "scene": "survive",
+        "emo": "calm",
+        "text": "Restart it, or let a restart policy bring it back, and the changes are still there too."
+      },
+      {
+        "id": "s3",
+        "scene": "survive",
+        "emo": "calm",
+        "text": "But remove the container with docker rm, and the writable layer is deleted with it."
+      },
+      {
+        "id": "s4",
+        "scene": "survive",
+        "emo": "calm",
+        "text": "A new container from the same image starts with an empty writable layer. That's exactly what happens on every upgrade."
+      },
+      {
+        "id": "s5",
+        "scene": "survive",
+        "emo": "calm",
+        "text": "Whether you replace a container by hand, with Docker Compose, or with an orchestrator, the result is the same: it starts again from the image."
+      },
+      {
+        "id": "c1",
+        "scene": "code",
+        "emo": "calm",
+        "text": "You can watch this with docker diff. Start an Alpine container, create a notes file, and delete a file that came from the image."
+      },
+      {
+        "id": "c2",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Docker diff lists the changes: A for added, C for changed, and D for deleted. These are all in the writable layer."
+      },
+      {
+        "id": "c3",
+        "scene": "code",
+        "emo": "calm",
+        "text": "Now remove the container and run a new one from the same image. Ask for the notes file, and it isn't there."
+      },
+      {
+        "id": "c4",
+        "scene": "code",
+        "emo": "calm",
+        "text": "The new container started from the image again, with an empty writable layer. The old one, and the notes file in it, were deleted together."
+      },
+      {
+        "id": "w1",
+        "scene": "wrong",
+        "emo": "calm",
+        "text": "So keeping data inside a container is the wrong design, for four reasons."
+      },
+      {
+        "id": "w2",
+        "scene": "wrong",
+        "emo": "calm",
+        "text": "It's lost on replace, and containers are meant to be replaced for upgrades and fixes."
+      },
+      {
+        "id": "w3",
+        "scene": "wrong",
+        "emo": "calm",
+        "text": "It's slower, because copy on write adds work for big files that change often, like database files and logs."
+      },
+      {
+        "id": "w4",
+        "scene": "wrong",
+        "emo": "calm",
+        "text": "It's tied to one container, so nothing else can share it, and backing it up means reaching inside."
+      },
+      {
+        "id": "w5",
+        "scene": "wrong",
+        "emo": "calm",
+        "text": "And if you save it with docker commit, the data becomes a permanent image layer."
+      },
+      {
+        "id": "x1",
+        "scene": "commit",
+        "emo": "calm",
+        "text": "That brings up docker commit. It saves a container's changes as a new image, and it can help you capture a broken container to study."
+      },
+      {
+        "id": "x2",
+        "scene": "commit",
+        "emo": "calm",
+        "text": "But an image made that way has no recipe. Nobody can see how it was made, review it, or rebuild it."
+      },
+      {
+        "id": "x3",
+        "scene": "commit",
+        "emo": "calm",
+        "text": "A Dockerfile is the build process. It's written down, kept in version control, and repeatable."
+      },
+      {
+        "id": "f1",
+        "scene": "fix",
+        "emo": "calm",
+        "text": "The fix is to treat containers as disposable, and keep state somewhere else: in volumes, in bind mounts, or in external services like a managed database."
+      },
+      {
+        "id": "f2",
+        "scene": "fix",
+        "emo": "calm",
+        "text": "Then replacing a container changes the code that runs, not the data it works on. And logs go to standard output, not to files inside."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. You stop a container, then start it again the next day. What happens to the files it wrote?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "They're still there. Stopping keeps the writable layer. Only removing the container deletes it."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, image layers are read only, and each container adds one thin writable layer."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Stop and start keep it, but removing the container deletes it."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Docker diff shows what's in it, and docker commit is no substitute for a Dockerfile."
+      },
+      {
+        "id": "r4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Keep data in volumes or external services, and treat every container as something you can throw away and recreate."
+      },
+      {
+        "id": "o1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Before you run anything that stores data, ask one question: where will this data live when the container is replaced?"
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Why containers forget: the writable layer",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "layers",
+        "template": "bullets",
+        "title": "Read-only layers, one writable layer",
+        "items": [
+          "Image layers are **read only**",
+          "Each container adds a **writable layer**",
+          "Every change lands **on top**",
+          "**Copy-on-write** for image files",
+          "A **whiteboard** wiped at hand-back"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "read-only",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "writable",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "recorded",
+            "action": "show"
+          },
+          {
+            "line": "l4",
+            "keyword": "copy",
+            "action": "show"
+          },
+          {
+            "line": "l5",
+            "keyword": "whiteboard",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "survive",
+        "template": "compare",
+        "title": "When changes survive",
+        "items": [
+          "Kept | Deleted",
+          "stop, then start | docker rm",
+          "restart or restart policy | --rm on exit",
+          "Same container | A new container"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "stop",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "restart",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "new",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "code",
+        "template": "code",
+        "title": "See it with docker diff",
+        "items": [
+          "**A** added, **C** changed, **D** deleted",
+          "A new container starts **clean**"
+        ],
+        "code": "docker run -d --name scratchpad alpine sleep 600\ndocker exec scratchpad sh -c 'echo hi > /notes.txt; rm /etc/motd'\n\ndocker diff scratchpad\nC /etc\nD /etc/motd\nA /notes.txt\n\ndocker rm -f scratchpad\ndocker run -d --name scratchpad alpine sleep 600\ndocker exec scratchpad cat /notes.txt\ncat: can't open '/notes.txt'",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "Alpine",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "lists",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "remove",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "wrong",
+        "template": "bullets",
+        "title": "Why data in a container is wrong",
+        "items": [
+          "**Lost** on replace",
+          "**Slower** copy-on-write",
+          "Tied to **one container**",
+          "**Bloats** images if committed"
+        ],
+        "cues": [
+          {
+            "line": "w2",
+            "keyword": "lost",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "slower",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "tied",
+            "action": "show"
+          },
+          {
+            "line": "w5",
+            "keyword": "commit",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "commit",
+        "template": "compare",
+        "title": "docker commit vs a Dockerfile",
+        "items": [
+          "docker commit | Dockerfile",
+          "Saves a container's changes | Describes every step",
+          "No recipe to review | Kept in version control",
+          "Hard to rebuild | Repeatable builds"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "saves",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "recipe",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "repeatable",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "fix",
+        "template": "bullets",
+        "title": "Keep state outside the container",
+        "items": [
+          "Containers are **disposable**",
+          "**Volumes** and **bind mounts**",
+          "**External services** for data",
+          "Logs to **stdout**"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "disposable",
+            "action": "show"
+          },
+          {
+            "line": "f1",
+            "keyword": "volumes",
+            "action": "show"
+          },
+          {
+            "line": "f1",
+            "keyword": "external",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "logs",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "You stop a container and start it again the next day. What happens to the files it wrote?",
+        "items": [
+          "They are still there",
+          "They are reset to the image",
+          "They move into the image",
+          "They move to a volume"
+        ],
+        "answer": "A",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "still",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Image layers are **read only**",
+          "Each container adds one **writable layer**",
+          "**docker rm** deletes it; stop does not",
+          "Keep data in **volumes** or services"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "read",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "writable",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "removing",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "volumes",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
