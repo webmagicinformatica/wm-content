@@ -1,0 +1,116 @@
+{
+  "section": "Databases",
+  "title": "Databases: Section Quiz",
+  "questions": [
+    {
+      "question": "A team moves its PostgreSQL database from an Amazon EC2 instance to Amazon RDS. Which task does it no longer have to do itself?",
+      "options": [
+        "Creating database users and deciding who can query the data",
+        "Designing the schema and the queries that the application runs",
+        "Deciding which subnets and security groups can reach the database",
+        "Patching the operating system and database engine in a maintenance window"
+      ],
+      "correct_index": 3,
+      "explanation": "RDS handles provisioning, operating system and engine patching in a maintenance window, backups and hardware replacement. Users, network access, schema and data stay with the customer on a managed database."
+    },
+    {
+      "question": "An RDS database must survive the loss of an Availability Zone, and reporting queries are slowing down checkout. What should the team add for each problem?",
+      "options": [
+        "Multi-AZ for availability, and read replicas for the reporting load",
+        "Read replicas for availability, and Multi-AZ for the reporting load",
+        "A larger instance class for availability, and a manual snapshot for the reporting load",
+        "RDS Proxy for availability, and storage auto scaling for the reporting load"
+      ],
+      "correct_index": 0,
+      "explanation": "Multi-AZ keeps a synchronous standby in another AZ with automatic failover, while read replicas copy data asynchronously and give readable endpoints for extra read load. A Multi-AZ DB instance's standby can't serve reads, so it doesn't help with reporting."
+    },
+    {
+      "question": "At 14:05 someone runs a bad update that corrupts the orders table in an RDS database with automated backups kept for 14 days. How can the team get the data back as it was at 14:04?",
+      "options": [
+        "Use point-in-time recovery to 14:04, which creates a new DB instance with a new endpoint",
+        "Restore the last manual snapshot in place, which keeps the same endpoint",
+        "Promote a read replica, which still holds the data from before the change",
+        "Fail over to the Multi-AZ standby, which still holds the data from before the change"
+      ],
+      "correct_index": 0,
+      "explanation": "Automated backups plus transaction logs allow point-in-time recovery to any second in the retention period, and a restore always creates a new DB instance. A Multi-AZ standby or a replica receives the bad update too, so neither holds the old data."
+    },
+    {
+      "question": "Compared with a Multi-AZ RDS for MySQL instance, what is a key difference of Amazon Aurora MySQL-Compatible?",
+      "options": [
+        "Aurora stores data in a shared volume with six copies across three Availability Zones, and failover is typically faster",
+        "Aurora keeps a single copy of data per instance, so each replica needs its own storage",
+        "Aurora needs you to size storage in advance, while RDS grows storage automatically",
+        "Aurora supports more engines, including Oracle and Microsoft SQL Server"
+      ],
+      "correct_index": 0,
+      "explanation": "Aurora separates compute from a shared cluster volume with six copies in three AZs that grows automatically, and replicas on the same volume make failover typically around 30 seconds. Oracle and SQL Server are RDS engines, not Aurora ones."
+    },
+    {
+      "question": "An internal reporting database is busy for two hours each morning and almost idle the rest of the day. The team wants a relational database with the least capacity planning. Which option fits best?",
+      "options": [
+        "An RDS instance with five read replicas kept running all day",
+        "Aurora Serverless v2 with minimum and maximum ACUs set",
+        "A DynamoDB table in provisioned mode with fixed capacity",
+        "A large provisioned Aurora writer sized for the morning peak"
+      ],
+      "correct_index": 1,
+      "explanation": "Aurora Serverless v2 scales in fine-grained steps within seconds between the ACU limits you set, and you pay for the capacity used per second. A writer sized for the peak would sit mostly idle, and DynamoDB isn't a relational database."
+    },
+    {
+      "question": "A game stores each player's matches in DynamoDB and must show one player's matches after a given date, newest first. Which key design supports this?",
+      "options": [
+        "Partition key status, with sort key playerId",
+        "A Scan of the whole table, filtered by playerId",
+        "Partition key gameDate, with no sort key",
+        "Partition key playerId, with sort key gameDate"
+      ],
+      "correct_index": 3,
+      "explanation": "The partition key groups a player's items and the sort key orders them, so a Query can read a date range for one player efficiently. A key with few values, such as a status, creates hot partitions, and a Scan reads the whole table, which is slow and costly."
+    },
+    {
+      "question": "A new app is about to launch, and the team has no idea how much traffic its DynamoDB table will get. Which capacity mode fits best?",
+      "options": [
+        "Provisioned, with capacity set for the expected average traffic",
+        "On-demand, which scales with traffic and bills per request",
+        "Provisioned, with read and write capacity set to the lowest values",
+        "Reserved capacity, bought for one year in advance"
+      ],
+      "correct_index": 1,
+      "explanation": "On-demand needs no planning, scales with traffic and is the recommended mode for most new tables and for unknown traffic. Provisioned capacity suits steady, well-forecast traffic, and guessing wrong would lead to throttling or wasted spend."
+    },
+    {
+      "question": "An orders table uses orderId as its partition key. The team now needs to list all orders with status SHIPPED, and users on two continents need fast local writes. What should it add?",
+      "options": [
+        "A local secondary index on status, and cross-Region read replicas",
+        "A new table with status as its partition key, and DynamoDB Streams to a second Region",
+        "A global secondary index on status, and a global table with replicas in two Regions",
+        "A Scan with a filter on status, and DynamoDB Accelerator in a second Region"
+      ],
+      "correct_index": 2,
+      "explanation": "A GSI can use any partition key and can be added at any time, and a global table gives active-active replicas that accept local writes in each Region. A local secondary index keeps the same partition key and can only be created with the table."
+    },
+    {
+      "question": "Product pages run the same Aurora queries thousands of times a minute, and the database falls behind during sales. What is the most direct way to cut that repeated read load?",
+      "options": [
+        "Move the database to an EC2 instance so that the team can tune memory settings",
+        "Turn on Aurora Backtrack so that recent query results can be replayed quickly",
+        "Add an ElastiCache cache using Valkey in front of the database, with lazy loading and a TTL",
+        "Add DynamoDB Accelerator in front of Aurora to serve the queries in microseconds"
+      ],
+      "correct_index": 2,
+      "explanation": "ElastiCache keeps frequent results in memory, so every cache hit is a query the database doesn't run, and a TTL limits staleness. DAX only caches DynamoDB reads, so it can't sit in front of Aurora."
+    },
+    {
+      "question": "An online shop needs to store orders and payments with joins and transactions, and also recommend products from links between customers who bought the same items. Which pair of databases fits best?",
+      "options": [
+        "ElastiCache for orders, and Amazon Aurora for recommendations",
+        "Amazon Aurora for orders, and Amazon Neptune for recommendations",
+        "Amazon Neptune for orders, and Amazon DocumentDB for recommendations",
+        "DynamoDB for orders, and Amazon Redshift for recommendations"
+      ],
+      "correct_index": 1,
+      "explanation": "Orders and payments need a relational database with joins and transactions, such as Aurora, and highly connected data like also-bought links suits the graph database Amazon Neptune. Redshift is a data warehouse for analytics, not for serving recommendations from relationships."
+    }
+  ]
+}
