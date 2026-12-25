@@ -43,7 +43,7 @@ Create `cases.json`:
 ```bash
 cat > cases.json <<'EOF2'
 [
- {"ticket": "I was charged twice for order 5521, please fix this today!", "category": "billing", "urgency": "high", "order_id": "5521"},
+ {"ticket": "I was charged twice for order 5521, please fix this today.", "category": "billing", "urgency": "high", "order_id": "5521"},
  {"ticket": "Parcel for order 7710 hasn't moved in 4 days.", "category": "delivery", "urgency": "normal", "order_id": "7710"},
  {"ticket": "How do I change the email on my account?", "category": "account", "urgency": "low", "order_id": null},
  {"ticket": "Do you sell gift cards?", "category": "other", "urgency": "low", "order_id": null},
@@ -81,7 +81,7 @@ def llm(model, text, max_tokens=200):
 def hard_checks(raw, case):
     """Checks that never need judgement: if one fails, the case fails."""
     try:
-        out = json.loads(raw.removeprefix("```json").removeprefix("```").removesuffix("```").strip())
+        out = json.loads(raw.strip().strip("`").removeprefix("json").strip())  # drop code fences
     except json.JSONDecodeError:
         return ["not valid JSON"], None
     problems = []
