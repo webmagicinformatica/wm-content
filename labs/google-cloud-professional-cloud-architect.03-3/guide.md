@@ -112,7 +112,7 @@ On Autopilot you pay for what pods request, so every container should state its 
    kubectl get hpa
    ```
 
-   The `TARGETS` column shows something like `cpu: 1%/50%` after a minute. Until metrics arrive it shows `<unknown>/50%`.
+   The `TARGETS` column shows something like `cpu: 1%/50%` after a minute. Until metrics arrive it shows `<unknown>/50%`. If `kubectl` prints a deprecation warning about `--cpu-percent`, the autoscaler is still created; the warning names the newer flag.
 
 2. In a second Cloud Shell tab (select **+**), start a load generator inside the cluster:
 

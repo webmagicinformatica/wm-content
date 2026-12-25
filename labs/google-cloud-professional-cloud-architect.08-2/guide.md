@@ -76,7 +76,7 @@ The job prints only the length of the key, never the key itself. Logging secrets
 
    ```bash
    sleep 30
-   gcloud logging read 'resource.type="cloud_run_job" AND resource.labels.job_name="report-job"' \
+   gcloud logging read 'resource.type="cloud_run_job" AND resource.labels.job_name="report-job" AND logName:"run.googleapis.com%2Fstdout"' \
      --limit=5 --format="value(textPayload)"
    ```
 
@@ -90,7 +90,7 @@ The job prints only the length of the key, never the key itself. Logging secrets
    printf 'fake-key-version-two-longer' | gcloud secrets versions add partner-api-key --data-file=-
    gcloud run jobs execute report-job --region=$REGION --wait
    sleep 30
-   gcloud logging read 'resource.type="cloud_run_job" AND resource.labels.job_name="report-job"' \
+   gcloud logging read 'resource.type="cloud_run_job" AND resource.labels.job_name="report-job" AND logName:"run.googleapis.com%2Fstdout"' \
      --limit=2 --format="value(textPayload)"
    ```
 

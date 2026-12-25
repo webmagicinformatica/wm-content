@@ -208,7 +208,7 @@ gcloud iam service-accounts delete $CD_SA --quiet
 rm -rf ~/cd-lab
 ```
 
-`--force` also deletes the releases and rollouts. Cloud Deploy keeps release files in a bucket whose name ends in `_clouddeploy`; list buckets with `gcloud storage buckets list --format="value(name)"` and delete it with `gcloud storage rm -r gs://BUCKET_NAME` if only this lab used it.
+`--force` also deletes the releases and rollouts. Cloud Deploy keeps release files in a bucket whose name ends in `_clouddeploy`, and rendered files in a bucket whose name contains `deploy-artifacts`; list buckets with `gcloud storage buckets list --format="value(name)"` and delete each with `gcloud storage rm -r gs://BUCKET_NAME` if only this lab used it.
 
 ## Troubleshooting
 

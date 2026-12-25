@@ -104,7 +104,7 @@ gcloud storage buckets describe gs://${PROJECT_ID}-team-data --format="yaml(labe
 gcloud infra-manager deployments describe $DEPLOYMENT --format="yaml(state,latestRevision)"
 ```
 
-The bucket has the label `managed-by: infra-manager` and a lifecycle rule with `age: 30`. The deployment shows `state: ACTIVE` and its first revision, `r-0`.
+The bucket has the label `managed-by: infra-manager` (plus `goog-terraform-provisioned: true`, which the Terraform provider adds) and a lifecycle rule with `age: 30`. The deployment shows `state: ACTIVE` and its first revision, `r-0`.
 
 **UI alternative:** **Infrastructure Manager > Deployments > team-data** shows the revision, the created resource, the Terraform outputs and a link to the Cloud Build log.
 
@@ -136,7 +136,7 @@ gcloud infra-manager deployments apply $DEPLOYMENT \
 gcloud storage buckets describe gs://${PROJECT_ID}-team-data --format="value(labels)"
 ```
 
-The label is back to `managed-by: infra-manager`, because the configuration says so. In a governed platform, changes go through the configuration, not the console. Write down for your notes how Service Catalog and Application Design Center sit on top of this: they let teams pick approved configurations like this one without writing Terraform.
+The label is back to `managed-by=infra-manager` (next to `goog-terraform-provisioned=true`), because the configuration says so. In a governed platform, changes go through the configuration, not the console. Write down for your notes how Service Catalog and Application Design Center sit on top of this: they let teams pick approved configurations like this one without writing Terraform.
 
 ## Check your work
 

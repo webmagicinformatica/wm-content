@@ -39,7 +39,7 @@ The last command prints `200`.
 Send 400 requests from 4 concurrent workers. Total capacity is 2 instances × 4 requests = 8 at once, so this load fits.
 
 ```bash
-hey -n 400 -c 4 $URL | sed -n '/Summary/,/Latency distribution/p;/Status code/,$p'
+hey -n 400 -c 4 $URL | sed -n '/Summary/,/Details/p;/Status code/,$p'
 ```
 
 Read the output:
@@ -55,7 +55,7 @@ Write down the requests per second and the 99th percentile latency.
 Now send 40 concurrent workers, five times the capacity:
 
 ```bash
-hey -n 2000 -c 40 $URL | sed -n '/Summary/,/Latency distribution/p;/Status code/,$p'
+hey -n 2000 -c 40 $URL | sed -n '/Summary/,/Details/p;/Status code/,$p'
 ```
 
 Compare with the baseline:
@@ -71,7 +71,7 @@ Raise the instance limit, as you would after deciding the cost is acceptable:
 
 ```bash
 gcloud run services update load-demo --region=$REGION --max-instances=10
-hey -n 2000 -c 40 $URL | sed -n '/Summary/,/Latency distribution/p;/Status code/,$p'
+hey -n 2000 -c 40 $URL | sed -n '/Summary/,/Details/p;/Status code/,$p'
 ```
 
 The status codes are back to all, or nearly all, `[200]`, and the 99th percentile drops. The **Container instance count** chart shows more instances during this run.

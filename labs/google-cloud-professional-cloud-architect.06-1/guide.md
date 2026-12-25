@@ -17,7 +17,7 @@
 
 ## Step 2: Download the inventory templates
 
-In a real assessment, you collect data with the discovery client or import from tools such as RVTools. Here you use Google's CSV templates, which already contain four sample servers.
+In a real assessment, you collect data with the discovery client or import from tools such as RVTools. Here you use Google's CSV templates, which already contain five sample servers.
 
 In Cloud Shell, download the machine and disk templates, then download them to your computer:
 
@@ -43,7 +43,7 @@ The `cut` command shows each server's id, name, core count and memory, for examp
 5. Select **Select files to upload** and choose both files. Select **Upload files**.
 6. When validation succeeds, select **Import data**, then **Confirm**.
 
-The **File uploads** tab shows the import as completed after a minute or two. Open **Assets** (in some consoles, **Discovery > Assets**): the four servers `vmname-1` to `vmname-4` are listed with their cores, memory and operating system.
+The **File uploads** tab shows the import as completed after a minute or two. Open **Assets** (in some consoles, **Discovery > Assets**): the five servers `vmname-1` to `vmname-5` are listed with their cores, memory and operating system.
 
 If validation fails, the page lists the row and column at fault. The unmodified templates validate as they are.
 
@@ -52,9 +52,9 @@ If validation fails, the page lists the row and column at fault. The unmodified 
 A group is the unit you assess and price, for example one application or one migration wave.
 
 1. Open **Groups** and select **Create group**.
-2. Name: `wave-1`. Add the three Linux servers (`vmname-1`, `vmname-3`, `vmname-4`) and select **Create**.
+2. Name: `wave-1`. Add the four Linux servers (`vmname-1`, `vmname-3`, `vmname-4`, `vmname-5`) and select **Create**.
 
-   Leave the Windows server out: it is a candidate for a later wave once licensing is decided, which is a common reason to split waves.
+   Leave the Windows server `vmname-2` out: it is a candidate for a later wave once licensing is decided, which is a common reason to split waves.
 
 ## Step 5: Create two sets of migration preferences
 
@@ -83,13 +83,13 @@ Optionally, select **Export** to download the report as a spreadsheet or slides 
 
 ## Check your work
 
-- **Assets** lists the four servers from the templates.
-- The group `wave-1` holds the three Linux servers.
+- **Assets** lists the five servers from the templates.
+- The group `wave-1` holds the four Linux servers.
 - The report `wave-1-tco` shows costs for both preference sets, and you can name the cheaper one.
 
 ## Clean up
 
-Nothing here costs money. To tidy up, delete the report, the group and the two preference sets, and in **Assets** select the four servers and delete them. In Cloud Shell:
+Nothing here costs money. To tidy up, delete the report, the group and the two preference sets, and in **Assets** select the five servers and delete them. In Cloud Shell:
 
 ```bash
 rm -rf ~/mc-lab

@@ -97,7 +97,7 @@
      --limit=5 --format="table(timestamp,httpRequest.cacheHit,httpRequest.cacheLookup)"
    ```
 
-   Rows with `cacheHit` set to `True` were served from the edge. If no rows appear after five minutes, request logging is off for this backend in your project; the `Age` header is enough proof.
+   Rows with `cacheHit` set to `True` were served from the edge. If no rows appear, logs may take longer; the `Age` header is enough proof.
 
 4. Write down one sentence on when Cloud CDN helps (many users reading the same content, far from the origin) and one on what it doesn't fix (personalised or `no-store` responses still reach the origin).
 

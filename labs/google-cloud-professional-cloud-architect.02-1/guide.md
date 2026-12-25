@@ -113,7 +113,7 @@ Imagine `us-central1` is unavailable. You restore into `us-east1`. Note the time
    echo "Restore took $(( $(date +%s) - START )) seconds"
    ```
 
-   The file shows the same time as in step 1, so nothing written before the snapshot was lost. The second line is your measured recovery time, usually two to four minutes.
+   If SSH is refused, the VM is still booting: wait 30 seconds and try again (the wait counts in your RTO). The file shows the same time as in step 1, so nothing written before the snapshot was lost. The second line is your measured recovery time, usually two to four minutes.
 
 3. Write down three lines for your notes: the RPO this schedule gives (up to 24 hours), the RTO you measured, and one change that would lower each (more frequent snapshots or asynchronous disk replication for RPO; a ready instance template and automation for RTO).
 

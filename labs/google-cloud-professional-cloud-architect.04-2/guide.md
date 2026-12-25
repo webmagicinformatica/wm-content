@@ -19,11 +19,12 @@ The command prints `Dataset '...:pca_growth' successfully created.`
 
 ## Step 2: Make an unpartitioned copy
 
-Copy the Austin bike share trips, about two million rows, into a plain table:
+Copy the Austin bike share trips since 2018, about a million rows, into a plain table:
 
 ```bash
 bq query --use_legacy_sql=false --destination_table=pca_growth.trips_plain \
-  'SELECT * FROM `bigquery-public-data.austin_bikeshare.bikeshare_trips`'
+  'SELECT * FROM `bigquery-public-data.austin_bikeshare.bikeshare_trips`
+   WHERE start_time >= "2018-01-01"'
 ```
 
 The command waits for the job and prints the first rows of the result. Check the table:
@@ -36,7 +37,7 @@ You see the row count and the size in bytes, a few hundred megabytes.
 
 ## Step 3: Make a partitioned and clustered copy
 
-Create a table partitioned by the trip's start date and clustered by start station, with two guardrails: queries must filter on the partition column, and partitions older than 20 years are dropped automatically. Choose the expiration to match your retention rule; 7,300 days keeps all of this dataset, which starts in 2013. Expiration counts from the partition date, so a 10-year setting would drop the oldest trips at once.
+Create a table partitioned by the trip's start date and clustered by start station, with two guardrails: queries must filter on the partition column, and partitions older than 20 years are dropped automatically. Choose the expiration to match your retention rule; 7,300 days keeps all of the data you copy. Expiration counts from the partition date, so a short setting would drop old partitions at once. Copying from 2018 also keeps the table under BigQuery's limit of 4,000 partitions written by one query.
 
 ```bash
 bq query --use_legacy_sql=false '
@@ -47,7 +48,8 @@ OPTIONS (
   require_partition_filter = TRUE,
   partition_expiration_days = 7300
 ) AS
-SELECT * FROM `bigquery-public-data.austin_bikeshare.bikeshare_trips`'
+SELECT * FROM `bigquery-public-data.austin_bikeshare.bikeshare_trips`
+WHERE start_time >= "2018-01-01"'
 ```
 
 The command prints `Created ...trips_part`. Look at its design:

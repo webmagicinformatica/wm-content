@@ -67,7 +67,7 @@ Start from what users see, then narrow down.
    severity>=ERROR
    ```
 
-2. Expand one entry. Its text holds a Python traceback ending in `ZeroDivisionError: division by zero`, on the line `return {"unit_price": round(total / items, 2)}`.
+2. Expand one entry. Its text holds a Python traceback ending in `ZeroDivisionError: float division by zero`, on the line `return {"unit_price": round(total / items, 2)}`.
 3. Find the request that caused it. Change the query to show the request log lines with status 500:
 
    ```
@@ -87,7 +87,7 @@ Start from what users see, then narrow down.
 
 ## Step 5: See the error grouped in Error Reporting
 
-Open **Error Reporting**. After a minute or two it lists one error group, `ZeroDivisionError: division by zero`, for `unit-price`, with the number of occurrences, the first and last time seen, and the stack trace. Error Reporting groups repeated crashes into one problem and can notify you about new error groups, so you don't read thousands of log lines.
+Open **Error Reporting**. After a minute or two it lists one error group, `ZeroDivisionError: float division by zero`, for `unit-price`, with the number of occurrences, the first and last time seen, and the stack trace. Error Reporting groups repeated crashes into one problem and can notify you about new error groups, so you don't read thousands of log lines.
 
 Select **Acknowledge** to show the team someone is working on it.
 
@@ -156,7 +156,7 @@ gcloud functions delete unit-price --region=$REGION --quiet
 rm -rf ~/rca-lab
 ```
 
-The function's container images stay in an Artifact Registry repository named `gcf-artifacts` in `us-central1`. Delete it if you created no other functions: `gcloud artifacts repositories delete gcf-artifacts --location=$REGION --quiet`.
+The function's container images stay in an Artifact Registry repository named `gcf-artifacts` in `us-central1`. Delete it if you created no other functions: `gcloud artifacts repositories delete gcf-artifacts --location=$REGION --quiet`. Deployments also leave small source buckets whose names start with `gcf-v2-sources-` and `gcf-v2-uploads-`; list them with `gcloud storage buckets list --format="value(name)"` and delete them with `gcloud storage rm -r gs://BUCKET_NAME` if only this lab used them.
 
 ## Troubleshooting
 

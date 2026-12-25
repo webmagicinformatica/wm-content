@@ -4,13 +4,14 @@
 
 **Where and cost:** your `pca-lab` project, in the BigQuery console and Cloud Shell. About 25 minutes. The BigQuery free tier includes 10 GiB a month of model training data processed for this model type and 1 TiB of queries; the dataset here is a few kilobytes, so it normally costs nothing. Registering a model costs nothing; you don't deploy it to an endpoint.
 
-**Before you start:** watch the lesson "End-to-end ML on Agent Platform: pipelines, data integration and MLOps". Continue in the project from the first lab, which enabled the Agent Platform API (`aiplatform.googleapis.com`). If you skipped that lab, enable it with `gcloud services enable aiplatform.googleapis.com`.
+**Before you start:** watch the lesson "End-to-end ML on Agent Platform: pipelines, data integration and MLOps". Continue in the project from the first lab. Lab 07-1 enabled the Agent Platform API; step 1 enables it again in case you skipped that lab.
 
 ## Step 1: Create a dataset and look at the data
 
 1. In Cloud Shell, create a dataset in the `US` multi-region, where the public sample data lives:
 
    ```bash
+   gcloud services enable aiplatform.googleapis.com
    export PROJECT_ID=$(gcloud config get-value project)
    bq --location=US mk --dataset ${PROJECT_ID}:pca_ml
    ```
@@ -43,7 +44,7 @@ FROM `bigquery-public-data.ml_datasets.penguins`
 WHERE body_mass_g IS NOT NULL;
 ```
 
-Training takes one or two minutes. When it finishes, `penguin_mass` appears under `pca_ml` in the explorer. Open it: the **Training** tab shows the loss for each iteration, and the **Evaluation** tab shows the metrics.
+Training takes one or two minutes. When it finishes, `penguin_mass` appears under `pca_ml` in the explorer. Open it: the **Details** tab shows the model type and options, and the **Evaluation** tab shows the metrics. A small linear regression is solved in one pass, so the **Training** tab shows a single iteration.
 
 **CLI alternative:** paste the same statement into `bq query --use_legacy_sql=false '...'`.
 
@@ -106,7 +107,7 @@ Deleting the BigQuery model also removes it from the Model Registry. Delete the 
 bq rm -r -f pca_ml
 ```
 
-Check after a minute that `gcloud ai models list --region=us-central1 --filter="displayName=penguin_mass"` prints `Listed 0 items.` If the model is still listed, delete it in **Model Registry** from its menu.
+Check after a minute that `gcloud ai models list --region=us-central1 --filter="displayName=penguin_mass"` prints `Listed 0 items.` If it is still listed, wait a few minutes: the registry entry is removed automatically when the BigQuery model is deleted.
 
 ## Troubleshooting
 
