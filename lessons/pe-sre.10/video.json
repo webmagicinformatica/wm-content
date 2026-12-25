@@ -1,0 +1,488 @@
+{
+  "course_slug": "platform-engineering-and-sre",
+  "course_url": "https://webmagicinformatica.com/courses/platform-engineering-and-sre",
+  "lesson_title": "Designing for failure: timeouts, retries, circuit breakers, load shedding and graceful degradation",
+  "course_title": "Platform Engineering and SRE",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Designing for failure: timeouts, retries, circuit breakers, load shedding and graceful degradation",
+    "description": "Learn the core resilience patterns that stop a slow or failing dependency from taking down a whole service. You will see why every call needs a timeout, how retries with backoff and jitter avoid retry storms, and how circuit breakers, bulkheads, load shedding and graceful degradation keep the important parts working.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/platform-engineering-and-sre\n\nBrand: WebMagic Informatica\n\n#SRE #Resilience #Microservices #WebMagicInformatica",
+    "tags": [
+      "resilience patterns",
+      "timeouts and retries",
+      "exponential backoff with jitter",
+      "circuit breaker pattern",
+      "bulkhead pattern",
+      "load shedding",
+      "graceful degradation",
+      "retry storm",
+      "readiness probe best practice",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "pe-sre-10-designing-for-failure",
+    "title": "Designing for failure: timeouts, retries, circuit breakers, load shedding and graceful degradation",
+    "subtitle": "Keep one slow dependency from taking the whole service down",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your product page calls a recommendations service. One afternoon it slows from fifty milliseconds to thirty seconds.",
+        "cap": "Your product page calls a recommendations service. One afternoon it slows from 50 ms to 30 seconds."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Within minutes the whole shop stops responding, because of a panel most users never scroll to. Resilient design stops one slow part from taking everything down."
+      },
+      {
+        "id": "c1",
+        "scene": "cascade",
+        "emo": "calm",
+        "text": "Here's what happened. Every user request goes to the product page."
+      },
+      {
+        "id": "c2",
+        "scene": "cascade",
+        "emo": "calm",
+        "text": "The page calls recommendations with no timeout, so each request waits thirty seconds.",
+        "cap": "The page calls recommendations with no timeout, so each request waits 30 seconds."
+      },
+      {
+        "id": "c3",
+        "scene": "cascade",
+        "emo": "calm",
+        "text": "While they wait, the page's workers and connections fill up. New requests have nowhere to go."
+      },
+      {
+        "id": "c4",
+        "scene": "cascade",
+        "emo": "calm",
+        "text": "And the shop goes down, even though the only thing that broke was a side panel. That's a cascading failure."
+      },
+      {
+        "id": "m1",
+        "scene": "timeouts",
+        "emo": "calm",
+        "text": "The first fix is simple. Every network call gets a timeout: H T T P, database, cache and queue.",
+        "say": "The first fix is simple. Every network call gets a timeout: H T T P, database, cache and queue."
+      },
+      {
+        "id": "m2",
+        "scene": "timeouts",
+        "emo": "calm",
+        "text": "Each call's timeout should be shorter than its caller's, so the caller can still do something useful when it fires."
+      },
+      {
+        "id": "m3",
+        "scene": "timeouts",
+        "emo": "calm",
+        "text": "And the whole chain should fit inside the user's patience. If the page must answer in two seconds, a thirty second database timeout makes no sense.",
+        "cap": "And the whole chain should fit inside the user's patience. If the page must answer in 2 seconds, a 30-second database timeout makes no sense."
+      },
+      {
+        "id": "r1",
+        "scene": "retries",
+        "emo": "calm",
+        "text": "Many failures are brief, so retries help. But only retry operations that are safe to repeat, like a read, never a payment that might already have succeeded."
+      },
+      {
+        "id": "r2",
+        "scene": "retries",
+        "emo": "calm",
+        "text": "Use exponential backoff with jitter: wait longer after each try, plus a random amount, so thousands of clients don't retry at the same instant."
+      },
+      {
+        "id": "r3",
+        "scene": "retries",
+        "emo": "calm",
+        "text": "Set a retry budget, so retries add at most a small share of extra load."
+      },
+      {
+        "id": "r4",
+        "scene": "retries",
+        "emo": "calm",
+        "text": "And retry at one layer only. If four layers each retry three times, one failing call becomes eighty one attempts. That's a retry storm, and it can keep a recovering service down.",
+        "cap": "And retry at one layer only. If four layers each retry three times, one failing call becomes 81 attempts. That's a retry storm, and it can keep a recovering service down."
+      },
+      {
+        "id": "b1",
+        "scene": "breaker",
+        "emo": "calm",
+        "text": "A circuit breaker watches calls to a dependency. While things are fine, it's closed, and calls go through."
+      },
+      {
+        "id": "b2",
+        "scene": "breaker",
+        "emo": "calm",
+        "text": "When too many fail, it opens. New calls fail immediately, without waiting, for a cool-down period. That protects your service, and gives the dependency room to recover."
+      },
+      {
+        "id": "b3",
+        "scene": "breaker",
+        "emo": "calm",
+        "text": "Then it goes half-open and lets a few calls through."
+      },
+      {
+        "id": "b4",
+        "scene": "breaker",
+        "emo": "calm",
+        "text": "If they succeed, it closes again. A bulkhead adds one more layer: each dependency gets its own small pool of connections, so one hanging dependency can't use them all."
+      },
+      {
+        "id": "s1",
+        "scene": "shed",
+        "emo": "calm",
+        "text": "When demand is higher than capacity, serve most users well rather than everyone badly. Rate limiting caps what each client can send, with a four twenty nine response.",
+        "cap": "When demand is higher than capacity, serve most users well rather than everyone badly. Rate limiting caps what each client can send, with a 429 response."
+      },
+      {
+        "id": "s2",
+        "scene": "shed",
+        "emo": "calm",
+        "text": "Load shedding rejects excess work early and cheaply, with a five oh three, so the requests you accept still meet the SLO. Shed background work before checkout.",
+        "cap": "Load shedding rejects excess work early and cheaply, with a 503, so the requests you accept still meet the SLO. Shed background work before checkout.",
+        "say": "Load shedding rejects excess work early and cheaply, with a five oh three, so the requests you accept still meet the S L O. Shed background work before checkout."
+      },
+      {
+        "id": "s3",
+        "scene": "shed",
+        "emo": "calm",
+        "text": "And plan graceful degradation. Serve cached or slightly stale data, or a partial page with the recommendations panel hidden."
+      },
+      {
+        "id": "s4",
+        "scene": "shed",
+        "emo": "calm",
+        "text": "Queue writes to process later, or switch off an expensive feature with a flag."
+      },
+      {
+        "id": "p1",
+        "scene": "probes",
+        "emo": "calm",
+        "text": "Health checks matter here too. On Kubernetes, a readiness probe decides whether a pod gets traffic. A common mistake is making it check the shared database."
+      },
+      {
+        "id": "p2",
+        "scene": "probes",
+        "emo": "calm",
+        "text": "Then, when the database blips, every pod goes unready at once, and the service drops all traffic, even requests that didn't need the database."
+      },
+      {
+        "id": "p3",
+        "scene": "probes",
+        "emo": "calm",
+        "text": "Instead, readiness should say this instance can serve. Keep liveness even simpler: only, this process is stuck and needs a restart."
+      },
+      {
+        "id": "p4",
+        "scene": "probes",
+        "emo": "calm",
+        "text": "These patterns can live in libraries, in a service mesh like Istio or Linkerd, or in a gateway. Wherever they live, prove them with a chaos experiment."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. The browser, the gateway, the service and its client library each retry three times. What happens when a dependency starts failing?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "One failed call becomes a retry storm of up to eighty one attempts, which can keep the dependency down. Retry at one layer, with backoff and a budget.",
+        "cap": "One failed call becomes a retry storm of up to 81 attempts, which can keep the dependency down. Retry at one layer, with backoff and a budget."
+      },
+      {
+        "id": "x1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, give every call a timeout that fits inside its caller's."
+      },
+      {
+        "id": "x2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Retry only safe operations, with backoff and jitter, at one layer."
+      },
+      {
+        "id": "x3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Use circuit breakers and bulkheads to contain a failing dependency."
+      },
+      {
+        "id": "x4",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And shed excess load and degrade gracefully, with readiness checks that tell the truth."
+      },
+      {
+        "id": "o9",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Try it on one request path you know: write down every call's timeout, and count the worst-case retries for one failure."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Designing for failure: timeouts, retries, circuit breakers, load shedding and graceful degradation",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "cascade",
+        "template": "diagram",
+        "title": "How one slow call spreads",
+        "items": [
+          "User -> Product page",
+          "Product page -> Recommendations: 30 s, no timeout",
+          "Product page: workers full",
+          "User: shop down"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "product",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "recommendations",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "workers",
+            "action": "show"
+          },
+          {
+            "line": "c4",
+            "keyword": "down",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "timeouts",
+        "template": "bullets",
+        "title": "Timeouts: every call needs one",
+        "items": [
+          "**Every** network call gets a timeout",
+          "Shorter than the **caller's** timeout",
+          "Fit inside the user's **patience**"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "every",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "caller's",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "patience",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "retries",
+        "template": "bullets",
+        "title": "Retries, carefully",
+        "items": [
+          "Only **idempotent** operations",
+          "**Backoff** with jitter",
+          "A **retry budget**",
+          "Retry at **one layer**, or get a storm"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "safe",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "backoff",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "budget",
+            "action": "show"
+          },
+          {
+            "line": "r4",
+            "keyword": "layer",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "breaker",
+        "template": "diagram",
+        "title": "Circuit breakers and bulkheads",
+        "items": [
+          "Closed: calls go through",
+          "Closed -> Open: too many failures, fail fast",
+          "Open -> Half-open: try a few calls",
+          "Half-open -> Closed: they succeed"
+        ],
+        "cues": [
+          {
+            "line": "b1",
+            "keyword": "closed",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "open",
+            "action": "show"
+          },
+          {
+            "line": "b3",
+            "keyword": "half-open",
+            "action": "show"
+          },
+          {
+            "line": "b4",
+            "keyword": "succeed",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "shed",
+        "template": "bullets",
+        "title": "Load shedding and degradation",
+        "items": [
+          "**Rate limit** clients: 429",
+          "**Shed** excess early: 503",
+          "Serve **cached** or partial results",
+          "**Queue** writes for later"
+        ],
+        "cues": [
+          {
+            "line": "s1",
+            "keyword": "limit",
+            "action": "show"
+          },
+          {
+            "line": "s2",
+            "keyword": "shed",
+            "action": "show"
+          },
+          {
+            "line": "s3",
+            "keyword": "cached",
+            "action": "show"
+          },
+          {
+            "line": "s4",
+            "keyword": "queue",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "probes",
+        "template": "compare",
+        "title": "Readiness that tells the truth",
+        "items": [
+          "Bad readiness check | Good readiness check",
+          "Checks the shared database | Checks this instance can serve",
+          "Database blips: every pod unready | Database blips: pods stay in",
+          "All traffic dropped | Requests not needing the DB still work"
+        ],
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "database",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "every",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "instance",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "The browser, gateway, service and client library each retry 3 times. What happens when a dependency fails?",
+        "items": [
+          "One failed call becomes a retry storm",
+          "Users see the error faster",
+          "The dependency recovers sooner",
+          "Nothing, retries are always safe"
+        ],
+        "answer": "A",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "storm",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**Timeouts** on every call",
+          "Retries with **backoff**, at one layer",
+          "**Circuit breakers** and bulkheads",
+          "**Shed** load and degrade gracefully"
+        ],
+        "cues": [
+          {
+            "line": "x1",
+            "keyword": "timeout",
+            "action": "show"
+          },
+          {
+            "line": "x2",
+            "keyword": "backoff",
+            "action": "show"
+          },
+          {
+            "line": "x3",
+            "keyword": "breakers",
+            "action": "show"
+          },
+          {
+            "line": "x4",
+            "keyword": "degrade",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
