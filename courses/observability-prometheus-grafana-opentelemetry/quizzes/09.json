@@ -1,0 +1,116 @@
+{
+  "section": "The OpenTelemetry Collector",
+  "title": "The OpenTelemetry Collector: Section Quiz",
+  "questions": [
+    {
+      "question": "In a Collector configuration, what is a connector?",
+      "options": [
+        "An extension that offers health checks and does not touch any of the telemetry",
+        "A component that is an exporter in one pipeline and a receiver in another one",
+        "A receiver that opens a network port and waits for applications to send data",
+        "A processor that changes attributes on data as it passes through one pipeline"
+      ],
+      "correct_index": 1,
+      "explanation": "Connectors join pipelines, as `spanmetrics` does from traces to metrics. Receivers bring data in, processors change it and exporters send it out."
+    },
+    {
+      "question": "You define a `filter` processor under `processors:` but health-check spans still reach the backend. What is the likely cause?",
+      "options": [
+        "The processor is not listed in any of the pipelines under `service`",
+        "The processor only runs after the Collector has been restarted twice",
+        "The processor must be declared before the receivers in the file",
+        "The processor works on metrics and logs but can never act on spans"
+      ],
+      "correct_index": 0,
+      "explanation": "Defining a component does nothing on its own. It runs only when a pipeline in the `service` section lists it."
+    },
+    {
+      "question": "You need a receiver that the small core distribution does not include. What is the usual choice?",
+      "options": [
+        "The core distribution, which downloads missing components when it starts up",
+        "The OTLP-only distribution, which has every receiver but fewer exporters",
+        "The contrib distribution, or your own build with just the parts you need",
+        "The OpenTelemetry SDK, which adds receivers to a running core Collector"
+      ],
+      "correct_index": 2,
+      "explanation": "Contrib includes almost every component. The Collector Builder can also make a smaller binary with a chosen list."
+    },
+    {
+      "question": "Which processor order follows the recommended practice?",
+      "options": [
+        "`tail_sampling`, then filtering and transforming, then `memory_limiter`",
+        "Filtering and transforming, then `tail_sampling`, then `memory_limiter`",
+        "`memory_limiter`, then filtering and transforming, then `tail_sampling`",
+        "`tail_sampling`, then `memory_limiter`, then filtering and then transforming"
+      ],
+      "correct_index": 2,
+      "explanation": "`memory_limiter` goes first so data is refused before memory runs out. Dropping and changing come next so sampling does not work on unwanted data."
+    },
+    {
+      "question": "What would you write in OTTL?",
+      "options": [
+        "A scrape setting that picks which of the Kubernetes pods should be read for metrics",
+        "A rule that drops health-check spans or redacts an attribute in the Collector",
+        "A query that plots the 95th percentile of request duration from stored spans",
+        "A route that sends firing alerts to one team or another based on their labels"
+      ],
+      "correct_index": 1,
+      "explanation": "OTTL is the language of conditions and functions used by processors such as `filter` and `transform`."
+    },
+    {
+      "question": "Applications send to a Collector on each node, and those forward to a central pool that holds the backend credentials. What are the two layers called?",
+      "options": [
+        "Receivers on the nodes and an exporter pool in the middle",
+        "Gateways on the nodes and an agent pool in the middle",
+        "Connectors on the nodes and an extension pool in the middle",
+        "Agents on the nodes and a gateway pool in the middle"
+      ],
+      "correct_index": 3,
+      "explanation": "An agent runs close to the application and a gateway is a central, scaled pool that is a good place for credentials and heavier processing."
+    },
+    {
+      "question": "A service keeps 10% of traces using head sampling. An engineer asks why a failed request has no trace. What explains it?",
+      "options": [
+        "The keep decision was made at the start, before the failure was known",
+        "The Collector removes any span with an error status unless told otherwise",
+        "Head sampling keeps successful requests and drops errors later on",
+        "The decision is made after the trace ends, and failed traces end too late"
+      ],
+      "correct_index": 0,
+      "explanation": "Head sampling is blind to the outcome, so most failed and slow requests are dropped along with the rest. Tail sampling decides after the trace is complete."
+    },
+    {
+      "question": "Three gateway replicas run `tail_sampling` behind a round-robin load balancer, and the decisions look wrong. What is the fix?",
+      "options": [
+        "Add a `memory_limiter` to each replica so that no spans are refused",
+        "Put a layer in front that sends all spans of a trace to one replica",
+        "Raise `decision_wait` so that replicas can copy spans from each other",
+        "Switch the exporters from gRPC to HTTP so that spans stay in order"
+      ],
+      "correct_index": 1,
+      "explanation": "Tail sampling needs every span of a trace on one Collector. The `loadbalancing` exporter with `routing_key: traceID` does that."
+    },
+    {
+      "question": "A Collector should push metrics to Prometheus 3 over OTLP. What is needed on the Prometheus side?",
+      "options": [
+        "Start it with the `--web.enable-otlp-receiver` flag",
+        "Add a scrape job that points at the Collector's port 4317",
+        "Start it with `--web.enable-lifecycle` and reload once",
+        "Start it with `--enable-feature=exemplar-storage`"
+      ],
+      "correct_index": 0,
+      "explanation": "Native OTLP ingestion is switched on by that flag, and metrics arrive at `/api/v1/otlp/v1/metrics`. The other options do not accept OTLP."
+    },
+    {
+      "question": "With the default OTLP settings, where do resource attributes such as `host.name` end up in Prometheus?",
+      "options": [
+        "As part of each metric name, joined to it with underscores as separators",
+        "As annotations on the alerting rules that select the service's metrics",
+        "As labels copied onto every single series that the service sends to it",
+        "As labels on a `target_info` series with the same `job` and `instance`"
+      ],
+      "correct_index": 3,
+      "explanation": "`service.name` and `service.instance.id` become `job` and `instance`; other attributes go to `target_info` unless you promote them."
+    }
+  ]
+}

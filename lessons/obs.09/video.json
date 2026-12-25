@@ -1,0 +1,457 @@
+{
+  "course_slug": "observability-prometheus-grafana-opentelemetry",
+  "course_url": "https://webmagicinformatica.com/courses/observability-prometheus-grafana-opentelemetry",
+  "lesson_title": "Collector processors in practice: memory_limiter, filter, transform with OTTL, and batching",
+  "course_title": "Observability: Prometheus, Grafana and OpenTelemetry",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Collector processors in practice: memory_limiter, filter, transform with OTTL, and batching",
+    "description": "Learn which OpenTelemetry Collector processors to use and in what order: memory_limiter first, then resource, attributes, filter and transform, with batching in each exporter's sending queue. You will write OTTL conditions to drop health-check spans and OTTL statements to redact personal data before it leaves the Collector.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/observability-prometheus-grafana-opentelemetry\n\nBrand: WebMagic Informatica\n\n#OpenTelemetry #Collector #Observability #WebMagicInformatica",
+    "tags": [
+      "OpenTelemetry Collector processors",
+      "memory_limiter processor",
+      "exporter batching sending_queue",
+      "filter processor OTTL",
+      "transform processor OTTL",
+      "OpenTelemetry Transformation Language",
+      "redact PII OpenTelemetry",
+      "k8s_attributes processor",
+      "OpenTelemetry tutorial",
+      "observability",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "observability-promet-obs-09",
+    "title": "Collector processors in practice: memory_limiter, filter, transform with OTTL, and batching",
+    "subtitle": "Protect the Collector, cut noise and fix data",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Your Collector crashes every evening at peak traffic. Half the spans it keeps are health checks, and a review just found customer emails in span attributes."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "All three are jobs for processors. Here you'll see which ones to use, and the order that keeps a pipeline safe."
+      },
+      {
+        "id": "o1",
+        "scene": "order",
+        "emo": "calm",
+        "text": "Order matters, because processors run in the order you list them. Think of a security check and a packing table."
+      },
+      {
+        "id": "o2",
+        "scene": "order",
+        "emo": "calm",
+        "text": "First, the memory limiter, so the Collector refuses new data before it runs out of memory."
+      },
+      {
+        "id": "o3",
+        "scene": "order",
+        "emo": "calm",
+        "text": "Next, the processors that drop or change data, such as resource, attributes, filter and transform. Sampling, if you use it, comes last among the processors."
+      },
+      {
+        "id": "o4",
+        "scene": "order",
+        "emo": "calm",
+        "text": "Batching is no longer a processor. Each exporter batches in its sending queue, after the processors, and sends fewer, bigger exports."
+      },
+      {
+        "id": "m1",
+        "scene": "memory",
+        "emo": "calm",
+        "text": "The memory limiter checks memory use on an interval, for example every second, against limits given as percentages of the memory available."
+      },
+      {
+        "id": "m2",
+        "scene": "memory",
+        "emo": "calm",
+        "text": "Past the soft limit, it refuses new data, and receivers return an error so senders can retry. Past the hard limit, it also forces garbage collection."
+      },
+      {
+        "id": "m3",
+        "scene": "memory",
+        "emo": "calm",
+        "text": "Without it, a traffic spike can get the Collector killed for using too much memory, and everything it was holding is lost."
+      },
+      {
+        "id": "b1",
+        "scene": "memory",
+        "emo": "calm",
+        "text": "Batching now lives in each exporter's sending queue, next to the retry settings. Bigger exports are easier on backends, and the queue means a short backend outage doesn't lose data."
+      },
+      {
+        "id": "b2",
+        "scene": "memory",
+        "emo": "calm",
+        "text": "Older configs still list the batch processor. It's deprecated and logs a warning at start-up, so move batching to the exporter and remove it."
+      },
+      {
+        "id": "a1",
+        "scene": "attrs",
+        "emo": "calm",
+        "text": "To add, change or delete attributes, use two processors. The resource processor works on resource attributes, for example setting the deployment environment for everything that passes through."
+      },
+      {
+        "id": "a2",
+        "scene": "attrs",
+        "emo": "calm",
+        "text": "The attributes processor works on span, log and metric attributes, for example deleting an authorization header that carries a token."
+      },
+      {
+        "id": "a3",
+        "scene": "attrs",
+        "emo": "calm",
+        "text": "Both use simple actions: insert, update, upsert, delete and hash. Hash is handy when you need to group by a value without storing the value itself."
+      },
+      {
+        "id": "f1",
+        "scene": "filter",
+        "emo": "calm",
+        "text": "The filter processor drops anything that matches a condition written in OTTL, the OpenTelemetry Transformation Language.",
+        "say": "The filter processor drops anything that matches a condition written in O T T L, the Open Telemetry Transformation Language."
+      },
+      {
+        "id": "f2",
+        "scene": "filter",
+        "emo": "calm",
+        "text": "Here, any span whose URL path is slash health z is dropped. The same processor can drop debug-level logs, with a condition on the severity number.",
+        "cap": "Here, any span whose URL path is /healthz is dropped. The same processor can drop debug-level logs, with a condition on the severity number."
+      },
+      {
+        "id": "f3",
+        "scene": "filter",
+        "emo": "calm",
+        "text": "Below it, a transform processor runs OTTL statements on the span context. Replace pattern swaps the whole email value for the word redacted.",
+        "say": "Below it, a transform processor runs O T T L statements on the span context. Replace pattern swaps the whole email value for the word redacted."
+      },
+      {
+        "id": "f4",
+        "scene": "filter",
+        "emo": "calm",
+        "text": "Other functions include set, delete key, and conditions with where, so a statement only touches matching items. Statements run on a context: resource, span, metric, data point or log.",
+        "cap": "Other functions include set, delete_key, and conditions with where, so a statement only touches matching items. Statements run on a context: resource, span, metric, data point or log."
+      },
+      {
+        "id": "f5",
+        "scene": "filter",
+        "emo": "calm",
+        "text": "Redacting in the Collector means personal data never reaches your backend. It doesn't replace fixing the code that added it."
+      },
+      {
+        "id": "w1",
+        "scene": "walk",
+        "emo": "calm",
+        "text": "Now follow two spans through memory limiter, filter and transform, and out through the exporter. The first is a health check from the load balancer."
+      },
+      {
+        "id": "w2",
+        "scene": "walk",
+        "emo": "calm",
+        "text": "Memory is fine, so it passes the limiter. Then the filter matches its path and drops it. It never reaches the backend."
+      },
+      {
+        "id": "w3",
+        "scene": "walk",
+        "emo": "calm",
+        "text": "The second is a checkout request with a customer's email address. It passes the filter, and transform replaces the email with redacted."
+      },
+      {
+        "id": "w4",
+        "scene": "walk",
+        "emo": "calm",
+        "text": "The exporter's sending queue packs it with other spans into a batch and sends them. In the trace backend, there are no health checks and no email addresses."
+      },
+      {
+        "id": "k1",
+        "scene": "where",
+        "emo": "calm",
+        "text": "Two more processors add where data came from. Resource detection adds the host and cloud details of the machine the Collector runs on."
+      },
+      {
+        "id": "k2",
+        "scene": "where",
+        "emo": "calm",
+        "text": "And k8s attributes looks up the pod that sent the data, and adds the pod, namespace, deployment and node names.",
+        "cap": "And k8s_attributes looks up the pod that sent the data, and adds the pod, namespace, deployment and node names.",
+        "say": "And kates attributes looks up the pod that sent the data, and adds the pod, namespace, deployment and node names."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. A pipeline lists tail sampling first, then filter, then memory limiter. What is the main problem?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The memory limiter comes last, so it can't protect the Collector, and tail sampling holds spans that filter then drops. Put memory limiter first and sampling last."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, the order is memory limiter first, then processors that drop or change data, then sampling. Exporters batch in their sending queue."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Resource and attributes add, change or delete attributes. Filter drops data that matches an OTTL condition.",
+        "say": "Resource and attributes add, change or delete attributes. Filter drops data that matches an O T T L condition."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Transform rewrites data with OTTL statements, which is how you redact personal data before it leaves.",
+        "say": "Transform rewrites data with O T T L statements, which is how you redact personal data before it leaves."
+      },
+      {
+        "id": "e1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Check one Collector pipeline you run: is the memory limiter first, and has batching moved to the exporters?"
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Collector processors in practice: memory_limiter, filter, transform with OTTL, and batching",
+        "items": [
+          "Protect the Collector, cut noise and fix data"
+        ],
+        "cues": []
+      },
+      {
+        "id": "order",
+        "template": "diagram",
+        "title": "The recommended order",
+        "items": [
+          "Receiver -> memory_limiter: first",
+          "memory_limiter -> filter -> transform: drop or change",
+          "transform -> Exporter: after processors",
+          "Exporter -> Backend: batched in the queue"
+        ],
+        "cues": [
+          {
+            "line": "o2",
+            "keyword": "memory",
+            "action": "show"
+          },
+          {
+            "line": "o3",
+            "keyword": "drop",
+            "action": "show"
+          },
+          {
+            "line": "o4",
+            "keyword": "exporter",
+            "action": "show"
+          },
+          {
+            "line": "o4",
+            "keyword": "exports",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "memory",
+        "template": "bullets",
+        "title": "Protect and pack",
+        "items": [
+          "**memory_limiter**: checks on an interval",
+          "Refuses data past the **soft limit**",
+          "Prevents **out of memory** crashes",
+          "Exporters batch in the **sending queue**",
+          "**batch** processor: deprecated"
+        ],
+        "cues": [
+          {
+            "line": "m1",
+            "keyword": "checks",
+            "action": "show"
+          },
+          {
+            "line": "m2",
+            "keyword": "soft",
+            "action": "show"
+          },
+          {
+            "line": "m3",
+            "keyword": "spike",
+            "action": "show"
+          },
+          {
+            "line": "b1",
+            "keyword": "queue",
+            "action": "show"
+          },
+          {
+            "line": "b2",
+            "keyword": "deprecated",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "attrs",
+        "template": "compare",
+        "title": "Changing attributes",
+        "items": [
+          "resource processor | attributes processor",
+          "Resource attributes | Span, log, metric attributes",
+          "Set deployment.environment.name | Delete an authorization header"
+        ],
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "resource",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "attributes",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "filter",
+        "template": "code",
+        "title": "filter and transform with OTTL",
+        "items": [
+          "**filter**: drop matches",
+          "**transform**: rewrite, redact"
+        ],
+        "code": "filter/health:\n  traces:\n    span:\n      - 'attributes[\"url.path\"] == \"/healthz\"'\n\ntransform/redact:\n  trace_statements:\n    - context: span\n      statements:\n        - replace_pattern(attributes[\"user.email\"], \"^.*$\", \"redacted\")",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "f2",
+            "keyword": "path",
+            "action": "show"
+          },
+          {
+            "line": "f3",
+            "keyword": "transform",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "walk",
+        "template": "diagram",
+        "title": "Two spans through the pipeline",
+        "items": [
+          "GET /healthz -> memory_limiter -> filter: dropped",
+          "POST /checkout -> filter -> transform: email redacted",
+          "transform -> Exporter: batched in the queue"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "health",
+            "action": "show"
+          },
+          {
+            "line": "w3",
+            "keyword": "checkout",
+            "action": "show"
+          },
+          {
+            "line": "w4",
+            "keyword": "queue",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "where",
+        "template": "bullets",
+        "title": "Where data came from",
+        "items": [
+          "**resourcedetection**: host and cloud",
+          "**k8s_attributes**: pod, namespace, deployment"
+        ],
+        "cues": [
+          {
+            "line": "k1",
+            "keyword": "Resource",
+            "action": "show"
+          },
+          {
+            "line": "k2",
+            "keyword": "pod",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "A pipeline runs tail_sampling, then filter, then memory_limiter. What's the main problem?",
+        "items": [
+          "Filter must be in its own pipeline",
+          "memory_limiter last can't protect it",
+          "tail_sampling only works on logs",
+          "Nothing, any order works"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "memory",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**memory_limiter** first, exporters **batch**",
+          "resource, attributes, **filter**",
+          "**transform** with OTTL to redact"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "order",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Filter",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "Transform",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}

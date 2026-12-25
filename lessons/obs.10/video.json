@@ -1,0 +1,449 @@
+{
+  "course_slug": "observability-prometheus-grafana-opentelemetry",
+  "course_url": "https://webmagicinformatica.com/courses/observability-prometheus-grafana-opentelemetry",
+  "lesson_title": "Collector deployment and sampling: agent and gateway, head and tail sampling",
+  "course_title": "Observability: Prometheus, Grafana and OpenTelemetry",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Collector deployment and sampling: agent and gateway, head and tail sampling",
+    "description": "Learn when to run the OpenTelemetry Collector as an agent, a gateway or both, and how head and tail sampling decide which traces you keep. You will see tail sampling policies for errors and slow requests, why the loadbalancing exporter routes by trace id, and why span metrics must be computed before sampling.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/observability-prometheus-grafana-opentelemetry\n\nBrand: WebMagic Informatica\n\n#OpenTelemetry #Collector #DistributedTracing #WebMagicInformatica",
+    "tags": [
+      "OpenTelemetry Collector agent vs gateway",
+      "tail sampling processor",
+      "head sampling",
+      "TraceIdRatioBased ParentBased",
+      "loadbalancing exporter traceID",
+      "spanmetrics before sampling",
+      "OpAMP",
+      "Collector deployment patterns",
+      "OpenTelemetry tutorial",
+      "observability",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "observability-promet-obs-10",
+    "title": "Collector deployment and sampling: agent and gateway, head and tail sampling",
+    "subtitle": "Where Collectors run, and which traces you keep",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You keep every successful health check, but you lost the one trace that showed a failed payment. And the trace backend bills by the gigabyte."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Two decisions fix this: where your Collectors run, and which traces you keep. Here's how to make both."
+      },
+      {
+        "id": "a1",
+        "scene": "patterns",
+        "emo": "calm",
+        "text": "An agent Collector runs close to the application, as a sidecar next to each app, or as a DaemonSet with one per node."
+      },
+      {
+        "id": "a2",
+        "scene": "patterns",
+        "emo": "calm",
+        "text": "Apps send to localhost or the node, so the hop is short. Agents add host and Kubernetes attributes, collect host metrics and read log files."
+      },
+      {
+        "id": "a3",
+        "scene": "patterns",
+        "emo": "calm",
+        "text": "A gateway is a central pool of Collectors behind a load balancer, scaled out as traffic grows. It's the place for heavy processing, such as tail sampling."
+      },
+      {
+        "id": "a4",
+        "scene": "patterns",
+        "emo": "calm",
+        "text": "It also holds the backend credentials, so keys aren't spread over every node. The usual production setup combines both: agents on every node forward to a gateway pool."
+      },
+      {
+        "id": "h1",
+        "scene": "head",
+        "emo": "calm",
+        "text": "Now sampling. Head sampling decides whether to keep a trace when it starts, before anyone knows how it will end."
+      },
+      {
+        "id": "h2",
+        "scene": "head",
+        "emo": "calm",
+        "text": "In the SDK, the trace ID ratio sampler keeps a fixed fraction, say ten percent. Wrapped in parent based, each service follows its caller's decision, so a trace is never half kept.",
+        "say": "In the S D K, the trace I D ratio sampler keeps a fixed fraction, say ten percent. Wrapped in parent based, each service follows its caller's decision, so a trace is never half kept."
+      },
+      {
+        "id": "h3",
+        "scene": "head",
+        "emo": "calm",
+        "text": "The Collector's probabilistic sampler does a similar job. Head sampling is cheap, but it's blind: a ten percent sampler drops ninety percent of your failures too."
+      },
+      {
+        "id": "t3",
+        "scene": "tail",
+        "emo": "calm",
+        "text": "Tail sampling decides after the trace is complete. It's like filming every guest and keeping only the clips where something happened."
+      },
+      {
+        "id": "t4",
+        "scene": "tail",
+        "emo": "calm",
+        "text": "The tail sampling processor waits a short time for all spans of a trace, here ten seconds, and then applies policies in turn."
+      },
+      {
+        "id": "t5",
+        "scene": "tail",
+        "emo": "calm",
+        "text": "This one keeps every trace with an error status, every trace slower than one second, and a five percent baseline of the rest."
+      },
+      {
+        "id": "t6",
+        "scene": "tail",
+        "emo": "calm",
+        "text": "So the failed payment is always kept, and the thousand fast checkouts become a small, representative sample."
+      },
+      {
+        "id": "l1",
+        "scene": "lb",
+        "emo": "calm",
+        "text": "There's a catch. A trace's spans come from many services, and they can land on different gateway replicas. Tail sampling only works if one Collector sees the whole trace."
+      },
+      {
+        "id": "l2",
+        "scene": "lb",
+        "emo": "calm",
+        "text": "So you use two layers. The first runs the load balancing exporter, with the routing key set to trace ID, so all spans of a trace go to the same replica."
+      },
+      {
+        "id": "l3",
+        "scene": "lb",
+        "emo": "calm",
+        "text": "The second layer runs tail sampling. Those Collectors hold traces in memory while they wait, so size them for your traffic."
+      },
+      {
+        "id": "m1",
+        "scene": "lb",
+        "emo": "calm",
+        "text": "Sampling also changes metrics. If you count requests from spans after sampling, you undercount. So compute span metrics before sampling, with the span metrics connector, and send those metrics on unsampled."
+      },
+      {
+        "id": "w1",
+        "scene": "example",
+        "emo": "calm",
+        "text": "Put it together. Each node runs an agent Collector as a DaemonSet. It adds pod attributes, computes span metrics, and forwards traces by trace ID."
+      },
+      {
+        "id": "w2",
+        "scene": "example",
+        "emo": "calm",
+        "text": "A sampling layer of Collectors receives whole traces and applies the policies. Kept traces go to the trace backend, and span metrics go to Prometheus."
+      },
+      {
+        "id": "w3",
+        "scene": "example",
+        "emo": "calm",
+        "text": "The request rate chart still shows every checkout, while the backend stores only the traces worth reading."
+      },
+      {
+        "id": "o1",
+        "scene": "ops",
+        "emo": "calm",
+        "text": "To run this well, scale gateways horizontally, and point your orchestrator's probes at the health check extension."
+      },
+      {
+        "id": "o2",
+        "scene": "ops",
+        "emo": "calm",
+        "text": "Scrape the Collectors' own metrics and alert on export failures. And for large fleets, OpAMP, the Open Agent Management Protocol, lets one server see and update many Collectors.",
+        "say": "Scrape the Collectors' own metrics and alert on export failures. And for large fleets, op amp, the Open Agent Management Protocol, lets one server see and update many Collectors."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. You run tail sampling on three gateway replicas behind a plain round-robin load balancer. Error traces are sometimes dropped. Why?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Spans of one trace are split across replicas, so no replica sees the whole trace. Put the load balancing exporter, routed by trace ID, in front."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, agents run near the app for local enrichment, and gateways centralize processing and credentials. Most setups use both."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Head sampling is cheap but blind. Tail sampling keeps errors and slow traces, but needs every span of a trace on one Collector."
+      },
+      {
+        "id": "r3",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "And compute span metrics before sampling, so your request counts stay accurate."
+      },
+      {
+        "id": "e1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Look at your own traces and write down which ones you would always keep. Those are your first tail sampling policies."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Collector deployment and sampling: agent and gateway, head and tail sampling",
+        "items": [
+          "Where Collectors run, and which traces you keep"
+        ],
+        "cues": []
+      },
+      {
+        "id": "patterns",
+        "template": "diagram",
+        "title": "Agents and gateways",
+        "items": [
+          "Node agent A -> Gateway pool",
+          "Node agent B -> Gateway pool",
+          "Gateway pool -> Backends: credentials here"
+        ],
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "agent",
+            "action": "show"
+          },
+          {
+            "line": "a2",
+            "keyword": "localhost",
+            "action": "show"
+          },
+          {
+            "line": "a3",
+            "keyword": "gateway",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "head",
+        "template": "bullets",
+        "title": "Head sampling",
+        "items": [
+          "Decided when the trace **starts**",
+          "**TraceIdRatioBased** inside **ParentBased**",
+          "Collector **probabilistic_sampler**",
+          "Cheap, but **blind** to failures"
+        ],
+        "cues": [
+          {
+            "line": "h1",
+            "keyword": "starts",
+            "action": "show"
+          },
+          {
+            "line": "h2",
+            "keyword": "ratio",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "probabilistic",
+            "action": "show"
+          },
+          {
+            "line": "h3",
+            "keyword": "blind",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "tail",
+        "template": "code",
+        "title": "Tail sampling policies",
+        "items": [
+          "Keep **errors** and **slow** traces",
+          "Plus a small **baseline**"
+        ],
+        "code": "tail_sampling:\n  decision_wait: 10s\n  policies:\n    - name: errors\n      type: status_code\n      status_code: {status_codes: [ERROR]}\n\n    - name: slow\n      type: latency\n      latency: {threshold_ms: 1000}\n\n    - name: baseline\n      type: probabilistic\n      probabilistic: {sampling_percentage: 5}",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "t4",
+            "keyword": "waits",
+            "action": "show"
+          },
+          {
+            "line": "t5",
+            "keyword": "error",
+            "action": "show"
+          },
+          {
+            "line": "t5",
+            "keyword": "slower",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "lb",
+        "template": "diagram",
+        "title": "Whole traces on one Collector",
+        "items": [
+          "Agents -> loadbalancing exporter: routing_key traceID",
+          "loadbalancing exporter -> Sampling Collector 1",
+          "loadbalancing exporter -> Sampling Collector 2",
+          "spanmetrics -> Prometheus: before sampling"
+        ],
+        "cues": [
+          {
+            "line": "l1",
+            "keyword": "catch",
+            "action": "show"
+          },
+          {
+            "line": "l2",
+            "keyword": "routing",
+            "action": "show"
+          },
+          {
+            "line": "l3",
+            "keyword": "second",
+            "action": "show"
+          },
+          {
+            "line": "m1",
+            "keyword": "metrics",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "example",
+        "template": "diagram",
+        "title": "A three-tier trace setup",
+        "items": [
+          "Node agents -> Sampling layer: whole traces",
+          "Sampling layer -> Trace backend: kept traces",
+          "Node agents -> Prometheus: span metrics"
+        ],
+        "cues": [
+          {
+            "line": "w1",
+            "keyword": "node",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "sampling",
+            "action": "show"
+          },
+          {
+            "line": "w2",
+            "keyword": "metrics",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "ops",
+        "template": "bullets",
+        "title": "Running Collectors well",
+        "items": [
+          "**Scale** gateways horizontally",
+          "**health_check** extension for probes",
+          "Alert on **export failures**",
+          "**OpAMP** for fleets"
+        ],
+        "cues": [
+          {
+            "line": "o1",
+            "keyword": "scale",
+            "action": "show"
+          },
+          {
+            "line": "o1",
+            "keyword": "health",
+            "action": "show"
+          },
+          {
+            "line": "o2",
+            "keyword": "alert",
+            "action": "show"
+          },
+          {
+            "line": "o2",
+            "keyword": "OpAMP",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Tail sampling on three replicas behind round-robin drops some error traces. Why?",
+        "items": [
+          "decision_wait is too long",
+          "Spans of one trace are split",
+          "Errors need head sampling",
+          "The memory limiter is missing"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "split",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "**Agents** near apps, **gateways** central",
+          "Head is cheap; **tail** keeps what matters",
+          "Span metrics **before** sampling"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "agents",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "Tail",
+            "action": "show"
+          },
+          {
+            "line": "r3",
+            "keyword": "span",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
