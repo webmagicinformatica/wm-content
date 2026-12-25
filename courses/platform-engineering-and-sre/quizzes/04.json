@@ -1,0 +1,116 @@
+{
+  "section": "Toil, capacity and designing for failure",
+  "title": "Toil, capacity and designing for failure: Section Quiz",
+  "questions": [
+    {
+      "question": "Which of these tasks is toil?",
+      "options": [
+        "Answering the same \"how do I deploy?\" question every week",
+        "Writing quarterly planning documents",
+        "Designing a new deployment pipeline",
+        "Debugging a new kind of incident that nobody on the team has seen before"
+      ],
+      "correct_index": 0,
+      "explanation": "Repeating the same answer weekly is manual, repetitive and solvable with docs or self-service, so it is toil. Planning is overhead and new debugging needs judgment, so neither is toil."
+    },
+    {
+      "question": "Your team has a list of a dozen toil tasks. How should you decide which to automate first?",
+      "options": [
+        "Wait until a task causes an outage",
+        "Score each by how often it happens, how long it takes and the risk of human error",
+        "Automate the easiest one first, whatever its cost",
+        "Start with the task the newest team member dislikes most, to keep them motivated"
+      ],
+      "correct_index": 1,
+      "explanation": "Priority is roughly frequency × time × risk of error, based on measured data such as tagged tickets and pages. Picking by ease or by feel can leave the most expensive toil untouched."
+    },
+    {
+      "question": "A manual restart procedure is now a script that a person runs. What is the next rung on the automation ladder?",
+      "options": [
+        "A documented procedure in the runbook",
+        "Writing a postmortem about the task",
+        "Removing the task from the on-call rotation and giving it to a single owner",
+        "A self-service tool with guardrails that other teams run themselves"
+      ],
+      "correct_index": 3,
+      "explanation": "The ladder goes documented procedure, script, self-service with guardrails, fully automatic, then self-healing. A documented procedure is the rung below a script."
+    },
+    {
+      "question": "You suspect a service slowly leaks memory under normal traffic. Which load test is most likely to find it?",
+      "options": [
+        "A stress test",
+        "A spike test",
+        "A soak test",
+        "A smoke test"
+      ],
+      "correct_index": 2,
+      "explanation": "A soak test runs normal load for hours, which shows memory leaks and slow resource exhaustion. A stress test finds where the service breaks, not slow leaks."
+    },
+    {
+      "question": "Your service needs four instances at peak. Why run five, and why not plan to run them at 100% of their measured limit?",
+      "options": [
+        "Five is N+1, so losing one still leaves enough; headroom absorbs spikes",
+        "Autoscaling only works with an odd number of instances",
+        "Five instances are cheaper than four because of volume discounts",
+        "The fifth instance is needed only for load testing"
+      ],
+      "correct_index": 0,
+      "explanation": "N+1 means one more instance than the load needs, so a failure doesn't cause an overload, and headroom (for example 60 to 70% at peak) covers spikes. Neither rule is about pricing."
+    },
+    {
+      "question": "A flash sale starts at 10:00 and traffic jumps fivefold in a minute. Why might the Horizontal Pod Autoscaler not save you?",
+      "options": [
+        "The HPA only scales on memory use, so it can't react to CPU or request rate",
+        "Scaling takes time: new nodes take minutes and new pods must start and warm up",
+        "The HPA is disabled during sales by default",
+        "The HPA can only remove pods, not add them"
+      ],
+      "correct_index": 1,
+      "explanation": "Autoscaling lags behind a sudden spike, so keep a sensible minimum and scale ahead of known events. The HPA can scale on CPU, memory or custom metrics."
+    },
+    {
+      "question": "A page must answer within 2 seconds, but its database client uses a 30-second timeout. What is the problem?",
+      "options": [
+        "Nothing, as long as the database is usually fast",
+        "Database timeouts should always be longer than the caller's, so queries can finish",
+        "Timeouts only matter for calls to external companies",
+        "The call can hold resources far past the page's limit, so the chain doesn't fit the user's patience"
+      ],
+      "correct_index": 3,
+      "explanation": "Each call needs a timeout shorter than its caller's, and the chain should fit inside what the user will wait. A 30-second wait holds threads and connections until they run out under load."
+    },
+    {
+      "question": "The browser, gateway, service and client library each retry a failing call three times. What can happen?",
+      "options": [
+        "The call succeeds faster, because more of the attempts run in parallel across layers",
+        "One failing call becomes 81 attempts, a retry storm that can keep a recovering service down",
+        "Nothing, because retries only happen on reads",
+        "The retries cancel each other out"
+      ],
+      "correct_index": 1,
+      "explanation": "Retries multiply across layers (3 × 3 × 3 × 3 = 81), so retry at one layer, with exponential backoff, jitter and a retry budget. Retrying many times at once makes the overload worse."
+    },
+    {
+      "question": "A recommendations service slows to 30 seconds and the product page stops responding. Which pattern stops calls to it immediately for a cool-down period?",
+      "options": [
+        "A bulkhead",
+        "A retry budget",
+        "A circuit breaker",
+        "Load shedding"
+      ],
+      "correct_index": 2,
+      "explanation": "A circuit breaker opens after too many failures and fails new calls at once, then tries a few in a half-open state. A bulkhead limits each dependency's pool, but doesn't stop the calls."
+    },
+    {
+      "question": "A pod's readiness probe checks the shared database. The database blips for ten seconds. What happens?",
+      "options": [
+        "Every pod goes unready at once and the service drops all traffic",
+        "Kubernetes switches traffic to a backup database",
+        "Only the pod closest to the database is restarted",
+        "Nothing, because readiness probes ignore dependencies"
+      ],
+      "correct_index": 0,
+      "explanation": "Readiness should mean \"this instance can serve\", not \"every dependency is healthy\". Checking a shared dependency takes every pod out together."
+    }
+  ]
+}
