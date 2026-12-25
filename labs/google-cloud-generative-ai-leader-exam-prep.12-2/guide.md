@@ -4,7 +4,7 @@
 
 **Where and cost:** your `genai-leader-lab` Google Cloud project (with its budget alert), in Cloud Shell. Model Armor used on its own is free for the first 2 million tokens a month (a token is about four characters); this lab uses a few hundred. About 25 minutes.
 
-**Before you start**
+**Before you start:**
 
 - Do the lab "Look around Agent Platform in a Google Cloud trial project" first, or create a project with billing and a budget alert the same way.
 - You need the **Owner** role on the project (or **Model Armor Admin**).
@@ -95,4 +95,4 @@ Keep the project for the next labs, or shut it down if you are finished with the
 - **`404` or "method not found" from a template command:** the endpoint override is missing or points at another region. Run the `api_endpoint_overrides` line again with `us-central1`.
 - **`PERMISSION_DENIED`:** you need Owner or Model Armor Admin on the project, and the API must be enabled. Wait a minute after enabling and try again.
 - **An invalid-argument error on `--rai-settings-filters`:** copy the whole value exactly, including the single quotes around the square brackets.
-- **The injection is not matched:** detection isn't perfect. Try `--pi-and-jailbreak-filter-settings-confidence-level=low-and-above` with `gcloud model-armor templates update genai-guard --location=us-central1`, and note the trade-off.
+- **The injection is not matched:** detection isn't perfect. Try `gcloud model-armor templates update genai-guard --location=us-central1 --pi-and-jailbreak-filter-settings-enforcement=enabled --pi-and-jailbreak-filter-settings-confidence-level=low-and-above`, and note the trade-off.

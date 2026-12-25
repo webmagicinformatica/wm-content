@@ -4,7 +4,7 @@
 
 **Where and cost:** Google AI Studio (**aistudio.google.com**) in your browser, signed in with a personal Google account. The free tier is enough; no Google Cloud project or card is needed. About 25 minutes.
 
-**Before you start**
+**Before you start:**
 
 - Use a personal Google account. Work or school accounts may have AI Studio turned off.
 - Use only made-up data: the order numbers below are invented.
@@ -82,6 +82,7 @@ Nothing to delete. You can delete the chat from your AI Studio history.
 ## Troubleshooting
 
 - **No Function calling option:** choose another current Gemini model; not every model or mode supports every tool.
+- **Function calling is greyed out:** turn off the other tools (such as Grounding with Google Search, URL context or Code execution) in Run settings first.
 - **"Invalid JSON" when saving:** paste the declaration exactly, including the outer square brackets.
 - **The model answers in words instead of calling the tool:** add the system instruction above, or say "Please look it up."
 - **"Quota exceeded":** the free tier limits requests per minute; wait a minute and try again.

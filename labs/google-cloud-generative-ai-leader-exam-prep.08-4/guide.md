@@ -4,7 +4,7 @@
 
 **Where and cost:** your `genai-leader-lab` Google Cloud project (with its budget alert), in Cloud Shell. Speech-to-Text gives the first 60 minutes of audio a month free, and Natural Language gives 5,000 units a month free for sentiment and entities; this lab uses a few seconds of audio and a handful of units. About 20 minutes.
 
-**Before you start**
+**Before you start:**
 
 - Do the lab "Look around Agent Platform in a Google Cloud trial project" first, or create a project with billing and a budget alert the same way.
 - Check the current free tiers on the Speech-to-Text and Natural Language pricing pages.
@@ -81,7 +81,7 @@ Nothing keeps running. If you won't use the APIs again, turn them off:
 gcloud services disable speech.googleapis.com language.googleapis.com
 ```
 
-Keep the project for the next labs, or shut it down (**IAM and Admin** > **Settings** > **Shut down**) if you are finished with the course labs.
+Keep the project for the next labs, or shut it down (**IAM & Admin** > **Settings** > **Shut down**) if you are finished with the course labs.
 
 ## Troubleshooting
 

@@ -4,7 +4,7 @@
 
 **Where and cost:** Cloud Shell (**shell.cloud.google.com**) in your browser and a free Gemini API key from Google AI Studio, with a personal Google account. Cloud Shell is free and needs no billing; the free Gemini API tier is enough for this lab. About 35 minutes.
 
-**Before you start**
+**Before you start:**
 
 - Use a personal Google account.
 - Treat the API key like a password: keep it only in the `.env` file in Cloud Shell, don't paste it into chats or documents, and delete it at the end.
@@ -41,7 +41,7 @@
    cut -d= -f1 shop_agent/.env
    ```
 
-   You should see `GOOGLE_API_KEY` and a backend setting such as `GOOGLE_GENAI_USE_ENTERPRISE`. If `GOOGLE_API_KEY` is missing, run `echo 'GOOGLE_API_KEY=PASTE_YOUR_KEY' >> shop_agent/.env` with your key in place of `PASTE_YOUR_KEY`.
+   You should see `GOOGLE_API_KEY` and a backend setting such as `GOOGLE_GENAI_USE_ENTERPRISE`. If `GOOGLE_API_KEY` is missing, open the file with `nano shop_agent/.env`, add the line `GOOGLE_API_KEY=` followed by your key, and save with Ctrl+O, Enter, Ctrl+X. (Typing the key in an `echo` command would keep it in your shell history.)
 
 ## Give the agent two tools
 
@@ -90,10 +90,10 @@ The **docstring** under each function is the tool description the model reads, j
 1. From `~/adk-lab` (the folder that contains `shop_agent`), start the web UI:
 
    ```bash
-   adk web --port 8080
+   adk web --port 8080 --allow_origins "https://8080-$WEB_HOST"
    ```
 
-   Wait for a line saying the server is running on `http://127.0.0.1:8080` (or `localhost:8080`).
+   `--allow_origins` tells ADK to trust Cloud Shell's Web preview address (`$WEB_HOST` is set by Cloud Shell). Wait for a line saying the server is running on `http://127.0.0.1:8080` (or `localhost:8080`).
 
 2. In Cloud Shell, select **Web preview** (the eye-shaped icon) > **Preview on port 8080**. The ADK web UI opens in a new tab. Select `shop_agent` in the agent list if it isn't selected.
 3. Send these one at a time and read each answer:
@@ -103,6 +103,8 @@ The **docstring** under each function is the tool description the model reads, j
    Can I return a jacket I bought last week?
    Where is order Z-9999?
    ```
+
+   The tool knows only the categories `electronics` and `clothing`, so for the jacket the model has to work out that a jacket is clothing. Note whether it did.
 
 4. Select the events (the small boxes for the function call and function response) beside a reply, or open the **Events** or **Trace** tab. You can see which tool the agent called, with what input, and what came back.
 
@@ -136,5 +138,6 @@ You created `shop_agent` with two tools, chatted with it in the ADK web UI, saw 
 - **`adk: command not found`:** the Python environment isn't active. Run `cd ~/adk-lab && source .venv/bin/activate`.
 - **`API key not valid` or `PERMISSION_DENIED`:** check the key in `shop_agent/.env` has no quotes or spaces you didn't intend, or create a new key in AI Studio.
 - **The model name is refused (`404` or `not found`):** model names change. Pick a current Gemini Flash model name from AI Studio's model list and put it in `model=` in `agent.py`.
+- **`Forbidden: host not allowed` or `Forbidden: origin not allowed`:** stop `adk web` with Ctrl+C and start it again with `--allow_origins "*"`. That is fine here, because only your account can reach Cloud Shell's Web preview.
 - **Web preview shows an error page:** check that `adk web` is still running and that you chose the same port (8080).
 - **"Quota exceeded" or `429`:** the free tier limits requests per minute; wait a minute and try again.
