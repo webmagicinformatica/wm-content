@@ -1,0 +1,433 @@
+{
+  "course_slug": "ansible-for-beginners",
+  "course_url": "https://webmagicinformatica.com/courses/ansible-for-beginners",
+  "lesson_title": "Handlers: restart only when something changed",
+  "course_title": "Ansible: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Handlers: restart only when something changed | Ansible: Zero to Pro",
+    "description": "Handlers are tasks that run only when another task reports a change. This lesson shows how notify and handlers work, why a handler runs once at the end of the play however many tasks notify it, notifying by name or with listen, running handlers early with flush_handlers, what happens to handlers when a task fails, reload versus restart, and where handlers live in a role.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/ansible-for-beginners\n\nBrand: WebMagic Informatica\n\n#Ansible #DevOps #Linux #WebMagicInformatica",
+    "tags": [
+      "Ansible handlers",
+      "Ansible notify",
+      "Ansible flush_handlers",
+      "Ansible listen",
+      "Ansible force_handlers",
+      "Ansible restart service",
+      "Ansible reload nginx",
+      "Ansible handlers in roles",
+      "Ansible for beginners",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "ansible-handlers",
+    "title": "Handlers: restart only when something changed",
+    "subtitle": "Reload a service once, and only when it needs it",
+    "lines": [
+      {
+        "id": "s1l1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "Picture a note on the fridge: if anyone changes the oven settings, restart it at the end of dinner. Once, no matter how many people changed it."
+      },
+      {
+        "id": "s1l2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "That's a handler. It lets a service reload only when its configuration really changed, and only once, however many changes there were."
+      },
+      {
+        "id": "s2l1",
+        "scene": "problem",
+        "emo": "calm",
+        "text": "A service has to reload to use a new configuration. But putting a restart task in your play means it restarts on every run, interrupting users for no reason."
+      },
+      {
+        "id": "s2l2",
+        "scene": "problem",
+        "emo": "calm",
+        "text": "A handler only runs when a task that notifies it reports changed. When nothing changed, the service is left alone, and the recap stays at changed equals zero."
+      },
+      {
+        "id": "s2l3",
+        "scene": "problem",
+        "emo": "calm",
+        "text": "It also makes the recap honest. Changed counts only real changes, and a reload line appears only when there was a reason for it."
+      },
+      {
+        "id": "s3l1",
+        "scene": "notify",
+        "emo": "calm",
+        "text": "Here's the pattern. The template task has notify, with the handler's name."
+      },
+      {
+        "id": "s3l2",
+        "scene": "notify",
+        "emo": "calm",
+        "text": "The handler sits in a handlers section, at the same level as tasks. It's an ordinary task, here reloading nginx."
+      },
+      {
+        "id": "s3l3",
+        "scene": "notify",
+        "emo": "calm",
+        "text": "If the template changes the file, the handler is queued. If the file was already right, nothing is queued."
+      },
+      {
+        "id": "s3l4",
+        "scene": "notify",
+        "emo": "calm",
+        "text": "Notify can also take a list, when one change should trigger several handlers, such as a reload and a cache clear."
+      },
+      {
+        "id": "s4l1",
+        "scene": "when",
+        "emo": "calm",
+        "text": "When a task changes something, it queues its handler. The handler doesn't run straight away."
+      },
+      {
+        "id": "s4l2",
+        "scene": "when",
+        "emo": "calm",
+        "text": "Handlers run at the end of the play, after all the tasks."
+      },
+      {
+        "id": "s4l3",
+        "scene": "when",
+        "emo": "calm",
+        "text": "And each handler runs once per host, however many tasks notified it, in the order the handlers are defined. Five changed files, one reload."
+      },
+      {
+        "id": "s4l4",
+        "scene": "when",
+        "emo": "calm",
+        "text": "Because handlers are queued per host, a reload only happens where something changed. If only web two's file changed, only web two reloads. Web one is left alone."
+      },
+      {
+        "id": "s5l1",
+        "scene": "listen",
+        "emo": "calm",
+        "text": "A handler can also listen to a topic. Tasks notify the topic, and every handler listening to it reacts. Tasks don't need to know the handlers' names."
+      },
+      {
+        "id": "s5l2",
+        "scene": "listen",
+        "emo": "calm",
+        "text": "And when a later task needs the service reloaded already, like a check that the new page is served, the meta task flush handlers runs every pending handler right there.",
+        "cap": "And when a later task needs the service reloaded already, like a check that the new page is served, the meta task flush_handlers runs every pending handler right there."
+      },
+      {
+        "id": "s5l3",
+        "scene": "listen",
+        "emo": "calm",
+        "text": "Give handlers clear, specific names, like reload nginx, rather than just restart. Every handler in a play shares one set of names, so vague names collide."
+      },
+      {
+        "id": "s6l1",
+        "scene": "failure",
+        "emo": "calm",
+        "text": "There's one trap. If a task fails after a handler was queued, that host stops, and by default its pending handlers don't run."
+      },
+      {
+        "id": "s6l2",
+        "scene": "failure",
+        "emo": "calm",
+        "text": "That can leave a new configuration file in place but never loaded. The next run won't notice, because the file is already right."
+      },
+      {
+        "id": "s6l3",
+        "scene": "failure",
+        "emo": "calm",
+        "text": "To avoid it, use dash dash force handlers, or set force handlers true on the play, so queued handlers run even when a later task fails.",
+        "cap": "To avoid it, use --force-handlers, or set force_handlers: true on the play, so queued handlers run even when a later task fails."
+      },
+      {
+        "id": "s6l4",
+        "scene": "failure",
+        "emo": "calm",
+        "text": "It's a good default for plays that change configuration files, because a file that's written but not loaded is a surprise waiting for the next restart."
+      },
+      {
+        "id": "s7l1",
+        "scene": "reload",
+        "emo": "calm",
+        "text": "Prefer reload when the service supports it. It rereads the configuration without dropping connections."
+      },
+      {
+        "id": "s7l2",
+        "scene": "reload",
+        "emo": "calm",
+        "text": "Restart stops and starts the process, for changes a reload can't apply. And always validate the file in the task that writes it, so a broken configuration never reaches the handler. In a role, handlers live in handlers slash main dot yml.",
+        "cap": "Restart stops and starts the process, for changes a reload can't apply. And always validate the file in the task that writes it, so a broken configuration never reaches the handler. In a role, handlers live in handlers/main.yml."
+      },
+      {
+        "id": "s8l1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick check. Three tasks notify reload nginx, and two of them report changed. How many times does the handler run on that host?"
+      },
+      {
+        "id": "s8l2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The answer is B, once. Only changed tasks notify, and a handler runs once per host at the end of the play, however many notifications it received."
+      },
+      {
+        "id": "s9l1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "To recap. A handler runs only when notified, and only changed tasks notify. It runs once per host, at the end of the play."
+      },
+      {
+        "id": "s9l2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Flush handlers runs them early, and force handlers makes sure a later failure doesn't leave a change unloaded.",
+        "cap": "flush_handlers runs them early, and force_handlers makes sure a later failure doesn't leave a change unloaded."
+      },
+      {
+        "id": "s10l1",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Look for a restart task in a playbook you use, and turn it into a handler that only runs when the configuration changes."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "problem",
+        "template": "compare",
+        "title": "Why handlers",
+        "items": [
+          "Restart in every run | Handler",
+          "Interrupts users every time | Only when something changed",
+          "Recap never shows changed=0 | Quiet when nothing to do",
+          "One restart per task | One reload per play"
+        ],
+        "cues": [
+          {
+            "line": "s2l1",
+            "keyword": "every run",
+            "action": "show"
+          },
+          {
+            "line": "s2l2",
+            "keyword": "only runs",
+            "action": "show"
+          },
+          {
+            "line": "s2l2",
+            "keyword": "left alone",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "notify",
+        "template": "code",
+        "title": "notify and handlers",
+        "items": [
+          "notify names the handler",
+          "handlers: next to tasks:"
+        ],
+        "code": "tasks:\n  - name: nginx is configured\n    ansible.builtin.template:\n      src: nginx.conf.j2\n      dest: /etc/nginx/nginx.conf\n      validate: nginx -t -c %s\n    notify: Reload nginx\n\nhandlers:\n  - name: Reload nginx\n    ansible.builtin.service:\n      name: nginx\n      state: reloaded",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "s3l1",
+            "keyword": "notify",
+            "action": "show"
+          },
+          {
+            "line": "s3l2",
+            "keyword": "handlers section",
+            "action": "show"
+          },
+          {
+            "line": "s3l3",
+            "keyword": "queued",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "when",
+        "template": "diagram",
+        "title": "When handlers run",
+        "items": [
+          "Task changed -> Handler queued",
+          "Handler queued -> End of play",
+          "End of play -> Runs once per host"
+        ],
+        "cues": [
+          {
+            "line": "s4l1",
+            "keyword": "queues",
+            "action": "show"
+          },
+          {
+            "line": "s4l2",
+            "keyword": "end of the play",
+            "action": "show"
+          },
+          {
+            "line": "s4l3",
+            "keyword": "once",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "listen",
+        "template": "code",
+        "title": "listen and flush_handlers",
+        "items": [
+          "listen: react to a topic",
+          "flush_handlers: run them now"
+        ],
+        "code": "handlers:\n  - name: Reload nginx\n    ansible.builtin.service: { name: nginx, state: reloaded }\n    listen: web config changed\n\ntasks:\n  - ansible.builtin.meta: flush_handlers",
+        "language": "yaml",
+        "cues": [
+          {
+            "line": "s5l1",
+            "keyword": "listen",
+            "action": "show"
+          },
+          {
+            "line": "s5l2",
+            "keyword": "flush handlers",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "failure",
+        "template": "bullets",
+        "title": "Handlers and failures",
+        "items": [
+          "A later failure stops the host",
+          "Pending handlers don't run",
+          "New config, not loaded",
+          "--force-handlers or force_handlers: true"
+        ],
+        "cues": [
+          {
+            "line": "s6l1",
+            "keyword": "stops",
+            "action": "show"
+          },
+          {
+            "line": "s6l1",
+            "keyword": "don't run",
+            "action": "show"
+          },
+          {
+            "line": "s6l2",
+            "keyword": "never loaded",
+            "action": "show"
+          },
+          {
+            "line": "s6l3",
+            "keyword": "force",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "reload",
+        "template": "compare",
+        "title": "reload or restart",
+        "items": [
+          "reload | restart",
+          "Rereads config | Stops and starts the process",
+          "Keeps connections | Drops connections",
+          "nginx, HAProxy, sshd | Changes a reload can't apply"
+        ],
+        "cues": [
+          {
+            "line": "s7l1",
+            "keyword": "reload",
+            "action": "show"
+          },
+          {
+            "line": "s7l2",
+            "keyword": "Restart",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "Three tasks notify Reload nginx, and two of them report changed. How many times does the handler run on that host?",
+        "items": [
+          "Zero",
+          "Once",
+          "Twice",
+          "Three times"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "s8l2",
+            "keyword": "answer",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "items": [
+          "Handlers run only when notified",
+          "Only changed tasks notify",
+          "Once, at the end of the play",
+          "flush_handlers to run them early",
+          "force_handlers after failures"
+        ],
+        "cues": [
+          {
+            "line": "s9l1",
+            "keyword": "notified",
+            "action": "show"
+          },
+          {
+            "line": "s9l1",
+            "keyword": "changed tasks",
+            "action": "show"
+          },
+          {
+            "line": "s9l1",
+            "keyword": "once",
+            "action": "show"
+          },
+          {
+            "line": "s9l2",
+            "keyword": "early",
+            "action": "show"
+          },
+          {
+            "line": "s9l2",
+            "keyword": "failure",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
