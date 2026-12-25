@@ -20,7 +20,7 @@ Organise people and permissions the way the exam expects: a second team with its
 1. In `az401-lab`, open **Project settings > Teams > New team**.
 2. **Team name:** `az401-ops`. Tick **Create an area path with the name of the team**. Select **Create**.
 3. Open **Boards > Boards**, switch the team picker to `az401-ops`: its board is empty, because it only shows work items under the `az401-lab\az401-ops` area path.
-4. Create a User Story on the `az401-ops` board titled `Rotate test certificates`. Its **Area** is `az401-lab\az401-ops`, so it doesn't appear on the default team's board.
+4. Create a User Story on the `az401-ops` board titled `Rotate test certificates`. Its **Area** is `az401-lab\az401-ops`. Whether the default team also sees it depends on that team's areas: open **Project settings > Team configuration > Areas** for the `az401-lab Team` and look at **Include sub areas**. Clear it, and the item disappears from the default team's board.
 
 Teams share one project but each has its own backlog, board, sprints and dashboards.
 
@@ -39,7 +39,7 @@ Teams share one project but each has its own backlog, board, sprints and dashboa
 ## Step 3: Give a reviewer Stakeholder access
 
 1. Open **Organization settings > Users > Add users**.
-2. Enter your second email address. **Access level:** **Stakeholder**. **Add to projects:** `az401-lab`. **Azure DevOps Groups:** **Project Readers**. Select **Add**.
+2. Enter your second email address. **Access level:** **Stakeholder**. **Add to projects:** `az401-lab`. **Azure DevOps Groups:** **Project Contributors**. Select **Add**.
 3. Sign in with that account (a private browser window helps). It can view and add work items on the boards, but **Repos** shows that its access level doesn't include code.
 
 Stakeholder is free and right for product owners and reviewers who don't read code. Use **Basic** (first five users free) for people who need repositories, and an outside collaborator in GitHub for a partner who needs one repository.

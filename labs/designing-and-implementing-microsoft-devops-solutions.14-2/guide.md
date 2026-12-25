@@ -8,7 +8,7 @@ Make problems visible without anyone watching a screen: email on failed Azure Pi
 
 - Your Azure DevOps project `az401-lab`, your GitHub account and the Azure portal, in the browser.
 - About 40 minutes.
-- Pennies: the workspace ingests a few kilobytes of audit events (well inside the free daily allowance of the first 5 GB a month). A log search alert rule is billed per month for each rule, prorated; it costs a few US cents for a day. Delete the rule at the end.
+- Pennies: the workspace ingests a few kilobytes of audit events (the first 5 GB a month are free). A log search alert rule is billed per month for each rule, prorated; it costs a few US cents for a day. Delete the rule at the end.
 
 ## Before you start
 
@@ -28,13 +28,13 @@ Make problems visible without anyone watching a screen: email on failed Azure Pi
 
 2. Merge it. Open **Pipelines > az401-app > Run pipeline > Variables > Add variable**: name `forceFail`, value `true`. Select **Create**, then **Run**.
 3. The **Build** stage fails at **Fail on purpose**. Within a few minutes the **A build fails** subscription from lab 02-2 sends you an email with a link to the run.
-4. Run again without the variable: the step is skipped and the run succeeds.
+4. A variable added this way is saved on the pipeline. Open **Run pipeline > Variables**, set `forceFail` to `false` (or delete it) and run again: the step is skipped and the run succeeds.
 
 ## Step 2: Get emailed when a GitHub Actions run fails
 
 1. In GitHub, open your profile menu > **Settings > Notifications**.
 2. Under **System > Actions**, choose **Email** and tick **Only notify for failed workflows**.
-3. Break `ci.yml` on purpose: on a branch, change `npm test` to `npm test -- --doesnotexist` and push. The run fails and an email arrives. Close the branch without merging.
+3. Break `ci.yml` on purpose: on a branch, change `npm test` to `npm test -- --doesnotexist`, push it and open a pull request (a draft is fine). The CI check fails and an email arrives. Close the pull request without merging and delete the branch.
 
 ## Step 3: Chart work in a GitHub project
 

@@ -76,7 +76,7 @@ Register your computer as a self-hosted agent in a new Azure Pipelines agent poo
    ```
 4. Merge it, then **Pipelines > New pipeline > GitHub (YAML) > az401-app > Existing Azure Pipelines YAML file** > `/pipelines/selfhosted.yml` > **Run**.
 5. The job runs on your machine: your terminal shows `Running job: Job`, and the log prints your computer's name.
-6. Change the demand to `az401 -equals false` on a branch and run the pipeline from that branch. The run waits, then says no agent in the pool meets the demands. Set it back.
+6. Change the demand to `az401 -equals false` on a branch and run the pipeline from that branch. The job doesn't get an agent and reports `No agent found in pool az401-selfhosted which satisfies the specified demands`. Set it back.
 
 ## Step 4: Register a GitHub Actions runner with a label
 
@@ -122,7 +122,7 @@ Write down, for your team, when you'd choose each:
 
 ## Check your work
 
-- The Azure Pipelines run ran on your agent in `az401-selfhosted`, and a run with an unmet demand waited.
+- The Azure Pipelines run ran on your agent in `az401-selfhosted`, and a run with an unmet demand found no agent.
 - The GitHub workflow ran on your runner because of the `az401` label.
 
 ## Clean up

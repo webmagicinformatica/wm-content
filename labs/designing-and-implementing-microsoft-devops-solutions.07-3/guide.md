@@ -131,7 +131,7 @@ Commit both files, open a pull request and merge it into `main`.
 
 ## Clean up
 
-Keep the workflows and the environment; later labs reuse the pattern. Delete the `try-deploy` branch. Nothing here costs money.
+Delete the `try-deploy` branch. `release.yml` runs on every push to `main`, so each later merge would start a run that waits for approval: open **Actions > release > ... > Disable workflow** (or remove its `push` trigger) and enable it again when you want to practise. After lab 08-1 adds a private-feed `.npmrc`, `npm install` in GitHub-hosted runs needs a feed token too. Nothing here costs money.
 
 ## Troubleshooting
 

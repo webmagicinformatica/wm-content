@@ -12,7 +12,7 @@ Wire up the feedback loop: an Azure DevOps service hook and a GitHub webhook bot
 
 ## Before you start
 
-- Lab 01-1 is done: `az401-lab`, `az401-app` and the resource group `rg-az401-labs` exist.
+- Labs 01-1 and 02-1 are done: `az401-lab` with its User Stories, `az401-app` and the resource group `rg-az401-labs` exist.
 - Watch the lessons on feedback cycles and on service hooks, webhooks and Teams apps in this section.
 - You are a Project Administrator in `az401-lab` (the project's creator is) and an admin of `az401-app`.
 
@@ -83,5 +83,5 @@ This is the pattern behind most integrations: the sender posts JSON to a URL you
 
 - **The service hook test fails with 401 or 404:** the URL was copied without its query string. Copy the whole **HTTP URL** again, including `?api-version=...&sig=...`.
 - **No run appears for the work item:** service hooks fire only for changes saved after the subscription was created. Save another change.
-- **GitHub deliveries show a red cross:** open the delivery and read **Response**. A `400` usually means **Content type** was left at `application/x-www-form-urlencoded`; change it to `application/json` and select **Redeliver**.
+- **GitHub deliveries show a red cross:** open the delivery and read **Response**. Check the URL is complete and **Content type** is `application/json`, fix the webhook and select **Redeliver**.
 - **You don't see Service hooks:** you need Project Administrator rights in `az401-lab`.

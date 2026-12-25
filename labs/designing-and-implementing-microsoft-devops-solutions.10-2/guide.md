@@ -23,18 +23,18 @@ Make the `az401-app` pipeline faster and cheaper with a dependency cache and bat
 
 ## Step 2: Commit a lockfile and cache npm
 
-A cache needs a key that changes only when your dependencies change, which is what `package-lock.json` gives you.
+A cache needs a key that changes only when your dependencies change, which is what `package-lock.json` gives you. The repository's `.npmrc` from lab 08-1 points at the private `az401-feed`, so install from the public registry locally; in the pipeline, `npm ci` still downloads through the feed, because npm replaces the registry host in the lockfile with the configured one.
 
 1. In your clone, on a branch:
 
    ```bash
    git switch main && git pull
    git switch -c perf/npm-cache
-   npm install
+   npm install --registry=https://registry.npmjs.org/
    git add package-lock.json
    ```
 
-2. In `azure-pipelines.yml`, add a variable and replace the `npm install && npm test` step in the **Test** stage with a cache step and `npm ci`:
+2. In `azure-pipelines.yml`, add a pipeline-level variable, and in the **Test** stage from lab 08-1 replace the `npm install` and `npm test` steps with a cache step, `npm ci` and `npm test`. Keep `NodeTool@0`, `npmAuthenticate@0` and the publishing steps:
 
    ```yaml
    variables:
@@ -45,19 +45,24 @@ A cache needs a key that changes only when your dependencies change, which is wh
            steps:
              - task: NodeTool@0
                inputs:
-                 versionSpec: $(nodeVersion)
+                 versionSpec: '22.x'
+             - task: npmAuthenticate@0
+               inputs:
+                 workingFile: .npmrc
              - task: Cache@2
                displayName: Cache npm
                inputs:
-                 key: 'npm | "$(Agent.OS)" | "$(nodeVersion)" | package-lock.json'
+                 key: 'npm | "$(Agent.OS)" | package-lock.json'
                  restoreKeys: |
-                   npm | "$(Agent.OS)" | "$(nodeVersion)"
+                   npm | "$(Agent.OS)"
                  path: $(npm_config_cache)
-             - script: npm ci && npm test
-               displayName: 'npm test on Node.js $(nodeVersion)'
+             - script: npm ci
+               displayName: 'npm ci through az401-feed'
+             - script: npm test
+               displayName: 'npm test'
+             # PublishTestResults@2, PublishCodeCoverageResults@2 and the publish step from lab 08-1 stay here
    ```
 
-   Keep any test-result and coverage publishing steps from lab 08-1 after it.
 3. Batch CI runs, so that several pushes in a row while a run is in progress make one new run instead of many. Change the trigger at the top of the file:
 
    ```yaml
@@ -119,6 +124,7 @@ Keep the cache and retention settings. Remove the retention lease if you don't n
 ## Troubleshooting
 
 - **Always `Cache miss`:** the key includes the lockfile, so check `package-lock.json` is committed. The cache is saved only by a successful job on the same branch or its target, and the first run on a pull request branch can't read caches from other pull requests.
+- **`npm install` fails locally with `E401`:** your computer isn't signed in to `az401-feed`; use `--registry=https://registry.npmjs.org/` as shown.
 - **`npm ci` fails with `can only install with an existing package-lock.json`:** commit the lockfile from step 2.
 - **The test isn't marked flaky:** the re-run must be of the same commit, and system detection needs the test to fail and then pass in that pipeline.
 - **No Retention policy settings:** they're under **Project settings > Pipelines > Settings** and need Project Administrator rights. Organization settings may set the maximums.

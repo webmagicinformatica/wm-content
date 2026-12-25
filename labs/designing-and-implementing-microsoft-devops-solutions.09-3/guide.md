@@ -150,7 +150,7 @@ trigger:
   branches:
     include: [main]
   paths:
-    include: [db/*]
+    include: [db]
 pr: none
 
 pool:

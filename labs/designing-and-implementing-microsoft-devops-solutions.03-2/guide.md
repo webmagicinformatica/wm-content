@@ -13,7 +13,6 @@ Give `az401-app` the standard documentation files a team expects, have Copilot d
 
 - Labs 01-1 and 03-1 are done. Lab 03-1 left an `AGENTS.md` pull request; merge it first so there's some history.
 - The GitHub CLI is signed in (`gh auth status` shows your account).
-- Working alone? Lab 04-1's `protect-main` ruleset needs an approval you can't give yourself. Add **Repository admin** to its **Bypass list** (**Settings > Rules > Rulesets > protect-main**) and merge with **Merge without waiting for requirements to be met**.
 - Watch the lessons on repository documentation files and on release notes from Git history in this section.
 
 ## Step 1: Add a CODEOWNERS file

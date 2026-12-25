@@ -11,7 +11,7 @@ Write a second YAML pipeline that shows each kind of trigger and variable the ex
 
 ## Before you start
 
-- Lab 06-1 is done: the pipeline built from `azure-pipelines.yml` exists. Note its name in **Pipelines** (by default it's named after the repository, `az401-app`).
+- Lab 06-1 is done: the pipeline built from `azure-pipelines.yml` exists. Pipelines created from GitHub are often named `<your-account>.az401-app`; if yours is, open it, select **More actions (...) > Rename/move** and rename it to `az401-app`. Later labs refer to it by that name.
 - You have a Microsoft-hosted parallel job, or a self-hosted agent as described in lab 06-1.
 - Working alone? Lab 04-1's `protect-main` ruleset needs an approval you can't give yourself: add **Repository admin** to its **Bypass list** and merge with **Merge without waiting for requirements to be met**.
 - Watch the lessons on triggers, expressions, variables and templates in this section.

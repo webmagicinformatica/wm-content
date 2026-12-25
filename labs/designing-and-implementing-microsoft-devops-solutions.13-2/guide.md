@@ -28,7 +28,7 @@ See your DevOps estate's security posture in Microsoft Defender for Cloud by con
 1. In the Azure portal, open **Microsoft Defender for Cloud > Environment settings > Add environment > Azure DevOps**.
 2. Fill in:
    - **Connector name:** `az401-ado`
-   - **Subscription:** yours; **Resource group:** `rg-az401-labs`; **Region:** one near you
+   - **Subscription:** yours; **Resource group:** `rg-az401-labs`; **Region:** one where DevOps security is available (for example East US, West Europe or East Asia; check the list in the Defender for Cloud DevOps support page)
 3. Select **Next: Configure access**, then **Authorize**. Check the directory shown is the one your Azure DevOps organization uses, read the permission list and select **Accept**.
 4. Under organizations, choose **all existing organizations** (or select only yours), then **Next: Review and generate** > **Create**.
 5. **Environment settings** now lists `az401-ado`. Connecting also installs the **Microsoft Defender for DevOps Container Mapping** extension in your organization; you see it under **Organization settings > Extensions**.
@@ -57,6 +57,7 @@ GitHub's code scanning can take results from other tools in SARIF format. Add Tr
              format: sarif
              output: trivy-results.sarif
              severity: CRITICAL,HIGH
+             limit-severities-for-sarif: true
          - name: Upload scan results
            if: always()
            uses: github/codeql-action/upload-sarif@v4
