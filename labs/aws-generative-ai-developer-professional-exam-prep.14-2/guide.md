@@ -105,7 +105,7 @@ Your numbers will differ. Typically reranking gives the highest MRR, and the mis
 
 That is the loop: one golden set, one command, a number before and after every change to chunking, embedding model, hybrid weights or reranking. In a pipeline you'd fail the build if MRR drops below the last released value.
 
-For whole RAG systems, **Amazon Bedrock evaluations** can also run **RAG evaluation** jobs on a knowledge base, scoring retrieval (context relevance and coverage) and generated answers (correctness, faithfulness) with an LLM as judge, and **agent** evaluations score tool choice and task completion. They complement, not replace, a fast golden-set check like this one.
+For whole RAG systems, **Amazon Bedrock evaluations** can also run **RAG evaluation** jobs on a knowledge base, scoring retrieval (context relevance and coverage) and generated answers (correctness, faithfulness) with an LLM as judge, and for agents, **Amazon Bedrock AgentCore Evaluations** scores tool choice and task completion. They complement, not replace, a fast golden-set check like this one.
 
 ## Check your work
 

@@ -134,6 +134,7 @@ python3 ground.py
 ## Clean up
 
 ```bash
+GR=$(aws bedrock list-guardrails --query "guardrails[?name=='aip-grounding'].id" --output text)
 aws bedrock delete-guardrail --guardrail-identifier $GR
 rm -f ground.py
 ```

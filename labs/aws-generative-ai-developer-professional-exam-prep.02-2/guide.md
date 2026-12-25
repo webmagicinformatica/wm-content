@@ -50,7 +50,7 @@ RETRYABLE = {"ThrottlingException", "ServiceUnavailableException", "ModelNotRead
 class CircuitBreaker:
     """Open after `threshold` failures in a row; stay open for `cooldown` seconds."""
 
-    def __init__(self, threshold=3, cooldown=20):
+    def __init__(self, threshold=3, cooldown=10):
         self.threshold, self.cooldown = threshold, cooldown
         self.failures, self.opened_at = 0, None
 
@@ -102,6 +102,7 @@ if __name__ == "__main__":
         state = "open" if breaker.opened_at else "closed"
         who, text = ask(f"In one short sentence, give tip number {i} for writing clear emails.")
         print(f"{i}  breaker={state:6}  {who:8}  {text[:70]}")
+        time.sleep(2)
 ```
 
 The code has three layers:
@@ -131,13 +132,13 @@ Read the pattern:
 - Calls 1 to 3: `breaker=closed`, but each is answered by the `fallback` (the primary failed, and the failure count rises).
 - From call 4: `breaker=open`. The primary isn't even tried; the fallback answers straight away. Users still get answers, and the struggling model gets no extra load.
 
-Now let the primary recover after the cool-down. Run with 50% chaos and a pause between runs:
+Now let half of the primary calls fail:
 
 ```bash
 CHAOS=0.5 python3 resilient.py
 ```
 
-You see a mix of `primary` and `fallback`. The breaker opens only after three failures **in a row**.
+You see a mix of `primary` and `fallback`. The breaker opens only after three failures **in a row**; when it does, the fallback answers for the 10-second cool-down, then one call tries the primary again (half-open), and a success closes the breaker.
 
 ## 5. Check that bad requests fail fast
 

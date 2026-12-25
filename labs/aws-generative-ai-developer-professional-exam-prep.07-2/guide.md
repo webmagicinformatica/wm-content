@@ -2,7 +2,7 @@
 
 **Goal:** build an Amazon Bedrock flow in the visual builder that classifies a support ticket with one prompt, sends refund requests and everything else down different branches with a condition node, and writes a reply with a branch-specific prompt. Test it with traces, publish a version and an alias, and call it from code.
 
-**Where and cost:** your own AWS account, in the Amazon Bedrock console and AWS CloudShell, Region US East (N. Virginia) `us-east-1`. About 30 minutes. Flows have no charge of their own; you pay for the model calls inside them (two short calls per run on a low-cost model, a fraction of a cent for the lab). Check the current Amazon Bedrock pricing page. Delete the flow at the end.
+**Where and cost:** your own AWS account, in the Amazon Bedrock console and AWS CloudShell, Region US East (N. Virginia) `us-east-1`. About 30 minutes. Flows are charged per node transition (US$0.035 per 1,000 transitions at the time of writing), plus the model calls inside them (two short calls per run on a low-cost model). This lab uses a few dozen transitions and calls: a fraction of a cent. Check the current Amazon Bedrock pricing page. Delete the flow at the end.
 
 **Before you start:**
 

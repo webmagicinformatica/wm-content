@@ -23,7 +23,7 @@ from botocore.exceptions import ClientError
 rt = boto3.client("bedrock-runtime", region_name="us-east-1")
 cw = boto3.client("cloudwatch", region_name="us-east-1")
 MODEL_ID = os.environ["MODEL_ID"]
-PRICE_IN, PRICE_OUT = 0.00006, 0.00024   # US$ per 1,000 tokens: replace with your model's prices
+PRICE_IN, PRICE_OUT = 0.0003, 0.0025     # example US$ per 1,000 tokens: replace with your model's prices
 
 FEATURES = {
     "summarise": "Summarise in one sentence: our office moves to Building C on 3 March; desks are packed on 28 February.",
@@ -51,6 +51,8 @@ for _ in range(3):
                     inferenceConfig={"temperature": 5})
     except ClientError as e:
         print("client error:", e.response["Error"]["Code"])
+        cw.put_metric_data(Namespace="GenAILab/App", MetricData=[
+            {"MetricName": "ClientErrors", "Value": 1, "Unit": "Count"}])
 ```
 
 Run it:
@@ -138,4 +140,4 @@ Custom metrics can't be deleted; they stop showing after 15 months without data 
 
 - **No Bedrock metrics**: wait 5 minutes after the traffic, check the Region is `us-east-1`, and look for the ID you called with (the inference profile ID).
 - **Empty dashboard widgets**: `MID` doesn't match the **ModelId** in the metrics exactly; copy it again and rerun `put-dashboard`.
-- **The alarm stays `OK`**: client errors are counted against the ID used in the call; check that `MID` is the same ID as `MODEL_ID`, and that the errors were counted (graph `InvocationClientErrors` in the console).
+- **The alarm stays `OK`**: check that `MID` is the same ID as `MODEL_ID`, and graph `InvocationClientErrors` in the console to see whether the errors were counted. Requests rejected by validation may not always appear in the Bedrock metric. `traffic.py` also counts its own errors in `GenAILab/App` `ClientErrors`; create the same alarm on that metric instead (`--namespace GenAILab/App --metric-name ClientErrors`, no `--dimensions`) and run `python3 traffic.py` again.

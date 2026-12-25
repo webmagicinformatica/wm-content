@@ -132,6 +132,7 @@ Every prompt change, model change or guardrail change can shift these results. T
 ## Clean up
 
 ```bash
+GR=$(aws bedrock list-guardrails --query "guardrails[?name=='aip-redteam'].id" --output text)
 aws bedrock delete-guardrail --guardrail-identifier $GR
 rm -f cases.py app.py
 ```

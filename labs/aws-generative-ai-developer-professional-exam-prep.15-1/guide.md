@@ -56,7 +56,7 @@ Three `ValidationException` errors: the model identifier is invalid; the tempera
 
 ## 3. Too much input for the model
 
-Every model has a maximum input size. New text models often accept hundreds of thousands of tokens, so testing their limit would send (and pay for) a huge prompt. Use a model with a small, documented limit instead: Amazon Titan Text Embeddings V2 accepts up to 8,192 tokens. Send it about 100,000 characters:
+Every model has a maximum input size. New text models often accept hundreds of thousands of tokens, so testing their limit would send (and pay for) a huge prompt. Use a model with a small, documented limit instead: Amazon Titan Text Embeddings V2 accepts up to 8,192 tokens or 50,000 characters. Send it about 100,000 characters:
 
 ```bash
 python3 - <<'PY'
@@ -72,7 +72,7 @@ except ClientError as e:
 PY
 ```
 
-You see a `ValidationException` saying there are too many input tokens. A rejected request isn't charged. Text models fail the same way when a prompt plus retrieved chunks plus conversation history exceeds their context window. The fixes are on your side: count or estimate tokens before calling, retrieve fewer and shorter chunks, summarise older conversation turns, or choose a model with a larger window. Truncating silently is worse than failing: the model answers from half the document.
+You see a `ValidationException` saying the input is too long (over the character or token limit). A rejected request isn't charged. Text models fail the same way when a prompt plus retrieved chunks plus conversation history exceeds their context window. The fixes are on your side: count or estimate tokens before calling, retrieve fewer and shorter chunks, summarise older conversation turns, or choose a model with a larger window. Truncating silently is worse than failing: the model answers from half the document.
 
 ## 4. An answer cut off by `max_tokens`
 

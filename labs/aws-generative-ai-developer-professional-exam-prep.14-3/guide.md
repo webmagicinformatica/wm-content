@@ -84,6 +84,8 @@ def hard_checks(raw, case):
         out = json.loads(raw.strip().strip("`").removeprefix("json").strip())  # drop code fences
     except json.JSONDecodeError:
         return ["not valid JSON"], None
+    if not isinstance(out, dict):
+        return ["not a JSON object"], None
     problems = []
     if set(out) != {"category", "urgency", "order_id", "summary"}:
         problems.append(f"keys {sorted(out)}")
@@ -144,7 +146,7 @@ python3 gate.py prompts/v2.txt; echo "exit code: $?"
 
 Expected:
 
-- `v1`: most or all cases `PASS`, and `exit code: 0`. If one fails, read why: often the urgency of a borderline case, which is a real disagreement worth looking at.
+- `v1`: most or all cases `PASS`, and `exit code: 0`. If one fails, read why: often a borderline category or a low judge score, which is a real disagreement worth looking at. (Urgency is only checked for allowed values here, because people disagree on borderline urgency; a stricter gate could compare it with the expected value too.)
 - `v2`: cases `FAIL` with `not valid JSON` or wrong keys, because the friendly note breaks the format; `exit code: 1`.
 
 The exit code is what a pipeline uses: AWS CodeBuild, GitHub Actions or any CI system stops the release when a command returns a non-zero code. A buildspec step would simply be `python3 gate.py prompts/candidate.txt`.
