@@ -6,7 +6,7 @@
 
 **Before you start**
 
-- Use your trial project with the `cdl-labs` budget, or create a project and set a budget first (**Billing** > **Budgets and alerts**).
+- Use the trial project and `cdl-labs` budget from the lab "Use pre-trained AI APIs for images and text". If you don't have them yet, follow its **Create a project and a budget** steps first.
 - The data is the public table `bigquery-public-data.ml_datasets.penguins`: measurements of penguins of three species. Each species is a **label** the model will learn to predict from the **features** (island, bill size, flipper length, body mass and sex).
 
 ## Create a dataset for your model
@@ -43,7 +43,8 @@ The rule is right most of the time for Gentoo, but it says nothing about the oth
 
 ```sql
 CREATE OR REPLACE MODEL `cdl_ml.penguin_species`
-OPTIONS (model_type = 'logistic_reg', input_label_cols = ['species']) AS
+OPTIONS (model_type = 'logistic_reg', input_label_cols = ['species'],
+         data_split_method = 'RANDOM', data_split_eval_fraction = 0.2) AS
 SELECT species, island, culmen_length_mm, culmen_depth_mm, flipper_length_mm, body_mass_g, sex
 FROM `bigquery-public-data.ml_datasets.penguins`
 WHERE species IS NOT NULL;
@@ -57,7 +58,7 @@ Training takes a minute or two. When it finishes, a `penguin_species` model appe
 SELECT * FROM ML.EVALUATE(MODEL `cdl_ml.penguin_species`);
 ```
 
-You get one row with `precision`, `recall`, `accuracy` and other metrics between 0 and 1. BigQuery ML held back part of the data during training and measured the model on it. Write down the accuracy and compare it with your rule.
+You get one row with `precision`, `recall`, `accuracy` and other metrics between 0 and 1. The `data_split_*` options told BigQuery ML to hold back a random 20% of the rows during training and measure the model on them, so the score is for penguins it has never seen. (Without them, BigQuery ML only holds rows back from tables of 500 rows or more, and would score the model on its own training data.) Write down the accuracy and compare it with your rule.
 
 ## Predict
 

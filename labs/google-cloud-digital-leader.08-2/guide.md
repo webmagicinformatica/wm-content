@@ -2,12 +2,24 @@
 
 **Goal:** call Google's pre-trained Cloud Vision and Natural Language APIs from Cloud Shell, read what they return, and judge when a ready-made API is enough instead of building a model.
 
-**Where and cost:** your own Google Cloud project with the free trial or billing, using Cloud Shell in the Google Cloud console. Cloud Vision gives the first 1,000 units of each feature free every month, and Natural Language gives the first 5,000 units free. This lab uses about 10 units of each. About 30 minutes.
+**Where and cost:** your own Google Cloud project with the free trial or billing, using Cloud Shell in the Google Cloud console. Cloud Vision gives the first 1,000 units of each feature free every month, and Natural Language gives 5,000 units a month free for sentiment and entity analysis and 30,000 for classification. This lab uses about 10 units of each. About 30 minutes.
 
 **Before you start**
 
-- Use your trial project with the `cdl-labs` budget from the cost lab, or create a project and set a budget first (**Billing** > **Budgets and alerts**).
-- Check the current free tiers on the Cloud Vision and Natural Language pricing pages.
+- You need a Google Cloud project with billing enabled (the free trial credit for new customers works). Check the current trial offer on the Google Cloud website, and the free tiers on the Cloud Vision and Natural Language pricing pages.
+- **Warning:** using a billed project can cost money. Set the budget below first, and follow the clean-up steps when you finish.
+
+## Create a project and a budget
+
+This is the first course lab that uses a billed project; the next labs reuse this project and budget.
+
+1. In the console (**console.cloud.google.com**), open the project picker at the top and select **New project**. Name it `cdl-labs` and select **Create**. Or use your existing trial project.
+2. Open the navigation menu and go to **Billing** > **Budgets and alerts**. Select **Create budget**.
+3. Name it `cdl-labs`. Under **Scope**, choose your project.
+4. Under **Amount**, choose **Specified amount** and enter a small amount in your billing currency.
+5. Under **Actions**, keep threshold rules at **50%**, **90%** and **100%** of actual spend, and keep email alerts turned on. Select **Finish**.
+
+A budget sends alerts; it doesn't stop spending on its own. That is why the clean-up steps matter.
 
 ## Open Cloud Shell and turn on the APIs
 

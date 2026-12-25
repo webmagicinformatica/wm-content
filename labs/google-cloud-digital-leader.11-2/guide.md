@@ -2,12 +2,12 @@
 
 **Goal:** see that Google Cloud encrypts data at rest by default, then protect a Cloud Storage bucket with a customer-managed encryption key (CMEK) in Cloud KMS, and prove that disabling the key makes the data unreadable.
 
-**Where and cost:** your own Google Cloud project with the free trial or billing, using Cloud Shell and the Google Cloud console. A Cloud KMS software key version costs about US$0.06 a month while it is enabled or disabled, and nothing once it is destroyed; a tiny file in Cloud Storage costs almost nothing. Expect a few rupees at most. About 30 minutes.
+**Where and cost:** your own Google Cloud project with the free trial or billing, using Cloud Shell and the Google Cloud console. A Cloud KMS software key version costs about US$0.06 a month while it is enabled, disabled or scheduled for destruction, and nothing once it is destroyed; a tiny file in Cloud Storage costs almost nothing. Expect a few rupees at most. About 30 minutes.
 
 **Before you start**
 
-- Use your trial project with the `cdl-labs` budget, or create a project and set a budget first (**Billing** > **Budgets and alerts**).
-- Do the clean-up at the end: a key version is billed until it is destroyed.
+- Use the trial project and `cdl-labs` budget from the lab "Use pre-trained AI APIs for images and text". If you don't have them yet, follow its **Create a project and a budget** steps first.
+- Do the clean-up at the end: a key version is billed until it is actually destroyed. This lab creates the key with a one-day destruction wait so that billing stops sooner.
 - Key rings and keys can't be deleted in Cloud KMS, only their versions. This is by design, so a key name can never be reused by mistake.
 
 ## Set up
@@ -37,7 +37,8 @@ gcloud services enable cloudkms.googleapis.com storage.googleapis.com
 
 ```bash
 gcloud kms keyrings create cdl-ring --location=us-central1
-gcloud kms keys create cdl-key --keyring=cdl-ring --location=us-central1 --purpose=encryption
+gcloud kms keys create cdl-key --keyring=cdl-ring --location=us-central1 --purpose=encryption \
+  --destroy-scheduled-duration=1d
 ```
 
 In the console, open **Security** > **Key Management**, select `cdl-ring` and `cdl-key`, and note version `1` with state **Enabled**.
@@ -80,7 +81,7 @@ Wait a minute, then try to read the file again:
 gcloud storage cat ${BUCKET}/forecast.txt
 ```
 
-This time it fails with an error that mentions the Cloud KMS key or key version being disabled (it may take a few minutes to start failing). The data still exists, but nobody, including Google, can decrypt it until you turn the key back on. That control is why regulated companies choose CMEK.
+This time it fails with an error that mentions the Cloud KMS key or key version being disabled. The change usually reaches Cloud Storage within a few minutes; if the read still works, wait and retry. The data still exists, but nobody, including Google, can decrypt it until you turn the key back on. That control is why regulated companies choose CMEK.
 
 Turn it back on and read the file again:
 
@@ -109,7 +110,7 @@ gcloud kms keys versions destroy 1 --key=cdl-key --keyring=cdl-ring --location=u
 rm forecast.txt
 ```
 
-The version is **scheduled for destruction** and is destroyed after the waiting period (30 days by default); it is not billed in that state. The key ring and key names stay in the project at no cost.
+The version is **scheduled for destruction** and is destroyed after the one-day wait you set when creating the key (without that setting the wait is 30 days). It is still billed until then, a fraction of US$0.06, and nothing after. The key ring and key names stay in the project at no cost.
 
 ## Troubleshooting
 

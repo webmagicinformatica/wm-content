@@ -6,8 +6,14 @@
 
 **Before you start**
 
-- Do the lab "Query a public dataset in the BigQuery sandbox" first, or open BigQuery (**console.cloud.google.com/bigquery**) and accept the sandbox terms now.
+- Use a personal Google account. You don't need to know SQL: every query is given below.
 - You will use the public table `bigquery-public-data.austin_bikeshare.bikeshare_trips`: one row per bike trip in Austin, Texas.
+
+## Open BigQuery in sandbox mode
+
+1. Go to **console.cloud.google.com/bigquery** and sign in.
+2. Accept the terms of service if this is your first visit.
+3. If you are asked to create a project, select **Create project**, name it `cdl-sandbox`, and select **Create**. The sandbox needs no billing account.
 
 ## Look at the table
 

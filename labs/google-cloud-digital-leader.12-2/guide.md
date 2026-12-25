@@ -1,12 +1,12 @@
 # Lab: Find and mask personal data with Sensitive Data Protection
 
-**Goal:** use Sensitive Data Protection to find personal data (email addresses, phone numbers and card numbers) in a piece of text, then mask it before it is shared or stored, as a company would before sending customer messages to analytics or an AI model.
+**Goal:** use Sensitive Data Protection to find personal data (names, email addresses, phone numbers and card numbers) in a piece of text, then mask it before it is shared or stored, as a company would before sending customer messages to analytics or an AI model.
 
 **Where and cost:** your own Google Cloud project with the free trial or billing, using Cloud Shell. Inspecting and transforming content is free for the first 1 GB each month; this lab sends a few hundred bytes. About 25 minutes.
 
 **Before you start**
 
-- Use your trial project with the `cdl-labs` budget, or create a project and set a budget first (**Billing** > **Budgets and alerts**).
+- Use the trial project and `cdl-labs` budget from the lab "Use pre-trained AI APIs for images and text". If you don't have them yet, follow its **Create a project and a budget** steps first.
 - Use only made-up data. The text below uses a fictional customer and the standard test card number `4111 1111 1111 1111`, which is not a real card.
 
 ## Turn on the API
@@ -73,7 +73,7 @@ curl -s -X POST "https://dlp.googleapis.com/v2/projects/${PROJECT_ID}/locations/
   -d @deidentify.json
 ```
 
-In the reply, `item.value` holds the message with the name, card number, email and phone replaced by `#`, while the order number and the request are still readable. `overview` counts how many items were transformed.
+In the reply, `item.value` holds the message with the card number, email, phone and name (if it was found) replaced by `#`, while the order number and the request are still readable. `overview` counts how many items were transformed.
 
 ## Look at what else it can find
 

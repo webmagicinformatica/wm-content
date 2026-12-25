@@ -6,15 +6,15 @@
 
 **Before you start**
 
-- Use your trial project with the `cdl-labs` budget, or create a project and set a budget first (**Billing** > **Budgets and alerts**).
+- Use the trial project and `cdl-labs` budget from the lab "Use pre-trained AI APIs for images and text". If you don't have them yet, follow its **Create a project and a budget** steps first.
 - Treat an API key like a password. Don't paste it into chats, documents or code you share, and delete it at the end of the lab.
 
-## Turn on the API
+## Turn on the APIs
 
-Open Cloud Shell (the `>_` icon at the top of the console) and run:
+You turn on the Vision API too, so that the refused call later in the lab is refused by your key's restriction, not because the API is off. Open Cloud Shell (the `>_` icon at the top of the console) and run:
 
 ```bash
-gcloud services enable language.googleapis.com apikeys.googleapis.com
+gcloud services enable language.googleapis.com apikeys.googleapis.com vision.googleapis.com
 ```
 
 ## Create a key that only works for one API
@@ -26,7 +26,7 @@ gcloud services enable language.googleapis.com apikeys.googleapis.com
      --api-target=service=language.googleapis.com
    ```
 
-   The command waits for the operation to finish and prints the new key's details.
+   The command waits for the operation to finish and prints the new key's details. The output may include the key itself; don't share or screenshot it.
 
 2. Save the key's name and its value in shell variables (they are not printed):
 
@@ -62,7 +62,7 @@ curl -s -X POST "https://vision.googleapis.com/v1/images:annotate?key=${API_KEY}
   -d '{"requests": [{"image": {"source": {"imageUri": "gs://cloud-samples-data/vision/label/wakeupcat.jpg"}}, "features": [{"type": "LABEL_DETECTION"}]}]}'
 ```
 
-You get an `error` with code `403` and `PERMISSION_DENIED`, with a message saying the request is blocked or the API is not enabled. Either way, the key can't be used for anything except Natural Language. That limits the damage if a key leaks.
+You get an `error` with code `403` and `PERMISSION_DENIED`, with a message saying requests to this API are blocked for this key. The Vision API is on in your project, but this key can't be used for anything except Natural Language. That limits the damage if a key leaks.
 
 ## Read the traffic and quotas
 
@@ -83,11 +83,12 @@ You created a restricted key, called Natural Language with it, saw the Vision ca
 
 ## Clean up
 
-Delete the key so it can never be used again, and clear the variable:
+Delete the key and clear the variables. A deleted key stops working at once and is removed for good after 30 days (until then it could be restored). Turn off the Vision API again if you don't need it:
 
 ```bash
 gcloud services api-keys delete "$KEY_NAME"
-unset API_KEY
+unset API_KEY KEY_NAME
+gcloud services disable vision.googleapis.com
 ```
 
 Check on **APIs and Services** > **Credentials** that the key is gone. Keep the project for the next labs, or shut it down if you made it only for this lab.

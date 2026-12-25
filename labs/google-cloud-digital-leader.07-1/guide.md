@@ -13,7 +13,7 @@
 ## Ask a question that needs fresh facts, without tools
 
 1. Open AI Studio and start a new chat (**Chat** or **Create new prompt**). In the model list, choose a fast Gemini model.
-2. In the run settings, find the **Tools** section and make sure **Grounding with Google Search** and **Code execution** are **off**.
+2. In the **Run settings** panel, find the **Tools** section and make sure **Grounding with Google Search** and **Code execution** are **off**.
 3. Ask:
 
    ```text
@@ -45,9 +45,9 @@ Without the tool, a language model predicts digits as text and can make arithmet
 
 ## Look at the safety settings
 
-1. In the run settings, open **Advanced settings** (or **Safety settings**) and find the safety filters.
-2. Note the **categories**, such as harassment, hate speech, sexually explicit and dangerous content, and the **block level** for each.
-3. Don't lower them. Read what each level means: blocking more keeps more unsafe content out but may also block some safe answers.
+1. Open **Run settings** > **Advanced settings** > **Safety settings**.
+2. Note the **categories** (harassment, hate speech, sexually explicit, dangerous content and, on some models, jailbreak) and the level for each. On current models the default is often **Off**, which leaves only Google's built-in protections that can't be turned off.
+3. Read what **Block few**, **Block some** and **Block most** mean. Raising a level blocks more unsafe content but may also block some safe answers. A business app chooses these levels deliberately for its users.
 4. Select **Get code** (or **Get SDK code**) at the top and look at how the tools and safety settings appear in the code a developer would ship.
 
 ## Write four lines
