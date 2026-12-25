@@ -99,7 +99,7 @@ for i in $(seq 1 300); do
 done
 ```
 
-About half the requests return 500. Within a minute or two, the SLI panel falls towards 50%, and on the Prometheus **Alerts** page `DemoErrorBudgetFastBurn` turns **firing** (the rule has no `for`, so it goes straight to firing). It also appears in Alertmanager on port **9093**, under the `pager` receiver. `DemoHighErrorRatio` from the alerting lab also fires after its 2-minute `for`, in a separate group under the `default` receiver. When the loop ends and errors stop, the 5-minute ratio recovers first and the alert resolves within about five minutes, even though the 1-hour ratio stays high.
+About half the requests return 500. Within a minute or two, the SLI panel falls towards 50%, and on the Prometheus **Alerts** page `DemoErrorBudgetFastBurn` turns **firing** (the rule has no `for`, so it goes straight to firing). It also appears in Alertmanager on port **9093**, under the `pager` receiver. `DemoHighErrorRatio` from the alerting lab also fires after its 2-minute `for`, in a separate group under the `tickets` receiver (from the inhibition lab, it sends notifications only inside the office-hours interval). When the loop ends and errors stop, the 5-minute ratio recovers first and the alert resolves within about five minutes, even though the 1-hour ratio stays high.
 
 ## 6. Export the dashboard
 
@@ -128,10 +128,4 @@ About half the requests return 500. Within a minute or two, the SLI panel falls 
 
 ## Clean up
 
-This is the last lab in the series, so remove everything:
-
-```bash
-docker compose down -v
-```
-
-This stops and removes the containers and their volumes. If you want to keep your `pca-lab` files, download the folder first (right-click it in the Explorer, then **Download**). Then go to github.com/codespaces, open the **...** menu next to the Codespace and choose **Delete**, so it stops using your free monthly hours and storage.
+Keep the stack and every file: the Prometheus 3 lab uses them. When you finish for the day, run `docker compose down` (your files stay) and stop the Codespace at github.com/codespaces.
