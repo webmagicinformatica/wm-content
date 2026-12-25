@@ -1,0 +1,116 @@
+{
+  "section": "Production RAG",
+  "title": "Production RAG: Section Quiz",
+  "questions": [
+    {
+      "question": "A RAG assistant quotes the wrong return window. The right passage is in the index but never in the top results. Which stage needs fixing first?",
+      "options": [
+        "Retrieval: search, chunking or parsing",
+        "The user interface that shows the sources",
+        "The model, by switching to a larger one",
+        "The answer prompt, by adding stricter wording"
+      ],
+      "correct_index": 0,
+      "explanation": "If the right passage isn't retrieved, no prompt or model can use it. Check retrieval first, and if the passage is retrieved but garbled, look further back at chunking and parsing."
+    },
+    {
+      "question": "Your policies are PDFs with tables, and some older ones are scanned paper. Which parsing approach fits?",
+      "options": [
+        "Skip parsing and embed the PDF files directly as bytes",
+        "Copy only the first page of each file into the index",
+        "Plain text extraction for every file, then chunk the output",
+        "Layout-aware parsing, plus OCR or a vision model for scans"
+      ],
+      "correct_index": 3,
+      "explanation": "Layout-aware parsing keeps tables and headings, and scanned pages are images, so they need OCR or a vision-capable model. Plain extraction flattens tables and returns little or nothing from scans."
+    },
+    {
+      "question": "A refund answer stops halfway because the two sentences that answer it landed in different chunks. What causes this?",
+      "options": [
+        "A missing citation id in the answer prompt",
+        "Too many passages sent to the model at once",
+        "The embedding model being too large for the text",
+        "A chunk boundary cutting through related text"
+      ],
+      "correct_index": 3,
+      "explanation": "Fixed-size cuts can split text that belongs together, so retrieval returns only half. Structure-aware chunking, overlap or parent-child retrieval keep the related sentences together."
+    },
+    {
+      "question": "How does parent-child retrieval work?",
+      "options": [
+        "It sends every chunk of the document to the model",
+        "It asks the model to write a parent summary per answer",
+        "Match small chunks, send their larger parent sections",
+        "It runs two separate indexes and averages every score"
+      ],
+      "correct_index": 2,
+      "explanation": "Small child chunks give precise matches, and their parent sections give the model enough context. Duplicate parents are removed before they go into the prompt."
+    },
+    {
+      "question": "A customer asks about order TM-51843. Vector search ranks the right notice low, but keyword search finds it. Why?",
+      "options": [
+        "Vector search ignores every number in the question",
+        "Keyword search understands meaning better than embeddings",
+        "Embeddings are fuzzy on exact tokens such as order ids",
+        "Keyword search reads the full PDF layout and tables"
+      ],
+      "correct_index": 2,
+      "explanation": "Embeddings capture meaning, so one list of order numbers looks much like another. BM25 gives a rare exact token high weight, which is why hybrid search combines the two, merging the ranked lists with reciprocal rank fusion."
+    },
+    {
+      "question": "The help centre's delivery page changes, and the team also plans to switch to a new embedding model. What should the index do?",
+      "options": [
+        "Wait for the nightly full rebuild, which will handle both changes the same way",
+        "Re-embed changed pages by content hash, and re-embed all on a model change",
+        "Ask the model to ignore old passages that mention the previous delivery rules",
+        "Rebuild only the delivery chunks now, and keep old vectors after the switch"
+      ],
+      "correct_index": 1,
+      "explanation": "A content hash shows which documents changed, so only their chunks are re-embedded and removed pages are deleted. Vectors from different embedding models are not comparable, so a model change means re-embedding everything, with the model name stored with the index."
+    },
+    {
+      "question": "When is adding a reranker worth its extra latency and cost?",
+      "options": [
+        "When the right passage is already ranked first almost always",
+        "When the right passage is retrieved but ranked too low",
+        "When the right passage is missing from all candidates",
+        "Whenever the help centre has more than a hundred pages"
+      ],
+      "correct_index": 1,
+      "explanation": "A reranker reorders the candidates it gets. It can't add a missing passage, and if the right one is already first it only adds cost. Measure before and after on your evaluation set."
+    },
+    {
+      "question": "Every answer cites passage ids. What should your code do with them?",
+      "options": [
+        "Check each id was sent, and check the claim's support",
+        "Remove all of the ids before the answer is logged anywhere",
+        "Ask the model to confirm that its citations are right",
+        "Nothing, because cited answers are always reliable"
+      ],
+      "correct_index": 0,
+      "explanation": "Models can cite ids that don't exist or cite a real passage next to a wrong claim. Verify the ids in code, and use a grounding check to test whether the cited text supports the claim."
+    },
+    {
+      "question": "For which question should TrailMart's assistant say it doesn't know?",
+      "options": [
+        "Can I return an unused tent within 30 days?",
+        "What's the best trek near Manali this winter?",
+        "How long does standard delivery take in a metro city?",
+        "Which payment methods does TrailMart accept?"
+      ],
+      "correct_index": 1,
+      "explanation": "The help centre covers delivery, returns and payments, but not trek recommendations, so retrieval scores are low and the passages don't contain an answer. A polite refusal with a hand-off is the right reply."
+    },
+    {
+      "question": "Where should per-customer access control be enforced in a RAG system?",
+      "options": [
+        "As a query-time filter in retrieval",
+        "In the system prompt, as a clear instruction",
+        "In the embedding model's training data",
+        "In the answer, by removing other names afterwards"
+      ],
+      "correct_index": 0,
+      "explanation": "Filtering in retrieval means other customers' documents never reach the model, so no prompt injection can reveal them. Instructions in the prompt can be ignored or manipulated."
+    }
+  ]
+}
