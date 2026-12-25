@@ -125,7 +125,7 @@
 
 ## Clean up
 
-Delete the Service first so the load balancer is removed, then the cluster:
+Delete the Service first so the load balancer is removed, then the cluster. If you go straight on to the Workload Identity Federation lab, delete only the Service and keep the cluster: that lab uses it and deletes it at the end.
 
 ```bash
 kubectl delete service hello
