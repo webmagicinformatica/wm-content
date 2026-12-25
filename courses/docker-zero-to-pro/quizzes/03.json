@@ -1,0 +1,116 @@
+{
+  "section": "Building images with Dockerfiles",
+  "title": "Building images with Dockerfiles: Section Quiz",
+  "questions": [
+    {
+      "question": "Your pipeline pulls `api:2.1` on Monday and again on Friday, and gets different images. What would have guaranteed the same image both times?",
+      "options": [
+        "Pulling by digest, api@sha256:...",
+        "Pulling from the same registry mirror",
+        "Pulling with --pull always on both days",
+        "Adding the latest tag alongside 2.1"
+      ],
+      "correct_index": 0,
+      "explanation": "A tag is a movable name, so someone can push a new image under 2.1; a digest is a content hash and always names the same image. --pull always would just fetch whatever the tag points to now."
+    },
+    {
+      "question": "You run `docker history` on an image and see one layer of 29 MB and several of 0B. What does a 0B line usually mean?",
+      "options": [
+        "The instruction only changed metadata, such as CMD or ENV",
+        "The layer was deleted by a later instruction",
+        "The layer failed to build and was skipped",
+        "The layer is shared with another image, so it is free"
+      ],
+      "correct_index": 0,
+      "explanation": "Instructions like CMD, ENV and EXPOSE change only the image configuration, so their history lines show 0B. Sharing a layer with another image doesn't change the size history reports."
+    },
+    {
+      "question": "You run `docker build -t app .` and a `COPY ../shared/config.yaml .` instruction fails. Why?",
+      "options": [
+        "COPY needs an absolute path on the host",
+        "COPY cannot copy YAML files without --chmod",
+        "COPY can only read files inside the build context",
+        "COPY only accepts files listed in .dockerignore"
+      ],
+      "correct_index": 2,
+      "explanation": "The final . sets the build context, the folder sent to the builder, and COPY can only reach files inside it. Move the file into the context or build from a parent folder."
+    },
+    {
+      "question": "An image uses `CMD uvicorn app.main:app --host 0.0.0.0` (shell form). What problem is this most likely to cause?",
+      "options": [
+        "The image grows by one extra layer for the shell",
+        "docker stop hangs, because the shell is PID 1",
+        "The port cannot be published with -p",
+        "Environment variables can't be read by the app"
+      ],
+      "correct_index": 1,
+      "explanation": "Shell form wraps the command in /bin/sh -c, so the shell is PID 1 and may not pass SIGTERM on, and stops end with SIGKILL after the timeout. Exec form, a JSON array, starts the app directly as PID 1."
+    },
+    {
+      "question": "Inside a container, an API listens on 127.0.0.1:8000. You run it with `-p 8000:8000`. What happens when you call localhost:8000 from the host?",
+      "options": [
+        "It fails, because port 8000 is reserved by Docker",
+        "It works, because Docker forwards to the container's loopback",
+        "It works only if the image has EXPOSE 8000",
+        "It fails, because published traffic arrives on the network interface"
+      ],
+      "correct_index": 3,
+      "explanation": "Published traffic reaches the container's network interface, not its loopback, so a server bound to 127.0.0.1 never sees it. Binding to 0.0.0.0 fixes it; EXPOSE makes no difference."
+    },
+    {
+      "question": "A Dockerfile has `COPY . .` and then `RUN pip install -r requirements.txt`. You edit one Python file. What happens on the next build?",
+      "options": [
+        "Only the edited file is copied again; pip install stays cached",
+        "Nothing rebuilds until requirements.txt changes",
+        "Every layer rebuilds, including the base image",
+        "The COPY layer and pip install both rebuild"
+      ],
+      "correct_index": 3,
+      "explanation": "The changed file changes the COPY layer's inputs, and a changed layer invalidates every layer after it, so packages install again. Copying requirements.txt and installing before COPY . . avoids that."
+    },
+    {
+      "question": "Which of these belongs in a .dockerignore file for a Python API?",
+      "options": [
+        "The app's source folder, to keep layers small",
+        ".git, .venv, .env and *.log files",
+        "requirements.txt, so it isn't copied twice",
+        "The Dockerfile's base image name"
+      ],
+      "correct_index": 1,
+      "explanation": "Repository history, local virtual environments and secret files have no place in the image and slow the build. requirements.txt and the source are needed for the build."
+    },
+    {
+      "question": "An image has `ENTRYPOINT [\"python\"]` and `CMD [\"app.py\"]`. What runs with `docker run img --version`?",
+      "options": [
+        "python app.py --version",
+        "--version on its own",
+        "python --version",
+        "app.py --version"
+      ],
+      "correct_index": 2,
+      "explanation": "Arguments after the image name replace CMD only, so they are passed to the ENTRYPOINT: python --version. Replacing the entrypoint itself needs the --entrypoint option."
+    },
+    {
+      "question": "A teammate passes a database password with `--build-arg DB_PASSWORD=...` and uses it in a RUN step. Why is this unsafe?",
+      "options": [
+        "Build arguments are written to the .dockerignore file",
+        "Build arguments are stored in the image and visible in docker history",
+        "Build arguments become ENV values that every container inherits",
+        "Build arguments are sent to Docker Hub when the image is built"
+      ],
+      "correct_index": 1,
+      "explanation": "ARG values used in a RUN show up in the image's history for anyone who has the image. ARG doesn't turn into ENV by itself, but neither ARG nor ENV is a place for secrets."
+    },
+    {
+      "question": "An image has `EXPOSE 8000` and a HEALTHCHECK. You run it without -p. Which is true?",
+      "options": [
+        "No host port is published, but health checks still run",
+        "The health check is skipped because no port is published",
+        "Port 8000 is published on the host because of EXPOSE",
+        "The container fails to start until a port is published"
+      ],
+      "correct_index": 0,
+      "explanation": "EXPOSE only documents the port, so nothing is published without -p or -P. The health check runs inside the container and moves from starting to healthy or unhealthy regardless."
+    }
+  ]
+}

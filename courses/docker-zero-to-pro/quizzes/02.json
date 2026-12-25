@@ -1,0 +1,116 @@
+{
+  "section": "Containers in practice",
+  "title": "Containers in practice: Section Quiz",
+  "questions": [
+    {
+      "question": "You run `docker run -d redis:8` on a machine that has never pulled that image. What happens?",
+      "options": [
+        "Docker pulls the image, then creates and starts the container",
+        "The command fails until you run docker pull redis:8 first",
+        "Docker searches every configured registry and asks which one to use",
+        "Docker creates the container now and pulls the image when it is first used"
+      ],
+      "correct_index": 0,
+      "explanation": "docker run is pull if missing, then create, then start, so the missing image is downloaded first. A separate docker pull is optional."
+    },
+    {
+      "question": "A container's web server listens on port 3000. Which option lets you reach it at http://localhost:8080 on the host?",
+      "options": [
+        "-p 8080",
+        "-p 3000",
+        "-p 3000:8080",
+        "-p 8080:3000"
+      ],
+      "correct_index": 3,
+      "explanation": "The -p value is host port first, then container port: outside, then inside. -p 3000:8080 would forward host port 3000 to a container port 8080 that nothing listens on."
+    },
+    {
+      "question": "You need a throwaway container that runs one command, prints the result and leaves nothing behind. Which options fit best?",
+      "options": [
+        "--rm, so the container is deleted when it exits",
+        "-d, so the container runs in the background",
+        "--restart no, so it is removed after one run",
+        "-it, so the container is cleaned up on exit"
+      ],
+      "correct_index": 0,
+      "explanation": "--rm deletes the container as soon as its process exits. -d only detaches it, and a restart policy of no keeps the stopped container on disk."
+    },
+    {
+      "question": "You run `docker stop web`. What does Docker do if the process inside ignores the first signal?",
+      "options": [
+        "It waits 10 seconds by default, then sends SIGKILL",
+        "It sends SIGKILL immediately and records exit code 143",
+        "It sends SIGTERM again every second until the process exits",
+        "It leaves the container running and reports a timeout error"
+      ],
+      "correct_index": 0,
+      "explanation": "docker stop sends SIGTERM, waits the timeout (10 seconds unless -t changes it) and then sends SIGKILL. docker kill is the command that sends SIGKILL straight away."
+    },
+    {
+      "question": "A container shows `Exited (137)` and `docker inspect` reports `OOMKilled: true`. What happened?",
+      "options": [
+        "Someone ran docker stop and it shut down cleanly",
+        "docker run failed because of an unknown option",
+        "The kernel killed it for going over its memory limit",
+        "The command in the image was not found"
+      ],
+      "correct_index": 2,
+      "explanation": "137 is 128 + 9, a SIGKILL, and OOMKilled true says the out-of-memory killer sent it. A clean docker stop gives 143, and a missing command gives 127."
+    },
+    {
+      "question": "You stop a container by hand, then the Docker daemon restarts. Which restart policy keeps your stopped container stopped?",
+      "options": [
+        "no",
+        "on-failure:3",
+        "unless-stopped",
+        "always"
+      ],
+      "correct_index": 2,
+      "explanation": "unless-stopped restarts containers after a daemon restart except those you stopped yourself. always would start it again, even though you had stopped it."
+    },
+    {
+      "question": "Your app writes its logs to /var/log/app.log inside the container, and `docker logs app` shows almost nothing. Why?",
+      "options": [
+        "docker logs only shows output after the container exits",
+        "docker logs shows only the process's stdout and stderr",
+        "docker logs needs the --since option to read files",
+        "docker logs only works when the container is detached"
+      ],
+      "correct_index": 1,
+      "explanation": "Docker captures the main process's standard output and standard error; files inside the container are not read. Make the app log to stdout and stderr, as official images do."
+    },
+    {
+      "question": "A container crashed and shows `Exited (1)`. You try `docker exec -it app sh` to look around. What happens?",
+      "options": [
+        "It opens a shell on the host in the container's folder",
+        "It fails, because exec needs a running container",
+        "Docker restarts the container and opens the shell",
+        "The shell opens in the stopped container's filesystem"
+      ],
+      "correct_index": 1,
+      "explanation": "docker exec starts an extra process in a running container's namespaces, and an exited container has none. Read docker logs and docker inspect instead, or use docker cp to copy files out."
+    },
+    {
+      "question": "Two containers on an otherwise idle host each run with `--cpu-shares=512`. Which is true?",
+      "options": [
+        "Neither container can start until the shares add up to 1024",
+        "Each container can use all the CPU while nothing else needs it",
+        "The containers are killed if they go over their share",
+        "Each container is capped at half a CPU at all times"
+      ],
+      "correct_index": 1,
+      "explanation": "CPU shares are a relative weight that matters only when CPUs are busy. For a hard ceiling that applies even on an idle host, use --cpus."
+    },
+    {
+      "question": "On your own test machine you run `docker system prune -a --volumes`. What does it remove?",
+      "options": [
+        "Only dangling images, stopped containers and the build cache",
+        "Running and stopped containers, all images and every named volume",
+        "Only volumes and networks that no container is attached to right now",
+        "Stopped containers, unused networks and images, cache and anonymous volumes"
+      ],
+      "correct_index": 3,
+      "explanation": "system prune removes stopped containers, unused networks, dangling images and build cache; -a widens it to every unused image and --volumes adds unused anonymous volumes. Running containers are never touched, and named volumes need docker volume prune -a."
+    }
+  ]
+}

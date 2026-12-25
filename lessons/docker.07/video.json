@@ -1,0 +1,417 @@
+{
+  "course_slug": "docker-zero-to-pro",
+  "course_url": "https://webmagicinformatica.com/courses/docker-zero-to-pro",
+  "lesson_title": "Fast builds: layer cache, instruction order and .dockerignore",
+  "course_title": "Docker: Zero to Pro",
+  "brand": "WebMagic Informatica",
+  "voice": "kokoro:am_fenrir",
+  "youtube": {
+    "title": "Fast builds: layer cache, instruction order and .dockerignore | Docker: Zero to Pro",
+    "description": "Slow rebuilds usually come from a Dockerfile that asks the builder to redo work. You will learn how the layer cache decides what to reuse, why one change rebuilds every later layer, how copying the dependency file first keeps installs cached, and what a .dockerignore file should keep out of the build context.\n\nFull course on WebMagic Informatica: https://webmagicinformatica.com/courses/docker-zero-to-pro\n\nBrand: WebMagic Informatica\n\n#Docker #Dockerfile #DevOps #WebMagicInformatica",
+    "tags": [
+      "docker build cache",
+      "Dockerfile layer order",
+      "dockerignore",
+      "docker build context",
+      "faster docker builds",
+      "apt-get update in Dockerfile",
+      "docker build no-cache",
+      "CACHED docker build",
+      "Dockerfile best practices",
+      "containers",
+      "WebMagic Informatica"
+    ]
+  },
+  "script": {
+    "id": "docker-fast-builds-cache",
+    "title": "Fast builds: layer cache, instruction order and .dockerignore",
+    "subtitle": "Rebuild in seconds instead of minutes",
+    "lines": [
+      {
+        "id": "t1",
+        "scene": "title",
+        "emo": "warm",
+        "text": "You change one line of Python, rebuild the image, and wait while every package downloads and installs again. Ten minutes later, you do it again."
+      },
+      {
+        "id": "t2",
+        "scene": "title",
+        "emo": "warm",
+        "text": "The builder isn't slow. The Dockerfile is asking it to redo work. Two habits fix most slow builds: the right order, and a small build context."
+      },
+      {
+        "id": "c1",
+        "scene": "rule",
+        "emo": "calm",
+        "text": "The builder keeps the result of every instruction. On the next build, it asks one question for each line: is the instruction the same, and are its inputs the same? If yes, it reuses the layer and prints cached."
+      },
+      {
+        "id": "c2",
+        "scene": "rule",
+        "emo": "calm",
+        "text": "For RUN, the input is the command and the layer it starts from. For COPY, the inputs also include a checksum of the files being copied."
+      },
+      {
+        "id": "c3",
+        "scene": "rule",
+        "emo": "calm",
+        "text": "And here's the rule to remember. When one layer changes, every instruction after it is rebuilt too, because each later layer starts from a changed one."
+      },
+      {
+        "id": "c4",
+        "scene": "rule",
+        "emo": "calm",
+        "text": "So a change near the top of a Dockerfile costs you the whole build, and a change near the bottom costs almost nothing."
+      },
+      {
+        "id": "o1",
+        "scene": "order",
+        "emo": "calm",
+        "text": "Here's a common first Dockerfile. It copies the whole folder, then installs packages."
+      },
+      {
+        "id": "o2",
+        "scene": "order",
+        "emo": "calm",
+        "text": "Any edit to any file changes that copy, so pip install runs again, every single time."
+      },
+      {
+        "id": "o3",
+        "scene": "order",
+        "emo": "calm",
+        "text": "The fix is to copy requirements dot text on its own, install, and only then copy the rest of the source.",
+        "cap": "The fix is to copy requirements.txt on its own, install, and only then copy the rest of the source."
+      },
+      {
+        "id": "o4",
+        "scene": "order",
+        "emo": "calm",
+        "text": "Now a code change only touches the last layer. The install stays cached, and the rebuild takes seconds. Packages are reinstalled only when the requirements file itself changes."
+      },
+      {
+        "id": "o5",
+        "scene": "order",
+        "emo": "calm",
+        "text": "It's like packing a suitcase. What never changes goes at the bottom, so you only repack the top. The same pattern works for package dot json before npm c i, and go dot mod before go mod download.",
+        "cap": "It's like packing a suitcase. What never changes goes at the bottom, so you only repack the top. The same pattern works for package.json before npm ci, and go.mod before go mod download."
+      },
+      {
+        "id": "d1",
+        "scene": "context",
+        "emo": "calm",
+        "text": "The second habit is a small build context. Everything in the folder you build can end up in the image through a broad copy, and big folders slow every build. A dot docker ignore file lists what to leave out. Start with dot git, local virtual environments, and node modules.",
+        "cap": "The second habit is a small build context. Everything in the folder you build can end up in the image through a broad copy, and big folders slow every build. A .dockerignore file lists what to leave out. Start with .git, local virtual environments, and node_modules."
+      },
+      {
+        "id": "d2",
+        "scene": "context",
+        "emo": "calm",
+        "text": "Then secrets, like dot env files, and logs. A secret copied into a layer stays in the image's history, and changing log files would break the cache for no reason.",
+        "cap": "Then secrets, like .env files, and logs. A secret copied into a layer stays in the image's history, and changing log files would break the cache for no reason."
+      },
+      {
+        "id": "a1",
+        "scene": "apt",
+        "emo": "calm",
+        "text": "For Debian or Ubuntu packages, run update and install in the same RUN. If update were its own line, its layer could stay cached for months, and a later install would use an old package list."
+      },
+      {
+        "id": "a2",
+        "scene": "apt",
+        "emo": "calm",
+        "text": "No install recommends skips optional packages. And remove the package lists in the same instruction, because a file deleted in a later RUN still sits in the earlier layer.",
+        "cap": "--no-install-recommends skips optional packages. And remove the package lists in the same instruction, because a file deleted in a later RUN still sits in the earlier layer."
+      },
+      {
+        "id": "f1",
+        "scene": "fresh",
+        "emo": "calm",
+        "text": "Sometimes you want the cache out of the way. Dash dash no cache runs every instruction again.",
+        "cap": "Sometimes you want the cache out of the way. --no-cache runs every instruction again."
+      },
+      {
+        "id": "f2",
+        "scene": "fresh",
+        "emo": "calm",
+        "text": "Dash dash pull checks the registry for a newer base image first. Together they pick up the latest security patches, for example in a scheduled rebuild.",
+        "cap": "--pull checks the registry for a newer base image first. Together they pick up the latest security patches, for example in a scheduled rebuild."
+      },
+      {
+        "id": "f3",
+        "scene": "fresh",
+        "emo": "calm",
+        "text": "For everyday work, though, leave the cache on. It is what makes a well ordered Dockerfile fast, and it is safe as long as your installs are pinned to versions."
+      },
+      {
+        "id": "p1",
+        "scene": "proof",
+        "emo": "calm",
+        "text": "Here's how you prove it. Add a comment to one Python file and rebuild with time in front of the command."
+      },
+      {
+        "id": "p2",
+        "scene": "proof",
+        "emo": "calm",
+        "text": "The output marks the working folder, the requirements copy and pip install as cached. Only the final copy runs."
+      },
+      {
+        "id": "p3",
+        "scene": "proof",
+        "emo": "calm",
+        "text": "The rebuild drops from the length of a package install to a couple of seconds. On a project with many dependencies, that's minutes saved on every change, all day."
+      },
+      {
+        "id": "q1",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "Quick question. Your Dockerfile copies the whole folder before running pip install. You edit one Python file and rebuild. What gets rebuilt?"
+      },
+      {
+        "id": "q2",
+        "scene": "quiz",
+        "emo": "warm",
+        "text": "The copy layer and every layer after it, including pip install. A changed layer invalidates everything below it."
+      },
+      {
+        "id": "r1",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "So, a layer is reused when its instruction and inputs are the same, and a change rebuilds every layer after it."
+      },
+      {
+        "id": "r2",
+        "scene": "recap",
+        "emo": "calm",
+        "text": "Copy dependency files and install first, then copy the source. And use a dot docker ignore file to keep history, environments and secrets out.",
+        "cap": "Copy dependency files and install first, then copy the source. And use a .dockerignore file to keep history, environments and secrets out."
+      },
+      {
+        "id": "o9",
+        "scene": "outro",
+        "emo": "warm",
+        "text": "Time your next rebuild after a one-line change. If packages install again, move the dependency copy up."
+      }
+    ]
+  },
+  "scene_plan": {
+    "scenes": [
+      {
+        "id": "title",
+        "template": "title",
+        "title": "Fast builds: layer cache, instruction order and .dockerignore",
+        "items": [],
+        "cues": []
+      },
+      {
+        "id": "rule",
+        "template": "bullets",
+        "title": "How the cache decides",
+        "items": [
+          "Same instruction **and** same inputs: **CACHED**",
+          "For COPY, inputs include file **checksums**",
+          "One change rebuilds **every later** layer"
+        ],
+        "cues": [
+          {
+            "line": "c1",
+            "keyword": "reuses",
+            "action": "show"
+          },
+          {
+            "line": "c2",
+            "keyword": "checksum",
+            "action": "show"
+          },
+          {
+            "line": "c3",
+            "keyword": "after",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "order",
+        "template": "compare",
+        "title": "Instruction order",
+        "items": [
+          "Slow order | Fast order",
+          "COPY . . | COPY requirements.txt .",
+          "RUN pip install | RUN pip install",
+          "Every edit reinstalls | COPY . . comes last",
+          "Minutes per rebuild | Seconds per rebuild"
+        ],
+        "cues": [
+          {
+            "line": "o1",
+            "keyword": "copies",
+            "action": "show"
+          },
+          {
+            "line": "o2",
+            "keyword": "pip",
+            "action": "show"
+          },
+          {
+            "line": "o3",
+            "keyword": "own",
+            "action": "show"
+          },
+          {
+            "line": "o4",
+            "keyword": "seconds",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "context",
+        "template": "code",
+        "title": "A .dockerignore file",
+        "items": [
+          "**Build context**: every file COPY can reach",
+          "Keep out history, local environments, secrets"
+        ],
+        "code": "# .dockerignore\n.git\n.venv\n__pycache__/\nnode_modules\n\n.env\n*.log",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "d1",
+            "keyword": "folder",
+            "action": "show"
+          },
+          {
+            "line": "d2",
+            "keyword": "secrets",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "apt",
+        "template": "code",
+        "title": "apt-get in one RUN",
+        "items": [
+          "**Update and install** together",
+          "Clean up in the **same** RUN"
+        ],
+        "code": "RUN apt-get update \\\n && apt-get install -y --no-install-recommends curl \\\n && rm -rf /var/lib/apt/lists/*",
+        "language": "dockerfile",
+        "cues": [
+          {
+            "line": "a1",
+            "keyword": "same",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "fresh",
+        "template": "bullets",
+        "title": "When you want fresh layers",
+        "items": [
+          "`--no-cache`: run every instruction again",
+          "`--pull`: check for a newer **base image**"
+        ],
+        "cues": [
+          {
+            "line": "f1",
+            "keyword": "every",
+            "action": "show"
+          },
+          {
+            "line": "f2",
+            "keyword": "newer",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "proof",
+        "template": "code",
+        "title": "Proving the cache works",
+        "items": [
+          "Install layer: **CACHED**",
+          "Only the last **COPY** runs"
+        ],
+        "code": "echo \"# comment\" >> app/main.py\ntime docker build -t inventory-api:dev .\n\n#  [2/5] WORKDIR /app                 CACHED\n#  [3/5] COPY requirements.txt .     CACHED\n#  [4/5] RUN pip install ...         CACHED\n#  [5/5] COPY . .\n\n# real  0m2s",
+        "language": "bash",
+        "cues": [
+          {
+            "line": "p1",
+            "keyword": "rebuild",
+            "action": "show"
+          },
+          {
+            "line": "p2",
+            "keyword": "cached",
+            "action": "show"
+          },
+          {
+            "line": "p3",
+            "keyword": "drops",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "quiz",
+        "template": "quiz",
+        "title": "COPY . . comes before RUN pip install. You edit one Python file. What gets rebuilt?",
+        "items": [
+          "Only the edited file's layer",
+          "The COPY layer and every layer after it",
+          "Only the base image",
+          "Nothing, the cache is reused"
+        ],
+        "answer": "B",
+        "cues": [
+          {
+            "line": "q2",
+            "keyword": "every",
+            "action": "answer"
+          }
+        ]
+      },
+      {
+        "id": "recap",
+        "template": "recap",
+        "title": "Quick recap",
+        "items": [
+          "Same instruction and inputs: cached",
+          "A change rebuilds every later layer",
+          "Copy dependency files first, source last",
+          ".dockerignore keeps the context small"
+        ],
+        "cues": [
+          {
+            "line": "r1",
+            "keyword": "reused",
+            "action": "show"
+          },
+          {
+            "line": "r1",
+            "keyword": "change",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "dependency",
+            "action": "show"
+          },
+          {
+            "line": "r2",
+            "keyword": "ignore",
+            "action": "show"
+          }
+        ]
+      },
+      {
+        "id": "outro",
+        "template": "outro",
+        "title": "Thanks for learning with us",
+        "items": [],
+        "cues": []
+      }
+    ]
+  }
+}
