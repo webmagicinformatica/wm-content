@@ -60,7 +60,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Check the README exists
         run: test -f README.md && echo "README found"
@@ -94,7 +94,7 @@ jobs:
     - **Allow actions created by GitHub:** ticked. This keeps `actions/checkout` working.
     - **Allow actions by Marketplace verified creators:** **not** ticked. With this unticked, a third-party action runs only if you list it.
     - **Allow or block specified actions and reusable workflows:** leave the box empty for now.
-    - If you see an option to require actions to be pinned to a full-length commit SHA, leave it **unticked** for this lab. The workflows here use version tags such as `@v6`, so they would fail with that option turned on.
+    - If you see an option to require actions to be pinned to a full-length commit SHA, leave it **unticked** for this lab. The workflows here use version tags such as `@v7`, so they would fail with that option turned on.
 11. Click **Save** under the policies section.
 
 **CLI fallback** (it does the same as steps 6 to 11):
@@ -130,7 +130,7 @@ jobs:
   buildx:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4

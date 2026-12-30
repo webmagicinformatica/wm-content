@@ -91,7 +91,7 @@ You add a `Dockerfile` and a container workflow to the course sample app on a ne
          contents: read
          packages: write
        steps:
-         - uses: actions/checkout@v6
+         - uses: actions/checkout@v7
 
          - name: Work out image name and tags
            id: meta

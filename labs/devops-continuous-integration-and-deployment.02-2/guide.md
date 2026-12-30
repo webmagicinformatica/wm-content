@@ -51,9 +51,9 @@ You add a second workflow, "Manual smoke test". It has a **Run workflow** button
      smoke:
        runs-on: ubuntu-latest
        steps:
-         - uses: actions/checkout@v6
+         - uses: actions/checkout@v7
 
-         - uses: actions/setup-node@v6
+         - uses: actions/setup-node@v7
            with:
              node-version: 22.x
 

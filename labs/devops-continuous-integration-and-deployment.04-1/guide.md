@@ -16,7 +16,7 @@ You create a new **Fast CI** workflow for the sample app and time its first, col
 - Open the **Code** tab and confirm that the repository root has a `package.json` and a `package-lock.json`. The workflow below uses `npm ci`, which needs the lock file.
 - Confirm that `npm test` passed in your earlier runs, so you start from a green state.
 - Optional: the GitHub CLI (`gh`) in a Codespace or on your own machine, signed in with `gh auth login`.
-- About action versions: this lab uses major version tags such as `actions/checkout@v6`. Each action's README shows its newest major version. If a newer one exists, it accepts the same inputs used here.
+- About action versions: this lab uses major version tags such as `actions/checkout@v7`. Each action's README shows its newest major version. If a newer one exists, it accepts the same inputs used here.
 
 Your older starter workflow (for example "Node.js CI") will keep running next to the new one. That does no harm. To keep the run list tidy, you can disable it: **Actions** tab, select the workflow in the left list, then the **...** menu at the top right, then **Disable workflow**.
 
@@ -44,9 +44,9 @@ Your older starter workflow (for example "Node.js CI") will keep running next to
        name: Test
        runs-on: ubuntu-latest
        steps:
-         - uses: actions/checkout@v6
+         - uses: actions/checkout@v7
 
-         - uses: actions/setup-node@v6
+         - uses: actions/setup-node@v7
            with:
              node-version: 22
              package-manager-cache: false
@@ -90,7 +90,7 @@ Your older starter workflow (for example "Node.js CI") will keep running next to
        outputs:
          app-version: ${{ steps.compute.outputs.app-version }}
        steps:
-         - uses: actions/checkout@v6
+         - uses: actions/checkout@v7
 
          - name: Compute app version
            id: compute
@@ -109,7 +109,7 @@ Your older starter workflow (for example "Node.js CI") will keep running next to
        needs: [version, test]
        runs-on: ubuntu-latest
        steps:
-         - uses: actions/checkout@v6
+         - uses: actions/checkout@v7
 
          - name: Stamp the version into package.json
            env:

@@ -17,7 +17,7 @@ Continue in your fork from **Lab: Pass a version number from one job to the next
 ## Step 1: Add dependency caching and time a warm run
 
 1. Open **Code > .github/workflows/fast-ci.yml** and select the pencil icon (**Edit this file**).
-2. Between the `actions/setup-node@v6` step and the **Install dependencies** step, insert this step. Keep the 6-space indent so that `- name:` lines up with the other steps:
+2. Between the `actions/setup-node@v7` step and the **Install dependencies** step, insert this step. Keep the 6-space indent so that `- name:` lines up with the other steps:
 
    ```yaml
          - name: Cache npm downloads

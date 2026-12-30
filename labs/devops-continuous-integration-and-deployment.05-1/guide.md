@@ -49,9 +49,9 @@ You will turn the sample app's CI workflow into a matrix that tests Node 20, 22 
              - os: windows-latest
                node: 20
        steps:
-         - uses: actions/checkout@v6
+         - uses: actions/checkout@v7
          - name: Use Node.js ${{ matrix.node }}
-           uses: actions/setup-node@v6
+           uses: actions/setup-node@v7
            with:
              node-version: ${{ matrix.node }}
              cache: npm

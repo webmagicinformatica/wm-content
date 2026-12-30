@@ -59,7 +59,7 @@ Continue in your fork from **Lab: Cache dependencies and keep the test report as
        name: Lint
        runs-on: ubuntu-latest
        steps:
-         - uses: actions/checkout@v6
+         - uses: actions/checkout@v7
 
          - name: No FIXME comments in JavaScript files
            run: |
@@ -118,7 +118,7 @@ jobs:
     outputs:
       app-version: ${{ steps.compute.outputs.app-version }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Compute app version
         id: compute
@@ -132,7 +132,7 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: No FIXME comments in JavaScript files
         run: |
@@ -148,9 +148,9 @@ jobs:
     name: Test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           package-manager-cache: false
@@ -211,7 +211,7 @@ jobs:
     needs: [version, test]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Stamp the version into package.json
         env:

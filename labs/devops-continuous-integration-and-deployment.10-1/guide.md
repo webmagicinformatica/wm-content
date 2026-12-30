@@ -60,8 +60,8 @@ The workflow file is printed below so that you can create it. Paste it without s
       lint:
         runs-on: ubuntu-latest
         steps:
-          - uses: actions/checkout@v6
-          - uses: actions/setup-node@v6
+          - uses: actions/checkout@v7
+          - uses: actions/setup-node@v7
             with:
               node-version: 22
           - run: npm ci
@@ -76,8 +76,8 @@ The workflow file is printed below so that you can create it. Paste it without s
             os: [ubuntu-latest, windows-latest, macos-latest]
             node: [20, 22, 24]
         steps:
-          - uses: actions/checkout@v6
-          - uses: actions/setup-node@v6
+          - uses: actions/checkout@v7
+          - uses: actions/setup-node@v7
             with:
               node-version: ${{ matrix.node }}
           - uses: actions/cache@v6
@@ -91,11 +91,11 @@ The workflow file is printed below so that you can create it. Paste it without s
         needs: tests
         runs-on: ubuntu-latest
         steps:
-          - uses: actions/checkout@v6
+          - uses: actions/checkout@v7
           - name: Show what is being built
             run: |
               echo "Building commit: ${{ github.event.head_commit.message }}"
-          - uses: actions/setup-node@v6
+          - uses: actions/setup-node@v7
             with:
               node-version: 22
           - run: npm ci

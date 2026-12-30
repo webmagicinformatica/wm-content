@@ -61,9 +61,9 @@ You now have `<your-username>/octo-app`. Do the rest of the lab in this fork, no
            node-version: [20.x, 22.x, 24.x]
 
        steps:
-       - uses: actions/checkout@v6
+       - uses: actions/checkout@v7
        - name: Use Node.js ${{ matrix.node-version }}
-         uses: actions/setup-node@v6
+         uses: actions/setup-node@v7
          with:
            node-version: ${{ matrix.node-version }}
            cache: 'npm'
