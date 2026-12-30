@@ -99,7 +99,7 @@ You take the sample app's container image as it is today, build it in a Codespac
    | CRITICAL CVEs (OS + Node.js) | | |
    ```
 
-   Get the size from this command (look at the **SIZE** column):
+   Get the size from this command (look at the **SIZE** column; newer Docker versions call it **DISK USAGE**):
 
    ```bash
    docker image ls octo-app

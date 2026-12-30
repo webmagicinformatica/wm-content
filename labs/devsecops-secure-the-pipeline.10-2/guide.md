@@ -141,52 +141,62 @@ The node `kind-control-plane` shows `Ready`.
 
     Helm prints `STATUS: deployed`. After a minute or two, `kubectl wait` reports each Kyverno pod as `condition met`.
 
-6. Create the policy, filled in with your signer identity. It covers every image in the `app` namespace (`"*"`), so an image from anywhere else is also rejected unless your workflow signed it.
+6. Create the policy, filled in with your signer identity. It applies to pods in the `app` namespace and covers every image (`"*"`), so an image from anywhere else is also rejected unless your workflow signed it.
 
     ```bash
     cat > lab-k8s/verify-image-policy.yaml <<EOF
-    apiVersion: kyverno.io/v1
-    kind: ClusterPolicy
+    apiVersion: policies.kyverno.io/v1
+    kind: ImageValidatingPolicy
     metadata:
       name: verify-image-signature
     spec:
-      background: false
-      webhookTimeoutSeconds: 30
-      rules:
-        - name: signed-by-our-build-workflow
-          match:
-            any:
-              - resources:
-                  kinds:
-                    - Pod
-                  namespaces:
-                    - app
-          verifyImages:
-            - imageReferences:
-                - "*"
-              failureAction: Enforce
-              mutateDigest: true
-              verifyDigest: true
-              required: true
-              attestors:
-                - entries:
-                    - keyless:
-                        subject: "${SIGNER}"
-                        issuer: "https://token.actions.githubusercontent.com"
-                        rekor:
-                          url: "https://rekor.sigstore.dev"
+      validationActions: [Deny]
+      evaluation:
+        background:
+          enabled: false
+      webhookConfiguration:
+        timeoutSeconds: 30
+      matchConstraints:
+        namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: app
+        resourceRules:
+          - apiGroups: [""]
+            apiVersions: ["v1"]
+            operations: ["CREATE", "UPDATE"]
+            resources: ["pods"]
+      matchImageReferences:
+        - glob: "*"
+      attestors:
+        - name: buildWorkflow
+          cosign:
+            keyless:
+              identities:
+                - subject: "${SIGNER}"
+                  issuer: "https://token.actions.githubusercontent.com"
+            ctlog:
+              url: "https://rekor.sigstore.dev"
+      validationConfigurations:
+        mutateDigest: true
+        verifyDigest: true
+        required: true
+      validations:
+        - expression: >-
+            (images.containers + images.initContainers + images.ephemeralContainers).all(image,
+            verifyImageSignatures(image, [attestors.buildWorkflow]) > 0)
+          message: "the image has no matching signature from our build workflow"
     EOF
 
     grep -n "subject:" lab-k8s/verify-image-policy.yaml
     kubectl apply -f lab-k8s/verify-image-policy.yaml
-    kubectl get clusterpolicy verify-image-signature
+    kubectl get imagevalidatingpolicy verify-image-signature
     ```
 
-    `grep` shows your real workflow URL, not a placeholder. After a few seconds, the `READY` column shows `True`. Run the last command again if it is not ready yet.
+    `grep` shows your real workflow URL, not a placeholder. After a few seconds, the `READY` column shows `true`. Run the last command again if it is not ready yet.
 
     Kyverno also creates matching rules for Deployments and other pod controllers. This is why a bad Deployment is rejected as soon as you apply it.
 
-    If `kubectl apply` reports an unknown field such as `failureAction`, your Kyverno version does not match this file. Use the policy file in your fork, which matches the version the lab pins. Kyverno's policy formats change between releases. Newer releases also offer dedicated image validation policy kinds, so check the Kyverno documentation for your version.
+    This is Kyverno's current policy type for image verification. Older examples use `ClusterPolicy` with `verifyImages`, which Kyverno 1.20 no longer accepts. If `kubectl apply` reports that `ImageValidatingPolicy` is unknown, your Kyverno is older than 1.17. Install a newer chart, or use the policy file in your fork that matches the version it pins.
 
 ## Admit the signed image, reject an unsigned one
 
@@ -207,7 +217,7 @@ The node `kind-control-plane` shows `Ready`.
     kubectl -n app create deployment unsigned-test --image=docker.io/library/nginx:stable
     ```
 
-    The command fails with `Error from server` and a message that Kyverno's admission webhook denied the request. The message names the policy `verify-image-signature` and the rule `signed-by-our-build-workflow`, and says that the image could not be verified because no matching signature was found. You may also see Pod Security warnings. The Kyverno denial is the line that matters.
+    The command fails with an error that says Kyverno's admission webhook denied the request. The message names the policy `verify-image-signature`, repeats `the image has no matching signature from our build workflow`, and ends with `no signatures found`. You may also see Pod Security warnings. The Kyverno denial is the line that matters.
 
     Look-alike option: your package may still have a version pushed before you added the signing step, or a look-alike tag from the supply chain lab. If so, copy that version's digest from the package page and try it instead. The result is the same denial:
 
@@ -228,7 +238,7 @@ The node `kind-control-plane` shows `Ready`.
 You are done when all of these are true:
 
 - The `octo-app` pod is `Running` in the `app` namespace with your GHCR image, and the apply printed no Pod Security warning.
-- `kubectl get clusterpolicy verify-image-signature` shows `READY` as `True`.
+- `kubectl get imagevalidatingpolicy verify-image-signature` shows `READY` as `true`.
 - Creating `unsigned-test` is denied by the `verify-image-signature` policy, and `kubectl -n app get deployments` lists only `octo-app`.
 
 **Clean up**

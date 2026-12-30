@@ -187,7 +187,7 @@ jobs:
         with:
           node-version: lts/*
       - run: npm test
-      - uses: actions/github-script@v7
+      - uses: actions/github-script@v8
         with:
           script: |
             await github.rest.issues.createComment({

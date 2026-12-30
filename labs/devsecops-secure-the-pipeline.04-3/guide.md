@@ -66,7 +66,7 @@ The first workflow saves its result as an artifact. The second treats that artif
              echo "${PR_NUMBER}" > pr-results/pr-number.txt
              echo "${TEST_OUTCOME}" > pr-results/outcome.txt
 
-         - uses: actions/upload-artifact@v4
+         - uses: actions/upload-artifact@v6
            if: always()
            with:
              name: pr-results
@@ -95,7 +95,7 @@ The first workflow saves its result as an artifact. The second treats that artif
          actions: read
          pull-requests: write
        steps:
-         - uses: actions/download-artifact@v4
+         - uses: actions/download-artifact@v7
            with:
              name: pr-results
              path: pr-results
@@ -103,7 +103,7 @@ The first workflow saves its result as an artifact. The second treats that artif
              github-token: ${{ github.token }}
 
          - name: Post the result
-           uses: actions/github-script@v7
+           uses: actions/github-script@v8
            with:
              script: |
                const fs = require('fs');
