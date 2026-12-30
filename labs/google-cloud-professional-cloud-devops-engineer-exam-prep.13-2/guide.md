@@ -73,7 +73,7 @@ On Agent Platform, cost follows **tokens**: what you send (input) and what the m
 
 ```bash
 gcloud services enable aiplatform.googleapis.com
-export MODEL=gemini-flash-latest   # an alias for the current Flash model
+export MODEL=gemini-3.8-flash   # or a newer generally available Flash model ID
 export AP="https://aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/global/publishers/google/models/${MODEL}"
 ```
 
@@ -139,5 +139,5 @@ The Gemini calls left nothing running. Keep `aiplatform.googleapis.com` enabled 
 - **`ZONE_RESOURCE_POOL_EXHAUSTED` or no Spot capacity:** try `us-central1-b` or `us-central1-c` (`export ZONE=us-central1-b`).
 - **The VM is still `RUNNING` after the simulation:** wait a minute and describe it again; preemption takes a few seconds to a minute.
 - **No shutdown-script log line:** wait a minute and run the `gcloud logging read` command again; the line comes from the serial-console log or the guest agent's script log, which can take a minute to arrive. Check that the create command included `serial-port-logging-enable=true`.
-- **`404` or "model not found" from Agent Platform:** the alias may not be available in your project. Open the Agent Platform **Model versions** documentation page, copy the newest generally available Gemini Flash model ID into `MODEL`, and set `AP` again.
+- **`404` or "model not found" from Agent Platform:** the model may have been replaced since this lab was written. Open the Agent Platform **Model versions** documentation page, copy the newest generally available Gemini Flash model ID into `MODEL`, and set `AP` again.
 - **`jq: command not found`:** Cloud Shell includes `jq`; outside Cloud Shell, drop the `| jq …` part and read the JSON.
