@@ -7,6 +7,7 @@
 **Before you start**
 
 - Use a lab account that is **not** already a member of another organization. When you create the organization, this account becomes its **management account**.
+- On a Free plan account (opened on or after 15 July 2025), creating an organization **upgrades the account to the Paid plan**: your credits carry over, but usage beyond them is then billed. Skip this lab if you want to stay on the Free plan.
 - If your lab account already has its own organization (for example because you enabled IAM Identity Center earlier), skip step 1, use that organization, and don't delete it in the clean-up.
 - Sign in as an IAM user or role with administrator access (not the root user).
 - AWS may send a verification email to the account's email address. You don't need to verify it for this lab, because you won't invite any accounts.

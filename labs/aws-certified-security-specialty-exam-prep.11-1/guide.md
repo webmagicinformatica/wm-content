@@ -48,29 +48,29 @@ An old image has known vulnerabilities, which is what you want to see. CloudShel
 ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
 REGISTRY=$ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com
 
-docker pull public.ecr.aws/docker/library/python:3.8-slim-buster
-docker tag public.ecr.aws/docker/library/python:3.8-slim-buster $REGISTRY/scs-lab-images:py38-old
+docker pull public.ecr.aws/docker/library/python:3.11.4-slim-bookworm
+docker tag public.ecr.aws/docker/library/python:3.11.4-slim-bookworm $REGISTRY/scs-lab-images:py311-old
 
 aws ecr get-login-password --region us-east-1 | \
   docker login --username AWS --password-stdin $REGISTRY
-docker push $REGISTRY/scs-lab-images:py38-old
+docker push $REGISTRY/scs-lab-images:py311-old
 ```
 
 What to expect: the pull downloads a few layers; the login prints `Login Succeeded`; the push uploads the layers and ends with a `digest: sha256:...` line.
 
-If the pull fails because the tag is not found, use the same image from Docker Hub (`docker pull python:3.8-slim-buster`), or another old tag such as `python:3.9-slim-bullseye`, and change the `docker tag` line to match.
+If the pull fails because the tag is not found, use the same image from Docker Hub (`docker pull python:3.11.4-slim-bookworm`) and change the `docker tag` line to match. Choose an old build of an operating system that is still supported: Inspector stops reporting package findings for an operating system about a year after its vendor discontinues it (Debian 10 "buster" is one).
 
 ## Step 4: Read the findings
 
 Scanning usually finishes within a few minutes of the push.
 
-1. Open **Amazon ECR > Repositories > scs-lab-images**, then the `py38-old` image. Its scan status should change to complete, with a count of findings by severity.
+1. Open **Amazon ECR > Repositories > scs-lab-images**, then the `py311-old` image. Its scan status should change to complete, with a count of findings by severity.
 2. In the **Amazon Inspector** console, open **Findings > By container image** and choose the image. You'll see a list of findings with a **Severity** and an **Inspector score**.
 3. Sort by **Inspector score**, highest first.
 4. Open one **Critical** finding (or the highest one you have). Read:
    - the **vulnerability ID** (a CVE number) and its description;
    - the affected **package** and its **installed version**;
-   - the **fixed in** version, under remediation. Some findings say no fix is available: this base image is old, and its operating system no longer receives every update. That is a finding in itself: move to a supported base image.
+   - the **fixed in** version, under remediation. Some findings say no fix is available yet. In either case the practical fix for an old base image is to rebuild on a current one.
    - the CVSS score next to the Inspector score. For a container image there is no network reachability to adjust for, so the two are often close.
 
 CLI fallback, listing the top critical findings with their fixed versions:
@@ -113,7 +113,7 @@ Delete the ECR repository (with the image). Deactivate Amazon Inspector before t
 2. Remove the local images from CloudShell:
 
    ```bash
-   docker rmi $REGISTRY/scs-lab-images:py38-old public.ecr.aws/docker/library/python:3.8-slim-buster
+   docker rmi $REGISTRY/scs-lab-images:py311-old public.ecr.aws/docker/library/python:3.11.4-slim-bookworm
    ```
 
 3. If you don't want to keep Inspector: open **Amazon Inspector > General settings** and choose **Deactivate Inspector**, or run `aws inspector2 disable --resource-types ECR --region us-east-1`. Deactivating deletes the findings. The next lab doesn't need Inspector.
