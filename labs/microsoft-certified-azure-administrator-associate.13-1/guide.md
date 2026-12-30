@@ -90,7 +90,7 @@ The network is created, but the peering fails with an error saying the address s
 
 ```bash
 az network vnet subnet update -g rg-az104-labs --vnet-name vnet-spoke \
-  -n snet-app --route-table ""
+  -n snet-app --route-table null
 az network route-table delete -g rg-az104-labs -n rt-app
 az network vnet delete -g rg-az104-labs -n vnet-overlap
 az network vnet delete -g rg-az104-labs -n vnet-spoke

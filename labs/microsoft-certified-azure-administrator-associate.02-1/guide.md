@@ -60,7 +60,7 @@ The **usage location** matters for licences: a licence can't be assigned to a us
 ## 5. Review SSPR and licences
 
 1. Open **Entra ID > Password reset > Properties**. Read the options: **None**, **Selected** (a group) or **All**. To turn on SSPR for users you'd choose **Selected** and pick `Finance Team`, then set **Authentication methods** (number of methods required, and which). Turning on SSPR for regular users needs Microsoft Entra ID P1 (or a Microsoft 365 plan that includes it); administrators always have SSPR. Don't save if your tenant doesn't have the licence.
-2. Open **Entra ID > Billing > Licenses > All products** (or **Licenses**). On a tenant with no licences the list is empty. Read how assignment works: you assign a product to a user (who must have a usage location) or to a group (group-based licensing, which needs P1).
+2. Open **Entra ID > Billing > Licenses > All products** (or **Licenses**). On a tenant with no licences the list is empty. You can view licences here, but you now assign them in the **Microsoft 365 admin center** (`admin.microsoft.com`, under **Billing > Licenses**) or with Microsoft Graph. You assign a product to a user (who must have a usage location) or to a group (group-based licensing, which needs P1).
 
 ## Check your work
 

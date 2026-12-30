@@ -83,8 +83,8 @@ cat > policy.json <<'EOF'
   ]
 }
 EOF
-az storage account management-policy create -n $NAME -g rg-az104-labs --policy @policy.json
-az storage account management-policy show -n $NAME -g rg-az104-labs --query "policy.rules[].name"
+az storage account management-policy create --account-name $NAME -g rg-az104-labs --policy @policy.json
+az storage account management-policy show --account-name $NAME -g rg-az104-labs --query "policy.rules[].name"
 ```
 
 The last command prints `["data-cool-then-delete"]`. The prefix `data/` matches every blob in the `data` container. In the portal, **Data management > Lifecycle management** shows the rule in list view and code view. Nothing moves today: the rule acts on blobs older than 30 days, and the platform runs policies about once a day.
