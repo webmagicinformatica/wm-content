@@ -64,7 +64,7 @@ These settings live in `~/.gitconfig` inside this codespace, so a rebuild or a n
    ```
 
    `--generate-notes` has GitHub write the notes from the merged pull requests. `--verify-tag` stops if the tag does not already exist on GitHub, instead of creating a new one. `gh` prints the release URL, ending in `/releases/tag/v1.0.0`.
-3. Run `gh release view v1.0.0`. It shows the title, the notes with a **What's Changed** list of your two merged pull requests and a **Full Changelog** link, and the asset `my-site-v1.0.0.zip`.
+3. Run `gh release view v1.0.0`. It shows the title, the notes with a **What's Changed** list and a **Full Changelog** link. This is the first release, so the list has every pull request you have merged, including the two from this section. It also shows the asset `my-site-v1.0.0.zip`.
 4. On the repository's main page, click **Releases** in the right-hand sidebar. **v1.0.0** is marked **Latest**, with the notes and an **Assets** section listing `my-site-v1.0.0.zip` next to the **Source code** archives GitHub adds to every release.
 
 **Web UI fallback** (if `gh release create` fails): copy the zip into the workspace with `cp /tmp/my-site-v1.0.0.zip .`, right-click it in the **Explorer**, choose **Download**, then delete the copy. On the repository page, click **Releases > Draft a new release**, choose the tag `v1.0.0`, type the title `v1.0.0`, click **Generate release notes**, drag the zip into the attachments area and click **Publish release**.

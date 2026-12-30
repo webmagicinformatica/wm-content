@@ -24,7 +24,7 @@ Continue in your `my-site` Codespace from **Lab: Clone a teammate copy, push and
    ## Team notes
 
    - [x] Add a news page
-   - [ ] Add an FAQ page
+   - [ ] Add a team page
    - [ ] Publish the site
 
    To get your own copy of the site:
@@ -41,17 +41,17 @@ GitHub now has two commits that the teammate folder doesn't have in its files. T
 
 ## A rejected push, then pull --rebase
 
-1. In the **teammate terminal**, add an FAQ page and commit it:
+1. In the **teammate terminal**, add a team page and commit it:
 
    ```bash
-   cat > faq.html <<'EOF'
+   cat > team.html <<'EOF'
    <html lang="en">
-   <head><meta charset="utf-8"><title>FAQ</title></head>
-   <body><h1>Questions and answers</h1><p>Answers will appear here.</p></body>
+   <head><meta charset="utf-8"><title>Team</title></head>
+   <body><h1>Our team</h1><p>Team members will be listed here.</p></body>
    </html>
    EOF
-   git add faq.html
-   git commit -m "Add FAQ page"
+   git add team.html
+   git commit -m "Add team page"
    git status
    ```
 
@@ -65,7 +65,7 @@ GitHub now has two commits that the teammate folder doesn't have in its files. T
    git status
    ```
 
-   Now it says the branches have `1 and 2 different commits each`: your FAQ commit on one side, and the news and README commits on the other.
+   Now it says the branches have `1 and 2 different commits each`: your team page commit on one side, and the news and README commits on the other.
 
 4. Replay your commit on top of GitHub's history:
 
@@ -82,7 +82,7 @@ GitHub now has two commits that the teammate folder doesn't have in its files. T
    git log --oneline --graph -5
    ```
 
-   `ls` now shows `news.html` and `faq.html`. The log is a single column of `*` marks with no branching lines: `Add FAQ page` on top, then `Add team notes to README`, then `Add news page`. Your FAQ commit has a new hash, because rebasing creates a new commit on the new base.
+   `ls` now shows `news.html` and `team.html`. The log is a single column of `*` marks with no branching lines: `Add team page` on top, then `Add team notes to README`, then `Add news page`. Your team page commit has a new hash, because rebasing creates a new commit on the new base.
 
 6. Push again with `git push`, then run `git status`. It says `Your branch is up to date with 'origin/main'.`
 
@@ -101,7 +101,7 @@ GitHub now has two commits that the teammate folder doesn't have in its files. T
    git pull
    ```
 
-   `git status` says the branch is behind by 2 commits and can be fast-forwarded. `git pull` prints `Fast-forward` and lists `README.md` and `faq.html`.
+   `git status` says the branch is behind by 2 commits and can be fast-forwarded. `git pull` prints `Fast-forward` and lists `README.md` and `team.html`.
 
 3. Run `git rev-parse --short HEAD` in each terminal and compare the hashes.
 
@@ -109,7 +109,7 @@ GitHub now has two commits that the teammate folder doesn't have in its files. T
 
 You are done when all of these are true:
 
-- On GitHub, open `my-site` and click the commit count or the clock icon (**Commits**) above the file list. The three newest commits are `Add FAQ page`, `Add team notes to README` and `Add news page`, in that order, with no merge commit between them.
+- On GitHub, open `my-site` and click the commit count or the clock icon (**Commits**) above the file list. The three newest commits are `Add team page`, `Add team notes to README` and `Add news page`, in that order, with no merge commit between them.
 - In either terminal, `git log --oneline --graph -4` shows a straight line.
 - In both terminals, `git status` says `Your branch is up to date with 'origin/main'.`, and `git rev-parse --short HEAD` prints the same hash.
 

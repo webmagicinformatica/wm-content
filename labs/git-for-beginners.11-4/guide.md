@@ -79,7 +79,7 @@ Continue in your `my-site` Codespace from **Lab: Block short commit messages wit
    du -sh .git .
    ```
 
-   `ls` shows only files in the root of the project, with no subfolders. `du` prints two sizes: the `.git` folder, and the whole folder. `--filter=blob:none` skips file contents in history until you need them. `--sparse` limits the working tree to the root folder.
+   `ls` shows the files in the root of the project and none of its folders, apart from an empty `sha1collisiondetection` placeholder for a submodule. `du` prints two sizes: the `.git` folder, and the whole folder. `--filter=blob:none` skips file contents in history until you need them. `--sparse` limits the working tree to the root folder.
 3. Ask for one folder and measure again:
 
    ```bash
@@ -89,7 +89,7 @@ Continue in your `my-site` Codespace from **Lab: Block short commit messages wit
    ```
 
    The `Documentation` folder now appears. Both sizes grow a little, because Git downloads only the blobs that folder needs.
-4. Optional, for comparison (it takes several minutes and more disk space): run `cd /tmp`, `git clone https://github.com/git/git.git git-full` and `du -sh git-full/.git git-full`. The full clone's `.git` folder is many times larger, because it holds every version of every file.
+4. Optional, for comparison (it takes several minutes and more disk space): run `cd /tmp`, `git clone https://github.com/git/git.git git-full` and `du -sh git-full/.git git-full`. The full clone's `.git` folder is two to three times larger, because it holds every version of every file.
 5. Return to your project with `cd /workspaces/my-site`.
 
 **Check your work**
