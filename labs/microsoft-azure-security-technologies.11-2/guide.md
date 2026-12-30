@@ -50,7 +50,7 @@ The role is **Cognitive Services User** (or **Cognitive Services OpenAI User**) 
      -d '{"messages":[{"role":"user","content":"Say hello in five words."}],"max_completion_tokens":200}' | head -c 400; echo
    ```
 
-   Check the header name first: open the API > **Settings > Subscription > Header name**. The command above uses `api-key` (what Azure OpenAI clients send); if the page shows another name, such as `Ocp-Apim-Subscription-Key`, use that in `-H` instead. Without the key you get `401`.
+   Check the header name first: open the API > **Settings > Subscription > Header name**. The command above uses `api-key` (what Azure OpenAI clients send); if the page shows another name, such as `Ocp-Apim-Subscription-Key`, use that in `-H` instead. Without the key you get `401`. If the reply has an empty `content`, the model spent the token budget on reasoning: raise `max_completion_tokens` to 1000. If it reports an unsupported API version, use a recent `api-version` from the model's page in Foundry.
 
 ## Add a rate limit and an IP filter
 

@@ -50,7 +50,7 @@ This step creates a second deployment. It costs only the tokens you send.
 1. Select **Build** > **Models** > **Deploy model** > **Deploy base model**.
 2. Search for `Mistral-Large-3`, select it and choose **Confirm** (or **Deploy**), then **Customize** if offered.
 3. Set **Deployment type** to **Global Standard** and keep the deployment name `Mistral-Large-3`. Select **Deploy**.
-   If Mistral-Large-3 isn't offered in your region or subscription, pick another chat model whose card does not say reasoning (for example `grok-4-1-fast-non-reasoning`), and use its name below. OpenAI's gpt-4.1 and gpt-4o models can't be deployed by new subscriptions.
+   If Mistral-Large-3 isn't offered in your region or subscription, pick another chat model whose card does not say reasoning (for example `grok-4-1-fast-non-reasoning`), and use its name below. OpenAI's gpt-4.1 models and the older gpt-4o versions can't be deployed by new subscriptions.
 4. When the playground opens, set **Instructions** to:
    `You write short marketing copy.`
 5. In the settings, set **Temperature** to `0`. Leave **Top P** as it is: change one, not both.
