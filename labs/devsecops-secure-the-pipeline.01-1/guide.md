@@ -33,9 +33,9 @@ Do not open the **Actions** tab yet. GitHub disables workflows on a new fork unt
 
 ## Record the security features
 
-1. In your fork, select the **Security** tab.
+1. In your fork, select the **Security and quality** tab.
 2. The page lists the security features and shows whether each one is set up. These include the security policy, advisories, Dependabot alerts, code scanning and secret scanning. Write down what each one says.
-3. Select **Settings**. In the left sidebar, under **Security**, select **Code security**. On older pages this is called **Code security and analysis**.
+3. Select **Settings**. In the left sidebar, select **Advanced Security**. On some accounts this page is labelled **Code security**.
 4. For each item on the page, write down whether it is enabled, disabled or not available. The items include:
    - private vulnerability reporting
    - dependency graph
@@ -85,7 +85,7 @@ Do not open the **Actions** tab yet. GitHub disables workflows on a new fork unt
    grep -rn -A3 "^on:" .github/workflows/
    ```
 
-   Each command prints lines like `.github/workflows/ci.yml:12: uses: actions/checkout@v4`. If a command prints nothing, the pattern does not appear in any workflow.
+   Each command prints lines like `.github/workflows/ci.yml:12: uses: actions/checkout@v6`. If a command prints nothing, the pattern does not appear in any workflow.
 9. Open `THREATS.md` and select the pencil icon (**Edit this file**). If the file does not exist, select **Add file > Create new file** on the **Code** tab instead, and name it `THREATS.md`. Fill in the tables with what you found. If you need a template, use this one:
 
    ```markdown

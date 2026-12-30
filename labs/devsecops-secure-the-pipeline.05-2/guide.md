@@ -18,7 +18,7 @@ Continue in your fork `<you>/<repo>` from **Lab: Turn on CodeQL and trace a SQL 
 
 The `security-extended` suite adds more security queries to the default set. Some of them have lower precision, which means you'll find more issues but also see more false positives.
 
-1. Go to **Settings > Code security**.
+1. Go to **Settings > Advanced Security**.
 2. On the **CodeQL analysis** row, select the **…** (more options) menu, then **Switch to advanced**.
 3. In the pop-up, confirm by selecting **Disable CodeQL**. This turns off default setup so that a workflow file can take over.
 4. GitHub opens the editor with a template at `.github/workflows/codeql.yml`. The template already lists the languages that default setup detected.
@@ -31,7 +31,7 @@ The `security-extended` suite adds more security queries to the default set. Som
    If the template has a commented line such as `# queries: security-extended,security-and-quality`, replace that comment with the line above.
 6. Select **Commit changes...**, choose **Commit directly to the `main` branch**, then select **Commit changes**.
 7. Open **Actions**. You'll see a **CodeQL** workflow run start, triggered by your push.
-8. When the run finishes, go back to **Security > Code scanning**. The SQL injection alert is still there. The extended suite may have added more alerts. Note how many alerts you see now compared with the previous lab.
+8. When the run finishes, go back to **Security and quality > Code scanning**. The SQL injection alert is still there. The extended suite may have added more alerts. Note how many alerts you see now compared with the previous lab.
 
 **Fallback: the complete `codeql.yml`**
 
@@ -69,7 +69,7 @@ jobs:
             build-mode: none
     steps:
       - name: Check out code
-        uses: actions/checkout@v5
+        uses: actions/checkout@v6
         with:
           persist-credentials: false
 

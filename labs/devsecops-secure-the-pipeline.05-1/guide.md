@@ -19,7 +19,7 @@ Your team merged a search feature last month, and nobody noticed that it builds 
 ## Enable CodeQL default setup
 
 1. Open your fork and select **Settings**.
-2. In the left sidebar, under **Security**, select **Code security**. On some accounts this page is labelled **Advanced Security**.
+2. In the left sidebar, select **Advanced Security**. On some accounts this page is labelled **Code security**.
 3. Scroll to the **Code scanning** section. On the **CodeQL analysis** row, select **Set up**, then **Default**.
 4. Read the **CodeQL default configuration** dialog:
    - **Languages** should list JavaScript/TypeScript. It may also list GitHub Actions, because CodeQL can analyse workflow files.
@@ -30,7 +30,7 @@ Your team merged a search feature last month, and nobody noticed that it builds 
 
 ## Follow the SQL injection alert's data-flow path
 
-1. Open the **Security** tab and select **Code scanning** in the left sidebar.
+1. Open the **Security and quality** tab and select **Code scanning** in the left sidebar.
 2. In the filter box, type `is:open tool:CodeQL` and press Enter.
 3. Open the alert titled **Database query built from user-controlled sources**. This is CodeQL's SQL injection query.
 4. Read the right-hand panel:
@@ -51,7 +51,7 @@ Leave this alert open. It is a real finding.
 You are done when both of these are true:
 
 - **Actions** shows a green **CodeQL** run created by default setup.
-- **Security > Code scanning**, filtered with `is:open tool:CodeQL`, lists **Database query built from user-controlled sources**, and you have noted the file and line of its sink.
+- **Security and quality > Code scanning**, filtered with `is:open tool:CodeQL`, lists **Database query built from user-controlled sources**, and you have noted the file and line of its sink.
 
 **Clean up**
 

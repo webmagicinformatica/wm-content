@@ -2,7 +2,7 @@
 
 **Goal**
 
-You write a custom Semgrep rule that flags SQL built by joining strings, and a workflow that uploads its results as SARIF so they appear in the same Security tab as CodeQL. You also add a small helper that the rule flags even though it is safe, which you triage in the next lab.
+You write a custom Semgrep rule that flags SQL built by joining strings, and a workflow that uploads its results as SARIF so they appear in the same Security and quality tab as CodeQL. You also add a small helper that the rule flags even though it is safe, which you triage in the next lab.
 
 **Where and cost**
 
@@ -68,7 +68,7 @@ jobs:
       security-events: write
     steps:
       - name: Check out code
-        uses: actions/checkout@v5
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -98,7 +98,7 @@ jobs:
 
 What each part does:
 
-- The full scan always uploads every finding as SARIF, so the Security tab shows the complete picture. Writing the file to `$RUNNER_TEMP` keeps the Git working tree clean, which the baseline scan needs.
+- The full scan always uploads every finding as SARIF, so the Security and quality tab shows the complete picture. Writing the file to `$RUNNER_TEMP` keeps the Git working tree clean, which the baseline scan needs.
 - `security-events: write` is the permission that lets the job upload SARIF.
 - `category: semgrep-custom-rules` keeps these results separate from CodeQL's, so one tool's upload never replaces the other's alerts.
 - The last step runs only on pull requests. `--baseline-commit` reports only findings that are new compared with the base commit, and `--error` makes Semgrep exit with an error when it finds any. Existing findings on `main` therefore don't block every pull request, but new ones do.
@@ -127,7 +127,7 @@ This helper is safe. The column name can only be one of two fixed values from th
 After the third commit:
 
 1. Open **Actions** and wait for the **Semgrep** run on `main` to go green.
-2. Go to **Security > Code scanning**. Open the **Tool** filter menu and select the Semgrep entry. You'll see an alert for `no-string-built-sql` in `src/order-sort.js`. You may also see one on the existing SQL injection that CodeQL found, if that code joins strings into its query. Leave that one open, because it is real.
+2. Go to **Security and quality > Code scanning**. Open the **Tool** filter menu and select the Semgrep entry. You'll see an alert for `no-string-built-sql` in `src/order-sort.js`. You may also see one on the existing SQL injection that CodeQL found, if that code joins strings into its query. Leave that one open, because it is real.
 
 **Optional: test the rule in a Codespace**
 
@@ -146,7 +146,7 @@ You are done when all of these are true:
 
 - `.semgrep/no-string-built-sql.yml`, `.github/workflows/semgrep.yml` and `src/order-sort.js` are on `main`.
 - The **Semgrep** run on `main` is green.
-- **Security > Code scanning**, filtered to the Semgrep tool, shows a `no-string-built-sql` alert in `src/order-sort.js`.
+- **Security and quality > Code scanning**, filtered to the Semgrep tool, shows a `no-string-built-sql` alert in `src/order-sort.js`.
 
 **Clean up**
 

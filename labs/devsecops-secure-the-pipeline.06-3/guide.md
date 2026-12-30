@@ -16,7 +16,7 @@ Continue in your public fork of the sample app from **Lab: Block a vulnerable de
 
 ## Read an advisory
 
-1. Click the **Security** tab of your fork.
+1. Click the **Security and quality** tab of your fork.
 2. In the left sidebar, under **Vulnerability alerts**, click **Dependabot**.
 3. You should see a list of open alerts for the sample app's npm packages. If the list is empty, wait a few minutes and refresh.
 4. Click any alert with **High** or **Critical** severity.
