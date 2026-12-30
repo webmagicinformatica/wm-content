@@ -1,6 +1,6 @@
 # Lab: Query the knowledge base from Python with filters and citations
 
-**Goal:** Call your knowledge base from code: get scored chunks with Retrieve, narrow them with a metadata filter, and get a cited answer and a follow-up with RetrieveAndGenerate.
+**Goal:** Call your knowledge base from code: get scored chunks with Retrieve, narrow them with a metadata filter, and get a cited answer and a follow-up with Retrieve plus Converse.
 
 **Where and cost:** Your own AWS account, in AWS CloudShell in your browser, Region US East (N. Virginia) us-east-1. About 20 minutes. A handful of queries cost cents.
 
@@ -54,41 +54,43 @@ Continue with the `ridgeway-help` knowledge base from the previous lab. Copy its
 
 Filters also support `in`, `greaterThan` and combinations with `andAll` and `orAll`, for example to keep only documents updated after a given year.
 
-## Step 3: Get a cited answer with RetrieveAndGenerate
+## Step 3: Get a cited answer with Retrieve and Converse
 
 1. Create `kb_answer.py`:
 
    ```python
    import os
-   import sys
    import boto3
 
-   client = boto3.client("bedrock-agent-runtime", region_name="us-east-1")
-   MODEL_ARN = "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-lite-v1:0"
+   kb = boto3.client("bedrock-agent-runtime", region_name="us-east-1")
+   model = boto3.client("bedrock-runtime", region_name="us-east-1")
+   # managedSearchConfiguration for a Managed Knowledge Base, vectorSearchConfiguration for customer-managed
+   SEARCH = os.environ.get("KB_SEARCH", "managedSearchConfiguration")
+   SYSTEM = [{"text": "You answer Ridgeway Gear help desk questions using only the numbered sources. "
+                      "Cite each fact with its source number, like [1]. If the sources don't say, say so."}]
+   history = []
 
-   def ask(question, session_id=None):
-       args = {"input": {"text": question},
-               "retrieveAndGenerateConfiguration": {
-                   "type": "KNOWLEDGE_BASE",
-                   "knowledgeBaseConfiguration": {"knowledgeBaseId": os.environ["KB_ID"],
-                                                  "modelArn": MODEL_ARN}}}
-       if session_id:
-           args["sessionId"] = session_id
-       response = client.retrieve_and_generate(**args)
-       print("Answer:", response["output"]["text"])
-       for n, citation in enumerate(response.get("citations", []), start=1):
-           for ref in citation["retrievedReferences"]:
-               print(f"  [{n}]", ref["location"].get("s3Location", {}).get("uri"))
-       return response["sessionId"]
+   def ask(question):
+       results = kb.retrieve(knowledgeBaseId=os.environ["KB_ID"], retrievalQuery={"text": question},
+                             retrievalConfiguration={SEARCH: {"numberOfResults": 4}})["retrievalResults"]
+       sources = "\n".join(f"[{n}] {r['content']['text']}" for n, r in enumerate(results, start=1))
+       history.append({"role": "user", "content": [{"text": f"Sources:\n{sources}\n\nQuestion: {question}"}]})
+       response = model.converse(modelId="amazon.nova-lite-v1:0", system=SYSTEM, messages=history,
+                                 inferenceConfig={"temperature": 0, "maxTokens": 300})
+       reply = response["output"]["message"]
+       history.append(reply)
+       print("Answer:", reply["content"][0]["text"])
+       for n, r in enumerate(results, start=1):
+           print(f"  [{n}]", r["location"].get("s3Location", {}).get("uri"))
 
-   session = ask("My backpack buckle broke after 4 months. What should I do?")
+   ask("My backpack buckle broke after 4 months. What should I do?")
    print("--- follow-up ---")
-   ask("And how long would a replacement take to arrive by express?", session)
+   ask("And how long would a replacement take to arrive by express?")
    ```
 
-2. Run `python3 kb_answer.py`. The first answer explains the warranty claim and cites `warranty.txt`. The follow-up uses the same `sessionId`, so "a replacement" is understood in context, and the answer cites `shipping.txt`.
+2. Run `python3 kb_answer.py`. The first answer explains the warranty claim and cites the source that is `warranty.txt` in the list under it. The follow-up sends the earlier turns with the new question, so "a replacement" is understood in context, and the answer cites `shipping.txt`.
 
-RetrieveAndGenerate does the retrieval, builds the prompt and calls the model in one request. Use Retrieve plus your own Converse call when you need full control of the prompt.
+Bedrock also has a RetrieveAndGenerate API that does retrieval, prompt and model call in one request and keeps a `sessionId` for follow-ups. It works only with customer-managed knowledge bases, not managed ones (those offer AgenticRetrieveStream). Retrieve plus your own Converse call works with both and gives you full control of the prompt.
 
 ## Step 4: Improve a weak answer
 

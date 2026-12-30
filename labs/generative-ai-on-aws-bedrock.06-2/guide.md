@@ -50,7 +50,7 @@
 
    ```bash
    agentcore add harness --name desk \
-     --model '{"bedrockModelConfig":{"modelId":"us.amazon.nova-2-lite-v1:0"}}' \
+     --model '{"provider":"bedrock","modelId":"us.amazon.nova-2-lite-v1:0"}' \
      --system-prompt "You are the Ridgeway Gear help desk agent. Be friendly and brief, at most 80 words. Remember customer details they share, such as their name and boot size, and use them later. Never invent order details."
    ```
 
