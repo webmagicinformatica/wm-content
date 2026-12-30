@@ -51,9 +51,9 @@ You add a second workflow, "Manual smoke test". It has a **Run workflow** button
      smoke:
        runs-on: ubuntu-latest
        steps:
-         - uses: actions/checkout@v4
+         - uses: actions/checkout@v7
 
-         - uses: actions/setup-node@v4
+         - uses: actions/setup-node@v7
            with:
              node-version: 22.x
 
@@ -114,13 +114,13 @@ You add a second workflow, "Manual smoke test". It has a **Run workflow** button
        - cron: '30 2 * * *'
    ```
 
-   Read the cron expression as minute `30`, hour `2`, every day, every month, every weekday. The time is always **UTC**, so this run starts at 02:30 UTC (08:00 in India). The minute is set to 30 on purpose. Scheduled runs can be delayed at busy times, and the start of each hour is the busiest.
+   Read the cron expression as minute `30`, hour `2`, every day, every month, every weekday. The time is **UTC** unless you add a `timezone:` line, so this run starts at 02:30 UTC (08:00 in India). The minute is set to 30 on purpose. Scheduled runs can be delayed at busy times, and the start of each hour is the busiest.
 
 3. Select **Commit changes...**, set the message to `Run smoke test nightly`, commit directly to `main`, and select **Commit changes**.
 
-A scheduled run has no inputs, so `inputs.environment` and `inputs.verbose` are empty. The fallbacks you already wrote take over: scheduled runs check `staging` with verbose off, and they are titled `Smoke test on staging, verbose false`. Scheduled workflows run only from the default branch. In a repository with no activity for 60 days, GitHub disables them automatically.
+A scheduled run has no inputs, so `inputs.environment` and `inputs.verbose` are empty. The fallbacks you already wrote take over: scheduled runs check `staging` with verbose off, and they are titled `Smoke test on staging, verbose false`. Scheduled workflows run only from the default branch. In a public repository with no activity for 60 days, GitHub disables them automatically. Scheduled workflows are also off by default in forks, so in your fork the nightly run may not happen.
 
-You don't need to wait for the nightly run to finish this lab. If you want to see it, look in the Actions tab the next day.
+You don't need to wait for the nightly run to finish this lab. If your fork runs schedules, you can see it in the Actions tab the next day.
 
 ## Step 3: Run the manual workflow with each input
 
@@ -157,4 +157,4 @@ The first command prints a short confirmation that the workflow was dispatched. 
 
 None. Keep both workflow files: the next lab changes the CI workflow, and later labs build on them.
 
-Optional: the smoke test now runs every night. If you don't want that, open **Actions** > **Manual smoke test**, select the **...** menu at the top right, and choose **Disable workflow**. You can enable it again from the same menu.
+Optional: the smoke test can now run every night. If you don't want that, open **Actions** > **Manual smoke test**, select the **...** menu at the top right, and choose **Disable workflow**. You can enable it again from the same menu.

@@ -37,7 +37,7 @@ If `terraform plan` fails, see the troubleshooting list at the end of this part.
 
 ## Troubleshooting
 
-- **"No matching federated identity record found"**: the token's subject did not match a credential. Check the organization, repository and environment names in Entra ID against GitHub exactly, including upper and lower case.
+- **"No matching federated identity record found"**: the token's subject did not match a credential. The error shows the subject GitHub sent. Compare it with the **Subject identifier** of your credential, including upper and lower case, and edit the credential to match exactly.
 - **`AuthorizationFailed` or 403 on the state blob**: a role assignment is missing or has not applied yet. Wait a few minutes, then use **Re-run failed jobs**.
 - **Subscription not registered to use namespace Microsoft.Web**: register the provider as described in Step 2 of **Capstone lab, part 1: Fork the app and prepare Terraform state storage**.
 - **The web app name is already taken**: change `AZURE_WEBAPP_NAME` and re-run.
