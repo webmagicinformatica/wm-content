@@ -70,7 +70,7 @@
 7. A Prometheus also serves selected series on `/federate` for another Prometheus to scrape:
 
    ```bash
-   curl -sG localhost:9090/federate --data-urlencode 'match[]={job="node"}' | grep -E '^node_load1'
+   curl -sG localhost:9090/federate --data-urlencode 'match[]={job="node"}' | grep -E '^node_load1\{'
    ```
 
    You see `node_load1` lines for each node exporter target, with their labels and a timestamp. A global Prometheus would scrape this endpoint with `honor_labels: true`. Federation suits a few aggregated series (for example from recording rules), not copying everything; remote write is the usual choice for long-term storage.
