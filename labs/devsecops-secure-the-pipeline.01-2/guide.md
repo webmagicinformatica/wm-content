@@ -49,7 +49,7 @@ Continue in your fork `<your-username>/octo-app` from **Lab: Fork the sample app
              persist-credentials: false
 
          - name: Run Scorecard
-           uses: ossf/scorecard-action@v2.4.0
+           uses: ossf/scorecard-action@v2.6.0
            with:
              results_file: results.json
              results_format: json

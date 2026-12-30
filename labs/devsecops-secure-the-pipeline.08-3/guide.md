@@ -30,7 +30,7 @@ Continue in your fork from **Lab: Sign the sample image keylessly with cosign**.
           push-to-registry: true
 
       - name: Attest the SBOM
-        uses: actions/attest-sbom@v4
+        uses: actions/attest@v4
         with:
           subject-name: ${{ steps.image.outputs.name }}
           subject-digest: ${{ steps.build.outputs.digest }}
@@ -128,7 +128,7 @@ jobs:
           push-to-registry: true
 
       - name: Attest the SBOM
-        uses: actions/attest-sbom@v4
+        uses: actions/attest@v4
         with:
           subject-name: ${{ steps.image.outputs.name }}
           subject-digest: ${{ steps.build.outputs.digest }}

@@ -55,7 +55,7 @@ updates:
 4. Change `directory` if your `package.json` is in a subfolder.
 5. Click **Commit changes...**, choose **Create a new branch for this commit and start a pull request**, and name the branch `add-dependabot-config`. Click **Propose changes**, then **Create pull request**. Check that the base is your fork's `main`.
 6. Wait for the dependency review check. It passes, because the pull request changes no dependencies. Click **Merge pull request**, then **Confirm merge**.
-7. Go to **Insights > Dependency graph** and open the **Dependabot** tab. You should see an npm entry for your manifest. Click **Check for updates** if you want a run now instead of waiting for the weekly schedule. If the tab shows that updates are not running on this fork, check the current documentation on Dependabot for forked repositories.
+7. Version updates are off by default in a fork, even with this file. Go to **Settings > Advanced Security** and, next to **Dependabot version updates**, click **Enable**. Then go to **Insights > Dependency graph** and open the **Dependabot** tab. You should see an npm entry for your manifest. Click **Check for updates** if you want a run now instead of waiting for the weekly schedule.
 
 The `groups` block with the pattern `"*"` puts all npm version updates into one pull request per run instead of one pull request per package. It applies to version updates only. Security updates keep their own pull requests unless you set `applies-to: security-updates` in a separate group.
 
