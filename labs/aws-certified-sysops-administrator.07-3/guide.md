@@ -129,7 +129,7 @@ In the console, open **CloudFormation**, **StackSets**, `soa-lab-baseline`:
 
 - **Stack instances** shows both Regions and their drift status.
 - **Operations** lists the create, update and drift detection operations.
-- **Parameters** shows `v2`.
+- **Parameters** shows `v3`, the last value you set.
 
 ## Check your work
 
