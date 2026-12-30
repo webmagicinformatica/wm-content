@@ -102,7 +102,7 @@ Write down, in two or three sentences, what you would recommend. Good answers in
 - **Process**: send borderline group B cases to **human review** (Amazon Augmented AI, A2I, can route low-confidence predictions to people), and monitor these per-group metrics in production.
 - **Transparency**: record the analysis and its limits in the model's documentation (a model card).
 
-On AWS, **SageMaker Clarify** calculates these measures for you, before training on the data (for example **class imbalance**, CI) and after training on the predictions (for example **disparate impact**, DI, and the **difference in positive proportions in predicted labels**, DPPL). It also explains which features drive each prediction. **SageMaker Model Monitor** can repeat the check on live traffic.
+On AWS, **SageMaker Clarify** calculates these measures for you, before training on the data (for example **class imbalance**, CI) and after training on the predictions (for example **disparate impact**, DI, and the **difference in positive proportions in predicted labels**, DPPL). It also explains which features drive each prediction. **SageMaker Model Monitor** can repeat the check on live traffic. Since 30 July 2026, Clarify, Model Monitor and Amazon A2I are closed to new customers (existing customers can keep using them), but the exam may still ask about them.
 
 ## Check your work
 

@@ -16,6 +16,7 @@
    - **Studio** and **Canvas**: usually under **Applications and IDEs**.
    - **Ground Truth**: its own menu group, with **Labeling jobs** and **Labeling workforces**.
    - **Pipelines**, **Model Registry** and **Model Monitor**: some versions show these in the console menu. Others show them only inside Studio, as **Pipelines** and **Models** in Studio's left menu, with monitoring on an endpoint's details. Note which is true in your console.
+   Since 30 July 2026, **Ground Truth**, **Clarify** and **Model Monitor** are closed to new customers. If your account doesn't show them, find them in the SageMaker AI Developer Guide instead; the exam may still ask about them.
 4. Don't create anything on these pages. In particular, don't create a labeling job or a notebook instance.
 
 ## Open JumpStart and browse foundation models
@@ -54,7 +55,7 @@
 ## Check your work
 
 You are done when all three of these are true:
-- You can point to where Studio, Canvas, Ground Truth, Pipelines, Model Registry and Model Monitor live, whether in the console menu or in Studio.
+- You can point to where Studio, Canvas, Ground Truth, Pipelines, Model Registry and Model Monitor live, whether in the console menu or in Studio (or, for the features closed to new customers, you noted that your account doesn't show them).
 - Your notes show one JumpStart model's provider, licence, supported tasks and instance type (or "not shown on card"), plus your three pipeline-stage lines.
 - Nothing is deployed. On the **Inference > Endpoints** page in the console, there is no endpoint from today.
 
