@@ -4,7 +4,7 @@
 
 **Where and cost:** the Azure portal and Azure Cloud Shell (Bash), in your lab subscription. About 45 minutes. API Management **Consumption** tier bills per call (check the current pricing page); a handful of tiny chat calls to a small model cost a fraction of a cent. Delete everything at the end.
 
-**Before you start:** you did the Foundry guardrail lab of this section. If you deleted its project, create a Foundry resource and project in `rg-sc500-labs` again and deploy a small chat model (for example `gpt-4.1-mini`, Global Standard, lowest tokens-per-minute) as that lab shows. Note the deployment name. You are Owner of the subscription.
+**Before you start:** you did the Foundry guardrail lab of this section. If you deleted its project, create a Foundry resource and project in `rg-sc500-labs` again and deploy a small chat model (for example `gpt-5.4-mini`, Global Standard, lowest tokens-per-minute) as that lab shows. Note the deployment name. You are Owner of the subscription.
 
 ## Create the API Management instance
 
@@ -36,7 +36,7 @@ The role is **Cognitive Services User** (or **Cognitive Services OpenAI User**) 
 6. Open the API > **Test**, select the **Creates a completion for the chat message** operation, set `deployment-id` to your deployment name and `api-version` to a version the operation lists, and send:
 
    ```json
-   { "messages": [ { "role": "user", "content": "Say hello in five words." } ], "max_tokens": 20 }
+   { "messages": [ { "role": "user", "content": "Say hello in five words." } ], "max_completion_tokens": 200 }
    ```
 
    The response is `200` with the model's answer and a `usage` block.
@@ -47,7 +47,7 @@ The role is **Cognitive Services User** (or **Cognitive Services OpenAI User**) 
    read -s APIM_KEY
    curl -s "$GW/foundry/openai/deployments/<deployment>/chat/completions?api-version=<api-version>" \
      -H "api-key: $APIM_KEY" -H "Content-Type: application/json" \
-     -d '{"messages":[{"role":"user","content":"Say hello in five words."}],"max_tokens":20}' | head -c 400; echo
+     -d '{"messages":[{"role":"user","content":"Say hello in five words."}],"max_completion_tokens":200}' | head -c 400; echo
    ```
 
    Check the header name first: open the API > **Settings > Subscription > Header name**. The command above uses `api-key` (what Azure OpenAI clients send); if the page shows another name, such as `Ocp-Apim-Subscription-Key`, use that in `-H` instead. Without the key you get `401`.

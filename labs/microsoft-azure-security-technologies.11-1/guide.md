@@ -10,7 +10,7 @@
 
 1. Open the [Foundry portal](https://ai.azure.com) and sign in. Select **Create new** (or **+ New project**) and create a project. Under **Advanced options**, choose your subscription, **Resource group:** `rg-sc500-labs` and a region. Wait for the project and its Foundry resource to be created. You can use an existing test project instead.
 2. Select **Build** in the top menu, then **Models** (or **Models + endpoints**) and **Deploy model > Deploy base model**.
-3. Choose a small chat model, for example `gpt-4.1-mini`, and select **Confirm**. Set **Deployment type:** Global Standard and lower **Tokens per Minute Rate Limit** to the smallest value offered. Select **Deploy**.
+3. Choose a small chat model, for example `gpt-5.4-mini`, and select **Confirm**. Set **Deployment type:** Global Standard and lower **Tokens per Minute Rate Limit** to the smallest value offered. Select **Deploy**.
 
 The deployment starts with the Microsoft default guardrail, which already filters harmful content at medium severity.
 
