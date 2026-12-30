@@ -39,7 +39,7 @@ You need `rg-az900-labs` and your region. Prices in the calculator change over t
 
 ## Compare a commitment and export the estimate
 
-7. In the **Virtual Machines** section, change **Savings Options** from **Pay as you go** to **1 year savings plan**. (Reservations are another way to commit, but they are no longer sold for older sizes such as B2s.) The VM's monthly cost drops; the calculator also shows the upfront or monthly payment for the commitment.
+7. In the **Virtual Machines** section, change **Savings Options** from **Pay as you go** to **1 year savings plan**. (Reservations are another way to commit, but 1-year reservations are no longer sold for older sizes such as B2s.) The VM's monthly cost drops; the calculator also shows the upfront or monthly payment for the commitment.
 8. Write down both VM figures: pay-as-you-go and one-year commitment. This is the trade-off: a commitment fits a steady workload you will run all year; pay-as-you-go fits work you might stop.
 9. At the bottom of the estimate, select **Export** to download it as an Excel file. Open it and check that it lists the VM and the storage account with their monthly costs.
 
