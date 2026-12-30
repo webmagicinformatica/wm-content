@@ -341,4 +341,4 @@ Skip this part if you don't have an API key. Everything you need to check is alr
 
 - If you added a Codespaces secret, remove it when you finish the course: **Settings > Codespaces > Secrets**, then delete it. If you created an API key only for this lab, also revoke it in your provider's console.
 - Run `unset AI_PROVIDER AI_MODEL` to clear the settings from this terminal.
-- This is the last lab. When you no longer need it, delete the Codespace (**Code > Codespaces**, the **...** menu, **Delete**) and run `uv tool uninstall opsctl` first if you want to keep the Codespace but remove the tool. Keep the `py-lab` repository: it is a portfolio of everything you built.
+- This is the last lab. When you no longer need it, delete the Codespace (**Code > Codespaces**, the **...** menu, **Delete**). If you'd rather keep the Codespace but remove the tool, run `uv tool uninstall opsctl` instead. Keep the `py-lab` repository: it is a portfolio of everything you built.
