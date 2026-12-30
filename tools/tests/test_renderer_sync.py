@@ -213,6 +213,47 @@ class RendererSyncTest(unittest.TestCase):
         self.assertTrue(any("lab_videos" in n or "which labs have a video" in n for n in res.notes))
         self.assertFalse(list((self.root / "jobs" / SLUG).glob("lab-*")))
 
+    def test_a_lab_hindi_script_added_after_its_video_gets_only_the_hindi_job(self):
+        from tools.curriculum import core
+        key, site_key, lid = self.lab_setup()
+        hi = core.lab_dir(key) / "video.hi.json"
+        hi.write_text(json.dumps({"lang": "hi", "voice": "hm_psi", "script": {"lines": [{"id": "a", "text": "Namaste."}]}}))
+        self.addCleanup(hi.unlink)
+        en = f"jobs/{SLUG}/lab-01-{lid}.json"
+        flags = {"video": True, "pipeline": True, "hi": False}
+        # the English job is in the renderer already: the Hindi file goes next to it, English is left alone
+        _, first = self.sync({**ids_for(self.keys), "labs": {site_key: lid}, "lab_videos": {site_key: {"video": False}}})
+        (self.root / f"{en.removesuffix('.json')}.hi.json").unlink()
+        before = (self.root / en).read_text()
+        _, res = self.sync({**ids_for(self.keys), "labs": {site_key: lid}, "lab_videos": {site_key: flags}})
+        self.assertEqual(res.labs, 0)
+        self.assertEqual(self.read(f"jobs/{SLUG}/lab-01-{lid}.hi.json")["lab_id"], lid)
+        self.assertEqual((self.root / en).read_text(), before)
+        # a Hindi track that is attached, or an English video from elsewhere: nothing
+        for f in ({**flags, "hi": True}, {**flags, "pipeline": False}):
+            (self.root / f"{en.removesuffix('.json')}.hi.json").unlink(missing_ok=True)
+            _, res = self.sync({**ids_for(self.keys), "labs": {site_key: lid}, "lab_videos": {site_key: f}})
+            self.assertEqual(res.lab_counts["lab has video"], 1)
+            self.assertFalse((self.root / f"{en.removesuffix('.json')}.hi.json").exists())
+        # no English job and no published state: nothing (the English job would render it again)
+        (self.root / en).unlink()
+        _, res = self.sync({**ids_for(self.keys), "labs": {site_key: lid}, "lab_videos": {site_key: flags}})
+        self.assertFalse(list((self.root / "jobs" / SLUG).glob("lab-*")))
+        # published in the renderer's state: the English job comes back with its Hindi file (the planner skips English)
+        (self.root / "state" / "published.json").write_text(json.dumps({lid: {"blob": True}}))
+        _, res = self.sync({**ids_for(self.keys), "labs": {site_key: lid}, "lab_videos": {site_key: flags}})
+        self.assertTrue((self.root / en).is_file())
+        self.assertTrue((self.root / f"{en.removesuffix('.json')}.hi.json").is_file())
+
+    def test_a_lab_sample_with_a_real_lab_id_blocks_only_that_lab(self):
+        key, site_key, lid = self.lab_setup()
+        sample = self.root / "jobs" / "_samples"
+        sample.mkdir()
+        (sample / f"lab-01-{lid}.json").write_text('{"kind": "lab", "lab_id": "%s"}\n' % lid)
+        _, res = self.sync({**ids_for(self.keys), "labs": {site_key: lid}, "lab_videos": {site_key: {"video": False}}})
+        self.assertEqual((res.labs, res.english), (0, 38))
+        self.assertIn("a sample job in `jobs/_samples` has this lab id", "\n".join(res.notes))
+
     def test_publish_copies_only_job_files(self):
         ids = ids_for(self.keys)
         _, res = self.sync(ids)

@@ -128,7 +128,8 @@ def check_ids(slug: str, data) -> dict:
             raise SyncError(f"{slug}: lab {key!r} has no valid id")
         labs[key] = lid
     if isinstance(data.get("lab_videos"), dict):
-        lab_videos = {k: bool((v or {}).get("video")) for k, v in data["lab_videos"].items()}
+        lab_videos = {k: {f: bool((v or {}).get(f)) for f in ("video", "pipeline", "hi")}
+                      for k, v in data["lab_videos"].items()}
     return {"slug": slug, "status": str(data.get("status") or ""), "lessons": lessons, "videos": videos,
             "labs": labs, "lab_videos": lab_videos}
 
@@ -148,6 +149,7 @@ class Renderer:
     english: dict[str, Path] = field(default_factory=dict)  # lesson id -> its English job file
     samples: dict[str, Path] = field(default_factory=dict)  # the same, in "_" folders (never published)
     labs: dict[str, Path] = field(default_factory=dict)  # lab id -> its lab job file (LV-04)
+    lab_samples: dict[str, Path] = field(default_factory=dict)  # the same, in "_" folders
     state: dict = field(default_factory=dict)  # state/published.json
 
     @classmethod
@@ -161,8 +163,8 @@ class Renderer:
                 continue
             for f in sorted(folder.iterdir()):
                 lm = LAB_JOB.match(f.name)
-                if lm and f.is_file() and not folder.name.startswith("_"):
-                    r.labs.setdefault(lm[2].lower(), f)
+                if lm and f.is_file():
+                    (r.lab_samples if folder.name.startswith("_") else r.labs).setdefault(lm[2].lower(), f)
                     continue
                 m = JOB.match(f.name)
                 if m and f.is_file():
@@ -425,14 +427,38 @@ def sync_labs(r: Renderer, res: Result, course: dict, ids: dict, folder: Path, *
         if lid is None:
             res.notes.append(f"`{key}`: the lab isn't on the site under this course, so no job")
             continue
-        if ids["lab_videos"].get(site_key, ids["lab_videos"].get(key)):
-            res.lab_counts["lab has video"] += 1
+        if lid in r.lab_samples and lid not in r.labs:
+            res.notes.append(f"`{key}`: a sample job in `{r.rel(r.lab_samples[lid].parent)}` has this lab id "
+                             "(validate-jobs allows one job per id); remove the sample to queue the lab")
             continue
+        flags = ids["lab_videos"].get(site_key) or ids["lab_videos"].get(key) or {}
+        langs = [c for c in LANGS if _lab_script(key, f"video.{c}.json") is not None]
         existing = r.labs.get(lid)
+        write_english = True
+        if flags.get("video"):
+            # like a lesson: only a missing Hindi track, next to the pipeline's own English video
+            langs = [c for c in langs if c == "hi" and not flags.get("hi")]
+            if not langs:
+                res.lab_counts["lab has video"] += 1
+                continue
+            if not flags.get("pipeline"):
+                res.lab_counts["lab has video"] += 1
+                res.notes.append(f"`{key}`: a Hindi track needs the pipeline's own English video; this lab's video "
+                                 "came from elsewhere, so no Hindi job is written")
+                continue
+            if existing is None and not r.in_blob(lid):
+                res.lab_counts["lab has video"] += 1
+                res.notes.append(f"`{key}`: its English video isn't in the renderer's state, so no Hindi job is "
+                                 "written (the English job would render it again)")
+                continue
+            write_english = existing is None  # the planner skips English (state has it) and makes the Hindi one
         if existing is not None and existing.parent != folder:
-            res.notes.append(f"`{key}`: queued by `{r.rel(existing.parent)}` (one job per lab)")
-            continue
-        path = folder / f"lab-{n:02d}-{lid}.json"
+            if write_english:
+                res.notes.append(f"`{key}`: queued by `{r.rel(existing.parent)}` (one job per lab)")
+                continue
+            path = existing  # Hindi goes next to the English job that is already there
+        else:
+            path = folder / f"lab-{n:02d}-{lid}.json"
         if existing is not None and existing != path:  # the course's labs were reordered: rename the file
             for suffix in (".json", *(f".{c}.json" for c in LANGS)):
                 old = Path(str(existing).removesuffix(".json") + suffix)
@@ -440,11 +466,13 @@ def sync_labs(r: Renderer, res: Result, course: dict, ids: dict, folder: Path, *
                     old.rename(Path(str(path).removesuffix(".json") + suffix))
                     res.removed.append(r.rel(old))
                     res.written.append(r.rel(Path(str(path).removesuffix(".json") + suffix)))
-        data = lab_job(key, _lab_script(key, "video.json"), course=course, lab_id=lid, hold=_hold_for(path, hold))
-        if _write(r, res, path, data):
-            res.labs += 1
+        if write_english:
+            data = lab_job(key, _lab_script(key, "video.json"), course=course, lab_id=lid,
+                           hold=_hold_for(path, hold))
+            if _write(r, res, path, data):
+                res.labs += 1
         r.labs[lid] = path
-        for c in LANGS:
+        for c in langs:
             tr = _lab_script(key, f"video.{c}.json")
             if tr is not None:
                 p = Path(str(path).removesuffix(".json") + f".{c}.json")
