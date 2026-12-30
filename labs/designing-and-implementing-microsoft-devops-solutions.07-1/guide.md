@@ -39,8 +39,8 @@ Work in your local clone of `az401-app` with the `package.json` from the pipelin
        runs-on: ubuntu-latest
        timeout-minutes: 10
        steps:
-         - uses: actions/checkout@v4
-         - uses: actions/setup-node@v4
+         - uses: actions/checkout@v5
+         - uses: actions/setup-node@v5
            with:
              node-version: '22'
          - run: npm install
@@ -100,12 +100,12 @@ Work in your local clone of `az401-app` with the `package.json` from the pipelin
    ```
 
    The command creates `.github/workflows/triage.lock.yml`. That is the workflow GitHub Actions runs.
-5. Set up the engine. The wizard (or the compile output) tells you which repository secret the engine needs. With the default Copilot engine you need a Copilot plan that includes Copilot CLI; for another engine, add its API key as a repository secret under **Settings > Secrets and variables > Actions > New repository secret**.
+5. Set up the engine. The wizard (or the compile output) tells you which repository secret the engine needs. With the default Copilot engine you need a Copilot plan, and a repository secret named `COPILOT_GITHUB_TOKEN`: a fine-grained personal access token whose resource owner is your own account, with the **Copilot Requests** account permission (read). For another engine, add its API key as a repository secret under **Settings > Secrets and variables > Actions > New repository secret**.
 6. Create the labels if they don't exist: **Issues > Labels > New label** for `bug`, `enhancement` and `question`.
-7. Commit both files and merge them:
+7. Commit the files and merge them (`gh aw compile` also writes `.gitattributes`):
 
    ```bash
-   git add .github/workflows/triage.md .github/workflows/triage.lock.yml
+   git add .gitattributes .github/workflows/triage.md .github/workflows/triage.lock.yml
    git commit -m "Add agentic issue triage"
    git push -u origin add-triage
    gh pr create --fill
@@ -126,4 +126,4 @@ Work in your local clone of `az401-app` with the `package.json` from the pipelin
 
 ## Clean up
 
-Disable the triage workflow when you finish (**Actions** > the triage workflow > **...** > **Disable workflow**) and delete the engine's token secret. Keep the CI workflow.
+Disable the triage workflow when you finish (**Actions** > the triage workflow > **...** > **Disable workflow**) delete the engine's token secret, and revoke the personal access token under **Settings > Developer settings > Personal access tokens**. Keep the CI workflow.
