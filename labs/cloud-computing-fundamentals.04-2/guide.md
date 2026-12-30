@@ -61,7 +61,7 @@ aws sts get-caller-identity
 
 ```bash
 # Azure
-az account show --output table
+az account show --query "{Name:name, SubscriptionId:id, TenantId:tenantId}" --output table
 ```
 
 ```bash
@@ -70,7 +70,7 @@ gcloud config list
 ```
 
 - AWS prints your **Account** number and the **Arn** of the identity you used (the root user's ARN ends in `:root`).
-- Azure prints your subscription **Name**, its **SubscriptionId** and the tenant.
+- Azure prints your subscription **Name**, its **SubscriptionId** and the tenant's **TenantId**.
 - Google Cloud prints your **account** (your email) and the current **project**.
 
 10. Notice that the console and the shell show the same account. Both are sending requests to the same provider APIs.

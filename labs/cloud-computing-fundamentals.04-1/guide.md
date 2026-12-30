@@ -47,7 +47,7 @@ The amount is in your billing currency. Pick a small number you would notice.
 
 11. **Azure:** search `Resource groups` > **+ Create**. Resource group: `rg-cloudfund`, Region: one near you. **Review + create** > **Create**.
 12. **Google Cloud:** in the project picker at the top select **New project**. Project name: `cloudfund-labs-<initials>` (for example `cloudfund-labs-ak`). Link it to your trial billing account and select **Create**.
-13. **AWS:** AWS has no folder-like container in a single account, so decide on a tag instead: every resource you create in these labs gets the tag `project` = `cloudfund`. Write it down. Later you can find everything with **Resource Groups & Tag Editor** > **Tag Editor**, searching for that tag.
+13. **AWS:** AWS has no folder-like container in a single account, so decide on a tag instead: every resource you create in these labs gets the tag `project` = `cloudfund`. Write it down. Later you can find everything with **AWS Resource Explorer** (type `Resource Explorer` in the search bar), searching for `tag:project=cloudfund`.
 
 ## Check your work
 
