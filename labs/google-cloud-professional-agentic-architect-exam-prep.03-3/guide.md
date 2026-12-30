@@ -34,7 +34,7 @@ Cloud Workstations is not free, so read this before you start:
      --role="roles/aiplatform.user" --condition=None
    ```
 
-   The commands report that the APIs and the account are ready. The service account `ws-agent` will be the workstation's only Google Cloud identity. It can use Agent Platform, so the agent can call Gemini, and nothing else is granted to it.
+   The commands report that the APIs and the account are ready. The service account `ws-agent` will be the workstation's only Google Cloud identity. It has one role, Vertex AI User (`roles/aiplatform.user`), the role Gemini CLI needs to call Gemini on Agent Platform. That role can also create some Agent Platform resources, but nothing outside Agent Platform is granted to it.
 
 2. Check that the `default` network has a subnet in `us-central1`:
 
@@ -102,7 +102,7 @@ Cloud Workstations is not free, so read this before you start:
 
    The command finishes with a message that the configuration was created. It uses the default Code OSS editor image, which includes Gemini CLI. Code in the workstation can act only as `ws-agent`, never as you.
 
-   **UI alternative:** **Cloud Workstations > Workstation configurations > Create**, choose `agent-cluster`, then set the same machine type, idle timeout and running timeout, and turn off public IP addresses in the advanced options.
+   **UI alternative:** **Cloud Workstations > Workstation configurations > Create**, choose `agent-cluster`, then set the same machine type, idle timeout and running timeout, choose `ws-agent` as the service account, and turn off public IP addresses in the advanced options.
 
 2. Create and start the workstation:
 
@@ -204,7 +204,7 @@ Cloud Workstations is not free, so read this before you start:
    export GOOGLE_GENAI_USE_VERTEXAI=true
    export GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID
    export GOOGLE_CLOUD_LOCATION=global
-   cd ~/ticket-service && gemini
+   cd ~/ticket-service && gemini -m gemini-3.8-flash
    ```
 
    - If it asks how to sign in, choose **Vertex AI**. It uses the `ws-agent` service account, so you don't sign in as yourself.
@@ -249,14 +249,14 @@ Cloud Workstations is not free, so read this before you start:
    - In `git diff`, the three original tests are unchanged, and the function signature and docstring are the same.
 
 2. Note the before and after times. A speed-up of several hundred times is normal for this change.
-3. Think about the blast radius. The agent could run any command inside this workstation, but the workstation had no public IP, and its only Google Cloud identity, `ws-agent`, could do nothing but use Agent Platform. Its outbound traffic went through a NAT gateway that you can remove or restrict. When the work is done, deleting the workstation removes everything it touched.
+3. Think about the blast radius. The agent could run any command inside this workstation, but the workstation had no public IP, and its only Google Cloud identity, `ws-agent`, held only the Vertex AI User role. Its outbound traffic went through a NAT gateway that you can remove or restrict. When the work is done, deleting the workstation removes everything it touched.
 
 ## Check your work
 
 - `python3 -m unittest -v` shows four tests and `OK`.
 - `python3 tickets.py` prints the same count, `11845`, in a small fraction of a second.
 - `git diff` shows changes only in `tickets.py` and `test_tickets.py`, with the original tests untouched.
-- After the clean-up below, `gcloud workstations clusters list --region=us-central1` and `gcloud compute routers list` show nothing from this lab.
+- After the clean-up below, `gcloud workstations clusters list --region=us-central1` and `gcloud compute routers list` show nothing from this lab, and `gcloud iam service-accounts list` no longer lists `ws-agent`.
 
 ## Clean up
 
@@ -288,12 +288,12 @@ gcloud compute routers list
 
 Both lists should be empty (or show nothing from this lab). You can leave Private Google Access turned on for the `default` subnet; it costs nothing. The project files lived on the workstation's disk, which was deleted with it.
 
-**UI alternative:** in **Cloud Workstations**, delete `agent-ws` under **Workstations**, then `agent-config` under **Workstation configurations**, then `agent-cluster` under **Cluster management**. Then open **Network services > Cloud NAT** to delete `ws-nat`, and **Hybrid Connectivity > Cloud Routers** to delete `ws-router`.
+**UI alternative:** in **Cloud Workstations**, delete `agent-ws` under **Workstations**, then `agent-config` under **Workstation configurations**, then `agent-cluster` under **Cluster management**. Then open **Network services > Cloud NAT** to delete `ws-nat`, and **Hybrid Connectivity > Cloud Routers** to delete `ws-router`. Finally, in **IAM & Admin > Service accounts**, delete `ws-agent`.
 
 ## Troubleshooting
 
 - **No `default` subnet in `us-central1`.** Your project has no default network. Create one with `gcloud compute networks create default --subnet-mode=auto`, then run Step 1 from point 2 again.
 - **Cluster creation fails with an organisation policy error.** A policy may block the images or the Private Service Connect endpoints that Cloud Workstations needs. In a personal lab project this is rare. If you use a company project, ask an admin, or skip to the GKE Sandbox "Try it" in the sandbox lesson instead.
-- **The workstation starts, but `gemini` sign-in or downloads hang.** Without a public IP, all internet traffic needs the NAT. Check that `gcloud compute routers nats list --router=ws-router --region=us-central1` shows `ws-nat`, then stop and start the workstation.
+- **The workstation starts, but `gemini` model calls or downloads hang.** Without a public IP, all internet traffic needs the NAT. Check that `gcloud compute routers nats list --router=ws-router --region=us-central1` shows `ws-nat`, then stop and start the workstation.
 - **Gemini CLI reports a permission or credentials error.** Check that the three `export` lines are set in this terminal with your project ID, and that the configuration was created with `--service-account`. A new role can take a few minutes to apply.
 - **`test_large_input_is_fast` fails or is flaky.** On a busy machine the limit may be tight. Run the tests again. If the new code still takes more than 0.5 seconds, the agent did not remove the list scans; ask it to use sets for both membership checks and run the tests again.

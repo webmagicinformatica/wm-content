@@ -131,7 +131,7 @@ Now a coding agent does the work. It reads the Agents CLI skills, edits the code
    export GOOGLE_CLOUD_PROJECT=$(gcloud config get-value project)
    export GOOGLE_CLOUD_LOCATION=global
    cd ~/support-desk-cli
-   gemini
+   gemini -m gemini-3.8-flash
    ```
 
    If Gemini CLI asks how to sign in, choose **Vertex AI**. If it asks whether to trust this folder, answer yes for `support-desk-cli` only.

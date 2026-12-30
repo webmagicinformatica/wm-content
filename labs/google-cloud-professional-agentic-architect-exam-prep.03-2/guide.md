@@ -108,7 +108,7 @@ If your Gemini CLI version names the hook events, the tool names or the setting 
 export GOOGLE_GENAI_USE_VERTEXAI=true
 export GOOGLE_CLOUD_PROJECT=$(gcloud config get-value project)
 export GOOGLE_CLOUD_LOCATION=global
-cd ~/support-app && source .venv/bin/activate && gemini
+cd ~/support-app && source .venv/bin/activate && gemini -m gemini-3.8-flash
 ```
 
 If it asks how to sign in, choose **Vertex AI**.

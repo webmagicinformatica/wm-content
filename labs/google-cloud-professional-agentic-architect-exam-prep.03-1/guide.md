@@ -6,7 +6,7 @@
 
 * Cloud Shell has no charge.
 * Listing APIs and buckets has no charge.
-* You point Gemini CLI at Gemini on Agent Platform (Vertex AI) in your project, so its model calls bill your project, usually a few cents for this lab. Your budget alert from the start-here lab still applies.
+* You point Gemini CLI at Gemini on Agent Platform (Vertex AI) in your project, so its model calls bill your project, usually well under US$1 for this lab. Your budget alert from the start-here lab still applies.
 * Since 18 June 2026, Gemini CLI no longer accepts the free sign-in with a personal Google account. Organisations with a Gemini Code Assist Standard or Enterprise licence can still sign in with Google.
 
 **Before you start**
@@ -34,7 +34,7 @@
    export GOOGLE_GENAI_USE_VERTEXAI=true
    export GOOGLE_CLOUD_PROJECT=$(gcloud config get-value project)
    export GOOGLE_CLOUD_LOCATION=global
-   gemini
+   gemini -m gemini-3.8-flash
    ```
 
    If it asks how to sign in, choose **Vertex AI**. The three `export` lines last for this Cloud Shell session, so run them again in a new session.
