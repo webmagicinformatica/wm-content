@@ -42,20 +42,20 @@ Continue in your Codespace from **Lab: A job graph with lint, test and build**, 
 
 ## Step 3: Push a broken commit on purpose
 
-31. Back in the Codespace, find a test file. The `test` script in `package.json` tells you where the tests live, often in a `test` or `__tests__` folder. Open one test and change one expected value so the assertion can no longer pass, for example an expected status `200` to `999`. Save the file.
-32. Commit with the message `Break a test on purpose` and click **Sync Changes**.
-33. In **Actions > Integration tests**, open the new run. You should see:
+7. Back in the Codespace, find a test file. The `test` script in `package.json` tells you where the tests live, often in a `test` or `__tests__` folder. Open one test and change one expected value so the assertion can no longer pass, for example an expected status `200` to `999`. Save the file.
+8. Commit with the message `Break a test on purpose` and click **Sync Changes**.
+9. In **Actions > Integration tests**, open the new run. You should see:
     - `lint`: green.
     - `test`: red.
     - `build`: skipped, because one of its `needs` failed.
-34. Open the **test** job. The **Run tests** step is red, with the failing assertion in its log. **Notify on failure** ran this time and printed `Tests failed on main at commit ...`.
+10. Open the **test** job. The **Run tests** step is red, with the failing assertion in its log. **Notify on failure** ran this time and printed `Tests failed on main at commit ...`.
 
     If you can't find a test to break, you can add a temporary step `- run: exit 1` just before **Notify on failure** instead. Remove it in the next step.
 
 ## Step 4: Fix it
 
-35. Undo your change to the test file (or remove the temporary step). Save, commit with `Fix the test`, and sync.
-36. Open the new run. All three jobs are green, and **Notify on failure** is skipped again.
+11. Undo your change to the test file (or remove the temporary step). Save, commit with `Fix the test`, and sync.
+12. Open the new run. All three jobs are green, and **Notify on failure** is skipped again.
 
 ---
 
