@@ -17,14 +17,13 @@ az vm create -g $RG -n vm-az305-app --image Ubuntu2404 --size Standard_B1s \
   --admin-username azureuser --generate-ssh-keys --public-ip-address "" --nsg-rule NONE
 az backup vault create -g $RG -n $VAULT -l $LOC
 az backup vault backup-properties set -g $RG -n $VAULT --backup-storage-redundancy LocallyRedundant
-az backup vault backup-properties set -g $RG -n $VAULT --soft-delete-feature-state Disable
 az backup vault backup-properties show -g $RG -n $VAULT -o json | grep -i 'storageModelType\|softDeleteFeatureState'
 ```
 
-Expected: `LocallyRedundant` and `Disabled`. (The two settings are separate commands: given together, the CLI applies only the soft delete change.) The VM needs no public IP: Azure VM backup doesn't need explicit outbound connectivity. Two design notes:
+Expected: `LocallyRedundant` and soft delete `AlwaysON` (or `Enabled`). The VM needs no public IP: Azure VM backup doesn't need explicit outbound connectivity. Two design notes:
 
 - **Storage redundancy** can only be changed before the first item is protected. Production vaults usually keep the default **geo-redundant** storage, optionally with **Cross Region Restore**. This lab uses LRS to keep it cheap.
-- **Soft delete** keeps deleted backup data for 14 days to protect against ransomware and mistakes. It's on by default and should stay on in production; you turn it off here only so the vault can be deleted at the end of the lab.
+- **Soft delete** keeps deleted backup data for 14 days to protect against ransomware and mistakes. Azure now enforces it for every vault, so it can't be turned off. The first 14 days cost nothing extra.
 
 ## 2. Enable backup
 
@@ -89,7 +88,7 @@ az backup protection disable -g $RG -v $VAULT -c $CONTAINER -i $ITEM \
 az group delete -n rg-az305-backup --yes
 ```
 
-If the group deletion fails because the vault still holds items, wait a few minutes and run it again. The instant restore snapshots live in a resource group named like `AzureBackupRG_westeurope_1`; delete it too:
+The deleted backup data stays soft deleted for 14 days at no extra cost. A vault that holds only soft-deleted items can still be deleted: it moves to a soft-deleted state and is then removed for good. If the group deletion fails because the vault still holds items, wait a few minutes and run it again. The instant restore snapshots live in a resource group named like `AzureBackupRG_westeurope_1`; delete it too:
 
 ```bash
 az group list --query "[?starts_with(name,'AzureBackupRG_')].name" -o tsv
@@ -99,6 +98,6 @@ az group delete -n <that group name> --yes
 ## Troubleshooting
 
 - **`backup-storage-redundancy` can't be changed:** an item is already protected. Delete the vault and start again.
-- **The vault can't be deleted, with items in soft-deleted state:** soft delete was still on when you stopped protection. Undelete the item in the portal (**Backup items > ... > Undelete**), turn soft delete off, then stop protection with delete data again.
+- **The vault can't be deleted, with items in soft-deleted state:** update the CLI (2.75 or later), or delete the vault from the portal. Both can delete a vault that holds only soft-deleted items.
 - **The backup job fails with an extension or connectivity error:** the VM agent or backup extension can't reach Azure. Check the VM is running and its VM agent is **Ready** (**Properties** in the portal), then retry `backup-now`.
 - **`date: invalid date`:** on macOS use `date -v+7d +%d-%m-%Y`; in Cloud Shell the command works as written.
