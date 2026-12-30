@@ -36,7 +36,8 @@ You need `rg-az900-labs`. In a personal free account you are an administrator of
 CLI fallback (Azure Cloud Shell, Bash), with your directory's domain in place of `<your-domain>`:
 
 ```bash
-az role assignment create --assignee "az900-reader@<your-domain>" --role Reader --resource-group rg-az900-labs
+az role assignment create --assignee "az900-reader@<your-domain>" --role Reader \
+  --scope "$(az group show --name rg-az900-labs --query id --output tsv)"
 ```
 
 ## Check the user's access
