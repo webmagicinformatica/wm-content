@@ -38,7 +38,7 @@ AI Studio's layout changes often. The steps describe each control by what it doe
 
 ## Run the same prompt on a larger model
 
-1. Keep the same prompt. In the model picker, choose a larger Gemini model, one described as the most capable or best for complex reasoning. Write down its name.
+1. Keep the same prompt. In the model picker, choose a larger Gemini model that you can use for free, one described as more capable or better for complex reasoning (for example **Gemini Helium**). Some of the largest models, such as Gemini Neon and Carbon, need a paid plan or API key: don't upgrade for this lab. Write down the model's name.
 2. Run the prompt again. If AI Studio asks whether to keep or rerun the earlier answer, rerun it, or start a new prompt and paste the same text.
 3. Record quality, speed and tokens in the same way.
 4. Compare. Typical results: the larger model may be a little more precise or insightful and may take longer; the fast model may be good enough for a simple summary. The input token count should be similar for both, because the prompt is the same.

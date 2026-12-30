@@ -27,18 +27,18 @@
 ## Compare low and high temperature
 
 1. Turn grounding **off** again for this part, so the search results don't affect the comparison.
-2. Find the **Temperature** slider in the run settings panel. Set it low, for example **0** or the lowest value offered.
+2. Google is retiring this setting: Gemini 3.5 and later models ignore it. In the model picker, choose an older model that still uses it, such as **Gemini 3.1 Flash-Lite** (due to shut down in May 2027). Then find the **Temperature** slider in the run settings panel. If there is none, that model doesn't use temperature; read this part and move on. Set it low, for example **0** or the lowest value offered.
 3. Ask: `Write a one-line slogan for a made-up reusable water bottle brand called AquaLoop.` Run it three times (start a new prompt each time, or use the rerun option).
 4. Write down the three slogans.
 5. Set temperature high, near the top of the range, and run the same prompt three more times. Write down those slogans.
-6. Compare. Low temperature usually gives very similar or identical slogans; high temperature gives more varied ones. Some newer models handle temperature differently, so your results may be less clear; note what you saw.
+6. Compare. Low temperature usually gives very similar or identical slogans; high temperature gives more varied ones. With newer models you get variety or consistency from the prompt instead (for example, ask for ten different ideas, or give a fixed format). The exam still expects you to know what temperature does.
 
 ## See the output length cut-off
 
 1. Open the advanced settings in the run settings panel and find **Output length** (also called maximum output tokens). Note its current value so you can restore it.
 2. Set it very low, for example **20**.
 3. Ask: `Explain in one paragraph why companies use grounding for gen AI assistants.`
-4. The answer should stop early, often mid-sentence. Some layouts also show a note that the response hit the token limit. If the reply is empty, the model may have used its output budget on thinking: choose a smaller, faster model or set the thinking budget low or off in the run settings, and try again.
+4. The answer should stop early, often mid-sentence. Some layouts also show a note that the response hit the token limit. If the reply is empty, the model may have used its output budget on thinking: set the thinking level to low in the run settings, or choose a smaller, faster model, and try again.
 5. Set the output length back to the value you noted.
 
 ## Choose settings for two use cases
