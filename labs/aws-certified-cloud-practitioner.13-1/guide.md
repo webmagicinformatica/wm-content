@@ -63,4 +63,4 @@ The console adds an access policy to the queue that lets this topic send message
 
 1. In **Amazon SNS**, choose **Subscriptions**, select both subscriptions for `clf-lab-alerts` (the email and the SQS queue), choose **Delete**, and confirm.
 2. Choose **Topics**, select `clf-lab-alerts`, choose **Delete**, type `delete me`, and confirm.
-3. In **Amazon SQS**, select `clf-lab-orders`, choose **Delete**, type `confirm`, and choose **Delete**.
+3. In **Amazon SQS**, select `clf-lab-orders`, choose **Delete**, type `delete`, and choose **Delete**.

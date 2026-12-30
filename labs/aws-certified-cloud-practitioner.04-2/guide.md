@@ -2,7 +2,7 @@
 
 **Goal:** store a plain setting and an encrypted value in AWS Systems Manager Parameter Store, store a database-style credential in AWS Secrets Manager, read each one back the way an application would, see who read them in AWS CloudTrail, and know when to use which service.
 
-**Where and cost:** your own AWS account, in AWS CloudShell and the AWS Management Console in your browser, Region US East (N. Virginia) `us-east-1`. About 20 minutes. Standard parameters in Parameter Store are free, and `SecureString` uses the free AWS managed key `aws/ssm`. Secrets Manager charges US$0.40 per secret per month, prorated by the hour, plus US$0.05 per 10,000 API calls; new secrets usually start with a 30-day free trial. If you delete the secret at the end, as this lab does, the cost is a fraction of a cent.
+**Where and cost:** your own AWS account, in AWS CloudShell and the AWS Management Console in your browser, Region US East (N. Virginia) `us-east-1`. About 20 minutes. Standard parameters in Parameter Store are free, and `SecureString` uses the free AWS managed key `aws/ssm`. Secrets Manager charges US$0.40 per secret per month, prorated by the hour, plus US$0.05 per 10,000 API calls; on an account with Free Tier credits, those credits pay for it. If you delete the secret at the end, as this lab does, the cost is a fraction of a cent.
 
 **Before you start:** sign in as your admin identity, check the Region is `us-east-1`, and open **AWS CloudShell**.
 
