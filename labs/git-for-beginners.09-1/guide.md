@@ -42,10 +42,10 @@ The ruleset blocks direct commits to `main`, so the workflow arrives through a p
        runs-on: ubuntu-latest
        steps:
          - name: Check out the code
-           uses: actions/checkout@v5
+           uses: actions/checkout@v6
 
          - name: Set up Node.js
-           uses: actions/setup-node@v5
+           uses: actions/setup-node@v6
            with:
              node-version: lts/*
 
