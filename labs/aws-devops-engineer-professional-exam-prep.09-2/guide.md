@@ -106,7 +106,7 @@ aws lambda update-function-configuration --function-name dop-r53-primary \
 for i in $(seq 1 8); do echo "$(date +%T) $(ask)"; sleep 30; done
 ```
 
-After the health check recovers, the answer returns to `192.0.2.10`. Failback is automatic here; for databases and other stateful tiers you usually want a controlled, manual failback instead (for example with Route 53 Application Recovery Controller routing controls).
+After the health check recovers, the answer returns to `192.0.2.10`. Failback is automatic here; for databases and other stateful tiers you usually want a controlled, manual failback instead (for example with Amazon Application Recovery Controller routing controls).
 
 ## Check your work
 
