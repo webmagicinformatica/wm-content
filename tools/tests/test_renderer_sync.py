@@ -169,6 +169,50 @@ class RendererSyncTest(unittest.TestCase):
         self.assertNotIn(lid, "\n".join(res.written))
         self.assertIn("a sample job in `jobs/_samples`", "\n".join(res.notes))
 
+    # -- labs (wm-lms LV-04) --------------------------------------------------------------------
+    def lab_setup(self):
+        """A temporary walkthrough script for the course's first lab; removed after the test."""
+        from tools.curriculum import core
+        key = rs.course_labs(library.load_course(SLUG))[0]
+        meta = core.read_json(core.lab_dir(key) / "meta.json")
+        p = core.lab_dir(key) / "video.json"
+        self.assertFalse(p.exists(), "the test lab already has a script: pick another")
+        sample = json.loads(Path(os.environ.get("RENDERER_DIR", "../wm-course-renderer"), "jobs", "_example",
+                                 "lab-01-5d1c2b7a-3e4f-4a6b-9c8d-0e1f2a3b4c5d.json").read_text()) \
+            if os.environ.get("RENDERER_DIR") else {"script": {"lines": [{"id": "a", "scene": "s", "text": "Hi."}]},
+                                                    "scene_plan": {"scenes": [{"id": "s", "template": "bullets"}]}}
+        body = {"kind": "lab", "lab_title": core.lab_video_title(meta["title"]), "script": sample["script"], "scene_plan": sample["scene_plan"]}
+        p.write_text(json.dumps(body))
+        self.addCleanup(p.unlink)
+        site_key = f"{SLUG}.lab-{core.short_lab_key(SLUG, key)}"
+        return key, site_key, str(uuid.uuid5(uuid.NAMESPACE_URL, site_key))
+
+    def test_a_lab_with_a_script_and_no_video_gets_its_lab_job(self):
+        key, site_key, lid = self.lab_setup()
+        ids = {**ids_for(self.keys), "labs": {site_key: lid}, "lab_videos": {site_key: {"video": False}}}
+        r, res = self.sync(ids)
+        self.assertEqual(res.labs, 1)
+        job = self.read(f"jobs/{SLUG}/lab-01-{lid}.json")
+        self.assertEqual((job["kind"], job["lab_id"], job["course_slug"]), ("lab", lid, SLUG))
+        self.assertNotIn("course_title", job)
+        self.assertNotIn("youtube", job)
+        self.assertFalse(job["lab_title"].startswith("Lab: "))
+        self.assertIn(f"jobs/{SLUG}/lab-01-{lid}.json", res.written)
+        self.assertTrue(rs.safe_path(f"jobs/{SLUG}/lab-01-{lid}.json"))
+        # a second run changes nothing
+        _, again = self.sync(ids)
+        self.assertEqual((again.labs, [w for w in again.written if "/lab-" in w]), (0, []))
+
+    def test_a_lab_that_has_its_video_or_no_flags_gets_nothing(self):
+        key, site_key, lid = self.lab_setup()
+        _, res = self.sync({**ids_for(self.keys), "labs": {site_key: lid}, "lab_videos": {site_key: {"video": True}}})
+        self.assertEqual(res.labs, 0)
+        self.assertEqual(res.lab_counts["lab has video"], 1)
+        _, res = self.sync({**ids_for(self.keys), "labs": {site_key: lid}})  # an older site: no lab_videos
+        self.assertEqual(res.labs, 0)
+        self.assertTrue(any("lab_videos" in n or "which labs have a video" in n for n in res.notes))
+        self.assertFalse(list((self.root / "jobs" / SLUG).glob("lab-*")))
+
     def test_publish_copies_only_job_files(self):
         ids = ids_for(self.keys)
         _, res = self.sync(ids)
@@ -365,7 +409,9 @@ class RendererSyncTest(unittest.TestCase):
         self.assertIn(f"lessons/{self.keys[0]}/video.json", names)
         self.assertIn(f"lessons/{self.keys[0]}/video.hi.json", names)
         self.assertIn(f"lessons/{self.keys[0]}/meta.json", names)
-        self.assertFalse([x for x in names if x.endswith(("lesson.md", "guide.md", "quiz.json")) or x.startswith(("labs/", "state/", "generator/"))])
+        self.assertFalse([x for x in names if x.endswith(("lesson.md", "guide.md", "guide.html", "quiz.json")) or x.startswith(("state/", "generator/"))])
+        # labs (LV-04): only their meta.json and walkthrough scripts, never the guides
+        self.assertFalse([x for x in names if x.startswith("labs/") and not x.endswith(("/meta.json", "/video.json", "/video.hi.json"))])
         self.assertFalse([x for x in names if x.startswith("lessons/azure-foundation.")])  # other courses' lessons
         # and the sync runs from it
         lib = self.tmp / "lib"
