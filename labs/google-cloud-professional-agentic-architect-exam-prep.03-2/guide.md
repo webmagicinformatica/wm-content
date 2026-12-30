@@ -7,8 +7,8 @@
 - **Where:** Cloud Shell in your lab project, using Gemini CLI. If you used Antigravity on your computer in the previous lab, you can use it here too. Put the same rule, skill and hook in the locations its current documentation gives.
 - **Time:** about 15 minutes.
 - **Cost:** nothing is created in your project.
-  - If you sign in to Gemini CLI with your Google account, the model calls use its free quota.
-  - If you set Gemini CLI to use Agent Platform (Vertex AI) in your project, the few model calls are billed. Check the current pricing page.
+  - Gemini CLI uses Gemini on Agent Platform (Vertex AI) in your project, as in the previous lab, so the few model calls are billed. Check the current pricing page.
+  - The free sign-in with a personal Google account ended on 18 June 2026. A Gemini Code Assist Standard or Enterprise licence still works.
 
 ## Before you start
 
@@ -105,8 +105,13 @@ If your Gemini CLI version names the hook events, the tool names or the setting 
 7. Start the agent from the project folder, with the virtual environment active so that `black` and `pip-audit` are on the path:
 
 ```bash
+export GOOGLE_GENAI_USE_VERTEXAI=true
+export GOOGLE_CLOUD_PROJECT=$(gcloud config get-value project)
+export GOOGLE_CLOUD_LOCATION=global
 cd ~/support-app && source .venv/bin/activate && gemini
 ```
+
+If it asks how to sign in, choose **Vertex AI**.
 
 8. If the agent asks whether to trust this folder, choose to trust it. Project settings and hooks may be ignored in untrusted folders.
 9. Type `/skills list` and check that `run-tests` appears. If the command is not recognised, check the current docs for how to turn on skills in your version.

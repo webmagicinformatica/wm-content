@@ -2,7 +2,7 @@
 
 **Goal:** Take an agent through its whole life with Agents CLI: scaffold it, run it, evaluate it and deploy it. You do some steps yourself (human mode) and hand one step to a coding agent that uses the Agents CLI skills (agent mode). At the end you deploy to Cloud Run, call the agent once and delete it.
 
-**Where and cost:** Cloud Shell in your lab project, with Gemini CLI, which comes installed in Cloud Shell. Allow about 30 minutes. Installing the CLI and its skills is free. Running and evaluating the agent makes a few dozen small Gemini calls. The deploy uses a short Cloud Build run, a container image in Artifact Registry and a Cloud Run service that scales to zero, so it costs nothing while idle and you delete it at the end. Free tiers and trial credits usually cover all of this. Check the Cloud Run, Cloud Build, Artifact Registry and Agent Platform pricing pages. Gemini CLI signed in with a personal Google account uses its own free quota; if you set it up to use your project instead, its calls bill to the project.
+**Where and cost:** Cloud Shell in your lab project, with Gemini CLI, which comes installed in Cloud Shell. Allow about 30 minutes. Installing the CLI and its skills is free. Running and evaluating the agent makes a few dozen small Gemini calls. The deploy uses a short Cloud Build run, a container image in Artifact Registry and a Cloud Run service that scales to zero, so it costs nothing while idle and you delete it at the end. Free tiers and trial credits usually cover all of this. Check the Cloud Run, Cloud Build, Artifact Registry and Agent Platform pricing pages. Gemini CLI uses Agent Platform in your project, so its model calls bill to the project too. Its free sign-in with a personal Google account ended on 18 June 2026.
 
 ## Before you start
 
@@ -127,11 +127,14 @@ Now a coding agent does the work. It reads the Agents CLI skills, edits the code
 1. From the project folder, start Gemini CLI:
 
    ```bash
+   export GOOGLE_GENAI_USE_VERTEXAI=true
+   export GOOGLE_CLOUD_PROJECT=$(gcloud config get-value project)
+   export GOOGLE_CLOUD_LOCATION=global
    cd ~/support-desk-cli
    gemini
    ```
 
-   If Gemini CLI asks how to sign in, choose to sign in with your Google account and follow the prompts. If it asks whether to trust this folder, answer yes for `support-desk-cli` only.
+   If Gemini CLI asks how to sign in, choose **Vertex AI**. If it asks whether to trust this folder, answer yes for `support-desk-cli` only.
 
 2. At the Gemini CLI prompt, list the skills it can load:
 
