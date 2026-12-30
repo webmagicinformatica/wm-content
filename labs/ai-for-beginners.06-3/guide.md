@@ -96,7 +96,6 @@ for text in INVOICES:
         contents=text,
         config=types.GenerateContentConfig(
             system_instruction=EXTRACT_RULES,
-            temperature=0,
             response_mime_type="application/json",
             response_schema=Invoice,
         ),

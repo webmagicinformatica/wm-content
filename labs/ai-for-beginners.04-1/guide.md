@@ -20,7 +20,7 @@ You will upload a long public report to an assistant, ask for a one-page brief f
 Use the World Health Organization's annual statistics report, **World health statistics**. WHO publishes a new edition each year as a free PDF of well over 50 pages, full of tables, charts and numbers, which makes it a good test.
 
 1. In a search engine, search for `World health statistics WHO report`.
-2. Open the result on the **who.int** website (the official WHO site) for the most recent edition, for example "World health statistics 2025: monitoring health for the SDGs". Check that the address starts with `https://www.who.int/`.
+2. Open the result on the **who.int** website (the official WHO site) for the most recent edition, for example "World health statistics 2026: monitoring health for the SDGs". Check that the address starts with `https://www.who.int/`.
 3. On the publication page, select **Download** (or the PDF link) and save the file.
 4. Open the PDF and note how many pages it has.
 
