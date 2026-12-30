@@ -88,7 +88,7 @@ Filters also support `in`, `greaterThan` and combinations with `andAll` and `orA
    ask("And how long would a replacement take to arrive by express?")
    ```
 
-2. Run `python3 kb_answer.py`. The first answer explains the warranty claim and cites the source that is `warranty.txt` in the list under it. The follow-up sends the earlier turns with the new question, so "a replacement" is understood in context, and the answer cites `shipping.txt`.
+2. Run `python3 kb_answer.py`. The first answer explains the warranty claim and cites a numbered source; the list under the answer shows that source is `warranty.txt`. The follow-up sends the earlier turns with the new question, so "a replacement" is understood in context, and the answer cites `shipping.txt`.
 
 Bedrock also has a RetrieveAndGenerate API that does retrieval, prompt and model call in one request and keeps a `sessionId` for follow-ups. It works only with customer-managed knowledge bases, not managed ones (those offer AgenticRetrieveStream). Retrieve plus your own Converse call works with both and gives you full control of the prompt.
 
