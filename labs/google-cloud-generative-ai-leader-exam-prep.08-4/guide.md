@@ -61,7 +61,7 @@ echo "$TEXT"
 
 ## Map it to the business
 
-In a contact centre, this chain runs on thousands of calls: speech to text, then entities and sentiment, then dashboards and alerts. The Customer Engagement Suite packages the same ideas (transcription, Agent Assist and conversation insights) as a product.
+In a contact centre, this chain runs on thousands of calls: speech to text, then entities and sentiment, then dashboards and alerts. Google packages the same ideas (transcription, Agent Assist and conversation insights) as a product: the Customer Engagement Suite, the name the exam guide uses, now sold as Gemini Enterprise for Customer Experience.
 
 ## Write three lines
 
