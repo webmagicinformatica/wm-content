@@ -65,13 +65,13 @@ jobs:
   buildx:
     runs-on: ubuntu-latest
     steps:
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
       - run: docker buildx version
 ```
 
 2. Select **Actions**. In the left list, select **Buildx check**, then select **Run workflow > Run workflow**. The **Run workflow** button appears because the file has a `workflow_dispatch` trigger and is on the default branch.
 3. Open the run. It fails almost at once, before any of your steps run.
-   - Open the **buildx** job. The error at the top of the log names `docker/setup-buildx-action@v3` and says the action is not allowed in your organization. The same message appears as an annotation on the run summary.
+   - Open the **buildx** job. The error at the top of the log names `docker/setup-buildx-action@v4` and says the action is not allowed in your organization. The same message appears as an annotation on the run summary.
    - Note that `docker/login-action@*` is on the list but `docker/setup-buildx-action` is not. A pattern matches one action, not every action from the same owner.
 4. Go back to **organization Settings > Actions > General**. In **Allow or block specified actions and reusable workflows**, change the value to:
 
@@ -84,7 +84,7 @@ docker/login-action@*, docker/setup-buildx-action@*
 
 **Check your work**
 
-- In `app-two`, the first **Buildx check** run failed with an error that `docker/setup-buildx-action@v3` is not allowed.
+- In `app-two`, the first **Buildx check** run failed with an error that `docker/setup-buildx-action@v4` is not allowed.
 - The later run passed after you added the action to the list, and printed the Buildx version.
 - CI in `app-one` is still green under the new policy.
 

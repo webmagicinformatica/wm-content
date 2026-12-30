@@ -35,7 +35,8 @@ Continue in your practice repository from **Lab: A read-only token with write ac
        runs-on: ubuntu-latest
        steps:
          - name: Print the issue title
-           run: echo "New issue: ${{ github.event.issue.title }}"
+           run: |
+             echo "New issue: ${{ github.event.issue.title }}"
    ```
 
 2. Open the **Issues** tab and click **New issue**. If GitHub shows a template chooser, pick the blank issue option.
@@ -68,7 +69,8 @@ Continue in your practice repository from **Lab: A read-only token with write ac
          - name: Print the issue title
            env:
              ISSUE_TITLE: ${{ github.event.issue.title }}
-           run: echo "New issue: $ISSUE_TITLE"
+           run: |
+             echo "New issue: $ISSUE_TITLE"
    ```
 
    Now the title reaches the shell as the value of an environment variable. The shell reads it as data and never runs it as part of the script.

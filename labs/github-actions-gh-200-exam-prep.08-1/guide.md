@@ -72,8 +72,8 @@ jobs:
     outputs:
       build-result: ${{ steps.build.outputs.result }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: ${{ inputs.node-version }}
       - name: Test
@@ -87,7 +87,7 @@ jobs:
 
 5. Open the **Actions** tab. You see no runs, which is expected. A workflow that only has `on: workflow_call` never starts by itself. It runs only when another workflow calls it.
 
-Note: `actions/checkout@v5` and `actions/setup-node@v5` are real major tags. A newer major tag may exist when you take this lab. You can check each action's Marketplace page, but `v5` still works for this lab.
+Note: `actions/checkout@v6` and `actions/setup-node@v6` are real major tags. A newer major tag may exist when you take this lab. You can check each action's Marketplace page, but `v5` still works for this lab.
 
 ## Part 2: Create two caller repositories
 
@@ -143,7 +143,8 @@ jobs:
     needs: ci
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Central workflow build result: ${{ needs.ci.outputs.build-result }}"
+      - run: |
+          echo "Central workflow build result: ${{ needs.ci.outputs.build-result }}"
 ```
 
 5. Open **Actions** in `app-one` and select the **CI** run.

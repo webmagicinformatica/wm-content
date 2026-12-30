@@ -28,7 +28,7 @@
 
 ## Reporting a vulnerability
 
-Please do not open a public issue. Open the repository's **Security** tab and
+Please do not open a public issue. Open the repository's **Security and quality** tab and
 select **Report a vulnerability** (private vulnerability reporting). Only the
 maintainers and you can see the report.
 
@@ -40,7 +40,7 @@ maintainers and you can see the report.
 ```
 
 3. Select **Commit changes**, keep **Commit directly to the `main` branch**, and select **Commit changes** again.
-4. Open the **Security** tab and select **Security policy** (or **Policy**). Your file is shown, and **Report a vulnerability** is available because private vulnerability reporting is on.
+4. Open the **Security and quality** tab and select **Security policy** (or **Policy**). Your file is shown, and **Report a vulnerability** is available because private vulnerability reporting is on.
 
 The response targets in the file are example values for this practice organization; a real organization chooses its own.
 
@@ -54,13 +54,13 @@ A `SECURITY.md` in a public repository named `.github` is used for every reposit
    - **Add a README file:** on
 2. Select **Create repository**.
 3. In `.github`, select **Add file > Create new file**. Name: `SECURITY.md`. Paste the same content as in step 1 and select **Commit changes** twice.
-4. Open `https://github.com/<org>/payments-api`, select the **Security** tab, then **Security policy**. The policy from `.github` is shown, because `payments-api` has no `SECURITY.md` of its own. It can take a minute to appear.
+4. Open `https://github.com/<org>/payments-api`, select the **Security and quality** tab, then **Security policy**. The policy from `.github` is shown, because `payments-api` has no `SECURITY.md` of its own. It can take a minute to appear.
 
 Keep the `.github` repository: later labs add organization-wide defaults to it.
 
 ## 3. Open a draft security advisory in payments-api
 
-1. In `payments-api`, select **Security > Advisories > New draft security advisory**.
+1. In `payments-api`, select **Security and quality > Advisories > New draft security advisory**.
 2. Fill in:
    - **Title:** `Practice advisory: outdated lodash dependency`
    - **CVE identifier:** leave the default; do **not** request a CVE.
@@ -78,7 +78,7 @@ Only repository admins, security managers, collaborators you add and a reporter 
 
 ## 4. Filter open alerts and write the plan
 
-1. Open `https://github.com/<org>` and select the **Security** tab (security overview). If your plan does not show it, open the **Security** tab of `org-handbook` instead.
+1. Open `https://github.com/<org>` and select the **Security and quality** tab (security overview). If your plan does not show it, open the **Security and quality** tab of `org-handbook` instead.
 2. Open the alerts view for **Dependabot**, then **Code scanning**. Use the filter bar to filter by **repository** and by **severity** (the bar suggests the qualifiers it supports). Note each open alert, its severity and its repository.
 3. In `org-handbook`, select **Add file > Create new file**. Name: `security/response-plan.md`. Write one line per open alert, naming the owner and the fix date, for example:
 
@@ -95,8 +95,8 @@ Replace the severities with the ones you saw, and each date with a real date tha
 
 ## Check your work
 
-- `.github` contains `SECURITY.md`, and `payments-api` shows it under **Security > Security policy**.
-- `payments-api` lists a **draft** advisory under **Security > Advisories**, not published and with no CVE requested.
+- `.github` contains `SECURITY.md`, and `payments-api` shows it under **Security and quality > Security policy**.
+- `payments-api` lists a **draft** advisory under **Security and quality > Advisories**, not published and with no CVE requested.
 - `org-handbook/security/response-plan.md` names an owner and a fix date for every open alert.
 
 ## Clean up

@@ -29,16 +29,16 @@ You cache npm's download folder, `~/.npm`, not `node_modules`, because `npm ci` 
     runs-on: ubuntu-latest
     steps:
       - name: Check out the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
 
       - name: Cache npm downloads
         id: npm-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.npm
           key: ${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json') }}
@@ -48,7 +48,8 @@ You cache npm's download folder, `~/.npm`, not `node_modules`, because `npm ci` 
       - name: Show cache result
         env:
           CACHE_HIT: ${{ steps.npm-cache.outputs.cache-hit }}
-        run: echo "Exact cache hit: ${CACHE_HIT:-false}"
+        run: |
+          echo "Exact cache hit: ${CACHE_HIT:-false}"
 
       - name: Install dependencies
         run: npm ci
@@ -60,7 +61,7 @@ You cache npm's download folder, `~/.npm`, not `node_modules`, because `npm ci` 
 
       - name: Upload the test report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-report
           path: test-report.txt

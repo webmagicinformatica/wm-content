@@ -2,7 +2,7 @@
 
 **Goal**
 
-You add a `SECURITY.md` security policy from the Security tab, then use the Security tab to see what each feature found. At the end you have a small table with the number of open alerts per feature and one example of each.
+You add a `SECURITY.md` security policy from the Security and quality tab, then use the Security and quality tab to see what each feature found. At the end you have a small table with the number of open alerts per feature and one example of each.
 
 **Where and cost**
 
@@ -14,9 +14,9 @@ You add a `SECURITY.md` security policy from the Security tab, then use the Secu
 
 Continue in your `ghas-lab` repository from **Lab: Fork the sample repository and turn on GHAS features**. The first **CodeQL** run should have finished, or be close to finishing, in the **Actions** tab.
 
-## Part 1: Add a SECURITY.md security policy from the Security tab
+## Part 1: Add a SECURITY.md security policy from the Security and quality tab
 
-1. Open the **Security** tab of `ghas-lab`.
+1. Open the **Security and quality** tab of `ghas-lab`.
 2. On the **Overview** page, find **Security policy** and select **Start setup**. GitHub opens the file editor with a new `SECURITY.md` file and a template.
 3. Replace the template with this text:
 
@@ -32,14 +32,14 @@ Continue in your `ghas-lab` repository from **Lab: Fork the sample repository an
 
    Please do not open a public issue for a security problem.
 
-   Report it privately instead: open the **Security** tab of this repository
+   Report it privately instead: open the **Security and quality** tab of this repository
    and select **Report a vulnerability**. You can expect a first reply
    within 5 working days.
    ```
 
 4. Select **Commit changes...**.
 5. In the dialog, set **Commit message** to `Add security policy`. Select **Commit directly to the `main` branch**, then select **Commit changes**.
-6. Go back to **Security** > **Overview**. **Security policy** now shows as enabled. If you select it, you see the policy you just wrote.
+6. Go back to **Security and quality** > **Overview**. **Security policy** now shows as enabled. If you select it, you see the policy you just wrote.
 
 The policy points to **Report a vulnerability**. You turn that private route on in a later lab.
 
@@ -47,7 +47,7 @@ The policy points to **Report a vulnerability**. You turn that private route on 
 
 Wait until the **CodeQL** run in the **Actions** tab shows a green check. Dependabot and secret scanning alerts usually appear within a few minutes of being enabled.
 
-1. Open the **Security** tab. The left sidebar lists one alert page per feature, usually under **Vulnerability alerts**: **Dependabot**, **Code scanning** and **Secret scanning**.
+1. Open the **Security and quality** tab. The left sidebar lists one alert page per feature, usually under **Vulnerability alerts**: **Dependabot**, **Code scanning** and **Secret scanning**.
 2. Select **Dependabot**. The filter box shows `is:open` by default. Note the number of open alerts. Open one alert and note:
    - the package name
    - its severity
@@ -91,7 +91,7 @@ You still add `SECURITY.md` through the web editor in Part 1, or you can commit 
 
 **Check your work**
 
-You are done when the **Security** tab of `ghas-lab` shows all of the following:
+You are done when the **Security and quality** tab of `ghas-lab` shows all of the following:
 
 - **Dependabot**: at least one open alert.
 - **Code scanning**: at least one open CodeQL alert, after a successful **CodeQL** run in the **Actions** tab.

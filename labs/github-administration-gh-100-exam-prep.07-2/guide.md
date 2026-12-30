@@ -60,9 +60,9 @@ CLI fallback in a Codespace on `payments-api`: create the two files with the con
 Dependabot scans the **default branch** only, so the package in your pull request does not raise an alert while it stays unmerged. `org-handbook` has no ruleset, so use it to see the alert.
 
 1. In `org-handbook`, create `lab-samples/package.json` and `lab-samples/orders.js` with the same content as above, and select **Commit directly to the `main` branch**.
-2. After a few minutes, open **Security > Dependabot**. Open the lodash alert and read the advisory, its **severity**, the affected versions and the **patched version**.
+2. After a few minutes, open **Security and quality > Dependabot**. Open the lodash alert and read the advisory, its **severity**, the affected versions and the **patched version**.
 3. Open **Pull requests**. Dependabot should open a security update pull request that raises lodash to the first fixed version (this can take a little longer than the alert). Read it, but do not merge it. If none appears, open the alert and look for the option to create a Dependabot security update.
-4. Open **Security > Code scanning**. The push to `main` brought JavaScript into the repository, so default setup analyses it and the SQL injection alert appears. Open **Tools** or the alert's details to see the CodeQL analysis.
+4. Open **Security and quality > Code scanning**. The push to `main` brought JavaScript into the repository, so default setup analyses it and the SQL injection alert appears. Open **Tools** or the alert's details to see the CodeQL analysis.
 5. Note the Dependabot dismissal reasons: a fix has already been started, no bandwidth to fix this, risk is tolerable, the alert is inaccurate, vulnerable code is not actually used.
 
 ## 4. Review push protection controls
@@ -82,7 +82,7 @@ Organization owners and security managers can act on all three.
 ## Check your work
 
 - The `payments-api` pull request shows the CodeQL check (or you know why it did not run there).
-- `org-handbook` **Security** shows at least one Dependabot alert and a CodeQL analysis with an SQL injection alert.
+- `org-handbook` **Security and quality** shows at least one Dependabot alert and a CodeQL analysis with an SQL injection alert.
 - You can name the dismissal reasons for Dependabot and code scanning alerts, who can dismiss each type, and where push protection bypass and the block-message link are set.
 
 ## Clean up

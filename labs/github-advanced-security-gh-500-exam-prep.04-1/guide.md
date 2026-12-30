@@ -13,7 +13,7 @@ Your sample repository depends on old, vulnerable packages, some of them only in
 **Before you start**
 
 1. You are signed in to GitHub and have your public fork of the course sample repository. You created it in **Lab: Fork the sample repository and turn on GHAS features**.
-2. In that fork, the **dependency graph** and **Dependabot alerts** are on, and the **Security** tab shows open Dependabot alerts.
+2. In that fork, the **dependency graph** and **Dependabot alerts** are on, and the **Security and quality** tab shows open Dependabot alerts.
 3. GitHub Actions is enabled in the fork. Open the **Actions** tab. If you see a message about workflows in a forked repository, select **I understand my workflows, go ahead and enable them**. Later labs in this section need it.
 4. Find where the manifests live. Open the **Code** tab and note:
    - the folder that holds the Node.js API's `package.json` and `package-lock.json`
@@ -27,7 +27,7 @@ Your sample repository depends on old, vulnerable packages, some of them only in
 
 1. Open your fork and select **Insights > Dependency graph**.
 2. Stay on the **Dependencies** tab. GitHub lists the packages it found in your manifests and lock files. Packages with a known vulnerability show a warning with their severity.
-3. Select the **Security** tab, then **Dependabot** in the left sidebar under **Vulnerability alerts**.
+3. Select the **Security and quality** tab, then **Dependabot** in the left sidebar under **Vulnerability alerts**.
 4. In the filter box, replace the text with `is:open relationship:transitive` and press Enter. The list now shows only packages your project uses indirectly, through another package.
 5. Open one of these alerts and note three things:
    - the package name

@@ -40,7 +40,8 @@ Continue in your fork from **Lab: A manual run with inputs and a nightly schedul
            env:
              CI_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
              CI_RUN_URL: ${{ github.event.workflow_run.html_url }}
-           run: echo "Lab CI finished with conclusion $CI_CONCLUSION. Run: $CI_RUN_URL"
+           run: |
+             echo "Lab CI finished with conclusion $CI_CONCLUSION. Run: $CI_RUN_URL"
    ```
 
    The `workflows` list must match the `name:` of the CI workflow exactly. `workflow_run` only fires for workflow files on the default branch.
