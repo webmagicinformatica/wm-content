@@ -6,8 +6,8 @@
 
 * Cloud Shell has no charge.
 * Listing APIs and buckets has no charge.
-* Gemini CLI has a free tier for personal Google accounts. Check the current limits in the Gemini CLI documentation.
-* If you set up Gemini CLI to use Vertex AI in your project, its model calls bill your project. Your budget alert from the start-here lab still applies.
+* You point Gemini CLI at Gemini on Agent Platform (Vertex AI) in your project, so its model calls bill your project, usually well under US$1 for this lab. Your budget alert from the start-here lab still applies.
+* Since 18 June 2026, Gemini CLI no longer accepts the free sign-in with a personal Google account. Organisations with a Gemini Code Assist Standard or Enterprise licence can still sign in with Google.
 
 **Before you start**
 
@@ -28,7 +28,16 @@
    ```
 
    You should see `Updated property [core/project].`
-4. Run `gemini`. Follow the sign-in prompt the first time, and choose to sign in with Google.
+4. Tell Gemini CLI to use your project, then run it:
+
+   ```bash
+   export GOOGLE_GENAI_USE_VERTEXAI=true
+   export GOOGLE_CLOUD_PROJECT=$(gcloud config get-value project)
+   export GOOGLE_CLOUD_LOCATION=global
+   gemini -m gemini-3.8-flash
+   ```
+
+   If it asks how to sign in, choose **Vertex AI**. The three `export` lines last for this Cloud Shell session, so run them again in a new session.
 5. Gemini CLI may ask whether you trust this folder. If it does, choose to trust it. In an untrusted folder, Gemini CLI ignores the project settings file you create next.
 6. Type `/quit` to exit for now.
 

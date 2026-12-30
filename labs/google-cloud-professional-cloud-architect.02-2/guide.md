@@ -51,7 +51,8 @@
    gcloud compute target-http-proxies create cdn-demo-proxy --url-map=cdn-demo-map
    gcloud compute addresses create cdn-demo-ip --global
    gcloud compute forwarding-rules create cdn-demo-rule --global \
-     --address=cdn-demo-ip --target-http-proxy=cdn-demo-proxy --ports=80
+     --address=cdn-demo-ip --target-http-proxy=cdn-demo-proxy --ports=80 \
+     --load-balancing-scheme=EXTERNAL_MANAGED
    export LB_IP=$(gcloud compute addresses describe cdn-demo-ip --global --format="value(address)")
    echo $LB_IP
    ```

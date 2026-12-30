@@ -84,7 +84,7 @@
 
 ## Review an AI suggestion
 
-7. Ask an assistant about your file. In Cloud Shell, if the Gemini CLI is available, run `gemini` and ask: `Explain main.tf and suggest one improvement.` Otherwise, open the **Gemini** panel in the console and paste the file with the same question.
+7. Ask an assistant about your file. Open the **Gemini** panel in the console, paste the file and ask: `Explain main.tf and suggest one improvement.` If you already use a coding agent in the terminal, such as Antigravity CLI (`agy`) or Gemini CLI, you can ask it instead; since June 2026 Gemini CLI no longer accepts the free sign-in with a personal Google account.
 8. Read the suggestion critically: does it match the provider's documentation, and would it change or recreate anything? If you want to try it, apply it only after `terraform plan` shows exactly the change you expect.
 
 ## Check your work
