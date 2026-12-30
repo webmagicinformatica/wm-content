@@ -105,23 +105,23 @@ On Autopilot you pay for what pods request, so every container should state its 
 
 ## Step 3: Add a Horizontal Pod Autoscaler
 
-1. Scale between 1 and 5 pods to keep average CPU near 50% of the request:
+1. Scale between 1 and 5 pods to keep average CPU near 20% of the request (a low target, because the sample app is very light):
 
    ```bash
-   kubectl autoscale deployment hello --cpu-percent=50 --min=1 --max=5
+   kubectl autoscale deployment hello --cpu-percent=20 --min=1 --max=5
    kubectl get hpa
    ```
 
-   The `TARGETS` column shows something like `cpu: 1%/50%` after a minute. Until metrics arrive it shows `<unknown>/50%`. If `kubectl` prints a deprecation warning about `--cpu-percent`, the autoscaler is still created; the warning names the newer flag.
+   The `TARGETS` column shows something like `cpu: 1%/20%` after a minute. Until metrics arrive it shows `<unknown>/20%`. If `kubectl` prints a deprecation warning about `--cpu-percent`, the autoscaler is still created; the warning names the newer flag.
 
-2. In a second Cloud Shell tab (select **+**), start a load generator inside the cluster:
+2. In a second Cloud Shell tab (select **+**), start a load generator with three pods inside the cluster:
 
    ```bash
-   kubectl run load --image=busybox:1.36 --restart=Never -- \
+   kubectl create deployment load --image=busybox:1.36 --replicas=3 -- \
      /bin/sh -c "while true; do wget -q -O- http://hello > /dev/null; done"
    ```
 
-   You see `pod/load created`.
+   You see `deployment.apps/load created`.
 
 3. Back in the first tab, watch the autoscaler react:
 
@@ -129,7 +129,7 @@ On Autopilot you pay for what pods request, so every container should state its 
    kubectl get hpa hello -w
    ```
 
-   Within a few minutes, CPU rises above 50% and `REPLICAS` climbs from 1 towards 5. Press Ctrl+C when it has grown.
+   Within a few minutes, CPU rises above 20% and `REPLICAS` climbs from 1 towards 5. Press Ctrl+C when it has grown.
 
 4. See what Autopilot did underneath:
 
@@ -143,7 +143,7 @@ On Autopilot you pay for what pods request, so every container should state its 
 5. Stop the load:
 
    ```bash
-   kubectl delete pod load
+   kubectl delete deployment load
    ```
 
    Over the next 5 to 10 minutes the autoscaler scales back down to 1 pod. You don't need to wait.
@@ -164,6 +164,7 @@ Delete the service first, so its load balancer is removed, then the cluster:
 
 ```bash
 kubectl delete -f hello.yaml
+kubectl delete deployment load --ignore-not-found
 kubectl delete hpa hello
 gcloud container clusters delete pca-autopilot --location=$REGION --quiet
 rm -f hello.yaml
