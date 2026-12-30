@@ -97,7 +97,7 @@ In the console, open **AWS DataSync**, **Tasks**, `saa-lab-reports`: the **Histo
 |---|---|
 | AWS DataSync | copy and sync files online, one-off or scheduled, from file servers, object storage or AWS storage |
 | AWS Transfer Family | give partners SFTP, FTPS or FTP access straight into S3 or EFS |
-| AWS Snowball Edge | move very large data sets offline when the network is too slow |
+| AWS Snowball Edge | move very large data sets offline when the network is too slow (existing customers only; no longer offered to new customers) |
 | AWS Storage Gateway | keep using local file, volume or tape protocols with storage in AWS |
 
 ## Check your work
