@@ -10,7 +10,7 @@
 
 **The system you are handing over.**
 
-- HelpDesk Cloud sends a signed webhook for each new ticket; polling every 5 minutes is the fallback.
+- HelpDesk Cloud sends a signed webhook for each new ticket; polling every 15 minutes is the fallback.
 - The assistant service (run by Aster AI in the cloud region Saffron chose) classifies the ticket, calls `get_ticket` and `get_shipment_status`, and writes a draft with `draft_reply`. Agents approve every draft.
 - TrackOne is read with an OAuth 2.0 client (scope `shipments.read`). Status codes are normalised (case and separators) and a status-mapping table turns them into reply wording.
 - Logs keep ticket ids, tool calls and outcomes, with customer details masked, for 30 days.
