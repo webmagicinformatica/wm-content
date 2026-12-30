@@ -145,10 +145,10 @@ The central repository holds the test-and-build logic once. The trigger `on: wor
          artifact-name: ${{ steps.artifact.outputs.name }}
        steps:
          - name: Check out the calling repository
-           uses: actions/checkout@v5
+           uses: actions/checkout@v6
 
          - name: Set up Node.js
-           uses: actions/setup-node@v5
+           uses: actions/setup-node@v6
            with:
              node-version: ${{ inputs.node-version }}
 
@@ -169,7 +169,7 @@ The central repository holds the test-and-build logic once. The trigger `on: wor
            run: echo "name=${REPO_NAME}-node${NODE_VERSION}-build" >> "$GITHUB_OUTPUT"
 
          - name: Upload the build
-           uses: actions/upload-artifact@v5
+           uses: actions/upload-artifact@v7
            with:
              name: ${{ steps.artifact.outputs.name }}
              path: dist/
@@ -187,7 +187,7 @@ Some details to notice before you go on:
 - **Caller context.** Inside a reusable workflow, the `github` context belongs to the caller. So `actions/checkout` checks out the calling repository, and `github.event.repository.name` is the caller's name. Each repository therefore gets its own artifact name.
 - **Safe values in shell.** The repository name and the input reach the shell through `env:`, not `${{ }}` inside `run:`. This is the same pattern you use against script injection.
 - **Visibility.** The repository is public, so any repository can call this workflow. A private central repository needs an access setting first (**Settings > Actions > General > Access**). Check the current documentation for what your plan allows.
-- **Action versions.** The `@v5` tags are real major-version tags. If an action's README shows a newer major version, you can use that instead, and the steps stay the same. You'll replace these tags with SHAs in a later lab.
+- **Action versions.** The `@v6` and `@v7` tags are real major-version tags. If an action's README shows a newer major version, you can use that instead, and the steps stay the same. You'll replace these tags with SHAs in a later lab.
 
 This repository shows no runs of its own. A workflow with only `workflow_call` runs when another workflow calls it.
 

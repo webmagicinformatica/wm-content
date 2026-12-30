@@ -41,7 +41,7 @@ You now have `<your-username>/octo-app`. Do the rest of the lab in this fork, no
 2. In the **Search workflows** box, type `Node.js`.
 3. Find the card named **Node.js** from GitHub Actions. Its description says it builds and tests a Node.js project with npm. Select **Configure**.
 4. GitHub opens the web editor with a new file at `.github/workflows/node.js.yml`. Leave the file name as it is. Every workflow file must live in the `.github/workflows/` folder.
-5. Read each line before you commit. When you hover over a key, the editor shows schema hints. Your template should look much like this, though the version numbers in it may be newer:
+5. GitHub's template can list different Node.js versions and older action versions (for example `18.x` and `@v4`). Replace the whole file with the YAML below, so your run matches this lab. Then read each line before you commit. When you hover over a key, the editor shows schema hints.
 
    ```yaml
    name: Node.js CI
@@ -61,9 +61,9 @@ You now have `<your-username>/octo-app`. Do the rest of the lab in this fork, no
            node-version: [20.x, 22.x, 24.x]
 
        steps:
-       - uses: actions/checkout@v5
+       - uses: actions/checkout@v6
        - name: Use Node.js ${{ matrix.node-version }}
-         uses: actions/setup-node@v5
+         uses: actions/setup-node@v6
          with:
            node-version: ${{ matrix.node-version }}
            cache: 'npm'
@@ -91,7 +91,7 @@ You now have `<your-username>/octo-app`. Do the rest of the lab in this fork, no
 7. In the dialog, set **Commit message:** `Add Node.js CI workflow` and select **Commit directly to the `main` branch**.
 8. Select **Commit changes**.
 
-**Fallback.** If your template looks very different, or you can't find the card, create the file yourself. On the **Code** tab, select **Add file > Create new file**. Name it `.github/workflows/node.js.yml`, paste the YAML above, and commit it to `main` as in steps 6 to 8.
+**Fallback.** If you can't find the card, create the file yourself. On the **Code** tab, select **Add file > Create new file**. Name it `.github/workflows/node.js.yml`, paste the YAML above, and commit it to `main` as in steps 6 to 8.
 
 ## Step 4: Read your first run
 

@@ -16,10 +16,10 @@ Continue in your fork from **Lab: Narrow an over-wide matrix and fix a missing p
 
 ## Step 1: Check whether the cache ever helps
 
-1. Open the latest run and select one `test` job. Expand the `actions/cache` step (shown as **Run actions/cache@v4**).
+1. Open the latest run and select one `test` job. Expand the `actions/cache` step (shown as **Run actions/cache@v6**).
 2. Read the result. The log says `Cache not found for input keys:` followed by a key that ends in a long commit SHA.
 3. Open the previous run and look at the same step. The key ends in a different SHA, and again no cache is found.
-4. Near the end of the job, expand **Post Run actions/cache@v4**. A cache is saved under the SHA key every time. One `test` job may log a warning that another job is already creating this cache. That warning is harmless.
+4. Near the end of the job, expand **Post Run actions/cache@v6**. A cache is saved under the SHA key every time. One `test` job may log a warning that another job is already creating this cache. That warning is harmless.
 
 **What you should find:** the key changes on every commit, so a cache saved by one run can never match the next. Every run downloads all its dependencies again.
 
@@ -28,7 +28,7 @@ Don't use a re-run to judge a cache. A re-run uses the same commit SHA, so it fi
 5. Edit `fix-me.yml` and replace the cache step with a key that changes only when the lock file changes, plus a fallback prefix:
 
     ```yaml
-          - uses: actions/cache@v4
+          - uses: actions/cache@v6
             with:
               path: ~/.npm
               key: ${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json') }}
@@ -64,7 +64,8 @@ The `build` job prints the commit message. Commit messages are written by whoeve
           - name: Show what is being built
             env:
               COMMIT_MSG: ${{ github.event.head_commit.message }}
-            run: echo "Building commit: $COMMIT_MSG"
+            run: |
+              echo "Building commit: $COMMIT_MSG"
     ```
 
 7. Commit with this exact message, so that the same test runs again:
@@ -116,8 +117,8 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - run: npm ci
@@ -132,11 +133,11 @@ jobs:
         os: [ubuntu-latest]
         node: [20, 22, 24]
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: ${{ matrix.node }}
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.npm
           key: ${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json') }}
@@ -149,12 +150,13 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
       - name: Show what is being built
         env:
           COMMIT_MSG: ${{ github.event.head_commit.message }}
-        run: echo "Building commit: $COMMIT_MSG"
-      - uses: actions/setup-node@v5
+        run: |
+          echo "Building commit: $COMMIT_MSG"
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - run: npm ci
