@@ -1,6 +1,6 @@
-<p><strong>Where / cost:</strong> the Azure portal and Cloud Shell (Bash). About 20 minutes, most of it the design review. Nothing new is created, and at the end everything is deleted.</p>
-<p><strong>Continue from</strong> Capstone lab, part 2: you need <code>rg-azlab-capstone</code> with the running <code>shopkart-web</code> app.</p>
-<p><strong>Goal:</strong> prove what you built with a fleet query and a last live check, review the design against the five pillars, then delete everything and show that nothing is left.</p>
+<p><strong>Where / cost:</strong> the Azure portal and Cloud Shell (Bash). About 20 minutes, most of it the design review. A second B1 instance for a few minutes costs well under a rupee, and at the end everything is deleted.</p>
+<p><strong>Continue from</strong> Capstone lab, part 2: you need <code>rg-azlab-capstone</code> with the running web app <code>app-shopkart-&lt;tag&gt;</code>.</p>
+<p><strong>Goal:</strong> prove what you built with a fleet query and a live check on two instances, review the design against the five pillars, then delete everything and show that nothing is left.</p>
 <h2>1. Inspect the fleet</h2>
 <p>In the portal search bar, type <strong>Resource Graph Explorer</strong> and open it. Run:</p>
 <pre><code class="language-kusto">resources
@@ -10,32 +10,40 @@
 <pre><code class="language-bash">PID=$(az identity show -g rg-azlab-capstone -n id-shopkart-web --query principalId -o tsv)
 az role assignment list --assignee $PID --all --query "[].{role:roleDefinitionName, scope:scope}" -o table
 </code></pre>
-<p><strong>What you should see:</strong> every ShopKart resource (the storage account, the key vault, the identity, the registry, the workspace, the environment and the app), all in Central India with env dev; then exactly four roles for the identity: reader on <code>product-images</code>, contributor on <code>orders</code>, secrets user on <code>order-signing-key</code> and AcrPull on the registry.</p>
-<h2>2. A last live check: scale from zero</h2>
-<pre><code class="language-bash">URL=https://$(az containerapp show -n shopkart-web -g rg-azlab-capstone --query properties.configuration.ingress.fqdn -o tsv)
-az containerapp replica list -n shopkart-web -g rg-azlab-capstone --query "length(@)"
-time curl -s $URL/healthz; echo
-az containerapp replica list -n shopkart-web -g rg-azlab-capstone --query "length(@)"
+<p><strong>What you should see:</strong> every ShopKart resource (the storage account, the key vault, the identity, the App Service plan and the web app), all in Central India (the plan and the app in South India if you used that fallback) with env dev; then exactly three roles for the identity: reader on <code>product-images</code>, contributor on <code>orders</code> and secrets user on <code>order-signing-key</code>.</p>
+<h2>2. A live check on two instances</h2>
+<p>First save the app's address, so the clean-up proof can use it even if Cloud Shell restarts:</p>
+<pre><code class="language-bash">APP=$(az webapp list -g rg-azlab-capstone --query "[0].name" -o tsv)
+URL=https://$(az webapp show -g rg-azlab-capstone -n $APP --query defaultHostName -o tsv)
+echo "export URL=$URL" &gt;&gt; ~/.bashrc; echo $URL
 </code></pre>
-<p><strong>What you should see:</strong> <code>0</code> replicas if the app has been idle for a while; the health check answering <code>"status":"ok"</code> after a few seconds (a replica starting); then <code>1</code>. Open the address in your browser once more and place one order: the shop still works end to end.</p>
+<p>On the free F1 plan, stop here and go to step 3: it has one instance only. On B1, add a second instance:</p>
+<pre><code class="language-bash">az appservice plan update -g rg-azlab-capstone -n plan-shopkart --number-of-workers 2 --query sku.capacity
+sleep 60
+for i in 1 2 3 4 5 6 7 8; do curl -s -m 30 $URL/healthz | python3 -c "import json,sys; print(json.load(sys.stdin).get('instance','?'))" 2&gt;/dev/null || echo starting; done
+</code></pre>
+<p><strong>What you should see:</strong> <code>2</code>, then two different instance ids among the eight answers (if you see only one, or <code>starting</code>, the new instance is still starting: run the loop again). Now open the address in your browser and place one order. Either instance can answer, and both read the catalogue and write orders in the same Blob containers: that is why ShopKart keeps nothing on its own machine, and why it can scale out at all. Then go back to one instance:</p>
+<pre><code class="language-bash">az appservice plan update -g rg-azlab-capstone -n plan-shopkart --number-of-workers 1 --query sku.capacity
+</code></pre>
 <h2>3. Design review: three ways and five pillars</h2>
 <p>Open an editor with <code>code review.md</code> and write short answers. This is the part an architect is paid for.</p>
-<ul><li><strong>Way one, VMs:</strong> using the Compute and Networking labs, how would you build ShopKart on a zone-spread scale set behind a Standard load balancer, with NAT Gateway and no public IPs on the VMs? What would you now patch yourself?</li><li><strong>Way three, Functions:</strong> which parts of ShopKart (picture thumbnails, order processing, a nightly sales summary) move to Functions with Event Grid and Service Bus, and which stay on Container Apps? Why?</li><li><strong>Reliability:</strong> what happens if a zone fails? What are your RPO and RTO for orders, and which setting of the storage account delivers them?</li><li><strong>Security:</strong> who can read <code>orders</code>, and how? Anyone can place an order without signing in, as often as they like: what would stop someone filling <code>orders</code> (sign-in, rate limits, a WAF)? What would you change before real customers' details went into an order?</li><li><strong>Cost:</strong> what does this cost per month at low traffic, and what idles to zero?</li><li><strong>Operational excellence:</strong> how do you roll back a bad release (revisions), and which alert wakes the on-call engineer (hint: <code>/healthz</code>)?</li><li><strong>Performance efficiency:</strong> where would a cache or Front Door help most?</li></ul>
+<ul><li><strong>Way one, VMs:</strong> using the Compute and Networking labs, how would you build ShopKart on a zone-spread scale set behind a Standard load balancer, with NAT Gateway and no public IPs on the VMs? What would you now patch yourself?</li><li><strong>Way two, Container Apps:</strong> what would change if ShopKart ran as a container (an image, a registry, revisions, scale to zero)? When is that worth it over App Service?</li><li><strong>Way three, Functions:</strong> which parts of ShopKart (picture thumbnails, order processing, a nightly sales summary) move to Functions with Event Grid and Service Bus, and which stay on App Service? Why?</li><li><strong>Reliability:</strong> what happens if a zone fails? What are your RPO and RTO for orders, and which setting of the storage account delivers them?</li><li><strong>Security:</strong> who can read <code>orders</code>, and how? Anyone can place an order without signing in, as often as they like: what would stop someone filling <code>orders</code> (sign-in, rate limits, a WAF)? What would you change before real customers' details went into an order?</li><li><strong>Cost:</strong> what does this cost per month at low traffic? Nothing here idles to zero: what would?</li><li><strong>Operational excellence:</strong> how do you roll back a bad release (a deployment slot swap, or the previous zip), and which alert wakes the on-call engineer (hint: <code>/healthz</code>)?</li><li><strong>Performance efficiency:</strong> where would a cache or Front Door help most?</li></ul>
 <h2>4. Check your work</h2>
-<p>The fleet query lists every ShopKart resource, the identity has exactly four roles, the app answered from zero replicas, and <code>review.md</code> has an answer under each of the seven points. Copy it somewhere outside Cloud Shell if you want to keep it.</p>
+<p>The fleet query lists every ShopKart resource, the identity has exactly three roles, two instances answered, and <code>review.md</code> has an answer under each of the eight points. Copy it somewhere outside Cloud Shell if you want to keep it.</p>
 <h2>5. Clean up, and show that nothing is left</h2>
-<p>Delete the group, then purge the vault (soft delete keeps it, and its name, for 7 days otherwise). The environment takes a while to delete, so wait for the group to be gone before you purge.</p>
-<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <code>rg-azlab-capstone</code>.</li><li>Select <strong>Delete resource group</strong> in the top bar.</li><li>Type <code>rg-azlab-capstone</code> in the confirmation box, then select <strong>Delete</strong> (and <strong>Delete</strong> again if a second confirmation appears).</li><li>Watch the bell icon (<strong>Notifications</strong>) until it says the resource group was deleted.</li></ol>
-<p>Or the same in Cloud Shell, which also works if your portal session timed out:</p>
-<pre><code class="language-bash">az group delete --name rg-azlab-capstone --yes --no-wait
-az group wait --name rg-azlab-capstone --deleted
+<p>Two steps, both required: delete the group, then purge the vault (soft delete keeps it, and its name, for 7 days otherwise).</p>
+<p><strong>Delete the group</strong> in the portal:</p>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <code>rg-azlab-capstone</code>.</li><li>Select <strong>Delete resource group</strong> in the top bar.</li><li>Type <code>rg-azlab-capstone</code> in the confirmation box, then select <strong>Delete</strong> (and <strong>Delete</strong> again if a second confirmation appears).</li></ol>
+<p>Or in Cloud Shell: <code>az group delete --name rg-azlab-capstone --yes --no-wait</code>.</p>
+<p><strong>Then purge the vault</strong> in Cloud Shell, whichever way you deleted the group. The first line waits until the group is gone:</p>
+<pre><code class="language-bash">az group wait --name rg-azlab-capstone --deleted
 for v in $(az keyvault list-deleted --query "[?starts_with(name,'kv-shopkart-')].name" -o tsv); do az keyvault purge -n $v; done
 </code></pre>
-<p>Now prove it (if Cloud Shell restarted, set <code>URL</code> again first: <code>echo $URL</code> must print the app's address, or the first check proves nothing):</p>
-<pre><code class="language-bash">echo $URL
+<p>Now prove it. <code>echo $URL</code> must print the app's address (step 2 saved it), or the first check proves nothing:</p>
+<pre><code class="language-bash">source ~/.bashrc; echo $URL
 curl -s -m 10 -o /dev/null -w "%{http_code}\n" $URL/healthz
 az group list --query "[?starts_with(name, 'rg-azlab')].name" -o tsv
 az keyvault list-deleted --query "[?starts_with(name,'kv-shopkart-')].name" -o tsv
-rm -rf ~/shopkart-seed ~/shopkart
+sed -i '/^export URL=https:..app-shopkart/d' ~/.bashrc; rm -rf ~/shopkart-seed ~/shopkart ~/shopkart.zip
 </code></pre>
-<p><strong>What you should see:</strong> the app's address no longer answers (<code>000</code> or <code>404</code>), and the two lists print nothing. If a group is listed, delete it too. What is left by design: the Cloud Shell storage resource group if you chose storage (a few rupees a month), NetworkWatcherRG (free, created automatically with your first network), and the azlab-monthly budget. You can delete them once the course is done.</p>
+<p><strong>What you should see:</strong> the app's address, then <code>404</code> or <code>000</code> (the app no longer answers), and the two lists print nothing. If a group is listed, delete it too. What is left by design: the Cloud Shell storage resource group if you chose storage (a few rupees a month), NetworkWatcherRG (free, created automatically with your first network), and the azlab-monthly budget. You can delete them once the course is done.</p>

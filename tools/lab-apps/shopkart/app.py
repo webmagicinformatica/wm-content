@@ -1,6 +1,6 @@
 """ShopKart: a small shop for the Azure capstone. Products and images come from private Blob storage, orders are
 written to Blob, and each order receipt is signed with a secret from Key Vault. No password or key is in the code:
-the app signs in to Storage as the managed identity, and Container Apps puts the Key Vault secret in an env var."""
+the app signs in to Storage as the managed identity, and App Service puts the Key Vault secret in an app setting."""
 import hashlib, hmac, json, logging, os, uuid
 from datetime import datetime, timezone
 
@@ -16,6 +16,7 @@ app = Flask(__name__)
 
 STORAGE_URL = os.environ["STORAGE_URL"]                # https://<account>.blob.core.windows.net
 SIGNING_KEY = os.environ.get("ORDER_SIGNING_KEY", "")  # from Key Vault, through the identity
+INSTANCE = (os.environ.get("WEBSITE_INSTANCE_ID") or os.environ.get("HOSTNAME") or "local")[:12]  # which instance answered
 CLIENT_ID = os.environ.get("AZURE_CLIENT_ID")          # which managed identity to use
 if os.environ.get("LOCAL_STORAGE_CONNECTION"):         # local testing only (Azurite)
     blobs = BlobServiceClient.from_connection_string(os.environ["LOCAL_STORAGE_CONNECTION"])
@@ -40,9 +41,12 @@ def healthz():
         storage = f"ok: {count} products read as identity {CLIENT_ID or 'local'}"
     except Exception as e:  # shown so a missing role is easy to spot
         storage = f"error: {type(e).__name__}"
-    secret = "loaded from Key Vault (value not shown)" if SIGNING_KEY else "missing"
-    ok = storage.startswith("ok") and bool(SIGNING_KEY)
-    return jsonify(status="ok" if ok else "error", storage=storage, signing_key=secret), 200 if ok else 500
+    if SIGNING_KEY.startswith("@Microsoft.KeyVault("):  # App Service could not resolve the reference
+        secret = "Key Vault reference not resolved (check the identity's role and keyVaultReferenceIdentity)"
+    else:
+        secret = "loaded from Key Vault (value not shown)" if SIGNING_KEY else "missing"
+    ok = storage.startswith("ok") and secret.startswith("loaded")
+    return jsonify(status="ok" if ok else "error", storage=storage, signing_key=secret, instance=INSTANCE), 200 if ok else 500
 
 
 @app.get("/api/products")
