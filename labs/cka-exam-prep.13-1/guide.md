@@ -127,7 +127,7 @@ You see the start of the nginx welcome page. You'll use `client` to test DNS and
    sudo grep etcd-servers /etc/kubernetes/manifests/kube-apiserver.yaml
    ```
 
-   The logs show failed connections to `127.0.0.1:2380`, and the manifest shows the wrong port. Compare with etcd's own `--listen-client-urls` in `etcd.yaml`.
+   The logs show that it can't connect to etcd (failed connections to `127.0.0.1:2380`, or `etcd grpc connection not ready`), and the manifest shows the wrong port. Compare with etcd's own `--listen-client-urls` in `etcd.yaml`.
 
 4. **Fix and prove.**
 
@@ -168,6 +168,7 @@ You see the start of the nginx welcome page. You'll use `client` to test DNS and
    ```bash
    kubectl -n kube-system scale deployment coredns --replicas=2
    kubectl -n kube-system rollout status deployment coredns
+   sleep 10
    kubectl exec client -- nslookup kubernetes.default.svc.cluster.local
    ```
 
