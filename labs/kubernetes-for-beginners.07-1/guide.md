@@ -263,7 +263,7 @@ Continue from the previous lab: the Tasklist app runs in `tasklist` with the API
    ```bash
    kubectl patch node lab-worker --subresource=status --type=json \
      -p '[{"op":"add","path":"/status/capacity/example.com~1slot","value":"2"}]'
-   sleep 10
+   until kubectl get node lab-worker -o jsonpath='{.status.allocatable}' | grep -q example.com/slot; do sleep 2; done
    kubectl get node lab-worker -o jsonpath='{.status.allocatable}'; echo
    ```
 

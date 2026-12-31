@@ -76,7 +76,7 @@ kubectl wait --for=condition=Ready nodes --all --timeout=180s
 
    ```bash
    kubectl api-resources | head -30
-   kubectl api-resources --namespaced=false | head -15
+   kubectl api-resources --namespaced=false
    ```
 
    Find the short names for pods (`po`), services (`svc`), deployments (`deploy`), configmaps (`cm`) and namespaces (`ns`). The second command lists cluster-scoped kinds such as `nodes`, `namespaces`, `persistentvolumes` and `storageclasses`. Write the five short names in a notes file: `mkdir -p notes` and then edit `notes/kubectl.md` in the editor.
