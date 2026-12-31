@@ -21,16 +21,16 @@
 
 ## Step 2: Add the four fields
 
-Under **Form Elements**, add one element for each field below. For every field, fill in **Field Label** (what people see) and **Field Name** (the key used in the data). If your version has no separate Field Name box, the label is used as the key.
+Under **Form Elements**, add one element for each field below. For every field, fill in **Label** (what people see) and **Custom Field Name** (the key used in the data). Older n8n versions call these **Field Label** and **Field Name**. If your version has no separate name box, the label is used as the key.
 
-| Field Label | Field Name | Element Type | Required Field |
+| Label | Custom Field Name | Element Type | Required Field |
 |---|---|---|---|
-| Name | `name` | Text | on |
+| Name | `name` | Text Input | on |
 | Email | `email` | Email | on |
 | Topic | `topic` | Dropdown | off |
 | Message | `message` | Textarea | on |
 
-For **Topic**, select **Add Field Option** three times and enter `Billing`, `Technical` and `Other`. Leave **Multiple Choice** off, so a person picks one topic.
+For **Topic**, select **Add Field Option** three times and enter `Billing`, `Technical` and `Other`. A dropdown lets a person pick one topic.
 
 ## Step 3: Rename the node
 
@@ -61,7 +61,7 @@ In the `Form` node's output panel, switch between the views:
 - **JSON:** the same values as field names and values in curly brackets.
 - **Schema:** the field names and their types.
 
-Check that the keys are in lower case, exactly as you typed them in **Field Name**. If you see `Name` with a capital letter instead, open the node and fix the Field Name.
+Check that the keys are in lower case, exactly as you typed them in **Custom Field Name**. If you see `Name` with a capital letter instead, open the node and fix the Custom Field Name.
 
 ## Step 6: Pin the output
 

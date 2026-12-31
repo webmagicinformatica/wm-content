@@ -13,7 +13,7 @@
 
 1. Open `Request desk`. Hover over the connection between the **Information Extractor** and `Save request`, and delete it.
 2. Choose the **+** on the Information Extractor's output and add a **Text Classifier**.
-3. Set **Input Prompt** to the message from your cleaning step. The Information Extractor's output holds only the extracted fields, so point back to `Clean fields` by its name:
+3. Set **Text to Classify** to the message from your cleaning step. The Information Extractor's output holds only the extracted fields, so point back to `Clean fields` by its name:
 
    ```
    {{ $('Clean fields').item.json.message }}

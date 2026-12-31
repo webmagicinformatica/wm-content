@@ -10,7 +10,7 @@
 
 1. In your project, create a new workflow and name it `Desk assistant`.
 2. Add the first step: search for **Chat Trigger** and add it. Leave **Make Chat Publicly Available** turned off. You will test in the editor.
-3. Click **+** after the Chat Trigger and add an **AI Agent** node. Leave **Prompt** set to **Connected Chat Trigger Node**.
+3. Click **+** after the Chat Trigger and add an **AI Agent** node. Leave **Source for Prompt (User Message)** set to **Connected Chat Trigger Node**.
 4. On the agent's **Chat Model** connector, add the chat model you used before (for example **Google Gemini Chat Model**), select your credential and pick a small, fast model.
 
 ## Step 2: Write the system message
