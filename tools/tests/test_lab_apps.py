@@ -15,12 +15,13 @@ def blocks(n: int) -> list[str]:
 
 
 class ShopKartGuides(unittest.TestCase):
-    def test_part_2_writes_the_files_the_image_is_built_from(self):
+    def test_part_2_writes_the_files_it_deploys(self):
         shown = "\n".join(blocks(2))
-        for name in ("app.py", "Dockerfile", "requirements.txt"):
+        for name in ("app.py", "requirements.txt"):
             heredoc = f"cat > {name} <<'EOF'\n" + (APP / name).read_text(encoding="utf-8") + "EOF"
             self.assertIn(heredoc, shown, f"{name} differs from the guide")
-        self.assertIn("az acr build", shown)
+        self.assertIn("az webapp deploy", shown)
+        self.assertNotIn("az acr", shown)  # no registry: free-credit subscriptions pause registry builds
 
     def test_part_1_makes_the_seed_catalogue(self):
         seed = next(b for b in blocks(1) if "shopkart-seed" in b and "products.json" in b)
@@ -30,10 +31,10 @@ class ShopKartGuides(unittest.TestCase):
             fill = re.search(r'fill="(#[0-9a-f]{6})"', svg)[1]
             self.assertIn(f'"{name} {fill} ', seed)
 
-    def test_the_image_and_the_names_are_the_same_in_every_part(self):
+    def test_the_names_are_the_same_in_every_part(self):
         text = "\n".join("\n".join(blocks(n)) for n in (1, 2, 3))
-        self.assertIn("$ACR.azurecr.io/shopkart:1", text)
-        for name in ("rg-azlab-capstone", "id-shopkart-web", "order-signing-key", "shopkart-web", "law-shopkart", "AcrPull"):
+        for name in ("rg-azlab-capstone", "id-shopkart-web", "order-signing-key", "app-shopkart-$TAG", "plan-shopkart",
+                     "keyVaultReferenceIdentity", "@Microsoft.KeyVault(SecretUri=$SECRET)"):
             self.assertIn(name, text)
 
 

@@ -1,20 +1,16 @@
-<p><strong>Where / cost:</strong> Cloud Shell (Bash) and the Azure portal, plus your browser. About 25 minutes. The Basic container registry costs about ₹15 a day (deleted in part 3); Container Apps Consumption scales to zero when idle and its free monthly grant covers a lab like this; the Log Analytics workspace bills only for the few MB of logs. Expect under ₹40 if you finish part 3 the same day.</p>
+<p><strong>Where / cost:</strong> Cloud Shell (Bash) and the Azure portal, plus your browser. About 25 minutes. The Basic B1 App Service plan bills about ₹1.7 an hour while it exists, idle or not; storage and Key Vault cost paise. Expect under ₹15 if you finish part 3 the same day. It works on free-credit, trial and student subscriptions: there is no container registry or image to build.</p>
 <p><strong>Continue from</strong> Capstone lab, part 1: you need <code>rg-azlab-capstone</code> with the storage account and its catalogue, the key vault and <code>order-signing-key</code>, and <code>id-shopkart-web</code> with its three roles.</p>
-<p><strong>Goal:</strong> build the ShopKart image, run it on Container Apps as <code>id-shopkart-web</code>, shop on it in your browser, and follow one order through every component: the log line, the order blob, the signed receipt and the secret reference.</p>
+<p><strong>Goal:</strong> deploy ShopKart's code to App Service, running as <code>id-shopkart-web</code>, shop on it in your browser, and follow one order through every component: the log line, the order blob, the signed receipt and the Key Vault reference.</p>
 <h2>What this part adds</h2>
-<p>The box at the top of part 1's diagram. A <strong>container registry</strong> <code>acrshopkart&lt;tag&gt;</code> builds the image from the code you paste and keeps it private. A <strong>Log Analytics workspace</strong> <code>law-shopkart</code> keeps the app's logs after a replica stops. The <strong>Container Apps environment</strong> <code>env-shopkart</code> is the shared boundary (network, scaling, logs) for apps that belong together, and the <strong>container app</strong> <code>shopkart-web</code> is ShopKart itself. Container Apps gives the app an HTTPS address, starts a replica when a request arrives and stops it when idle, and keeps every revision so a bad release can be rolled back. App Service would also run it, but never scales to zero; a VM would make you patch, scale and secure the machine; AKS is a whole Kubernetes cluster for one small app.</p>
-<h2>1. Build the ShopKart image</h2>
-<p>ShopKart is one Python file: a Flask web app with a product page, <code>/api/products</code>, <code>/api/orders</code> and <code>/healthz</code>. Note what is <em>not</em> in the code: no storage key and no secret value. The app signs in with <code>ManagedIdentityCredential</code> and reads the signing key from an env var that Container Apps fills from Key Vault.</p>
-<p>Create the registry (Basic, admin user off: the app pulls with its identity, not a password):</p>
-<pre><code class="language-bash">ACR=acrshopkart$TAG
-az acr create -n $ACR -g rg-azlab-capstone -l centralindia --sku Basic --tags app=shopkart env=dev --query loginServer -o tsv
-</code></pre>
-<p>Make the app's files in Cloud Shell. Copy each box whole: it writes one file.</p>
+<p>The box at the top of part 1's diagram. An <strong>App Service plan</strong> <code>plan-shopkart</code> is the Linux machine the app runs on (Basic B1, one instance). A <strong>web app</strong> <code>app-shopkart-&lt;tag&gt;</code> is ShopKart itself: you hand App Service a zip of the Python code, it installs the packages, starts the app at an HTTPS address and keeps it running. You never build an image or look after a server. Container Apps would also run ShopKart, but it needs a container image, and Azure pauses registry builds on free-credit subscriptions; a VM would make you patch, scale and secure the machine; AKS is a whole Kubernetes cluster for one small app.</p>
+<h2>1. The code</h2>
+<p>ShopKart is one Python file, a Flask web app with a product page, <code>/api/products</code>, <code>/api/orders</code> and <code>/healthz</code>, plus the list of packages it needs. Note what is <em>not</em> in the code: no storage key and no secret value. The app signs in with <code>ManagedIdentityCredential</code> and reads the signing key from a setting that App Service fills from Key Vault.</p>
+<p>Make the files in Cloud Shell. Copy each box whole: it writes one file.</p>
 <pre><code class="language-bash">mkdir -p ~/shopkart &amp;&amp; cd ~/shopkart
 cat &gt; app.py &lt;&lt;'EOF'
 """ShopKart: a small shop for the Azure capstone. Products and images come from private Blob storage, orders are
 written to Blob, and each order receipt is signed with a secret from Key Vault. No password or key is in the code:
-the app signs in to Storage as the managed identity, and Container Apps puts the Key Vault secret in an env var."""
+the app signs in to Storage as the managed identity, and App Service puts the Key Vault secret in an app setting."""
 import hashlib, hmac, json, logging, os, uuid
 from datetime import datetime, timezone
 
@@ -30,6 +26,7 @@ app = Flask(__name__)
 
 STORAGE_URL = os.environ["STORAGE_URL"]                # https://&lt;account&gt;.blob.core.windows.net
 SIGNING_KEY = os.environ.get("ORDER_SIGNING_KEY", "")  # from Key Vault, through the identity
+INSTANCE = (os.environ.get("WEBSITE_INSTANCE_ID") or os.environ.get("HOSTNAME") or "local")[:12]  # which instance answered
 CLIENT_ID = os.environ.get("AZURE_CLIENT_ID")          # which managed identity to use
 if os.environ.get("LOCAL_STORAGE_CONNECTION"):         # local testing only (Azurite)
     blobs = BlobServiceClient.from_connection_string(os.environ["LOCAL_STORAGE_CONNECTION"])
@@ -54,9 +51,12 @@ def healthz():
         storage = f"ok: {count} products read as identity {CLIENT_ID or 'local'}"
     except Exception as e:  # shown so a missing role is easy to spot
         storage = f"error: {type(e).__name__}"
-    secret = "loaded from Key Vault (value not shown)" if SIGNING_KEY else "missing"
-    ok = storage.startswith("ok") and bool(SIGNING_KEY)
-    return jsonify(status="ok" if ok else "error", storage=storage, signing_key=secret), 200 if ok else 500
+    if SIGNING_KEY.startswith("@Microsoft.KeyVault("):  # App Service could not resolve the reference
+        secret = "Key Vault reference not resolved (check the identity's role and keyVaultReferenceIdentity)"
+    else:
+        secret = "loaded from Key Vault (value not shown)" if SIGNING_KEY else "missing"
+    ok = storage.startswith("ok") and secret.startswith("loaded")
+    return jsonify(status="ok" if ok else "error", storage=storage, signing_key=secret, instance=INSTANCE), 200 if ok else 500
 
 
 @app.get("/api/products")
@@ -149,68 +149,53 @@ document.getElementById("receipt").innerHTML='&lt;p class="ok"&gt;Order '+o.id+'
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"""
 EOF
 </code></pre>
-<pre><code class="language-bash">cat &gt; Dockerfile &lt;&lt;'EOF'
-FROM python:3.12-slim
-ENV PYTHONUNBUFFERED=1
-RUN useradd --system --no-create-home app
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY app.py .
-USER app
-EXPOSE 8000
-CMD ["gunicorn", "-b", "0.0.0.0:8000", "--access-logfile", "-", "app:app"]
-EOF
-cat &gt; requirements.txt &lt;&lt;'EOF'
+<pre><code class="language-bash">cat &gt; requirements.txt &lt;&lt;'EOF'
 flask==3.1.3
 gunicorn==23.0.0
 azure-identity==1.27.1
 azure-storage-blob==12.31.1
 EOF
-ls
+python3 -m zipfile -c ~/shopkart.zip app.py requirements.txt &amp;&amp; python3 -m zipfile -l ~/shopkart.zip
 </code></pre>
-<p>Build it in Azure (Cloud Shell has no Docker; the registry builds the image from these files and stores it):</p>
-<pre><code class="language-bash">az acr build -r $ACR -t shopkart:1 . -o none &amp;&amp; az acr repository show-tags -n $ACR --repository shopkart -o tsv
-</code></pre>
-<p><strong>What you should see:</strong> the build's steps stream past (installing the packages, then pushing the image); after a minute or two the last line is <code>1</code>, the image's tag. If the build fails with <em>TasksOperationsNotAllowed</em>, your subscription is on free credits, where Azure pauses registry builds: upgrade it to pay-as-you-go (your free credit stays) and run the build again.</p>
-<p>Let the identity pull it, and nothing more:</p>
-<pre><code class="language-bash">PID=$(az identity show -g rg-azlab-capstone -n id-shopkart-web --query principalId -o tsv)
-az role assignment create --assignee-object-id $PID --assignee-principal-type ServicePrincipal \
-  --role AcrPull --scope $(az acr show -n $ACR --query id -o tsv) -o none
-</code></pre>
-<h2>2. The workspace and the environment</h2>
-<pre><code class="language-bash">SA=shopkartimg$TAG; KV=kv-shopkart-$TAG; ACR=acrshopkart$TAG
-az monitor log-analytics workspace create -g rg-azlab-capstone -n law-shopkart -l centralindia --tags app=shopkart env=dev -o none
-LAW=$(az monitor log-analytics workspace show -g rg-azlab-capstone -n law-shopkart --query customerId -o tsv)
-LAWKEY=$(az monitor log-analytics workspace get-shared-keys -g rg-azlab-capstone -n law-shopkart --query primarySharedKey -o tsv)
-az containerapp env create -n env-shopkart -g rg-azlab-capstone -l centralindia \
-  --logs-destination log-analytics --logs-workspace-id $LAW --logs-workspace-key $LAWKEY \
+<p><strong>What you should see:</strong> <code>app.py</code> and <code>requirements.txt</code> listed in <code>shopkart.zip</code>. That zip is everything you deploy.</p>
+<h2>2. The plan and the web app, running as the identity</h2>
+<pre><code class="language-bash">SA=shopkartimg$TAG; KV=kv-shopkart-$TAG; APP=app-shopkart-$TAG
+ID=$(az identity show -g rg-azlab-capstone -n id-shopkart-web --query id -o tsv)
+az appservice plan create -g rg-azlab-capstone -n plan-shopkart -l centralindia --is-linux --sku B1 \
   --tags app=shopkart env=dev -o none
+az webapp create -g rg-azlab-capstone -p plan-shopkart -n $APP --runtime "PYTHON:3.12" \
+  --assign-identity $ID --tags app=shopkart env=dev --query defaultHostName -o tsv
 </code></pre>
-<p>The environment takes 2 to 4 minutes. The workspace key stays in a shell variable and is never printed.</p>
-<h2>3. Run ShopKart as the identity</h2>
-<pre><code class="language-bash">ID=$(az identity show -g rg-azlab-capstone -n id-shopkart-web --query id -o tsv)
-CID=$(az identity show -g rg-azlab-capstone -n id-shopkart-web --query clientId -o tsv)
+<p>The last line is the app's address. <code>--assign-identity</code> attaches <code>id-shopkart-web</code>, the identity that holds part 1's roles. If the plan fails with a quota message (some trial subscriptions have no Basic quota in a region), run the plan command again with <code>-l southindia</code> (the app follows its plan; storage and Key Vault can stay where they are) or with <code>--sku F1</code>: the free plan runs the shop the same way, but skip part 3's scale-out check. If the web app name is taken, add a letter to <code>APP</code> and use that name from here on.</p>
+<h2>3. Settings: the secret, the storage address, the start command</h2>
+<pre><code class="language-bash">CID=$(az identity show -g rg-azlab-capstone -n id-shopkart-web --query clientId -o tsv)
 SECRET=$(az keyvault secret show --vault-name $KV -n order-signing-key --query id -o tsv | sed 's|/[^/]*$||')
-az containerapp create -n shopkart-web -g rg-azlab-capstone --environment env-shopkart \
-  --image $ACR.azurecr.io/shopkart:1 --registry-server $ACR.azurecr.io --registry-identity $ID \
-  --target-port 8000 --ingress external \
-  --cpu 0.25 --memory 0.5Gi --min-replicas 0 --max-replicas 3 \
-  --user-assigned $ID \
-  --secrets "order-signing-key=keyvaultref:$SECRET,identityref:$ID" \
-  --env-vars ORDER_SIGNING_KEY=secretref:order-signing-key AZURE_CLIENT_ID=$CID \
-             STORAGE_URL=https://$SA.blob.core.windows.net \
-  --tags app=shopkart env=dev --query properties.configuration.ingress.fqdn -o tsv
+az webapp update -g rg-azlab-capstone -n $APP --set keyVaultReferenceIdentity=$ID -o none
+az webapp update -g rg-azlab-capstone -n $APP --https-only true -o none
+az webapp config appsettings set -g rg-azlab-capstone -n $APP -o none --settings \
+  "ORDER_SIGNING_KEY=@Microsoft.KeyVault(SecretUri=$SECRET)" AZURE_CLIENT_ID=$CID \
+  STORAGE_URL=https://$SA.blob.core.windows.net SCM_DO_BUILD_DURING_DEPLOYMENT=true
+az webapp config set -g rg-azlab-capstone -n $APP -o none \
+  --startup-file "gunicorn --bind=0.0.0.0 --timeout 600 --access-logfile - --error-logfile - app:app"
+az webapp log config -g rg-azlab-capstone -n $APP --docker-container-logging filesystem -o none
 </code></pre>
-<p>The last line printed is the app's address. What each setting does:</p>
-<ul><li><code>--registry-identity</code>: the app pulls the image from your private registry as <code>id-shopkart-web</code> (its AcrPull role), with no registry password.</li><li><code>--user-assigned</code>: the app runs as <code>id-shopkart-web</code>, the identity that holds part 1's roles.</li><li><code>--secrets ... keyvaultref:...,identityref:...</code>: Container Apps fetches <code>order-signing-key</code> from Key Vault <em>as that identity</em> (its Key Vault Secrets User role) and keeps it as an app secret; <code>secretref:</code> hands it to the app as <code>ORDER_SIGNING_KEY</code>. The value never appears in your commands or the app's settings.</li><li><code>AZURE_CLIENT_ID</code>: tells the app which of its identities to sign in to Storage with.</li><li><code>--min-replicas 0</code>: no replica, and no compute bill, while nobody is shopping.</li></ul>
-<p>In the portal, open <strong>Container Apps</strong> &gt; <code>shopkart-web</code> and look at <strong>Security</strong> &gt; <strong>Identity</strong> &gt; <strong>User assigned</strong> (<code>id-shopkart-web</code>), <strong>Security</strong> &gt; <strong>Secrets</strong> (<code>order-signing-key</code>, type Key Vault reference) and <strong>Application</strong> &gt; <strong>Revisions and replicas</strong> (one revision, running). If the revision fails with a Key Vault or image pull error, a role from part 1 or step 1 has not reached Azure yet: wait two minutes, then <strong>Restart</strong> the revision.</p>
-<h2>4. Shop on it</h2>
-<pre><code class="language-bash">URL=https://$(az containerapp show -n shopkart-web -g rg-azlab-capstone --query properties.configuration.ingress.fqdn -o tsv)
+<p>What each setting does:</p>
+<ul><li><code>keyVaultReferenceIdentity</code>: App Service reads Key Vault references <em>as <code>id-shopkart-web</code></em>, through its Key Vault Secrets User role on that one secret.</li><li><code>ORDER_SIGNING_KEY=@Microsoft.KeyVault(SecretUri=...)</code>: a Key Vault reference, not a value. App Service fetches the secret and gives the app its value as <code>ORDER_SIGNING_KEY</code>; the value never appears in your commands or the app's settings. With no version in the address, it follows the latest version.</li><li><code>AZURE_CLIENT_ID</code>: tells the app which identity to sign in to Storage with.</li><li><code>SCM_DO_BUILD_DURING_DEPLOYMENT=true</code>: when you deploy the zip, App Service installs <code>requirements.txt</code> for you.</li><li><code>--https-only</code>: plain HTTP is redirected to HTTPS.</li><li>The start command runs the app with gunicorn, a production web server, and writes each request to the log; <code>log config</code> keeps that log so you can stream it.</li></ul>
+<h2>4. Deploy the code</h2>
+<pre><code class="language-bash">az webapp deploy -g rg-azlab-capstone -n $APP --src-path ~/shopkart.zip --type zip
+</code></pre>
+<p>This takes 2 to 4 minutes: App Service unpacks the zip, installs the packages, then starts the app. <strong>What you should see:</strong> the command finishes without an error, reporting that the deployment succeeded.</p>
+<p>In the portal, open <strong>App Services</strong> &gt; <code>app-shopkart-&lt;tag&gt;</code> and look at <strong>Settings</strong> &gt; <strong>Identity</strong> &gt; <strong>User assigned</strong> (<code>id-shopkart-web</code>), <strong>Settings</strong> &gt; <strong>Environment variables</strong> (<code>ORDER_SIGNING_KEY</code>, source <em>Key vault Reference</em>, with a green tick) and <strong>Deployment</strong> &gt; <strong>Deployment Center</strong> &gt; <strong>Logs</strong> (your deployment, succeeded). The same check in Cloud Shell:</p>
+<pre><code class="language-bash">az rest --method get --query properties.status -o tsv --url \
+  "https://management.azure.com$(az webapp show -g rg-azlab-capstone -n $APP --query id -o tsv)/config/configreferences/appsettings/ORDER_SIGNING_KEY?api-version=2022-03-01"
+</code></pre>
+<p><strong>What you should see:</strong> <code>Resolved</code>. If it says <em>AccessToKeyVaultDenied</em> or the portal shows a red cross, a role from part 1 has not reached Azure yet: wait a few minutes, then run <code>az webapp restart -g rg-azlab-capstone -n $APP</code> and check again.</p>
+<h2>5. Shop on it</h2>
+<pre><code class="language-bash">URL=https://$(az webapp show -g rg-azlab-capstone -n $APP --query defaultHostName -o tsv)
 echo $URL
 </code></pre>
-<ol><li>Open that address in your browser (the first visit can take a few seconds while a replica starts from zero). <strong>What you should see:</strong> the ShopKart page with three products, Cloud mug ₹349, Deploy T-shirt ₹599 and Shipped cap ₹449, each with its picture. The pictures come from your private <code>product-images</code> container, read by the app as its identity.</li><li>Select <strong>Add to cart</strong> on the mug twice and on the cap once. <strong>What you should see:</strong> <em>Cart: 3</em> at the top, and the cart listing 2 × Cloud mug ₹698 and 1 × Shipped cap ₹449.</li><li>Select <strong>Place order</strong>. <strong>What you should see:</strong> <em>Order &lt;id&gt; placed: ₹1,147</em>, a 16-character receipt, and <em>saved as orders/&lt;id&gt;.json</em>. Note the order id.</li></ol>
-<h2>5. Check every endpoint with curl</h2>
+<ol><li>Open that address in your browser (the first visit can take a few seconds while the app starts). <strong>What you should see:</strong> the ShopKart page with three products, Cloud mug ₹349, Deploy T-shirt ₹599 and Shipped cap ₹449, each with its picture. The pictures come from your private <code>product-images</code> container, read by the app as its identity.</li><li>Select <strong>Add to cart</strong> on the mug twice and on the cap once. <strong>What you should see:</strong> <em>Cart: 3</em> at the top, and the cart listing 2 × Cloud mug ₹698 and 1 × Shipped cap ₹449.</li><li>Select <strong>Place order</strong>. <strong>What you should see:</strong> <em>Order &lt;id&gt; placed: ₹1,147</em>, a 16-character receipt, and <em>saved as orders/&lt;id&gt;.json</em>. Note the order id.</li></ol>
+<h2>6. Check every endpoint with curl</h2>
 <pre><code class="language-bash">curl -s $URL/healthz; echo
 curl -s $URL/api/products; echo
 ORDER=$(curl -s -X POST $URL/api/orders -H "Content-Type: application/json" -d '{"items":[{"id":"tee","qty":1}]}')
@@ -218,29 +203,31 @@ echo $ORDER
 OID=$(echo $ORDER | python3 -c "import json,sys; print(json.load(sys.stdin)['id'])")
 curl -s $URL/api/orders/$OID; echo
 </code></pre>
-<p><strong>What you should see:</strong> <code>/healthz</code> says <code>"status":"ok"</code>, <code>"storage":"ok: 3 products read as identity &lt;the identity's client id&gt;"</code> and <code>"signing_key":"loaded from Key Vault (value not shown)"</code>; the products as JSON; a new order with <code>"total":599</code> and a receipt; and for that order <code>"receipt_valid":true</code>, which the app can only say because it holds the same key from Key Vault.</p>
-<h2>6. Follow the order through each component</h2>
+<p><strong>What you should see:</strong> <code>/healthz</code> says <code>"status":"ok"</code>, <code>"storage":"ok: 3 products read as identity &lt;the identity's client id&gt;"</code>, <code>"signing_key":"loaded from Key Vault (value not shown)"</code> and the <code>instance</code> that answered; the products as JSON; a new order with <code>"total":599</code> and a receipt; and for that order <code>"receipt_valid":true</code>, which the app can only say because it holds the same key from Key Vault.</p>
+<h2>7. Follow the order through each component</h2>
 <p><strong>Storage: the orders are blobs.</strong></p>
 <pre><code class="language-bash">az storage blob list --account-name $SA --auth-mode login -c orders --query "[].name" -o tsv
 az storage blob download --account-name $SA --auth-mode login -c orders -n $OID.json -f /dev/stdout -o none
 </code></pre>
-<p>Two order files: the browser one and the curl one, and the curl order's full JSON. In the portal the same files are in the storage account under <strong>Containers</strong> &gt; <code>orders</code>.</p>
-<p><strong>Logs: every request reached the app.</strong></p>
-<pre><code class="language-bash">curl -s $URL/healthz &gt; /dev/null
-az containerapp logs show -n shopkart-web -g rg-azlab-capstone --type console --tail 20 --format text
+<p>Two order files, the browser one and the curl one, then the curl order's full JSON. In the portal the same files are in the storage account under <strong>Containers</strong> &gt; <code>orders</code>.</p>
+<p><strong>Logs: every request reached the app.</strong> Stream the log for 40 seconds and send two requests while it runs:</p>
+<pre><code class="language-bash">timeout 40 az webapp log tail -g rg-azlab-capstone -n $APP &amp;
+sleep 15; curl -s $URL/api/products &gt; /dev/null
+curl -s -X POST $URL/api/orders -H "Content-Type: application/json" -d '{"items":[{"id":"cap","qty":1}]}'; echo
+wait
 </code></pre>
-<p>Lines like <code>"GET /api/products HTTP/1.1" 200</code>, <code>"POST /api/orders HTTP/1.1" 201</code> and <code>order &lt;id&gt; saved to orders/&lt;id&gt;.json, total 599</code>. The command reads one running replica (the <code>curl</code> first makes sure one is up), so with several replicas you see that replica's share. The portal shows the live stream under <strong>Monitoring</strong> &gt; <strong>Log stream</strong>, and every replica's lines stay in <code>law-shopkart</code> under <strong>Monitoring</strong> &gt; <strong>Logs</strong>.</p>
-<p><strong>Key Vault: the secret was read through the identity.</strong></p>
-<pre><code class="language-bash">az containerapp show -n shopkart-web -g rg-azlab-capstone --query "properties.configuration.secrets" -o json
+<p>Lines like <code>"GET /api/products HTTP/1.1" 200</code>, <code>"POST /api/orders HTTP/1.1" 201</code> and <code>order &lt;id&gt; saved to orders/&lt;id&gt;.json, total 449</code>. The portal shows the same under <strong>Monitoring</strong> &gt; <strong>Log stream</strong>.</p>
+<p><strong>Key Vault: the app's setting is a reference, not the secret.</strong></p>
+<pre><code class="language-bash">az webapp config appsettings list -g rg-azlab-capstone -n $APP --query "[?name=='ORDER_SIGNING_KEY'].value" -o tsv
 </code></pre>
-<p>One secret, <code>order-signing-key</code>, with a <code>keyVaultUrl</code> and the identity's resource id: a reference, not a value. In the key vault, <strong>Monitoring</strong> &gt; <strong>Metrics</strong> &gt; <em>Total Service Api Hits</em> shows the reads.</p>
+<p><code>@Microsoft.KeyVault(SecretUri=https://kv-shopkart-&lt;tag&gt;.vault.azure.net/secrets/order-signing-key)</code>: anyone who can read the app's configuration sees only where the secret lives. The value reached the app through the identity, which is why <code>/healthz</code> says <em>loaded from Key Vault</em>. In the key vault, <strong>Monitoring</strong> &gt; <strong>Metrics</strong> &gt; <em>Total Service Api Hits</em> shows the reads.</p>
 <p><strong>Storage stays private.</strong></p>
 <pre><code class="language-bash">curl -s -o /dev/null -w "%{http_code}\n" https://$SA.blob.core.windows.net/product-images/mug.svg
 </code></pre>
 <p><code>409</code> (<em>PublicAccessNotPermitted</em>): nobody reaches the pictures directly; only the app's identity can read them. In production you would also add a private endpoint and close the account's public network path.</p>
-<h2>7. Check your work</h2>
+<h2>8. Check your work</h2>
 <pre><code class="language-bash">curl -s $URL/healthz | grep -q '"status":"ok"' &amp;&amp; echo "ShopKart is up at $URL"
 </code></pre>
-<p><strong>What you should see:</strong> <em>ShopKart is up at https://shopkart-web...azurecontainerapps.io</em>; the page works in your browser; at least two blobs in <code>orders</code>; and <code>receipt_valid: true</code> for your order.</p>
-<h2>8. Clean up</h2>
-<p>Keep everything for part 3. With no traffic the app scales to zero replicas within a few minutes.</p>
+<p><strong>What you should see:</strong> <em>ShopKart is up at https://app-shopkart-...azurewebsites.net</em>; the page works in your browser; at least three blobs in <code>orders</code>; and <code>receipt_valid: true</code> for your order.</p>
+<h2>9. Clean up</h2>
+<p>Keep everything for part 3. The B1 plan bills about ₹1.7 an hour while it exists, even with no visitors: do part 3 today, or delete the group now (part 3, step 5) and run part 2 again later.</p>
