@@ -17,6 +17,7 @@
    docker network create --subnet 172.30.0.0/24 reports-net
    docker run -d --name reports-web --network reports-net \
      -v reports-data:/usr/share/nginx/html -p 8095:80 nginx:1.29-alpine
+   sleep 2
    curl -s localhost:8095 | grep '<title>'
    ```
 
@@ -135,6 +136,7 @@
    }
    EOF
    terraform apply
+   sleep 2
    curl -s localhost:8095 | grep '<title>'
    ```
 
