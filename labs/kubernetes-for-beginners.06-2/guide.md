@@ -185,6 +185,7 @@ Continue from the previous lab: `web`, `api` (reading `api-env`, `api-files` and
 
    ```bash
    kubectl delete pod postgres-0 --interactive=false
+   sleep 3
    kubectl wait --for=condition=Ready pod/postgres-0 --timeout=120s
    sleep 5
    curl -s localhost:30080/api/tasks; echo

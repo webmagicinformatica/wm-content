@@ -173,6 +173,7 @@ Continue from the previous lab: `api` (v2) and `web` Deployments and Redis (a De
 
    ```bash
    kubectl apply -f k8s/agent/node-agent.yaml
+   kubectl rollout status daemonset/node-agent
    kubectl get pods -l app.kubernetes.io/name=node-agent -o wide
    kubectl logs -l app.kubernetes.io/name=node-agent --prefix
    ```

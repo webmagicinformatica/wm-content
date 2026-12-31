@@ -52,6 +52,7 @@ Continue from the previous lab: `api`, `web`, the `redis` StatefulSet and their 
 
    ```bash
    kubectl apply -f k8s/api/service.yaml
+   sleep 3
    curl -s -o /dev/null -w "%{http_code}\n" localhost:30080/api/tasks
    kubectl get endpointslices -l kubernetes.io/service-name=api
    kubectl describe svc api | grep -E "Selector|Endpoints"

@@ -116,7 +116,7 @@ The API has endpoints made for this lab: `/healthz` (liveness), `/readyz` (readi
 
 ## 2. Readiness: out of the endpoints, not restarted
 
-5. Pick one Pod and turn its readiness off:
+5. Pick one Pod and turn its readiness off. First check with `kubectl get pods` that no old Pod is still `Terminating` from the rollout, so you don't pick one that is about to go:
 
    ```bash
    POD=$(kubectl get pods -l app.kubernetes.io/name=api -o jsonpath='{.items[0].metadata.name}')

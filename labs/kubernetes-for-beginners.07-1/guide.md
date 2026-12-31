@@ -182,6 +182,7 @@ Continue from the previous lab: the Tasklist app runs in `tasklist` with the API
 
    ```bash
    kubectl apply -f k8s/scheduling/anti-affinity-test.yaml
+   sleep 10
    kubectl get pods -l app.kubernetes.io/name=one-per-node -o wide
    kubectl describe $(kubectl get pods -l app.kubernetes.io/name=one-per-node --field-selector=status.phase=Pending -o name) | tail -3
    ```
@@ -262,6 +263,7 @@ Continue from the previous lab: the Tasklist app runs in `tasklist` with the API
    ```bash
    kubectl patch node lab-worker --subresource=status --type=json \
      -p '[{"op":"add","path":"/status/capacity/example.com~1slot","value":"2"}]'
+   sleep 10
    kubectl get node lab-worker -o jsonpath='{.status.allocatable}'; echo
    ```
 
@@ -301,6 +303,7 @@ Continue from the previous lab: the Tasklist app runs in `tasklist` with the API
             app.kubernetes.io/name: filler
         spec:
           priorityClassName: lab-low
+          terminationGracePeriodSeconds: 2
           containers:
           - name: main
             image: busybox:1.37
@@ -348,7 +351,7 @@ Continue from the previous lab: the Tasklist app runs in `tasklist` with the API
     kubectl get events --field-selector reason=Preempted
     ```
 
-    The node was full, so the scheduler evicted one `filler` Pod to make room: the `Preempted` event names the node. `urgent` runs on `lab-worker`, and the Deployment's replacement `filler` Pod stays `Pending` because no slot is free. Higher priority wins the slot; it does not get extra capacity.
+    The node was full, so the scheduler evicted one `filler` Pod to make room (its short `terminationGracePeriodSeconds` frees the slot quickly): the `Preempted` event names the node. `urgent` runs on `lab-worker`, and the Deployment's replacement `filler` Pod stays `Pending` because no slot is free. Higher priority wins the slot; it does not get extra capacity.
 
 11. Commit the files:
 

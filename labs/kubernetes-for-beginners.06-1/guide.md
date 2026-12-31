@@ -42,7 +42,7 @@ Continue from the previous lab: `web`, `api` (v2), the `redis` StatefulSet, the 
 
    ```bash
    kubectl create secret generic redis-auth --from-literal=REDIS_PASSWORD='change-me-7f3k'
-   kubectl get secret redis-auth -o yaml | head -8
+   kubectl get secret redis-auth -o yaml
    ```
 
    The output shows `type: Opaque` and `REDIS_PASSWORD:` followed by a base64 string.
@@ -141,10 +141,10 @@ Continue from the previous lab: `web`, `api` (v2), the `redis` StatefulSet, the 
 
    Both roll out and the app answers. Your tasks from earlier are still there: they are in the Redis volume.
 
-7. Look inside an API Pod:
+7. Look inside an API Pod. The command picks the newest one, because old Pods can still be `Terminating` for up to 30 seconds after a rollout:
 
    ```bash
-   POD=$(kubectl get pods -l app.kubernetes.io/name=api -o jsonpath='{.items[0].metadata.name}')
+   POD=$(kubectl get pods -l app.kubernetes.io/name=api --sort-by=.metadata.creationTimestamp -o jsonpath='{.items[-1:].metadata.name}')
    kubectl exec $POD -c api -- printenv REDIS_HOST TASKLIST_BANNER
    kubectl exec $POD -c api -- cat /etc/tasklist/settings.ini
    kubectl exec redis-0 -- redis-cli PING
@@ -171,7 +171,7 @@ Continue from the previous lab: `web`, `api` (v2), the `redis` StatefulSet, the 
    ```bash
    kubectl rollout restart deployment/api
    kubectl rollout status deployment/api
-   POD=$(kubectl get pods -l app.kubernetes.io/name=api -o jsonpath='{.items[0].metadata.name}')
+   POD=$(kubectl get pods -l app.kubernetes.io/name=api --sort-by=.metadata.creationTimestamp -o jsonpath='{.items[-1:].metadata.name}')
    kubectl exec $POD -c api -- printenv TASKLIST_BANNER
    ```
 
