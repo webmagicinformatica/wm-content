@@ -16,7 +16,7 @@ You package the "set up Node.js, install, test" steps of the course sample app i
 - `npm test` passes on `main`. Your last CI run is green.
 - Open `package.json` in your fork and look at the `test` script. It tells you which test runner the app uses: the Node.js test runner (`node --test`), Jest or Mocha. The action below can read the test count from all three.
 - Know your GitHub username. Wherever you see `<you>`, type your username instead, for example `octo-dev`.
-- About the action versions: the examples use `actions/checkout@v5` and `actions/setup-node@v5`. If an action's Marketplace page shows a newer major version, you can use that version instead. The inputs used here are the same.
+- About the action versions: the examples use `actions/checkout@v7` and `actions/setup-node@v7`. If an action's Marketplace page shows a newer major version, you can use that version instead. The inputs used here are the same.
 
 ## Step 1: Open the sample app in a Codespace
 
@@ -63,7 +63,7 @@ A composite action is a list of steps in an `action.yml` file. Every `run:` step
      using: 'composite'
      steps:
        - name: Set up Node.js
-         uses: actions/setup-node@v5
+         uses: actions/setup-node@v7
          with:
            node-version: ${{ inputs.node-version }}
 

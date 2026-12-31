@@ -44,11 +44,11 @@ The first workflow saves its result as an artifact. The second treats that artif
        permissions:
          contents: read
        steps:
-         - uses: actions/checkout@v5
+         - uses: actions/checkout@v7
            with:
              persist-credentials: false
 
-         - uses: actions/setup-node@v5
+         - uses: actions/setup-node@v7
            with:
              node-version: lts/*
 
@@ -66,7 +66,7 @@ The first workflow saves its result as an artifact. The second treats that artif
              echo "${PR_NUMBER}" > pr-results/pr-number.txt
              echo "${TEST_OUTCOME}" > pr-results/outcome.txt
 
-         - uses: actions/upload-artifact@v6
+         - uses: actions/upload-artifact@v7
            if: always()
            with:
              name: pr-results
@@ -95,7 +95,7 @@ The first workflow saves its result as an artifact. The second treats that artif
          actions: read
          pull-requests: write
        steps:
-         - uses: actions/download-artifact@v7
+         - uses: actions/download-artifact@v8
            with:
              name: pr-results
              path: pr-results
@@ -103,7 +103,7 @@ The first workflow saves its result as an artifact. The second treats that artif
              github-token: ${{ github.token }}
 
          - name: Post the result
-           uses: actions/github-script@v8
+           uses: actions/github-script@v9
            with:
              script: |
                const fs = require('fs');
@@ -156,7 +156,7 @@ The first workflow saves its result as an artifact. The second treats that artif
 
 ## Pin every action to a full commit SHA
 
-A tag such as `v5` can be moved to point at different code. A full 40-character commit SHA cannot. Every action you call is code from another repository, including the ones GitHub publishes, so pin them all. Add the tag as a comment so people (and Dependabot) can see which release the SHA belongs to.
+A tag such as `v7` can be moved to point at different code. A full 40-character commit SHA cannot. Every action you call is code from another repository, including the ones GitHub publishes, so pin them all. Add the tag as a comment so people (and Dependabot) can see which release the SHA belongs to.
 
 1. Create a small script that looks up the commit each tag points to and rewrites the `uses:` lines:
 
@@ -184,7 +184,7 @@ A tag such as `v5` can be moved to point at different code. A full 40-character 
    bash /tmp/pin-actions.sh
    ```
 
-   You should see one line per action, for example `.github/workflows/ci.yml: actions/checkout@v5 -> ` followed by a 40-character hexadecimal SHA. Actions that are already pinned are skipped, so the script is safe to run twice.
+   You should see one line per action, for example `.github/workflows/ci.yml: actions/checkout@v7 -> ` followed by a 40-character hexadecimal SHA. Actions that are already pinned are skipped, so the script is safe to run twice.
 
 2. Check the result:
 
@@ -192,7 +192,7 @@ A tag such as `v5` can be moved to point at different code. A full 40-character 
    grep -n "uses:" .github/workflows/*.yml
    ```
 
-   Every line should now read `uses: owner/repo@<40 hex characters> # <tag>`. If you prefer the exact release number in the comment (for example `v5.0.0` rather than `v5`), check the action's **Releases** page and edit the comment. Make sure the release you name points to the same SHA.
+   Every line should now read `uses: owner/repo@<40 hex characters> # <tag>`. If you prefer the exact release number in the comment (for example `v7.0.1` rather than `v7`), check the action's **Releases** page and edit the comment. Make sure the release you name points to the same SHA.
 
 3. Commit locally:
 

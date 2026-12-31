@@ -136,8 +136,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: lts/*
       - run: npm test
@@ -180,14 +180,14 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: lts/*
       - run: npm test
-      - uses: actions/github-script@v8
+      - uses: actions/github-script@v9
         with:
           script: |
             await github.rest.issues.createComment({
@@ -197,6 +197,8 @@ jobs:
               body: 'Tests passed.'
             });
 ```
+
+`actions/checkout@v7` refuses to check out a fork's code in a `pull_request_target` run unless you set `allow-unsafe-pr-checkout: true`. Don't set it: this file is here to be audited and fixed. The trigger and `write-all` permissions are still unsafe.
 
 **Check your work**
 

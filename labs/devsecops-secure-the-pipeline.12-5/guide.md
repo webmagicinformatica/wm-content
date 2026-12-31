@@ -51,7 +51,8 @@ helm upgrade --install kyverno kyverno/kyverno --namespace kyverno --create-name
   --version "$KYVERNO_CHART_VERSION" --wait --timeout 10m
 kubectl apply -f k8s/namespace.yaml -f k8s/rbac.yaml
 sed "s|SUBJECT_PLACEHOLDER|${WORKFLOW_IDENTITY}|" k8s/policy-verify-image.yaml | kubectl apply -f -
-kubectl wait --for=condition=Ready clusterpolicy/verify-sample-app-signature --timeout=180s
+kubectl wait --for=jsonpath='{.status.conditionStatus.ready}'=true \
+  imagevalidatingpolicy/verify-sample-app-signature --timeout=180s
 
 echo "4. Deploying the verified image as the deployer service account"
 sed "s|IMAGE_PLACEHOLDER|${IMAGE_REF}|" k8s/deployment.yaml | kubectl apply --as="$DEPLOYER" -f -

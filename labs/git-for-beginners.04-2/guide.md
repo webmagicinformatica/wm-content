@@ -64,6 +64,7 @@ From here on, "original terminal" means `/workspaces/my-site` and "teammate term
 
    ```bash
    cat > news.html <<'EOF'
+   <!DOCTYPE html>
    <html lang="en">
    <head><meta charset="utf-8"><title>News</title></head>
    <body><h1>News</h1><p>Site news will appear here.</p></body>

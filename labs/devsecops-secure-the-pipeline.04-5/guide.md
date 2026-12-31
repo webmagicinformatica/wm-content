@@ -34,7 +34,7 @@ Continue in your `vulnerable-workflows` Codespace from **Lab: Cut token permissi
    ```
 
 3. In the browser, open **Actions** and select the newest **zizmor** run. All steps should be green, including **Fail on high-severity findings**. The **CI** run should also be green.
-4. Open **Security > Code scanning**.
+4. Open **Security and quality > Code scanning**.
    - The open list should no longer contain the alerts from your baseline run. Processing can take a few minutes after the run finishes.
    - Select **Closed** (or type `is:closed` in the filter box). The earlier zizmor alerts are listed there.
    - Open one. Its history shows it was fixed by your latest commit on `main`.
@@ -74,7 +74,7 @@ Allow about 10 extra minutes for this part.
 You are done when both of these are true:
 
 - `zizmor --min-severity=high .` reports no findings, and the latest **zizmor** run in **Actions** is green.
-- **Security > Code scanning** shows the alerts from your baseline run under **Closed**, marked as fixed.
+- **Security and quality > Code scanning** shows the alerts from your baseline run under **Closed**, marked as fixed.
 
 Also confirm:
 

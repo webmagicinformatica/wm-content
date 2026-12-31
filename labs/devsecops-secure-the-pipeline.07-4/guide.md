@@ -2,11 +2,11 @@
 
 **Goal**
 
-You add Docker to Dependabot so the digest-pinned base images stay current, then push the hardened image, the Trivy gate and your notes in one pull request. You merge it once the gate passes and find the Trivy results in the Security tab.
+You add Docker to Dependabot so the digest-pinned base images stay current, then push the hardened image, the Trivy gate and your notes in one pull request. You merge it once the gate passes and find the Trivy results in the Security and quality tab.
 
 **Where and cost**
 
-- **Environment:** a GitHub Codespace on your public fork, plus the GitHub web UI for the pull request and the Security tab.
+- **Environment:** a GitHub Codespace on your public fork, plus the GitHub web UI for the pull request and the Security and quality tab.
 - **Time:** about 10 minutes.
 - **Cost:** nothing on a free GitHub account, as long as you stay inside the free monthly Codespaces allowance. The default 2-core machine is enough. Check your remaining allowance under **Settings > Billing and licensing**. Actions minutes on standard GitHub-hosted runners and code scanning (SARIF upload) are free for public repositories.
 
@@ -66,7 +66,7 @@ Continue in your fork's Codespace, on the `harden-image` branch, from **Lab: Com
 
 5. Merging starts a new run on `main`. Open the **Actions** tab, select the **Image scan** workflow, and wait for the run on `main` to show a green tick.
 
-6. Open the **Security** tab and select **Code scanning** in the left sidebar. In the filter box, type `tool:Trivy` and press Enter. You should see Trivy results for the image, if any vulnerabilities were found at any severity. They appear beside any CodeQL, Semgrep or zizmor alerts from earlier labs.
+6. Open the **Security and quality** tab and select **Code scanning** in the left sidebar. In the filter box, type `tool:Trivy` and press Enter. You should see Trivy results for the image, if any vulnerabilities were found at any severity. They appear beside any CodeQL, Semgrep or zizmor alerts from earlier labs.
 
     An empty list after filtering can simply mean Trivy found nothing. To confirm that the upload happened, open the latest **Image scan** run and check that the **Upload to code scanning** step succeeded. The **Tools** list on the code scanning page should also show Trivy.
 
@@ -76,7 +76,7 @@ You are done when all of these are true:
 
 - `THREATS.md` on `main` shows the "After" image is **smaller** and has **fewer high and critical CVEs** than the "Before" image.
 - The **Image scan** workflow run on `main` passed. This includes the **Fail on critical vulnerabilities** step.
-- **Security > Code scanning**, filtered with `tool:Trivy`, lists Trivy as a tool. Its results appear there, or the upload step shows that it ran with no findings.
+- **Security and quality > Code scanning**, filtered with `tool:Trivy`, lists Trivy as a tool. Its results appear there, or the upload step shows that it ran with no findings.
 - `.github/dependabot.yml` on `main` contains a `package-ecosystem: "docker"` entry.
 
 **Clean up**

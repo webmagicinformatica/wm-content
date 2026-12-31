@@ -35,7 +35,7 @@ Continue in the sample app's Codespace from **Lab: Write the metadata for a comp
        runs-on: ubuntu-latest
        steps:
          - name: Check out the code
-           uses: actions/checkout@v5
+           uses: actions/checkout@v7
 
          - name: Set up and test
            id: tests

@@ -86,7 +86,7 @@ Expected: the command prints the URL of the new release.
        runs-on: ubuntu-latest
        steps:
          - name: Check out the code
-           uses: actions/checkout@v5
+           uses: actions/checkout@v7
 
          - name: Set up and test
            id: tests

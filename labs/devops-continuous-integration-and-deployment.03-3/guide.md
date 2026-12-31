@@ -74,10 +74,10 @@ Continue in your Codespace from **Lab: Run steps only on main or only on failure
         steps:
           - &checkout
             name: Check out the code
-            uses: actions/checkout@v5
+            uses: actions/checkout@v7
           - &setup-node
             name: Set up Node.js
-            uses: actions/setup-node@v5
+            uses: actions/setup-node@v7
             with:
               node-version: 22
           - &install

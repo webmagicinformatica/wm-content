@@ -53,7 +53,7 @@ The ruleset blocks direct commits to `main`, so the workflow arrives through a p
            run: npx --yes htmlhint "**/*.html"
 
          - name: Check links
-           run: npx --yes linkinator . --recurse --skip "^(?!http://localhost)"
+           run: npx --yes linkinator . --recurse --skip "^https?://(?!localhost|127\.0\.0\.1)"
    ```
 
    | Part | What it does |
@@ -63,7 +63,7 @@ The ruleset blocks direct commits to `main`, so the workflow arrives through a p
    | `site-check` | The job ID. With no `name:` set, this is also the **check name** you will require later |
    | `htmlhint` | Lints every `.html` file with its default rules, for example matching tag pairs, unique IDs and a page title |
    | `linkinator . --recurse` | Serves the folder on a local web server, starts at `index.html` and follows every link between your pages |
-   | `--skip "^(?!http://localhost)"` | Skips external links, so a slow outside website cannot fail your check |
+   | `--skip "^https?://(?!localhost\|127\.0\.0\.1)"` | Skips external links, so a slow outside website cannot fail your check |
 
    `npx --yes` downloads the latest release of each tool. That is fine for a lab. In a real project, you would pin versions in a `package.json`.
 5. Click **Commit changes...**. Enter the message `ci: add site check workflow`, select **Create a new branch for this commit and start a pull request**, and set **Branch name** to `add-site-check`.

@@ -39,8 +39,8 @@ Work in your local clone of `az401-app` with the `package.json` from the pipelin
        runs-on: ubuntu-latest
        timeout-minutes: 10
        steps:
-         - uses: actions/checkout@v5
-         - uses: actions/setup-node@v5
+         - uses: actions/checkout@v7
+         - uses: actions/setup-node@v7
            with:
              node-version: '22'
          - run: npm install
@@ -126,4 +126,4 @@ Work in your local clone of `az401-app` with the `package.json` from the pipelin
 
 ## Clean up
 
-Disable the triage workflow when you finish (**Actions** > the triage workflow > **...** > **Disable workflow**) delete the engine's token secret, and revoke the personal access token under **Settings > Developer settings > Personal access tokens**. Keep the CI workflow.
+Disable the triage workflow when you finish (**Actions** > the triage workflow > **...** > **Disable workflow**), delete the engine's token secret, and revoke the personal access token under **Settings > Developer settings > Personal access tokens**. Keep the CI workflow.
