@@ -89,7 +89,7 @@ The sample scanner here is a stand-in for any third-party tool that writes SARIF
          security-events: write
        steps:
          - name: Checkout repository
-           uses: actions/checkout@v5
+           uses: actions/checkout@v7
 
          - name: Upload sample SARIF
            uses: github/codeql-action/upload-sarif@v4
@@ -106,7 +106,7 @@ The sample scanner here is a stand-in for any third-party tool that writes SARIF
 
 ## Filter alerts by tool and dismiss a false positive
 
-10. When the run on `main` has finished, open **Security > Code scanning**.
+10. When the run on `main` has finished, open **Security and quality > Code scanning**.
 11. Open the **Tool** filter and choose `wmi-sample-scanner`. You should see the two sample alerts, at **Medium** and **Low** security severity.
 12. Choose **CodeQL** in the same filter to see CodeQL's alerts from the sample app. Then clear the filter: the list now holds results from both tools.
 13. Filter by `wmi-sample-scanner` again and open the alert **Database pool created without TLS settings**.
@@ -131,7 +131,7 @@ The response is the updated alert as JSON, with `"state": "dismissed"`.
 
 You are done when all of these are true:
 
-- **The alert list shows both tools.** **Security > Code scanning** lists alerts from **CodeQL** and from **wmi-sample-scanner**.
+- **The alert list shows both tools.** **Security and quality > Code scanning** lists alerts from **CodeQL** and from **wmi-sample-scanner**.
 - **The dismissal is recorded.** One `wmi-sample-scanner` alert is closed as **False positive**, with your comment.
 - **Advanced setup is in place.** **Settings > Advanced Security** shows CodeQL using advanced setup, and `.github/workflows/codeql.yml` is on `main`.
 

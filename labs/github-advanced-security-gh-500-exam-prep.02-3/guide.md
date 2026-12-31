@@ -12,18 +12,18 @@ You turn on private vulnerability reporting, the private route your `SECURITY.md
 
 **Before you start**
 
-Continue in your `ghas-lab` repository from **Lab: Add a security policy and count alerts in the Security tab**.
+Continue in your `ghas-lab` repository from **Lab: Add a security policy and count alerts in the Security and quality tab**.
 
 ## Part 1: Turn on private vulnerability reporting
 
 1. Open **Settings** > **Advanced Security**. Some accounts still call this page **Code security**.
 2. Find **Private vulnerability reporting** and select **Enable**.
-3. Open the **Security** tab. On the **Overview** page, private vulnerability reporting now shows as enabled. Visitors to the repository can now see a **Report a vulnerability** button. This is the private route your `SECURITY.md` points to.
+3. Open the **Security and quality** tab. On the **Overview** page, private vulnerability reporting now shows as enabled. Visitors to the repository can now see a **Report a vulnerability** button. This is the private route your `SECURITY.md` points to.
 
 ## Part 2: Draft an advisory without publishing it
 
 1. Before you start the draft, open the Node.js API's `package.json` in the repository. Note the value of its `name` field. You need it in step 5.
-2. In the **Security** tab, select **Advisories** in the left sidebar.
+2. In the **Security and quality** tab, select **Advisories** in the left sidebar.
 3. Select **New draft security advisory**.
 4. Fill in the first fields:
    - **Title:** `Lab draft: SQL injection in the Node.js API`
@@ -39,7 +39,7 @@ Continue in your `ghas-lab` repository from **Lab: Add a security policy and cou
    - **Weaknesses:** type `CWE-89` and select **Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')**.
 7. Select **Create draft security advisory**.
 8. On the draft's page, read the options, but do **not** select **Publish advisory** or **Request CVE**. Also do not start a temporary private fork. The lesson on security advisories explains what each of these does.
-9. Go back to **Security** > **Advisories**. Your advisory is listed under **Draft**. Drafts are private. Only people with admin rights on the repository, and anyone you add as a collaborator on the advisory, can see them.
+9. Go back to **Security and quality** > **Advisories**. Your advisory is listed under **Draft**. Drafts are private. Only people with admin rights on the repository, and anyone you add as a collaborator on the advisory, can see them.
 
 ## CLI fallback (optional)
 
@@ -83,13 +83,13 @@ The response is the advisory as JSON. It has `"state": "draft"` and a `ghsa_id`.
 
 You are done when both of these are true:
 
-- **Security** > **Overview** shows private vulnerability reporting as enabled.
-- **Security** > **Advisories** lists your advisory under **Draft**, and it is not published.
+- **Security and quality** > **Overview** shows private vulnerability reporting as enabled.
+- **Security and quality** > **Advisories** lists your advisory under **Draft**, and it is not published.
 
 **Clean up**
 
 1. Remove the draft advisory:
-   1. Open **Security** > **Advisories** and select your draft.
+   1. Open **Security and quality** > **Advisories** and select your draft.
    2. If the page offers an option to delete the draft, use it.
    3. If it only offers **Close security advisory**, select that. GitHub lets you close a draft instead of deleting it. A closed draft stays private and is not published.
    4. With the CLI, you can close it with this command:

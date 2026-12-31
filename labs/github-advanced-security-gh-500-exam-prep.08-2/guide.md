@@ -59,7 +59,7 @@ As an organization owner, you are also an admin of every repository. That makes 
 
 ## Check coverage and the audit log
 
-14. On your organization's page, select the **Security** tab, then **Coverage** in the left sidebar.
+14. On your organization's page, select the **Security and quality** tab, then **Coverage** in the left sidebar.
 15. Confirm that every repository is listed and shows the baseline's features as enabled: secret scanning, push protection, Dependabot alerts and code scanning.
 16. CodeQL default setup runs a first scan after it is turned on. Until that scan finishes, code scanning can show as pending. Wait a few minutes and reload the page. You can follow the scan in each repository's **Actions** tab, where it runs under the name **CodeQL**.
 17. If **Coverage** is not available on your plan, use the repository list on **Settings** > **Advanced Security** > **Configurations** instead. It shows the configuration attached to each repository.

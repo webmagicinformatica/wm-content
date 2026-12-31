@@ -102,7 +102,7 @@ Continue in your practice repository from **Lab: Trigger a script injection, the
           attestations: write
         steps:
           - name: Check out the code
-            uses: actions/checkout@v5
+            uses: actions/checkout@v7
 
           - name: Package the source
             run: |
@@ -110,12 +110,12 @@ Continue in your practice repository from **Lab: Trigger a script injection, the
               git archive --format=tar.gz -o dist/app.tar.gz HEAD
 
           - name: Attest build provenance
-            uses: actions/attest-build-provenance@v2
+            uses: actions/attest-build-provenance@v4
             with:
               subject-path: dist/app.tar.gz
 
           - name: Upload the package
-            uses: actions/upload-artifact@v4
+            uses: actions/upload-artifact@v7
             with:
               name: app-package
               path: dist/app.tar.gz

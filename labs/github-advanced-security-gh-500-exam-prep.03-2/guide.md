@@ -36,7 +36,7 @@ Continue in your lab repository from **Lab: Create a custom secret pattern and b
    ```
 
 4. Commit it directly to `main` with the message `Add example config page`. No block dialog should appear, because paths listed in `paths-ignore` are skipped by push protection as well as by alerting. If a block dialog does appear, select **Cancel**. Then check that `.github/secret_scanning.yml` is on `main` and that the path is spelled exactly `docs/**`, and try again.
-5. Wait two or three minutes. On **Security > Secret scanning**, clear the filter box and enter `is:open`, then `is:closed`. There should be no alert for `docs/example-config.md`. The only `WMI lab token` alert is still the one for `config/lab-settings.env`.
+5. Wait two or three minutes. On **Security and quality > Secret scanning**, clear the filter box and enter `is:open`, then `is:closed`. There should be no alert for `docs/example-config.md`. The only `WMI lab token` alert is still the one for `config/lab-settings.env`.
 
 ## Close the first alert as revoked and read the timeline
 
@@ -69,7 +69,7 @@ The command prints the updated alert as JSON, with `"resolution": "revoked"`.
 
 You are done when all of the following are true:
 
-- Under **Security > Secret scanning**, the filter `is:closed` shows one `WMI lab token` alert with the closing reason **revoked**.
+- Under **Security and quality > Secret scanning**, the filter `is:closed` shows one `WMI lab token` alert with the closing reason **revoked**.
 - The alert shows its bypass record: the push protection bypassed label and a timeline entry with the reason "used in tests".
 - No alert exists for `docs/example-config.md`, under either `is:open` or `is:closed`.
 

@@ -2,7 +2,7 @@
 
 **Goal**
 
-You finish locking down `gh900-portfolio`. You enable code scanning with CodeQL default setup, turn on private vulnerability reporting, and add a `SECURITY.md` policy through a pull request, because the ruleset no longer lets you commit straight to `main`. Then you check the whole result on the **Security** tab.
+You finish locking down `gh900-portfolio`. You enable code scanning with CodeQL default setup, turn on private vulnerability reporting, and add a `SECURITY.md` policy through a pull request, because the ruleset no longer lets you commit straight to `main`. Then you check the whole result on the **Security and quality** tab.
 
 **Where and cost**
 
@@ -25,7 +25,7 @@ Continue in `gh900-portfolio` from **Lab: Turn on Dependabot, secret scanning an
 ## Turn on private vulnerability reporting and add SECURITY.md
 
 6. On **Settings** > **Advanced Security**, find **Private vulnerability reporting** and click **Enable**.
-7. Click the **Security** tab. Next to **Security policy**, click **Start setup**. GitHub opens the editor with `SECURITY.md`. If you don't see this, use **Code** > **Add file** > **Create new file** named `SECURITY.md`.
+7. Click the **Security and quality** tab. Next to **Security policy**, click **Start setup**. GitHub opens the editor with `SECURITY.md`. If you don't see this, use **Code** > **Add file** > **Create new file** named `SECURITY.md`.
 8. Replace the content with:
 
 ```markdown
@@ -39,13 +39,13 @@ Only the latest version on the `main` branch receives security fixes.
 
 Please do not open a public issue for a security problem.
 
-Use **Report a vulnerability** on the **Security** tab of this repository
+Use **Report a vulnerability** on the **Security and quality** tab of this repository
 to send a private report. We aim to reply within a few working days.
 ```
 
 9. Click **Commit changes...**. The ruleset is active, so you cannot commit straight to `main`; GitHub offers a new branch instead. **Branch name:** `add-security-policy`, **Commit message:** `Add security policy`. Click **Propose changes**.
 10. Click **Create pull request**, then **Merge pull request** > **Confirm merge**. With 0 required approvals, you can merge it yourself. Click **Delete branch**.
-11. Open the **Security** tab again. **Security policy** shows as enabled, and visitors see a **Report a vulnerability** button.
+11. Open the **Security and quality** tab again. **Security policy** shows as enabled, and visitors see a **Report a vulnerability** button.
 
 <details>
 <summary>CLI fallback (optional)</summary>
@@ -63,7 +63,7 @@ The default setup call prints a small JSON object with a `run_id` and a `run_url
 
 **Check your work**
 
-Open `gh900-portfolio` > **Security**:
+Open `gh900-portfolio` > **Security and quality**:
 
 - The overview lists **Dependabot alerts** as enabled.
 - **Code scanning** shows **CodeQL** as a configured tool with a completed scan. If the first scan is still running, wait a few minutes and refresh.

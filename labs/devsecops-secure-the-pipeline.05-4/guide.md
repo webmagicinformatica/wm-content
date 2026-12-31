@@ -68,7 +68,7 @@ Continue in your fork `<you>/<repo>` from **Lab: Add a custom Semgrep rule that 
 
 **Dismiss the false positive**
 
-1. Go to **Security > Code scanning**, open the **Tool** filter and select the Semgrep entry.
+1. Go to **Security and quality > Code scanning**, open the **Tool** filter and select the Semgrep entry.
 2. Open the `no-string-built-sql` alert in `src/order-sort.js`.
 3. Read the code. The column comes from `SORT_COLUMNS`, a fixed allow list, so no user text reaches the query.
 4. Select **Dismiss alert** and choose **False positive**.
@@ -81,7 +81,7 @@ The other reasons have different meanings. **Used in tests** is for code that ex
 
 You are done when all of these are true:
 
-- **Security > Code scanning** shows alerts from **CodeQL**, including the SQL injection alert, and from **Semgrep**. Use the Tool filter to check each one.
+- **Security and quality > Code scanning** shows alerts from **CodeQL**, including the SQL injection alert, and from **Semgrep**. Use the Tool filter to check each one.
 - The `Add order search` pull request shows a failed **Semgrep custom rules** check on the first commit and a passing check on the fix commit. Open the commit list on the pull request and look at the status icon next to each commit.
 - With the filter `is:closed`, one Semgrep alert in `src/order-sort.js` is listed as dismissed as **False positive**, with your comment.
 - `.github/workflows/codeql.yml` on `main` contains `queries: security-extended`.
