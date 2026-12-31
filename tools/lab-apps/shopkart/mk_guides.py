@@ -74,10 +74,11 @@ P1 = f"""<p><strong>Where / cost:</strong> the Azure portal, plus Cloud Shell (B
 <table><thead><tr><th>Part</th><th>What it builds</th></tr></thead><tbody><tr><td>1 (this lab)</td><td>Resource group, storage with the catalogue, the secret, the identity and its roles</td></tr><tr><td>2</td><td>The App Service plan and the web app running ShopKart's code; you shop on it and follow the order through every component</td></tr><tr><td>3</td><td>A fleet query, a live check on two instances, the design review, and clean-up</td></tr></tbody></table>
 <h3>Why each component</h3>
 {component_table()}
+<p>Every Cloud Shell box below uses <code>$TAG</code> from the setup lab. If <code>echo $TAG</code> prints nothing (Cloud Shell restarted), set it again first: <code>export TAG=&lt;your tag&gt;</code>.</p>
 <h2>1. Resource group</h2>
 <ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <strong>Create</strong>. On <strong>Basics</strong>: Subscription = your subscription, Resource group = <code>rg-azlab-capstone</code>, Region = <strong>(Asia Pacific) Central India</strong>. On the <strong>Tags</strong> tab add <code>app</code> = <code>shopkart</code> and <code>env</code> = <code>dev</code>. Select <strong>Review + create</strong>, then <strong>Create</strong>.</li></ol>
 <h2>2. Private storage with the catalogue</h2>
-<ol><li>Create a storage account: resource group <code>rg-azlab-capstone</code>, name <code>shopkartimg&lt;tag&gt;</code> (your tag from the setup lab), Central India, Primary service = <strong>Azure Blob Storage</strong>, Standard, LRS. On <strong>Advanced</strong>, anonymous blob access is already off and the minimum TLS version is already 1.2; tick <strong>Default to Microsoft Entra authorization in the Azure portal</strong>. Add the same two tags on <strong>Tags</strong>, then <strong>Review + create</strong>, <strong>Create</strong>.</li><li>On the account, <strong>Access control (IAM)</strong> &gt; <strong>Add role assignment</strong>: give yourself <strong>Storage Blob Data Contributor</strong>. Control-plane Owner is not enough to read or write blobs with your sign-in; this data role is.</li><li>Open <strong>Containers</strong> &gt; <strong>+ Container</strong>: create <code>product-images</code>, then <code>orders</code>. Both are private, because anonymous access is off for the whole account.</li></ol>
+<ol><li>Create a storage account: resource group <code>rg-azlab-capstone</code>, name <code>shopkartimg&lt;tag&gt;</code> (your tag from the setup lab), Central India, Primary service = <strong>Azure Blob Storage</strong>, Performance = <strong>Standard</strong>, Redundancy = <strong>Locally-redundant storage (LRS)</strong> (the default is geo-redundant: change it). On <strong>Security</strong>: keep <strong>Require secure transfer</strong> ticked, keep <strong>Allow enabling anonymous access on individual containers</strong> unticked, tick <strong>Default to Microsoft Entra authorization in the Azure portal</strong>, Minimum TLS version = <strong>Version 1.2</strong>. Add the same two tags on <strong>Tags</strong>, then <strong>Review + create</strong>, <strong>Create</strong>.</li><li>On the account, <strong>Access control (IAM)</strong> &gt; <strong>Add role assignment</strong>: give yourself <strong>Storage Blob Data Contributor</strong>. Control-plane Owner is not enough to read or write blobs with your sign-in; this data role is.</li><li>Open <strong>Containers</strong> &gt; <strong>+ Container</strong>: create <code>product-images</code>, then <code>orders</code>. Both are private, because anonymous access is off for the whole account.</li></ol>
 <p>In Cloud Shell, make the catalogue (three products and their pictures) and upload it with your Entra sign-in (no account key):</p>
 {code(SEED)}
 {code('''SA=shopkartimg$TAG
@@ -85,14 +86,15 @@ az storage blob upload-batch --account-name $SA --auth-mode login -d product-ima
 az storage blob list --account-name $SA --auth-mode login -c product-images --query "[].name" -o tsv''')}
 <p><strong>What you should see:</strong> <code>cap.svg</code>, <code>mug.svg</code>, <code>products.json</code> and <code>tee.svg</code>. If you get <em>AuthorizationPermissionMismatch</em>, your data role has not reached Storage yet: wait a minute and run it again.</p>
 <h2>3. The receipt-signing secret in Key Vault</h2>
-<ol><li>Create a key vault <code>kv-shopkart-&lt;tag&gt;</code> in <code>rg-azlab-capstone</code>. The region may default to East US: change it to <strong>Central India</strong>. Standard, soft delete retention 7 days, purge protection disabled. On <strong>Access configuration</strong>, keep the default permission model <strong>Azure role-based access control</strong>. Tags as above.</li><li>Give yourself <strong>Key Vault Secrets Officer</strong> on the vault (Access control (IAM)).</li></ol>
+<ol><li>Create a key vault <code>kv-shopkart-&lt;tag&gt;</code> in <code>rg-azlab-capstone</code>. The region may default to East US: change it to <strong>Central India</strong>. Standard, soft delete retention 7 days, purge protection disabled. On <strong>Access configuration</strong>, keep the default permission model <strong>Azure role-based access control</strong>. Tags as above. If the name is taken, an earlier lab's vault with the same name is still soft-deleted: open <strong>Key vaults</strong> &gt; <strong>Manage deleted vaults</strong>, select it, <strong>Purge</strong>, then create this one.</li><li>Give yourself <strong>Key Vault Secrets Officer</strong> on the vault (Access control (IAM)).</li></ol>
 {code('''KV=kv-shopkart-$TAG
 az keyvault secret set --vault-name $KV -n order-signing-key --value "$(openssl rand -hex 32)" --query id -o tsv''')}
 <p>The value is generated and never printed; the output is the secret's address (its URI). Part 2 looks it up again, so you don't need to copy it. If you get <em>Forbidden</em>, your new role has not reached the vault yet: wait a few minutes and run it again.</p>
 <h2>4. One identity, least privilege</h2>
 <ol><li>Create a user-assigned managed identity <code>id-shopkart-web</code> in <code>rg-azlab-capstone</code>, Central India. It does not get the group's tags by itself: add <code>app</code> = <code>shopkart</code> and <code>env</code> = <code>dev</code> on its <strong>Tags</strong> tab so part 3's fleet query finds it.</li></ol>
 <p>Now give it exactly what the app does, each at the smallest scope: read the catalogue, write orders, read the secret.</p>
-{code('''PID=$(az identity show -g rg-azlab-capstone -n id-shopkart-web --query principalId -o tsv)
+{code('''SA=shopkartimg$TAG; KV=kv-shopkart-$TAG
+PID=$(az identity show -g rg-azlab-capstone -n id-shopkart-web --query principalId -o tsv)
 SAID=$(az storage account show -g rg-azlab-capstone -n $SA --query id -o tsv)
 KVID=$(az keyvault show -n $KV --query id -o tsv)
 az role assignment create --assignee-object-id $PID --assignee-principal-type ServicePrincipal \\
@@ -130,7 +132,9 @@ az webapp create -g rg-azlab-capstone -p plan-shopkart -n $APP --runtime "PYTHON
   --assign-identity $ID --tags app=shopkart env=dev --query defaultHostName -o tsv''')}
 <p>The last line is the app's address. <code>--assign-identity</code> attaches <code>id-shopkart-web</code>, the identity that holds part 1's roles. If the plan fails with a quota message (some trial subscriptions have no Basic quota in a region), run the plan command again with <code>-l southindia</code> (the app follows its plan; storage and Key Vault stay where they are) or with <code>--sku F1</code> (the free plan runs the shop the same way, but part 3's scale-out check is skipped), then the <code>az webapp create</code> line again. If the web app name is taken, add a letter to <code>APP</code> and run <code>az webapp create</code> again; later steps find the app by its group, so the new name just works.</p>
 <h2>3. Settings: the secret, the storage address, the start command</h2>
-{code('''CID=$(az identity show -g rg-azlab-capstone -n id-shopkart-web --query clientId -o tsv)
+{code('''SA=shopkartimg$TAG; KV=kv-shopkart-$TAG; APP=$(az webapp list -g rg-azlab-capstone --query "[0].name" -o tsv)
+ID=$(az identity show -g rg-azlab-capstone -n id-shopkart-web --query id -o tsv)
+CID=$(az identity show -g rg-azlab-capstone -n id-shopkart-web --query clientId -o tsv)
 SECRET=$(az keyvault secret show --vault-name $KV -n order-signing-key --query id -o tsv | sed 's|/[^/]*$||')
 az webapp update -g rg-azlab-capstone -n $APP --set keyVaultReferenceIdentity=$ID -o none
 az webapp update -g rg-azlab-capstone -n $APP --https-only true -o none
@@ -149,7 +153,7 @@ az webapp deploy -g rg-azlab-capstone -n $APP --src-path ~/shopkart.zip --type z
 <p>In the portal, open <strong>App Services</strong> &gt; <code>app-shopkart-&lt;tag&gt;</code> and look at <strong>Settings</strong> &gt; <strong>Identity</strong> &gt; <strong>User assigned</strong> (<code>id-shopkart-web</code>), <strong>Settings</strong> &gt; <strong>Environment variables</strong> (<code>ORDER_SIGNING_KEY</code>, source <em>Key vault Reference</em>, with a green tick) and <strong>Deployment</strong> &gt; <strong>Deployment Center</strong> &gt; <strong>Logs</strong> (your deployment, succeeded). The same check in Cloud Shell:</p>
 {code('''az rest --method get --query properties.status -o tsv --url \\
   "https://management.azure.com$(az webapp show -g rg-azlab-capstone -n $APP --query id -o tsv)/config/configreferences/appsettings/ORDER_SIGNING_KEY?api-version=2022-03-01"''')}
-<p><strong>What you should see:</strong> <code>Resolved</code>. If it says <em>AccessToKeyVaultDenied</em> or the portal shows a red cross, a role from part 1 has not reached Azure yet: wait a few minutes, then run <code>az webapp restart -g rg-azlab-capstone -n $APP</code> and check again.</p>
+<p><strong>What you should see:</strong> <code>Resolved</code>. If it shows anything else (<em>Initialized</em> can show for a moment; <em>AccessToKeyVaultDenied</em> means the role) or the portal shows a red cross, a role from part 1 has not reached Azure yet: wait a few minutes, then run <code>az webapp restart -g rg-azlab-capstone -n $APP</code> and check again.</p>
 <h2>5. Shop on it</h2>
 {code('''SA=shopkartimg$TAG; KV=kv-shopkart-$TAG; APP=$(az webapp list -g rg-azlab-capstone --query "[0].name" -o tsv)
 URL=https://$(az webapp show -g rg-azlab-capstone -n $APP --query defaultHostName -o tsv)
@@ -181,15 +185,16 @@ wait''')}
 <p><code>@Microsoft.KeyVault(SecretUri=https://kv-shopkart-&lt;tag&gt;.vault.azure.net/secrets/order-signing-key)</code>: anyone who can read the app's configuration sees only where the secret lives. The value reached the app through the identity, which is why <code>/healthz</code> says <em>loaded from Key Vault</em>. In the key vault, <strong>Monitoring</strong> &gt; <strong>Metrics</strong> &gt; <em>Total Service Api Hits</em> shows the reads.</p>
 <p><strong>Storage stays private.</strong></p>
 {code('''curl -s -o /dev/null -w "%{http_code}\\n" https://$SA.blob.core.windows.net/product-images/mug.svg''')}
-<p><code>409</code> (<em>PublicAccessNotPermitted</em>): nobody reaches the pictures directly; only the app's identity can read them. In production you would also add a private endpoint and close the account's public network path.</p>
+<p><code>409</code> (<em>PublicAccessNotPermitted</em>; a browser or newer client may show <code>401</code> or <code>403</code> instead): nobody reaches the pictures directly; only the app's identity can read them. In production you would also add a private endpoint and close the account's public network path.</p>
 <h2>8. Check your work</h2>
 {code('''curl -s $URL/healthz | grep -q '"status":"ok"' && echo "ShopKart is up at $URL"''')}
 <p><strong>What you should see:</strong> <em>ShopKart is up at https://app-shopkart-...azurewebsites.net</em>; the page works in your browser; at least three blobs in <code>orders</code>; and <code>receipt_valid: true</code> for your order.</p>
 <h2>9. Clean up</h2>
-<p>Keep everything for part 3. The B1 plan bills about ₹1.7 an hour while it exists, even with no visitors, so do part 3 today. If you have to stop for longer, delete only the app and its plan (part 1's resources stay and cost paise), and run this lab again from step 2 when you are back:</p>
+<p>Keep everything for part 3. The B1 plan bills about ₹1.7 an hour while it exists, even with no visitors, so do part 3 today. If you have to stop for longer, delete only the app and its plan (part 1's resources stay and cost paise), and when you are back run this lab again from step 2, or from step 1 if <code>ls ~/shopkart.zip</code> finds nothing (Cloud Shell without storage forgets your files):</p>
 {code('''SA=shopkartimg$TAG; KV=kv-shopkart-$TAG; APP=$(az webapp list -g rg-azlab-capstone --query "[0].name" -o tsv)
 az webapp delete -g rg-azlab-capstone -n $APP
-az appservice plan delete -g rg-azlab-capstone -n plan-shopkart --yes''')}
+az appservice plan list -g rg-azlab-capstone --query "[].name" -o tsv''')}
+<p><strong>What you should see:</strong> nothing listed: deleting the last app in a plan deletes the plan too. If <code>plan-shopkart</code> is still listed, run <code>az appservice plan delete -g rg-azlab-capstone -n plan-shopkart --yes</code>.</p>
 """
 
 P3 = f"""<p><strong>Where / cost:</strong> the Azure portal and Cloud Shell (Bash). About 20 minutes, most of it the design review. A second B1 instance for a few minutes costs well under a rupee, and at the end everything is deleted.</p>
@@ -227,8 +232,8 @@ for i in 1 2 3 4 5 6 7 8; do curl -s -m 30 $URL/healthz | python3 -c "import jso
 <p><strong>Then purge the vault</strong> in Cloud Shell, whichever way you deleted the group. The first line waits until the group is gone:</p>
 {code('''az group wait --name rg-azlab-capstone --deleted
 for v in $(az keyvault list-deleted --query "[?starts_with(name,'kv-shopkart-')].name" -o tsv); do az keyvault purge -n $v; done''')}
-<p>Now prove it. <code>echo $URL</code> must print the app's address (step 2 saved it), or the first check proves nothing:</p>
-{code('''source ~/.bashrc; echo $URL
+<p>Now prove it. <code>echo $URL</code> must print the app's address (step 2 saved it; without Cloud Shell storage it falls back to <code>app-shopkart-$TAG</code>, so set <code>TAG</code> first if it is empty, and use your own name if you changed it in part 2), or the first check proves nothing:</p>
+{code('''source ~/.bashrc; [ -n "$URL" ] || URL=https://app-shopkart-$TAG.azurewebsites.net; echo $URL
 curl -s -m 10 -o /dev/null -w "%{http_code}\\n" $URL/healthz
 az group list --query "[?starts_with(name, 'rg-azlab')].name" -o tsv
 az keyvault list-deleted --query "[?starts_with(name,'kv-shopkart-')].name" -o tsv
