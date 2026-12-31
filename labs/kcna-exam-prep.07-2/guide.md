@@ -51,7 +51,7 @@ Continue in the `kcna-lab` folder. Watch the lesson "Software supply chain: depe
    jq -r '.components[] | select(.type=="library") | "\(.name) \(.version)"' nginx-sbom.cdx.json | head -10
    ```
 
-   The first command prints `CycloneDX`, a spec version and the number of components. The second lists packages and versions, such as `musl` and `openssl` libraries. An SBOM is the ingredient list of an image; SPDX is the other common format.
+   The first command prints `CycloneDX`, a spec version and the number of components. The second lists packages and versions, such as `alpine-baselayout`, `apk-tools` and `busybox`. An SBOM is the ingredient list of an image; SPDX is the other common format.
 5. Scan the SBOM instead of the image:
 
    ```bash
