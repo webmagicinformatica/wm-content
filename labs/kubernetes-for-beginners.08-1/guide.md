@@ -87,7 +87,7 @@ Continue from the previous lab: the Tasklist app (web, API with its HPA and PDB,
    kubectl --context deployer rollout restart deployment/web
    kubectl --context deployer rollout status deployment/web
    kubectl --context deployer get secrets
-   kubectl --context deployer delete pvc data-postgres-0
+   kubectl --context deployer delete pvc data-postgres-0 --interactive=false
    ```
 
    The first three work. The last two fail with `Forbidden`, for example `User "system:serviceaccount:tasklist:deployer" cannot list resource "secrets" in API group "" in the namespace "tasklist"`. The message names the user, verb, resource and namespace, which is what you need to fix a Role.
