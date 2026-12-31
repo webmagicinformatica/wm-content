@@ -21,7 +21,7 @@
 
 ## Step 2: Add the four fields
 
-Under **Form Elements**, add one element for each field below. For every field, fill in **Label** (what people see) and **Custom Field Name** (the key used in the data). Older n8n versions call these **Field Label** and **Field Name**. If your version has no separate name box, the label is used as the key.
+Under **Form Elements**, add one element for each field below. For every field, fill in **Label** (what people see) and **Custom Field Name** (the key used in the data). Older n8n versions call the key box **Field Name**. If your version has no separate key box, the label is used as the key.
 
 | Label | Custom Field Name | Element Type | Required Field |
 |---|---|---|---|

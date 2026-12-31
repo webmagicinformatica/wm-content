@@ -260,7 +260,7 @@ def main(words: list[str]) -> None:
     agent.TOOLS.update(mcp_tools)  # replaces the local get_order and search_help
     names = list(mcp_tools) + ["create_refund"]
     if use_skills:  # only names and descriptions go in the prompt; load_skill fetches the full text when needed
-        from copilot import skills  # you write this file in the next step
+        from copilot import skills  # you write this file in section 4
 
         found = skills.discover()
         agent.SYSTEM_PROMPT += "\n\n" + skills.skills_summary(found)

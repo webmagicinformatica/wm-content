@@ -47,7 +47,7 @@
      /\+?\d[\d\s-]{8,13}\d/g
      ```
 
-     It catches any run of about 10 to 15 digits with spaces or hyphens, so it can also mask long order or account numbers.
+     It matches 10 to 15 characters of digits, spaces and hyphens, so it can also mask long order or account numbers, or dates.
 3. Open the **Information Extractor**. In its text field, replace the old expression with the sanitized text from `Mask personal data`: run the node once with test data, then drag the output field that holds the cleaned text into the field.
 4. The **Text Classifier** also sends the message to the model. Open it and point its **Text to Classify** field at the same cleaned text, for example `{{ $('Mask personal data').item.json.<field> }}`, using the field name you just dragged.
 5. If later nodes, such as the Data table insert, used `{{ $json... }}` from the node before them and now show empty values, point them at your clean-up Edit Fields node instead, for example `{{ $('Edit Fields').item.json.name }}`. Use your node's real name.

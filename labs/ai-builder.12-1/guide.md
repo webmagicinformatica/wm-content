@@ -39,10 +39,10 @@ git add . && git commit -m "Start from ai-builder-lab"
 git push
 ```
 
-   Start Ollama in this Codespace as in the first lab (`docker run -d --name ollama ...` and the `ollama pull` commands): each Codespace has its own.
+   Start Ollama in this Codespace as in the first lab (`docker run -d --name ollama ...` and the `ollama pull` commands): each Codespace has its own. If you took the alternative in step 2 and later open a Codespace on `rag-capstone`, run the two uv install lines above there first.
 
-3. Put your documents in `data/docs/` and point your parser at that folder (a constant or an argument in `copilot/rag/parse.py` or `index.py`). Remove TrailMart-only files you won't use, such as `copilot/agent.py` and the TrailMart prompts, or leave them out of the copy.
-4. Build the index and ask one question:
+4. Put your documents in `data/docs/` and point your parser at that folder (a constant or an argument in `copilot/rag/parse.py` or `index.py`). Remove TrailMart-only files you won't use, such as `copilot/agent.py` and the TrailMart prompts, or leave them out of the copy.
+5. Build the index and ask one question:
 
 ```bash
 uv sync
