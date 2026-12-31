@@ -146,7 +146,7 @@ kubectl exec client -- nslookup web
 kubectl exec client -- cat /etc/resolv.conf
 ```
 
-`nslookup` answers `Name: web.default.svc.cluster.local` with the Service's cluster IP; the server is the cluster DNS Service (`10.96.0.10` in kind). `resolv.conf` shows `search default.svc.cluster.local svc.cluster.local cluster.local`, `nameserver 10.96.0.10` and `options ndots:5`. The search list is why the short name `web` works inside the `default` namespace; from another namespace you would use `web.default`.
+`nslookup` answers `Name: web.default.svc.cluster.local` with the Service's cluster IP; the server is the cluster DNS Service (`10.96.0.10` in kind). The `nslookup` in this image also tries the other search domains, so you may see `NXDOMAIN` lines for those names and a final `exit code 1`; the answer is still correct. `resolv.conf` shows `search default.svc.cluster.local svc.cluster.local cluster.local`, `nameserver 10.96.0.10` and `options ndots:5`. The search list is why the short name `web` works inside the `default` namespace; from another namespace you would use `web.default`.
 
 ## A NodePort from the Codespace
 
