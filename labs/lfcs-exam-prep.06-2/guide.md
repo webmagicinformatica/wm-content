@@ -74,7 +74,7 @@ On node2, mount a small practice disk by UUID through `/etc/fstab`, break the en
    findmnt /mnt/practice
    ```
 
-   `findmnt --verify` ends with a summary of `0 errors`. `findmnt /mnt/practice` shows your loop device mounted as `ext4`.
+   `findmnt --verify` ends with `Success, no errors or warnings detected` (if it lists warnings, check that the summary still counts `0 errors`). `findmnt /mnt/practice` shows your loop device mounted as `ext4`.
 
 ## Break it on purpose, without rebooting
 
@@ -116,7 +116,7 @@ On node2, mount a small practice disk by UUID through `/etc/fstab`, break the en
    findmnt /mnt/practice
    ```
 
-   `findmnt --verify` reports 0 errors, and `/mnt/practice` is mounted. Only now is a reboot safe.
+   `findmnt --verify` reports no errors, and `/mnt/practice` is mounted. Only now is a reboot safe.
 
 ## Reboot and check
 

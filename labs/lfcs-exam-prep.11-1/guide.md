@@ -72,7 +72,7 @@ Share a Git repository between your two servers the way a team shares configurat
    git commit -m "Add motd"
    ```
 
-   `git status` lists `motd.txt` under `Untracked files`. The commit prints `[main (root-commit) ...] Add motd`.
+   `git status` lists `motd.txt` under `Untracked files`. The commit prints `[master (root-commit) ...] Add motd` (or `[main (root-commit) ...]`, depending on your Git settings); the next step makes sure the branch is called `main`.
 
 4. Check the branch name, then push:
 
@@ -81,7 +81,7 @@ Share a Git repository between your two servers the way a team shares configurat
    git push -u origin main
    ```
 
-   It should print `main`. If it prints `master`, rename the branch first with `git branch -M main`. The push ends with `* [new branch]      main -> main` and `branch 'main' set up to track 'origin/main'`.
+   It prints `master` or `main`. Over SSH, Git often cannot learn the branch name of an empty repository, so it uses `master`. In that case, rename the branch before you push, with `git branch -M main`. The push ends with `* [new branch]      main -> main` and `branch 'main' set up to track 'origin/main'`.
 
 ## Branch, merge and push again
 
