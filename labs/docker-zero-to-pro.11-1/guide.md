@@ -110,7 +110,14 @@
    docker compose up -d --build
    ```
 
-4. Wait for the API, then check it answers: `until curl -sf localhost:8000/health >/dev/null; do sleep 1; done; curl -s localhost:8000/report`. With only a quarter of a CPU the API takes a few seconds to start. It prints `{"products":3,"digest":"..."}` after a short pause.
+4. Wait for the API, then check it answers:
+
+   ```bash
+   until curl -sf localhost:8000/health >/dev/null; do sleep 1; done
+   curl -s localhost:8000/report
+   ```
+
+   With only a quarter of a CPU the API takes a few seconds to start. It prints `{"products":3,"digest":"..."}`.
 
 ## 2. Find the slow container
 

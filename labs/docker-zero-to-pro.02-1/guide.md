@@ -121,7 +121,7 @@
     ```bash
     docker rm -f broken2
     docker run -d --name broken2 -p 8081:80 nginx:1.30
-    sleep 2
+    until curl -sf -o /dev/null localhost:8081; do sleep 1; done
     curl -s -o /dev/null -w '%{http_code}\n' localhost:8081
     ```
 

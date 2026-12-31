@@ -141,7 +141,7 @@
 7. The API still serves requests:
 
    ```bash
-   sleep 2 && curl -s localhost:8000/health
+   until curl -sf localhost:8000/health; do sleep 1; done
    ```
 
    It prints `{"status":"ok"}`.

@@ -851,7 +851,7 @@ Only `web` publishes a port. The database password exists in one file, passed to
 
     The `prod` alias lasts for this terminal only; in a new terminal, run the `alias` line again.
 
-    Compose may warn that a `secret file ... does not exist`. That is expected: it checks for the file on your side, but the path is on the server, where you copied it in step 22.
+    Compose may warn that a `secret file ... does not exist`. That is expected: it looks for the file in the Codespace, but the path is on the server, where you copied it in step 22.
 
     All five services are `(healthy)`, three of them running `ghcr.io/<your-user>/capstone-...:1.0.0`. The API reports `{"version":"1.0.0"}` and the web page `{"web": "1.0.0"}`: the versions were stamped in by CI from the Git tag. Place an order as in step 12 to check the worker on the server too.
 

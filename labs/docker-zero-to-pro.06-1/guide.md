@@ -259,7 +259,7 @@
 9. Check the containers and the API's logs:
 
    ```bash
-   sleep 3
+   until docker compose logs api 2>/dev/null | grep -q 'Uvicorn running'; do sleep 1; done
    docker compose ps
    docker compose logs api
    ```

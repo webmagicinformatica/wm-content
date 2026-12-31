@@ -89,7 +89,7 @@
 
    ```bash
    docker run -d --name api -p 8000:8000 shop-api:0.1
-   sleep 2
+   until docker logs api 2>&1 | grep -q 'Uvicorn running'; do sleep 1; done
    docker logs api
    ```
 
