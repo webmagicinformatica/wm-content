@@ -82,9 +82,10 @@ You open your lab repository in a Codespace that has the CodeQL CLI, and you bui
     printf 'codeql-dbs/\nresults/\n' >> .git/info/exclude
     ```
 
-11. Create the database. Python is an interpreted language, so CodeQL needs no build. It extracts the source files directly.
+11. Create the database. Python is an interpreted language, so CodeQL needs no build. It extracts the source files directly. CodeQL does not create missing parent folders, so make `codeql-dbs` first.
 
     ```bash
+    mkdir -p codeql-dbs
     codeql database create codeql-dbs/python-db --language=python --source-root=python-service
     ```
 

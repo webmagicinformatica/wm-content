@@ -19,13 +19,13 @@ Your lab repository now has alerts from several features. You work through them 
   - the dependency graph and Dependabot alerts
   - secret scanning
   - CodeQL code scanning (default or advanced setup)
-- The Security tab shows open code scanning and Dependabot alerts. If it shows none, wait for the latest CodeQL run to finish on the **Actions** tab.
+- The **Security and quality** tab shows open code scanning and Dependabot alerts. If it shows none, wait for the latest CodeQL run to finish on the **Actions** tab.
 - Know your GitHub username. In the commands below, replace `your-username` with it.
 
 ## Part 1: Pick the three alerts to fix first (web UI)
 
-1. Open your lab repository on github.com and select the **Security** tab.
-2. In the left sidebar, under **Vulnerability alerts**, select **Code scanning**.
+1. Open your lab repository on github.com and select the **Security and quality** tab.
+2. In the left sidebar, select **Code scanning**.
 3. The filter box shows `is:open branch:main` (your default branch name may differ). Add a severity filter so it reads:
    ```
    is:open branch:main severity:critical
@@ -37,7 +37,7 @@ Your lab repository now has alerts from several features. You work through them 
    - Read the **Security severity** label.
    - Read the file path and the data-flow steps, if the alert has a **Show paths** link.
    - Ask yourself whether the code runs in production or only in tests.
-5. In the left sidebar, select **Dependabot**. Set the filter to `is:open severity:critical`, then try `severity:high`.
+5. In the left sidebar, in the **Findings** section, open the **Dependabot** menu and select **Vulnerabilities**. Set the filter to `is:open severity:critical`, then try `severity:high`.
 6. Open the top Dependabot alert and check four things:
    - **Severity** and the **CVSS** score, in the advisory panel on the right.
    - The **EPSS** score, if the alert page shows one. EPSS estimates how likely the vulnerability is to be exploited.

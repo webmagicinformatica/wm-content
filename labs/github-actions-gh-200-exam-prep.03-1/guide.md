@@ -49,8 +49,8 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - name: Install dependencies
@@ -62,8 +62,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - name: Install dependencies
@@ -79,8 +79,8 @@ jobs:
     needs: [lint, test]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - name: Install dependencies
@@ -99,7 +99,7 @@ What to notice:
 - `if:` needs no `${{ }}` around the expression.
 - `failure()` is true only when an earlier step in the job has failed. On a green run, **Notify on failure** shows as skipped.
 
-The `@v5` action versions work, but newer ones may exist when you take this lab. Check the README of `actions/checkout` and `actions/setup-node` for the current major versions.
+The `@v7` action versions work, but newer ones may exist when you take this lab. Check the README of `actions/checkout` and `actions/setup-node` for the current major versions.
 
 ## Push and read the job graph
 
