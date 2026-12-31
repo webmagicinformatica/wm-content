@@ -104,7 +104,7 @@ The `guestbook` Application from the sync labs may still run in the `guestbook` 
     ```bash
     argocd app set root --auto-prune
     ```
-13. Within a few seconds the root syncs again and deletes the `example.kustomize-guestbook` Application. Because the child has the resources finalizer, its Deployment and Service go too:
+13. Within about three minutes the root syncs again (run `argocd app sync root --prune` if you don't want to wait) and deletes the `example.kustomize-guestbook` Application. Because the child has the resources finalizer, its Deployment and Service go too:
     ```bash
     argocd app list
     kubectl get all -n aoa-kustomize-guestbook

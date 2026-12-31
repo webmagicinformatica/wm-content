@@ -18,12 +18,15 @@ Publish a demo app at `https://secure.cks.local` through an Ingress with a `tls`
 
 ## Turn on Cilium's ingress controller
 
-1. Turn on the ingress controller in shared mode, exposed on fixed NodePorts because your local VMs have no cloud load balancer. Cilium's ingress needs its NodePort support when kube-proxy is still running, so turn that on too.
+1. Turn on the ingress controller in shared mode, exposed on fixed NodePorts because your local VMs have no cloud load balancer. Cilium's ingress needs Cilium to handle Kubernetes Services itself (`kubeProxyReplacement=true`), so turn that on too and tell Cilium where the API server is. kube-proxy can keep running for this lab.
 
    ```bash
+   CP_IP=$(hostname -I | awk '{print $1}')
    cilium upgrade \
      --set ipam.mode=kubernetes \
-     --set nodePort.enabled=true \
+     --set kubeProxyReplacement=true \
+     --set k8sServiceHost=$CP_IP \
+     --set k8sServicePort=6443 \
      --set ingressController.enabled=true \
      --set ingressController.loadbalancerMode=shared \
      --set ingressController.enforceHttps=true \
@@ -189,7 +192,7 @@ Publish a demo app at `https://secure.cks.local` through an Ingress with a `tls`
 2. Cilium's ingress controller runs inside the Cilium agents in `kube-system`, so it has no namespace of its own to delete. Turn it off instead:
 
    ```bash
-   cilium upgrade --set ipam.mode=kubernetes --set nodePort.enabled=true --set ingressController.enabled=false
+   cilium upgrade --set ipam.mode=kubernetes --set kubeProxyReplacement=false --set ingressController.enabled=false
    kubectl -n kube-system rollout restart deployment/cilium-operator
    kubectl -n kube-system rollout restart daemonset/cilium
    cilium status --wait

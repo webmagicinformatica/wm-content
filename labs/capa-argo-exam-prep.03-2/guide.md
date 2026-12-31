@@ -73,7 +73,7 @@
    kubectl get pods -n waves -w
    ```
 
-   It prints `No resources found` and keeps watching.
+   It prints nothing yet and keeps watching.
 
 6. In your first terminal, sync:
 

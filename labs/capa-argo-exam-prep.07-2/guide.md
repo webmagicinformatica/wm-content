@@ -78,13 +78,13 @@
    argo submit -n argo --watch fanout.yaml
    ```
 
-   After `list-names` finishes, three nodes appear under `say`, named like `say(0:asha)`, `say(1:ravi)` and `say(2:meera)`. They run at the same time, so the whole group takes about five seconds. The workflow ends `Succeeded`.
+   After `list-names` finishes, three nodes appear under `say`, named like `say(0:asha)`, `say(1:ravi)` and `say(2:meera)`. They run at the same time, so the whole group takes about as long as one of them (around ten seconds, including pod start-up). The workflow ends `Succeeded`.
 
 6. Check the logs and the timing:
 
    ```bash
    argo logs -n argo @latest
-   argo get -n argo @latest -o yaml | grep -E "displayName|startedAt"
+   argo get -n argo @latest -o yaml | grep -E "^ +(displayName|startedAt):"
    ```
 
    You see `hello asha`, `hello ravi` and `hello meera`, and the three `say` nodes have almost the same start time. In the UI graph, the three `say` nodes sit side by side below `list-names`.
@@ -103,10 +103,10 @@
 
    ```bash
    argo submit -n argo --watch fanout.yaml
-   argo get -n argo @latest -o yaml | grep -E "displayName|startedAt"
+   argo get -n argo @latest -o yaml | grep -E "^ +(displayName|startedAt):"
    ```
 
-   This time the `say` nodes run one after another. Their start times are about five seconds apart, and the group takes about fifteen seconds.
+   This time the `say` nodes run one after another. Each starts only after the one before it has finished, about ten seconds apart, so the group takes about three times as long.
 
 ## Submit the WorkflowTemplate directly
 

@@ -74,6 +74,14 @@ The quick-start install is cluster-wide: the workflow controller watches every n
    kubectl apply -n argo-events -f https://raw.githubusercontent.com/argoproj/argo-events/master/examples/rbac/workflow-rbac.yaml
    ```
 
+   The current quick start also sets a test artifact store as the controller-wide default, which only the `argo` namespace overrides. Remove that default, or workflows in `argo-events` fail with `artifact driver test not found`:
+
+   ```bash
+   kubectl -n argo patch configmap workflow-controller-configmap --type json -p '[{"op":"remove","path":"/data/artifactRepository"}]'
+   ```
+
+   It prints `configmap/workflow-controller-configmap patched`. (If it says the path doesn't exist, your install has no such default and you can carry on.)
+
 7. Save this Sensor as `sensor.yaml`. It waits for the `example` event from the `webhook` EventSource, submits a busybox workflow, and copies `body.message` into the workflow's `message` parameter:
 
    ```yaml
@@ -155,7 +163,7 @@ Read the workflow's log:
 argo logs -n argo-events @latest
 ```
 
-You are done when the log prints `hello events`. If no workflow appears, read the Sensor log (`kubectl logs -n argo-events -l sensor-name=webhook`): a "forbidden" error means step 5 is missing. If the workflow stays `Running` or shows a permission error on `workflowtaskresults`, check step 6.
+You are done when the log prints `hello events`. If no workflow appears, read the Sensor log (`kubectl logs -n argo-events -l sensor-name=webhook`): a "forbidden" error means step 5 is missing. If the workflow stays `Running` or shows a permission error on `workflowtaskresults`, or ends `Error` with `artifact driver test not found`, check step 6.
 
 ## Clean up
 

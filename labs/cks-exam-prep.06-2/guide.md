@@ -108,7 +108,7 @@ Harden worker1 the way the System Hardening tasks ask. Find and remove an accoun
    sudo ufw status numbered
    ```
 
-   The status shows `Status: active` and the five rules, each for IPv4 and for `(v6)`. On this cluster the NodePort rule documents intent rather than filtering anything: Cilium's eBPF NodePort handling (turned on in the TLS and Ingress lab) answers NodePort traffic before ufw sees it. To filter NodePorts you'd use a Cilium host policy or a cloud firewall. In a production cluster you'd also limit the source, for example `sudo ufw allow from <cp1-ip> to any port 10250 proto tcp`, so only the control plane can reach the kubelet.
+   The status shows `Status: active` and the five rules, each for IPv4 and for `(v6)`. On this cluster the NodePort rule documents intent rather than filtering anything: kube-proxy rewrites NodePort traffic to a pod address before ufw's input rules, and you allow routed traffic. To filter NodePorts you'd use a Cilium host policy or a cloud firewall. In a production cluster you'd also limit the source, for example `sudo ufw allow from <cp1-ip> to any port 10250 proto tcp`, so only the control plane can reach the kubelet.
 
 8. On **cp1**, check the cluster still works through the firewall:
 

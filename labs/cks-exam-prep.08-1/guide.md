@@ -134,7 +134,7 @@ See for yourself that a Secret is stored in etcd as readable data, then turn on 
 8. The old Secret is still stored as plain text: encryption applies on write. Check:
 
    ```bash
-   etcdget /registry/secrets/default/db-pass | cat -v | head -c 300; echo
+   etcdget /registry/secrets/default/db-pass | cat -v; echo
    ```
 
    You still see `S3cr3tValue`.

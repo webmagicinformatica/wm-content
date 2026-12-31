@@ -89,7 +89,7 @@ In the steps, `my-user` is your GitHub user name.
    kubectl get deployment guestbook-ui -n guestbook -w
    ```
 
-   For a few seconds you see 4 replicas. Then Argo CD detects the drift and syncs again, and the count goes back to 2, the value in Git. Press **Ctrl+C** to stop watching. The app's sync history in the UI (**History and rollback**) shows a new sync started by automation.
+   For a few seconds you see 4 replicas. Then Argo CD detects the drift and syncs again, and the count goes back to 2, the value in Git. Press **Ctrl+C** to stop watching. On the app page, select **Sync Status** to see the last operation: it was started by automation and synced only the Deployment.
 
 ## Watch prune
 
@@ -127,7 +127,7 @@ In the steps, `my-user` is your GitHub user name.
     argocd app history guestbook
     ```
 
-    The history table has one row per sync, each with an `ID`, a date and the Git revision. You should see several rows: the syncs from the guestbook lab, your manual sync, the self-heal sync, the prune sync and the restore sync.
+    The history table has one row per sync, each with an `ID`, a date and the Git revision. You should see several rows: the syncs from the guestbook lab, your manual sync, the prune sync and the restore sync. The self-heal sync isn't listed, because it synced only the drifted resource and Argo CD doesn't record a partial sync in history.
 
     Note: `argocd app rollback guestbook <ID>` is rejected now, because automated sync is on.
 

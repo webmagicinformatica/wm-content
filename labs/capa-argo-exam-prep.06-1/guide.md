@@ -107,7 +107,7 @@
     argo logs -n argo @latest
     ```
 
-    You see one line that starts with the pod name and ends with `hello argo`.
+    You see a line that starts with the pod name and ends with `hello argo`. Argo's own `level=INFO` lines appear around it.
 
 13. In the UI, refresh the **Workflows** page. Click the `hello-...` run. The graph shows one green node. Click the node: the **SUMMARY** tab shows its phase and pod name. Click **LOGS** to see `hello argo`, then **EVENTS** to see the pod being scheduled and started.
 
@@ -127,7 +127,7 @@ If the status is `Error` or `Failed`, run `argo get -n argo @latest` and read th
    argo delete -n argo @latest
    ```
 
-   It prints `Workflow 'hello-x7k2p' deleted`.
+   It prints `Workflow '@latest' deleted`.
 
 2. Stop the port-forward with **Ctrl+C** in the second terminal when you are done with the UI.
 

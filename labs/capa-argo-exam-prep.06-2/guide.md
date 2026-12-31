@@ -43,7 +43,7 @@
    argo logs -n argo @latest
    ```
 
-   The status ends `Succeeded`, and the log line ends with `hello`.
+   The status ends `Succeeded`, and one log line ends with `hello` (Argo's own `level=INFO` lines appear around it).
 
 3. Submit it again and override the parameter:
 
@@ -52,7 +52,7 @@
    argo logs -n argo @latest
    ```
 
-   This time the log line ends with `capa`. The `Parameters` section at the top of the watch output also shows `message: capa`. You changed the run without editing the file.
+   This time that line ends with `capa`. The `Parameters` section at the top of the watch output also shows `message: capa`. You changed the run without editing the file.
 
 4. Run `argo list -n argo`. You see two `params-...` workflows, both `Succeeded`.
 
@@ -114,6 +114,10 @@ The resource template in the next part runs `kubectl create` inside a pod, as th
            template: random
        - - name: make-config
            template: make-config
+           arguments:
+             parameters:
+             - name: number
+               value: "{{steps.random.outputs.result}}"
 
      - name: random
        script:
@@ -124,6 +128,9 @@ The resource template in the next part runs `kubectl create` inside a pod, as th
            print(random.randint(1, 100))
 
      - name: make-config
+       inputs:
+         parameters:
+         - name: number
        resource:
          action: create
          manifest: |
@@ -135,9 +142,10 @@ The resource template in the next part runs `kubectl create` inside a pod, as th
                lab: capa-06-2
            data:
              createdBy: argo-workflows
+             number: "{{inputs.parameters.number}}"
    ```
 
-   The script's standard output becomes the step's `outputs.result`. The resource template creates a ConfigMap named after the run, using the built-in `{{workflow.name}}` variable.
+   The script's standard output becomes the step's `outputs.result`, which the second step passes on as `number`. Argo records a script's result only when something refers to it. The resource template creates a ConfigMap named after the run, using the built-in `{{workflow.name}}` variable.
 
 8. Submit it:
 
@@ -152,7 +160,7 @@ The resource template in the next part runs `kubectl create` inside a pod, as th
 9. Find the script's output in the workflow's status:
 
    ```bash
-   argo get -n argo @latest -o yaml | grep "result:"
+   argo get -n argo @latest -o yaml | grep 'result: "'
    ```
 
    You see one line such as `result: "42"`, with your own random number.
@@ -165,12 +173,12 @@ The resource template in the next part runs `kubectl create` inside a pod, as th
     kubectl get configmap -n argo -l lab=capa-06-2
     ```
 
-    You see one ConfigMap with the same name as the workflow, for example `types-k8d2m`, with `1` in the `DATA` column.
+    You see one ConfigMap with the same name as the workflow, for example `types-k8d2m`, with `2` in the `DATA` column. `kubectl get configmap -n argo -l lab=capa-06-2 -o yaml` shows the number under `data`.
 
 ## Check your work
 
 - The second `params-...` run logs **capa**.
-- `argo get -n argo @latest -o yaml` shows a `result:` line for the `random` step.
+- `argo get -n argo @latest -o yaml` shows a `result:` value for the `random` step.
 - `kubectl get configmap -n argo` lists a ConfigMap named after the `types-...` workflow.
 
 If `make-config` fails with a message containing `forbidden`, check steps 5 and 6, then run `argo retry -n argo @latest` to rerun only the failed step.

@@ -97,7 +97,7 @@ Write a ValidatingAdmissionPolicy that admits pods only if every image comes fro
    kubectl run denied-lookalike --image=registry.k8s.io.example.com/pause:3.10
    ```
 
-   Each is refused with `pods "..." is forbidden: ValidatingAdmissionPolicy 'trusted-registries' with binding 'trusted-registries-binding' denied request: images must come from registry.k8s.io or registry.example.com`.
+   Each is refused with `The pods "..." is invalid: : ValidatingAdmissionPolicy 'trusted-registries' with binding 'trusted-registries-binding' denied request: images must come from registry.k8s.io or registry.example.com`.
 
 6. Check that a bad init container is caught too. Save this as `sneaky.yaml`:
 

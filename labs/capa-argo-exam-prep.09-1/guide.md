@@ -11,11 +11,11 @@
 
 ## Install the controller and the plugin
 
-1. Create the namespace and apply the official install manifest. The command below uses the latest release; check the current installation documentation if it has changed.
+1. Create the namespace and apply the official install manifest. The command below uses the latest release; check the current installation documentation if it has changed. `--server-side` is needed because the CustomResourceDefinitions are too large for a plain `kubectl apply`.
 
    ```bash
    kubectl create namespace argo-rollouts
-   kubectl apply -n argo-rollouts -f https://github.com/argoproj/argo-rollouts/releases/latest/download/install.yaml
+   kubectl apply --server-side -n argo-rollouts -f https://github.com/argoproj/argo-rollouts/releases/latest/download/install.yaml
    ```
 
    You should see the CustomResourceDefinitions (`rollouts.argoproj.io`, `analysistemplates.argoproj.io` and others), a ServiceAccount, roles and the `argo-rollouts` Deployment created.
