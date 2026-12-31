@@ -162,7 +162,7 @@ Nothing to clean up. Keep all three documents: the weekly update and the handove
 ### Postmortem (key parts)
 
 - **Summary:** a planned TrackOne upgrade changed status code formats; the assistant's strict mapping produced "status unknown" for about half of WISMO drafts for under four hours. No customer received wrong information.
-- **Root cause:** the status mapping matched exact codes only. **Contributing factors:** the integration contract did not list Aster AI as a consumer to notify of TrackOne changes; the nightly evaluation uses recorded responses, so it could not see the live change; no alert on unknown-status rate, so the first report came from agents (08:31), 33 minutes after onset; we had no alert.
+- **Root cause:** the status mapping matched exact codes only. **Contributing factors:** the integration contract did not list Aster AI as a consumer to notify of TrackOne changes; the nightly evaluation uses recorded responses, so it could not see the live change; no alert on unknown-status rate, so the first report came from agents (08:31), 33 minutes after onset.
 - **What went well:** the "status unknown" fallback meant no wrong status reached customers; the feature flag hid useless drafts in minutes; correlation ids let Anil find our calls in five minutes; updates went out on time.
 - **Action items:**
 

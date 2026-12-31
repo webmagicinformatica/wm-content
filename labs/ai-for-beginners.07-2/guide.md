@@ -122,7 +122,6 @@ def ask(question):
         contents=f"Sources:\n{sources}\n\nQuestion: {question}",
         config=types.GenerateContentConfig(
             system_instruction=RAG_RULES,
-            temperature=0,
             response_mime_type="application/json",
             response_schema=RagAnswer,
         ),

@@ -53,7 +53,7 @@ Create a custom assistant in the app you use, or a new chat if you prefer:
 
 - **ChatGPT:** create a new **Project** and open its project instructions.
 - **Claude:** **Projects > New project**, then set the project instructions.
-- **Gemini:** open **Gems > New Gem** and use the **Instructions** box.
+- **Gemini:** open **Customize > Skills > Create > Create manually**, name it `supplier-email-summariser` and use the **Instructions** box. In each test chat, type `/` and pick the skill. (Skills replaced Gems; they need a personal account, aged 18 or over.)
 - **Microsoft Copilot** or any app without custom assistants: start a new chat and paste the instructions as your first message.
 
 Name it `Supplier email summariser` and use these instructions:

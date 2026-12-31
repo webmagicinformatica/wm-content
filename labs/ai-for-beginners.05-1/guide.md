@@ -8,11 +8,11 @@ You will build a "Policy helper" for Northwind Leaf, a made-up tea company: a cu
 
 - **Where:** your web browser, a document editor (Google Docs or Microsoft Word for the web) and one assistant app with a custom assistant builder.
 - **Time:** about 15 minutes.
-- **Cost:** nothing on the free options. Which custom assistant features a free plan includes, and how many files you can add, differ by app and change often; check the app's current plan or help page. NotebookLM and Gemini Gems work with a free Google account.
+- **Cost:** nothing on the free options. Which custom assistant features a free plan includes, and how many files you can add, differ by app and change often; check the app's current plan or help page. Gemini Notebook and Gemini skills work with a personal Google account, with no paid plan needed (skills need you to be 18 or over).
 
 ## Before you start
 
-- Choose your builder: a **ChatGPT** project or custom GPT, a **Claude** project, a **Gemini** Gem, or a **NotebookLM** notebook.
+- Choose your builder: a **ChatGPT** project, a **Claude** project, a **Gemini** skill, or a **Gemini Notebook** (formerly NotebookLM) notebook.
 - Open your "AI notes" document and add a heading: `Policy helper tests`.
 - The policies below are fictional and contain nothing confidential. Never upload real passwords, pay data or customer data to a custom assistant: anyone who can use it can often get it to reveal its files.
 
@@ -82,10 +82,10 @@ If you can't make a PDF, a Word document or a plain text file usually works too.
 
 Open the builder in the app you chose. Menu names move from time to time; if you can't find one, search the app's help pages for the feature's name.
 
-- **ChatGPT (project):** in the side bar choose **New project**, name it `Northwind Leaf Policy helper`, then open the project's settings to add **instructions** and **files**. If your plan includes custom GPTs, you can instead go to **GPTs > Create**, open the **Configure** tab, and use the **Instructions** box and **Knowledge > Upload files**; set **Web search** off.
+- **ChatGPT (project):** in the side bar choose **New project**, name it `Northwind Leaf Policy helper`, then open the project's settings to add **instructions** and **files**. (ChatGPT retired custom GPTs in December 2026, so use a project.)
 - **Claude (project):** choose **Projects > Create project**, name it `Northwind Leaf Policy helper`, then use **Project instructions** (set instructions) and **Project knowledge** (add files).
-- **Gemini (Gem):** in the side menu choose **Explore Gems** or **Gem manager > New Gem**. Name it `Northwind Leaf Policy helper`, paste the instructions into **Instructions**, and add the files under **Knowledge**. Select **Save**.
-- **NotebookLM:** choose **Create new notebook**, add both PDFs as sources, then open the chat settings (**Configure notebook**, or the settings icon in the chat panel) and paste the instructions as a custom goal or style.
+- **Gemini (skill):** skills replaced Gems for personal accounts in December 2026 and are for people aged 18 or over. On gemini.google.com select **Customize** in the side bar (choose **More** first if you don't see it), then **Skills > Create > Create manually**. Name it `northwind-leaf-policy-helper` (lowercase with hyphens), add the description `Answers Northwind Leaf staff questions about leave and expenses`, paste the instructions into **Instructions**, add both PDFs with **Add**, and select **Create**. To use it, type `/` in a new chat and pick the skill.
+- **Gemini Notebook:** at notebook.google.com create a new notebook, add both PDFs as sources, then in the **Chat** panel select **Configure Chat**, choose **Custom** and paste the instructions.
 
 Upload both PDFs, then paste these instructions:
 
@@ -108,7 +108,7 @@ If the builder offers conversation starters, add two: `How do I apply for annual
 
 ## 3. Test it with ten questions
 
-Open a new chat with your assistant and send each question below, one at a time. Mark each answer right or wrong in your notes against the expected answer.
+Open a new chat with your assistant (with a Gemini skill, type `/` and pick it first) and send each question below, one at a time. Mark each answer right or wrong in your notes against the expected answer.
 
 | # | Question | Expected answer |
 |---|---|---|
@@ -151,4 +151,4 @@ If every answer was right the first time, still make one small improvement (for 
 
 ## Clean up
 
-Keep the assistant private, or delete it in the app's list of projects, GPTs, Gems or notebooks if you don't need it. Keep your notes document and the two policy files.
+Keep the assistant private, or delete it in the app's list of projects, skills or notebooks if you don't need it. Keep your notes document and the two policy files.

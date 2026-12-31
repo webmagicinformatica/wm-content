@@ -89,7 +89,7 @@ Be honest in "AI's part and my part": saying that an assistant helped write some
 
 Before you publish anything, check for secrets and personal data:
 
-- Search every file for `AIza` (the start of Gemini API keys), `key`, `password` and `@` (ignore `@mcp.` decorator lines). Remove anything that is a real key, password or email address. Email addresses in examples should use `example.com`.
+- Search every file for `AIza` and `AQ.` (the usual starts of Gemini API keys; newer keys can look different, so also search for `GEMINI_API_KEY`), `key`, `password` and `@` (ignore `@mcp.` decorator lines). Remove anything that is a real key, password or email address. Email addresses in examples should use `example.com`.
 - In a Colab notebook, read the key only with `userdata.get(...)`, and check that no output cell shows it. **Edit > Clear all outputs** before sharing is a safe habit.
 - If a key was ever published, delete it in Google AI Studio and create a new one. Removing the file afterwards is not enough.
 
@@ -103,7 +103,7 @@ Then publish in one of these ways:
 
 **As a shared notebook (option C):** in Colab select **Share**, under **General access** choose **Anyone with the link** as **Viewer**, and copy the link into your README. Colab Secrets are not shared with the notebook: the other person adds their own free key to run it.
 
-**For a custom assistant (option A):** use the app's share option (for example, share a GPT or Gem by link), put the link in the README, and publish the README on GitHub as above. Remember that anyone who can use a shared assistant may be able to see its files.
+**For a custom assistant (option A):** save its instructions as a text file, add it and the policy files to a GitHub repository with your README as above. If your app can share the project or skill (not every plan can), share it with your tester; otherwise they can rebuild it from your files. Remember that anyone who can use a shared assistant may be able to see its files.
 
 Finally, send the link to one person (a friend, colleague or classmate) with two of your test inputs and one question: "What was confusing or wrong?" Write their answer and one change you made, or plan to make, in your notes.
 

@@ -27,7 +27,7 @@ Write down, before you start, which pillar you think is weakest.
 1. In the Azure portal, search for **Advisor**.
 2. On **Overview**, note the **Advisor score** and the score per category (Cost, Security, Reliability, Operational excellence, Performance). Advisor's categories are the Well-Architected pillars applied to the resources you actually have.
 3. Open **Recommendations > Reliability** (or any category with items). Open one recommendation and read **impact**, the affected resources and the action. An empty list is normal on a nearly empty practice subscription.
-4. Open **Workbooks** in Advisor (or the **Well-Architected** assessments page in Advisor if your portal shows it) to see that the same review can be run against real resources.
+4. In the Advisor menu, open **Assessments** (if your portal shows it) to see that a Well-Architected assessment can also be tied to a real subscription. You don't need to start one.
 
 ## 4. Price the design
 

@@ -118,7 +118,7 @@ GEMINI_API_KEY = userdata.get("GEMINI_API_KEY")
 print("Key loaded. Length:", len(GEMINI_API_KEY))
 ```
 
-You should see something like `Key loaded. Length: 39`. The exact number depends on the key; what matters is that you see a length and not the key itself.
+You should see `Key loaded. Length:` followed by a number. The exact number depends on the key; what matters is that you see a length and not the key itself.
 
 If you see an error instead:
 

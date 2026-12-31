@@ -44,7 +44,7 @@ Keep it short and specific. Then save it in your assistant:
 Pick the repeated task: a **weekly client update**. Create a home for it:
 
 - **Projects** in ChatGPT and Claude keep chats, files and standing instructions together.
-- **Custom assistants** hold a fixed brief: GPTs in ChatGPT, Gems in Gemini, agents in Microsoft 365 Copilot.
+- **Custom assistants** hold a fixed brief: skills in Gemini (which replaced Gems; personal accounts, 18 or over), agents in Microsoft 365 Copilot. ChatGPT retired custom GPTs in December 2026, so use a project there. A Gemini skill's name is lowercase with hyphens (`weekly-client-update`), and you call it by typing `/` in a chat.
 - **Fallback** if your account has neither: save the standing brief in your notes and paste it at the start of a new chat each time.
 
 Name it `Weekly client update`. Paste this standing brief into its instructions field:
