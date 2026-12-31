@@ -72,7 +72,7 @@ You need the `az401-rg-only` service connection from the service connection lab 
      read:
        runs-on: ubuntu-latest
        steps:
-         - uses: azure/login@v2
+         - uses: azure/login@v3
            with:
              client-id: ${{ vars.AZURE_CLIENT_ID }}
              tenant-id: ${{ vars.AZURE_TENANT_ID }}

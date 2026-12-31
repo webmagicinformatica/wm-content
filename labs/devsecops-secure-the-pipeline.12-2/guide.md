@@ -57,7 +57,7 @@ git commit -m "Add gitleaks pre-commit hook"
 
 ### Push protection
 
-4. In the GitHub web UI, open your fork and go to **Settings**. In the sidebar's **Security** group, select **Advanced Security** (some layouts call it **Code security**).
+4. In the GitHub web UI, open your fork and go to **Settings**. In the sidebar's **Security and quality** group, select **Advanced Security** (some layouts call it **Code security**).
 5. Under **Secret Protection**, check that **Secret scanning** is enabled. Set **Push protection** to **Enabled**. **Take a screenshot** of the page. This is the evidence for item 2.
 6. Optional re-test, the same as the secrets lab:
    1. Go to **your profile picture > Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token**.

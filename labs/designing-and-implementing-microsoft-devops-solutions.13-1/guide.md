@@ -40,7 +40,7 @@ You need admin rights on `az401-app`. Work from an up-to-date clone of `main`.
 
 2. On the pull request, open **Files changed** and select **Display the rich diff** on `package.json` (or `package-lock.json`). The dependency review shows lodash with its known vulnerabilities and severity.
 3. Merge the pull request (approve it with a second account if your ruleset needs one, or use **Merge without waiting for requirements** if you are an admin and the option is offered).
-4. After a few minutes, open **Security > Dependabot**. An alert for lodash is listed. Because security updates are on, Dependabot also opens a pull request that upgrades lodash.
+4. After a few minutes, open the **Security and quality** tab, then under **Findings** select **Dependabot > Vulnerabilities**. An alert for lodash is listed. Because security updates are on, Dependabot also opens a pull request that upgrades lodash.
 
 ## Test push protection
 
@@ -69,14 +69,14 @@ Use a real token that can do nothing and expires quickly, and delete it straight
 
 ## Read the code scanning results
 
-1. Open **Security > Code scanning**. The CodeQL default setup run has finished, and the page lists any alerts (a small app may have none, which is a valid result).
+1. Open **Security and quality > Code scanning**. The CodeQL default setup run has finished, and the page lists any alerts (a small app may have none, which is a valid result).
 2. Select **Tool status** (or the CodeQL entry) to see when the last analysis ran and which languages it covered.
 
 ## Check your work
 
 - Dependabot raised an alert for lodash.
 - Push protection blocked the test token.
-- CodeQL completed at least one analysis visible in the **Security** tab.
+- CodeQL completed at least one analysis visible in the **Security and quality** tab.
 
 ## Clean up
 

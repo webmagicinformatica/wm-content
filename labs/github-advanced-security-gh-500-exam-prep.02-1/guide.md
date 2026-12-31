@@ -45,7 +45,7 @@ You start with a repository that has no security features turned on. By the end,
 ## Part 2: Turn on the dependency graph, Dependabot alerts, secret scanning and push protection
 
 1. In `ghas-lab`, open **Settings**.
-2. In the left sidebar, under **Security**, select **Advanced Security**.
+2. In the left sidebar, under **Security and quality**, select **Advanced Security**.
 3. Find **Dependency graph**.
    - On public repositories the dependency graph is always on. You may see that it is enabled with no toggle.
    - If you see an **Enable** button, select it.

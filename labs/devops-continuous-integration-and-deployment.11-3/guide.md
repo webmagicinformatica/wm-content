@@ -16,7 +16,7 @@ Continue in your organization from **Lab: Require CI before merge with a ruleset
 
 ## Step 1: Create an organization secret for two repositories
 
-1. Go to **Organization Settings**. In the sidebar, under **Security**, click **Secrets and variables > Actions**.
+1. Go to **Organization Settings**. In the sidebar, under **Security** (on some accounts **Security and quality**), click **Secrets and variables > Actions**.
 2. On the **Secrets** tab, click **New organization secret**.
 3. Fill in the fields:
     - **Name:** `LAB_SHARED_SECRET`

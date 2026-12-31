@@ -52,7 +52,7 @@ gh api --method PATCH /orgs/my-org/code-security/configurations/12345 \
 As an organization owner, you are also an admin of every repository. That makes you a good test of what enforcement blocks.
 
 9. Open `my-org/wmi-config-test-1` and select **Settings**.
-10. In the left sidebar, under **Security**, select **Advanced Security**.
+10. In the left sidebar, under **Security and quality**, select **Advanced Security**.
 11. Near the top of the page, read the notice. It says that the repository uses a security configuration from the organization and that the configuration is enforced.
 12. Find **Push protection** and try to disable it. The control is locked, and the page explains that the organization's enforced configuration manages this setting.
 13. Note what the message tells you to do. Changes now go through the organization's configuration, not through each repository. This is the point of enforcement.

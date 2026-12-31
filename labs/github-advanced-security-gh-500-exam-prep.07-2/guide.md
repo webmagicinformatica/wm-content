@@ -76,7 +76,7 @@ gh auth status
    - Note which features show as enabled and which do not, for example Dependabot alerts, code scanning and secret scanning.
    - Gaps here are expected, because the fork has no settings of its own yet.
 3. Open the **Risk** view. It may be called **Security risk**. It shows open alerts by feature and severity for each repository. The fork probably shows few or no alerts, because alerts are not copied when you fork.
-4. To see coverage change, turn on one feature in the fork: open the fork's **Settings > Code security** (in some accounts, **Advanced Security**) and select **Enable** next to **Dependabot alerts**.
+4. To see coverage change, turn on one feature in the fork: open the fork's **Settings > Advanced Security** (on some accounts **Code security**) and select **Enable** next to **Dependabot alerts**.
 5. Return to the organization's **Coverage** view and refresh. The fork should now show Dependabot alerts as enabled.
    - The view can take a few minutes to update.
    - If a view is missing on a Free organization, read the same information on the fork's own **Security and quality** tab. You can also follow the recorded demo.

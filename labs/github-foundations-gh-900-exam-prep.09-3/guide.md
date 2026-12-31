@@ -16,7 +16,7 @@ Continue in `gh900-portfolio` from **Lab: Protect main with a branch ruleset**.
 
 ## Turn on the features
 
-1. In `gh900-portfolio`, click **Settings**. Under **Security** in the left sidebar, click **Advanced Security**. On some accounts this page is still called **Code security**.
+1. In `gh900-portfolio`, click **Settings**. Under **Security and quality** in the left sidebar, click **Advanced Security**. On some accounts this page is still called **Code security**.
 2. Find each feature below. Click **Enable** where it is off, and leave it if it already shows as enabled.
 
    | Setting | What it does |

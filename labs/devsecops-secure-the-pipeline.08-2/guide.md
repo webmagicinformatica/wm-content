@@ -32,7 +32,7 @@ Continue in your fork from **Lab: Push the sample image to GHCR with a CycloneDX
 
 ```yaml
       - name: Install cosign
-        uses: sigstore/cosign-installer@v3
+        uses: sigstore/cosign-installer@v4.1.4
 
       - name: Show cosign version
         run: cosign version
@@ -41,12 +41,16 @@ Continue in your fork from **Lab: Push the sample image to GHCR with a CycloneDX
         env:
           IMAGE: ${{ steps.image.outputs.name }}
           DIGEST: ${{ steps.build.outputs.digest }}
-        run: cosign sign --yes "${IMAGE}@${DIGEST}"
+        run: |
+          cosign sign --yes --bundle cosign-bundle.json "${IMAGE}@${DIGEST}"
+          jq -r '"Rekor log index: " + .verificationMaterial.tlogEntries[0].logIndex' cosign-bundle.json
 ```
 
+   - `cosign-installer` has no `v4` tag that moves with new releases, so the step names the full version, `v4.1.4`.
    - You sign `image@sha256:...`, never a tag. A tag can be moved to other content later, but a digest always names the same bytes.
    - The values reach the shell through `env:`, not `${{ }}` inside `run:`. This is the injection-safe pattern from the workflow hardening lessons.
    - `--yes` skips the prompt that asks you to agree to upload to the public transparency log.
+   - `--bundle` saves the signature bundle, which records the Rekor entry; cosign 3 no longer prints it.
    - You will use the printed cosign version later, so your Codespace runs the same version.
 
 3. Commit with the message `Sign image keylessly with cosign`.
@@ -55,14 +59,14 @@ Continue in your fork from **Lab: Push the sample image to GHCR with a CycloneDX
 
 5. Open the build job's log:
     - Expand **Show cosign version** and note the `GitVersion` value, for example a value starting with `v`.
-    - Expand **Sign the image by digest**. Find the line that reports the transparency log (tlog) entry created in Rekor, with its index. That entry is the public record of your signature.
+    - Expand **Sign the image by digest**. Find the `Rekor log index:` line. That entry in Rekor is the public record of your signature.
 
 **Check your work**
 
 You are done when all of these are true:
 
 - The `build` job's permissions include `id-token: write`.
-- The latest **Build image** run is green, and its **Sign the image by digest** step reports a transparency log entry in Rekor.
+- The latest **Build image** run is green, and its **Sign the image by digest** step prints a `Rekor log index`.
 - You have noted the cosign `GitVersion` from the **Show cosign version** step.
 
 **Clean up**

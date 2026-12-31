@@ -118,7 +118,9 @@ jobs:
         env:
           IMAGE: ${{ steps.image.outputs.name }}
           DIGEST: ${{ steps.build.outputs.digest }}
-        run: cosign sign --yes "${IMAGE}@${DIGEST}"
+        run: |
+          cosign sign --yes --bundle cosign-bundle.json "${IMAGE}@${DIGEST}"
+          jq -r '"Rekor log index: " + .verificationMaterial.tlogEntries[0].logIndex' cosign-bundle.json
 
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v4
