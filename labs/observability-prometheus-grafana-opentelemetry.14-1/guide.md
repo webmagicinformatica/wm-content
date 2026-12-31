@@ -301,7 +301,7 @@ topk(10, count by (__name__) ({__name__=~".+"}))
 
 `shop_requests_by_id_total` and `shop_requests_by_id_created` are near the top and growing each time you run the query. The Prometheus client exposes a `_created` series next to every counter, so the mistake costs twice. You also see `http_server_request_duration_seconds_bucket` high in the list: a histogram has one series per bucket for every label combination, which is expected but worth knowing.
 
-3. The built-in report. Open **Status** > **TSDB status**. The table **Top 10 series count by metric names** shows the same metrics, and **Top 10 label names with value count** puts `request_id` first, with hundreds of values where most labels have a handful.
+3. The built-in report. Open **Status** > **TSDB status**. The table **Top 10 series count by metric names** shows the same metrics, and **Top 10 label names with value count** lists `request_id` at or near the top (only `__name__`, which holds the metric names, may be above it), with hundreds of values where most labels have a handful.
 
 Finally, find which label is the problem:
 
