@@ -40,9 +40,8 @@ Passwords: to reset a password, customers open the sign-in page, choose "Forgot 
 
 ## Step 2: Connect the policy to the agent
 
-1. Open `Desk assistant`. On the AI Agent's **Tool** connector, add a **Simple Vector Store**. Set:
+1. Open `Desk assistant`. On the AI Agent's **Tool** connector, add a **Simple Vector Store** and rename the node `support_policy` (the agent sees the node's name as the tool's name). Set:
    - **Operation Mode**: `Retrieve Documents (As Tool for AI Agent)`
-   - **Name**: `support_policy`
    - **Description**: `Company support policy: refunds, support hours, passwords`
    - **Memory Key**: `support_policy`
    - **Limit**: `3`

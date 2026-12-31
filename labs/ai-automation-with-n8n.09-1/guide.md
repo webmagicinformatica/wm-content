@@ -41,8 +41,15 @@
    - **Operation:** `Sanitize Text`
    - **Text To Check:** `{{ $json.message }}`
    - Add **PII**, with **Type** `Selected` and the entities for phone numbers and email addresses (for example `PHONE_NUMBER` and `EMAIL_ADDRESS`). `All` also works but masks more.
+   - The built-in phone detector misses many formats, including spaced Indian mobile numbers such as `+91 98765 43210`. Add **Custom Regex** too, with **Name** `PHONE` and **Regex**:
+
+     ```text
+     /\+?\d[\d\s-]{8,13}\d/g
+     ```
+
+     It matches 10 to 15 characters of digits, spaces and hyphens, so it can also mask long order or account numbers, or dates.
 3. Open the **Information Extractor**. In its text field, replace the old expression with the sanitized text from `Mask personal data`: run the node once with test data, then drag the output field that holds the cleaned text into the field.
-4. The **Text Classifier** also sends the message to the model. Open it and point its **Input Prompt** at the same cleaned text, for example `{{ $('Mask personal data').item.json.<field> }}`, using the field name you just dragged.
+4. The **Text Classifier** also sends the message to the model. Open it and point its **Text to Classify** field at the same cleaned text, for example `{{ $('Mask personal data').item.json.<field> }}`, using the field name you just dragged.
 5. If later nodes, such as the Data table insert, used `{{ $json... }}` from the node before them and now show empty values, point them at your clean-up Edit Fields node instead, for example `{{ $('Edit Fields').item.json.name }}`. Use your node's real name.
 
 ## Step 4: Test both cases
@@ -52,7 +59,7 @@
 2. Look at the canvas: the item should leave the first Guardrails node through **Fail** and reach `Save blocked request`. The Information Extractor should not run.
 3. Click **Execute workflow** again and submit:
    - Name `Test Phone`, Email `phone@example.com`, Topic `Billing`, Message: `My invoice for order 4471 is wrong. Please call me on +91 98765 43210 or write to asha@example.com.`
-4. Open the **Information Extractor** and look at its input panel. The phone number and the email address in the message should be replaced by placeholders. If the phone number is not masked, PII detection may not recognise that number format: try writing it another way, or add a **Custom Regex** for your local phone format.
+4. Open the **Information Extractor** and look at its input panel. The phone number and the email address in the message should be replaced by placeholders. If the phone number is not masked, check the **Custom Regex** you added in Step 3 and adjust it to your local phone format.
 5. When both tests work, click **Publish** (Shift+P) so the production form uses the guardrails.
 
 If the injection test passes the check, add the exact phrase to **Keywords**, or adjust the Jailbreak **Threshold** (the node's hint explains which way is stricter), and test again.

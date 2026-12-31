@@ -27,9 +27,11 @@ tar czf starter.tgz copilot prompts evals tests scripts pyproject.toml uv.lock .
    In the **Explorer**, right-click `starter.tgz` and choose **Download...**, then delete it from `ai-builder-lab` (`rm starter.tgz`) so it is never committed.
 
    Alternative without a download: in the same Codespace, sign in with your own account, which can push anywhere you can: `unset GITHUB_TOKEN; gh auth login`, choose **GitHub.com > HTTPS > Login with a web browser**, then `gh auth setup-git`. Then copy the folders into `/workspaces/rag-capstone`, `git init -b main`, commit, add the remote `https://github.com/<your-user>/rag-capstone.git` and push.
-3. On the new repository's page, choose **Code > Codespaces > Create codespace on main**. In the new Codespace, drag `starter.tgz` into the **Explorer**, then unpack it and push:
+3. On the new repository's page, choose **Code > Codespaces > Create codespace on main**. In the new Codespace, drag `starter.tgz` into the **Explorer**, then unpack it and push. A new Codespace doesn't have uv, so the first two lines install it again, as in the first lab:
 
 ```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source $HOME/.local/bin/env
 cd /workspaces/rag-capstone
 tar xzf starter.tgz && rm starter.tgz
 mkdir -p data/docs
@@ -37,10 +39,10 @@ git add . && git commit -m "Start from ai-builder-lab"
 git push
 ```
 
-   Start Ollama in this Codespace as in the first lab (`docker run -d --name ollama ...` and the `ollama pull` commands): each Codespace has its own.
+   Start Ollama in this Codespace as in the first lab (`docker run -d --name ollama ...` and the `ollama pull` commands): each Codespace has its own. If you took the alternative in step 2 and later open a Codespace on `rag-capstone`, run the two uv install lines above there first.
 
-3. Put your documents in `data/docs/` and point your parser at that folder (a constant or an argument in `copilot/rag/parse.py` or `index.py`). Remove TrailMart-only files you won't use, such as `copilot/agent.py` and the TrailMart prompts, or leave them out of the copy.
-4. Build the index and ask one question:
+4. Put your documents in `data/docs/` and point your parser at that folder (a constant or an argument in `copilot/rag/parse.py` or `index.py`). Remove TrailMart-only files you won't use, such as `copilot/agent.py` and the TrailMart prompts, or leave them out of the copy.
+5. Build the index and ask one question:
 
 ```bash
 uv sync

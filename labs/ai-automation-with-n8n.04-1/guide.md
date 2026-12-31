@@ -35,7 +35,7 @@ The key now lives only inside this credential, stored encrypted. Nodes will refe
 1. Create a new workflow and name it `AI sandbox`.
 2. Add a **Manual Trigger** node.
 3. After it, add a **Basic LLM Chain** node.
-4. In the Basic LLM Chain, set **Prompt** to **Define below**. In **Prompt (User Message)**, type:
+4. In the Basic LLM Chain, set **Source for Prompt (User Message)** to **Define below**. In **Prompt (User Message)**, type:
 
    ```text
    Explain in two sentences what a webhook is, for someone who doesn't code.
