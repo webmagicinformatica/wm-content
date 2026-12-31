@@ -77,7 +77,7 @@ You build a composite action called `setup-and-test`. It installs Node.js, runs 
      using: 'composite'
      steps:
        - name: Set up Node.js
-         uses: actions/setup-node@v5
+         uses: actions/setup-node@v7
          with:
            node-version: ${{ inputs.node-version }}
 
@@ -105,7 +105,7 @@ You build a composite action called `setup-and-test`. It installs Node.js, runs 
    - Every `run:` step sets `shell`. Composite steps do not inherit a default shell from the workflow.
    - A composite output needs a `value:` that points at a step output inside the action, here `steps.run-tests.outputs.test-count`.
    - The input is passed to the script through `env:` and not written straight into `run:`. This is the same safe pattern you use for untrusted input.
-   - If a newer major version of `actions/setup-node` is listed on its Marketplace page, you can use it instead of `v5`.
+   - If a newer major version of `actions/setup-node` is listed on its Marketplace page, you can use it instead of `v7`.
 
 ## Part 2: Use the action by local path
 
@@ -128,7 +128,7 @@ You build a composite action called `setup-and-test`. It installs Node.js, runs 
        runs-on: ubuntu-latest
        steps:
          - name: Check out the code
-           uses: actions/checkout@v5
+           uses: actions/checkout@v7
 
          - name: Set up and test
            id: tests

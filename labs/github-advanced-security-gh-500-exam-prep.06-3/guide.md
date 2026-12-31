@@ -50,7 +50,7 @@ Continue in your Codespace from **Lab: Analyze a CodeQL database and run a custo
 
 ## Push and compare the alert count
 
-4. Before you push, record the current count. In a new browser tab, open your repository, go to **Security > Code scanning**, enter `is:open tool:CodeQL` in the search box and note the number of open alerts. The `tool:CodeQL` filter leaves out the third-party SARIF alerts from the earlier lab.
+4. Before you push, record the current count. In a new browser tab, open your repository, go to **Security and quality > Code scanning**, enter `is:open tool:CodeQL` in the search box and note the number of open alerts. The `tool:CodeQL` filter leaves out the third-party SARIF alerts from the earlier lab.
 5. In the codespace, select **Source Control** in the Activity Bar.
    1. Stage `.github/codeql/codeql-config.yml` and `.github/workflows/codeql.yml`.
    2. Also stage the query files and the flag file if you created them in the previous labs.
@@ -69,7 +69,7 @@ Continue in your Codespace from **Lab: Analyze a CodeQL database and run a custo
    The push shows your branch `main` updated on GitHub.
 
 6. On GitHub, open **Actions** and select the **CodeQL** workflow. A new run starts because of the push to `main`. Wait until both **Analyze** jobs show a green check.
-7. Go to **Security > Code scanning** and enter `is:open tool:CodeQL` again. Compare the count with the number from step 4.
+7. Go to **Security and quality > Code scanning** and enter `is:open tool:CodeQL` again. Compare the count with the number from step 4.
    - The count can go up, because `security-extended` runs more queries.
    - It can also go down, because results in test files are no longer reported. Alerts that existed only in ignored paths may move to closed.
 8. Find the alert titled **Hard-coded admin flag**, using the **Rule** filter or the search box, and open it. Check that the rule ID is `wmi/python/hardcoded-admin-flag`, the severity is **Warning**, and the security severity is **High**.
@@ -94,7 +94,7 @@ Continue in your Codespace from **Lab: Analyze a CodeQL database and run a custo
 
 You are done when both of these are true:
 
-- **Security > Code scanning** shows an open alert from your custom query, **Hard-coded admin flag** (`wmi/python/hardcoded-admin-flag`).
+- **Security and quality > Code scanning** shows an open alert from your custom query, **Hard-coded admin flag** (`wmi/python/hardcoded-admin-flag`).
 - The **Tool status** page lists the CodeQL configuration that used your config file, `.github/codeql/codeql-config.yml`, for the latest run. Where the page does not name the file, the **Initialize CodeQL** log of that run confirms it.
 
 **Clean up**

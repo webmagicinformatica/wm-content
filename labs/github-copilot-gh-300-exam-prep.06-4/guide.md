@@ -41,7 +41,9 @@ Continue in your sample app Codespace from **Lab: Write repository custom instru
 
 ## Run the prompt file in agent mode
 
-4. Start a new chat (**+**). In the agent picker (also called the mode picker), choose **Agent**, so that Copilot can edit files and run the tests.
+4. Start a new chat (**+**). If the chat box has a **Session Target** dropdown, choose **Local**: VS Code runs prompt files only in Local sessions. Then, in the agent picker (also called the mode picker), choose **Agent**, so that Copilot can edit files and run the tests.
+
+   VS Code is replacing prompt files with agent skills and plans to remove Local sessions by February 2027. If **Local** isn't offered, stay on the default, paste the text below the `---` header of your prompt file into the chat, and add the endpoint description from step 5 (without `/new-endpoint`). The rest of the lab is the same.
 5. Type `/new-endpoint`. It appears in the list as you type, so select it from there. Then add the endpoint description after it on the same line and press **Enter**:
 
    ```text

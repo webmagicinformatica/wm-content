@@ -39,7 +39,7 @@ jobs:
   markdown:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Say who is running
         run: echo "Shared check from platform-workflows, called by ${{ github.repository }}"
