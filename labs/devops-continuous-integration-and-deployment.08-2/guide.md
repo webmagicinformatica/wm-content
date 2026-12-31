@@ -162,7 +162,7 @@ If something fails, check this table:
 
 | What you see | Likely cause and fix |
 |---|---|
-| `AADSTS70021` (no matching federated identity record) | The subject does not match. Compare the owner, repository and environment name with the federated credential, including capitals. |
+| `AADSTS700213` or `AADSTS70021` (no matching federated identity record) | The subject does not match. The error usually quotes the subject GitHub sent: make the federated credential's **Subject identifier** exactly the same, including capitals and, on newer forks, the `@` numbers. |
 | `Unable to get ACTIONS_ID_TOKEN_REQUEST_URL` | The job is missing `id-token: write` in `permissions`. |
 | Login succeeds but no subscription is found, or the deploy is not authorized | The role assignment from the previous lab is missing or still taking effect. Wait a few minutes and use **Re-run jobs > Re-run failed jobs**. |
 | The deploy job never asks for approval and is rejected | The deployment branch rule does not include `main`. |

@@ -100,5 +100,5 @@ In the Foundry portal, open **Models**, select the `text-embedding-3-small` depl
 
 - **`DeploymentNotFound` or `404`:** the deployment name doesn't match (check it under **Models**), or for `embed.py` the `OPENAI_ENDPOINT` doesn't end in `/openai/v1/`. Fix the `export` line.
 - **`AttributeError: 'OpenAI' object has no attribute 'responses'`:** upgrade the packages with `pip install --upgrade openai "azure-ai-projects>=2.3.0"`.
-- **`401` or `403`:** your account needs a role such as **Azure AI User** on the Foundry project or resource; run `az login` again in Cloud Shell if the token expired.
+- **`401` or `403`:** your account needs a role such as **Foundry User** (formerly Azure AI User) on the Foundry project or resource; run `az login` again in Cloud Shell if the token expired.
 - **The incomplete call shows no text:** expected for reasoning models with a small limit; raise `max_output_tokens` to 300 and compare.

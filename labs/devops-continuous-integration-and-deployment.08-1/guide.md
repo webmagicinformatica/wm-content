@@ -101,6 +101,8 @@ The app registration is the identity your workflow signs in as. The federated cr
 8. Check the read-only **Subject identifier**. It must read `repo:my-user/octo-app:environment:production`, with your own owner and repository.
 
    Match the spelling and capitals of your GitHub owner and repository exactly.
+
+   **Newer forks use a different subject.** For repositories created, renamed or transferred after 15 July 2026, including a fork you made since then, GitHub adds numeric IDs: `repo:my-user@<owner-id>/octo-app@<repo-id>:environment:production`. To check, open `https://api.github.com/repos/my-user/octo-app` in your browser: `created_at` shows when the fork was made, `owner` > `id` is the owner ID and the first `id` at the top is the repository ID. For a newer fork, change **Federated credential scenario** to `Other issuer` and enter **Issuer** `https://token.actions.githubusercontent.com`, the **Subject identifier** with your IDs, **Name** `github-production` and **Audience** `api://AzureADTokenExchange`.
 9. Select **Add**.
 
 Notice that you never opened the **Client secrets** tab. This lab creates no secret.
@@ -108,7 +110,7 @@ Notice that you never opened the **Client secrets** tab. This lab creates no sec
 **CLI fallback for Step 2 (Cloud Shell).** It also gives the identity the **Website Contributor** role on `rg-actions-lab`. If you use it, skip Step 1 of the next lab.
 
 ```bash
-REPO="my-user/octo-app"   # change to your fork
+REPO="my-user/octo-app"   # change to your fork; for a fork made (or renamed) after 15 July 2026 use "my-user@<owner-id>/octo-app@<repo-id>" (see step 8)
 APP_ID=$(az ad app create --display-name gh-actions-lab-deploy --query appId -o tsv)
 az ad sp create --id "$APP_ID"
 az ad app federated-credential create --id "$APP_ID" --parameters "{\"name\":\"github-production\",\"issuer\":\"https://token.actions.githubusercontent.com\",\"subject\":\"repo:${REPO}:environment:production\",\"audiences\":[\"api://AzureADTokenExchange\"]}"
@@ -122,7 +124,7 @@ echo "Client ID: $APP_ID"
 **Check your work**
 
 - The default domain shows the App Service placeholder page, on the **Free F1** plan.
-- The federated credential's subject is `repo:my-user/octo-app:environment:production` (your own fork), and the app has no client secret.
+- The federated credential's subject is `repo:my-user/octo-app:environment:production` (your own fork; with `@` IDs on a newer fork), and the app has no client secret.
 - You have noted the app name, subscription ID, client ID and tenant ID.
 
 **Clean up**

@@ -19,7 +19,7 @@ Use the resource group `rg-az401-labs`. If you still have the web app from the d
    - **Resource group:** `rg-az401-labs`
    - **Name:** `az401-ai`
    - **Region:** near you
-   - **Resource mode:** **Workspace-based**, with a new or existing Log Analytics workspace
+   - **Log Analytics workspace:** a new or existing one (all Application Insights resources are workspace-based)
 2. Select **Review + create > Create**. On the **Overview**, copy the **Connection String**.
 
 ## Create and deploy a small app
