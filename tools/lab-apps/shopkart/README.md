@@ -4,8 +4,8 @@ The small shop the capstone labs `azure-foundation.capstone-shopkart-1/2/3` depl
 the private `product-images` container, orders go to `orders`, both through the managed identity; each order receipt
 is an HMAC signed with `ORDER_SIGNING_KEY`, which Container Apps fills from Key Vault.
 
-- `app.py`, `Dockerfile`, `requirements.txt`: the image `ghcr.io/webmagicinformatica/shopkart:1` is built from
-  exactly these (wm-lms Y-56). Part 2's guide shows them; `tools/tests/test_lab_apps.py` fails if the guide and
+- `app.py`, `Dockerfile`, `requirements.txt`: part 2 has the learner write exactly these in Cloud Shell and build
+  them with `az acr build` into a Basic registry deleted in part 3 (owner, 31 Dec); `tools/tests/test_lab_apps.py` fails if the guide and
   these files differ.
 - `seed/`: the catalogue part 1 makes in Cloud Shell (same check).
 - `mk_guides.py` writes the three guides from these files (`python3 tools/lab-apps/shopkart/mk_guides.py .`): change the guide text there, not in the HTML.

@@ -4,6 +4,7 @@ the app signs in to Storage as the managed identity, and Container Apps puts the
 import hashlib, hmac, json, logging, os, uuid
 from datetime import datetime, timezone
 
+from azure.core.exceptions import ResourceNotFoundError
 from azure.identity import ManagedIdentityCredential
 from azure.storage.blob import BlobServiceClient
 from flask import Flask, Response, abort, jsonify, request
@@ -53,18 +54,28 @@ def api_products():
 def image(name):
     if name not in {p["image"] for p in products()}:
         abort(404)
-    blob = images.download_blob(name)
+    try:
+        blob = images.download_blob(name)
+    except ResourceNotFoundError:
+        abort(404)
     return Response(blob.readall(), mimetype=blob.properties.content_settings.content_type or "image/svg+xml")
 
 
 @app.post("/api/orders")
 def place_order():
     catalog = {p["id"]: p for p in products()}
-    items = [i for i in (request.get_json(silent=True) or {}).get("items", []) if i.get("id") in catalog]
-    if not items:
+    body = request.get_json(silent=True)
+    raw = body.get("items") if isinstance(body, dict) else None
+    lines = []
+    for i in raw if isinstance(raw, list) else []:
+        qty = i.get("qty", 1) if isinstance(i, dict) else None
+        if not isinstance(i, dict) or not isinstance(i.get("id"), str) or i["id"] not in catalog \
+                or not isinstance(qty, int) or isinstance(qty, bool):
+            return jsonify(error="each item needs a product id and a whole-number qty"), 400
+        p = catalog[i["id"]]
+        lines.append({"id": p["id"], "name": p["name"], "qty": min(20, max(1, qty)), "price": p["price"]})
+    if not lines:
         return jsonify(error="no items"), 400
-    lines = [{"id": i["id"], "name": catalog[i["id"]]["name"], "qty": min(20, max(1, int(i.get("qty") or 1))),
-              "price": catalog[i["id"]]["price"]} for i in items]
     order = {"id": uuid.uuid4().hex[:8], "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
              "lines": lines, "total": sum(l["qty"] * l["price"] for l in lines)}
     order["receipt"] = sign(order)
@@ -77,7 +88,10 @@ def place_order():
 def check_order(oid):
     if not oid.isalnum():
         abort(404)
-    order = json.loads(orders.download_blob(f"{oid}.json").readall())
+    try:
+        order = json.loads(orders.download_blob(f"{oid}.json").readall())
+    except ResourceNotFoundError:
+        abort(404)
     receipt = order.pop("receipt")
     return jsonify(order=oid, receipt=receipt, receipt_valid=hmac.compare_digest(receipt, sign(order)))
 
