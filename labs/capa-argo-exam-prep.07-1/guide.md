@@ -63,7 +63,7 @@ kubectl -n argo port-forward service/argo-server 2746:2746
 4. Check the start times from the CLI too:
 
    ```bash
-   argo get -n argo @latest -o yaml | grep -E "displayName|startedAt"
+   argo get -n argo @latest -o yaml | grep -E "^ +(displayName|startedAt):"
    ```
 
    B and C start within a second or two of each other. D starts only after both have finished.
@@ -123,7 +123,7 @@ kubectl -n argo port-forward service/argo-server 2746:2746
            template: fail
    ```
 
-10. Submit once with D unchanged (`depends: "B && C"`). C ends `Failed`, D is never run (it shows as `Omitted`), and the workflow ends `Failed`.
+10. Submit once with D unchanged (`depends: "B && C"`). C ends `Failed`, D is never run (its phase is `Omitted`; the CLI tree leaves it out), and the workflow ends `Failed`.
 
 11. Now change D so it accepts either outcome of C:
 
