@@ -279,7 +279,7 @@ gcloud run deploy copilot-api \
 
 `--max-instances 1` is your scaling limit. `--allow-unauthenticated` makes the URL reachable from the internet; your `X-API-Key` check still protects every route except the health checks. The command ends with `Service URL: https://copilot-api-...run.app`. If your organisation's policy blocks public services, the deploy says so; deploy without that flag and call the URL with `-H "Authorization: Bearer $(gcloud auth print-identity-token)"` added to each curl.
 
-Console alternative: **Cloud Run > Deploy container > Service**, choose the image from Artifact Registry, **Region** `asia-south1`, **Authentication** **Allow unauthenticated invocations**, and under **Containers, Volumes, Networking, Security**: **Container port** `8000`, the five variables under **Variables & Secrets**, the two secrets with **Reference a secret** as environment variables, and **Maximum number of instances** `1` under **Revision scaling**.
+Console alternative: **Cloud Run > Deploy container > Service**, choose the image from Artifact Registry, **Region** `asia-south1`, **Authentication** **Allow public access**, and under **Containers, Volumes, Networking, Security**: **Container port** `8000`, the five variables under **Variables & Secrets**, the two secrets with **Reference a secret** as environment variables, and **Maximum number of instances** `1` under **Revision scaling**.
 
 ### Call it, read the logs, measure the cold start
 
