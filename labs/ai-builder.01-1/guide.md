@@ -34,13 +34,13 @@ The last command prints `uv` and a version number.
 2. Create the project with Python 3.12 and add the packages:
 
 ```bash
-uv init --python 3.12
+uv init --python 3.12 --no-package
 rm -f main.py
 uv add httpx pydantic python-dotenv
 uv add --dev pytest
 ```
 
-uv downloads Python 3.12 if the Codespace doesn't have it, creates `.venv`, writes `pyproject.toml`, `.python-version` and `uv.lock`, and prints the packages it installed. Your existing README is kept.
+uv downloads Python 3.12 if the Codespace doesn't have it, creates `.venv`, writes `pyproject.toml`, `.python-version` and `uv.lock`, and prints the packages it installed. Your existing README is kept. `--no-package` keeps this a plain application: without it, current uv versions add a `src` folder and a build step that these labs don't use.
 
 3. Tell pytest where the code lives by adding a small block to the end of `pyproject.toml`:
 
