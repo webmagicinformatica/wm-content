@@ -248,7 +248,7 @@ Each call opens a short stdio session, which is simple and fast enough here; a l
 import json
 import sys
 
-from copilot import agent, skills
+from copilot import agent
 from copilot.mcp_tools import load_mcp_tools
 
 
@@ -260,6 +260,8 @@ def main(words: list[str]) -> None:
     agent.TOOLS.update(mcp_tools)  # replaces the local get_order and search_help
     names = list(mcp_tools) + ["create_refund"]
     if use_skills:  # only names and descriptions go in the prompt; load_skill fetches the full text when needed
+        from copilot import skills  # you write this file in the next step
+
         found = skills.discover()
         agent.SYSTEM_PROMPT += "\n\n" + skills.skills_summary(found)
         agent.TOOLS["load_skill"] = skills.load_skill_tool(found)
