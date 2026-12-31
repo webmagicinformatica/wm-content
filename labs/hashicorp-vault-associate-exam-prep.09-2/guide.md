@@ -67,10 +67,13 @@ vault operator unseal "$(cat unseal.key)" | grep -E 'Sealed|HA Mode'
 
 `Sealed false` and `HA Mode` `standby` at first; node 1 becomes active within a few seconds.
 
-4. Unseal nodes 2 and 3. Each node keeps its own copy of the data and must be unsealed itself; the first unseal also lets it join the cluster:
+4. Unseal nodes 2 and 3. Each node keeps its own copy of the data and must be unsealed itself; the first unseal also lets it join the cluster. The loop waits until each node has reached node 1 and shows `initialized` as true, then unseals it. If it keeps waiting, press Ctrl+C and see Troubleshooting:
 
 ```bash
-for n in 2 3; do VAULT_ADDR=http://127.0.0.1:822$n vault operator unseal "$(cat unseal.key)" > /dev/null; done
+for n in 2 3; do
+  until VAULT_ADDR=http://127.0.0.1:822$n vault status -format=json | jq -e .initialized > /dev/null; do sleep 1; done
+  VAULT_ADDR=http://127.0.0.1:822$n vault operator unseal "$(cat unseal.key)" > /dev/null
+done
 sleep 15
 export VAULT_TOKEN=$(jq -r .root_token init.json)
 vault operator raft list-peers
@@ -166,8 +169,10 @@ Node 1 is unsealed but `standby`, and the write fails with `Code: 500` and `loca
 
 ```bash
 docker start vault-node2 vault-node3
-sleep 5
-for n in 2 3; do VAULT_ADDR=http://127.0.0.1:822$n vault operator unseal "$(cat unseal.key)" > /dev/null; done
+for n in 2 3; do
+  until VAULT_ADDR=http://127.0.0.1:822$n vault status -format=json | jq -e .initialized > /dev/null; do sleep 1; done
+  VAULT_ADDR=http://127.0.0.1:822$n vault operator unseal "$(cat unseal.key)" > /dev/null
+done
 sleep 15
 vault operator raft list-peers
 vault kv get -field=note -mount=secret octo-app/ha; echo
