@@ -17,7 +17,8 @@ mkdir -p ~/ckad/lab14 && cd ~/ckad/lab14
 ```bash
 cat > traefik-values.yaml <<'EOF'
 service:
-  type: NodePort
+  spec:
+    type: NodePort
 ports:
   web:
     nodePort: 30080
@@ -26,13 +27,13 @@ ports:
 EOF
 helm repo add traefik https://traefik.github.io/charts
 helm repo update
-helm install traefik traefik/traefik -n traefik --create-namespace -f traefik-values.yaml
+helm install traefik traefik/traefik --version 43.4.0 -n traefik --create-namespace -f traefik-values.yaml
 k -n traefik rollout status deployment/traefik
 k -n traefik get svc traefik
 k get ingressclass
 ```
 
-The values file uses the chart's `ports.web.nodePort` and `service.type` keys. Chart majors have changed the values layout before: if the install rejects a key, compare with `helm show values traefik/traefik`, or pin the chart you tested with `--version` (list them with `helm search repo traefik/traefik --versions`). On kind the Ingress ADDRESS column may stay empty with a NodePort controller even when routing works, so test with `curl`.
+The values file uses the chart's `ports.web.nodePort` and `service.spec.type` keys. Chart majors have changed the values layout before, so the command pins the chart version. If you use another version and the install rejects a key, compare with `helm show values traefik/traefik`. On kind the Ingress ADDRESS column may stay empty with a NodePort controller even when routing works, so test with `curl`.
 
 The Service shows `80:30080/TCP,443:30443/TCP`, and the IngressClass list includes `traefik`, the name you put in `ingressClassName`. Quick test: `curl -i http://localhost/` answers `404 page not found` from Traefik, because no route exists yet.
 
@@ -90,6 +91,7 @@ If ports 80 and 443 are not mapped on your cluster, run `k -n traefik port-forwa
 
    ```bash
    k apply -f shop-ingress.yaml
+   sleep 3
    curl -H "Host: shop.local" http://localhost/
    curl -H "Host: shop.local" http://localhost/api
    curl -H "Host: docs.local" http://localhost/
@@ -108,6 +110,7 @@ If ports 80 and 443 are not mapped on your cluster, run `k -n traefik port-forwa
 
    ```bash
    k apply -f shop-ingress.yaml
+   sleep 3
    curl -H "Host: unknown.example.com" http://localhost/
    ```
 
@@ -131,6 +134,7 @@ If ports 80 and 443 are not mapped on your cluster, run `k -n traefik port-forwa
 
    ```bash
    k apply -f shop-ingress.yaml
+   sleep 3
    curl -k --resolve shop.local:443:127.0.0.1 https://shop.local/
    curl -k --resolve shop.local:443:127.0.0.1 https://shop.local/api
    curl -kv --resolve shop.local:443:127.0.0.1 https://shop.local/ 2>&1 | grep -i "subject:"
@@ -163,6 +167,7 @@ spec:
 
 ```bash
 k apply -f broken-ingress.yaml
+sleep 3
 curl -i -H "Host: broken.local" http://localhost/
 k describe ingress broken
 k get svc api

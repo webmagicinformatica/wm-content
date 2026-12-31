@@ -26,7 +26,7 @@ k config set-context --current --namespace=gw-lab
 
    ```bash
    helm repo update
-   helm upgrade traefik traefik/traefik -n traefik -f traefik-values.yaml \
+   helm upgrade traefik traefik/traefik --version 43.4.0 -n traefik -f traefik-values.yaml \
      --set providers.kubernetesGateway.enabled=true \
      --set gateway.enabled=false --set gatewayClass.enabled=false
    k -n traefik rollout status deployment/traefik
@@ -128,6 +128,7 @@ k config set-context --current --namespace=gw-lab
    ```bash
    k apply -f routes.yaml
    k get httproute
+   sleep 3
    curl -H "Host: shop.local" http://localhost/
    curl -H "Host: docs.local" http://localhost/guide
    curl -si -H "Host: docs.local" http://localhost/other | head -1
@@ -162,6 +163,7 @@ k config set-context --current --namespace=gw-lab
          port: 80
    EOF
    k apply -f shop-canary.yaml
+   sleep 3
    curl -H "Host: shop.local" http://localhost/
    curl -H "Host: shop.local" -H "x-canary: yes" http://localhost/
    ```
@@ -195,6 +197,7 @@ k config set-context --current --namespace=gw-lab
          weight: 20
    EOF
    k apply -f shop-split.yaml
+   sleep 3
    for i in $(seq 1 50); do curl -s -H "Host: shop.local" http://localhost/; done | sort | uniq -c
    ```
 
