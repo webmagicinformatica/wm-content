@@ -39,7 +39,7 @@ Continue in your `vulnerable-workflows` Codespace from **Lab: Fork the vulnerabl
          contents: read
          security-events: write
        steps:
-         - uses: actions/checkout@v5
+         - uses: actions/checkout@v7
            with:
              persist-credentials: false
 
@@ -84,7 +84,7 @@ Continue in your `vulnerable-workflows` Codespace from **Lab: Fork the vulnerabl
    - The upload step should succeed.
    - The **Fail on high-severity findings** step should fail. This is expected, because high findings exist.
    - The **CI** workflow also runs on this push and should pass.
-4. Open **Security > Code scanning**. After a minute or two you should see open alerts with the tool **zizmor**. Keep this page in mind; you will come back to it.
+4. Open **Security and quality > Code scanning**. After a minute or two you should see open alerts with the tool **zizmor**. Keep this page in mind; you will come back to it.
 
 ## Fix the script injection
 
@@ -138,7 +138,7 @@ In `pr-title.yml`, the expression `${{ github.event.pull_request.title }}` is re
 You are done when all of these are true:
 
 - The first **zizmor** run in **Actions** uploaded its results, and its **Fail on high-severity findings** step failed as expected.
-- **Security > Code scanning** shows open alerts from the tool **zizmor**.
+- **Security and quality > Code scanning** shows open alerts from the tool **zizmor**.
 - `zizmor .github/workflows/pr-title.yml` no longer reports `template-injection`, and the fix is committed locally.
 
 **Clean up**

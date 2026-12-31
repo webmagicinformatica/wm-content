@@ -44,7 +44,7 @@ Continue in `my-site` from **Lab: Add a site check workflow and watch it run**. 
 5. Click **Propose changes**, then **Create pull request**.
 6. Wait for **Site check / site-check (pull_request)** to finish. It fails with a red cross.
 7. Click **Details** next to the failed check and expand the **Check links** step, which has the red cross.
-8. Find the failing line. It reports a **404** (not found) for a URL ending in `/team.html`, followed by a summary that says broken links were detected. The page does not exist, so the link is broken.
+8. Find the failing line. It reports a **404** (not found) for `team.html`, followed by a summary that says broken links were detected. The page does not exist, so the link is broken.
 
 **Check your work**
 

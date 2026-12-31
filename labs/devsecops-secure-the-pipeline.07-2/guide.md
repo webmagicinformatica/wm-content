@@ -22,18 +22,19 @@ Continue in your fork's Codespace, on the `harden-image` branch, from **Lab: Bui
    docker run --rm -i hadolint/hadolint < Dockerfile
    ```
 
-   For a Dockerfile like the one above, you should see two findings:
+   For a Dockerfile like the one above, you should see these findings:
 
    | Rule | Meaning |
    |---|---|
    | `DL3007` | Using `latest` is prone to errors. Pin the version explicitly. |
    | `DL3002` | The last `USER` should not be `root`. |
+   | `DL3066` | An information note: a user given by name may not resolve. Use a number. |
 
    > hadolint only reports `DL3002` when the Dockerfile sets `USER root` explicitly. A Dockerfile with no `USER` line at all also runs as root, and hadolint stays silent about it. Trivy's config scan catches that case. If you want to see it, run `trivy config .`. It also scans the Terraform and Kubernetes files in the repository.
 
 2. Make the quick fixes in `Dockerfile`, which is the copy without `.before`:
-    - Change the first line to `FROM node:22-bookworm-slim`.
-    - Change `USER root` to `USER node`. The official Node.js images include a non-root user called `node`.
+    - Change the first line to `FROM node:22-trixie-slim` (trixie is Debian 13).
+    - Change `USER root` to `USER 1000`. The official Node.js images include a non-root user called `node`, and 1000 is its number.
 
 3. Run hadolint again:
 
@@ -48,8 +49,8 @@ Continue in your fork's Codespace, on the `harden-image` branch, from **Lab: Bui
 4. Look up the current digests of the two base images you will use. The build stage uses a slim Node.js image. The final stage uses Google's distroless Node.js image with the `nonroot` tag.
 
     ```bash
-    BUILD_IMAGE=node:22-bookworm-slim
-    RUNTIME_IMAGE=gcr.io/distroless/nodejs22-debian12:nonroot
+    BUILD_IMAGE=node:22-trixie-slim
+    RUNTIME_IMAGE=gcr.io/distroless/nodejs22-debian13:nonroot
     BUILD_DIGEST=$(docker buildx imagetools inspect "$BUILD_IMAGE" | awk '/^Digest:/ {print $2; exit}')
     RUNTIME_DIGEST=$(docker buildx imagetools inspect "$RUNTIME_IMAGE" | awk '/^Digest:/ {print $2; exit}')
     echo "$BUILD_IMAGE@$BUILD_DIGEST"

@@ -81,7 +81,7 @@ alias conftest='docker run --rm -v "$PWD":/project "$CONFTEST_IMAGE"'
         env:
           CHECKOV_VERSION: "__CHECKOV_VERSION__"
         steps:
-          - uses: actions/checkout@v5
+          - uses: actions/checkout@v7
             with:
               persist-credentials: false
 
@@ -116,7 +116,7 @@ alias conftest='docker run --rm -v "$PWD":/project "$CONFTEST_IMAGE"'
         env:
           CONFTEST_IMAGE: "__CONFTEST_IMAGE__"
         steps:
-          - uses: actions/checkout@v5
+          - uses: actions/checkout@v7
             with:
               persist-credentials: false
 

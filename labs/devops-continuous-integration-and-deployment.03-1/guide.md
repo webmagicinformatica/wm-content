@@ -57,9 +57,9 @@ You turn the sample app's CI into a small pipeline with a real shape. A `lint` j
        runs-on: ubuntu-latest
        steps:
          - name: Check out the code
-           uses: actions/checkout@v5
+           uses: actions/checkout@v7
          - name: Set up Node.js
-           uses: actions/setup-node@v5
+           uses: actions/setup-node@v7
            with:
              node-version: 22
          - name: Install dependencies
@@ -71,9 +71,9 @@ You turn the sample app's CI into a small pipeline with a real shape. A `lint` j
        runs-on: ubuntu-latest
        steps:
          - name: Check out the code
-           uses: actions/checkout@v5
+           uses: actions/checkout@v7
          - name: Set up Node.js
-           uses: actions/setup-node@v5
+           uses: actions/setup-node@v7
            with:
              node-version: 22
          - name: Install dependencies
@@ -86,9 +86,9 @@ You turn the sample app's CI into a small pipeline with a real shape. A `lint` j
        runs-on: ubuntu-latest
        steps:
          - name: Check out the code
-           uses: actions/checkout@v5
+           uses: actions/checkout@v7
          - name: Set up Node.js
-           uses: actions/setup-node@v5
+           uses: actions/setup-node@v7
            with:
              node-version: 22
          - name: Install dependencies
@@ -100,7 +100,7 @@ You turn the sample app's CI into a small pipeline with a real shape. A `lint` j
 10. Notice the difference between the jobs:
     - `lint` and `test` have no `needs`, so they start at the same time.
     - `build` lists both in `needs`, so it starts only after both succeed. If either fails, `build` is skipped.
-    - Newer major versions of `actions/checkout` and `actions/setup-node` may exist when you do this lab. `@v5` works; check each action's README for the current major version.
+    - Newer major versions of `actions/checkout` and `actions/setup-node` may exist when you do this lab. `@v7` works; check each action's README for the current major version.
 
     Save the file with **Ctrl+S** (**Cmd+S** on macOS).
 

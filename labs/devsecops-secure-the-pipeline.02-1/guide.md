@@ -134,13 +134,13 @@ You will stop a secret on your own machine before it is ever committed. A **pre-
          pull-requests: read
        steps:
          - name: Check out the full history
-           uses: actions/checkout@v5
+           uses: actions/checkout@v7
            with:
              fetch-depth: 0
              persist-credentials: false
 
          - name: Scan for secrets
-           uses: gitleaks/gitleaks-action@v2
+           uses: gitleaks/gitleaks-action@v3
            env:
              GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
              GITLEAKS_ENABLE_COMMENTS: false
@@ -150,7 +150,7 @@ You will stop a secret on your own machine before it is ever committed. A **pre-
    - `fetch-depth: 0` fetches the full history, so gitleaks can scan every commit in the pull request.
    - The job gets only read permissions.
    - Comments are turned off, so the job doesn't need write access to pull requests. Any findings appear in the job summary and logs instead.
-   - When you work on hardening the workflow files, you will replace `@v2` and `@v5` with full commit SHAs.
+   - When you work on hardening the workflow files, you will replace `@v3` and `@v7` with full commit SHAs.
 
 4. Commit and push the branch:
 

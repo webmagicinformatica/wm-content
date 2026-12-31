@@ -2,7 +2,7 @@
 
 **Goal**
 
-You rebuild the image from the new Dockerfile, check that it runs and has no shell, and compare its size and CVE counts with the original. Then you write a CI job that sends Trivy results to the Security tab and fails on critical vulnerabilities.
+You rebuild the image from the new Dockerfile, check that it runs and has no shell, and compare its size and CVE counts with the original. Then you write a CI job that sends Trivy results to the Security and quality tab and fails on critical vulnerabilities.
 
 **Where and cost**
 
@@ -91,7 +91,7 @@ Continue in your fork's Codespace, on the `harden-image` branch, from **Lab: Lin
           security-events: write
         steps:
           - name: Check out
-            uses: actions/checkout@v5
+            uses: actions/checkout@v7
             with:
               persist-credentials: false
 
@@ -124,7 +124,7 @@ Continue in your fork's Codespace, on the `harden-image` branch, from **Lab: Lin
     2. The upload step sends the report to code scanning.
     3. Only then does the gate step fail the job on a critical finding.
 
-    Because the gate comes last, findings reach the Security tab even when the build is blocked.
+    Because the gate comes last, findings reach the Security and quality tab even when the build is blocked.
 
 7. Pin the workflow to the Trivy version you installed in the first image lab:
 

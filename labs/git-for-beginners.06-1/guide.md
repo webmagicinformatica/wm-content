@@ -28,6 +28,7 @@ You will run a course script that builds a practice history for this section: a 
    ```
 
    It should say `nothing to commit, working tree clean`.
+   - The script creates `faq.html`, and stops if it already exists. Check with `ls faq.html`. If the file is there from an earlier lab, remove it first with `git rm faq.html`, `git commit -m "Remove the old FAQ page"` and `git push`. If it says `No such file or directory`, carry on.
 3. Create the script in your home folder, outside the repository, with `code ~/lab-setup.sh`. Paste in the script below, save and close the tab.
 
    ```bash

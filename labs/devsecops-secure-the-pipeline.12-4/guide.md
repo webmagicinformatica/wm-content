@@ -245,37 +245,49 @@ spec:
 `k8s/policy-verify-image.yaml`. The script replaces `SUBJECT_PLACEHOLDER` with your release workflow's identity:
 
 ```yaml
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
 metadata:
   name: verify-sample-app-signature
 spec:
-  background: false
-  webhookTimeoutSeconds: 30
-  rules:
-    - name: require-release-workflow-signature
-      match:
-        any:
-          - resources:
-              kinds:
-                - Pod
-              namespaces:
-                - app
-      verifyImages:
-        - imageReferences:
-            - "*"
-          failureAction: Enforce
-          mutateDigest: true
-          verifyDigest: true
-          required: true
-          attestors:
-            - entries:
-                - keyless:
-                    subject: "SUBJECT_PLACEHOLDER"
-                    issuer: "https://token.actions.githubusercontent.com"
+  validationActions: [Deny]
+  evaluation:
+    background:
+      enabled: false
+  webhookConfiguration:
+    timeoutSeconds: 30
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: app
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  matchImageReferences:
+    - glob: "*"
+  attestors:
+    - name: releaseWorkflow
+      cosign:
+        keyless:
+          identities:
+            - subject: "SUBJECT_PLACEHOLDER"
+              issuer: "https://token.actions.githubusercontent.com"
+        ctlog:
+          url: "https://rekor.sigstore.dev"
+  validationConfigurations:
+    mutateDigest: true
+    verifyDigest: true
+    required: true
+  validations:
+    - expression: >-
+        (images.containers + images.initContainers + images.ephemeralContainers).all(image,
+        verifyImageSignatures(image, [attestors.releaseWorkflow]) > 0)
+      message: "the image has no matching signature from the release workflow"
 ```
 
-Newer Kyverno releases also offer newer image validation policy kinds. If the chart version in `tools/pins.env` rejects or warns about `ClusterPolicy` with `verifyImages`, follow the current Kyverno documentation for the equivalent policy.
+This is Kyverno's current policy type for image verification. Older examples use `ClusterPolicy` with `verifyImages`, which Kyverno 1.20 no longer accepts. `ImageValidatingPolicy` needs Kyverno 1.17 or later, so keep the chart version that `tools/pins.env` recorded.
 
 **Check your work**
 

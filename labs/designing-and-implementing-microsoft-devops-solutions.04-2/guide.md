@@ -105,7 +105,7 @@ Only your main clone is listed. Your `feature/new-header` work was never touched
 
 ## Clean up
 
-Delete the hotfix branches (GitHub offers **Delete branch** after merging) and the local `feature/new-header` branch with `git branch -D feature/new-header`. Keep `release/1.0` and the rules if you like. Nothing here costs money.
+Delete the hotfix branches (GitHub offers **Delete branch** after merging). Your clone is still on `feature/new-header`, and Git can't delete the branch you're on, so switch first: `git switch main`, then `git branch -D feature/new-header`. Keep `release/1.0` and the rules if you like. Nothing here costs money.
 
 ## Troubleshooting
 

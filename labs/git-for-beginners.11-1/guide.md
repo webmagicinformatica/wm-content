@@ -72,7 +72,7 @@ You will use `git cat-file` to walk from `HEAD` to its commit object, to the tre
    git rev-parse main
    ```
 
-   The first command prints `ref: refs/heads/main`, so HEAD points to a branch name. The second prints the commit hash that `main` holds. That hash could live in a small file at `.git/refs/heads/main`. In a fresh clone, it often lives in `.git/packed-refs` instead. Run `cat .git/packed-refs` to see it there.
+   The first command prints `ref: refs/heads/main`, so HEAD points to a branch name. The second prints the commit hash that `main` holds. That hash is usually in a small file, so `cat .git/refs/heads/main` shows it. Git can also pack many refs into one file, `.git/packed-refs`. In a fresh clone, `cat .git/packed-refs` lists the `origin` branches and the tags, while your own `main` is still in its own file.
 7. **UI check:** in the browser tab for your repository on github.com, look at the latest commit line above the file list. The short hash shown there is the start of the hash from `git rev-parse main`.
 
 **Check your work**

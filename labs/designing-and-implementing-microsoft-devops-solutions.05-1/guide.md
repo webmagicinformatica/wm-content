@@ -27,7 +27,8 @@ git pull
    ```bash
    #!/bin/sh
    # Block commits that contain the marker TODO-SECRET in staged files.
-   if git diff --cached -U0 | grep -q 'TODO-SECRET'; then
+   # .githooks is skipped, because this script itself contains the marker.
+   if git diff --cached -U0 -- . ':(exclude).githooks' | grep -q 'TODO-SECRET'; then
      echo "pre-commit: staged changes contain TODO-SECRET. Remove it and try again."
      exit 1
    fi
