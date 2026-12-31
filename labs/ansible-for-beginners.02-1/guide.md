@@ -126,12 +126,12 @@
 10. Remove the INI file and check that Ansible now reads the YAML one:
 
     ```bash
-    git rm -q inventory.ini
+    git rm -qf inventory.ini
     ansible-inventory --graph
     ansible all -m ansible.builtin.ping
     ```
 
-    The graph is the same as before and all three hosts answer `pong`.
+    `-f` is needed because you edited `inventory.ini` after your last commit, and Git will not remove a changed file without it. The graph is the same as before and all three hosts answer `pong`.
 11. Narrow runs with `--limit`, which applies on top of the pattern:
 
     ```bash

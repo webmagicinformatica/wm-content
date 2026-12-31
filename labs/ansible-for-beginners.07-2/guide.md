@@ -69,7 +69,7 @@
    ansible-galaxy collection list community.general
    ```
 
-   The first shows `ansible.mariadb`, `ansible.posix` and `community.general` with versions inside your ranges. The second lists two copies of `community.general`: the project's first, because `./collections` comes first in `collections_path`, then the one bundled with the `ansible` package.
+   The first prints every collection Ansible can see. The last group in it, under `/workspaces/ansible-lab/collections/ansible_collections`, holds your three, with versions inside your ranges. The second lists `community.general` twice: the copy bundled with the `ansible` package and your project's copy. The listing order is not the search order: Ansible looks in `collections_path` first, so your project's copy is the one used. `ansible-doc community.general.ini_file | head -1` shows its path, inside your project.
 
 ## 2. Read the modules you'll use
 
