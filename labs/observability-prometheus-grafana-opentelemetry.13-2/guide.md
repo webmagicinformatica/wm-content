@@ -148,10 +148,10 @@ The image is unchanged: the same `obs-lab-shop:1` you loaded in the previous lab
 The load generator keeps calling the shop. After half a minute, read the Collector's output:
 
 ```bash
-kubectl logs -n shop deploy/otel-collector --tail=200 | grep -E "Name +:|k8s\.(deployment|pod|namespace)\.name|service\.name"
+kubectl logs -n shop deploy/otel-collector --since=30s | grep -E "Name +:|k8s\.(deployment|pod|namespace)\.name|-> service\.name" | sort | uniq -c
 ```
 
-You see span names `GET /checkout`, `GET` (the call to inventory), `GET /reserve` and `reserve_stock` (the app's manual span, now recorded because the SDK is loaded), with resource attributes such as:
+The last part of the command counts identical lines. You see span names `GET /checkout`, `GET` (the call to inventory), `GET /reserve` and `reserve_stock` (the app's manual span, now recorded because the SDK is loaded), with resource attributes such as:
 
 ```text
 -> k8s.deployment.name: Str(shop)
