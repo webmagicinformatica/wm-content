@@ -123,7 +123,7 @@ Continue in the `kcna-lab` folder; `kubectl get deploy web` shows `3/3` and `kub
    kubectl exec client -- wget -qO- -T 5 http://example.com | head -2
    ```
 
-   `nslookup` answers with the `web` Service IP, the call to `web` works again, and the call to `example.com` resolves but then fails: the policy still blocks everything else, as intended. The `namespaceSelector` and `podSelector` are in the same list item, so both must match.
+   `nslookup` answers with the `web` Service IP (busybox may also print `server can't find` lines for the other search domains; the `Name` and `Address` lines are the answer), the call to `web` works again, and the call to `example.com` resolves but then fails: the policy still blocks everything else, as intended. The `namespaceSelector` and `podSelector` are in the same list item, so both must match.
 
 ## 5. A shell on a node
 

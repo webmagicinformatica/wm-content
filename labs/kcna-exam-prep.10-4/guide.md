@@ -96,7 +96,7 @@ Continue in the `kcna-lab` folder after the Helm and Kustomize lab; the cluster 
 6. Check the canary, then let it continue:
 
    ```bash
-   kubectl run sampler --image=busybox:1.37 --restart=Never --rm -i --quiet -- sh -c 'for i in $(seq 20); do wget -qO- http://rollouts-demo/color; echo; done' | sort | uniq -c
+   kubectl run sampler --image=busybox:1.37 --restart=Never --rm -i --quiet -- sh -c 'sleep 3; for i in $(seq 20); do wget -qO- http://rollouts-demo/color; echo; done' | sort | uniq -c
    kubectl argo rollouts promote rollouts-demo
    ```
 

@@ -87,7 +87,7 @@ Continue in the `kcna-lab` folder. `kubectl get deploy web` shows `3/3` ready, a
    kubectl get pod crasher -o jsonpath='{.status.containerStatuses[0].lastState.terminated.exitCode}{"\n"}'
    ```
 
-   The logs print `starting` and `missing config file`, and the exit code is `1`. The image is fine; the program exits, and the kubelet restarts it with a growing delay. (If `--previous` says there is no previous container yet, wait a few seconds and run it again.)
+   The logs print `starting` and `missing config file`, and the exit code is `1`. The image is fine; the program exits, and the kubelet restarts it with a growing delay. (If `--previous` says there is no previous container yet, or `unable to retrieve container logs`, wait a few seconds and run it again.)
 4. The scheduling problem: a Pending Pod has not been placed on any node.
 
    ```bash
