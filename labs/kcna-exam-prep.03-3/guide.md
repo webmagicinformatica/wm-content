@@ -62,6 +62,7 @@ Continue in the `kcna-lab` folder; the cluster is running and your context's nam
 2. The API server now serves the new kind. Look it up like any other:
 
    ```bash
+   sleep 10
    kubectl api-resources --api-group=kcna.example.com
    kubectl explain website.spec
    ```
@@ -113,7 +114,7 @@ Continue in the `kcna-lab` folder; the cluster is running and your context's nam
    kubectl get --raw /metrics | grep apiserver_requested_deprecated_apis || echo "No deprecated API calls recorded"
    ```
 
-   On a new cluster you most likely see `No deprecated API calls recorded`. If something did use a deprecated version, a line names its group, version, resource and the release that removes it. Before an upgrade, check this metric and the Kubernetes deprecation guide, and move manifests to the stable version. kubectl also prints a `Warning:` line when you use a deprecated API.
+   On a new cluster you may see `No deprecated API calls recorded`, or a line for the core `endpoints` resource (`version="v1"`): the old Endpoints API is deprecated in favour of EndpointSlices, and parts of the cluster still use it. If something did use a deprecated version, a line names its group, version, resource and the release that removes it. Before an upgrade, check this metric and the Kubernetes deprecation guide, and move manifests to the stable version. kubectl also prints a `Warning:` line when you use a deprecated API.
 
 ## Check your work
 
