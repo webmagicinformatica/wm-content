@@ -132,6 +132,7 @@ k describe quota team-quota
 2. Find the new type the way you would find any unfamiliar resource on the exam:
 
    ```bash
+   sleep 10
    k api-resources --api-group=stable.example.com
    k explain crontab.spec
    ```
