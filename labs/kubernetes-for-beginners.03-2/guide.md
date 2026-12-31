@@ -119,7 +119,7 @@ The API has endpoints made for this lab: `/healthz` (liveness), `/readyz` (readi
 5. Pick one Pod and turn its readiness off:
 
    ```bash
-   POD=$(kubectl get pods -l app.kubernetes.io/name=api -o jsonpath='{.items[0].metadata.name}')
+   POD=$(kubectl get pods -l app.kubernetes.io/name=api --sort-by=.metadata.creationTimestamp -o jsonpath='{.items[-1:].metadata.name}')
    echo $POD
    scripts/call.sh $POD POST /admin/ready/off
    kubectl get pods -l app.kubernetes.io/name=api -w

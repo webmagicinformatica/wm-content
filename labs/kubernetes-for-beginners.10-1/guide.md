@@ -141,7 +141,7 @@ Continue in your `k8s-lab` Codespace; the `tasklist` release and metrics-server 
 3. **The web Pods are Pending.** A Pending Pod has not been placed on a node yet, so there are no logs. Read the scheduler's events:
 
    ```bash
-   kubectl describe pod -l app.kubernetes.io/name=web | grep -A4 Events
+   kubectl describe $(kubectl get pods -l app.kubernetes.io/name=web -o name | head -1) | grep -A4 Events
    ```
 
    The `FailedScheduling` event says the worker nodes have `Insufficient memory`. Compare with what the Pod asks for and what a node has:
@@ -160,7 +160,7 @@ Continue in your `k8s-lab` Codespace; the `tasklist` release and metrics-server 
 4. **The API image can't be pulled.**
 
    ```bash
-   kubectl describe pod -l app.kubernetes.io/name=api | grep -E "Image:|Failed|Back-off" | head -6
+   kubectl describe $(kubectl get pods -l app.kubernetes.io/name=api -o name | head -1) | grep -E "Image:|Failed|Back-off" | head -6
    ```
 
    The events show the image name and an error that the repository doesn't exist or needs authorization. Compare the tag with the images loaded into kind:

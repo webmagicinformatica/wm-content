@@ -48,7 +48,7 @@ kubectl wait --for=condition=Ready nodes --all --timeout=180s
 4. Look at the same Pod in three more ways:
 
    ```bash
-   kubectl get pod api-test -o yaml | head -40
+   kubectl get pod api-test -o yaml | head -80
    kubectl get pod api-test -o jsonpath='{.status.podIP}{"\n"}'
    kubectl describe pod api-test
    ```
@@ -75,8 +75,8 @@ kubectl wait --for=condition=Ready nodes --all --timeout=180s
 7. List resource types with their short names, API group and scope:
 
    ```bash
-   kubectl api-resources | head -20
-   kubectl api-resources --namespaced=false | head -15
+   kubectl api-resources | head -30
+   kubectl api-resources --namespaced=false
    ```
 
    Find the short names for pods (`po`), services (`svc`), deployments (`deploy`), configmaps (`cm`) and namespaces (`ns`). The second command lists cluster-scoped kinds such as `nodes`, `namespaces`, `persistentvolumes` and `storageclasses`. Write the five short names in a notes file: `mkdir -p notes` and then edit `notes/kubectl.md` in the editor.
