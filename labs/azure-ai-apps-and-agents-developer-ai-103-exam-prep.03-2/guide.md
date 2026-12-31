@@ -155,8 +155,8 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: azure/login@v2
+      - uses: actions/checkout@v7
+      - uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -170,7 +170,7 @@ jobs:
           az deployment group create -g rg-ai103-labs -n chat-ci -f infra/deployment.bicep
           -p accountName=${{ vars.AI_ACCOUNT }} modelName=${{ vars.MODEL_NAME }} modelVersion=${{ vars.MODEL_VERSION }}
           --query properties.provisioningState -o tsv
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Smoke test
@@ -186,7 +186,7 @@ jobs:
 ## 6. Watch the run
 
 1. Open the **Actions** tab and select the `deploy-model` run.
-2. Expected: **Azure Login** succeeds; **Preview the change** lists `chat-ci` under **Resource changes** as **+ Create**; **Deploy** prints `Succeeded`; **Smoke test** prints `reply: ready` (or similar) and `smoke test passed`. The run is green.
+2. Expected: the **Run azure/login@v3** step succeeds; **Preview the change** lists `chat-ci` under **Resource changes** as **+ Create**; **Deploy** prints `Succeeded`; **Smoke test** prints `reply: ready` (or similar) and `smoke test passed`. The run is green.
 3. In Cloud Shell, check the result:
 
    ```bash

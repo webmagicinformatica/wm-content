@@ -283,8 +283,8 @@ jobs:
       LLM_BASE_URL: http://127.0.0.1:8099/v1
       LLM_API_KEY: not-needed
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install uv and the project

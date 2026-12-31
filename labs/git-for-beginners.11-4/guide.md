@@ -79,7 +79,7 @@ Continue in your `my-site` Codespace from **Lab: Block short commit messages wit
    du -sh .git .
    ```
 
-   `ls` shows the files in the root of the project and none of its folders, apart from an empty `sha1collisiondetection` placeholder for a submodule. `du` prints two sizes: the `.git` folder, and the whole folder. `--filter=blob:none` skips file contents in history until you need them. `--sparse` limits the working tree to the root folder.
+   `ls` shows the files in the root of the project and none of its folders, apart from an empty `sha1collisiondetection` placeholder for a submodule. `du` prints two sizes: first the `.git` folder, then the rest of the current folder, which is the working tree. `du` counts each file only once, so the second number leaves out `.git`. `--filter=blob:none` skips file contents in history until you need them. `--sparse` limits the working tree to the root folder.
 3. Ask for one folder and measure again:
 
    ```bash

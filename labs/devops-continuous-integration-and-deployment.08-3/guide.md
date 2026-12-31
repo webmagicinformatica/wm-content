@@ -35,7 +35,7 @@ Now you make a visible change and add a build provenance attestation in the same
 
 ```yaml
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: app.zip
 ```

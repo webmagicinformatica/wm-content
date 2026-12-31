@@ -32,7 +32,7 @@ Continue in your fork from **Lab: Push the sample image to GHCR with a CycloneDX
 
 ```yaml
       - name: Install cosign
-        uses: sigstore/cosign-installer@v3
+        uses: sigstore/cosign-installer@v4.1.4
 
       - name: Show cosign version
         run: cosign version
@@ -44,6 +44,7 @@ Continue in your fork from **Lab: Push the sample image to GHCR with a CycloneDX
         run: cosign sign --yes "${IMAGE}@${DIGEST}"
 ```
 
+   - `cosign-installer` has no `v4` tag that moves with new releases, so the step names the full version, `v4.1.4`.
    - You sign `image@sha256:...`, never a tag. A tag can be moved to other content later, but a digest always names the same bytes.
    - The values reach the shell through `env:`, not `${{ }}` inside `run:`. This is the injection-safe pattern from the workflow hardening lessons.
    - `--yes` skips the prompt that asks you to agree to upload to the public transparency log.

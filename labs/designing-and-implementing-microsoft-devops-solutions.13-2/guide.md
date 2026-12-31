@@ -67,7 +67,7 @@ GitHub's code scanning can take results from other tools in SARIF format. Add Tr
    ```
 
 3. Merge it, then run **Actions > container > Run workflow** on `main`.
-4. Open **Security > Code scanning**. Filter by **Tool: Trivy**. Each alert names a package in the image, its CVE and the fixed version, if there is one.
+4. Open **Security and quality > Code scanning**. Filter by **Tool: Trivy**. Each alert names a package in the image, its CVE and the fixed version, if there is one.
 
 To make the scan a quality gate, add `exit-code: '1'` to the Trivy step's `with:` block: the job then fails when it finds CRITICAL or HIGH issues. Keep it off in this lab so the image still publishes.
 
@@ -84,7 +84,7 @@ GitHub repositories can be connected the same way (**Add environment > GitHub**)
 ## Check your work
 
 - **Environment settings** lists the `az401-ado` connector.
-- The **container** workflow's run has **Scan the image** and **Upload scan results** steps, and **Security > Code scanning** has Trivy alerts for `az401-canary`.
+- The **container** workflow's run has **Scan the image** and **Upload scan results** steps, and **Security and quality > Code scanning** has Trivy alerts for `az401-canary`.
 - After discovery, **DevOps security** shows your organization and repository.
 
 ## Clean up

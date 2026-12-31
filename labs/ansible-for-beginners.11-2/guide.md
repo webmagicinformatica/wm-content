@@ -244,8 +244,8 @@
       lint:
         runs-on: ubuntu-24.04
         steps:
-          - uses: actions/checkout@v6
-          - uses: actions/setup-python@v6
+          - uses: actions/checkout@v7
+          - uses: actions/setup-python@v7
             with:
               python-version: "3.13"
           - name: Install the pinned tools
@@ -265,8 +265,8 @@
         needs: lint
         runs-on: ubuntu-24.04
         steps:
-          - uses: actions/checkout@v6
-          - uses: actions/setup-python@v6
+          - uses: actions/checkout@v7
+          - uses: actions/setup-python@v7
             with:
               python-version: "3.13"
           - name: Install the pinned tools

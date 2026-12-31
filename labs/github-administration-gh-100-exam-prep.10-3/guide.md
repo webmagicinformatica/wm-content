@@ -8,11 +8,11 @@
 
 - You did "Restrict actions and set safe Actions defaults": `<org>` allows actions from your organization, GitHub-created actions, verified creators and the pattern `docker/*`.
 - Replace `<org>` everywhere with your organization's name, for example `octo-learner-admin-lab`.
-- This lab turns on a policy that would break the later labs' `actions/checkout@v4` references, so the clean-up turns it off again. Don't skip the clean-up.
+- This lab turns on a policy that would break the later labs' `actions/checkout@v7` references, so the clean-up turns it off again. Don't skip the clean-up.
 
 ## 1. Why pin to a SHA
 
-A tag such as `v4` can be moved by whoever controls the action's repository, so `uses: actions/checkout@v4` runs whatever code the tag points to today. A full 40-character commit SHA can't be moved. That's why supply-chain guidance recommends SHA pinning, and why GitHub added a policy to enforce it.
+A tag such as `v7` can be moved by whoever controls the action's repository, so `uses: actions/checkout@v7` runs whatever code the tag points to today. A full 40-character commit SHA can't be moved. That's why supply-chain guidance recommends SHA pinning, and why GitHub added a policy to enforce it.
 
 ## 2. Find the SHAs
 
@@ -26,8 +26,8 @@ gh auth status
 2. Look up the commits that two tags point to:
 
 ```bash
-gh api repos/actions/checkout/commits/v4 --jq .sha
-gh api repos/docker/login-action/commits/v3 --jq .sha
+gh api repos/actions/checkout/commits/v7 --jq .sha
+gh api repos/docker/login-action/commits/v4 --jq .sha
 ```
 
 Each prints a 40-character hex SHA. Keep both; you'll paste them below.
@@ -62,29 +62,29 @@ jobs:
   checkout:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: ls
 ```
 
 9. Select **Commit changes**, choose **Create a new branch for this commit and start a pull request**, name the branch `pin-test`, and select **Propose changes**. You don't need to create the pull request.
-10. Open the **Actions** tab and the **Pin test** run. It fails at once without running a step, with an annotation saying that `actions/checkout@v4` must be pinned to a full-length commit SHA. (The wording can vary; it names the action and the pinning rule.) `actions/checkout` is allowed by your policy; the reference is what's refused.
+10. Open the **Actions** tab and the **Pin test** run. It fails at once without running a step, with an annotation saying that `actions/checkout@v7` must be pinned to a full-length commit SHA. (The wording can vary; it names the action and the pinning rule.) `actions/checkout` is allowed by your policy; the reference is what's refused.
 
 ## 5. Pin it
 
 11. Switch to the `pin-test` branch, open `.github/workflows/pin-test.yml` and select the pencil icon. Replace the `uses` line with your SHA from step 2, keeping the tag as a comment:
 
 ```yaml
-      - uses: actions/checkout@<checkout-sha> # v4
+      - uses: actions/checkout@<checkout-sha> # v7
 ```
 
-12. Commit to `pin-test`. The new run succeeds and lists the repository's files. The `# v4` comment is for people (and for Dependabot, which updates SHA-pinned actions and keeps the comment in step).
+12. Commit to `pin-test`. The new run succeeds and lists the repository's files. The `# v7` comment is for people (and for Dependabot, which updates SHA-pinned actions and keeps the comment in step).
 
 ## 6. The blocked action
 
 13. Edit the file again and add a step that uses the blocked action, pinned, so pinning isn't the problem:
 
 ```yaml
-      - uses: docker/login-action@<login-action-sha> # v3
+      - uses: docker/login-action@<login-action-sha> # v4
         with:
           username: example
           password: not-a-real-password
@@ -94,12 +94,12 @@ jobs:
 
 ## Check your work
 
-- The first **Pin test** run failed on the unpinned `actions/checkout@v4`, the second (pinned) run succeeded, and the third failed because `docker/login-action` is blocked.
+- The first **Pin test** run failed on the unpinned `actions/checkout@v7`, the second (pinned) run succeeded, and the third failed because `docker/login-action` is blocked.
 - You can explain why a SHA is safer than a tag, and why `!docker/login-action@*` wins over `docker/*`.
 
 ## Clean up
 
-1. In **Settings > Actions > General**, untick **Require actions to be pinned to a full-length commit SHA**, remove `, !docker/login-action@*` so the list is `docker/*` again, and select **Save**. Later labs use tag references such as `actions/checkout@v4`.
+1. In **Settings > Actions > General**, untick **Require actions to be pinned to a full-length commit SHA**, remove `, !docker/login-action@*` so the list is `docker/*` again, and select **Save**. Later labs use tag references such as `actions/checkout@v7`.
 2. In `payments-api`, delete the `pin-test` branch (**Code > Branches**, bin icon). Close the pull request first if you opened one.
 3. Stop the Codespace (**Code > Codespaces > ... > Stop codespace**).
 
@@ -107,4 +107,4 @@ jobs:
 
 - **The checkbox isn't on the page.** It appears under each policy option except when Actions is disabled. Check an option other than **Disable actions** is selected. If your plan doesn't show it, read the steps and note the behaviour for the exam.
 - **The pinned run still fails on pinning.** The SHA must be the full 40 characters; a short SHA doesn't count. Run step 2 again and paste the whole value.
-- **`gh api` returns `Not Found` for the tag.** Check the spelling of the repository and tag, for example `repos/actions/checkout/commits/v4`.
+- **`gh api` returns `Not Found` for the tag.** Check the spelling of the repository and tag, for example `repos/actions/checkout/commits/v7`.

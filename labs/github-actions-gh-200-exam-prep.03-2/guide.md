@@ -39,8 +39,8 @@ The YAML below sets `DATABASE_URL`. If the app's README names a different variab
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/app_test
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - name: Install dependencies

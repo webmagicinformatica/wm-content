@@ -31,7 +31,7 @@ Continue in your Codespace from **Lab: Add a Postgres service container to the t
 2. In the `test` job's `setup-node` step, change `node-version: 24` to read the version from the `matrix` context:
 
 ```yaml
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
 ```
@@ -86,8 +86,8 @@ Because `test` is now a matrix job, `needs: [lint, test]` in `build` waits for *
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/app_test
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
       - name: Install dependencies
@@ -105,8 +105,8 @@ Because `test` is now a matrix job, `needs: [lint, test]` in `build` waits for *
     needs: [lint, test]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - name: Install dependencies

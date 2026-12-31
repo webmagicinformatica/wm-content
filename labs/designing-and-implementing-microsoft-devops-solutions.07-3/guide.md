@@ -50,15 +50,15 @@ jobs:
     outputs:
       artifact-name: ${{ steps.name.outputs.name }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ inputs.node-version }}
       - run: npm install
       - run: npm test
       - id: name
         run: echo "name=app-node${{ inputs.node-version }}-${{ github.run_number }}" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.name.outputs.name }}
           path: |

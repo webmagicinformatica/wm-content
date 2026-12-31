@@ -59,7 +59,7 @@ Continue in your sample app Codespace from **Lab: Build a composite action and c
      using: 'composite'
      steps:
        - name: Set up Node.js
-         uses: actions/setup-node@v5
+         uses: actions/setup-node@v7
          with:
            node-version: ${{ inputs.node-version }}
 
