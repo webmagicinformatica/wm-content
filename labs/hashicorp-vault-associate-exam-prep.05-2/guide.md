@@ -91,25 +91,9 @@
 
    Expected: `2m` again. Each renewal resets the TTL to the period, and there is no max TTL, so this could go on for as long as you keep renewing in time.
 
-## Let the first token expire
-
-9. Check how long `T1` has left, and wait until it reaches zero:
-
-   ```bash
-   vault token lookup "$T1" | grep '^ttl'
-   ```
-
-   Wait for that time (for example `sleep 100` if it shows `1m40s`), then look it up again:
-
-   ```bash
-   vault token lookup "$T1"
-   ```
-
-   Expected: an error, because the token was revoked when it expired. Vault doesn't keep expired tokens.
-
 ## Look up and revoke the periodic token by its accessor
 
-10. Get the periodic token's accessor:
+9. Do steps 9 to 11 straight away: the periodic token lasts only 2 minutes after its last renewal. If it has expired, create it again with step 6. Get the periodic token's accessor:
 
     ```bash
     ACC=$(vault token lookup -format=json "$P" | jq -r .data.accessor)
@@ -118,7 +102,7 @@
 
     Expected: a random string, different from the token and without an `hvs.` prefix.
 
-11. Look the token up by accessor, first with the CLI and then with `curl`:
+10. Look the token up by accessor, first with the CLI and then with `curl`:
 
     ```bash
     vault token lookup -accessor "$ACC"
@@ -130,7 +114,7 @@
 
     Expected: the same properties as a normal lookup (`period` `2m` from the CLI, `120` seconds in the JSON, and `policies` with `octo-app`), but the token ID is hidden: `n/a` in the CLI and an empty `id` in the JSON. An accessor never reveals the token.
 
-12. Revoke the token by its accessor:
+11. Revoke the token by its accessor:
 
     ```bash
     vault token revoke -accessor "$ACC"
@@ -138,6 +122,22 @@
     ```
 
     Expected: `Success! Revoked token (if it existed)`, and then an error from the lookup: the periodic token is gone, even though you never used the token itself to revoke it.
+
+## Let the first token expire
+
+12. Check how long `T1` has left, and wait until it reaches zero:
+
+    ```bash
+    vault token lookup "$T1" | grep '^ttl'
+    ```
+
+    Wait for that time (for example `sleep 100` if it shows `1m40s`), then look it up again:
+
+    ```bash
+    vault token lookup "$T1"
+    ```
+
+    Expected: an error, because the token was revoked when it expired. Vault doesn't keep expired tokens.
 
 ## Check your work
 
