@@ -133,7 +133,7 @@ az acr create -n $ACR -g rg-azlab-capstone -l centralindia --sku Basic --tags ap
 az role assignment create --assignee-object-id $PID --assignee-principal-type ServicePrincipal \\
   --role AcrPull --scope $(az acr show -n $ACR --query id -o tsv) -o none''')}
 <h2>2. The workspace and the environment</h2>
-{code('''SA=shopkartimg$TAG; KV=kv-shopkart-$TAG
+{code('''SA=shopkartimg$TAG; KV=kv-shopkart-$TAG; ACR=acrshopkart$TAG
 az monitor log-analytics workspace create -g rg-azlab-capstone -n law-shopkart -l centralindia --tags app=shopkart env=dev -o none
 LAW=$(az monitor log-analytics workspace show -g rg-azlab-capstone -n law-shopkart --query customerId -o tsv)
 LAWKEY=$(az monitor log-analytics workspace get-shared-keys -g rg-azlab-capstone -n law-shopkart --query primarySharedKey -o tsv)

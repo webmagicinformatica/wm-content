@@ -89,11 +89,16 @@ def check_order(oid):
     if not oid.isalnum():
         abort(404)
     try:
-        order = json.loads(orders.download_blob(f"{oid}.json").readall())
+        raw = orders.download_blob(f"{oid}.json").readall()
     except ResourceNotFoundError:
         abort(404)
-    receipt = order.pop("receipt")
-    return jsonify(order=oid, receipt=receipt, receipt_valid=hmac.compare_digest(receipt, sign(order)))
+    try:
+        order = json.loads(raw)
+        receipt = str(order.pop("receipt"))
+        valid = hmac.compare_digest(receipt, sign(order))
+    except (ValueError, KeyError, AttributeError, TypeError):
+        return jsonify(error="not a ShopKart order"), 400
+    return jsonify(order=oid, receipt=receipt, receipt_valid=valid)
 
 
 @app.get("/")
@@ -124,6 +129,7 @@ fetch("/api/products").then(r=>r.json()).then(ps=>{items=ps;document.getElementB
 '<div class="card"><img src="/img/'+p.image+'" alt=""><h3>'+p.name+'</h3><p class="muted">'+rupees(p.price)+'</p><button data-id="'+p.id+'">Add to cart</button></div>').join("");
 document.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{cart[b.dataset.id]=(cart[b.dataset.id]||0)+1;draw()})});
 document.getElementById("checkout").onclick=async()=>{const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},
-body:JSON.stringify({items:Object.entries(cart).map(([id,qty])=>({id,qty}))})});const o=await r.json();cart={};draw();
+body:JSON.stringify({items:Object.entries(cart).map(([id,qty])=>({id,qty}))})});const o=await r.json().catch(()=>({}));
+if(!r.ok){document.getElementById("receipt").textContent=o.error||("Order failed: HTTP "+r.status);return}cart={};draw();
 document.getElementById("receipt").innerHTML='<p class="ok">Order '+o.id+' placed: '+rupees(o.total)+'</p><p class="muted">Receipt '+o.receipt+', saved as orders/'+o.id+'.json</p>'};
 </script></body></html>"""

@@ -103,11 +103,16 @@ def check_order(oid):
     if not oid.isalnum():
         abort(404)
     try:
-        order = json.loads(orders.download_blob(f"{oid}.json").readall())
+        raw = orders.download_blob(f"{oid}.json").readall()
     except ResourceNotFoundError:
         abort(404)
-    receipt = order.pop("receipt")
-    return jsonify(order=oid, receipt=receipt, receipt_valid=hmac.compare_digest(receipt, sign(order)))
+    try:
+        order = json.loads(raw)
+        receipt = str(order.pop("receipt"))
+        valid = hmac.compare_digest(receipt, sign(order))
+    except (ValueError, KeyError, AttributeError, TypeError):
+        return jsonify(error="not a ShopKart order"), 400
+    return jsonify(order=oid, receipt=receipt, receipt_valid=valid)
 
 
 @app.get("/")
@@ -138,7 +143,8 @@ fetch("/api/products").then(r=&gt;r.json()).then(ps=&gt;{items=ps;document.getEl
 '&lt;div class="card"&gt;&lt;img src="/img/'+p.image+'" alt=""&gt;&lt;h3&gt;'+p.name+'&lt;/h3&gt;&lt;p class="muted"&gt;'+rupees(p.price)+'&lt;/p&gt;&lt;button data-id="'+p.id+'"&gt;Add to cart&lt;/button&gt;&lt;/div&gt;').join("");
 document.querySelectorAll("[data-id]").forEach(b=&gt;b.onclick=()=&gt;{cart[b.dataset.id]=(cart[b.dataset.id]||0)+1;draw()})});
 document.getElementById("checkout").onclick=async()=&gt;{const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},
-body:JSON.stringify({items:Object.entries(cart).map(([id,qty])=&gt;({id,qty}))})});const o=await r.json();cart={};draw();
+body:JSON.stringify({items:Object.entries(cart).map(([id,qty])=&gt;({id,qty}))})});const o=await r.json().catch(()=&gt;({}));
+if(!r.ok){document.getElementById("receipt").textContent=o.error||("Order failed: HTTP "+r.status);return}cart={};draw();
 document.getElementById("receipt").innerHTML='&lt;p class="ok"&gt;Order '+o.id+' placed: '+rupees(o.total)+'&lt;/p&gt;&lt;p class="muted"&gt;Receipt '+o.receipt+', saved as orders/'+o.id+'.json&lt;/p&gt;'};
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"""
 EOF
@@ -173,7 +179,7 @@ az role assignment create --assignee-object-id $PID --assignee-principal-type Se
   --role AcrPull --scope $(az acr show -n $ACR --query id -o tsv) -o none
 </code></pre>
 <h2>2. The workspace and the environment</h2>
-<pre><code class="language-bash">SA=shopkartimg$TAG; KV=kv-shopkart-$TAG
+<pre><code class="language-bash">SA=shopkartimg$TAG; KV=kv-shopkart-$TAG; ACR=acrshopkart$TAG
 az monitor log-analytics workspace create -g rg-azlab-capstone -n law-shopkart -l centralindia --tags app=shopkart env=dev -o none
 LAW=$(az monitor log-analytics workspace show -g rg-azlab-capstone -n law-shopkart --query customerId -o tsv)
 LAWKEY=$(az monitor log-analytics workspace get-shared-keys -g rg-azlab-capstone -n law-shopkart --query primarySharedKey -o tsv)
