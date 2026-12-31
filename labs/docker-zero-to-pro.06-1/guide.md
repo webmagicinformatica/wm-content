@@ -259,6 +259,7 @@
 9. Check the containers and the API's logs:
 
    ```bash
+   sleep 3
    docker compose ps
    docker compose logs api
    ```

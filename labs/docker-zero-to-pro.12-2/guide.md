@@ -24,7 +24,7 @@ A real deployment target is a Linux server that you reach over SSH. Here a `dock
 2. The engine creates TLS certificates on its first start. Wait for the client certificate, then copy it out:
 
    ```bash
-   until docker exec engine2 test -f /certs/client/key.pem; do sleep 1; done
+   until docker exec engine2 test -s /certs/client/ca.pem; do sleep 1; done
    docker cp engine2:/certs/client ./engine2-certs
    printf 'engine2-certs/\n' > .gitignore
    ```

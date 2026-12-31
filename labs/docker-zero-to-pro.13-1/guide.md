@@ -814,7 +814,7 @@ Only `web` publishes a port. The database password exists in one file, passed to
     cd /workspaces/docker-lab/13-capstone
     docker run -d --privileged --name engine2 \
       -p 127.0.0.1:2376:2376 -p 127.0.0.1:8080:8080 docker:dind
-    until docker exec engine2 test -f /certs/client/key.pem; do sleep 1; done
+    until docker exec engine2 test -s /certs/client/ca.pem; do sleep 1; done
     docker cp engine2:/certs/client ./engine2-certs
     echo 'engine2-certs/' >> .gitignore
     docker context create engine2 --docker "host=tcp://127.0.0.1:2376,ca=$PWD/engine2-certs/ca.pem,cert=$PWD/engine2-certs/cert.pem,key=$PWD/engine2-certs/key.pem"
@@ -850,6 +850,8 @@ Only `web` publishes a port. The database password exists in one file, passed to
     ```
 
     The `prod` alias lasts for this terminal only; in a new terminal, run the `alias` line again.
+
+    Compose may warn that a `secret file ... does not exist`. That is expected: it checks for the file on your side, but the path is on the server, where you copied it in step 22.
 
     All five services are `(healthy)`, three of them running `ghcr.io/<your-user>/capstone-...:1.0.0`. The API reports `{"version":"1.0.0"}` and the web page `{"web": "1.0.0"}`: the versions were stamped in by CI from the Git tag. Place an order as in step 12 to check the worker on the server too.
 

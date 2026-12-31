@@ -110,7 +110,7 @@
    docker compose up -d --build
    ```
 
-4. Check it answers: `sleep 2 && curl -s localhost:8000/report`. It prints `{"products":3,"digest":"..."}` after a short pause.
+4. Wait for the API, then check it answers: `until curl -sf localhost:8000/health >/dev/null; do sleep 1; done; curl -s localhost:8000/report`. With only a quarter of a CPU the API takes a few seconds to start. It prints `{"products":3,"digest":"..."}` after a short pause.
 
 ## 2. Find the slow container
 
@@ -161,7 +161,8 @@
 
     ```bash
     docker compose up -d
-    sleep 2 && curl -s localhost:8000/cache-check; echo
+    until curl -sf localhost:8000/health >/dev/null; do sleep 1; done
+    curl -s localhost:8000/cache-check; echo
     ```
 
     It returns `"reachable":false` with `Name or service not known`.

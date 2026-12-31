@@ -215,10 +215,11 @@ docker compose ps
     ```
 
     It prints `["uvicorn","app.main:app","--host","0.0.0.0","--port","8000"]`: the image's own command, no `--reload`.
-16. Commit your work:
+16. Commit your work. While the bind mount was in place, Python wrote `__pycache__` folders into `api/app`, so tell Git to ignore them first:
 
     ```bash
     cd /workspaces/docker-lab
+    echo '__pycache__/' >> 06-compose/.gitignore
     git add 06-compose
     git commit -m "Lab 06: scaling, profiles, override and compose watch"
     git push

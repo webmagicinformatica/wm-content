@@ -127,19 +127,19 @@
 4. Start two small containers on the default bridge network and try to reach one from the other by name:
 
    ```bash
-   docker run -d --name a alpine sleep 600
-   docker run -d --name b alpine sleep 600
-   docker exec a ping -c 1 b
+   docker run -d --name box-a alpine sleep 600
+   docker run -d --name box-b alpine sleep 600
+   docker exec box-a ping -c 1 box-b
    ```
 
-   You get `ping: bad address 'b'`: the default bridge has no name resolution between containers.
+   You get `ping: bad address 'box-b'`: the default bridge has no name resolution between containers.
 5. Try the address instead:
 
    ```bash
-   B_IP=$(docker inspect --format '{{.NetworkSettings.Networks.bridge.IPAddress}}' b)
+   B_IP=$(docker inspect --format '{{.NetworkSettings.Networks.bridge.IPAddress}}' box-b)
    echo "$B_IP"
-   docker exec a ping -c 1 "$B_IP"
-   docker rm -f a b
+   docker exec box-a ping -c 1 "$B_IP"
+   docker rm -f box-a box-b
    ```
 
    An address such as `172.17.0.3` works, and `64 bytes from ...` comes back. Addresses work; names don't, and addresses change when containers are replaced.

@@ -89,6 +89,7 @@
 
    ```bash
    docker run -d --name api -p 8000:8000 shop-api:0.1
+   sleep 2
    docker logs api
    ```
 
