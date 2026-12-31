@@ -144,6 +144,7 @@ k config set-context --current --namespace=patterns-lab
    k create configmap ambassador-conf --from-file=default.conf=proxy.conf $do | k apply -f -
    k delete pod client $now && k apply -f ambassador.yaml
    k wait --for=condition=Ready pod/client --timeout=90s
+   sleep 3
    k exec client -c app -- wget -qO- http://localhost:8080/
    ```
 
