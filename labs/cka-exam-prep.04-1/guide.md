@@ -56,7 +56,7 @@ Upgrade your three-node cluster by one minor version, from v1.36 to v1.37, the w
    apt-cache madison kubeadm | head -3
    ```
 
-   You see `1.37.x-1.1` versions. Pick the newest, for example `1.37.1-1.1`.
+   You see `1.37.x-1.1` versions. Pick the newest, for example `1.37.1-1.1`, and use your version wherever this lab says `1.37.1`.
 
 2. Upgrade only kubeadm:
 
