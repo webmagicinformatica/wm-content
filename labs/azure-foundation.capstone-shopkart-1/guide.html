@@ -1,19 +1,76 @@
-<p><strong>Where / cost:</strong> the Azure portal, plus Cloud Shell (Bash) to generate a secret. About 15 minutes. A Standard LRS storage account and a Standard key vault bill per use: a few rupees at most, even if you keep them until the next part.</p>
-<p><strong>Goal:</strong> start a ShopKart slice the way the course recommends: a tagged resource group, private storage for product images, a secret in Key Vault, and one user-assigned identity with only the roles it needs. Parts 2 and 3 run the web tier on it and prove what you built.</p>
-<h2>1. Resource group and private image storage</h2>
-<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <strong>Create</strong>. On <strong>Basics</strong>: Subscription = your subscription, Resource group = <code>rg-azlab-capstone</code>, Region = <strong>(Asia Pacific) Central India</strong>. On the <strong>Tags</strong> tab add <code>app</code> = <code>shopkart</code> and <code>env</code> = <code>dev</code>. Select <strong>Review + create</strong>, then <strong>Create</strong>.</li><li>Create a storage account: resource group <code>rg-azlab-capstone</code>, name <code>shopkartimg&lt;tag&gt;</code>, Central India, Primary service = <strong>Azure Blob Storage</strong>, Standard, LRS. On <strong>Advanced</strong>, anonymous blob access is already off and the minimum TLS version is already 1.2; tick <strong>Default to Microsoft Entra authorization in the Azure portal</strong>. Add the same two tags on <strong>Tags</strong>, then <strong>Review + create</strong>, <strong>Create</strong>.</li><li>Give yourself <strong>Storage Blob Data Contributor</strong> on it (Access control (IAM)). Open <strong>Containers</strong> &gt; <strong>Add container</strong>, name <code>product-images</code>. Access is private, because anonymous access is off for the whole account. Open it, <strong>Upload</strong> any small image. The portal uses your Entra sign-in, not an access key.</li></ol>
-<h2>2. A secret in Key Vault</h2>
-<ol><li>Create a key vault <code>kv-shopkart-&lt;tag&gt;</code> in <code>rg-azlab-capstone</code>. The region may default to East US: change it to <strong>Central India</strong>. Standard, soft delete retention 7 days, purge protection disabled. On <strong>Access configuration</strong>, keep the default permission model <strong>Azure role-based access control</strong>. Tags as above.</li><li>Give yourself <strong>Key Vault Secrets Officer</strong> on the vault.</li></ol>
+<p><strong>Where / cost:</strong> the Azure portal, plus Cloud Shell (Bash). About 20 minutes. A Standard LRS storage account and a Standard key vault bill per use: a few rupees at most, even if you keep them until the next part.</p>
+<p><strong>Goal:</strong> understand what you are building across the three parts, then lay its foundation: a tagged resource group, private storage with the shop's catalogue, the receipt-signing secret in Key Vault, and one identity for the app with only the access it needs.</p>
+<h2>What you are building: ShopKart</h2>
+<p>ShopKart is a small online shop: a shopper opens its web address, browses three products, adds them to a cart and places an order. Each order is saved and gets a receipt code signed with a secret key. By the end of part 2 it runs on your subscription at its own HTTPS address; in part 3 you prove the design and delete it.</p>
+<p>What you have at the end, and how one order flows through it:</p>
+<pre><code class="language-text">Shopper's browser
+      |  HTTPS: https://shopkart-web.&lt;random&gt;.centralindia.azurecontainerapps.io
+      v
++------------------- Container Apps environment env-shopkart (part 2) -------------------+
+|  Ingress (HTTPS, public)  --&gt;  container app shopkart-web (the ShopKart image)          |
+|                                 runs as identity id-shopkart-web (part 1)               |
+|                                 image pulled from registry acrshopkart&lt;tag&gt; (part 2)    |
+|                                 logs --&gt; Log Analytics workspace law-shopkart (part 2)  |
++------------------------------------|-----------------------|----------------------------+
+                                     |                       |
+      reads products and images      |                       |  writes one blob per order
+                                     v                       v
+          Storage account shopkartimg&lt;tag&gt; (part 1):  product-images (private)   orders (private)
+
+          Key vault kv-shopkart-&lt;tag&gt; (part 1): secret order-signing-key
+              --&gt; read by Container Apps as id-shopkart-web, given to the app as ORDER_SIGNING_KEY,
+                  used to sign every order receipt
+</code></pre>
+<ol><li>The browser opens the app's address. Container Apps ingress terminates HTTPS and sends the request to the <code>shopkart-web</code> container.</li><li>The app reads <code>products.json</code> and the pictures from the private <code>product-images</code> container, signing in to Storage as <code>id-shopkart-web</code>.</li><li>On <strong>Place order</strong>, the app signs the order with <code>order-signing-key</code> (which Container Apps fetched from Key Vault, also as <code>id-shopkart-web</code>) and writes it to <code>orders/&lt;id&gt;.json</code>.</li><li>Every request is a line in the app's log stream.</li></ol>
+<table><thead><tr><th>Part</th><th>What it builds</th></tr></thead><tbody><tr><td>1 (this lab)</td><td>Resource group, storage with the catalogue, the secret, the identity and its roles</td></tr><tr><td>2</td><td>The Container Apps environment and the running ShopKart app; you shop on it and follow the order through every component</td></tr><tr><td>3</td><td>A fleet query, a last live check, the design review, and clean-up</td></tr></tbody></table>
+<h3>Why each component</h3>
+<table><thead><tr><th>Component</th><th>Why ShopKart needs it</th><th>Without it</th><th>Alternative, and why not here</th></tr></thead><tbody><tr><td>Resource group <code>rg-azlab-capstone</code></td><td>One folder for every ShopKart resource, tagged <code>app=shopkart</code>.</td><td>Resources scatter; clean-up and cost reports miss things.</td><td>Putting it in an existing group: one delete would no longer remove exactly ShopKart.</td></tr><tr><td>Storage account, containers <code>product-images</code> and <code>orders</code></td><td>Holds the catalogue (<code>products.json</code>), the product pictures and every order as a small JSON file.</td><td>The shop has nothing to show and nowhere to keep orders.</td><td>A database (Azure SQL, Cosmos DB): right for a real shop with queries and stock; Blob is enough for a few products and orders and costs paise.</td></tr><tr><td>Key vault, secret <code>order-signing-key</code></td><td>Keeps the key that signs each order receipt, so a receipt can be checked later and nobody can forge one.</td><td>The key ends up in code or an app setting, readable by anyone who can read the app's configuration.</td><td>An app setting or an env var typed into the app: simpler, but the value sits in plain sight and rotating it means redeploying.</td></tr><tr><td>User-assigned managed identity <code>id-shopkart-web</code></td><td>The app's own Microsoft Entra identity. It signs in to Storage and Key Vault with no password or key anywhere.</td><td>You would need a storage account key or a connection string in the app: a secret that leaks and never expires.</td><td>A system-assigned identity: it is created and deleted with the app, so you could not grant its roles before the app exists (we do that here, in part 1).</td></tr><tr><td>Container registry <code>acrshopkart&lt;tag&gt;</code> (part 2)</td><td>Builds the ShopKart image from the code you paste in Cloud Shell and stores it privately; the app pulls it as its identity.</td><td>There is no image to run (Cloud Shell has no Docker to build one).</td><td>A public registry such as Docker Hub: anyone could pull your image, and you would manage another account and its password.</td></tr><tr><td>Container Apps environment <code>env-shopkart</code> and workspace <code>law-shopkart</code> (part 2)</td><td>The environment is the shared boundary (network, scaling, logs) the app runs in; the Log Analytics workspace keeps the app's logs so you can follow each request.</td><td>No place to run the app, and no logs once a replica stops.</td><td>Logs only in the live stream: they vanish with the replica, so you could not check an order after the fact.</td></tr><tr><td>Container Apps (part 2)</td><td>Runs the ShopKart container with HTTPS, scales from 0 to 3 replicas and streams the logs.</td><td>No running app and no URL.</td><td>App Service (also fine for one web app, but no scale to zero), a VM (you patch and scale it yourself), AKS (a whole Kubernetes cluster for one small app).</td></tr></tbody></table>
+<h2>1. Resource group</h2>
+<ol><li>In the portal search bar, type <strong>Resource groups</strong> and open it. Select <strong>Create</strong>. On <strong>Basics</strong>: Subscription = your subscription, Resource group = <code>rg-azlab-capstone</code>, Region = <strong>(Asia Pacific) Central India</strong>. On the <strong>Tags</strong> tab add <code>app</code> = <code>shopkart</code> and <code>env</code> = <code>dev</code>. Select <strong>Review + create</strong>, then <strong>Create</strong>.</li></ol>
+<h2>2. Private storage with the catalogue</h2>
+<ol><li>Create a storage account: resource group <code>rg-azlab-capstone</code>, name <code>shopkartimg&lt;tag&gt;</code> (your tag from the setup lab), Central India, Primary service = <strong>Azure Blob Storage</strong>, Standard, LRS. On <strong>Advanced</strong>, anonymous blob access is already off and the minimum TLS version is already 1.2; tick <strong>Default to Microsoft Entra authorization in the Azure portal</strong>. Add the same two tags on <strong>Tags</strong>, then <strong>Review + create</strong>, <strong>Create</strong>.</li><li>On the account, <strong>Access control (IAM)</strong> &gt; <strong>Add role assignment</strong>: give yourself <strong>Storage Blob Data Contributor</strong>. Control-plane Owner is not enough to read or write blobs with your sign-in; this data role is.</li><li>Open <strong>Containers</strong> &gt; <strong>+ Container</strong>: create <code>product-images</code>, then <code>orders</code>. Both are private, because anonymous access is off for the whole account.</li></ol>
+<p>In Cloud Shell, make the catalogue (three products and their pictures) and upload it with your Entra sign-in (no account key):</p>
+<pre><code class="language-bash">mkdir -p ~/shopkart-seed &amp;&amp; cd ~/shopkart-seed
+cat &gt; products.json &lt;&lt;'EOF'
+[{"id": "mug", "name": "Cloud mug", "price": 349, "image": "mug.svg"},
+ {"id": "tee", "name": "Deploy T-shirt", "price": 599, "image": "tee.svg"},
+ {"id": "cap", "name": "Shipped cap", "price": 449, "image": "cap.svg"}]
+EOF
+for p in "mug #e8833a ☕" "tee #3a7be8 👕" "cap #2e9e5b 🧢"; do
+  set -- $p
+  printf '&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 140"&gt;&lt;rect width="200" height="140" rx="12" fill="%s"/&gt;&lt;text x="100" y="92" font-size="64" text-anchor="middle"&gt;%s&lt;/text&gt;&lt;/svg&gt;\n' $2 $3 &gt; $1.svg
+done
+ls
+</code></pre>
+<pre><code class="language-bash">SA=shopkartimg$TAG
+az storage blob upload-batch --account-name $SA --auth-mode login -d product-images -s ~/shopkart-seed -o none
+az storage blob list --account-name $SA --auth-mode login -c product-images --query "[].name" -o tsv
+</code></pre>
+<p><strong>What you should see:</strong> <code>cap.svg</code>, <code>mug.svg</code>, <code>products.json</code> and <code>tee.svg</code>. If you get <em>AuthorizationPermissionMismatch</em>, your data role has not reached Storage yet: wait a minute and run it again.</p>
+<h2>3. The receipt-signing secret in Key Vault</h2>
+<ol><li>Create a key vault <code>kv-shopkart-&lt;tag&gt;</code> in <code>rg-azlab-capstone</code>. The region may default to East US: change it to <strong>Central India</strong>. Standard, soft delete retention 7 days, purge protection disabled. On <strong>Access configuration</strong>, keep the default permission model <strong>Azure role-based access control</strong>. Tags as above.</li><li>Give yourself <strong>Key Vault Secrets Officer</strong> on the vault (Access control (IAM)).</li></ol>
 <pre><code class="language-bash">KV=kv-shopkart-$TAG
-az keyvault secret set --vault-name $KV -n db-password --value "$(openssl rand -base64 18)" --query id -o tsv
+az keyvault secret set --vault-name $KV -n order-signing-key --value "$(openssl rand -hex 32)" --query id -o tsv
 </code></pre>
-<p>The value is generated and never printed; the output is the secret's address (its URI). Copy the part up to <code>/db-password</code>, without the version at the end.</p>
-<h2>3. One identity, least privilege</h2>
-<ol><li>Create a user-assigned managed identity <code>id-shopkart-web</code> in <code>rg-azlab-capstone</code>, Central India. It does not get the group's tags by itself. To include it in part 3's tag query, add <code>app</code> = <code>shopkart</code> and <code>env</code> = <code>dev</code> on its <strong>Tags</strong> tab; if you skip this, it is simply missing from that query.</li><li>On the storage account: <strong>Access control (IAM)</strong> &gt; <strong>Add role assignment</strong>, Role = <strong>Storage Blob Data Reader</strong>. Assign access to = <strong>Managed identity</strong>, <strong>Select members</strong> &gt; User-assigned managed identity &gt; <code>id-shopkart-web</code>. <strong>Review + assign</strong>.</li><li>On the key vault: <strong>Add role assignment</strong>, Role = <strong>Key Vault Secrets User</strong>, Members = Managed identity <code>id-shopkart-web</code>.</li></ol>
-<p><em>Why it matters:</em> the web tier can read images and secrets, and nothing more. It cannot write blobs, delete the vault or assign roles.</p>
-<h2>4. Check your work</h2>
+<p>The value is generated and never printed; the output is the secret's address (its URI). Part 2 looks it up again, so you don't need to copy it.</p>
+<h2>4. One identity, least privilege</h2>
+<ol><li>Create a user-assigned managed identity <code>id-shopkart-web</code> in <code>rg-azlab-capstone</code>, Central India. It does not get the group's tags by itself: add <code>app</code> = <code>shopkart</code> and <code>env</code> = <code>dev</code> on its <strong>Tags</strong> tab so part 3's fleet query finds it.</li></ol>
+<p>Now give it exactly what the app does, each at the smallest scope: read the catalogue, write orders, read the secret.</p>
+<pre><code class="language-bash">PID=$(az identity show -g rg-azlab-capstone -n id-shopkart-web --query principalId -o tsv)
+SAID=$(az storage account show -g rg-azlab-capstone -n $SA --query id -o tsv)
+KVID=$(az keyvault show -n $KV --query id -o tsv)
+az role assignment create --assignee-object-id $PID --assignee-principal-type ServicePrincipal \
+  --role "Storage Blob Data Reader" --scope $SAID/blobServices/default/containers/product-images -o none
+az role assignment create --assignee-object-id $PID --assignee-principal-type ServicePrincipal \
+  --role "Storage Blob Data Contributor" --scope $SAID/blobServices/default/containers/orders -o none
+az role assignment create --assignee-object-id $PID --assignee-principal-type ServicePrincipal \
+  --role "Key Vault Secrets User" --scope $KVID/secrets/order-signing-key -o none
+</code></pre>
+<p><em>Why these scopes:</em> the app can read pictures but not change them, can add orders but cannot touch the catalogue, and can read that one secret but no other secret in the vault, and cannot change it. A bug or a stolen token in the app can do no more than that. You can see the same assignments in the portal on each container's <strong>Access Control (IAM)</strong> &gt; <strong>Role assignments</strong>.</p>
+<h2>5. Check your work</h2>
 <pre><code class="language-bash">az resource list -g rg-azlab-capstone --query "[].{name:name, type:type}" -o table
+az role assignment list --assignee $PID --all --query "[].{role:roleDefinitionName, scope:scope}" -o table
 </code></pre>
-<p><strong>What you should see:</strong> the storage account, the key vault and the identity. On the identity, <strong>Azure role assignments</strong> shows exactly <strong>Storage Blob Data Reader</strong> and <strong>Key Vault Secrets User</strong>.</p>
-<h2>5. Clean up</h2>
+<p><strong>What you should see:</strong> the storage account, the key vault and the identity; then three roles for the identity: Storage Blob Data Reader ending in <code>/containers/product-images</code>, Storage Blob Data Contributor ending in <code>/containers/orders</code>, and Key Vault Secrets User ending in <code>/secrets/order-signing-key</code>.</p>
+<h2>6. Clean up</h2>
 <p>Keep everything in <code>rg-azlab-capstone</code> for part 2. It all bills per use, a few rupees a day at most.</p>
