@@ -23,7 +23,7 @@ renderer's `validate-jobs` and daily planner already read, so the renderer doesn
 - A lesson id has one English job in the whole `jobs/` tree (`validate-jobs` refuses two). A lesson shared with a
   course whose folder already holds its job keeps that job; its Hindi script goes next to it.
 - A job's `hold` is kept as it is; `--hold` puts `"hold": true` in new files (the renderer's switch for samples that
-  wait for the owner's OK).
+  wait for the owner's OK). While `LANGS_PAUSED` (Hindi paused, owner 31 Dec 2026) every Hindi job is written held.
 - The course slug is added to `jobs/order.txt` when its folder gets its first job.
 
 Files are rewritten only when their bytes change, so unchanged scripts change nothing (and the workflow opens no
@@ -70,6 +70,9 @@ LANG_JOB = re.compile(r"^(\d{1,4})-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]
 # Courses the video pipeline works on (wm-lms WORK_STATUSES): an archived course gets no jobs.
 WORK_STATUSES = {"COMING_SOON", "DRAFT", "PUBLISHED"}
 LANGS = ("hi",)
+# Hindi is paused (owner, 31 Dec 2026): every second-language job is written with "hold": true, new or not, so the
+# renderer makes no Hindi video. Turning Hindi back on is this one switch (and removing the holds in the renderer).
+LANGS_PAUSED = True
 
 
 class SyncError(RuntimeError):
@@ -294,6 +297,11 @@ def _hold_for(path: Path, hold: bool) -> bool | None:
     return True if hold else None
 
 
+def _lang_hold(path: Path, hold: bool) -> bool | None:
+    """A second-language job's hold: always held while LANGS_PAUSED, otherwise as `_hold_for`."""
+    return True if LANGS_PAUSED else _hold_for(path, hold)
+
+
 def _write(r: Renderer, res: Result, path: Path, data: dict) -> bool:
     text = dump(data)
     if path.is_file() and path.read_text(encoding="utf-8") == text:
@@ -393,7 +401,7 @@ def sync_course(r: Renderer, slug: str, ids: dict | None, *, hold: bool = False)
             r.english[lid] = en_path
         for c in want_langs:
             p = Path(f"{base}.{c}.json")
-            data = lang_job(_script(key, f"video.{c}.json"), lesson_id=lid, hold=_hold_for(p, hold))
+            data = lang_job(_script(key, f"video.{c}.json"), lesson_id=lid, hold=_lang_hold(p, hold))
             if _write(r, res, p, data):
                 res.hindi += 1
     sync_labs(r, res, course, ids, folder, hold=hold)
@@ -477,7 +485,7 @@ def sync_labs(r: Renderer, res: Result, course: dict, ids: dict, folder: Path, *
             if tr is not None:
                 p = Path(str(path).removesuffix(".json") + f".{c}.json")
                 out = {"lab_id": lid, **{k: v for k, v in tr.items() if k not in ("lab_id", "lesson_id", "hold")}}
-                h = _hold_for(p, hold)
+                h = _lang_hold(p, hold)
                 if h is not None:
                     out["hold"] = h
                 _write(r, res, p, out)

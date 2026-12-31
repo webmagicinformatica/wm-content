@@ -147,6 +147,28 @@ class RendererSyncTest(unittest.TestCase):
         second = f"jobs/{SLUG}/002-{ids['lessons'][self.keys[1]]}.json"
         self.assertIs(self.read(second)["hold"], True)
 
+    def test_hindi_jobs_are_written_held_while_hindi_is_paused(self):
+        ids = ids_for(self.keys)
+        first = f"jobs/{SLUG}/001-{ids['lessons'][self.keys[0]]}.json"
+        hi = first.replace(".json", ".hi.json")
+        self.assertTrue(rs.LANGS_PAUSED)  # owner, 31 Dec 2026
+        self.sync(ids)  # no --hold: the English job is released, the Hindi one held
+        self.assertNotIn("hold", self.read(first))
+        self.assertIs(self.read(hi)["hold"], True)
+        # a Hindi job released by hand is held again by the next sync while Hindi is paused
+        job = self.read(hi)
+        del job["hold"]
+        (self.root / hi).write_text(rs.dump(job), encoding="utf-8")
+        _, res = self.sync(ids)
+        self.assertIn(hi, res.written)
+        self.assertIs(self.read(hi)["hold"], True)
+        # turning Hindi back on is the one switch: holds are then kept as they are, new files follow --hold
+        with mock.patch.object(rs, "LANGS_PAUSED", False):
+            job["hold"] = False
+            (self.root / hi).write_text(rs.dump(job), encoding="utf-8")
+            _, res = self.sync(ids)
+            self.assertIs(self.read(hi)["hold"], False)
+
     def test_a_released_job_stays_released_on_a_held_run(self):
         ids = ids_for(self.keys)
         self.sync(ids, hold=True)
