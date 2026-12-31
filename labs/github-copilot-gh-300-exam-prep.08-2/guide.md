@@ -9,7 +9,7 @@ You start a Copilot Business trial for your organization, give yourself a seat a
 - **Where:** the GitHub web UI.
 - **Time:** about 12 minutes.
 - **Cost:** Copilot Business is a paid plan. This lab uses a trial for it. Starting a trial may ask for a payment method, and the trial may turn into a paid subscription if you do not cancel it. Check the current trial terms on the sign-up page before you start. The **Clean up** of the last lab in this section shows how to cancel.
-- **Sign-ups may be closed:** in 2026 GitHub paused new self-serve Copilot Business sign-ups for some organizations, including ones on the Free plan. If your organization is offered no trial, do not buy a plan for this lab.
+- **Sign-ups and trials:** GitHub paused new self-serve Copilot Business sign-ups for organizations on the Free and Team plans in April 2026, and began reopening them gradually in September 2026 for customers paying by card or PayPal. New seats are now charged upfront before the user gets access, so a free trial may not be offered. Do not buy a plan just for this lab.
 - **If you do not want, or are not offered, a trial:** read the steps in this lab and the next two without doing them. Content exclusions and organization Copilot policies need Copilot Business or Enterprise, so without the trial you cannot reach the result of the section.
 
 **Before you start**
@@ -53,7 +53,7 @@ Expected output: your username on its own line.
 
 7. Still in **Settings > Copilot**, open the **Policies** page.
 8. Find **Suggestions matching public code** and set it to **Blocked**. Copilot will now hide completions that match public code for everyone with a seat from this organization.
-9. Find the policy named **Copilot in the cloud** (older names: **Copilot cloud agent** or **Copilot coding agent**). Choose **Disabled** for this lab, because you will not use the agent here. Since October 2026 this one policy also covers Copilot chat about repositories on github.com and mobile, so members lose that too while it is disabled. In a real team, you would enable it only after you agree how its pull requests are reviewed.
+9. Find the policy named **Copilot in the cloud** (older names: **Copilot cloud agent** or **Copilot coding agent**). Choose **Disabled** for this lab, because you will not use the agent here. Since October 2026 this one policy also controls Copilot Chat on GitHub.com (with GitHub Mobile as a policy under it), so members lose that too while it is disabled. In a real team, you would enable it only after you agree how its pull requests are reviewed.
 10. Find the policy for **MCP servers** in Copilot. Choose **Disabled** for this lab. In a real team, you would enable it only for servers you trust.
 11. Open the **Models** page (on some layouts the models are on the **Policies** page). Enable only the models you want members to use. For this lab, leave the default model enabled and disable one other model, so you have a change to find in the audit log later.
 12. Save any page that has a **Save** button. Many policy controls save as soon as you change them.

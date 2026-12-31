@@ -12,7 +12,7 @@ You turn on private vulnerability reporting, the private route your `SECURITY.md
 
 **Before you start**
 
-Continue in your `ghas-lab` repository from **Lab: Add a security policy and count alerts in the Security tab**.
+Continue in your `ghas-lab` repository from **Lab: Add a security policy and count alerts in the Security and quality tab**.
 
 ## Part 1: Turn on private vulnerability reporting
 

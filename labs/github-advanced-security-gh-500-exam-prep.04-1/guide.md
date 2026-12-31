@@ -27,7 +27,7 @@ Your sample repository depends on old, vulnerable packages, some of them only in
 
 1. Open your fork and select **Insights > Dependency graph**.
 2. Stay on the **Dependencies** tab. GitHub lists the packages it found in your manifests and lock files. Packages with a known vulnerability show a warning with their severity.
-3. Select the **Security and quality** tab, then **Dependabot** in the left sidebar under **Vulnerability alerts**.
+3. Select the **Security and quality** tab, then, in the left sidebar's **Findings** section, open the **Dependabot** menu and click **Vulnerabilities**.
 4. In the filter box, replace the text with `is:open relationship:transitive` and press Enter. The list now shows only packages your project uses indirectly, through another package.
 5. Open one of these alerts and note three things:
    - the package name

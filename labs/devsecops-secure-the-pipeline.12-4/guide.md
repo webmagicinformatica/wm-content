@@ -70,7 +70,7 @@ jobs:
           format: cyclonedx-json
           output-file: sbom.cdx.json
           artifact-name: sbom.cdx.json
-      - uses: sigstore/cosign-installer@v3
+      - uses: sigstore/cosign-installer@v4.1.4
       - name: Sign the image by digest (keyless)
         env:
           IMAGE: ${{ steps.name.outputs.image }}
@@ -102,7 +102,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: sigstore/cosign-installer@v3
+      - uses: sigstore/cosign-installer@v4.1.4
       - name: Optional keyless AWS access through OIDC
         if: vars.AWS_ROLE_ARN
         uses: aws-actions/configure-aws-credentials@v6

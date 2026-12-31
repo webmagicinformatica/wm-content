@@ -1,4 +1,4 @@
-# Lab: Add a security policy and count alerts in the Security tab
+# Lab: Add a security policy and count alerts in the Security and quality tab
 
 **Goal**
 

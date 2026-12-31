@@ -109,7 +109,7 @@ jobs:
           path: sbom.cdx.json
 
       - name: Install cosign
-        uses: sigstore/cosign-installer@v3
+        uses: sigstore/cosign-installer@v4.1.4
 
       - name: Show cosign version
         run: cosign version
