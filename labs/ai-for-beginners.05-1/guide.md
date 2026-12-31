@@ -8,7 +8,7 @@ You will build a "Policy helper" for Northwind Leaf, a made-up tea company: a cu
 
 - **Where:** your web browser, a document editor (Google Docs or Microsoft Word for the web) and one assistant app with a custom assistant builder.
 - **Time:** about 15 minutes.
-- **Cost:** nothing on the free options. Which custom assistant features a free plan includes, and how many files you can add, differ by app and change often; check the app's current plan or help page. Gemini Notebook and Gemini skills work with a free personal Google account.
+- **Cost:** nothing on the free options. Which custom assistant features a free plan includes, and how many files you can add, differ by app and change often; check the app's current plan or help page. Gemini Notebook and Gemini skills work with a personal Google account, with no paid plan needed (skills need you to be 18 or over).
 
 ## Before you start
 
@@ -85,7 +85,7 @@ Open the builder in the app you chose. Menu names move from time to time; if you
 - **ChatGPT (project):** in the side bar choose **New project**, name it `Northwind Leaf Policy helper`, then open the project's settings to add **instructions** and **files**. (ChatGPT retired custom GPTs in December 2026, so use a project.)
 - **Claude (project):** choose **Projects > Create project**, name it `Northwind Leaf Policy helper`, then use **Project instructions** (set instructions) and **Project knowledge** (add files).
 - **Gemini (skill):** skills replaced Gems for personal accounts in December 2026 and are for people aged 18 or over. On gemini.google.com select **Customize** in the side bar (choose **More** first if you don't see it), then **Skills > Create > Create manually**. Name it `northwind-leaf-policy-helper` (lowercase with hyphens), add the description `Answers Northwind Leaf staff questions about leave and expenses`, paste the instructions into **Instructions**, add both PDFs with **Add**, and select **Create**. To use it, type `/` in a new chat and pick the skill.
-- **Gemini Notebook:** at notebooklm.google.com create a new notebook, add both PDFs as sources, then in the **Chat** panel select **Configure Chat**, choose **Custom** and paste the instructions.
+- **Gemini Notebook:** at notebook.google.com create a new notebook, add both PDFs as sources, then in the **Chat** panel select **Configure Chat**, choose **Custom** and paste the instructions.
 
 Upload both PDFs, then paste these instructions:
 

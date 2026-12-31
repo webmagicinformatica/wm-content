@@ -12,7 +12,7 @@
 
 ## Create the notebook
 
-1. Go to **notebooklm.google.com**. It opens **Gemini Notebook** (the product formerly called NotebookLM). Sign in if asked.
+1. Go to **notebook.google.com** to open **Gemini Notebook** (the product formerly called NotebookLM, at notebooklm.google.com). Sign in if asked.
 2. Select **Create new** (or **New notebook**).
 3. Rename the notebook: select its title at the top and type `Cloud Digital Leader exam`.
 

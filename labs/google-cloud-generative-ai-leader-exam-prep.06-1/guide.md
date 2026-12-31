@@ -6,7 +6,7 @@
 
 **Before you start:**
 
-- Use a personal Google account. Skills are for people aged 18 or over; work and school accounts don't have them yet.
+- Use a personal Google account. Skills are for people aged 18 or over, and they may not be turned on yet for work and school accounts.
 - A **skill** is a set of saved instructions you reuse. Skills replaced **Gems** in the Gemini app in December 2026. The exam guide may still say Gems: the idea is the same.
 - Use only made-up or public material. The transcript below is invented; the policies must be public web pages.
 - Find two or three public policy pages from one company, such as a large retailer's **returns policy**, **delivery policy** and **warranty** pages. Copy their web addresses.
@@ -53,7 +53,7 @@ Menus change. If a button has moved, look for the control that does the same job
 
 ## Build the policy notebook
 
-1. Go to notebooklm.google.com (it redirects to Gemini Notebook) and select **Create new**.
+1. Go to notebook.google.com (formerly notebooklm.google.com) and select **Create new**.
 2. Rename the notebook `Returns and delivery policy Q&A`.
 3. In the **Sources** panel, select **Add**, choose **Website**, and paste the first policy page address. Select **Insert**.
 4. Add the second, and the third if you have one.

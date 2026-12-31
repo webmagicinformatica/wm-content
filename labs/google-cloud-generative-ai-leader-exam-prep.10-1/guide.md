@@ -27,7 +27,7 @@
 ## Compare low and high temperature
 
 1. Turn grounding **off** again for this part, so the search results don't affect the comparison.
-2. Google is retiring this setting: Gemini 3.5 and later models ignore it. In the model picker, choose an older model that still uses it, such as **Gemini 3.1 Flash-Lite** (due to shut down in May 2027). Then find the **Temperature** slider in the run settings panel. If there is none, that model doesn't use temperature; read this part and move on. Set it low, for example **0** or the lowest value offered.
+2. Google is retiring this setting: Gemini 3.5 and later models, including Helium, Neon and Carbon, ignore it. In the model picker, choose an older model that still uses it, such as **Gemini 3.1 Flash-Lite** (due to shut down in May 2027). Then find the **Temperature** slider in the run settings panel. If there is none, that model doesn't use temperature; read this part and move on. Set it low, for example **0** or the lowest value offered.
 3. Ask: `Write a one-line slogan for a made-up reusable water bottle brand called AquaLoop.` Run it three times (start a new prompt each time, or use the rerun option).
 4. Write down the three slogans.
 5. Set temperature high, near the top of the range, and run the same prompt three more times. Write down those slogans.

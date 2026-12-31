@@ -51,7 +51,7 @@ Model names change over time. If you get an error that the model is not found, o
 
 A **system instruction** is the standing instruction the model follows for every message, like the instructions of a custom assistant. **Temperature** controls how random the wording is: 0 gives the most predictable answer, higher values give more varied answers.
 
-Google has retired this setting on its newest models: Gemini 3.5 and later ignore it, and later releases may reject it. So this one cell uses an older model that still follows it, `gemini-3.1-flash-lite`. Google plans to shut that model down on 7 May 2027; if you get a "not found" error, read this part and move on.
+Google has retired this setting on its newest models: Gemini 3.5 and later, including Gemini Helium, Neon and Carbon, ignore it, and later releases may reject it. So this one cell uses an older model that still follows it, `gemini-3.1-flash-lite`. Google may shut that model down from 7 May 2027; if you get a "not found" error, read this part and move on.
 
 Recent Gemini models think before they answer, and that thinking counts as output tokens. The cells below set `thinking_level="low"` so answers come back quickly and use fewer tokens.
 
@@ -87,7 +87,7 @@ The cell sends four requests: two at temperature 0 and two at 1.5. Compare them:
 - At **1.5**, the two answers usually differ in the name and the wording.
 - Both follow the system instruction: they speak for Northwind Leaf and stay within two sentences.
 
-With newer models, leave temperature out and steer the style with the system instruction and the prompt instead.
+In real projects, keep the default temperature on older models (Google recommends this) and leave it out on newer ones; steer the style with the system instruction and the prompt instead.
 
 ## 3. Cut an answer off with a token limit
 

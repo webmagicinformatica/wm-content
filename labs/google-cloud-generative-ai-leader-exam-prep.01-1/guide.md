@@ -14,7 +14,7 @@ Interfaces change from time to time. If a button has moved or has a slightly dif
 
 ## Create the notebook
 
-1. Go to notebooklm.google.com. It redirects to Gemini Notebook. If you are asked to sign in, use your personal Google account.
+1. Go to notebook.google.com (formerly notebooklm.google.com), which is Gemini Notebook. If you are asked to sign in, use your personal Google account.
 2. Select **Create new** (or **New notebook**).
 3. The notebook opens with a panel asking you to add sources. Close it for now, or leave it open for the next step.
 4. Select the notebook title at the top (it starts as "Untitled notebook") and type: `Generative AI Leader exam`. Press Enter.
