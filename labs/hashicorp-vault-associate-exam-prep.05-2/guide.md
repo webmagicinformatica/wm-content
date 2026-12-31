@@ -93,7 +93,7 @@
 
 ## Look up and revoke the periodic token by its accessor
 
-9. Do steps 9 to 11 straight away: the periodic token lasts only 2 minutes after its last renewal. If it has expired, create it again with step 6. Get the periodic token's accessor:
+9. Do this step and the next two straight away: the periodic token lasts only 2 minutes after its last renewal. If it has expired, create it again with step 6. Get the periodic token's accessor:
 
     ```bash
     ACC=$(vault token lookup -format=json "$P" | jq -r .data.accessor)
@@ -125,7 +125,7 @@
 
 ## Let the first token expire
 
-12. Check how long `T1` has left, and wait until it reaches zero:
+12. Check how long `T1` has left, and wait until it reaches zero (if this already fails, `T1` has expired: that is the expected result):
 
     ```bash
     vault token lookup "$T1" | grep '^ttl'
