@@ -72,8 +72,8 @@ jobs:
     outputs:
       build-result: ${{ steps.build.outputs.result }}
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ inputs.node-version }}
       - name: Test
@@ -87,7 +87,7 @@ jobs:
 
 5. Open the **Actions** tab. You see no runs, which is expected. A workflow that only has `on: workflow_call` never starts by itself. It runs only when another workflow calls it.
 
-Note: `actions/checkout@v6` and `actions/setup-node@v6` are real major tags. A newer major tag may exist when you take this lab. You can check each action's Marketplace page. `v6` works for this lab.
+Note: `actions/checkout@v7` and `actions/setup-node@v7` are real major tags. A newer major tag may exist when you take this lab. You can check each action's Marketplace page. `v6` works for this lab.
 
 ## Part 2: Create two caller repositories
 

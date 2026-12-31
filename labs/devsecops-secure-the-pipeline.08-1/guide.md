@@ -51,7 +51,7 @@ jobs:
       digest: ${{ steps.build.outputs.digest }}
     steps:
       - name: Check out code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 

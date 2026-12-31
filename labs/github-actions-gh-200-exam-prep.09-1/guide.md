@@ -22,7 +22,7 @@ You set your practice repository's default `GITHUB_TOKEN` permission to read-onl
   - **New file:** go to the **Code** tab and choose **Add file > Create new file**. Type the full path, including folders, in the name field.
   - **Edit a file:** open the file and click the pencil icon (**Edit this file**).
   - **Save:** click **Commit changes...**, keep **Commit directly to the `main` branch**, then click **Commit changes**.
-- **Action versions:** the YAML below uses `actions/checkout@v6`, `actions/upload-artifact@v7` and `actions/attest-build-provenance@v4`. These major versions exist and run. If an action's Marketplace page lists a newer major version, you can use that version instead.
+- **Action versions:** the YAML below uses `actions/checkout@v7`, `actions/upload-artifact@v7` and `actions/attest-build-provenance@v4`. These major versions exist and run. If an action's Marketplace page lists a newer major version, you can use that version instead.
 
 ## Part 1: Make the token read-only and grant write only where needed
 

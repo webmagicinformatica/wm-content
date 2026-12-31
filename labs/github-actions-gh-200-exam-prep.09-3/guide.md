@@ -102,7 +102,7 @@ Continue in your practice repository from **Lab: Trigger a script injection, the
           attestations: write
         steps:
           - name: Check out the code
-            uses: actions/checkout@v6
+            uses: actions/checkout@v7
 
           - name: Package the source
             run: |

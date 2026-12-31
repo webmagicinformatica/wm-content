@@ -20,7 +20,7 @@ Have the storage account name from part 1 ready.
 
 1. Search for **Microsoft Entra ID**. Go to **Manage > App registrations > + New registration**. Name: `octo-capstone-deployer`. Supported account types: the single-tenant option (accounts in this organizational directory only). Select **Register**.
 2. On the app's **Overview** page, copy the **Application (client) ID** and the **Directory (tenant) ID**. From the **Subscriptions** page, copy your **Subscription ID**.
-3. Get the subject prefix of your fork. GitHub names repositories created after 15 July 2026 in the token by name and number, like `repo:my-org@1234567/octo-app@987654321`. Run this in Azure Cloud Shell (Bash), with your own user and fork names, and copy the line it prints:
+3. Get the subject prefix of your fork. GitHub names repositories created, renamed or transferred after 15 July 2026 in the token by name and number, like `repo:my-org@1234567/octo-app@987654321`. Run this in Azure Cloud Shell (Bash), with your own user and fork names, and copy the line it prints:
 
    ```bash
    curl -s https://api.github.com/repos/my-org/octo-app | jq -r '"repo:\(.owner.login)@\(.owner.id)/\(.name)@\(.id)"'

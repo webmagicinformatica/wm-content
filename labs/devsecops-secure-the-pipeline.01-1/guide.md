@@ -85,7 +85,7 @@ Do not open the **Actions** tab yet. GitHub disables workflows on a new fork unt
    grep -rn -A3 "^on:" .github/workflows/
    ```
 
-   Each command prints lines like `.github/workflows/ci.yml:12: uses: actions/checkout@v6`. If a command prints nothing, the pattern does not appear in any workflow.
+   Each command prints lines like `.github/workflows/ci.yml:12: uses: actions/checkout@v7`. If a command prints nothing, the pattern does not appear in any workflow.
 9. Open `THREATS.md` and select the pencil icon (**Edit this file**). If the file does not exist, select **Add file > Create new file** on the **Code** tab instead, and name it `THREATS.md`. Fill in the tables with what you found. If you need a template, use this one:
 
    ```markdown

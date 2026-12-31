@@ -42,7 +42,7 @@
      build:
        runs-on: ubuntu-latest
        steps:
-         - uses: actions/checkout@v6
+         - uses: actions/checkout@v7
          - name: Image name in lower case
            run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
          - uses: docker/login-action@v4

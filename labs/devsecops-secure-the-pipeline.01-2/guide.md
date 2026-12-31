@@ -44,7 +44,7 @@ Continue in your fork `<your-username>/octo-app` from **Lab: Fork the sample app
        runs-on: ubuntu-latest
        steps:
          - name: Check out code
-           uses: actions/checkout@v6
+           uses: actions/checkout@v7
            with:
              persist-credentials: false
 

@@ -89,7 +89,7 @@ The sample scanner here is a stand-in for any third-party tool that writes SARIF
          security-events: write
        steps:
          - name: Checkout repository
-           uses: actions/checkout@v6
+           uses: actions/checkout@v7
 
          - name: Upload sample SARIF
            uses: github/codeql-action/upload-sarif@v4

@@ -73,7 +73,7 @@ The ZAP baseline scan is passive. It crawls the app and inspects the responses w
          contents: read
        steps:
          - name: Check out the code
-           uses: actions/checkout@v6
+           uses: actions/checkout@v7
            with:
              persist-credentials: false
 
