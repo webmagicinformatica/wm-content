@@ -46,8 +46,8 @@ slos:
     description: "Share of podinfo user requests that don't fail with a 5xx error."
     sli:
       events:
-        error_query: sum(rate(http_request_duration_seconds_count{job="podinfo",path=~"root|status|delay",status=~"5.."}[{{.window}}]))
-        total_query: sum(rate(http_request_duration_seconds_count{job="podinfo",path=~"root|status|delay"}[{{.window}}]))
+        error_query: sum(rate(http_request_duration_seconds_count{job="podinfo",path=~"root|status|delay",status=~"5.."}[{{.window}}])) or vector(0)
+        total_query: sum(rate(http_request_duration_seconds_count{job="podinfo",path=~"root|status|delay"}[{{.window}}])) > 0
     alerting:
       name: PodinfoHighErrorRate
       labels:
@@ -67,7 +67,7 @@ EOF
 What each part does:
 
 - `objective: 99.5` is the SLO target from your SLO document.
-- `error_query` and `total_query` are the bad and valid events. Sloth replaces `{{.window}}` with each window it needs, such as `5m` and `1h`.
+- `error_query` and `total_query` are the bad and valid events. Sloth replaces `{{.window}}` with each window it needs, such as `5m` and `1h`. `or vector(0)` counts zero errors when there is no 5xx series, for example just after new pods start, and `> 0` records nothing while there is no traffic, instead of a meaningless 0 ÷ 0 that would spoil the 28-day budget.
 - `alerting` names the alert and sets labels and annotations. Sloth makes two alerts with the same name: a **page** alert for fast burns and a **ticket** alert for slow ones.
 - `runbook_url` points at the runbook you'll write in the incident response lab. Replace `my-org` with your GitHub user name.
 

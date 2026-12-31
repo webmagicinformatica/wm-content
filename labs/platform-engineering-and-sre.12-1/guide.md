@@ -98,8 +98,8 @@ section "Capacity and resilience"
 ls capacity chaos 2>/dev/null
 
 section "Guardrails (Kyverno)"
-if have_crd clusterpolicies.kyverno.io; then
-  kubectl get clusterpolicy
+if have_crd validatingpolicies.policies.kyverno.io; then
+  kubectl get validatingpolicy,generatingpolicy
   kubectl get policyreport -A
 else
   echo "  Kyverno is not installed"
@@ -184,7 +184,7 @@ Hints for each area:
 2. **Alerts and runbooks:** does every alert in `slo/podinfo.rules.yaml` have a `runbook_url`, and does `runbooks/podinfo-high-error-rate.md` exist and match what you did in the game day?
 3. **Incidents and postmortem actions:** the script counts action items in `postmortems/`. Are any of them done? Be honest: in the lab, probably not, so this is **watch** or **act**.
 4. **Capacity and resilience:** is there a capacity plan in `capacity/` with headroom, an autoscaler, and an experiment card in `chaos/`? Did the chaos experiments find something you haven't fixed yet?
-5. **Guardrails:** are policies in Enforce mode, and do the policy reports show failures?
+5. **Guardrails:** do the policies enforce (`validationActions: [Deny]` in `policies/guardrails.yaml`), and do the policy reports show failures?
 6. **Golden path and catalog:** is podinfo in the catalog with an owner, and does a template exist that would create a service like it with SLOs built in?
 7. **Delivery:** from `metrics/dora.py`, which service and quarter look worst, and is rework rate rising?
 8. **Cost:** the lab costs nothing in money, but a real service would. Write what you'd measure: CPU requests versus use (`kubectl top pods -n demo` against the requests in `apps/podinfo/podinfo.yaml`), and who would own the bill.

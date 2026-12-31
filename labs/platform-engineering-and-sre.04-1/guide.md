@@ -51,10 +51,10 @@ You see CPU in millicores (`m`) and memory for each podinfo pod. If it says `met
 ```yaml
           resources:
             requests:
-              cpu: 50m
+              cpu: 10m
               memory: 64Mi
             limits:
-              cpu: 100m
+              cpu: 20m
               memory: 128Mi
 ```
 
@@ -66,7 +66,7 @@ kubectl scale deployment podinfo -n demo --replicas=1
 kubectl rollout status deployment podinfo -n demo
 ```
 
-The CPU limit of 100m (a tenth of a core) makes the limit easy to reach in a Codespace. Real services get much more.
+The CPU limit of 20m (a fiftieth of a core) makes the limit easy to reach in a Codespace: podinfo is so light that with much more CPU it stays fast at every rate this test can send. Real services get much more.
 
 ## Find the limit of one replica
 
@@ -85,7 +85,7 @@ done
 
 While it runs, watch CPU in a second terminal with `kubectl top pods -n demo` (repeat it every 20 seconds or so).
 
-For each rate, note the `p(95)` value from the `http_req_duration` line. As the rate rises, CPU hits the 100m limit, Kubernetes throttles the container, and requests start to queue. At some rate p95 jumps above 250 ms, and `dropped_iterations` may appear: k6 couldn't keep up the rate because responses were too slow.
+For each rate, note the `p(95)` value from the `http_req_duration` line. As the rate rises, CPU hits the 20m limit, Kubernetes throttles the container, and requests start to queue. At some rate p95 jumps above 250 ms, and `dropped_iterations` may appear: k6 couldn't keep up the rate because responses were too slow.
 
 Write down the highest rate that kept p95 under 250 ms. That is your **per-pod limit**. If even 400 stays fast, add 800 to the list and run again; if 50 is already slow, try 25.
 
@@ -127,7 +127,7 @@ EOT
 kubectl apply -f apps/podinfo/hpa.yaml
 ```
 
-The autoscaler compares each pod's CPU use with its **request** (50m), so it adds pods when the average pod uses more than 30m. It keeps between 2 and 6 replicas.
+The autoscaler compares each pod's CPU use with its **request** (10m), so it adds pods when the average pod uses more than 6m. It keeps between 2 and 6 replicas.
 
 In a second terminal, watch it:
 
@@ -171,7 +171,7 @@ EOT
 Add a paragraph to `capacity/podinfo.md`, for example:
 
 ```markdown
-One podinfo pod (100m CPU) serves about N requests per second with p95 under 250 ms.
+One podinfo pod (20m CPU) serves about N requests per second with p95 under 250 ms.
 We plan for a peak of P requests per second. At 70% of the per-pod limit that needs
 X pods, plus one spare (N+1), so the autoscaler minimum is X+1 and the maximum is 6.
 Scaling takes about a minute, so for known launches we raise the minimum in advance.

@@ -33,91 +33,84 @@ After a minute or two, the Kyverno controller pods (admission, background, clean
 
 ## Apply the policies in Audit mode
 
-The policies skip system and tool namespaces, so only your workloads are checked. Each rule has a message that tells people how to fix the problem.
+Each guardrail is a `ValidatingPolicy`: its check is written in CEL, the same expression language the Kubernetes API server uses. The policies skip system and tool namespaces, so only your workloads are checked, and each has a message that tells people how to fix the problem.
 
 ```bash
 mkdir -p policies
 cat > policies/guardrails.yaml <<'YAML'
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
 metadata:
   name: require-team-label
 spec:
-  background: true
-  rules:
-    - name: check-team-label
-      match:
-        any:
-          - resources:
-              kinds: [Deployment]
-      exclude:
-        any:
-          - resources:
-              namespaces: [kube-system, kyverno, monitoring, argocd, local-path-storage, chaos-mesh]
-      validate:
-        failureAction: Audit
-        message: "Add a team label to the Deployment, for example team: platform-team."
-        pattern:
-          metadata:
-            labels:
-              team: "?*"
+  validationActions: [Audit]
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [kube-system, kyverno, monitoring, argocd, local-path-storage, chaos-mesh]
+    resourceRules:
+      - apiGroups: [apps]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [deployments]
+  validations:
+    - message: "Add a team label to the Deployment, for example team: platform-team."
+      expression: >-
+        object.metadata.?labels[?'team'].orValue('') != ''
 ---
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
 metadata:
   name: require-requests
 spec:
-  background: true
-  rules:
-    - name: check-requests
-      match:
-        any:
-          - resources:
-              kinds: [Pod]
-      exclude:
-        any:
-          - resources:
-              namespaces: [kube-system, kyverno, monitoring, argocd, local-path-storage, chaos-mesh]
-      validate:
-        failureAction: Audit
-        message: "Set resources.requests.cpu and resources.requests.memory on every container."
-        pattern:
-          spec:
-            containers:
-              - resources:
-                  requests:
-                    cpu: "?*"
-                    memory: "?*"
+  validationActions: [Audit]
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [kube-system, kyverno, monitoring, argocd, local-path-storage, chaos-mesh]
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  validations:
+    - message: "Set resources.requests.cpu and resources.requests.memory on every container."
+      expression: >-
+        object.spec.containers.all(c,
+          has(c.resources) && has(c.resources.requests) &&
+          has(c.resources.requests.cpu) && has(c.resources.requests.memory))
 ---
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
 metadata:
   name: disallow-latest-tag
 spec:
-  background: true
-  rules:
-    - name: check-image-tag
-      match:
-        any:
-          - resources:
-              kinds: [Pod]
-      exclude:
-        any:
-          - resources:
-              namespaces: [kube-system, kyverno, monitoring, argocd, local-path-storage, chaos-mesh]
-      validate:
-        failureAction: Audit
-        message: "Use a fixed image tag such as 7.1.0, not latest."
-        pattern:
-          spec:
-            containers:
-              - image: "!*:latest"
+  validationActions: [Audit]
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [kube-system, kyverno, monitoring, argocd, local-path-storage, chaos-mesh]
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  validations:
+    - message: "Use a fixed image tag such as 7.1.0, not latest."
+      expression: >-
+        object.spec.containers.all(c, !c.image.endsWith(':latest'))
 YAML
 kubectl apply -f policies/guardrails.yaml
-kubectl get clusterpolicy
+kubectl get validatingpolicy
 ```
 
-The last command lists the three policies with `READY` `True`. Kyverno also applies the Pod rules to Deployments and other controllers automatically, so problems show up before any Pod is created. (Older guides put `validationFailureAction` under `spec` instead of `failureAction` under each rule; the per-rule field is the current one.)
+The last command lists the three policies with `READY` `true`. Kyverno also applies the Pod policies to Deployments and other controllers automatically, so problems show up before any Pod is created. (Older guides use `kind: ClusterPolicy`; Kyverno 1.20 no longer accepts it.)
 
 ## Read the reports and fix podinfo
 
@@ -132,10 +125,10 @@ Each row shows the resource with `PASS`, `FAIL`, `WARN`, `ERROR` and `SKIP` coun
 2. See which rule failed and why:
 
 ```bash
-kubectl get policyreports -n demo -o yaml | grep -B3 -A3 "result: fail"
+kubectl get policyreports -n demo -o yaml | grep -B5 -A3 "result: fail"
 ```
 
-The output shows the `require-team-label` policy, the `check-team-label` rule and your message. podinfo already has requests and a fixed tag, so only the label is missing.
+The output shows the `require-team-label` policy and your message. podinfo already has requests and a fixed tag, so only the label is missing.
 
 3. Fix the manifest: in `apps/podinfo/podinfo.yaml`, under the Deployment's `metadata.labels`, add `team: platform-team` below `app.kubernetes.io/name: podinfo`. Then apply it and check again after a minute:
 
@@ -148,10 +141,10 @@ The podinfo Deployment's row now shows `FAIL` `0`.
 
 ## Enforce and read a rejection
 
-1. Switch all three policies to Enforce:
+1. Switch all three policies from `Audit` to `Deny`, which enforces them:
 
 ```bash
-sed -i 's/failureAction: Audit/failureAction: Enforce/' policies/guardrails.yaml
+sed -i 's/validationActions: \[Audit\]/validationActions: [Deny]/' policies/guardrails.yaml
 kubectl apply -f policies/guardrails.yaml
 ```
 
@@ -161,80 +154,59 @@ kubectl apply -f policies/guardrails.yaml
 kubectl create deployment bad --image=nginx:latest -n demo
 ```
 
-The request is rejected. The error says the Deployment was blocked by the admission webhook and lists each policy and rule with your message: the missing team label, the missing requests and the `latest` tag. That message is the guardrail explaining itself: a developer can fix all three without asking anyone.
+The request is rejected. The error says the Deployment was blocked by the admission webhook and lists each policy that failed with your message: the missing team label, the missing requests and the `latest` tag. That message is the guardrail explaining itself: a developer can fix all three without asking anyone.
 
 ## Generate tenant defaults
 
-1. Kyverno needs permission to create NetworkPolicies and ResourceQuotas for you. This ClusterRole adds it to Kyverno's own roles through aggregation labels:
+1. A `GeneratingPolicy` creates resources when something else appears: here, a NetworkPolicy and a ResourceQuota for every namespace with the `platform/tenant` label. `synchronize` puts them back if someone deletes them. Kyverno's Helm chart already lets it create these two kinds.
 
 ```bash
 cat > policies/tenant-defaults.yaml <<'YAML'
-apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRole
-metadata:
-  name: kyverno-tenant-defaults
-  labels:
-    rbac.kyverno.io/aggregate-to-background-controller: "true"
-    rbac.kyverno.io/aggregate-to-admission-controller: "true"
-rules:
-  - apiGroups: ["networking.k8s.io"]
-    resources: ["networkpolicies"]
-    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-  - apiGroups: [""]
-    resources: ["resourcequotas"]
-    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
----
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+apiVersion: policies.kyverno.io/v1
+kind: GeneratingPolicy
 metadata:
   name: tenant-defaults
 spec:
-  rules:
-    - name: default-deny
-      match:
-        any:
-          - resources:
-              kinds: [Namespace]
-              selector:
-                matchExpressions:
-                  - key: platform/tenant
-                    operator: Exists
-      generate:
-        apiVersion: networking.k8s.io/v1
-        kind: NetworkPolicy
-        name: default-deny
-        namespace: "{{request.object.metadata.name}}"
-        synchronize: true
-        data:
-          spec:
-            podSelector: {}
-            policyTypes: [Ingress, Egress]
-    - name: quota
-      match:
-        any:
-          - resources:
-              kinds: [Namespace]
-              selector:
-                matchExpressions:
-                  - key: platform/tenant
-                    operator: Exists
-      generate:
-        apiVersion: v1
-        kind: ResourceQuota
-        name: tenant-quota
-        namespace: "{{request.object.metadata.name}}"
-        synchronize: true
-        data:
-          spec:
-            hard:
-              requests.cpu: "2"
-              requests.memory: 2Gi
-              pods: "20"
+  evaluation:
+    synchronize:
+      enabled: true
+  matchConstraints:
+    objectSelector:
+      matchExpressions:
+        - key: platform/tenant
+          operator: Exists
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [namespaces]
+  variables:
+    - name: namespace
+      expression: object.metadata.name
+    - name: defaults
+      expression: >-
+        [
+          {
+            "apiVersion": dyn("networking.k8s.io/v1"),
+            "kind": dyn("NetworkPolicy"),
+            "metadata": dyn({"name": "default-deny", "namespace": variables.namespace}),
+            "spec": dyn({"podSelector": {}, "policyTypes": ["Ingress", "Egress"]})
+          },
+          {
+            "apiVersion": dyn("v1"),
+            "kind": dyn("ResourceQuota"),
+            "metadata": dyn({"name": "tenant-quota", "namespace": variables.namespace}),
+            "spec": dyn({"hard": {"requests.cpu": "2", "requests.memory": "2Gi", "pods": "20"}})
+          }
+        ]
+  generate:
+    - expression: generator.Apply(variables.namespace, variables.defaults)
 YAML
-kubectl apply -f policies/tenant-defaults.yaml || { sleep 10; kubectl apply -f policies/tenant-defaults.yaml; }
+kubectl apply -f policies/tenant-defaults.yaml
+kubectl get generatingpolicy
 ```
 
-Kyverno checks that it has permission to create the generated kinds when you apply the policy. The ClusterRole in the same file grants that, but Kubernetes takes a few seconds to add it to Kyverno's roles, so the first apply can be rejected with a permissions error. The command retries once after ten seconds.
+The policy is listed as `tenant-defaults`.
 
 2. Create a tenant namespace with the label:
 
