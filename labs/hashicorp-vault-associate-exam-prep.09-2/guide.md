@@ -67,9 +67,10 @@ vault operator unseal "$(cat unseal.key)" | grep -E 'Sealed|HA Mode'
 
 `Sealed false` and `HA Mode` `standby` at first; node 1 becomes active within a few seconds.
 
-4. Unseal nodes 2 and 3. Each node keeps its own copy of the data and must be unsealed itself; the first unseal also lets it join the cluster:
+4. Unseal nodes 2 and 3. Each node keeps its own copy of the data and must be unsealed itself; the first unseal also lets it join the cluster. The `sleep 5` gives them time to find node 1 first: if an unseal answers `Vault is not initialized`, run these commands again:
 
 ```bash
+sleep 5
 for n in 2 3; do VAULT_ADDR=http://127.0.0.1:822$n vault operator unseal "$(cat unseal.key)" > /dev/null; done
 sleep 15
 export VAULT_TOKEN=$(jq -r .root_token init.json)
