@@ -20,7 +20,7 @@
 5. Tick **Allow actions created by GitHub**.
 6. Tick **Allow actions by Marketplace verified creators**.
 7. In **Allow or block specified actions and reusable workflows**, type `docker/*`.
-8. Leave **Require actions to be pinned to a full-length commit SHA** unticked for now. (Turning it on would make every tag reference fail, including `actions/checkout@v4` in later labs.)
+8. Leave **Require actions to be pinned to a full-length commit SHA** unticked for now. (Turning it on would make every tag reference fail, including `actions/checkout@v7` in later labs.)
 9. Select **Save** under the policy section.
 
 Expected result: the page reloads with your choice selected and `docker/*` in the pattern box.
@@ -76,8 +76,8 @@ jobs:
   blocked:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: peter-evans/create-or-update-comment@v4
+      - uses: actions/checkout@v7
+      - uses: peter-evans/create-or-update-comment@v5
         with:
           issue-number: 1
           body: This step should never run.
@@ -86,13 +86,13 @@ jobs:
 5. Select **Commit changes**, choose **Create a new branch for this commit and start a pull request**, name the branch `policy-test` and select **Propose changes**. (A branch avoids the ruleset that protects `main` in `payments-api`.) You do not need to create the pull request.
 6. The push to `policy-test` starts the workflow. Open the **Actions** tab and select the **Policy test** run.
 
-Expected result: the run fails at once and no step runs. The annotation says that `peter-evans/create-or-update-comment@v4` is not allowed in `<org>`, because actions must be from a repository owned by `<org>`, created by GitHub, verified in the GitHub Marketplace, or match `docker/*`. The exact wording can vary.
+Expected result: the run fails at once and no step runs. The annotation says that `peter-evans/create-or-update-comment@v5` is not allowed in `<org>`, because actions must be from a repository owned by `<org>`, created by GitHub, verified in the GitHub Marketplace, or match `docker/*`. The exact wording can vary.
 
 ## Check your work
 
 - **Settings > Actions > General** in `<org>` shows: your organization plus selected actions, with GitHub-created and verified creators ticked and `docker/*` listed; read-only workflow permissions with pull request approval off; retention of 30 days; approval required for first-time contributors.
 - The **Policy test** run in `payments-api` failed with an error saying the action is not allowed.
-- You can explain why `actions/checkout@v4` would have been allowed but the second action was not.
+- You can explain why `actions/checkout@v7` would have been allowed but the second action was not.
 
 ## Clean up
 

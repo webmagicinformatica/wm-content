@@ -69,7 +69,7 @@ You define a custom secret pattern for an in-house token format, test it with a 
 
 15. Select **It's used in tests**, then select **Allow secret**.
 16. Commit the file again with the same message. This time the commit goes through.
-17. Open the **Security** tab. In the left sidebar, under **Vulnerability alerts**, select **Secret scanning**.
+17. Open the **Security and quality** tab. In the left sidebar, under **Vulnerability alerts**, select **Secret scanning**.
 18. The list opens with the filter `is:open`, so your alert isn't shown. A bypass with "used in tests" or "false positive" creates the alert already closed with that reason and sends no notification. Only "I'll fix it later" leaves the alert open. Change the filter to:
 
     ```text
@@ -88,7 +88,7 @@ You are done when all of the following are true:
 
 - **Settings > Advanced Security > Custom patterns** lists `WMI lab token` as published, with push protection enabled.
 - `config/lab-settings.env` is on `main`, committed after a bypass.
-- Under **Security > Secret scanning**, the filter `is:closed bypassed:true` shows one `WMI lab token` alert with the push protection bypassed label and the reason "used in tests" in its timeline.
+- Under **Security and quality > Secret scanning**, the filter `is:closed bypassed:true` shows one `WMI lab token` alert with the push protection bypassed label and the reason "used in tests" in its timeline.
 
 **Clean up**
 

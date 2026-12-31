@@ -57,7 +57,7 @@ You will add `CONTRIBUTING.md` and `SECURITY.md` to `my-site` in one pull reques
 
    Please do not open a public issue for a security problem.
 
-   Use the **Report a vulnerability** button on the **Security** tab of this repository.
+   Use the **Report a vulnerability** button on the **Security and quality** tab of this repository.
    We will reply in the private report and agree on a fix before anything is made public.
 
    ## Supported versions

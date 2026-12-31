@@ -61,7 +61,7 @@ cat > reads.py <<'PY'
 from common import container, charge
 
 c = container()
-c.read_item("p10", partition_key="helmets"); print("point read:", charge(c), "RU")
+c.read_item("p9", partition_key="helmets"); print("point read:", charge(c), "RU")
 items = list(c.query_items("SELECT * FROM c WHERE c.category = 'helmets' AND c.price < 300",
                            partition_key="helmets"))
 print(f"single-partition query: {len(items)} items, {charge(c)} RU")
@@ -114,7 +114,7 @@ cat > consistency.py <<'PY'
 from common import container, charge
 for level in ["Session", "Eventual"]:
     c = container(level)
-    c.read_item("p10", partition_key="helmets")
+    c.read_item("p9", partition_key="helmets")
     print(level, "read:", charge(c), "RU")
 PY
 python consistency.py

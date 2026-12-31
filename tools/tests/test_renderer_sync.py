@@ -169,6 +169,91 @@ class RendererSyncTest(unittest.TestCase):
         self.assertNotIn(lid, "\n".join(res.written))
         self.assertIn("a sample job in `jobs/_samples`", "\n".join(res.notes))
 
+    # -- labs (wm-lms LV-04) --------------------------------------------------------------------
+    def lab_setup(self):
+        """A temporary walkthrough script for the course's first lab; removed after the test."""
+        from tools.curriculum import core
+        key = rs.course_labs(library.load_course(SLUG))[0]
+        meta = core.read_json(core.lab_dir(key) / "meta.json")
+        p = core.lab_dir(key) / "video.json"
+        self.assertFalse(p.exists(), "the test lab already has a script: pick another")
+        sample = json.loads(Path(os.environ.get("RENDERER_DIR", "../wm-course-renderer"), "jobs", "_example",
+                                 "lab-01-5d1c2b7a-3e4f-4a6b-9c8d-0e1f2a3b4c5d.json").read_text()) \
+            if os.environ.get("RENDERER_DIR") else {"script": {"lines": [{"id": "a", "scene": "s", "text": "Hi."}]},
+                                                    "scene_plan": {"scenes": [{"id": "s", "template": "bullets"}]}}
+        body = {"kind": "lab", "lab_title": core.lab_video_title(meta["title"]), "script": sample["script"], "scene_plan": sample["scene_plan"]}
+        p.write_text(json.dumps(body))
+        self.addCleanup(p.unlink)
+        site_key = f"{SLUG}.lab-{core.short_lab_key(SLUG, key)}"
+        return key, site_key, str(uuid.uuid5(uuid.NAMESPACE_URL, site_key))
+
+    def test_a_lab_with_a_script_and_no_video_gets_its_lab_job(self):
+        key, site_key, lid = self.lab_setup()
+        ids = {**ids_for(self.keys), "labs": {site_key: lid}, "lab_videos": {site_key: {"video": False}}}
+        r, res = self.sync(ids)
+        self.assertEqual(res.labs, 1)
+        job = self.read(f"jobs/{SLUG}/lab-01-{lid}.json")
+        self.assertEqual((job["kind"], job["lab_id"], job["course_slug"]), ("lab", lid, SLUG))
+        self.assertNotIn("course_title", job)
+        self.assertNotIn("youtube", job)
+        self.assertFalse(job["lab_title"].startswith("Lab: "))
+        self.assertIn(f"jobs/{SLUG}/lab-01-{lid}.json", res.written)
+        self.assertTrue(rs.safe_path(f"jobs/{SLUG}/lab-01-{lid}.json"))
+        # a second run changes nothing
+        _, again = self.sync(ids)
+        self.assertEqual((again.labs, [w for w in again.written if "/lab-" in w]), (0, []))
+
+    def test_a_lab_that_has_its_video_or_no_flags_gets_nothing(self):
+        key, site_key, lid = self.lab_setup()
+        _, res = self.sync({**ids_for(self.keys), "labs": {site_key: lid}, "lab_videos": {site_key: {"video": True}}})
+        self.assertEqual(res.labs, 0)
+        self.assertEqual(res.lab_counts["lab has video"], 1)
+        _, res = self.sync({**ids_for(self.keys), "labs": {site_key: lid}})  # an older site: no lab_videos
+        self.assertEqual(res.labs, 0)
+        self.assertTrue(any("lab_videos" in n or "which labs have a video" in n for n in res.notes))
+        self.assertFalse(list((self.root / "jobs" / SLUG).glob("lab-*")))
+
+    def test_a_lab_hindi_script_added_after_its_video_gets_only_the_hindi_job(self):
+        from tools.curriculum import core
+        key, site_key, lid = self.lab_setup()
+        hi = core.lab_dir(key) / "video.hi.json"
+        hi.write_text(json.dumps({"lang": "hi", "voice": "hm_psi", "script": {"lines": [{"id": "a", "text": "Namaste."}]}}))
+        self.addCleanup(hi.unlink)
+        en = f"jobs/{SLUG}/lab-01-{lid}.json"
+        flags = {"video": True, "pipeline": True, "hi": False}
+        # the English job is in the renderer already: the Hindi file goes next to it, English is left alone
+        _, first = self.sync({**ids_for(self.keys), "labs": {site_key: lid}, "lab_videos": {site_key: {"video": False}}})
+        (self.root / f"{en.removesuffix('.json')}.hi.json").unlink()
+        before = (self.root / en).read_text()
+        _, res = self.sync({**ids_for(self.keys), "labs": {site_key: lid}, "lab_videos": {site_key: flags}})
+        self.assertEqual(res.labs, 0)
+        self.assertEqual(self.read(f"jobs/{SLUG}/lab-01-{lid}.hi.json")["lab_id"], lid)
+        self.assertEqual((self.root / en).read_text(), before)
+        # a Hindi track that is attached, or an English video from elsewhere: nothing
+        for f in ({**flags, "hi": True}, {**flags, "pipeline": False}):
+            (self.root / f"{en.removesuffix('.json')}.hi.json").unlink(missing_ok=True)
+            _, res = self.sync({**ids_for(self.keys), "labs": {site_key: lid}, "lab_videos": {site_key: f}})
+            self.assertEqual(res.lab_counts["lab has video"], 1)
+            self.assertFalse((self.root / f"{en.removesuffix('.json')}.hi.json").exists())
+        # no English job and no published state: nothing (the English job would render it again)
+        (self.root / en).unlink()
+        _, res = self.sync({**ids_for(self.keys), "labs": {site_key: lid}, "lab_videos": {site_key: flags}})
+        self.assertFalse(list((self.root / "jobs" / SLUG).glob("lab-*")))
+        # published in the renderer's state: the English job comes back with its Hindi file (the planner skips English)
+        (self.root / "state" / "published.json").write_text(json.dumps({lid: {"blob": True}}))
+        _, res = self.sync({**ids_for(self.keys), "labs": {site_key: lid}, "lab_videos": {site_key: flags}})
+        self.assertTrue((self.root / en).is_file())
+        self.assertTrue((self.root / f"{en.removesuffix('.json')}.hi.json").is_file())
+
+    def test_a_lab_sample_with_a_real_lab_id_blocks_only_that_lab(self):
+        key, site_key, lid = self.lab_setup()
+        sample = self.root / "jobs" / "_samples"
+        sample.mkdir()
+        (sample / f"lab-01-{lid}.json").write_text('{"kind": "lab", "lab_id": "%s"}\n' % lid)
+        _, res = self.sync({**ids_for(self.keys), "labs": {site_key: lid}, "lab_videos": {site_key: {"video": False}}})
+        self.assertEqual((res.labs, res.english), (0, 38))
+        self.assertIn("a sample job in `jobs/_samples` has this lab id", "\n".join(res.notes))
+
     def test_publish_copies_only_job_files(self):
         ids = ids_for(self.keys)
         _, res = self.sync(ids)
@@ -365,7 +450,9 @@ class RendererSyncTest(unittest.TestCase):
         self.assertIn(f"lessons/{self.keys[0]}/video.json", names)
         self.assertIn(f"lessons/{self.keys[0]}/video.hi.json", names)
         self.assertIn(f"lessons/{self.keys[0]}/meta.json", names)
-        self.assertFalse([x for x in names if x.endswith(("lesson.md", "guide.md", "quiz.json")) or x.startswith(("labs/", "state/", "generator/"))])
+        self.assertFalse([x for x in names if x.endswith(("lesson.md", "guide.md", "guide.html", "quiz.json")) or x.startswith(("state/", "generator/"))])
+        # labs (LV-04): only their meta.json and walkthrough scripts, never the guides
+        self.assertFalse([x for x in names if x.startswith("labs/") and not x.endswith(("/meta.json", "/video.json", "/video.hi.json"))])
         self.assertFalse([x for x in names if x.startswith("lessons/azure-foundation.")])  # other courses' lessons
         # and the sync runs from it
         lib = self.tmp / "lib"

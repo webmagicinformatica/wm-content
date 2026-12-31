@@ -86,10 +86,9 @@ Both work. The vault keeps snapshots on a schedule with retention and audit hist
 
 ## Clean up
 
-Nothing from this lab is needed later. Soft delete keeps deleted backup data for 14 days and blocks deleting the vault, so turn it off first if your vault allows it (it can't be turned off when set to **AlwaysON**; then wait for the retention to pass before deleting the vault):
+Nothing from this lab is needed later. Stop protection, delete the backup data and unregister the storage account:
 
 ```bash
-az backup vault backup-properties set -g $RG -n rsv-az305-bkp --soft-delete-feature-state Disable
 az backup protection disable -g $RG -v rsv-az305-bkp --container-name "$SA" --item-name docs \
   --backup-management-type AzureStorage --workload-type AzureFileShare --delete-backup-data true --yes
 az backup container unregister -g $RG -v rsv-az305-bkp --container-name "$SA" --backup-management-type AzureStorage --yes
@@ -103,4 +102,4 @@ az backup vault delete -g $RG -n rsv-az305-bkp --yes
 az group delete -n $RG --yes
 ```
 
-If the vault still holds soft-deleted items, wait for the retention period to end, then delete it. The lab costs cents.
+Soft delete is enforced in Azure and can't be turned off. That doesn't block the clean-up: a vault that holds only soft-deleted items can still be deleted (Azure CLI 2.75 or later, or the portal). It moves to a soft-deleted state and is removed for good after the retention period, 14 days at no extra cost. The lab costs cents.

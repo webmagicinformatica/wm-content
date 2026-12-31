@@ -60,7 +60,7 @@ The `PUT` calls print nothing when they succeed. The `PATCH` prints the reposito
 **Check your work**
 
 - **Settings** > **Advanced Security** shows **Dependency graph**, **Dependabot alerts**, **Dependabot security updates**, **Secret scanning** and **Push protection** as enabled.
-- The repository's **Security** tab lists **Dependabot alerts** and **Secret scanning** as enabled.
+- The repository's **Security and quality** tab lists **Dependabot alerts** and **Secret scanning** as enabled.
 
 **Clean up**
 

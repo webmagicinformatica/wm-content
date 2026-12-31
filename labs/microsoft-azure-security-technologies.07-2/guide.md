@@ -83,6 +83,6 @@ Enabling per account is useful for a lab or to protect only some accounts; in pr
 
 ## Troubleshooting
 
-- **No index tags after five minutes:** check that on-upload malware scanning is on for this account, and that the account allows index tags (hierarchical namespace accounts work, but premium page-blob accounts aren't supported).
+- **No index tags after five minutes:** check that on-upload malware scanning is on for this account, and that the account allows index tags (on hierarchical namespace accounts blob index tags are a preview you have to opt in to, and append and page blobs aren't scanned).
 - **`AuthorizationPermissionMismatch` on upload or tag list:** the Storage Blob Data Owner role hasn't applied yet (wait a minute), or you assigned Contributor, which can't read index tags. You can also read the tags in the portal: open the blob > **Blob index tags**.
 - **The tag says `Scan aborted` or `Scan timed out`:** retry the upload; the size cap may also stop scans once reached.

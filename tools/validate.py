@@ -45,7 +45,7 @@ from tools.curriculum import core, library  # noqa: E402
 from tools.curriculum.core import OutlineError, placeholder_id, read_json, validate_outline  # noqa: E402
 
 LESSON_FILES = {"lesson.md", "video.json", "video.hi.json", "quiz.json", "meta.json"}
-LAB_FILES = {"guide.md", "guide.html", "meta.json", "cards.json"}
+LAB_FILES = {"guide.md", "guide.html", "meta.json", "cards.json", "video.json", "video.hi.json"}
 RESULT = re.compile(r"^(ok|fail): (\S+?\.json)")
 
 
@@ -71,6 +71,7 @@ def quiz_errors(q) -> list[str]:
 
 class Validator:
     def __init__(self, renderer_required: bool):
+        self.lab_keys: list[str] = []
         self.not_written: list[str] = []
         self.errors: list[str] = []
         self.warnings: list[str] = []
@@ -163,6 +164,22 @@ class Validator:
                 self.err(f"{where}/meta.json: guide must be guide.md or guide.html")
             if (d / "cards.json").exists():
                 self.load_json(d / "cards.json", f"{where}/cards.json")
+            # the lab's walkthrough script (wm-lms LV-04): the sync adds lab_id and the course fields
+            if (d / "video.hi.json").exists() and not (d / "video.json").exists():
+                self.err(f"{where}: video.hi.json without video.json")
+            if (d / "video.json").exists():
+                v = self.load_json(d / "video.json", f"{where}/video.json")
+                if isinstance(v, dict):
+                    if v.get("kind") != "lab":
+                        self.err(f"{where}/video.json: kind must be \"lab\"")
+                    for k in ("lab_id", "lesson_id", "course_slug", "course_url", "youtube"):
+                        if k in v:
+                            self.err(f"{where}/video.json: no {k} here (the sync fills in deployment fields; labs have no YouTube block)")
+                    if str(v.get("course_title") or "").strip():
+                        self.err(f"{where}/video.json: no course_title (no video names a course, owner 22 Dec)")
+                    want = core.lab_video_title(meta.get("title", ""))
+                    if str(v.get("lab_title") or "").strip() != want:
+                        self.err(f"{where}/video.json: lab_title must be {want!r} (meta.json's title without \"Lab: \")")
             extra = sorted({p.name for p in d.iterdir()} - LAB_FILES)
             if extra:
                 self.warn(f"{where}: unexpected files: {', '.join(extra)}")
@@ -372,6 +389,22 @@ class Validator:
                         (folder / name).write_text(json.dumps({"lesson_id": lid, **read_json(sp)}, ensure_ascii=False), encoding="utf-8")
                         names[name] = f"lessons/{key}/{src}"
                         files.append(str(folder / name))
+            # lab walkthroughs (wm-lms LV-04): labs/<key>/video.json, checked as lab jobs (kind "lab", lab-<nn>-<id>)
+            for i, key in enumerate(sorted(k for k in self.lab_keys if (core.lab_dir(k) / "video.json").exists()), start=1):
+                lid = placeholder_id(key)
+                base = f"lab-{i:02d}-{lid}"
+                for src, name in (("video.json", f"{base}.json"), ("video.hi.json", f"{base}.hi.json")):
+                    sp = core.lab_dir(key) / src
+                    if sp.exists():
+                        data = read_json(sp)
+                        if not isinstance(data, dict):
+                            self.err(f"labs/{key}/{src}: must be a JSON object")
+                            continue
+                        body = {"kind": "lab", "lab_id": lid, "course_slug": "check", "course_url": core.course_url("check"),
+                                "brand": core.BRAND, **data} if src == "video.json" else {"lab_id": lid, **data}
+                        (folder / name).write_text(json.dumps(body, ensure_ascii=False), encoding="utf-8")
+                        names[name] = f"labs/{key}/{src}"
+                        files.append(str(folder / name))
             if not files:
                 return "no video scripts"
             env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}  # another repository's code
@@ -395,6 +428,7 @@ class Validator:
     def run(self, fix: bool) -> int:
         lessons = self.lessons()
         labs = self.labs()
+        self.lab_keys = sorted(labs)
         for k in sorted(set(lessons) & set(labs)):
             self.err(f"{k!r} is both a lesson and a lab key")
         lower = {}

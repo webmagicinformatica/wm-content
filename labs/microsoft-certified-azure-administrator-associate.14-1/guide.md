@@ -119,7 +119,7 @@ az network private-dns zone delete -g rg-az104-labs \
   -n privatelink.blob.core.windows.net --yes
 az storage account delete -n $NAME -g rg-az104-labs --yes
 az network vnet subnet update -g rg-az104-labs --vnet-name vnet-sec \
-  -n snet-web --network-security-group ""
+  -n snet-web --network-security-group null
 az network nsg delete -g rg-az104-labs -n nsg-web
 az network asg delete -g rg-az104-labs -n asg-web
 az network asg delete -g rg-az104-labs -n asg-db

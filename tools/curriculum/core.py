@@ -185,6 +185,13 @@ def lab_key(slug: str, section_index: int, lab_index: int) -> str:
     return f"{slug}.{section_index:02d}-{lab_index}"
 
 
+def lab_video_title(meta_title: str) -> str:
+    """A lab's title on its video's title card (wm-lms LV-04): the meta title without its "Lab: " prefix, because
+    the card already says "Hands-on lab". "Capstone lab, part 2: ..." keeps its prefix."""
+    t = str(meta_title or "").strip()
+    return t[5:].strip() if t.startswith("Lab: ") else t
+
+
 def short_lab_key(slug: str, key: str) -> str:
     """The key the importer bundles use for a lab ("01-1", "setup"): the library key without `<slug>.`.
     The LMS stores it as `<slug>.lab-<short key>` (wm-lms app/services/content_keys.py)."""

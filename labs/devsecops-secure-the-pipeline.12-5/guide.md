@@ -149,7 +149,7 @@ You are done when **all 12 checklist items are ticked, each with a run link or a
 
 - The hook screenshot shows the blocked commit, and the push protection setting shows **Enabled**.
 - The pull request shows `gitleaks`, `zizmor`, `semgrep`, `dependency-review`, `trivy`, `iac` and CodeQL as required checks. One screenshot shows a merge blocked by a failing gate.
-- The Security tab under **Code scanning** lists results from CodeQL, zizmor, Semgrep, Trivy and Checkov. zizmor has no open high-severity alerts.
+- The Security and quality tab under **Code scanning** lists results from CodeQL, zizmor, Semgrep, Trivy and Checkov. zizmor has no open high-severity alerts.
 - The `release` run shows the image pushed by digest, the SBOM artifact, the cosign signature and both attestations.
 - The `deploy` job verified the image before deploying it, ran in `production` with no stored cloud keys, and proved that Kyverno rejects an unsigned image and that the deployer cannot reach `kube-system`.
 

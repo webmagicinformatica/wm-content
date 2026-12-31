@@ -26,25 +26,25 @@
 2. Select **Download** to get the template. Open it in a spreadsheet; required columns are marked with `*`.
 3. Fill in four servers (leave optional columns empty):
 
-   | Server name | Cores | Memory (MB) | OS name | Disks | Disk 1 size (GB) | CPU utilization % | Memory utilization % |
-   |---|---|---|---|---|---|---|---|
-   | web01 | 2 | 4096 | Ubuntu 22.04 | 1 | 64 | 20 | 40 |
-   | web02 | 2 | 4096 | Ubuntu 22.04 | 1 | 64 | 25 | 45 |
-   | app01 | 4 | 16384 | Windows Server 2019 Datacenter | 1 | 128 | 35 | 60 |
-   | sql01 | 8 | 65536 | Windows Server 2016 Datacenter | 1 | 512 | 50 | 80 |
+   | Server name | Cores | Memory (In MB) | OS name | OS version | Number of disks | Disk 1 size (In GB) | CPU utilization percentage | Memory utilization percentage |
+   |---|---|---|---|---|---|---|---|---|
+   | web01 | 2 | 4096 | Ubuntu Linux | 22.04 | 1 | 64 | 20 | 40 |
+   | web02 | 2 | 4096 | Ubuntu Linux | 22.04 | 1 | 64 | 25 | 45 |
+   | app01 | 4 | 16384 | Windows Server 2019 Datacenter | | 1 | 128 | 35 | 60 |
+   | sql01 | 8 | 65536 | Windows Server 2016 Datacenter | | 1 | 512 | 50 | 80 |
 
    Use the template's exact column headers, save as CSV, and keep the template's header row.
 4. Back in **Discover**, upload the file and select **Import**. When the status shows the import completed (a minute or two; warnings about empty optional columns are fine), close the pane.
-5. Open the project's discovered servers (inventory). The four servers are listed with source **Import**.
+5. Open **Explore inventory > All inventory** (the project's discovered servers). The four servers are listed with source **Import**.
 
 ## 3. Create an Azure VM assessment
 
-1. In the project, select **Assess > Azure VM**.
-2. **Discovery source:** **Imported servers**. Select **Edit** on the assessment settings:
-   - **Target location:** West Europe.
+1. In **All inventory** (or **Infrastructure**), select the four imported servers, then select **Create assessment**.
+2. Name it `assess-az305`, check that the four servers are listed, and select **Next**. On the **General** tab, set:
+   - **Target region:** West Europe.
    - **Sizing criteria:** **Performance-based** (it uses the utilisation columns you filled in), with **Comfort factor** 1.3.
    - **Pricing:** **Pay as you go**; note the **Reserved Instances** and **Azure Hybrid Benefit** options and what they'd change.
-3. Name it `assess-az305`, create a group `group-az305` with all four servers, and select **Create assessment**.
+3. Select **Next**, keep the **Advanced** defaults, continue to **Review + create assessment** and select **Create assessment**. Find it under **Plan > Assessments > Workloads**.
 
 ## 4. Read the results
 

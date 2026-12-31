@@ -60,13 +60,13 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         node-version: [18, 20, 22, 24]
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
       - run: npm install
       - run: npm test 2>&1 | tee test-report.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: test-report-${{ matrix.os }}-node${{ matrix.node-version }}
@@ -147,7 +147,7 @@ concurrency:
 3. In the `actions/setup-node` step, add `cache: npm`. Then change `npm install` to `npm ci`. The two steps now read:
 
 ```yaml
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm

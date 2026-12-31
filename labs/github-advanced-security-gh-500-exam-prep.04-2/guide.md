@@ -16,7 +16,7 @@ Continue in your fork from **Lab: Find a transitive dependency and export an SBO
 
 ## Generate a Dependabot security update
 
-1. Select **Security > Dependabot**.
+1. Select **Security and quality > Dependabot**.
 2. Change the filter to `is:open relationship:direct` and press Enter. A direct dependency is a safer first choice, because Dependabot only has to change one version that you control.
 3. Open an alert for the npm manifest.
 4. Read the advisory on the alert page:
@@ -37,13 +37,13 @@ Continue in your fork from **Lab: Find a transitive dependency and export an SBO
 10. Wait for any checks to finish. CodeQL default setup from the earlier lab may run.
 11. Select **Merge pull request**, then **Confirm merge**.
 12. Select **Delete branch** to remove Dependabot's branch.
-13. Go back to **Security > Dependabot** and select **Closed**.
+13. Go back to **Security and quality > Dependabot** and select **Closed**.
     - Within a few minutes, the alert appears there, marked as fixed and linked to the merged pull request.
     - If it is still open, wait a little. The alert closes only after the dependency graph has re-read the updated manifest on the default branch.
 
 **Check your work**
 
-You are done when **Security > Dependabot > Closed** shows one alert closed as fixed, linked to the merged Dependabot pull request.
+You are done when **Security and quality > Dependabot > Closed** shows one alert closed as fixed, linked to the merged Dependabot pull request.
 
 **Clean up**
 

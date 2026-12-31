@@ -19,7 +19,7 @@ Create the three places you'll practise in: an Azure DevOps project, a GitHub re
 ## Create the Azure DevOps organization and project
 
 1. Go to `https://dev.azure.com` and sign in.
-2. If you don't have an organization yet, select **New organization**, accept the terms, enter a name such as `my-org-az401` (it must be unique) and pick a region near you. Select **Continue**.
+2. If you don't have an organization yet, select **New organization**, accept the terms, enter a name such as `my-org-az401` (it must be unique), pick a region near you and select your Azure subscription for billing (a new organization needs one; the free tier costs nothing). Select **Continue**.
 3. On the **Create a project to get started** page, enter:
    - **Project name:** `az401-lab`
    - **Visibility:** **Private**
@@ -32,8 +32,8 @@ Create the three places you'll practise in: an Azure DevOps project, a GitHub re
 
 1. Select **Organization settings** (bottom left) > **Billing** and note the number of free **Basic** users.
 2. Select **Organization settings** > **Parallel jobs** and note the parallel jobs listed for **Microsoft-hosted** and **Self-hosted**.
-3. If Microsoft-hosted parallel jobs show **0**, request the free grant: open the form linked from the Azure Pipelines documentation page "Configure and pay for parallel jobs" and submit your organization name. Approval can take a few business days.
-4. Until it's approved, you can still run pipelines on a self-hosted agent (one self-hosted parallel job is free). Later labs say when you need hosted agents.
+3. If Microsoft-hosted parallel jobs show **0**, set up billing: select **Organization settings** > **Billing** > **Set up billing** and pick your Azure subscription. The free Microsoft-hosted job (60 minutes a run, 1,800 minutes a month, private projects) then applies automatically. You pay nothing unless you buy more users or parallel jobs.
+4. If you can't link a subscription, you can still run pipelines on a self-hosted agent (one self-hosted parallel job is free). Later labs say when you need hosted agents.
 
 ## Create the GitHub repository
 

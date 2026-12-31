@@ -44,12 +44,12 @@ Continue in your fork `<your-username>/octo-app` from **Lab: Fork the sample app
        runs-on: ubuntu-latest
        steps:
          - name: Check out code
-           uses: actions/checkout@v5
+           uses: actions/checkout@v7
            with:
              persist-credentials: false
 
          - name: Run Scorecard
-           uses: ossf/scorecard-action@v2.4.0
+           uses: ossf/scorecard-action@v2.6.0
            with:
              results_file: results.json
              results_format: json
@@ -76,7 +76,7 @@ Continue in your fork `<your-username>/octo-app` from **Lab: Fork the sample app
 
 1. Select the finished run. On the **Summary** page, scroll down to the job summary. It shows the overall score and a table of checks, with a score from 0 to 10 and a reason for each. The fallback workflow sorts the table from lowest to highest score.
 2. A score of `-1` means the check was inconclusive. One common cause is that the default token cannot read some settings, such as branch protection. Do not count inconclusive checks as your lowest three. Note them below the table instead.
-3. If the provided workflow uploads its results to code scanning rather than to the summary, open **Security > Code scanning** instead. Each failing Scorecard check appears there as an alert with its score.
+3. If the provided workflow uploads its results to code scanning rather than to the summary, open **Security and quality > Code scanning** instead. Each failing Scorecard check appears there as an alert with its score.
 4. Edit `THREATS.md` again. In **Scorecard: three lowest checks**, add the three checks with the lowest real scores, with each score and reason.
 
 ## Rank your top five risks and commit

@@ -11,7 +11,7 @@ The sample invoice is a public Microsoft sample: `https://raw.githubusercontent.
 ## 1. Try the prebuilt invoice analyzer
 
 1. In the Foundry portal, open your project and find **Content Understanding** (under **Build** or in the Foundry Tools list; it can also open in Content Understanding Studio).
-2. If it asks for **default model deployments**, choose your chat deployment for completion and your embedding deployment for embeddings, and save. Content Understanding uses your own deployments for field extraction, so their guardrails and quotas apply. If your chat model isn't in its supported list, the page says so: deploy one it lists (for example a gpt-4.1-mini or newer supported model) and choose that.
+2. If it asks for **default model deployments**, choose your chat deployment for completion and your embedding deployment for embeddings, and save. Content Understanding uses your own deployments for field extraction, so their guardrails and quotas apply. If your chat model isn't in its supported list, the page says so: deploy one it lists (for example gpt-5.4-mini; gpt-4.1 models are closed to new subscriptions) and choose that.
 3. Choose the prebuilt **invoice** analyzer, upload the sample invoice (download it first) and run it.
 4. Look at the result: Markdown of the whole page, and fields such as vendor name, invoice total and due date, each with a confidence score and a highlight on the page where it came from (grounding).
 

@@ -18,6 +18,8 @@ lessons/<key>/            one lesson, e.g. lessons/core-git.01/
 labs/<key>/               one lab, e.g. labs/git-for-beginners.01-1/
   guide.md                the step-by-step guide (guide.html for the Azure Foundation labs, kept as HTML)
   meta.json               title, minutes and the lab plan (env, steps, done_when, cleanup)
+  video.json              the lab walkthrough script, where there is one (`"kind": "lab"`, wm-lms LV-04)
+  video.hi.json           its Hindi script, where there is one
 courses/<slug>.yaml       a course: page copy, tools, and ordered sections of lesson keys, lab keys and the quiz
 courses/<slug>/quizzes/   the course's section quizzes (NN.json)
 courses/<slug>/reports/   generator reports: REPORT.md, usage.json (tokens and cost), failures.json, batch.json
@@ -238,6 +240,13 @@ hand any more (`assign-ids` is gone).
     brought up to date with `main` and updated rather than a second one opened; nothing is ever force-pushed.
   - The renderer's `validate-jobs` checks the whole tree, and `--strict` the files written. A problem fails the
     run and nothing is proposed.
+- **Lab walkthroughs (wm-lms LV-04):** a lab with a `video.json` (`"kind": "lab"`, a `lab_title` equal to its
+  meta title without "Lab: ", no course fields, no YouTube block) gets `jobs/<slug>/lab-<nn>-<lab_id>.json` (and
+  `.hi.json`), `<nn>` being its place among the course's labs, only if the site's `lab_videos` says the lab has no
+  video (or, for Hindi, only the pipeline's own English one). The renderer uploads it to the lab
+  (`/api/video-pipeline/labs/...`), never to YouTube. Write one only once the lab's guide is `pass` or `fixed` in
+  wm-lms `docs/testing/lab-test-results.json`, from the fixed guide on `main`. The pack carries the labs' `meta.json`
+  and video scripts only, never their guides.
 - **Claims (until wm-lms P10-20):** the site accepts a video upload only for a lesson with a live claim (7 days).
   The summary lists new jobs whose lessons have none; after merging the renderer pull request, run wm-lms Actions
   → *Run a course setup script* → `claim_video_lessons` with the course slug.

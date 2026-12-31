@@ -2,7 +2,7 @@
 
 **Goal:** connect the Gemini CLI to your lab project through the gcloud MCP server, use it to read your project, and practise approving or refusing every tool call yourself.
 
-**Where and cost:** Cloud Shell in your `devops-lab-<your initials>` project, about 12 minutes. Cloud Shell is free, and this lab creates nothing in the project. The Gemini CLI has a no-cost tier for individual Google accounts; work and school accounts may need a Gemini Code Assist licence, so check the current documentation for your account type.
+**Where and cost:** Cloud Shell in your `devops-lab-<your initials>` project, about 12 minutes. Cloud Shell is free, and this lab creates no resources in the project. You point the Gemini CLI at Gemini on Agent Platform (Vertex AI) in your project, so its few model calls are billed there, usually well under US$1. Since 18 June 2026 the CLI no longer accepts the free sign-in with a personal Google account; organisations with a Gemini Code Assist Standard or Enterprise licence can still sign in with Google.
 
 **Before you start:** you need the lab project with `PROJECT_ID` exported and the Terraform configuration in `~/devops-lab/infra` from the Terraform lab.
 
@@ -19,13 +19,17 @@ gemini --version
 
 You should see a version number.
 
-3. Start it from your lab folder, so it can read the Terraform files:
+3. Tell the CLI to use your project, then start it from your lab folder, so it can read the Terraform files:
 
 ```bash
-cd ~/devops-lab && gemini
+gcloud services enable aiplatform.googleapis.com
+export GOOGLE_GENAI_USE_VERTEXAI=true
+export GOOGLE_CLOUD_PROJECT=$PROJECT_ID
+export GOOGLE_CLOUD_LOCATION=global
+cd ~/devops-lab && gemini -m gemini-3.8-flash
 ```
 
-4. If asked how to sign in, choose **Login with Google** and follow the link. When you see the input box, type `/quit` and press Enter.
+4. If asked how to sign in, choose **Vertex AI**. If it reports that it can't find credentials, type `/quit`, run `gcloud auth application-default login`, and start `gemini` again. When you see the input box, type `/quit` and press Enter. The three `export` lines last for this Cloud Shell session; run them again in a new one.
 
 ## 2. Add the gcloud MCP server
 
@@ -51,7 +55,7 @@ mkdir -p ~/.gemini && cat ~/.gemini/settings.json
 ```
 
 3. Save the file (**File > Save**). Don't add `"trust": true`: you want the CLI to ask before every tool call.
-4. Back in the terminal, start the CLI again with `cd ~/devops-lab && gemini`, then type `/mcp`. You should see `gcloud` listed as connected, with its tools (one of them runs gcloud commands).
+4. Back in the terminal, start the CLI again with `cd ~/devops-lab && gemini -m gemini-3.8-flash`, then type `/mcp`. You should see `gcloud` listed as connected, with its tools (one of them runs gcloud commands).
 
 ## 3. Read your project, approving only read-only calls
 

@@ -8,7 +8,7 @@
 
 - Sign in as your non-root administrator and select **US East (N. Virginia) us-east-1**.
 - Have the US inference profile ID of **Amazon Nova 2 Lite** that you copied from **Amazon Bedrock > Model catalog** earlier (or copy it again).
-- In the model catalog, pick a **second low-cost text model** (for example another Amazon Nova model, or a small Meta Llama or Mistral AI model) and copy its inference profile ID or model ID. Avoid models that ask for use-case details first.
+- In the model catalog, pick a **second low-cost text model** (for example Amazon Nova Micro, or a small Mistral AI model), not one marked **Legacy**, and copy its inference profile ID or model ID. Avoid models that ask for use-case details first.
 
 ## Stream a response with converse_stream
 

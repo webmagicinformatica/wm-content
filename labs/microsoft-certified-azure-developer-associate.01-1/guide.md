@@ -60,7 +60,7 @@ cat > list_groups.py <<'PY'
 import os
 import subprocess
 from azure.identity import DefaultAzureCredential
-from azure.mgmt.resource import ResourceManagementClient
+from azure.mgmt.resource.resources import ResourceManagementClient
 
 subscription_id = os.environ.get("AZURE_SUBSCRIPTION_ID") or subprocess.check_output(
     ["az", "account", "show", "--query", "id", "-o", "tsv"], text=True).strip()

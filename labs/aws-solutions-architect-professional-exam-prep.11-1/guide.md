@@ -83,7 +83,7 @@ Open the task's CloudWatch log group (**Task logging** on the task page links to
 - The second run copied exactly 3 files.
 - You found the transfers in the task log.
 
-For moving data across Regions or accounts, DataSync can also use an S3 location in another Region or account; for continuous replication of new objects, S3 Replication is often the better tool, and for large offline moves with no network, AWS Snowball.
+For moving data across Regions or accounts, DataSync can also use an S3 location in another Region or account; for continuous replication of new objects, S3 Replication is often the better tool, and for large offline moves with no network, AWS Data Transfer Terminal or a partner device (AWS Snowball Edge is no longer offered to new customers, though exam questions may still mention it).
 
 ## Clean up
 

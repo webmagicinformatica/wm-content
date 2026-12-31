@@ -110,7 +110,7 @@ gh project field-create 5 --owner "@me" --name "Date applied" --data-type DATE
 gh project field-create 5 --owner "@me" --name "Next step" --data-type TEXT
 gh project field-create 5 --owner "@me" --name "Next step date" --data-type DATE
 gh project item-create 5 --owner "@me" --title "DevOps Engineer - Example Corp"
-gh project link 5 --owner "@me" --repo <your-username>/career-kit
+gh project link 5 --owner "@me" --repo career-kit
 ```
 
 Each command confirms what it created. Fill in the field values on the board.

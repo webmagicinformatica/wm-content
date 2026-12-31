@@ -100,7 +100,7 @@ Another way to get the file is through the browser:
 
     Dependabot now checks the actions used in your workflows, such as `actions/checkout`. It opens pull requests when a newer version is available, and it also updates actions that are pinned to a full commit SHA.
 
-8. Go to **Insights > Dependency graph** and open the **Dependabot** tab. After a few minutes, it lists the `github-actions` entry from `.github/dependabot.yml`. On some forks, Dependabot version updates stay off until you turn them on. If no entry appears, check the Dependabot documentation for forked repositories.
+8. Go to **Insights > Dependency graph** and open the **Dependabot** tab. After a few minutes, it lists the `github-actions` entry from `.github/dependabot.yml`. On a fork, version updates stay off until you turn them on: go to **Settings > Advanced Security** and click **Enable** next to **Dependabot version updates**.
 
 **Check your work**
 

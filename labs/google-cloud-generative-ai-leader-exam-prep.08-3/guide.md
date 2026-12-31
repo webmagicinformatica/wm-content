@@ -108,7 +108,7 @@ The **docstring** under each function is the tool description the model reads, j
 
 4. Select the events (the small boxes for the function call and function response) beside a reply, or open the **Events** or **Trace** tab. You can see which tool the agent called, with what input, and what came back.
 
-ADK's web UI is a developer tool for testing, not for customers. In production, the same agent code would be deployed to a managed runtime such as Agent Platform's Agent Engine or Cloud Run.
+ADK's web UI is a developer tool for testing, not for customers. In production, the same agent code would be deployed to a managed runtime such as Agent Platform's Agent Runtime (formerly Agent Engine) or Cloud Run.
 
 ## Write four lines
 

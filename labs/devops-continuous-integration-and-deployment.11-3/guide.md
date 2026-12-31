@@ -54,7 +54,7 @@ Event names change over time. If you can't find an entry, use the time you saved
 
 You are done when all of these are true for this section:
 
-- [ ] The **Third-party action check** run history contains a **blocked run** whose error says `docker/setup-buildx-action@v3` is not allowed. A later attempt passes after you added the action to the allow list.
+- [ ] The **Third-party action check** run history contains a **blocked run** whose error says `docker/setup-buildx-action@v4` is not allowed. A later attempt passes after you added the action to the allow list.
 - [ ] The pull request from `update-readme` in `policy-lab-a` shows the **CI / test** check marked **Required**.
 - [ ] The CI log in `policy-lab-a` says the organization secret is available, and the secret list shows access for 2 repositories.
 - [ ] The audit log shows your Actions policy change.

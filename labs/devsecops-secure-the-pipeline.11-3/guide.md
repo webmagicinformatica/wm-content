@@ -32,7 +32,7 @@ Rulesets and security overview work across an organization. Skip steps 1 to 3 if
 
    GitHub redirects the old URL to the new one.
 
-> **Note:** the trust policy on the AWS role from the keyless access lab names your old owner in its subject claim. If you reuse that role later, update the condition to the new owner.
+> **Note:** the trust policy on the AWS role from the keyless access lab names your old owner in its subject claim. A transferred repository also changes to the newer subject format with numeric IDs (`repo:owner@id/repo@id`). If you reuse that role later, update the condition to the new subject.
 
 4. Open the **Actions** tab of the transferred repository. If you see a banner saying workflows are not running on this fork, click **I understand my workflows, go ahead and enable them**.
 

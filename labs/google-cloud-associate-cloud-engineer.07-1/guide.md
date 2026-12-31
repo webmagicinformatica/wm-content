@@ -77,16 +77,16 @@
 5. Create the autoscaler:
 
    ```bash
-   kubectl autoscale deployment web --cpu=50% --min=1 --max=8
+   kubectl autoscale deployment web --cpu=20% --min=1 --max=8
    kubectl get hpa
    ```
 
-   On older kubectl versions, use `--cpu-percent=50` instead of `--cpu=50%`. The target shows `<unknown>/50%` for a minute until metrics arrive.
-6. In a second Cloud Shell tab, start a load generator:
+   On older kubectl versions, use `--cpu-percent=20` instead of `--cpu=20%`. The target shows `<unknown>/20%` for a minute until metrics arrive. The low target is deliberate: the sample app is very light, so a higher one might never be reached.
+6. In a second Cloud Shell tab, start a load generator with four Pods:
 
    ```bash
-   kubectl run load --image=busybox:1.36 --restart=Never -- \
-     /bin/sh -c "while true; do wget -q -O- http://web; done"
+   kubectl create deployment load --image=busybox:1.36 --replicas=4 -- \
+     /bin/sh -c "while true; do wget -q -O- http://web > /dev/null; done"
    ```
 
 7. Back in the first tab, watch:
@@ -102,7 +102,7 @@
 8. Stop the load and watch the replicas fall:
 
    ```bash
-   kubectl delete pod load
+   kubectl delete deployment load
    kubectl get hpa -w
    ```
 

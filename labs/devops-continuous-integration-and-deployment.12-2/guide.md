@@ -20,16 +20,19 @@ Have the storage account name from part 1 ready.
 
 1. Search for **Microsoft Entra ID**. Go to **Manage > App registrations > + New registration**. Name: `octo-capstone-deployer`. Supported account types: the single-tenant option (accounts in this organizational directory only). Select **Register**.
 2. On the app's **Overview** page, copy the **Application (client) ID** and the **Directory (tenant) ID**. From the **Subscriptions** page, copy your **Subscription ID**.
-3. In the app registration, go to **Certificates & secrets > Federated credentials > + Add credential**. Fill in:
-   - Federated credential scenario: **GitHub Actions deploying Azure resources**
-   - Organization: `my-org` (your GitHub user name, typed exactly as GitHub shows it)
-   - Repository: `octo-app`
-   - Entity type: **Environment**
-   - GitHub environment name: `production`
+3. Get the subject prefix of your fork. GitHub names repositories created, renamed or transferred after 15 July 2026 in the token by name and number, like `repo:my-org@1234567/octo-app@987654321`. Run this in Azure Cloud Shell (Bash), with your own user and fork names, and copy the line it prints:
+
+   ```bash
+   curl -s https://api.github.com/repos/my-org/octo-app | jq -r '"repo:\(.owner.login)@\(.owner.id)/\(.name)@\(.id)"'
+   ```
+
+4. In the app registration, go to **Certificates & secrets > Federated credentials > + Add credential**. Fill in:
+   - Federated credential scenario: **Other issuer**
+   - Issuer: `https://token.actions.githubusercontent.com`
+   - Subject identifier: the line you copied, followed by `:environment:production`
    - Name: `github-production`
 
-   Select **Add**.
-4. Add a second credential the same way, with Entity type: **Pull request** and Name: `github-pull-request`. The Terraform plan job uses this one.
+   Leave the audience as `api://AzureADTokenExchange` and select **Add**. Then add a second credential the same way, with the subject ending in `:pull_request` and Name: `github-pull-request`. The Terraform plan job uses this one.
 5. Open `rg-octo-capstone` and go to **Access control (IAM) > + Add > Add role assignment**. On the **Privileged administrator roles** tab, choose **Contributor**, then select **Next**. Assign access to: **User, group, or service principal**. Select **+ Select members**, search for `octo-capstone-deployer`, choose it and select **Select**. Then select **Review + assign** twice.
 6. Open the storage account and go to **Access control (IAM) > + Add > Add role assignment**. On **Job function roles**, choose **Storage Blob Data Contributor** and assign it to `octo-capstone-deployer` the same way. Terraform needs this role to read and lock its state.
 
@@ -41,11 +44,12 @@ New role assignments can take a few minutes to apply.
 RG=rg-octo-capstone
 SA=octotfstate4821
 GH_REPO=my-org/octo-app
+SUB=$(curl -s "https://api.github.com/repos/$GH_REPO" | jq -r '"repo:\(.owner.login)@\(.owner.id)/\(.name)@\(.id)"')
 
 APP_ID=$(az ad app create --display-name octo-capstone-deployer --query appId -o tsv)
 az ad sp create --id "$APP_ID"
-az ad app federated-credential create --id "$APP_ID" --parameters "{\"name\":\"github-production\",\"issuer\":\"https://token.actions.githubusercontent.com\",\"subject\":\"repo:${GH_REPO}:environment:production\",\"audiences\":[\"api://AzureADTokenExchange\"]}"
-az ad app federated-credential create --id "$APP_ID" --parameters "{\"name\":\"github-pull-request\",\"issuer\":\"https://token.actions.githubusercontent.com\",\"subject\":\"repo:${GH_REPO}:pull_request\",\"audiences\":[\"api://AzureADTokenExchange\"]}"
+az ad app federated-credential create --id "$APP_ID" --parameters "{\"name\":\"github-production\",\"issuer\":\"https://token.actions.githubusercontent.com\",\"subject\":\"${SUB}:environment:production\",\"audiences\":[\"api://AzureADTokenExchange\"]}"
+az ad app federated-credential create --id "$APP_ID" --parameters "{\"name\":\"github-pull-request\",\"issuer\":\"https://token.actions.githubusercontent.com\",\"subject\":\"${SUB}:pull_request\",\"audiences\":[\"api://AzureADTokenExchange\"]}"
 az role assignment create --assignee "$APP_ID" --role Contributor --scope "$(az group show --name "$RG" --query id -o tsv)"
 az role assignment create --assignee "$APP_ID" --role "Storage Blob Data Contributor" --scope "$(az storage account show --name "$SA" --resource-group "$RG" --query id -o tsv)"
 echo "Client ID: $APP_ID"

@@ -57,7 +57,7 @@ The exact event names are listed in the GitHub documentation on audit log events
 Across this section's four labs, all three of these are true:
 
 - **Both callers run the central workflow.** The latest CI runs in `app-one` and `app-two` are green, and each job graph shows `ci / test-and-build`.
-- **The blocked run shows the policy error.** In `app-two`, the first **Buildx check** run failed with an error that `docker/setup-buildx-action@v3` is not allowed. The later run passed after you added the action to the list.
+- **The blocked run shows the policy error.** In `app-two`, the first **Buildx check** run failed with an error that `docker/setup-buildx-action@v4` is not allowed. The later run passed after you added the action to the list.
 - **A pull request shows the required check.** The pull request in `app-one` shows `ci / test-and-build` marked **Required**.
 
 You also read the organization secret in `app-one` (masked as `***`) and found the policy and secret changes in the audit log.
