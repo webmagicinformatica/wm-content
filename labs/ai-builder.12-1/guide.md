@@ -27,9 +27,11 @@ tar czf starter.tgz copilot prompts evals tests scripts pyproject.toml uv.lock .
    In the **Explorer**, right-click `starter.tgz` and choose **Download...**, then delete it from `ai-builder-lab` (`rm starter.tgz`) so it is never committed.
 
    Alternative without a download: in the same Codespace, sign in with your own account, which can push anywhere you can: `unset GITHUB_TOKEN; gh auth login`, choose **GitHub.com > HTTPS > Login with a web browser**, then `gh auth setup-git`. Then copy the folders into `/workspaces/rag-capstone`, `git init -b main`, commit, add the remote `https://github.com/<your-user>/rag-capstone.git` and push.
-3. On the new repository's page, choose **Code > Codespaces > Create codespace on main**. In the new Codespace, drag `starter.tgz` into the **Explorer**, then unpack it and push:
+3. On the new repository's page, choose **Code > Codespaces > Create codespace on main**. In the new Codespace, drag `starter.tgz` into the **Explorer**, then unpack it and push. A new Codespace doesn't have uv, so the first two lines install it again, as in the first lab:
 
 ```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source $HOME/.local/bin/env
 cd /workspaces/rag-capstone
 tar xzf starter.tgz && rm starter.tgz
 mkdir -p data/docs
