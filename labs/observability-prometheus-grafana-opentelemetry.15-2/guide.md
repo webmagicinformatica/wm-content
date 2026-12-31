@@ -335,7 +335,7 @@ The inventory's `/reserve` p95 is around three seconds or more. The shop calls i
 
 ## Step 4: Pick example traces
 
-In **Explore** with **Tempo**, choose **TraceQL** and find shop requests that failed while calling inventory:
+In **Explore** with **Tempo**, choose **TraceQL** and find shop requests that failed while calling inventory. Set the time range to start at the time you noted in Step 1, so that failures from the SLO lab's outage don't show up:
 
 ```traceql
 { resource.service.name = "shop" && status = error } >> { resource.service.name = "inventory" }

@@ -28,22 +28,22 @@ groups:
       # SLI: the share of checkouts that fail, over four windows.
       - record: slo:checkout_errors:ratio_rate5m
         expr: |
-          sum(rate(shop_requests_total{service="shop", route="/checkout", code=~"5.."}[5m]))
+          (sum(rate(shop_requests_total{service="shop", route="/checkout", code=~"5.."}[5m])) or vector(0))
             /
           sum(rate(shop_requests_total{service="shop", route="/checkout"}[5m]))
       - record: slo:checkout_errors:ratio_rate30m
         expr: |
-          sum(rate(shop_requests_total{service="shop", route="/checkout", code=~"5.."}[30m]))
+          (sum(rate(shop_requests_total{service="shop", route="/checkout", code=~"5.."}[30m])) or vector(0))
             /
           sum(rate(shop_requests_total{service="shop", route="/checkout"}[30m]))
       - record: slo:checkout_errors:ratio_rate1h
         expr: |
-          sum(rate(shop_requests_total{service="shop", route="/checkout", code=~"5.."}[1h]))
+          (sum(rate(shop_requests_total{service="shop", route="/checkout", code=~"5.."}[1h])) or vector(0))
             /
           sum(rate(shop_requests_total{service="shop", route="/checkout"}[1h]))
       - record: slo:checkout_errors:ratio_rate6h
         expr: |
-          sum(rate(shop_requests_total{service="shop", route="/checkout", code=~"5.."}[6h]))
+          (sum(rate(shop_requests_total{service="shop", route="/checkout", code=~"5.."}[6h])) or vector(0))
             /
           sum(rate(shop_requests_total{service="shop", route="/checkout"}[6h]))
 
@@ -77,6 +77,7 @@ groups:
 
 How to read the alerts:
 
+- `or vector(0)` counts zero failures when there are none yet. A service that has just started has no `5..` series at all, and without this the recorded ratio would be empty instead of 0.
 - A **burn rate** is the error ratio divided by the budget. A burn rate of 1 spends the budget exactly over 30 days. At 14.4, two percent of a month's budget goes in one hour, and the whole budget in about two days.
 - **Fast burn**: the ratio is above 14.4% (14.4 times the 1% budget) over the last hour **and** over the last 5 minutes. The long window makes sure the problem is big enough to matter; the short window makes the alert clear quickly once the problem is fixed.
 - **Slow burn**: above 6% over 6 hours and over 30 minutes, which catches a smaller leak that would still empty the budget in five days.

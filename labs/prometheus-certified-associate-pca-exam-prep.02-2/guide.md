@@ -54,7 +54,7 @@
    count(up{job="workers"})
    ```
 
-   It returns `3`. Scale to five, wait 20 seconds and run the query again:
+   It returns `3`. Scale to five, wait 30 seconds and run the query again:
 
    ```bash
    docker compose up -d --scale worker=5
@@ -66,8 +66,8 @@
    docker compose up -d --scale worker=2
    ```
 
-   After 20 seconds the query returns `2`, and the Target health page lists two endpoints.
-7. A removed target doesn't leave a target that is down (`up == 0`): it is simply gone. When Prometheus stops scraping a target, it writes a **staleness marker** into each of its series, so they end at once instead of lingering for the five-minute lookback window. Compare:
+   After about 30 seconds the query returns `2`, and the Target health page lists two endpoints.
+7. A removed target doesn't leave a target that is down (`up == 0`): it is simply gone. When Prometheus stops scraping a target, it writes a **staleness marker** into each of its series, so they end within a couple of scrape intervals instead of lingering for the five-minute lookback window. Compare:
 
    ```promql
    count(up{job="workers"})
@@ -103,4 +103,4 @@ Then delete the `worker` service from `compose.yaml` and the `workers` job from 
 
 - **The `workers` job shows no targets.** Check the job is under `scrape_configs` with the same indentation as the others, and that `docker compose ps worker` shows running copies. The DNS name is the Compose service name, `worker`.
 - **`docker compose up --scale` fails with a port conflict.** You gave `worker` a `ports:` entry. Scaled services can't share a published host port; remove it.
-- **Old worker targets stay on the Target health page.** Wait for the next refresh (10 seconds) plus a scrape interval.
+- **Old worker targets stay on the Target health page.** Wait for the next refresh (10 seconds) plus two scrape intervals.

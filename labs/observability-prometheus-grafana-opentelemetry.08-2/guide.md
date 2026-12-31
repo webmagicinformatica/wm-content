@@ -266,7 +266,7 @@ docker compose restart otel-collector
 Wait 20 seconds. Find a `reserve_stock` span:
 
 ```bash
-docker compose logs otel-collector --no-log-prefix --since 20s | grep -A12 'Name           : reserve_stock' | head -n 14
+docker compose logs otel-collector --no-log-prefix --since 20s | grep -B3 -A9 'Name           : reserve_stock' | head -n 13
 ```
 
 You see `Kind : Internal` (it is work inside the service, not a network call), its `Trace ID`, its own `ID` and a `Parent ID`, which is the id of the `GET /reserve` server span.

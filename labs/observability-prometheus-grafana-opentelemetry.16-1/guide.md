@@ -117,22 +117,22 @@ groups:
       # SLI: the share of checkouts that fail, over four windows.
       - record: slo:checkout_errors:ratio_rate5m
         expr: |
-          sum(rate(shop_requests_total{service="shop", route="/checkout", code=~"5.."}[5m]))
+          (sum(rate(shop_requests_total{service="shop", route="/checkout", code=~"5.."}[5m])) or vector(0))
             /
           sum(rate(shop_requests_total{service="shop", route="/checkout"}[5m]))
       - record: slo:checkout_errors:ratio_rate30m
         expr: |
-          sum(rate(shop_requests_total{service="shop", route="/checkout", code=~"5.."}[30m]))
+          (sum(rate(shop_requests_total{service="shop", route="/checkout", code=~"5.."}[30m])) or vector(0))
             /
           sum(rate(shop_requests_total{service="shop", route="/checkout"}[30m]))
       - record: slo:checkout_errors:ratio_rate1h
         expr: |
-          sum(rate(shop_requests_total{service="shop", route="/checkout", code=~"5.."}[1h]))
+          (sum(rate(shop_requests_total{service="shop", route="/checkout", code=~"5.."}[1h])) or vector(0))
             /
           sum(rate(shop_requests_total{service="shop", route="/checkout"}[1h]))
       - record: slo:checkout_errors:ratio_rate6h
         expr: |
-          sum(rate(shop_requests_total{service="shop", route="/checkout", code=~"5.."}[6h]))
+          (sum(rate(shop_requests_total{service="shop", route="/checkout", code=~"5.."}[6h])) or vector(0))
             /
           sum(rate(shop_requests_total{service="shop", route="/checkout"}[6h]))
 

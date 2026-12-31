@@ -180,7 +180,7 @@ sudo ip netns exec office ping -c 1 -M do -s 1392 10.99.0.2
 sudo ip netns exec office ping -c 1 -M do -s 1393 10.99.0.2
 ```
 
-`wg0` has `mtu 1420`, 80 bytes less than the `1500` of the link underneath, to leave room for the outer IP, UDP and WireGuard headers. A 1392-byte payload plus 28 bytes of IP and ICMP headers is exactly 1420, so it passes. One byte more fails with `ping: local error: message too long, mtu=1420`.
+`wg0` has `mtu 1420`, 80 bytes less than the `1500` of the link underneath, to leave room for the outer IP, UDP and WireGuard headers. A 1392-byte payload plus 28 bytes of IP and ICMP headers is exactly 1420, so it passes. One byte more fails with `Message too long` (`ping: sendmsg: Message too long`; older versions of `ping` print `ping: local error: message too long, mtu=1420`).
 
 2. Lower the tunnel MTU, as you would when the path underneath is smaller (another tunnel, a provider link):
 

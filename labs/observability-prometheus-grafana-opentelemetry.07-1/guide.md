@@ -222,21 +222,21 @@ The first prints `["Prometheus","prometheus","http://prometheus:9090"]`; the sec
 2. Go to **Connections > Data sources**. **Prometheus** is there, marked as provisioned. Open it and select **Test** (at the bottom): it reports that it successfully queried the Prometheus API.
 3. Go to **Dashboards**, open the **Shop** folder and then **Shop RED**. Three panels show the two services' traffic, error ratio and p95 latency.
 4. Use the **Service** drop-down at the top: choose only `inventory`. Every panel now shows only the inventory service. Choose **All** again.
-5. Change the time range (top right) from **Last 30 minutes** to **Last 5 minutes** and back. The lines stay smooth: that is `$__rate_interval` adapting the rate window.
+5. Change the time range (top right) from **Last 30 minutes** to **Last 5 minutes** and back. The panels stay filled at both ranges: that is `$__rate_interval` choosing a rate window that always holds enough samples.
 
 ## Step 5: Try to save a change from the UI
 
 1. On the **Latency p95** panel, open its menu and select **Edit**. Change the title to `Latency p95 (seconds)`.
-2. Try to save the dashboard. Grafana tells you that this dashboard is provisioned and can't be saved from the UI, and offers to copy the JSON or save it as a new dashboard instead. That is `allowUiUpdates: false` at work.
+2. Try to save the dashboard. Grafana tells you that this dashboard is provisioned and can't be saved from the UI, and offers to copy the JSON or save it to a file instead. That is `allowUiUpdates: false` at work.
 3. Discard the change (select **Discard** or leave the dashboard without saving).
 
 The right way to change it is to edit `grafana/dashboards/shop-red.json`. Change `"title": "Latency p95"` to `"title": "Latency p95 (seconds)"` in the file, save it, wait about 30 seconds and reload the dashboard page: the new title appears.
 
 ## Step 6: Export the dashboard and compare
 
-1. On the dashboard, select **Export > Export as JSON** (in some versions **Share > Export**).
+1. On the dashboard, select **Export > Export as code**.
 2. Look at the exported JSON. It has your panels, variable and uid, plus fields Grafana adds (such as `id`, `version`, panel defaults and a newer schema version). Grafana 13 uses its dynamic dashboards and the newer dashboard schema by default and converts older JSON like yours when it opens it.
-3. The option **Export the dashboard to use in another instance** (or **Export for sharing externally**) replaces the data source uid with an input you choose on import. Your provisioned file doesn't need that, because every copy of this stack has a data source with uid `prometheus`.
+3. The option **Share dashboard with another instance** replaces the data source uid with an input you choose on import. Your provisioned file doesn't need that, because every copy of this stack has a data source with uid `prometheus`.
 
 ## Check your work
 

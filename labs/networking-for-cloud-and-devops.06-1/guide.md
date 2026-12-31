@@ -136,7 +136,7 @@ The folders are mounted rather than single files, so edits you make later reach 
 curl -sS --resolve web.lab.internal:8443:127.0.0.1 https://web.lab.internal:8443
 ```
 
-It fails with `curl: (60) SSL certificate problem: unable to get local issuer certificate`: the chain ends at a root curl doesn't know.
+It fails with a `curl: (60)` error that says `unable to get local issuer certificate`: the chain ends at a root curl doesn't know. The words around that phrase depend on your curl version.
 
 3. Trust your root for this one call:
 
@@ -144,7 +144,7 @@ It fails with `curl: (60) SSL certificate problem: unable to get local issuer ce
 curl -v --cacert pki/ca.crt --resolve web.lab.internal:8443:127.0.0.1 https://web.lab.internal:8443
 ```
 
-In the verbose output find `SSL connection using TLSv1.3`, `subject: CN=web.lab.internal`, `issuer: CN=Lab Intermediate CA`, `subjectAltName: host "web.lab.internal" matched cert's "web.lab.internal"` and `SSL certificate verify ok`. The body is `hello over TLS from web.lab.internal`. Note `ALPN: server accepted http/1.1`.
+In the verbose output find `SSL connection using TLSv1.3`, `subject: CN=web.lab.internal`, `issuer: CN=Lab Intermediate CA`, a `subjectAltName` line saying that `web.lab.internal` matches the certificate, and `SSL certificate verified` (older curl versions print `SSL certificate verify ok`). The body is `hello over TLS from web.lab.internal`. Note `ALPN: server accepted http/1.1`.
 
 ## Break it three ways
 
@@ -156,7 +156,7 @@ Record each error in your notes.
 curl -sS --cacert pki/ca.crt --resolve wrong.lab.internal:8443:127.0.0.1 https://wrong.lab.internal:8443
 ```
 
-Error: `curl: (60) SSL: no alternative certificate subject name matches target host name 'wrong.lab.internal'`.
+Error: `curl: (60) SSL: no alternative certificate subject name matches target hostname 'wrong.lab.internal'`.
 
 2. **Expired certificate.** Serve the expired chain and reload nginx:
 
@@ -167,7 +167,7 @@ sleep 1
 curl -sS --cacert pki/ca.crt --resolve web.lab.internal:8443:127.0.0.1 https://web.lab.internal:8443
 ```
 
-Error: `curl: (60) SSL certificate problem: certificate has expired`.
+Error: `curl: (60)` with `certificate has expired`.
 
 3. **Missing intermediate.** Serve only the server certificate:
 
