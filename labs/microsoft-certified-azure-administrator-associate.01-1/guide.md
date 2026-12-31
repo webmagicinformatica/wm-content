@@ -66,7 +66,7 @@ The first command prints JSON with `"provisioningState": "Succeeded"`. The table
 
 ```bash
 az vm list-skus --location eastus --size Standard_B \
-  --query "[].{name:name, zones:locationInfo[0].zones}" --output table | head
+  --query "[].{name:name, zones:join(', ', locationInfo[0].zones || `[]`)}" --output table | head
 ```
 
 You see B-series sizes and, for each, the availability zones (such as `1`, `2`, `3`) where it is offered in your subscription. An empty zones column means that size has no zonal deployment for you in that region. The command can take half a minute.

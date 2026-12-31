@@ -64,8 +64,8 @@ The response starts with `HTTP/1.1 403` and the error code **AuthenticationFaile
 ## 6. Turn on the storage firewall
 
 1. In the portal, open the storage account and choose **Security + networking > Networking**.
-2. Under **Public network access**, choose **Enabled from selected virtual networks and IP addresses**.
-3. Under **Firewall**, tick **Add your client IPv4 address**. This is your browser's address, not Cloud Shell's.
+2. Under **Public network access**, choose **Manage**, then **Enable** and **Enabled from selected networks**.
+3. Under the IPv4 addresses, tick **Add your client IPv4 address**. This is your browser's address, not Cloud Shell's.
 4. Choose **Save** and wait a minute or two for the change to apply.
 
 ## 7. See the firewall block Cloud Shell
@@ -80,7 +80,7 @@ It fails with **AuthorizationFailure** ("This request is not authorized to perfo
 
 ## 8. Open the firewall again
 
-1. Back on **Networking**, choose **Enabled from all networks**.
+1. Back on **Networking**, choose **Manage** again, then **Enable** and **Enabled from all networks**.
 2. Choose **Save**. After a minute, run the `az storage blob list` command again and see the ten blobs.
 
 ## Check your work

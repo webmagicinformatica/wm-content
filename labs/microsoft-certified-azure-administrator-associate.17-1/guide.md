@@ -112,4 +112,4 @@ az lock delete -g rg-az104-labs -n AzureBackupProtectionLock \
 az storage account delete -n $NAME -g rg-az104-labs --yes
 ```
 
-If the vault won't delete because soft delete is keeping the deleted backup item: in the vault, open **Properties > Security settings** and turn soft delete off; open the item under **Backup items**, choose **Undelete**, then **Stop backup** with **Delete Backup Data** again; then delete the vault. Keep `rg-az104-labs`, or delete it if this was your last lab: `az group delete -n rg-az104-labs --yes`.
+Soft delete is always on now and can't be turned off. If the deleted backup item shows as **soft deleted**, delete the vault anyway (from the portal, or with the command above and Azure CLI 2.75 or later): a vault that holds only soft-deleted items moves to a soft-deleted state and is removed for good after the retention period (14 days by default, at no extra cost). Keep `rg-az104-labs`, or delete it if this was your last lab: `az group delete -n rg-az104-labs --yes`.

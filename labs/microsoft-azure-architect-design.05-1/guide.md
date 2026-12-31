@@ -91,7 +91,7 @@ Portal path: the storage account > **Monitoring** > **Diagnostic settings** > **
 ## 5. Check the table plan and retention
 
 1. Open **law-az305** > **Settings** > **Tables** and find **StorageBlobLogs**. Note its **Table plan** (Analytics) and retention.
-2. Select **...** > **Manage table**, set **Interactive retention** to **30 days** and save. CLI alternative:
+2. Select **...** > **Manage table**, set **Analytics retention** (older portal views call it interactive retention) to **30 days** and save. CLI alternative:
 
    ```bash
    az monitor log-analytics workspace table update -g $RG --workspace-name law-az305 \

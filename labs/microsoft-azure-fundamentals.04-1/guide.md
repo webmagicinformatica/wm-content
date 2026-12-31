@@ -41,7 +41,7 @@ You will start the Create a virtual machine form only to read its lists. Don't s
 12. Change **Region** to another region near you and open **Availability options** again. Some regions offer only **No infrastructure redundancy required** and **Availability set**, which means they have no availability zones. Write down one region near you that has zones.
 13. Select **Cancel** (or close the page) and confirm that you want to discard your changes. Nothing was created.
 
-CLI fallback: in Azure Cloud Shell (Bash), this lists the zones in which a small VM size is offered in a region (an empty **Zones** column means no zones):
+CLI fallback: in Azure Cloud Shell (Bash), this lists the zones in which a small VM size is offered in a region (no rows means that size is not offered with zones there):
 
 ```bash
 az vm list-skus --location <your-region> --size Standard_B2ats_v2 --zone --output table
