@@ -27,7 +27,7 @@ You add GitHub's starter "Simple workflow" to `gh900-portfolio` from the Actions
    - `jobs:` contains one job, `build`, which runs on a GitHub-hosted `ubuntu-latest` runner.
    - The first step **uses** an action (`actions/checkout`), reusable code that checks out your repository.
    - The next two steps **run** shell commands with `echo`.
-   - If the template's `actions/checkout` version is older than the `v7` in the fallback below, change it to `v7`. Older versions were built for Node.js 20, which GitHub has removed from its runners.
+   - If the template uses `actions/checkout@v4` or older, change it to `v7`, as in the fallback below. Those versions were built for Node.js 20, which GitHub has removed from its runners.
 5. Click **Commit changes...**, keep the message (or type `Add simple workflow`), select **Commit directly to the `main` branch**, and click **Commit changes**.
 
 **Fallback:** if you cannot find the template, choose **Code** > **Add file > Create new file**, name it `.github/workflows/simple.yml`, paste this YAML and commit it directly to `main`:
