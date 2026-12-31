@@ -207,13 +207,19 @@ docker compose run --rm otel-collector validate --config=/etc/otelcol-contrib/co
 docker compose up -d
 ```
 
-`validate` prints nothing when the file is valid (it prints the error otherwise). After 10 seconds, read what the Collector received:
+`validate` prints nothing when the file is valid (it prints the error otherwise). After 20 seconds, count what the Collector received:
 
 ```bash
-docker compose logs otel-collector --no-log-prefix --since 10s | grep -E 'service.name|Name +:|Kind|Trace ID|Parent ID' | head -n 20
+docker compose logs otel-collector --no-log-prefix --since 30s | grep -E -- '-> service.name|^ +Name +:|^ +Kind' | sort | uniq -c
 ```
 
-You see blocks for `service.name: Str(shop)` and `Str(inventory)`, with `Name : GET /checkout`, `Kind : Server`, `Name : GET`, `Kind : Client`, and matching `Trace ID` values across the two services.
+You see `service.name: Str(shop)` and `Str(inventory)`, span names `GET /`, `GET /checkout`, `GET /reserve` and `GET`, and the kinds `Server` and `Client`. Now find the trace ids that appear most often:
+
+```bash
+docker compose logs otel-collector --no-log-prefix --since 30s | grep 'Trace ID' | awk '{print $NF}' | sort | uniq -c | sort -rn | head -n 3
+```
+
+Each of the top ids appears 3 times: the shop's `SERVER` span, its `CLIENT` span and the inventory's `SERVER` span are one trace.
 
 ## Check your work
 

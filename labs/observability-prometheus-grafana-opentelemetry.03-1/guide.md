@@ -108,7 +108,7 @@ docker compose start inventory
 ## Step 5: Find the metrics with the most series
 
 1. Select **Status > TSDB status**.
-2. Under **Top 10 series count by metric names**, note the three metric names with the most series. In this lab they are usually Prometheus's own metrics, such as `prometheus_http_request_duration_seconds_bucket` and `prometheus_http_requests_total`, and node exporter metrics. Then find `shop_request_duration_seconds_bucket` further down: it has 27 series, 9 buckets (8 bounds plus `+Inf`) for each of the 3 service and route pairs.
+2. Under **Top 10 series count by metric names**, note the three metric names with the most series. In this lab they are usually Prometheus's own metrics, such as `prometheus_http_requests_total`, node exporter metrics, and `shop_request_duration_seconds_bucket`. The shop's histogram has 27 live series, 9 buckets (8 bounds plus `+Inf`) for each of the 3 service and route pairs. You will probably see 54 here: TSDB status also counts the 27 series from before you added the `env` and `app` labels in Step 1, until Prometheus removes them from memory a few hours later. A new target label means new series.
 3. Under **Top 10 label names with high memory usage** and **Top 10 series count by label value pairs**, look at which labels and values create the most series.
 
 The same numbers are in the API:

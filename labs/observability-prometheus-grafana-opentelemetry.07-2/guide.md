@@ -12,7 +12,7 @@ Continue in your `obs-lab` folder with the stack running, including the `webhook
 
 A **contact point** says how and where to send notifications.
 
-1. In the left menu select **Alerting > Contact points**, then **+ Create contact point** (or **+ Add contact point**).
+1. In the left menu select **Alerting > Notification configuration**, open the **Contact points** tab, then select **New contact point** (older versions: **Alerting > Contact points**).
 2. **Name**: `shop-webhook`.
 3. **Integration**: `Webhook`.
 4. **URL**: `http://webhook:9000/` (the Grafana server sends it, so it uses the Compose service name).
@@ -32,7 +32,7 @@ sum(rate(shop_requests_total{service="shop", code=~"5.."}[2m])) / sum(rate(shop_
 4. Under the query, set the **alert condition** to **IS ABOVE** `0.1`. In the advanced view this is two expressions: a **Reduce** (last value) and a **Threshold** (is above 0.1). Select **Preview** (or **Run queries**): the shop's current error ratio shows as about 0.02, and the condition as **Normal**.
 5. **Add folder and labels**: create a new folder `Shop alerts`. Add two labels: `team` = `shop` and `severity` = `page`.
 6. **Set evaluation behavior**: create a new evaluation group `shop` with an evaluation interval of `30s`. Set the **Pending period** to `1m`.
-7. **Configure notifications**: choose **Use notification policy** (not a contact point directly), so routing follows the policy tree you build next.
+7. **Configure notifications**: turn on **Advanced options** in this section, so the rule uses the **Default policy** tree (not a contact point directly) and routing follows the policy you build next.
 8. **Configure notification message**: **Summary** `More than 10% of shop requests are failing`.
 9. Select **Save rule and exit**.
 
@@ -42,12 +42,12 @@ The rule list shows the new rule in the folder **Shop alerts**, group **shop**, 
 
 **Notification policies** are a routing tree, like Alertmanager's `route`: alerts start at the default policy and go to the first child policy whose matchers fit.
 
-1. Select **Alerting > Notification policies**.
-2. On the default policy, select **+ New child policy** (or **More > New child policy**).
+1. Select **Alerting > Notification configuration** and open the **Notification policies** tab.
+2. On the **Default policy**, select **Add route** (older versions: **New child policy**).
 3. **Label** `team`, **Operator** `=`, **Value** `shop`.
 4. **Contact point**: `shop-webhook`.
 5. Open **Override general timings** and set **Group wait** to `10s` and **Group interval** to `1m`, so the lab doesn't make you wait long.
-6. Select **Save policy**.
+6. Select **Add route** at the bottom of the form.
 
 Alerts with `team=shop` now go to the webhook. The Prometheus rules carry the same label, but Prometheus sends its alerts to its own Alertmanager, not to Grafana's, so this policy only routes Grafana-managed rules.
 
@@ -76,7 +76,7 @@ Grafana groups by folder and alert name by default, so the group labels differ f
 
 ## Step 5: Export the rule as YAML
 
-1. In **Alerting > Alert rules**, open the menu of `Shop error ratio high` (**More**) and select **Export** (or **Modify export**). Choose **YAML**.
+1. In **Alerting > Alert rules**, open the menu of `Shop error ratio high` (**More**) and select **Export**. Choose **YAML**.
 2. Read the result. It starts with `apiVersion: 1` and `groups:`, then the group `shop` with `folder: Shop alerts` and `interval: 30s`, and the rule with its three queries (`A` the PromQL, `B` the reduce, `C` the threshold), `for: 1m`, labels and annotations.
 
 That file is exactly what file provisioning reads: saved under `grafana/provisioning/alerting/`, it creates the rule at start-up, as the dashboard lab did for dashboards. Contact points and policies export the same way.
@@ -97,4 +97,4 @@ curl -s -u admin:admin -H 'Content-Type: application/json' -H 'X-Disable-Provena
 
 ## Clean up
 
-Make sure the `ERROR_RATE` line is gone and the shop was recreated. To stop the Grafana rule from paging alongside the Prometheus one in later labs, open it in **Alerting > Alert rules** and select **Pause evaluation** (or delete it). If you created `shop-webhook-api` with the API, delete it in **Contact points**. Grafana in this stack has no data volume, so objects made in its UI last only until the container is removed (`docker compose down` or a recreate); files under `grafana/provisioning` come back every time, which is one more reason to keep alerting as code. Keep the `obs-lab` folder; when you stop for the day, run `docker compose down` and stop the Codespace.
+Make sure the `ERROR_RATE` line is gone and the shop was recreated. To stop the Grafana rule from paging alongside the Prometheus one in later labs, open it in **Alerting > Alert rules** and select **Pause evaluation** (or delete it). If you created `shop-webhook-api` with the API, delete it on the **Contact points** tab. Grafana in this stack has no data volume, so objects made in its UI last only until the container is removed (`docker compose down` or a recreate); files under `grafana/provisioning` come back every time, which is one more reason to keep alerting as code. Keep the `obs-lab` folder; when you stop for the day, run `docker compose down` and stop the Codespace.
