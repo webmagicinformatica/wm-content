@@ -161,12 +161,14 @@ Kubernetes v1.36 and later need containerd 2, and Ubuntu 24.04's own `containerd
 
 ## Install Calico (cp1 only)
 
-1. Install Helm and the Calico operator chart:
+1. Install Helm, Calico's custom resource definitions and then the operator chart. Recent Calico charts no longer include the definitions, so they are applied first:
 
    ```bash
    sudo snap install helm --classic
    helm repo add projectcalico https://docs.tigera.io/calico/charts
-   helm install calico projectcalico/tigera-operator \
+   helm template calico-crds projectcalico/crd.projectcalico.org.v1 --version v3.33.1 | \
+     kubectl apply --server-side -f -
+   helm install calico projectcalico/tigera-operator --version v3.33.1 \
      --namespace tigera-operator --create-namespace
    ```
 

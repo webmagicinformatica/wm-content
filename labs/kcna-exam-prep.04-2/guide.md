@@ -76,11 +76,11 @@ Continue in the `kcna-lab` folder; the cluster is running and your context's nam
    ```bash
    kubectl run dns-test --image=busybox:1.37 --restart=Never -- sleep 600
    kubectl wait --for=condition=Ready pod/dns-test --timeout=60s
-   kubectl exec dns-test -- nslookup db-0.db
-   kubectl exec dns-test -- nslookup db
+   kubectl exec dns-test -- nslookup db-0.db.kcna.svc.cluster.local
+   kubectl exec dns-test -- nslookup db.kcna.svc.cluster.local
    ```
 
-   `db-0.db` resolves to one Pod IP, and its full name is `db-0.db.kcna.svc.cluster.local`. `db` alone returns all three Pod IPs, because a headless Service has no virtual IP.
+   `db-0.db.kcna.svc.cluster.local` resolves to one Pod IP. `db.kcna.svc.cluster.local` returns all three Pod IPs, because a headless Service has no virtual IP. Applications in the namespace can also use the short names `db-0.db` and `db`; busybox's `nslookup` doesn't apply the DNS search list reliably, so use full names with it.
 4. Delete `db-1` and see what comes back:
 
    ```bash
@@ -173,5 +173,5 @@ Deleting the claims deletes their volumes (the `standard` StorageClass's reclaim
 ## Troubleshooting
 
 - **`db-0` stays `Pending`.** Run `kubectl describe pvc data-db-0`. kind's local-path provisioner creates the volume when the Pod is scheduled; wait a minute. If the claim reports no StorageClass, check `kubectl get storageclass` shows `standard (default)`.
-- **`nslookup db-0.db` fails.** The Pod isn't `Ready` yet, or `serviceName` in the StatefulSet doesn't match the Service name `db`.
+- **`nslookup db-0.db.kcna.svc.cluster.local` fails.** The Pod isn't `Ready` yet, or `serviceName` in the StatefulSet doesn't match the Service name `db`.
 - **`app-with-sidecar` is rejected with an unknown field `restartPolicy`.** Your cluster is older than v1.29. kind v0.33.0 runs v1.37, so recreate the cluster as in the first lab.

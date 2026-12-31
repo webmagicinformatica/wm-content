@@ -119,6 +119,7 @@ All three nodes are `Ready`.
 
    ```bash
    k patch service backend --type=json -p '[{"op":"replace","path":"/spec/ports/0/targetPort","value":8080}]'
+   sleep 3
    k exec deploy/frontend -- wget -qO- -T 3 http://backend:8080
    ```
 

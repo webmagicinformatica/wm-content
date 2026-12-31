@@ -150,10 +150,11 @@ k port-forward pod/web 8080:80 &
 sleep 2
 curl localhost:8080
 kill %1
+sleep 2
 k exec web -c log-shipper -- cat /data/access.log
 ```
 
-The file now has three `GET /` lines: the two from before the delete and one new one. Both emptyDirs started empty in the new Pod, but the PVC kept its data. The local-path volume lives on one node, so the scheduler puts the new Pod on that same node.
+`sleep 2` gives `tail` time to copy the new line. The file now has three `GET /` lines: the two from before the delete and one new one. Both emptyDirs started empty in the new Pod, but the PVC kept its data. The local-path volume lives on one node, so the scheduler puts the new Pod on that same node.
 
 ## Check your work
 

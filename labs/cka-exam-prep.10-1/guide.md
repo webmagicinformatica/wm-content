@@ -220,10 +220,10 @@ A new `web-gw-nginx-...` Pod is `Running`, and a Service `web-gw-nginx` of TYPE 
            backend:
              service: {name: echo-v1, port: {number: 80}}
    EOF
-   ingress2gateway print --providers ingress-nginx --input-file ingress.yaml
+   ingress2gateway print --providers ingress-nginx --input-file ingress.yaml --namespace shop
    ```
 
-   It prints a Gateway with an HTTP listener for `app.example.test` and an HTTPRoute with the same two paths. If your version rejects the flags, run `ingress2gateway print --help`. There are no weights: a plain Ingress can't split traffic, while the Gateway API has it built in.
+   `--namespace shop` is needed: without it the tool only looks at `default` and prints `No resources found`. It prints a Gateway with an HTTP listener for `app.example.test` and an HTTPRoute with the same two paths. If your version rejects the flags, run `ingress2gateway print --help`. There are no weights: a plain Ingress can't split traffic, while the Gateway API has it built in.
 
 ## Lock down the shop namespace
 

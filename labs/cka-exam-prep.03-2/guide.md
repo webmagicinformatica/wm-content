@@ -119,7 +119,7 @@ Run a Pod that no controller manages: a static Pod, started by the kubelet on `w
    kubectl get pod static-web-w1 -o jsonpath='{.spec.containers[0].image}{"\n"}'
    ```
 
-   After about 20 seconds it prints `busybox:1.37`. The kubelet noticed the file changed and replaced the Pod.
+   Within about a minute it prints `busybox:1.37`: the old container gets 30 seconds to stop. Run the command again if it still shows `1.36`. The kubelet noticed the file changed and replaced the Pod.
 
 ## Remove it
 

@@ -96,7 +96,7 @@ Every Deployment shows `0/1` ready. Work through the Pods' STATUS column, then c
    k logs deploy/bad-command --previous
    ```
 
-   It printed `starting` and exited; `k describe` shows the last state `Terminated` with exit code `1`.
+   (If it says `unable to retrieve container logs`, the container is just being restarted; wait a few seconds and run it again.) It printed `starting` and exited; `k describe` shows the last state `Terminated` with exit code `1`.
 
 3. `bad-memory` is `Pending`.
 

@@ -119,11 +119,12 @@ Continue in the `kcna-lab` folder; the cluster is running, Helm is installed (fr
 ```bash
 kill %1 %2 2>/dev/null
 kubectl delete -f web-alert.yaml
+kubectl -n monitoring delete prometheuses,alertmanagers --all
 helm uninstall kps -n monitoring
 kubectl delete namespace monitoring
 ```
 
-Helm leaves the Prometheus Operator CRDs in place; they go when you delete the cluster at the end of the next lab. Check `kubectl get deploy web` shows `3/3`. Keep the cluster for the next lab; stop the Codespace when you take a break (the kind node containers come back with `docker start kcna-control-plane kcna-worker kcna-worker2`).
+Delete the `Prometheus` and `Alertmanager` objects before the uninstall, while the operator is still running: otherwise their finalizers can stay behind and the namespace hangs in `Terminating`. Helm leaves the Prometheus Operator CRDs in place; they go when you delete the cluster at the end of the next lab. Check `kubectl get deploy web` shows `3/3`. Keep the cluster for the next lab; stop the Codespace when you take a break (the kind node containers come back with `docker start kcna-control-plane kcna-worker kcna-worker2`).
 
 ## Troubleshooting
 

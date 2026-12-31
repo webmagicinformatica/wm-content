@@ -142,8 +142,8 @@ Knative is large, so remove it:
 kill %1 2>/dev/null
 kubectl delete ksvc hello
 kubectl delete -f https://github.com/knative-extensions/net-kourier/releases/download/knative-v1.24.2/kourier.yaml
-kubectl delete -f https://github.com/knative/serving/releases/download/knative-v1.24.2/serving-core.yaml
-kubectl delete -f https://github.com/knative/serving/releases/download/knative-v1.24.2/serving-crds.yaml
+kubectl delete -f https://github.com/knative/serving/releases/download/knative-v1.24.2/serving-core.yaml --ignore-not-found
+kubectl delete -f https://github.com/knative/serving/releases/download/knative-v1.24.2/serving-crds.yaml --ignore-not-found
 ```
 
 Keep the cluster for the next lab; stop the Codespace when you take a break (the kind node containers come back with `docker start kcna-control-plane kcna-worker kcna-worker2`).

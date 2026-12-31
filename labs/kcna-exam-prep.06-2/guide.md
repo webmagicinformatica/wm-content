@@ -79,6 +79,7 @@ Ingress NGINX was retired in March 2026 and new routing features go into the Gat
 4. Envoy Gateway runs an Envoy proxy for your Gateway as a Deployment and Service in `envoy-gateway-system`. Find the Service and forward a local port to it, in the background:
 
    ```bash
+   until kubectl get svc -n envoy-gateway-system -l gateway.envoyproxy.io/owning-gateway-name=kcna-gw -o name | grep -q .; do sleep 2; done
    ENVOY_SERVICE=$(kubectl get svc -n envoy-gateway-system --selector=gateway.envoyproxy.io/owning-gateway-namespace=kcna,gateway.envoyproxy.io/owning-gateway-name=kcna-gw -o jsonpath='{.items[0].metadata.name}')
    echo "$ENVOY_SERVICE"
    kubectl wait -n envoy-gateway-system --for=condition=Available deployment -l gateway.envoyproxy.io/owning-gateway-name=kcna-gw --timeout=3m

@@ -147,12 +147,12 @@ k config set-context --current --namespace=patterns-lab
    k exec client -c app -- wget -qO- http://localhost:8080/
    ```
 
-   The answer is now Apache's `<html><body><h1>It works!</h1></body></html>`. The app's command and address didn't change; only the ambassador's configuration did. (nginx reads its configuration at start, so the Pod had to restart.) The `apply` of the ConfigMap prints a warning about a missing last-applied annotation, because it was made with `create`; that's expected, and `apply` adds it.
+   The answer is now Apache's default page, a short HTML page that says `It works!`. The app's command and address didn't change; only the ambassador's configuration did. (nginx reads its configuration at start, so the Pod had to restart.) The `apply` of the ConfigMap prints a warning about a missing last-applied annotation, because it was made with `create`; that's expected, and `apply` adds it.
 
 ## Check your work
 
 - `k logs legacy -c adapter --tail 1` prints a JSON line.
-- `k exec client -c app -- wget -qO- http://localhost:8080/` returns Apache's default page, `<h1>It works!</h1>`.
+- `k exec client -c app -- wget -qO- http://localhost:8080/` returns Apache's default page, which says `It works!`.
 - `k get pod legacy client` shows `2/2` READY for both (the sidecar counts as a container).
 
 ## Clean up

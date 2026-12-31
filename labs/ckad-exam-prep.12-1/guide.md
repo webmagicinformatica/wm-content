@@ -97,6 +97,7 @@ The answers are `yes`, `no` and `no`. A Role only grants access in its own names
 
    ```bash
    k apply -f notoken.yaml
+   k wait --for=condition=Ready pod/notoken --timeout=60s
    k exec notoken -- ls /var/run/secrets/kubernetes.io/serviceaccount
    ```
 

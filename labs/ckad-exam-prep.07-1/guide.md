@@ -37,6 +37,7 @@ mkdir -p ~/ckad/lab07 && cd ~/ckad/lab07
    ```bash
    helm upgrade web oci://ghcr.io/stefanprodan/charts/podinfo -n helm-lab -f values.yaml --set ui.message="Hello from the upgrade"
    helm get values web -n helm-lab
+   k -n helm-lab rollout status deployment/web-podinfo
    ```
 
    `REVISION: 2`. The user-supplied values now show `replicaCount: 2` and `ui.message`.

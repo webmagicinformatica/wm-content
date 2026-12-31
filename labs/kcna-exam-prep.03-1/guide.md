@@ -51,6 +51,7 @@
 
    ```bash
    kind create cluster --name kcna --config kind.yaml
+   kubectl wait --for=condition=Ready nodes --all --timeout=120s
    kubectl get nodes -o wide
    ```
 

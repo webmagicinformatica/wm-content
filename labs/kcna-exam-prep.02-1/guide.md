@@ -54,9 +54,10 @@
    ```
 
    Both rows show the same IMAGE ID. A tag is a movable name; anyone can point `latest` (or `v1`) at a different image later.
-6. Read the digest of the base image you pulled, then run it by digest:
+6. The build kept the base image in its own cache, so pull it into your local images, read its digest, then run it by digest:
 
    ```bash
+   docker pull -q nginx:1.28-alpine
    DIGEST=$(docker image inspect nginx:1.28-alpine --format '{{index .RepoDigests 0}}')
    echo "$DIGEST"
    docker run --rm --entrypoint nginx "$DIGEST" -v
@@ -66,10 +67,10 @@
 7. Look at the OCI index behind the tag:
 
    ```bash
-   docker buildx imagetools inspect nginx:1.28-alpine | head -20
+   docker buildx imagetools inspect nginx:1.28-alpine | grep -E "MediaType|Platform"
    ```
 
-   You see a `MediaType` for an OCI image index (or a Docker manifest list) and a list of `Manifests`, one per platform: `linux/amd64`, `linux/arm64` and more. One tag, many platform images: your machine pulls the one that matches it. The OCI image and distribution specifications define these formats, so any registry and runtime can use them.
+   The first `MediaType` is an OCI image index (or a Docker manifest list), followed by one manifest per platform: `linux/amd64`, `linux/arm64/v8` and more (`unknown/unknown` entries are build attestations). One tag, many platform images: your machine pulls the one that matches it. The OCI image and distribution specifications define these formats, so any registry and runtime can use them.
 
 ## 4. Namespaces and cgroups
 
@@ -77,6 +78,7 @@
 
    ```bash
    docker run -d --name hello -p 8080:80 --memory 64m --cpus 0.5 hello:v1
+   sleep 2
    curl -s localhost:8080
    ```
 

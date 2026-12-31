@@ -135,7 +135,7 @@ Work through each with the same order: `get`, then `describe` and its Events, th
    kubectl -n broken get pod three-exit -o jsonpath='{.status.containerStatuses[0].lastState.terminated.exitCode}{"\n"}'
    ```
 
-   The log shows `cat: can't open '/config/app.conf': No such file or directory`, and the exit code is `1`. The container expects a file nobody provided.
+   The log shows `cat: can't open '/config/app.conf': No such file or directory`, and the exit code is `1`. The container expects a file nobody provided. If `--previous` says `unable to retrieve container logs`, the latest run has only just exited: leave out `--previous` to read it.
 
 4. **four-memory:**
 
