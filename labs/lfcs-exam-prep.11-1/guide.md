@@ -51,7 +51,10 @@ Share a Git repository between your two servers the way a team shares configurat
    ```bash
    git config --global user.name "Lab Admin"
    git config --global user.email admin@example.com
+   git config --global init.defaultBranch main
    ```
+
+   The last line sets the branch name Git uses when it can't learn it from the server, which is common over SSH.
 
 2. Clone the repository over SSH:
 
@@ -77,11 +80,12 @@ Share a Git repository between your two servers the way a team shares configurat
 4. Check the branch name, then push:
 
    ```bash
+   git branch -M main
    git branch --show-current
    git push -u origin main
    ```
 
-   It should print `main`. If it prints `master`, rename the branch first with `git branch -M main`. The push ends with `* [new branch]      main -> main` and `branch 'main' set up to track 'origin/main'`.
+   It prints `main` (`git branch -M main` renames the branch if it was created as `master`; when it is already `main`, it does nothing). The push ends with `* [new branch]      main -> main` and `branch 'main' set up to track 'origin/main'`.
 
 ## Branch, merge and push again
 

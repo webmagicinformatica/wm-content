@@ -153,7 +153,7 @@ Run a script that breaks node1 in two ways an exam task might describe: `/data` 
    top -b -n 1 | head -12
    ```
 
-   The load average is around 1 or higher, and `sha256sum` is at the top with `%CPU` near 100. In interactive `top`, press **P** to sort by CPU and **q** to quit.
+   The load average is around 1 or higher, and `sha256sum` is at the top with `%CPU` near 100. In a narrow terminal `top` shortens the name to `sha256s+`. In interactive `top`, press **P** to sort by CPU and **q** to quit.
 
 2. Tie it to its service:
 
@@ -180,10 +180,10 @@ Run a script that breaks node1 in two ways an exam task might describe: `/data` 
    ```bash
    systemctl cat lfcs-cruncher.service
    systemctl show -p CPUQuotaPerSecUSec lfcs-cruncher.service
-   top -b -n 2 -d 2 | grep sha256sum
+   top -b -n 2 -d 2 | grep sha256
    ```
 
-   `systemctl cat` lists the drop-in under the unit. `systemctl show` prints `CPUQuotaPerSecUSec=200ms`: 200 ms of CPU time per second, which is 20%. The last `top` line shows `sha256sum` at about 20% CPU.
+   `systemctl cat` lists the drop-in under the unit. `systemctl show` prints `CPUQuotaPerSecUSec=200ms`: 200 ms of CPU time per second, which is 20%. The last `top` line shows the same process at about 20% CPU.
 
    As an alternative, `systemctl set-property lfcs-cruncher.service CPUQuota=20%` applies the limit at once and also saves it as a drop-in.
 
