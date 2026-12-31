@@ -10,20 +10,21 @@
 <pre><code class="language-bash">PID=$(az identity show -g rg-azlab-capstone -n id-shopkart-web --query principalId -o tsv)
 az role assignment list --assignee $PID --all --query "[].{role:roleDefinitionName, scope:scope}" -o table
 </code></pre>
-<p><strong>What you should see:</strong> every ShopKart resource (the storage account, the key vault, the identity, the App Service plan and the web app), all in Central India with env dev; then exactly three roles for the identity: reader on <code>product-images</code>, contributor on <code>orders</code> and secrets user on <code>order-signing-key</code>.</p>
+<p><strong>What you should see:</strong> every ShopKart resource (the storage account, the key vault, the identity, the App Service plan and the web app), all in Central India (the plan and the app in South India if you used that fallback) with env dev; then exactly three roles for the identity: reader on <code>product-images</code>, contributor on <code>orders</code> and secrets user on <code>order-signing-key</code>.</p>
 <h2>2. A live check on two instances</h2>
-<p>First save the app's address, so the clean-up proof can use it even if Cloud Shell restarts. Then add a second instance:</p>
-<pre><code class="language-bash">APP=app-shopkart-$TAG
+<p>First save the app's address, so the clean-up proof can use it even if Cloud Shell restarts:</p>
+<pre><code class="language-bash">APP=$(az webapp list -g rg-azlab-capstone --query "[0].name" -o tsv)
 URL=https://$(az webapp show -g rg-azlab-capstone -n $APP --query defaultHostName -o tsv)
-echo "export URL=$URL" &gt;&gt; ~/.bashrc
-az appservice plan update -g rg-azlab-capstone -n plan-shopkart --number-of-workers 2 --query sku.capacity
-sleep 60
-for i in 1 2 3 4 5 6 7 8; do curl -s $URL/healthz | python3 -c "import json,sys; print(json.load(sys.stdin)['instance'])"; done
+echo "export URL=$URL" &gt;&gt; ~/.bashrc; echo $URL
 </code></pre>
-<p><strong>What you should see:</strong> <code>2</code>, then two different instance ids among the eight answers (if you see only one, the new instance is still starting: run the loop again). Now open the address in your browser and place one order. Either instance can answer, and both read the catalogue and write orders in the same Blob containers: that is why ShopKart keeps nothing on its own machine, and why it can scale out at all. Then go back to one instance:</p>
+<p>On the free F1 plan, stop here and go to step 3: it has one instance only. On B1, add a second instance:</p>
+<pre><code class="language-bash">az appservice plan update -g rg-azlab-capstone -n plan-shopkart --number-of-workers 2 --query sku.capacity
+sleep 60
+for i in 1 2 3 4 5 6 7 8; do curl -s -m 30 $URL/healthz | python3 -c "import json,sys; print(json.load(sys.stdin).get('instance','?'))" 2&gt;/dev/null || echo starting; done
+</code></pre>
+<p><strong>What you should see:</strong> <code>2</code>, then two different instance ids among the eight answers (if you see only one, or <code>starting</code>, the new instance is still starting: run the loop again). Now open the address in your browser and place one order. Either instance can answer, and both read the catalogue and write orders in the same Blob containers: that is why ShopKart keeps nothing on its own machine, and why it can scale out at all. Then go back to one instance:</p>
 <pre><code class="language-bash">az appservice plan update -g rg-azlab-capstone -n plan-shopkart --number-of-workers 1 --query sku.capacity
 </code></pre>
-<p>On the free F1 plan, skip the scale-out: it has one instance only. Run the first three lines to save the address.</p>
 <h2>3. Design review: three ways and five pillars</h2>
 <p>Open an editor with <code>code review.md</code> and write short answers. This is the part an architect is paid for.</p>
 <ul><li><strong>Way one, VMs:</strong> using the Compute and Networking labs, how would you build ShopKart on a zone-spread scale set behind a Standard load balancer, with NAT Gateway and no public IPs on the VMs? What would you now patch yourself?</li><li><strong>Way two, Container Apps:</strong> what would change if ShopKart ran as a container (an image, a registry, revisions, scale to zero)? When is that worth it over App Service?</li><li><strong>Way three, Functions:</strong> which parts of ShopKart (picture thumbnails, order processing, a nightly sales summary) move to Functions with Event Grid and Service Bus, and which stay on App Service? Why?</li><li><strong>Reliability:</strong> what happens if a zone fails? What are your RPO and RTO for orders, and which setting of the storage account delivers them?</li><li><strong>Security:</strong> who can read <code>orders</code>, and how? Anyone can place an order without signing in, as often as they like: what would stop someone filling <code>orders</code> (sign-in, rate limits, a WAF)? What would you change before real customers' details went into an order?</li><li><strong>Cost:</strong> what does this cost per month at low traffic? Nothing here idles to zero: what would?</li><li><strong>Operational excellence:</strong> how do you roll back a bad release (a deployment slot swap, or the previous zip), and which alert wakes the on-call engineer (hint: <code>/healthz</code>)?</li><li><strong>Performance efficiency:</strong> where would a cache or Front Door help most?</li></ul>

@@ -128,7 +128,7 @@ az appservice plan create -g rg-azlab-capstone -n plan-shopkart -l centralindia 
   --tags app=shopkart env=dev -o none
 az webapp create -g rg-azlab-capstone -p plan-shopkart -n $APP --runtime "PYTHON:3.12" \\
   --assign-identity $ID --tags app=shopkart env=dev --query defaultHostName -o tsv''')}
-<p>The last line is the app's address. <code>--assign-identity</code> attaches <code>id-shopkart-web</code>, the identity that holds part 1's roles. If the plan fails with a quota message (some trial subscriptions have no Basic quota in a region), run the plan command again with <code>-l southindia</code> (the app follows its plan; storage and Key Vault can stay where they are) or with <code>--sku F1</code>: the free plan runs the shop the same way, but skip part 3's scale-out check. If the web app name is taken, add a letter to <code>APP</code> and use that name from here on.</p>
+<p>The last line is the app's address. <code>--assign-identity</code> attaches <code>id-shopkart-web</code>, the identity that holds part 1's roles. If the plan fails with a quota message (some trial subscriptions have no Basic quota in a region), run the plan command again with <code>-l southindia</code> (the app follows its plan; storage and Key Vault stay where they are) or with <code>--sku F1</code> (the free plan runs the shop the same way, but part 3's scale-out check is skipped), then the <code>az webapp create</code> line again. If the web app name is taken, add a letter to <code>APP</code> and run <code>az webapp create</code> again; later steps find the app by its group, so the new name just works.</p>
 <h2>3. Settings: the secret, the storage address, the start command</h2>
 {code('''CID=$(az identity show -g rg-azlab-capstone -n id-shopkart-web --query clientId -o tsv)
 SECRET=$(az keyvault secret show --vault-name $KV -n order-signing-key --query id -o tsv | sed 's|/[^/]*$||')
@@ -143,15 +143,18 @@ az webapp log config -g rg-azlab-capstone -n $APP --docker-container-logging fil
 <p>What each setting does:</p>
 <ul><li><code>keyVaultReferenceIdentity</code>: App Service reads Key Vault references <em>as <code>id-shopkart-web</code></em>, through its Key Vault Secrets User role on that one secret.</li><li><code>ORDER_SIGNING_KEY=@Microsoft.KeyVault(SecretUri=...)</code>: a Key Vault reference, not a value. App Service fetches the secret and gives the app its value as <code>ORDER_SIGNING_KEY</code>; the value never appears in your commands or the app's settings. With no version in the address, it follows the latest version.</li><li><code>AZURE_CLIENT_ID</code>: tells the app which identity to sign in to Storage with.</li><li><code>SCM_DO_BUILD_DURING_DEPLOYMENT=true</code>: when you deploy the zip, App Service installs <code>requirements.txt</code> for you.</li><li><code>--https-only</code>: plain HTTP is redirected to HTTPS.</li><li>The start command runs the app with gunicorn, a production web server, and writes each request to the log; <code>log config</code> keeps that log so you can stream it.</li></ul>
 <h2>4. Deploy the code</h2>
-{code('''az webapp deploy -g rg-azlab-capstone -n $APP --src-path ~/shopkart.zip --type zip''')}
-<p>This takes 2 to 4 minutes: App Service unpacks the zip, installs the packages, then starts the app. <strong>What you should see:</strong> the command finishes without an error, reporting that the deployment succeeded.</p>
+{code('''SA=shopkartimg$TAG; KV=kv-shopkart-$TAG; APP=$(az webapp list -g rg-azlab-capstone --query "[0].name" -o tsv)
+az webapp deploy -g rg-azlab-capstone -n $APP --src-path ~/shopkart.zip --type zip''')}
+<p>The first line sets the names again, in case Cloud Shell restarted (it does after 20 idle minutes). The deploy takes 2 to 4 minutes: App Service unpacks the zip, installs the packages, then starts the app. <strong>What you should see:</strong> the command finishes without an error, reporting that the deployment succeeded.</p>
 <p>In the portal, open <strong>App Services</strong> &gt; <code>app-shopkart-&lt;tag&gt;</code> and look at <strong>Settings</strong> &gt; <strong>Identity</strong> &gt; <strong>User assigned</strong> (<code>id-shopkart-web</code>), <strong>Settings</strong> &gt; <strong>Environment variables</strong> (<code>ORDER_SIGNING_KEY</code>, source <em>Key vault Reference</em>, with a green tick) and <strong>Deployment</strong> &gt; <strong>Deployment Center</strong> &gt; <strong>Logs</strong> (your deployment, succeeded). The same check in Cloud Shell:</p>
 {code('''az rest --method get --query properties.status -o tsv --url \\
   "https://management.azure.com$(az webapp show -g rg-azlab-capstone -n $APP --query id -o tsv)/config/configreferences/appsettings/ORDER_SIGNING_KEY?api-version=2022-03-01"''')}
 <p><strong>What you should see:</strong> <code>Resolved</code>. If it says <em>AccessToKeyVaultDenied</em> or the portal shows a red cross, a role from part 1 has not reached Azure yet: wait a few minutes, then run <code>az webapp restart -g rg-azlab-capstone -n $APP</code> and check again.</p>
 <h2>5. Shop on it</h2>
-{code('''URL=https://$(az webapp show -g rg-azlab-capstone -n $APP --query defaultHostName -o tsv)
+{code('''SA=shopkartimg$TAG; KV=kv-shopkart-$TAG; APP=$(az webapp list -g rg-azlab-capstone --query "[0].name" -o tsv)
+URL=https://$(az webapp show -g rg-azlab-capstone -n $APP --query defaultHostName -o tsv)
 echo $URL''')}
+<p>If Cloud Shell restarts later in this lab, run this box again before you go on.</p>
 <ol><li>Open that address in your browser (the first visit can take a few seconds while the app starts). <strong>What you should see:</strong> the ShopKart page with three products, Cloud mug ₹349, Deploy T-shirt ₹599 and Shipped cap ₹449, each with its picture. The pictures come from your private <code>product-images</code> container, read by the app as its identity.</li><li>Select <strong>Add to cart</strong> on the mug twice and on the cap once. <strong>What you should see:</strong> <em>Cart: 3</em> at the top, and the cart listing 2 × Cloud mug ₹698 and 1 × Shipped cap ₹449.</li><li>Select <strong>Place order</strong>. <strong>What you should see:</strong> <em>Order &lt;id&gt; placed: ₹1,147</em>, a 16-character receipt, and <em>saved as orders/&lt;id&gt;.json</em>. Note the order id.</li></ol>
 <h2>6. Check every endpoint with curl</h2>
 {code('''curl -s $URL/healthz; echo
@@ -164,8 +167,9 @@ curl -s $URL/api/orders/$OID; echo''')}
 <h2>7. Follow the order through each component</h2>
 <p><strong>Storage: the orders are blobs.</strong></p>
 {code('''az storage blob list --account-name $SA --auth-mode login -c orders --query "[].name" -o tsv
-az storage blob download --account-name $SA --auth-mode login -c orders -n $OID.json -f /dev/stdout -o none''')}
-<p>Two order files, the browser one and the curl one, then the curl order's full JSON. In the portal the same files are in the storage account under <strong>Containers</strong> &gt; <code>orders</code>.</p>
+NEWEST=$(az storage blob list --account-name $SA --auth-mode login -c orders --query "sort_by(@, &properties.lastModified)[-1].name" -o tsv)
+az storage blob download --account-name $SA --auth-mode login -c orders -n $NEWEST -f /dev/stdout -o none''')}
+<p>Two order files, the browser one and the curl one, then the newest order's full JSON (the curl one). In the portal the same files are in the storage account under <strong>Containers</strong> &gt; <code>orders</code>.</p>
 <p><strong>Logs: every request reached the app.</strong> Stream the log for 40 seconds and send two requests while it runs:</p>
 {code('''timeout 40 az webapp log tail -g rg-azlab-capstone -n $APP &
 sleep 15; curl -s $URL/api/products > /dev/null
@@ -182,7 +186,10 @@ wait''')}
 {code('''curl -s $URL/healthz | grep -q '"status":"ok"' && echo "ShopKart is up at $URL"''')}
 <p><strong>What you should see:</strong> <em>ShopKart is up at https://app-shopkart-...azurewebsites.net</em>; the page works in your browser; at least three blobs in <code>orders</code>; and <code>receipt_valid: true</code> for your order.</p>
 <h2>9. Clean up</h2>
-<p>Keep everything for part 3. The B1 plan bills about ₹1.7 an hour while it exists, even with no visitors: do part 3 today, or delete the group now (part 3, step 5) and run part 2 again later.</p>
+<p>Keep everything for part 3. The B1 plan bills about ₹1.7 an hour while it exists, even with no visitors, so do part 3 today. If you have to stop for longer, delete only the app and its plan (part 1's resources stay and cost paise), and run this lab again from step 2 when you are back:</p>
+{code('''SA=shopkartimg$TAG; KV=kv-shopkart-$TAG; APP=$(az webapp list -g rg-azlab-capstone --query "[0].name" -o tsv)
+az webapp delete -g rg-azlab-capstone -n $APP
+az appservice plan delete -g rg-azlab-capstone -n plan-shopkart --yes''')}
 """
 
 P3 = f"""<p><strong>Where / cost:</strong> the Azure portal and Cloud Shell (Bash). About 20 minutes, most of it the design review. A second B1 instance for a few minutes costs well under a rupee, and at the end everything is deleted.</p>
@@ -195,18 +202,18 @@ P3 = f"""<p><strong>Where / cost:</strong> the Azure portal and Cloud Shell (Bas
 | project name, type, location, env = tostring(tags.env)''', "kusto")}
 {code('''PID=$(az identity show -g rg-azlab-capstone -n id-shopkart-web --query principalId -o tsv)
 az role assignment list --assignee $PID --all --query "[].{role:roleDefinitionName, scope:scope}" -o table''')}
-<p><strong>What you should see:</strong> every ShopKart resource (the storage account, the key vault, the identity, the App Service plan and the web app), all in Central India with env dev; then exactly three roles for the identity: reader on <code>product-images</code>, contributor on <code>orders</code> and secrets user on <code>order-signing-key</code>.</p>
+<p><strong>What you should see:</strong> every ShopKart resource (the storage account, the key vault, the identity, the App Service plan and the web app), all in Central India (the plan and the app in South India if you used that fallback) with env dev; then exactly three roles for the identity: reader on <code>product-images</code>, contributor on <code>orders</code> and secrets user on <code>order-signing-key</code>.</p>
 <h2>2. A live check on two instances</h2>
-<p>First save the app's address, so the clean-up proof can use it even if Cloud Shell restarts. Then add a second instance:</p>
-{code('''APP=app-shopkart-$TAG
+<p>First save the app's address, so the clean-up proof can use it even if Cloud Shell restarts:</p>
+{code('''APP=$(az webapp list -g rg-azlab-capstone --query "[0].name" -o tsv)
 URL=https://$(az webapp show -g rg-azlab-capstone -n $APP --query defaultHostName -o tsv)
-echo "export URL=$URL" >> ~/.bashrc
-az appservice plan update -g rg-azlab-capstone -n plan-shopkart --number-of-workers 2 --query sku.capacity
+echo "export URL=$URL" >> ~/.bashrc; echo $URL''')}
+<p>On the free F1 plan, stop here and go to step 3: it has one instance only. On B1, add a second instance:</p>
+{code('''az appservice plan update -g rg-azlab-capstone -n plan-shopkart --number-of-workers 2 --query sku.capacity
 sleep 60
-for i in 1 2 3 4 5 6 7 8; do curl -s $URL/healthz | python3 -c "import json,sys; print(json.load(sys.stdin)['instance'])"; done''')}
-<p><strong>What you should see:</strong> <code>2</code>, then two different instance ids among the eight answers (if you see only one, the new instance is still starting: run the loop again). Now open the address in your browser and place one order. Either instance can answer, and both read the catalogue and write orders in the same Blob containers: that is why ShopKart keeps nothing on its own machine, and why it can scale out at all. Then go back to one instance:</p>
+for i in 1 2 3 4 5 6 7 8; do curl -s -m 30 $URL/healthz | python3 -c "import json,sys; print(json.load(sys.stdin).get('instance','?'))" 2>/dev/null || echo starting; done''')}
+<p><strong>What you should see:</strong> <code>2</code>, then two different instance ids among the eight answers (if you see only one, or <code>starting</code>, the new instance is still starting: run the loop again). Now open the address in your browser and place one order. Either instance can answer, and both read the catalogue and write orders in the same Blob containers: that is why ShopKart keeps nothing on its own machine, and why it can scale out at all. Then go back to one instance:</p>
 {code('''az appservice plan update -g rg-azlab-capstone -n plan-shopkart --number-of-workers 1 --query sku.capacity''')}
-<p>On the free F1 plan, skip the scale-out: it has one instance only. Run the first three lines to save the address.</p>
 <h2>3. Design review: three ways and five pillars</h2>
 <p>Open an editor with <code>code review.md</code> and write short answers. This is the part an architect is paid for.</p>
 <ul><li><strong>Way one, VMs:</strong> using the Compute and Networking labs, how would you build ShopKart on a zone-spread scale set behind a Standard load balancer, with NAT Gateway and no public IPs on the VMs? What would you now patch yourself?</li><li><strong>Way two, Container Apps:</strong> what would change if ShopKart ran as a container (an image, a registry, revisions, scale to zero)? When is that worth it over App Service?</li><li><strong>Way three, Functions:</strong> which parts of ShopKart (picture thumbnails, order processing, a nightly sales summary) move to Functions with Event Grid and Service Bus, and which stay on App Service? Why?</li><li><strong>Reliability:</strong> what happens if a zone fails? What are your RPO and RTO for orders, and which setting of the storage account delivers them?</li><li><strong>Security:</strong> who can read <code>orders</code>, and how? Anyone can place an order without signing in, as often as they like: what would stop someone filling <code>orders</code> (sign-in, rate limits, a WAF)? What would you change before real customers' details went into an order?</li><li><strong>Cost:</strong> what does this cost per month at low traffic? Nothing here idles to zero: what would?</li><li><strong>Operational excellence:</strong> how do you roll back a bad release (a deployment slot swap, or the previous zip), and which alert wakes the on-call engineer (hint: <code>/healthz</code>)?</li><li><strong>Performance efficiency:</strong> where would a cache or Front Door help most?</li></ul>
