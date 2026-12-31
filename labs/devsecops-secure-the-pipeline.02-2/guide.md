@@ -19,7 +19,7 @@ Continue in your fork's Codespace from **Lab: Block a fake key with a gitleaks p
 
 ## Check push protection and create a harmless token
 
-1. In your browser, on your fork, open **Settings**. In the **Security** group of the left sidebar, click **Code security**. On some accounts this page is called **Advanced Security**.
+1. In your browser, on your fork, open **Settings**. In the **Security and quality** group of the left sidebar, click **Code security**. On some accounts this page is called **Advanced Security**.
 2. Under **Secret Protection**, click **Enable** if it is not already on. Then, under it, set **Push protection** to **Enable**.
 3. Optional check: open your personal settings (profile picture > **Settings**), click **Code security**, and confirm that **Push protection for yourself** is enabled. This blocks your pushes to any public repository, even one where the repository setting is off.
 4. Now create the test token. Click your profile picture > **Settings** > **Developer settings** (bottom of the sidebar) > **Personal access tokens** > **Fine-grained tokens** > **Generate new token**.

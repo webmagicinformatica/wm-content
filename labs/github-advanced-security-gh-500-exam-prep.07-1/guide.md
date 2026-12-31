@@ -19,12 +19,12 @@ Your lab repository now has alerts from several features. You work through them 
   - the dependency graph and Dependabot alerts
   - secret scanning
   - CodeQL code scanning (default or advanced setup)
-- The Security tab shows open code scanning and Dependabot alerts. If it shows none, wait for the latest CodeQL run to finish on the **Actions** tab.
+- The Security and quality tab shows open code scanning and Dependabot alerts. If it shows none, wait for the latest CodeQL run to finish on the **Actions** tab.
 - Know your GitHub username. In the commands below, replace `your-username` with it.
 
 ## Part 1: Pick the three alerts to fix first (web UI)
 
-1. Open your lab repository on github.com and select the **Security** tab.
+1. Open your lab repository on github.com and select the **Security and quality** tab.
 2. In the left sidebar, under **Vulnerability alerts**, select **Code scanning**.
 3. The filter box shows `is:open branch:main` (your default branch name may differ). Add a severity filter so it reads:
    ```

@@ -19,7 +19,7 @@ You move CodeQL from default setup to advanced setup, read the workflow file Git
 
 ## Switch CodeQL to advanced setup
 
-1. In your fork, click **Settings**. In the sidebar, under **Security**, click **Advanced Security**. Some accounts still label this page **Code security**.
+1. In your fork, click **Settings**. In the sidebar, under **Security and quality**, click **Advanced Security**. Some accounts still label this page **Code security**.
 2. Scroll to the **Code scanning** section. Find the **CodeQL analysis** row, which shows default setup as enabled.
 3. Click the **...** (more options) button on that row and choose **Switch to advanced**.
 4. A dialog explains that default setup will be turned off. Advanced setup can't take over while default setup is still on. Click **Disable CodeQL**.

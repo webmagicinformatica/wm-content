@@ -22,7 +22,7 @@ You define a custom secret pattern for an in-house token format, test it with a 
 ## Define a custom pattern and run a dry run
 
 1. Open your repository on GitHub and select the **Settings** tab.
-2. In the left sidebar, under **Security**, select **Advanced Security**. Some accounts still show this page as **Code security** or **Code security and analysis**. Check that **Secret Protection** (or **Secret scanning**) shows as enabled and that **Push protection** is enabled. If either has an **Enable** button, select it.
+2. In the left sidebar, under **Security and quality**, select **Advanced Security**. Some accounts still show this page as **Code security** or **Code security and analysis**. Check that **Secret Protection** (or **Secret scanning**) shows as enabled and that **Push protection** is enabled. If either has an **Enable** button, select it.
 3. Scroll to **Custom patterns** and select **New pattern**.
    - If you can't see **Custom patterns**, your repository doesn't have Secret Protection. Move the lab to a trial organization as described in **Where and cost**, or follow the recorded demo.
 4. Fill in the form:

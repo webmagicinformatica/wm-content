@@ -44,7 +44,7 @@ Continue in your Codespace from **Lab: Build a CodeQL database in a Codespace**.
    - Select one result. The editor jumps to the line of code it points at.
    - For a path-problem alert, the panel also shows the data-flow steps from the source to the sink.
 
-   You do not upload these local results. The workflow uploads its own results later, so the alerts in the Security tab come from one place.
+   You do not upload these local results. The workflow uploads its own results later, so the alerts in the Security and quality tab come from one place.
 
 ## Read the custom query and its pack
 

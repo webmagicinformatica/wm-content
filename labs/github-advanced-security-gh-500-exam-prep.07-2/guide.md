@@ -52,7 +52,7 @@ gh auth status
    gh api "repos/$REPO/code-scanning/alerts/$ALERT" \
      --jq '{state, dismissed_reason, dismissed_comment, by: .dismissed_by.login}'
    ```
-5. Check it in the UI: go to **Security > Code scanning**, change the filter to `is:closed` and open the alert. It shows as **Dismissed**, and its timeline shows your username, the reason **Used in tests** and your comment. This record is what an auditor reads later.
+5. Check it in the UI: go to **Security and quality > Code scanning**, change the filter to `is:closed` and open the alert. It shows as **Dismissed**, and its timeline shows your username, the reason **Used in tests** and your comment. This record is what an auditor reads later.
 
 ## Part 2: Create a Free organization and fork the lab repository (web UI)
 
@@ -70,7 +70,7 @@ gh auth status
 
 ## Part 3: Read security overview for the organization (web UI)
 
-1. Go to your organization's page (`https://github.com/wmi-lab-your-username`) and select the **Security** tab.
+1. Go to your organization's page (`https://github.com/wmi-lab-your-username`) and select the **Security and quality** tab.
 2. In the left sidebar, open the **Coverage** view. It may be called **Security coverage**.
    - Find the forked repository.
    - Note which features show as enabled and which do not, for example Dependabot alerts, code scanning and secret scanning.
@@ -79,13 +79,13 @@ gh auth status
 4. To see coverage change, turn on one feature in the fork: open the fork's **Settings > Code security** (in some accounts, **Advanced Security**) and select **Enable** next to **Dependabot alerts**.
 5. Return to the organization's **Coverage** view and refresh. The fork should now show Dependabot alerts as enabled.
    - The view can take a few minutes to update.
-   - If a view is missing on a Free organization, read the same information on the fork's own **Security** tab. You can also follow the recorded demo.
+   - If a view is missing on a Free organization, read the same information on the fork's own **Security and quality** tab. You can also follow the recorded demo.
 
 **Check your work**
 
 You are done when both of these are true:
 
-- The alert you dismissed through the API shows as **Dismissed** in **Security > Code scanning**, with your reason and comment in its timeline.
+- The alert you dismissed through the API shows as **Dismissed** in **Security and quality > Code scanning**, with your reason and comment in its timeline.
 - Your organization's security overview shows coverage for the forked repository, including the feature you turned on.
 
 **Clean up**
