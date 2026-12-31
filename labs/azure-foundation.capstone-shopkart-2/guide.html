@@ -151,7 +151,7 @@ EOF
 </code></pre>
 <pre><code class="language-bash">cat &gt; requirements.txt &lt;&lt;'EOF'
 flask==3.1.3
-gunicorn==23.0.0
+gunicorn==27.0.1
 azure-identity==1.27.1
 azure-storage-blob==12.31.1
 EOF
@@ -168,7 +168,9 @@ az webapp create -g rg-azlab-capstone -p plan-shopkart -n $APP --runtime "PYTHON
 </code></pre>
 <p>The last line is the app's address. <code>--assign-identity</code> attaches <code>id-shopkart-web</code>, the identity that holds part 1's roles. If the plan fails with a quota message (some trial subscriptions have no Basic quota in a region), run the plan command again with <code>-l southindia</code> (the app follows its plan; storage and Key Vault stay where they are) or with <code>--sku F1</code> (the free plan runs the shop the same way, but part 3's scale-out check is skipped), then the <code>az webapp create</code> line again. If the web app name is taken, add a letter to <code>APP</code> and run <code>az webapp create</code> again; later steps find the app by its group, so the new name just works.</p>
 <h2>3. Settings: the secret, the storage address, the start command</h2>
-<pre><code class="language-bash">CID=$(az identity show -g rg-azlab-capstone -n id-shopkart-web --query clientId -o tsv)
+<pre><code class="language-bash">SA=shopkartimg$TAG; KV=kv-shopkart-$TAG; APP=$(az webapp list -g rg-azlab-capstone --query "[0].name" -o tsv)
+ID=$(az identity show -g rg-azlab-capstone -n id-shopkart-web --query id -o tsv)
+CID=$(az identity show -g rg-azlab-capstone -n id-shopkart-web --query clientId -o tsv)
 SECRET=$(az keyvault secret show --vault-name $KV -n order-signing-key --query id -o tsv | sed 's|/[^/]*$||')
 az webapp update -g rg-azlab-capstone -n $APP --set keyVaultReferenceIdentity=$ID -o none
 az webapp update -g rg-azlab-capstone -n $APP --https-only true -o none
@@ -190,7 +192,7 @@ az webapp deploy -g rg-azlab-capstone -n $APP --src-path ~/shopkart.zip --type z
 <pre><code class="language-bash">az rest --method get --query properties.status -o tsv --url \
   "https://management.azure.com$(az webapp show -g rg-azlab-capstone -n $APP --query id -o tsv)/config/configreferences/appsettings/ORDER_SIGNING_KEY?api-version=2022-03-01"
 </code></pre>
-<p><strong>What you should see:</strong> <code>Resolved</code>. If it says <em>AccessToKeyVaultDenied</em> or the portal shows a red cross, a role from part 1 has not reached Azure yet: wait a few minutes, then run <code>az webapp restart -g rg-azlab-capstone -n $APP</code> and check again.</p>
+<p><strong>What you should see:</strong> <code>Resolved</code>. If it shows anything else (<em>Initialized</em> can show for a moment; <em>AccessToKeyVaultDenied</em> means the role) or the portal shows a red cross, a role from part 1 has not reached Azure yet: wait a few minutes, then run <code>az webapp restart -g rg-azlab-capstone -n $APP</code> and check again.</p>
 <h2>5. Shop on it</h2>
 <pre><code class="language-bash">SA=shopkartimg$TAG; KV=kv-shopkart-$TAG; APP=$(az webapp list -g rg-azlab-capstone --query "[0].name" -o tsv)
 URL=https://$(az webapp show -g rg-azlab-capstone -n $APP --query defaultHostName -o tsv)
@@ -228,14 +230,15 @@ wait
 <p><strong>Storage stays private.</strong></p>
 <pre><code class="language-bash">curl -s -o /dev/null -w "%{http_code}\n" https://$SA.blob.core.windows.net/product-images/mug.svg
 </code></pre>
-<p><code>409</code> (<em>PublicAccessNotPermitted</em>): nobody reaches the pictures directly; only the app's identity can read them. In production you would also add a private endpoint and close the account's public network path.</p>
+<p><code>409</code> (<em>PublicAccessNotPermitted</em>; a browser or newer client may show <code>401</code> or <code>403</code> instead): nobody reaches the pictures directly; only the app's identity can read them. In production you would also add a private endpoint and close the account's public network path.</p>
 <h2>8. Check your work</h2>
 <pre><code class="language-bash">curl -s $URL/healthz | grep -q '"status":"ok"' &amp;&amp; echo "ShopKart is up at $URL"
 </code></pre>
 <p><strong>What you should see:</strong> <em>ShopKart is up at https://app-shopkart-...azurewebsites.net</em>; the page works in your browser; at least three blobs in <code>orders</code>; and <code>receipt_valid: true</code> for your order.</p>
 <h2>9. Clean up</h2>
-<p>Keep everything for part 3. The B1 plan bills about ₹1.7 an hour while it exists, even with no visitors, so do part 3 today. If you have to stop for longer, delete only the app and its plan (part 1's resources stay and cost paise), and run this lab again from step 2 when you are back:</p>
+<p>Keep everything for part 3. The B1 plan bills about ₹1.7 an hour while it exists, even with no visitors, so do part 3 today. If you have to stop for longer, delete only the app and its plan (part 1's resources stay and cost paise), and when you are back run this lab again from step 2, or from step 1 if <code>ls ~/shopkart.zip</code> finds nothing (Cloud Shell without storage forgets your files):</p>
 <pre><code class="language-bash">SA=shopkartimg$TAG; KV=kv-shopkart-$TAG; APP=$(az webapp list -g rg-azlab-capstone --query "[0].name" -o tsv)
 az webapp delete -g rg-azlab-capstone -n $APP
-az appservice plan delete -g rg-azlab-capstone -n plan-shopkart --yes
+az appservice plan list -g rg-azlab-capstone --query "[].name" -o tsv
 </code></pre>
+<p><strong>What you should see:</strong> nothing listed: deleting the last app in a plan deletes the plan too. If <code>plan-shopkart</code> is still listed, run <code>az appservice plan delete -g rg-azlab-capstone -n plan-shopkart --yes</code>.</p>

@@ -11,7 +11,7 @@ You dismiss one code scanning alert through the REST API with a reason and a com
 - **Cost:** nothing, if you stay within free allowances.
   - A Free organization costs nothing, and you can create one without a paid plan.
   - A running Codespace uses your free monthly allowance, so stop it when you finish.
-  - Some security overview views may need a GitHub Advanced Security licence. If a view is missing in your Free organization, use a 30-day GitHub Enterprise Cloud trial or follow the recorded demo for that step.
+  - The GitHub docs list security overview for Team organizations that buy GitHub Secret Protection or GitHub Code Security, and for Enterprise accounts. Your Free organization may not show it. If it is missing, use a 30-day GitHub Enterprise Cloud trial or follow the recorded demo for Part 3.
 
 **Before you start**
 
@@ -76,7 +76,7 @@ gh auth status
    - Note which features show as enabled and which do not, for example Dependabot alerts, code scanning and secret scanning.
    - Gaps here are expected, because the fork has no settings of its own yet.
 3. Open the **Risk** view. It may be called **Security risk**. It shows open alerts by feature and severity for each repository. The fork probably shows few or no alerts, because alerts are not copied when you fork.
-4. To see coverage change, turn on one feature in the fork: open the fork's **Settings > Code security** (in some accounts, **Advanced Security**) and select **Enable** next to **Dependabot alerts**.
+4. To see coverage change, turn on one feature in the fork: open the fork's **Settings > Advanced Security** (on some accounts **Code security**) and select **Enable** next to **Dependabot alerts**.
 5. Return to the organization's **Coverage** view and refresh. The fork should now show Dependabot alerts as enabled.
    - The view can take a few minutes to update.
    - If a view is missing on a Free organization, read the same information on the fork's own **Security and quality** tab. You can also follow the recorded demo.
@@ -86,7 +86,7 @@ gh auth status
 You are done when both of these are true:
 
 - The alert you dismissed through the API shows as **Dismissed** in **Security and quality > Code scanning**, with your reason and comment in its timeline.
-- Your organization's security overview shows coverage for the forked repository, including the feature you turned on.
+- Your organization's security overview shows coverage for the forked repository, including the feature you turned on. If your organization has no security overview, the fork's own settings page shows that feature as enabled.
 
 **Clean up**
 
