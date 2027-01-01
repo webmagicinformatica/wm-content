@@ -188,7 +188,7 @@ az webapp log config -g rg-azlab-capstone -n $APP --docker-container-logging fil
 az webapp deploy -g rg-azlab-capstone -n $APP --src-path ~/shopkart.zip --type zip
 </code></pre>
 <p>The first line sets the names again, in case Cloud Shell restarted (it does after 20 idle minutes). The deploy takes 2 to 4 minutes: App Service unpacks the zip, installs the packages, then starts the app. <strong>What you should see:</strong> the command finishes without an error, reporting that the deployment succeeded.</p>
-<p>In the portal, open <strong>App Services</strong> &gt; <code>app-shopkart-&lt;tag&gt;</code> and look at <strong>Settings</strong> &gt; <strong>Identity</strong> &gt; <strong>User assigned</strong> (<code>id-shopkart-web</code>), <strong>Settings</strong> &gt; <strong>Environment variables</strong> (<code>ORDER_SIGNING_KEY</code>, source <em>Key vault Reference</em>, with a green tick) and <strong>Deployment</strong> &gt; <strong>Deployment Center</strong> &gt; <strong>Logs</strong> (your deployment, succeeded). The same check in Cloud Shell:</p>
+<p>In the portal, open <strong>App Services</strong> &gt; <code>app-shopkart-&lt;tag&gt;</code> and look at <strong>Settings</strong> &gt; <strong>Identity</strong> &gt; <strong>User assigned</strong> (<code>id-shopkart-web</code>), <strong>Settings</strong> &gt; <strong>Environment variables</strong> (<code>ORDER_SIGNING_KEY</code>, source <strong>Key vault</strong> with a green tick; <code>WEBSITE_HTTPLOGGING_RETENTION_DAYS</code> is there too, added by the log setting) and <strong>Deployment</strong> &gt; <strong>Deployment Center</strong> &gt; <strong>Logs</strong> (your deployment, succeeded). The same check in Cloud Shell:</p>
 <pre><code class="language-bash">az rest --method get --query properties.status -o tsv --url \
   "https://management.azure.com$(az webapp show -g rg-azlab-capstone -n $APP --query id -o tsv)/config/configreferences/appsettings/ORDER_SIGNING_KEY?api-version=2022-03-01"
 </code></pre>
@@ -213,7 +213,7 @@ curl -s $URL/api/orders/$OID; echo
 <p><strong>Storage: the orders are blobs.</strong></p>
 <pre><code class="language-bash">az storage blob list --account-name $SA --auth-mode login -c orders --query "[].name" -o tsv
 NEWEST=$(az storage blob list --account-name $SA --auth-mode login -c orders --query "sort_by(@, &amp;properties.lastModified)[-1].name" -o tsv)
-az storage blob download --account-name $SA --auth-mode login -c orders -n $NEWEST -f /dev/stdout -o none
+az storage blob download --account-name $SA --auth-mode login -c orders -n $NEWEST -f ~/order.json -o none &amp;&amp; cat ~/order.json; echo
 </code></pre>
 <p>Two order files, the browser one and the curl one, then the newest order's full JSON (the curl one). In the portal the same files are in the storage account under <strong>Containers</strong> &gt; <code>orders</code>.</p>
 <p><strong>Logs: every request reached the app.</strong> Stream the log for 40 seconds and send two requests while it runs:</p>
@@ -222,7 +222,7 @@ sleep 15; curl -s $URL/api/products &gt; /dev/null
 curl -s -X POST $URL/api/orders -H "Content-Type: application/json" -d '{"items":[{"id":"cap","qty":1}]}'; echo
 wait
 </code></pre>
-<p>Lines like <code>"GET /api/products HTTP/1.1" 200</code>, <code>"POST /api/orders HTTP/1.1" 201</code> and <code>order &lt;id&gt; saved to orders/&lt;id&gt;.json, total 449</code>. The portal shows the same under <strong>Monitoring</strong> &gt; <strong>Log stream</strong>.</p>
+<p>Lines like <code>"GET /api/products HTTP/1.1" 200</code>, <code>"POST /api/orders HTTP/1.1" 201</code> and <code>order &lt;id&gt; saved to orders/&lt;id&gt;.json, total 449</code>. The portal shows the same under <strong>Monitoring</strong> &gt; <strong>Log stream</strong>, in a table (Timestamp, Type, Level, Container, Message) when <strong>Try our preview experience</strong> is on.</p>
 <p><strong>Key Vault: the app's setting is a reference, not the secret.</strong></p>
 <pre><code class="language-bash">az webapp config appsettings list -g rg-azlab-capstone -n $APP --query "[?name=='ORDER_SIGNING_KEY'].value" -o tsv
 </code></pre>

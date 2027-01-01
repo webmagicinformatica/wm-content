@@ -8,7 +8,7 @@
 | project name, type, location, env = tostring(tags.env)
 </code></pre>
 <pre><code class="language-bash">PID=$(az identity show -g rg-azlab-capstone -n id-shopkart-web --query principalId -o tsv)
-az role assignment list --assignee $PID --all --query "[].{role:roleDefinitionName, scope:scope}" -o table
+az role assignment list --assignee $PID --all --query "[].[roleDefinitionName, scope]" -o tsv | awk -F'\t' '{n=split($2,s,"/"); print $1"  -&gt;  "s[n-1]"/"s[n]}'
 </code></pre>
 <p><strong>What you should see:</strong> every ShopKart resource (the storage account, the key vault, the identity, the App Service plan and the web app), all in Central India (the plan and the app in South India if you used that fallback) with env dev; then exactly three roles for the identity: reader on <code>product-images</code>, contributor on <code>orders</code> and secrets user on <code>order-signing-key</code>.</p>
 <h2>2. A live check on two instances</h2>
@@ -22,7 +22,7 @@ echo "export URL=$URL" &gt;&gt; ~/.bashrc; echo $URL
 sleep 60
 for i in 1 2 3 4 5 6 7 8; do curl -s -m 30 $URL/healthz | python3 -c "import json,sys; print(json.load(sys.stdin).get('instance','?'))" 2&gt;/dev/null || echo starting; done
 </code></pre>
-<p><strong>What you should see:</strong> <code>2</code>, then two different instance ids among the eight answers (if you see only one, or <code>starting</code>, the new instance is still starting: run the loop again). Now open the address in your browser and place one order. Either instance can answer, and both read the catalogue and write orders in the same Blob containers: that is why ShopKart keeps nothing on its own machine, and why it can scale out at all. Then go back to one instance:</p>
+<p><strong>What you should see:</strong> <code>2</code>, then two different instance ids among the eight answers (if you see only one, or <code>starting</code>, the new instance is still starting, which can take a few minutes: run the loop again; adding <code>| sort | uniq -c</code> after <code>done</code> counts the answers per instance). Now open the address in your browser and place one order. Either instance can answer, and both read the catalogue and write orders in the same Blob containers: that is why ShopKart keeps nothing on its own machine, and why it can scale out at all. Then go back to one instance:</p>
 <pre><code class="language-bash">az appservice plan update -g rg-azlab-capstone -n plan-shopkart --number-of-workers 1 --query sku.capacity
 </code></pre>
 <h2>3. Design review: three ways and five pillars</h2>
