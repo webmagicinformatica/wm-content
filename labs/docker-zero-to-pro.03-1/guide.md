@@ -41,7 +41,7 @@
    EOF
    ```
 
-2. List its dependencies with exact versions, so every build installs the same ones:
+2. List the two packages it needs with exact versions, so every build installs the same FastAPI and uvicorn:
 
    ```bash
    cat > requirements.txt <<'EOF'

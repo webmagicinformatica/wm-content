@@ -30,7 +30,7 @@
    {
     "id": "plan1",
     "scene": "plan",
-    "text": "You push to your own registry, then pull by tag and by digest. Next you log in to GitHub's registry with a token that expires, and push there."
+    "text": "You push to your own registry, then pull by digest. Next you log in to GitHub's registry with a token that expires, and push there."
    },
    {
     "id": "plan2",
@@ -62,8 +62,8 @@
    {
     "id": "digest1",
     "scene": "digest",
-    "text": "Now ask the registry for the digest and save it. Remove the local name, then pull with an at sign and the digest instead of a tag.",
-    "cap": "Now ask the registry for the digest and save it. Remove the local name, then pull with @ and the digest instead of a tag."
+    "text": "Now ask the registry for the digest and save it. Remove both local names, then pull with an at sign and the digest instead of a tag.",
+    "cap": "Now ask the registry for the digest and save it. Remove both local names, then pull with @ and the digest instead of a tag."
    },
    {
     "id": "digest2",
@@ -83,7 +83,7 @@
    {
     "id": "token2",
     "scene": "token",
-    "text": "Generate a classic token, give it a note, and let it expire after seven days. Tick only the write packages scope."
+    "text": "Generate a classic token, give it a note, and let it expire after seven days. Tick the write packages scope, and GitHub ticks read packages for you."
    },
    {
     "id": "token3",
@@ -108,7 +108,7 @@
    {
     "id": "push2",
     "scene": "push",
-    "text": "Compare the digest with the one you saved earlier. They're identical, because a digest depends only on the content, not on the registry."
+    "text": "Read the digest back, and compare it with the one you saved earlier. They should be identical, because a digest depends only on the content, not on the registry."
    },
    {
     "id": "package1",
@@ -118,7 +118,8 @@
    {
     "id": "clean11",
     "scene": "clean1",
-    "text": "Now the real test. Remove the image with every name it has. The list shows no trace of it."
+    "text": "Now the real test. Look up the image's ID, and remove the image with every name it has. The list shows no trace of it.",
+    "say": "Now the real test. Look up the image's I D, and remove the image with every name it has. The list shows no trace of it."
    },
    {
     "id": "clean12",
@@ -201,7 +202,7 @@
     "title": "The plan",
     "items": [
      "Push to a registry **you** run",
-     "Pull by **tag**, then by **digest**",
+     "Save the **digest**, then pull by it",
      "Log in to **ghcr.io** with a short-lived token",
      "Delete every local copy and run it from there"
     ],
@@ -213,7 +214,7 @@
      },
      {
       "line": "plan1",
-      "keyword": "tag",
+      "keyword": "digest",
       "action": "show"
      },
      {
@@ -305,7 +306,7 @@
       "action": "show"
      }
     ],
-    "code": "$ DIGEST=$(docker buildx imagetools inspect localhost:5000/shop-api:0.3 --format '{{.Manifest.Digest}}')\n$ echo \"$DIGEST\" | tee local-digest.txt\nsha256:...\n$ docker rmi localhost:5000/shop-api:0.3\n$ docker pull \"localhost:5000/shop-api@$DIGEST\"\n$ docker images --digests localhost:5000/shop-api\n... <none> ... sha256:..."
+    "code": "$ DIGEST=$(docker buildx imagetools inspect localhost:5000/shop-api:0.3 --format '{{.Manifest.Digest}}')\n$ echo \"$DIGEST\" | tee local-digest.txt\nsha256:...\n$ docker rmi localhost:5000/shop-api:0.3 localhost:5000/shop-api:0.3.0\n$ docker pull \"localhost:5000/shop-api@$DIGEST\"\n$ docker images --digests localhost:5000/shop-api\n... <none> ... sha256:..."
    },
    {
     "id": "runlocal",
@@ -396,7 +397,7 @@
       "action": "show"
      }
     ],
-    "code": "$ read -s CR_TOKEN\n$ OWNER=$(echo \"$GITHUB_USER\" | tr '[:upper:]' '[:lower:]')\n$ echo \"$CR_TOKEN\" | docker login ghcr.io -u \"$GITHUB_USER\" --password-stdin\nLogin Succeeded"
+    "code": "$ read -s CR_TOKEN\n$ OWNER=$(echo \"$GITHUB_USER\" | tr '[:upper:]' '[:lower:]')\n$ echo \"$CR_TOKEN\" | docker login ghcr.io -u \"$GITHUB_USER\" --password-stdin\n...\nLogin Succeeded"
    },
    {
     "id": "push",
@@ -427,9 +428,19 @@
       "line": "push1",
       "keyword": "second",
       "action": "show"
+     },
+     {
+      "line": "push2",
+      "keyword": "Read",
+      "action": "show"
+     },
+     {
+      "line": "push2",
+      "keyword": "compare",
+      "action": "show"
      }
     ],
-    "code": "$ SHA=$(git rev-parse --short HEAD)\n$ docker tag shop-api:0.3 \"ghcr.io/$OWNER/shop-api:0.3.0\"\n$ docker tag shop-api:0.3 \"ghcr.io/$OWNER/shop-api:sha-$SHA\"\n$ docker push \"ghcr.io/$OWNER/shop-api:0.3.0\"\n$ docker push \"ghcr.io/$OWNER/shop-api:sha-$SHA\""
+    "code": "$ SHA=$(git rev-parse --short HEAD)\n$ docker tag shop-api:0.3 \"ghcr.io/$OWNER/shop-api:0.3.0\"\n$ docker tag shop-api:0.3 \"ghcr.io/$OWNER/shop-api:sha-$SHA\"\n$ docker push \"ghcr.io/$OWNER/shop-api:0.3.0\"\n$ docker push \"ghcr.io/$OWNER/shop-api:sha-$SHA\"\n$ GHCR_DIGEST=$(docker buildx imagetools inspect \"ghcr.io/$OWNER/shop-api:0.3.0\" --format '{{.Manifest.Digest}}')\n$ echo \"$GHCR_DIGEST\"; cat local-digest.txt"
    },
    {
     "id": "package",
@@ -465,7 +476,12 @@
     "cues": [
      {
       "line": "clean11",
-      "keyword": "Remove",
+      "keyword": "Look",
+      "action": "show"
+     },
+     {
+      "line": "clean11",
+      "keyword": "remove",
       "action": "show"
      },
      {
@@ -484,7 +500,7 @@
       "action": "show"
      }
     ],
-    "code": "$ docker rmi -f \"$IMAGE_ID\"\n$ docker images | grep shop-api\n$ docker run -d --name api -p 8000:8000 \"ghcr.io/$OWNER/shop-api@$GHCR_DIGEST\"\n$ sleep 5; curl -s localhost:8000/products"
+    "code": "$ IMAGE_ID=$(docker image inspect --format '{{.Id}}' shop-api:0.3)\n$ docker rmi -f \"$IMAGE_ID\"\n$ docker images | grep shop-api\n$ docker run -d --name api -p 8000:8000 \"ghcr.io/$OWNER/shop-api@$GHCR_DIGEST\"\n$ sleep 5; curl -s localhost:8000/products"
    },
    {
     "id": "clean2",

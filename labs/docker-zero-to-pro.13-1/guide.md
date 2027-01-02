@@ -404,7 +404,7 @@ Only `web` publishes a port. The database password exists in one file, passed to
    EOF
    ```
 
-6. `web/Dockerfile`. The first stage writes `version.json` with the build version; the second starts from the official nginx image, applies the latest Alpine security fixes, lets nginx run without root (pid file in `/tmp`, no `user` line), and switches to the `nginx` user, which listens on port 8080 because ports below 1024 need a capability:
+6. `web/Dockerfile`. The first stage writes `version.json` with the build version; the second starts from the official nginx image, applies the latest Alpine security fixes, lets nginx run without root (pid file in `/tmp`, no `user` line), and switches to the `nginx` user, which listens on port 8080 because ports below 1024 need a capability. The health check uses `127.0.0.1` because nginx listens on IPv4 only here, and `localhost` can mean the IPv6 address first:
 
    ```bash
    cat > web/Dockerfile <<'EOF'

@@ -112,7 +112,7 @@ docker compose ps
    ```
 
    The first list has `web`, `api`, `db` and `cache` only: `adminer` is skipped. After `--profile debug`, it is listed with `0.0.0.0:8081->8080/tcp`.
-6. In the **Ports** tab, open port **8081** in the browser. On the Adminer login page choose **System: PostgreSQL**, **Server:** `db`, **Username:** `shop`, **Password:** `example`, **Database:** `shop`, and select **Login**. You see the `products` table. The admin UI found the database by its service name, exactly like the API.
+6. In the **Ports** tab, open port **8080** once, because the API creates the `products` table on the first request for products. Then open port **8081** in the browser. On the Adminer login page choose **System: PostgreSQL**, **Server:** `db`, **Username:** `shop`, **Password:** `example`, **Database:** `shop`, and select **Login**. You see the `products` table. The admin UI found the database by its service name, exactly like the API.
 7. Stop the admin UI again:
 
    ```bash

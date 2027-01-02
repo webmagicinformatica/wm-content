@@ -10,7 +10,7 @@
    {
     "id": "intro1",
     "scene": "intro",
-    "text": "The API is slow, and every few minutes it dies. Nobody changed anything, of course. In this lab you find out why, using only what Docker gives you."
+    "text": "The API is slow, and every few minutes it dies. Nobody changed anything, of course. In this lab you find out why, using Docker's own tools and one small helper container."
    },
    {
     "id": "intro2",
@@ -65,7 +65,7 @@
    {
     "id": "leak1",
     "scene": "leak",
-    "text": "Next, the crashes. In the second terminal, listen to the engine's events for this container. Then send forty requests, one after another."
+    "text": "Next, the crashes. In the second terminal, stop the live view with Control C, and listen to the engine's events for this container. Then send forty requests, one after another."
    },
    {
     "id": "leak2",
@@ -81,7 +81,7 @@
    {
     "id": "dns1",
     "scene": "dns",
-    "text": "Start the API again, and ask it about its cache. Not reachable, name or service not known. So is the network broken, or the name?"
+    "text": "Start the API again, wait until it answers, and ask it about its cache. Not reachable, name or service not known. So is the network broken, or the name?"
    },
    {
     "id": "netshoot1",
@@ -263,7 +263,7 @@
       "action": "show"
      }
     ],
-    "code": "$ docker events --filter container=debug-lab-api-1 --format '{{.Action}} exitCode={{.Actor.Attributes.exitCode}}'\noom exitCode=<no value>\ndie exitCode=137\n$ for i in $(seq 1 40); do curl -s -o /dev/null -w \"%{http_code} \" localhost:8000/report; done; echo\n200 200 200 ... 000 000 ...\n$ docker inspect -f 'status={{.State.Status}} oomkilled={{.State.OOMKilled}} exit={{.State.ExitCode}}' debug-lab-api-1\nstatus=exited oomkilled=true exit=137"
+    "code": "$ docker events --filter container=debug-lab-api-1 --format '{{.Action}} exitCode={{.Actor.Attributes.exitCode}}'\n$ for i in $(seq 1 40); do curl -s -o /dev/null -w \"%{http_code} \" localhost:8000/report; done; echo\n200 200 200 ... 000 000 ...\n(second terminal)\noom exitCode=<no value>\ndie exitCode=137\n$ docker inspect -f 'status={{.State.Status}} oomkilled={{.State.OOMKilled}} exit={{.State.ExitCode}}' debug-lab-api-1\nstatus=exited oomkilled=true exit=137"
    },
    {
     "id": "dns",
@@ -277,11 +277,16 @@
      },
      {
       "line": "dns1",
+      "keyword": "wait",
+      "action": "show"
+     },
+     {
+      "line": "dns1",
       "keyword": "ask",
       "action": "show"
      }
     ],
-    "code": "$ docker compose up -d\n$ curl -s localhost:8000/cache-check; echo\n{\"cache\":\"cahce\",\"reachable\":false,\"error\":\"[Errno -2] Name or service not known\"}"
+    "code": "$ docker compose up -d\n$ until curl -sf localhost:8000/health >/dev/null; do sleep 1; done\n$ curl -s localhost:8000/cache-check; echo\n{\"cache\":\"cahce\",\"reachable\":false,\"error\":\"[Errno -2] Name or service not known\"}"
    },
    {
     "id": "netshoot",
@@ -314,7 +319,7 @@
       "action": "show"
      }
     ],
-    "code": "$ docker run --rm -it --network container:debug-lab-api-1 nicolaka/netshoot\n$ grep nameserver /etc/resolv.conf\nnameserver 127.0.0.11\n$ dig cahce | grep status\n$ dig +short cache\n$ nc -zv -w 2 cache 6379\nConnection to cache ... 6379 port [tcp/redis] succeeded!"
+    "code": "$ docker run --rm -it --network container:debug-lab-api-1 nicolaka/netshoot\n$ grep nameserver /etc/resolv.conf\nnameserver 127.0.0.11\n$ dig cahce | grep status\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: ...\n$ dig +short cache\n172.19.0.2\n$ nc -zv -w 2 cache 6379\nConnection to cache ... 6379 port [tcp/redis] succeeded!"
    },
    {
     "id": "fixcode",
@@ -338,13 +343,18 @@
      }
     ],
     "language": "yaml",
-    "code": "environment:\n  CACHE_HOST: cache\nrestart: unless-stopped\n\nlimits:\n  cpus: \"1.0\"\n  memory: 256M\n  pids: 100\n\nlogging:\n  driver: json-file\n  options:\n    max-size: \"10m\"\n    max-file: \"3\""
+    "code": "environment:\n  CACHE_HOST: cache\nrestart: unless-stopped\n\ndeploy:\n  resources:\n    limits:\n      cpus: \"1.0\"\n      memory: 256M\n      pids: 100\n\nlogging:\n  driver: json-file\n  options:\n    max-size: \"10m\"\n    max-file: \"3\""
    },
    {
     "id": "prove",
     "template": "terminal",
     "title": "Prove it under load",
     "cues": [
+     {
+      "line": "prove1",
+      "keyword": "Rebuild",
+      "action": "show"
+     },
      {
       "line": "prove1",
       "keyword": "cache",
@@ -361,7 +371,7 @@
       "action": "show"
      }
     ],
-    "code": "$ sleep 2 && curl -s localhost:8000/cache-check; echo\n{\"cache\":\"cache\",\"reachable\":true}\n$ for round in 1 2; do ... docker stats --no-stream --format '{{.Name}}  CPU {{.CPUPerc}}  MEM {{.MemUsage}}' debug-lab-api-1 ... done\ndebug-lab-api-1 CPU ... MEM ...MiB / 256MiB\ndebug-lab-api-1 CPU ... MEM ...MiB / 256MiB\n$ docker inspect -f 'status={{.State.Status}} restarts={{.RestartCount}} logs={{.HostConfig.LogConfig.Config}}' debug-lab-api-1\nstatus=running restarts=0 logs=map[max-file:3 max-size:10m]"
+    "code": "$ docker compose up -d --build\n...\n$ sleep 2 && curl -s localhost:8000/cache-check; echo\n{\"cache\":\"cache\",\"reachable\":true}\n$ for round in 1 2; do ... docker stats --no-stream --format '{{.Name}}  CPU {{.CPUPerc}}  MEM {{.MemUsage}}' debug-lab-api-1 ... done\ndebug-lab-api-1  CPU 0.14%  MEM 33.8MiB / 256MiB\ndebug-lab-api-1  CPU 0.14%  MEM 33.45MiB / 256MiB\n$ docker inspect -f 'status={{.State.Status}} restarts={{.RestartCount}} logs={{.HostConfig.LogConfig.Config}}' debug-lab-api-1\nstatus=running restarts=0 logs=map[max-file:3 max-size:10m]"
    },
    {
     "id": "clean",
