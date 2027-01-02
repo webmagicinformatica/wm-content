@@ -1,0 +1,453 @@
+{
+ "kind": "lab",
+ "lab_title": "Harden a Compose service and prove it",
+ "voice": "kokoro:am_fenrir",
+ "script": {
+  "id": "docker-lab-10-2",
+  "title": "Harden a Compose service and prove it",
+  "subtitle": "Take away what a container doesn't need, and prove it",
+  "lines": [
+   {
+    "id": "intro1",
+    "scene": "intro",
+    "text": "Suppose an attacker gets into your container. What can they do next? In this lab you take away almost everything, and check each protection from the inside."
+   },
+   {
+    "id": "intro2",
+    "scene": "intro",
+    "text": "You work in your docker lab Codespace, for about thirty-five minutes."
+   },
+   {
+    "id": "picture1",
+    "scene": "picture",
+    "text": "Think of it as layers. First, the app runs as an ordinary user, not as root."
+   },
+   {
+    "id": "picture2",
+    "scene": "picture",
+    "text": "Second, its files are read-only, so nothing can be changed or installed. Third, it loses its Linux capabilities, the small pieces of root's power."
+   },
+   {
+    "id": "picture3",
+    "scene": "picture",
+    "text": "And fourth, it can never gain new privileges. Each one is a single setting, and if one fails, the next still holds."
+   },
+   {
+    "id": "root1",
+    "scene": "root",
+    "text": "See the starting point first. Ask an official Python image who it runs as, and the answer is root. That's the default for most images, unless you change it."
+   },
+   {
+    "id": "dockerfile1",
+    "scene": "dockerfile",
+    "text": "In the Dockerfile, the files are copied while you're still root. So the app can read its own code, but can't change it."
+   },
+   {
+    "id": "dockerfile2",
+    "scene": "dockerfile",
+    "text": "Then create a user with no home folder and no login, and switch to it. Everything after that line runs as this user."
+   },
+   {
+    "id": "before1",
+    "scene": "before",
+    "text": "Start it with a plain Compose file. Now the user is app. That's better, but not finished."
+   },
+   {
+    "id": "before2",
+    "scene": "before",
+    "text": "Look at the process status. The second line is what the process could still gain, and it isn't zero. And the last line says that gaining privileges is allowed."
+   },
+   {
+    "id": "harden1",
+    "scene": "harden",
+    "text": "Here's the hardened version. The service is the same as before."
+   },
+   {
+    "id": "harden2",
+    "scene": "harden",
+    "text": "Read only locks the whole file system, and one small folder in memory stays open for temporary files. Without that, many programs fail to start."
+   },
+   {
+    "id": "harden3",
+    "scene": "harden",
+    "text": "Cap drop all removes every capability, and the last option stops any program from raising its rights.",
+    "cap": "cap_drop: ALL removes every capability, and the last option stops any program from raising its rights."
+   },
+   {
+    "id": "prove1",
+    "scene": "prove",
+    "text": "First, the API still answers. Security that breaks the app gets switched off again within a day."
+   },
+   {
+    "id": "prove2",
+    "scene": "prove",
+    "text": "Now try to write a file. Read-only file system. The temporary folder works, as planned."
+   },
+   {
+    "id": "prove3",
+    "scene": "prove",
+    "text": "And the process status shows zeros on every line, with no new privileges set to one. You didn't just set it, you proved it."
+   },
+   {
+    "id": "socket1",
+    "scene": "socket",
+    "text": "Now something you'll often see in tutorials. This dashboard container looks harmless. It has only the Docker client."
+   },
+   {
+    "id": "socket2",
+    "scene": "socket",
+    "text": "But it also gets the Docker socket, the door to the engine itself."
+   },
+   {
+    "id": "danger1",
+    "scene": "danger",
+    "text": "From inside it, you can list every container on the machine. You can start new ones."
+   },
+   {
+    "id": "danger2",
+    "scene": "danger",
+    "text": "You can even mount the whole disk of the host and read from it. This example is read-only, but nothing would have stopped it from writing."
+   },
+   {
+    "id": "danger3",
+    "scene": "danger",
+    "text": "So whoever controls the socket controls the host. Treat it like the root password, and don't mount it into an app."
+   },
+   {
+    "id": "remove1",
+    "scene": "remove",
+    "text": "Take the dashboard out of the Compose file, and apply it with remove orphans, which deletes containers that are no longer in the file. Compose ps lists only the API."
+   },
+   {
+    "id": "clean1",
+    "scene": "clean",
+    "text": "Commit the hardened files. Then take the service down and remove the two images."
+   },
+   {
+    "id": "check1",
+    "scene": "check",
+    "text": "You're done when the hardened API answers, writing fails outside the temporary folder, all the capabilities are zero, and your final file has no socket."
+   },
+   {
+    "id": "recap1",
+    "scene": "recap",
+    "text": "So, run as an ordinary user. Make the files read-only, drop all capabilities, and block new privileges."
+   },
+   {
+    "id": "recap2",
+    "scene": "recap",
+    "text": "And remember that the Docker socket is as powerful as root on the host."
+   },
+   {
+    "id": "end1",
+    "scene": "end",
+    "text": "In the next lab, a service is slow and keeps crashing, and you find out why."
+   }
+  ]
+ },
+ "scene_plan": {
+  "scenes": [
+   {
+    "id": "intro",
+    "template": "title",
+    "title": "Harden a Compose service and prove it",
+    "items": [
+     "Take away what a container doesn't need, and prove it"
+    ],
+    "cues": []
+   },
+   {
+    "id": "picture",
+    "template": "diagram",
+    "title": "Four protections around one API",
+    "items": [
+     "Attacker inside api -> Ordinary user",
+     "Ordinary user -> Read-only files",
+     "Read-only files -> No capabilities",
+     "No capabilities -> No new privileges"
+    ],
+    "cues": [
+     {
+      "line": "picture1",
+      "keyword": "user",
+      "action": "show"
+     },
+     {
+      "line": "picture2",
+      "keyword": "read-only",
+      "action": "show"
+     },
+     {
+      "line": "picture2",
+      "keyword": "capabilities",
+      "action": "show"
+     },
+     {
+      "line": "picture3",
+      "keyword": "privileges",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "root",
+    "template": "terminal",
+    "title": "The default is root",
+    "cues": [
+     {
+      "line": "root1",
+      "keyword": "Ask",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker run --rm python:3.13-slim id\nuid=0(root) gid=0(root) groups=0(root)"
+   },
+   {
+    "id": "dockerfile",
+    "template": "code",
+    "title": "Add an ordinary user",
+    "cues": [
+     {
+      "line": "dockerfile1",
+      "keyword": "files",
+      "action": "show"
+     },
+     {
+      "line": "dockerfile2",
+      "keyword": "create",
+      "action": "show"
+     }
+    ],
+    "language": "dockerfile",
+    "code": "COPY app ./app\n\nRUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app\nUSER app"
+   },
+   {
+    "id": "before",
+    "template": "terminal",
+    "title": "What is still allowed",
+    "cues": [
+     {
+      "line": "before1",
+      "keyword": "user",
+      "action": "show"
+     },
+     {
+      "line": "before2",
+      "keyword": "process",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker compose exec api id\nuid=10001(app) gid=10001(app) groups=10001(app)\n$ docker compose exec api grep -E 'CapEff|CapBnd|NoNewPrivs' /proc/1/status\nCapEff:\t0000000000000000\nCapBnd:\t00000000a80425fb\nNoNewPrivs:\t0"
+   },
+   {
+    "id": "harden",
+    "template": "code",
+    "title": "Harden the service",
+    "cues": [
+     {
+      "line": "harden1",
+      "keyword": "service",
+      "action": "show"
+     },
+     {
+      "line": "harden2",
+      "keyword": "only",
+      "action": "show"
+     },
+     {
+      "line": "harden3",
+      "keyword": "drop",
+      "action": "show"
+     },
+     {
+      "line": "harden3",
+      "keyword": "option",
+      "action": "show"
+     }
+    ],
+    "language": "yaml",
+    "code": "services:\n  api:\n    build: .\n\n    read_only: true\n    tmpfs:\n      - /tmp\n\n    cap_drop:\n      - ALL\n\n    security_opt:\n      - no-new-privileges:true"
+   },
+   {
+    "id": "prove",
+    "template": "terminal",
+    "title": "Prove it from the inside",
+    "cues": [
+     {
+      "line": "prove1",
+      "keyword": "answers",
+      "action": "show"
+     },
+     {
+      "line": "prove2",
+      "keyword": "write",
+      "action": "show"
+     },
+     {
+      "line": "prove2",
+      "keyword": "temporary",
+      "action": "show"
+     },
+     {
+      "line": "prove3",
+      "keyword": "status",
+      "action": "show"
+     }
+    ],
+    "code": "$ until curl -sf localhost:8000/health; do sleep 1; done\n{\"status\":\"ok\"}\n$ docker compose exec api touch /hacked\ntouch: cannot touch '/hacked': Read-only file system\n$ docker compose exec api sh -c 'touch /tmp/ok && ls -l /tmp/ok'\n... /tmp/ok\n$ docker compose exec api grep -E 'Cap(Inh|Prm|Eff|Bnd|Amb)|NoNewPrivs' /proc/1/status\nCapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t0000000000000000\nCapAmb:\t0000000000000000\nNoNewPrivs:\t1"
+   },
+   {
+    "id": "socket",
+    "template": "code",
+    "title": "One setting that undoes it all",
+    "cues": [
+     {
+      "line": "socket1",
+      "keyword": "dashboard",
+      "action": "show"
+     },
+     {
+      "line": "socket2",
+      "keyword": "socket",
+      "action": "show"
+     }
+    ],
+    "language": "yaml",
+    "code": "  dashboard:\n    image: docker:cli\n    command: [\"sleep\", \"infinity\"]\n\n    volumes:\n      - /var/run/docker.sock:/var/run/docker.sock"
+   },
+   {
+    "id": "danger",
+    "template": "terminal",
+    "title": "What the socket allows",
+    "cues": [
+     {
+      "line": "danger1",
+      "keyword": "list",
+      "action": "show"
+     },
+     {
+      "line": "danger1",
+      "keyword": "start",
+      "action": "show"
+     },
+     {
+      "line": "danger2",
+      "keyword": "mount",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker compose exec dashboard docker ps --format '{{.Names}}'\nharden-lab-dashboard-1\nharden-lab-api-1\n$ docker compose exec dashboard docker run --rm alpine echo \"hello from a container the dashboard started\"\nhello from a container the dashboard started\n$ docker compose exec dashboard docker run --rm -v /:/host:ro alpine cat /host/etc/hostname"
+   },
+   {
+    "id": "remove",
+    "template": "terminal",
+    "title": "Remove it",
+    "cues": [
+     {
+      "line": "remove1",
+      "keyword": "apply",
+      "action": "show"
+     },
+     {
+      "line": "remove1",
+      "keyword": "ps",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker compose up -d --remove-orphans\n...\n$ docker compose ps"
+   },
+   {
+    "id": "clean",
+    "template": "terminal",
+    "title": "Commit and clean up",
+    "cues": [
+     {
+      "line": "clean1",
+      "keyword": "Commit",
+      "action": "show"
+     },
+     {
+      "line": "clean1",
+      "keyword": "down",
+      "action": "show"
+     },
+     {
+      "line": "clean1",
+      "keyword": "images",
+      "action": "show"
+     }
+    ],
+    "code": "$ git add . && git commit -m \"Lab 10: harden the API service\" && git push\n$ docker compose down\n$ docker image rm shop-api:hardened docker:cli"
+   },
+   {
+    "id": "check",
+    "template": "bullets",
+    "title": "You're done when",
+    "items": [
+     "The hardened API still **answers**",
+     "Writing a file **fails**, except in `/tmp`",
+     "Capabilities are all **zero**, `NoNewPrivs` is 1",
+     "No **socket** in the final file"
+    ],
+    "cues": [
+     {
+      "line": "check1",
+      "keyword": "answers",
+      "action": "show"
+     },
+     {
+      "line": "check1",
+      "keyword": "fails",
+      "action": "show"
+     },
+     {
+      "line": "check1",
+      "keyword": "zero",
+      "action": "show"
+     },
+     {
+      "line": "check1",
+      "keyword": "socket",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "recap",
+    "template": "recap",
+    "title": "Quick recap",
+    "items": [
+     "Run as an **ordinary user**",
+     "**read_only**, `cap_drop: ALL`, no new privileges",
+     "The Docker socket equals **root on the host**"
+    ],
+    "cues": [
+     {
+      "line": "recap1",
+      "keyword": "user",
+      "action": "show"
+     },
+     {
+      "line": "recap1",
+      "keyword": "read-only",
+      "action": "show"
+     },
+     {
+      "line": "recap2",
+      "keyword": "socket",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "end",
+    "template": "outro",
+    "title": "Lab complete",
+    "items": [
+     "Next: finding a slow container and a memory leak"
+    ],
+    "cues": []
+   }
+  ]
+ }
+}

@@ -1,0 +1,579 @@
+{
+ "kind": "lab",
+ "lab_title": "Container lifecycle and three broken containers to fix",
+ "voice": "kokoro:am_fenrir",
+ "script": {
+  "id": "docker-lab-02-1",
+  "title": "Container lifecycle and three broken containers to fix",
+  "subtitle": "Exit codes, a crash loop, a wrong port and an out-of-memory kill",
+  "lines": [
+   {
+    "id": "intro1",
+    "scene": "intro",
+    "text": "A container has stopped and nobody knows why. In this lab you learn to read the clues, then repair three broken containers."
+   },
+   {
+    "id": "intro2",
+    "scene": "intro",
+    "text": "You work in your docker lab Codespace, and it takes about thirty-five minutes."
+   },
+   {
+    "id": "picture1",
+    "scene": "picture",
+    "text": "Here is the idea behind the whole lab. Docker run starts one main program, and the container lives exactly as long as that program."
+   },
+   {
+    "id": "picture2",
+    "scene": "picture",
+    "text": "If the program finishes well, the code is zero. If it's asked politely to stop, the code is one forty-three.",
+    "cap": "If the program finishes well, the code is 0. If it's asked politely to stop, the code is 143."
+   },
+   {
+    "id": "picture3",
+    "scene": "picture",
+    "text": "If it's killed, by you or by the system, the code is one thirty-seven. So the exit code is the first thing to check.",
+    "cap": "If it's killed, by you or by the system, the code is 137. So the exit code is the first thing to check."
+   },
+   {
+    "id": "plan1",
+    "scene": "plan",
+    "text": "First you record those codes from your own containers."
+   },
+   {
+    "id": "plan2",
+    "scene": "plan",
+    "text": "Then you fix three failures you'll meet in real work: a crash loop, a wrong port, and a container that runs out of memory."
+   },
+   {
+    "id": "codes1",
+    "scene": "codes",
+    "text": "Start with a program that succeeds straight away. Docker inspect reads the container's state: exited, zero."
+   },
+   {
+    "id": "codes2",
+    "scene": "codes",
+    "text": "Now a container that sleeps for ten minutes, and docker kill to end it. This time the code is one thirty-seven. That's one hundred and twenty-eight, plus nine, the number of the kill signal.",
+    "cap": "Now a container that sleeps for ten minutes, and docker kill to end it. This time the code is 137. That's 128, plus 9, the number of the kill signal."
+   },
+   {
+    "id": "stop1",
+    "scene": "stop",
+    "text": "Next, start a sleeper and time how long docker stop takes. About ten seconds, and the code is still one thirty-seven.",
+    "cap": "Next, start a sleeper and time how long docker stop takes. About ten seconds, and the code is still 137."
+   },
+   {
+    "id": "stop2",
+    "scene": "stop",
+    "text": "Docker asked politely with SIGTERM, but the main process in a container ignores that signal unless it has a handler for it. After ten seconds, Docker killed it.",
+    "say": "Docker asked politely with sig term, but the main process in a container ignores that signal unless it has a handler for it. After ten seconds, Docker killed it."
+   },
+   {
+    "id": "stop3",
+    "scene": "stop",
+    "text": "Run the same thing with dash dash init. Now a tiny init process comes first and passes the signal on. The stop is almost instant, and the code is one forty-three.",
+    "cap": "Run the same thing with --init. Now a tiny init process comes first and passes the signal on. The stop is almost instant, and the code is 143."
+   },
+   {
+    "id": "stop4",
+    "scene": "stop",
+    "text": "This matters in production. A container that never hears the signal can't finish its work before it goes."
+   },
+   {
+    "id": "loop1",
+    "scene": "loop",
+    "text": "The first broken container is started with restart always. A few seconds later, docker ps says restarting."
+   },
+   {
+    "id": "loop2",
+    "scene": "loop",
+    "text": "Inspect shows the restart count climbing, and a last exit code of one. The restart policy can't help here. It only repeats the failure."
+   },
+   {
+    "id": "loop3",
+    "scene": "loop",
+    "text": "The logs give you the cause in plain words: the greeting variable isn't set."
+   },
+   {
+    "id": "loopfix1",
+    "scene": "loopfix",
+    "text": "You can't add a variable to an existing container, so remove it and run it again, this time with dash e and a greeting. The logs now say hello, and the uptime keeps growing."
+   },
+   {
+    "id": "port1",
+    "scene": "port",
+    "text": "The second container is a web server. It's up, but curl says connection reset by peer."
+   },
+   {
+    "id": "port2",
+    "scene": "port",
+    "text": "So compare two things. Docker port shows where traffic is sent: port eighty eighty in the container. The image says nginx listens on port eighty. Nobody is home at eighty eighty.",
+    "cap": "So compare two things. Docker port shows where traffic is sent: port 8080 in the container. The image says nginx listens on port 80. Nobody is home at 8080."
+   },
+   {
+    "id": "portfix1",
+    "scene": "portfix",
+    "text": "Remove it, and publish to port eighty instead.",
+    "cap": "Remove it, and publish to port 80 instead."
+   },
+   {
+    "id": "portfix2",
+    "scene": "portfix",
+    "text": "In dash p, the right side must be the port the program listens on. Now curl prints two hundred.",
+    "cap": "In -p, the right side must be the port the program listens on. Now curl prints 200."
+   },
+   {
+    "id": "oom1",
+    "scene": "oom",
+    "text": "The third program needs about one hundred megabytes, and gets a limit of sixty-four."
+   },
+   {
+    "id": "oom2",
+    "scene": "oom",
+    "text": "Inspect shows one thirty-seven again. But this time, OOMKilled is true. That one word tells you the kernel ended it for using too much memory, and not a person with docker kill.",
+    "cap": "Inspect shows 137 again. But this time, OOMKilled is true. That one word tells you the kernel ended it for using too much memory, and not a person with docker kill."
+   },
+   {
+    "id": "oom3",
+    "scene": "oom",
+    "text": "The logs are empty, because the program died before it could print anything."
+   },
+   {
+    "id": "oomfix1",
+    "scene": "oomfix",
+    "text": "Run it with a limit that fits, two hundred and fifty-six megabytes. The logs say allocated one hundred megabytes, and docker stats shows how much is used next to the limit."
+   },
+   {
+    "id": "oomfix2",
+    "scene": "oomfix",
+    "text": "You could also run with no limit at all, but then one leaking container can take the whole machine down."
+   },
+   {
+    "id": "clean1",
+    "scene": "clean",
+    "text": "Docker system df shows what images, containers and volumes take up on disk."
+   },
+   {
+    "id": "clean2",
+    "scene": "clean",
+    "text": "Stop the three repaired containers, then prune removes everything that's stopped. That's safe in your own lab, but look twice on a shared machine. Docker ps is empty again. Then commit your notes."
+   },
+   {
+    "id": "check1",
+    "scene": "check",
+    "text": "You're done when the first container says hello, the second answers two hundred, the third reports its memory, and your exit codes are written down.",
+    "cap": "You're done when the first container says hello, the second answers 200, the third reports its memory, and your exit codes are written down."
+   },
+   {
+    "id": "recap1",
+    "scene": "recap",
+    "text": "So, read the exit code first, then the logs. A restart policy only repeats a failure."
+   },
+   {
+    "id": "recap2",
+    "scene": "recap",
+    "text": "The container side of a port must match what the program listens on. And OOMKilled tells a memory problem from a manual kill."
+   },
+   {
+    "id": "end1",
+    "scene": "end",
+    "text": "In the next lab, you stop using other people's images and build your own."
+   }
+  ]
+ },
+ "scene_plan": {
+  "scenes": [
+   {
+    "id": "intro",
+    "template": "title",
+    "title": "Container lifecycle and three broken containers to fix",
+    "items": [
+     "Exit codes, a crash loop, a wrong port and an out-of-memory kill"
+    ],
+    "cues": []
+   },
+   {
+    "id": "picture",
+    "template": "diagram",
+    "title": "How a container's life ends",
+    "items": [
+     "docker run -> Running",
+     "Running -> Exit 0: finished",
+     "Running -> Exit 143: SIGTERM",
+     "Running -> Exit 137: SIGKILL"
+    ],
+    "cues": [
+     {
+      "line": "picture1",
+      "keyword": "run",
+      "action": "show"
+     },
+     {
+      "line": "picture2",
+      "keyword": "zero",
+      "action": "show"
+     },
+     {
+      "line": "picture2",
+      "keyword": "forty-three",
+      "action": "show"
+     },
+     {
+      "line": "picture3",
+      "keyword": "thirty-seven",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "plan",
+    "template": "bullets",
+    "title": "The plan",
+    "items": [
+     "Record exit codes **0**, **137** and **143**",
+     "Fix a **crash loop**",
+     "Fix a **wrong port**",
+     "Fix an **out-of-memory** kill"
+    ],
+    "cues": [
+     {
+      "line": "plan1",
+      "keyword": "record",
+      "action": "show"
+     },
+     {
+      "line": "plan2",
+      "keyword": "loop",
+      "action": "show"
+     },
+     {
+      "line": "plan2",
+      "keyword": "port",
+      "action": "show"
+     },
+     {
+      "line": "plan2",
+      "keyword": "memory",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "codes",
+    "template": "terminal",
+    "title": "Exit codes 0 and 137",
+    "cues": [
+     {
+      "line": "codes1",
+      "keyword": "succeeds",
+      "action": "show"
+     },
+     {
+      "line": "codes1",
+      "keyword": "inspect",
+      "action": "show"
+     },
+     {
+      "line": "codes2",
+      "keyword": "sleeps",
+      "action": "show"
+     },
+     {
+      "line": "codes2",
+      "keyword": "kill",
+      "action": "show"
+     },
+     {
+      "line": "codes2",
+      "keyword": "time",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker run --name done-ok alpine:3.25 true\n$ docker inspect --format '{{.State.Status}} {{.State.ExitCode}}' done-ok\nexited 0\n$ docker run -d --name killed alpine:3.25 sleep 600\n$ docker kill killed\nkilled\n$ docker inspect --format '{{.State.Status}} {{.State.ExitCode}}' killed\nexited 137"
+   },
+   {
+    "id": "stop",
+    "template": "terminal",
+    "title": "Why docker stop can take ten seconds",
+    "cues": [
+     {
+      "line": "stop1",
+      "keyword": "start",
+      "action": "show"
+     },
+     {
+      "line": "stop1",
+      "keyword": "time",
+      "action": "show"
+     },
+     {
+      "line": "stop1",
+      "keyword": "still",
+      "action": "show"
+     },
+     {
+      "line": "stop3",
+      "keyword": "init",
+      "action": "show"
+     },
+     {
+      "line": "stop3",
+      "keyword": "stop",
+      "action": "show"
+     },
+     {
+      "line": "stop3",
+      "keyword": "code",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker run -d --name sleeper alpine:3.25 sh -c 'sleep 600'\n$ time docker stop sleeper\nsleeper\nreal\t0m10...\n$ docker inspect --format '{{.State.ExitCode}}' sleeper\n137\n$ docker run -d --init --name sleeper-init alpine:3.25 sh -c 'sleep 600'\n$ time docker stop sleeper-init\nsleeper-init\nreal\t0m0...\n$ docker inspect --format '{{.State.ExitCode}}' sleeper-init\n143"
+   },
+   {
+    "id": "loop",
+    "template": "terminal",
+    "title": "Broken container 1: a crash loop",
+    "cues": [
+     {
+      "line": "loop1",
+      "keyword": "ps",
+      "action": "show"
+     },
+     {
+      "line": "loop2",
+      "keyword": "Inspect",
+      "action": "show"
+     },
+     {
+      "line": "loop3",
+      "keyword": "logs",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker ps --filter name=broken1\n...   Restarting (1) ...\n$ docker inspect --format '{{.RestartCount}} restarts, policy {{.HostConfig.RestartPolicy.Name}}, last exit {{.State.ExitCode}}' broken1\n... restarts, policy always, last exit 1\n$ docker logs --tail 3 broken1\nERROR: GREETING is not set\nERROR: GREETING is not set\nERROR: GREETING is not set"
+   },
+   {
+    "id": "loopfix",
+    "template": "terminal",
+    "title": "Fix it: set the variable",
+    "cues": [
+     {
+      "line": "loopfix1",
+      "keyword": "remove",
+      "action": "show"
+     },
+     {
+      "line": "loopfix1",
+      "keyword": "run",
+      "action": "show"
+     },
+     {
+      "line": "loopfix1",
+      "keyword": "logs",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker rm -f broken1\nbroken1\n$ docker run -d --name broken1 --restart always -e GREETING=\"hello from broken1\" alpine:3.25 ...\n$ docker logs broken1\nhello from broken1"
+   },
+   {
+    "id": "port",
+    "template": "terminal",
+    "title": "Broken container 2: the wrong port",
+    "cues": [
+     {
+      "line": "port1",
+      "keyword": "server",
+      "action": "show"
+     },
+     {
+      "line": "port1",
+      "keyword": "curl",
+      "action": "show"
+     },
+     {
+      "line": "port2",
+      "keyword": "port",
+      "action": "show"
+     },
+     {
+      "line": "port2",
+      "keyword": "image",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker run -d --name broken2 -p 8081:8080 nginx:1.30\n$ curl -sS localhost:8081\ncurl: (56) Recv failure: Connection reset by peer\n$ docker port broken2\n8080/tcp -> 0.0.0.0:8081\n$ docker image inspect --format '{{json .Config.ExposedPorts}}' nginx:1.30\n{\"80/tcp\":{}}"
+   },
+   {
+    "id": "portfix",
+    "template": "terminal",
+    "title": "Fix it: publish to port 80",
+    "cues": [
+     {
+      "line": "portfix1",
+      "keyword": "publish",
+      "action": "show"
+     },
+     {
+      "line": "portfix2",
+      "keyword": "program",
+      "action": "show"
+     },
+     {
+      "line": "portfix2",
+      "keyword": "curl",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker rm -f broken2\nbroken2\n$ docker run -d --name broken2 -p 8081:80 nginx:1.30\n$ curl -s -o /dev/null -w '%{http_code}\\n' localhost:8081\n200"
+   },
+   {
+    "id": "oom",
+    "template": "terminal",
+    "title": "Broken container 3: out of memory",
+    "cues": [
+     {
+      "line": "oom1",
+      "keyword": "program",
+      "action": "show"
+     },
+     {
+      "line": "oom2",
+      "keyword": "Inspect",
+      "action": "show"
+     },
+     {
+      "line": "oom3",
+      "keyword": "logs",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker run -d --name broken3 --memory 64m python:3.13-slim ...\n$ docker inspect --format 'exit {{.State.ExitCode}}, OOMKilled {{.State.OOMKilled}}' broken3\nexit 137, OOMKilled true\n$ docker logs broken3"
+   },
+   {
+    "id": "oomfix",
+    "template": "terminal",
+    "title": "Fix it: a limit that fits",
+    "cues": [
+     {
+      "line": "oomfix1",
+      "keyword": "fits",
+      "action": "show"
+     },
+     {
+      "line": "oomfix1",
+      "keyword": "logs",
+      "action": "show"
+     },
+     {
+      "line": "oomfix1",
+      "keyword": "stats",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker run -d --name broken3 --memory 256m python:3.13-slim ...\n$ docker logs broken3\nallocated 100 MB\n$ docker stats --no-stream broken3"
+   },
+   {
+    "id": "clean",
+    "template": "terminal",
+    "title": "Clean up",
+    "cues": [
+     {
+      "line": "clean1",
+      "keyword": "df",
+      "action": "show"
+     },
+     {
+      "line": "clean2",
+      "keyword": "Stop",
+      "action": "show"
+     },
+     {
+      "line": "clean2",
+      "keyword": "prune",
+      "action": "show"
+     },
+     {
+      "line": "clean2",
+      "keyword": "ps",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker system df\n$ docker stop broken1 broken2 broken3\nbroken1\nbroken2\nbroken3\n$ docker container prune -f\nDeleted Containers:\n...\n$ docker ps -a\nCONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES"
+   },
+   {
+    "id": "check",
+    "template": "bullets",
+    "title": "You're done when",
+    "items": [
+     "`broken1` logs **hello from broken1**",
+     "`broken2` answers **200** on port 8081",
+     "`broken3` prints **allocated 100 MB**",
+     "`exit-codes.md` has codes 0, 137 and 143"
+    ],
+    "cues": [
+     {
+      "line": "check1",
+      "keyword": "hello",
+      "action": "show"
+     },
+     {
+      "line": "check1",
+      "keyword": "hundred",
+      "action": "show"
+     },
+     {
+      "line": "check1",
+      "keyword": "memory",
+      "action": "show"
+     },
+     {
+      "line": "check1",
+      "keyword": "down",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "recap",
+    "template": "recap",
+    "title": "Quick recap",
+    "items": [
+     "Exit code first, then the **logs**",
+     "A restart policy **repeats** a failure",
+     "`-p host:container` must match the listening port",
+     "**OOMKilled** separates a memory kill from a manual one"
+    ],
+    "cues": [
+     {
+      "line": "recap1",
+      "keyword": "logs",
+      "action": "show"
+     },
+     {
+      "line": "recap1",
+      "keyword": "repeats",
+      "action": "show"
+     },
+     {
+      "line": "recap2",
+      "keyword": "listens",
+      "action": "show"
+     },
+     {
+      "line": "recap2",
+      "keyword": "OOMKilled",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "end",
+    "template": "outro",
+    "title": "Lab complete",
+    "items": [
+     "Next: your first Dockerfile"
+    ],
+    "cues": []
+   }
+  ]
+ }
+}

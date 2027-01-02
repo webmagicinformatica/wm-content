@@ -1,0 +1,518 @@
+{
+ "kind": "lab",
+ "lab_title": "One image, three environments, and a leaked secret fixed",
+ "voice": "kokoro:am_fenrir",
+ "script": {
+  "id": "docker-lab-07-1",
+  "title": "One image, three environments, and a leaked secret fixed",
+  "subtitle": "Settings from outside the image, and secrets that stay secret",
+  "lines": [
+   {
+    "id": "intro1",
+    "scene": "intro",
+    "text": "A token was copied into an image, then deleted in the next step. Is it gone? In this lab you find it again, and fix the build so that it can't happen."
+   },
+   {
+    "id": "intro2",
+    "scene": "intro",
+    "text": "Before that, you run one image in three environments. It takes about thirty-five minutes in your docker lab Codespace."
+   },
+   {
+    "id": "picture1",
+    "scene": "picture",
+    "text": "The idea is to build once. The same image runs in development, in test and in production, and only the settings around it change. If you built a new image for each, you'd never ship the one you tested."
+   },
+   {
+    "id": "picture2",
+    "scene": "picture",
+    "text": "Passwords are a special case. They come in as a secret file, not as a normal setting."
+   },
+   {
+    "id": "envs1",
+    "scene": "envs",
+    "text": "The small API in this lab shows its own settings. Run it with the development file, then the test file, then the production file."
+   },
+   {
+    "id": "envs2",
+    "scene": "envs",
+    "text": "Ask each one. Three different answers, from exactly the same image."
+   },
+   {
+    "id": "wins1",
+    "scene": "wins",
+    "text": "What if a setting appears twice? The one on the command line beats the file. And with nothing set at all, the default inside the image applies."
+   },
+   {
+    "id": "dotenv1",
+    "scene": "dotenv",
+    "text": "Compose has two kinds of file that people mix up. Dot env only fills in the placeholders in your Compose file. An env file sets variables inside the container."
+   },
+   {
+    "id": "dotenv2",
+    "scene": "dotenv",
+    "text": "So one is for Compose, and the other is for your app. Nothing in dot env reaches the container by itself."
+   },
+   {
+    "id": "dotenvrun1",
+    "scene": "dotenvrun",
+    "text": "Start it with Compose and look inside. The tag and port from dot env aren't there. And a variable in your shell beats the one in dot env."
+   },
+   {
+    "id": "leak1",
+    "scene": "leak",
+    "text": "Now the leak. This Dockerfile copies a made-up token into the image."
+   },
+   {
+    "id": "leak2",
+    "scene": "leak",
+    "text": "The next step uses it and deletes it. It looks tidy, and it's wrong."
+   },
+   {
+    "id": "found1",
+    "scene": "found",
+    "text": "List the folder, and the file seems to be gone. But every step makes a layer, and a later layer only hides a file. It doesn't remove it from the one before."
+   },
+   {
+    "id": "found2",
+    "scene": "found",
+    "text": "So save the image to a file, unpack it, and search each layer. There's the token, in full. Anyone who can pull the image can do this. With a real token, you'd cancel it first, then fix the build."
+   },
+   {
+    "id": "fixed1",
+    "scene": "fixed",
+    "text": "Here's the right way. The base is the same, but there's no copy step."
+   },
+   {
+    "id": "fixed2",
+    "scene": "fixed",
+    "text": "The run step mounts the secret as a file, just for that one step. It's never written to a layer."
+   },
+   {
+    "id": "fixedrun1",
+    "scene": "fixedrun",
+    "text": "Build it, and the log proves the step could read the token. Save and unpack it as before, and search the layers again. Nothing, just search finished."
+   },
+   {
+    "id": "dbsecret1",
+    "scene": "dbsecret",
+    "text": "Running containers need secrets too. The database gets its password from a file, and only the path is in its environment. A password in a variable shows up in docker inspect, and often in logs."
+   },
+   {
+    "id": "dbsecret2",
+    "scene": "dbsecret",
+    "text": "The secret itself comes from a local file that Git ignores."
+   },
+   {
+    "id": "dbproof1",
+    "scene": "dbproof",
+    "text": "The database's environment has only the path. The API never asked for the secret, so it has no such folder."
+   },
+   {
+    "id": "dbproof2",
+    "scene": "dbproof",
+    "text": "Log in with the right password and it works. Try a wrong one, and Postgres refuses."
+   },
+   {
+    "id": "clean1",
+    "scene": "clean",
+    "text": "Before you commit, check git status. The token and the password must not be on the list. Then push."
+   },
+   {
+    "id": "clean2",
+    "scene": "clean",
+    "text": "Take the services down, remove the three images, and check that the list is empty."
+   },
+   {
+    "id": "check1",
+    "scene": "check",
+    "text": "You're done when one image gave three answers, the token is in the leaky image only, and Postgres accepts the secret and nothing else."
+   },
+   {
+    "id": "recap1",
+    "scene": "recap",
+    "text": "So, build once and configure from outside. Dot env is for Compose, and an env file is for your app."
+   },
+   {
+    "id": "recap2",
+    "scene": "recap",
+    "text": "A deleted file still sits in its layer. So use secret mounts for builds, and secret files for running services."
+   },
+   {
+    "id": "end1",
+    "scene": "end",
+    "text": "In the next lab, you take an image of more than a gigabyte and make it small."
+   }
+  ]
+ },
+ "scene_plan": {
+  "scenes": [
+   {
+    "id": "intro",
+    "template": "title",
+    "title": "One image, three environments, and a leaked secret fixed",
+    "items": [
+     "Settings from outside the image, and secrets that stay secret"
+    ],
+    "cues": []
+   },
+   {
+    "id": "picture",
+    "template": "diagram",
+    "title": "One image, settings from outside",
+    "items": [
+     "One image -> Development: dev.env",
+     "One image -> Test: test.env",
+     "One image -> Production: prod.env",
+     "Secret file -> PostgreSQL: /run/secrets"
+    ],
+    "cues": [
+     {
+      "line": "picture1",
+      "keyword": "development",
+      "action": "show"
+     },
+     {
+      "line": "picture1",
+      "keyword": "test",
+      "action": "show"
+     },
+     {
+      "line": "picture1",
+      "keyword": "production",
+      "action": "show"
+     },
+     {
+      "line": "picture2",
+      "keyword": "secret",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "envs",
+    "template": "terminal",
+    "title": "Three environments, one image",
+    "cues": [
+     {
+      "line": "envs1",
+      "keyword": "development",
+      "action": "show"
+     },
+     {
+      "line": "envs1",
+      "keyword": "test",
+      "action": "show"
+     },
+     {
+      "line": "envs1",
+      "keyword": "production",
+      "action": "show"
+     },
+     {
+      "line": "envs2",
+      "keyword": "Ask",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker run -d --name api-dev --env-file dev.env -p 8001:8000 shop-api:07\n$ docker run -d --name api-test --env-file test.env -p 8002:8000 shop-api:07\n$ docker run -d --name api-prod --env-file prod.env -p 8003:8000 shop-api:07\n$ for p in 8001 8002 8003; do curl -s localhost:$p/config; echo; done\n{\"app_env\":\"development\",\"log_level\":\"debug\",\"discounts\":\"on\"}\n{\"app_env\":\"test\",\"log_level\":\"info\",\"discounts\":\"on\"}\n{\"app_env\":\"production\",\"log_level\":\"warning\",\"discounts\":\"off\"}"
+   },
+   {
+    "id": "wins",
+    "template": "terminal",
+    "title": "Which value wins?",
+    "cues": [
+     {
+      "line": "wins1",
+      "keyword": "command",
+      "action": "show"
+     },
+     {
+      "line": "wins1",
+      "keyword": "nothing",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker run --rm --env-file prod.env -e LOG_LEVEL=debug shop-api:07 env | grep -E 'APP_ENV|LOG_LEVEL'\nAPP_ENV=production\nLOG_LEVEL=debug\n$ docker run --rm shop-api:07 env | grep APP_ENV\nAPP_ENV=development"
+   },
+   {
+    "id": "dotenv",
+    "template": "compare",
+    "title": "Two files that look alike",
+    "items": [
+     ".env | env_file",
+     "Fills in `${...}` in compose.yaml | Sets variables in the container",
+     "Read by Compose | Read by your app",
+     "Container never sees it | Container gets every line"
+    ],
+    "cues": [
+     {
+      "line": "dotenv1",
+      "keyword": "fills",
+      "action": "show"
+     },
+     {
+      "line": "dotenv2",
+      "keyword": "Compose",
+      "action": "show"
+     },
+     {
+      "line": "dotenv2",
+      "keyword": "container",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "dotenvrun",
+    "template": "terminal",
+    "title": "See the difference",
+    "cues": [
+     {
+      "line": "dotenvrun1",
+      "keyword": "Start",
+      "action": "show"
+     },
+     {
+      "line": "dotenvrun1",
+      "keyword": "look",
+      "action": "show"
+     },
+     {
+      "line": "dotenvrun1",
+      "keyword": "shell",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker compose up -d\n$ docker compose exec api env | grep -E 'APP_ENV|LOG_LEVEL|FEATURE|API_'\nAPP_ENV=production\nFEATURE_DISCOUNTS=off\nLOG_LEVEL=error\n$ API_PORT=8009 docker compose config | grep published\n      published: \"8009\""
+   },
+   {
+    "id": "leak",
+    "template": "code",
+    "title": "The leak",
+    "cues": [
+     {
+      "line": "leak1",
+      "keyword": "copies",
+      "action": "show"
+     },
+     {
+      "line": "leak2",
+      "keyword": "uses",
+      "action": "show"
+     }
+    ],
+    "language": "dockerfile",
+    "code": "FROM alpine:3.25\nCOPY api-token.txt /tmp/api-token.txt\n\nRUN echo \"calling the private API with $(cat /tmp/api-token.txt | cut -c1-4)...\" \\\n    && rm /tmp/api-token.txt"
+   },
+   {
+    "id": "found",
+    "template": "terminal",
+    "title": "Find the deleted secret",
+    "cues": [
+     {
+      "line": "found1",
+      "keyword": "List",
+      "action": "show"
+     },
+     {
+      "line": "found2",
+      "keyword": "save",
+      "action": "show"
+     },
+     {
+      "line": "found2",
+      "keyword": "unpack",
+      "action": "show"
+     },
+     {
+      "line": "found2",
+      "keyword": "search",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker run --rm leaky ls /tmp\n$ docker save leaky -o leaky.tar\n$ mkdir -p leaky && tar -xf leaky.tar -C leaky\n$ for b in leaky/blobs/sha256/*; do ... done\nfound in leaky/blobs/sha256/...\ntok_live_EXAMPLE123456"
+   },
+   {
+    "id": "fixed",
+    "template": "code",
+    "title": "The fix: a build secret",
+    "cues": [
+     {
+      "line": "fixed1",
+      "keyword": "base",
+      "action": "show"
+     },
+     {
+      "line": "fixed2",
+      "keyword": "mounts",
+      "action": "show"
+     }
+    ],
+    "language": "dockerfile",
+    "code": "# syntax=docker/dockerfile:1\nFROM alpine:3.25\n\nRUN --mount=type=secret,id=api_token \\\n    echo \"calling the private API with $(cut -c1-4 /run/secrets/api_token)...\""
+   },
+   {
+    "id": "fixedrun",
+    "template": "terminal",
+    "title": "Prove nothing is left",
+    "cues": [
+     {
+      "line": "fixedrun1",
+      "keyword": "Build",
+      "action": "show"
+     },
+     {
+      "line": "fixedrun1",
+      "keyword": "search",
+      "action": "show"
+     },
+     {
+      "line": "fixedrun1",
+      "keyword": "finished",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker build --no-cache --progress=plain -f Dockerfile.fixed --secret id=api_token,src=api-token.txt -t fixed . 2>&1 | grep calling\n... calling the private API with tok_...\n$ for b in fixed/blobs/sha256/*; do tar -tf \"$b\" 2>/dev/null | grep -E 'api-token|run/secrets'; done\n$ echo \"search finished\"\nsearch finished"
+   },
+   {
+    "id": "dbsecret",
+    "template": "code",
+    "title": "A Compose secret for Postgres",
+    "cues": [
+     {
+      "line": "dbsecret1",
+      "keyword": "database",
+      "action": "show"
+     },
+     {
+      "line": "dbsecret2",
+      "keyword": "local",
+      "action": "show"
+     }
+    ],
+    "language": "yaml",
+    "code": "  db:\n    image: postgres:18\n    environment:\n      POSTGRES_PASSWORD_FILE: /run/secrets/db_password\n    secrets:\n      - db_password\n\nsecrets:\n  db_password:\n    file: ./secrets/db_password.txt"
+   },
+   {
+    "id": "dbproof",
+    "template": "terminal",
+    "title": "Check where the password is",
+    "cues": [
+     {
+      "line": "dbproof1",
+      "keyword": "environment",
+      "action": "show"
+     },
+     {
+      "line": "dbproof1",
+      "keyword": "API",
+      "action": "show"
+     },
+     {
+      "line": "dbproof2",
+      "keyword": "wrong",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker compose exec db env | grep POSTGRES\n...\nPOSTGRES_PASSWORD_FILE=/run/secrets/db_password\n...\n$ docker compose exec api ls /run/secrets\nls: cannot access '/run/secrets': No such file or directory\n$ docker compose run --rm --no-deps -e PGPASSWORD=wrong db psql -h db -U shop -d shop -c 'SELECT 1;'\n... password authentication failed for user \"shop\""
+   },
+   {
+    "id": "clean",
+    "template": "terminal",
+    "title": "Commit and clean up",
+    "cues": [
+     {
+      "line": "clean1",
+      "keyword": "status",
+      "action": "show"
+     },
+     {
+      "line": "clean2",
+      "keyword": "down",
+      "action": "show"
+     },
+     {
+      "line": "clean2",
+      "keyword": "images",
+      "action": "show"
+     },
+     {
+      "line": "clean2",
+      "keyword": "empty",
+      "action": "show"
+     }
+    ],
+    "code": "$ git status --short 07-config\n$ docker compose down -v\n$ docker image rm shop-api:07 leaky fixed\n$ docker ps -a\nCONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES"
+   },
+   {
+    "id": "check",
+    "template": "bullets",
+    "title": "You're done when",
+    "items": [
+     "One image gave **three** answers",
+     "You found the token in `leaky`, not in `fixed`",
+     "Postgres accepts the **secret**, rejects a wrong one"
+    ],
+    "cues": [
+     {
+      "line": "check1",
+      "keyword": "three",
+      "action": "show"
+     },
+     {
+      "line": "check1",
+      "keyword": "leaky",
+      "action": "show"
+     },
+     {
+      "line": "check1",
+      "keyword": "secret",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "recap",
+    "template": "recap",
+    "title": "Quick recap",
+    "items": [
+     "Build once, **configure** outside",
+     "`.env` is for Compose, `env_file` for the app",
+     "Deleting a file doesn't remove it from a **layer**",
+     "Use **secret mounts** and secret files"
+    ],
+    "cues": [
+     {
+      "line": "recap1",
+      "keyword": "configure",
+      "action": "show"
+     },
+     {
+      "line": "recap1",
+      "keyword": "env",
+      "action": "show"
+     },
+     {
+      "line": "recap2",
+      "keyword": "layer",
+      "action": "show"
+     },
+     {
+      "line": "recap2",
+      "keyword": "mounts",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "end",
+    "template": "outro",
+    "title": "Lab complete",
+    "items": [
+     "Next: making the image much smaller"
+    ],
+    "cues": []
+   }
+  ]
+ }
+}

@@ -1,0 +1,434 @@
+{
+ "kind": "lab",
+ "lab_title": "Scan an image, fix it in two lines, and gate it",
+ "voice": "kokoro:am_fenrir",
+ "script": {
+  "id": "docker-lab-10-1",
+  "title": "Scan an image, fix it in two lines, and gate it",
+  "subtitle": "Find known security problems, remove them, and block them next time",
+  "lines": [
+   {
+    "id": "intro1",
+    "scene": "intro",
+    "text": "Your code can be perfect, and your image can still carry hundreds of known security problems. In this lab you find them, fix most of them in two lines, and build a gate that stops them next time."
+   },
+   {
+    "id": "intro2",
+    "scene": "intro",
+    "text": "You work in your docker lab Codespace for about thirty-five minutes. The scanner runs as a container, so there's nothing to install."
+   },
+   {
+    "id": "picture1",
+    "scene": "picture",
+    "text": "An image holds your code, plus a whole set of system packages from its base image. Most problems come from there."
+   },
+   {
+    "id": "picture2",
+    "scene": "picture",
+    "text": "Trivy is a free scanner. It lists every package in the image and compares it with public lists of known flaws."
+   },
+   {
+    "id": "picture3",
+    "scene": "picture",
+    "text": "At the end it acts as a gate. Code zero lets the image pass, and code one stops it."
+   },
+   {
+    "id": "old1",
+    "scene": "old",
+    "text": "The first line is the problem, on purpose. It pins an old release of Python on an older Debian. It worked on the day it was written, and nobody has touched it since."
+   },
+   {
+    "id": "old2",
+    "scene": "old",
+    "text": "The rest is an ordinary small API. Build it, and it runs without any complaint. Old images don't look broken."
+   },
+   {
+    "id": "scan1",
+    "scene": "scan",
+    "text": "Create a volume first, so Trivy downloads its list of flaws only once."
+   },
+   {
+    "id": "scan2",
+    "scene": "scan",
+    "text": "Then scan the image. Trivy reads it through the Docker socket, which gives it a lot of power, so only do this with a tool you trust."
+   },
+   {
+    "id": "scan3",
+    "scene": "scan",
+    "text": "Look at the total. It runs into the hundreds, and nearly all of it is in Debian packages, not in your code. Your own number will differ, because new flaws are published every day."
+   },
+   {
+    "id": "serious1",
+    "scene": "serious",
+    "text": "Nobody can work through hundreds. So ask for the high and critical ones only, and leave out those that have no fix yet. Each one on this list has a newer package waiting for you. Write the number down."
+   },
+   {
+    "id": "fix1",
+    "scene": "fix",
+    "text": "Now the fix. Line one moves to the current slim image, with up-to-date packages."
+   },
+   {
+    "id": "fix2",
+    "scene": "fix",
+    "text": "The middle doesn't change."
+   },
+   {
+    "id": "fix3",
+    "scene": "fix",
+    "text": "And after installing, remove pip. The app doesn't need it to run, and pip carries its own copies of other libraries, which a scanner reports too."
+   },
+   {
+    "id": "compare1",
+    "scene": "compare",
+    "text": "Build it under a new tag, and scan both the same way. The fixed image has far fewer findings. What remains is mostly minor, or has no fix yet."
+   },
+   {
+    "id": "gate1",
+    "scene": "gate",
+    "text": "A report only helps if someone reads it. So add exit code one, and the scan fails whenever it finds something serious that can be fixed. The old image fails, and the fixed one passes."
+   },
+   {
+    "id": "gate2",
+    "scene": "gate",
+    "text": "If your fixed image fails as well, a new patch came out very recently. Rebuild it with dash dash pull, and scan again.",
+    "cap": "If your fixed image fails as well, a new patch came out very recently. Rebuild it with --pull, and scan again."
+   },
+   {
+    "id": "sbom1",
+    "scene": "sbom",
+    "text": "Trivy can also write an SBOM, a software bill of materials. It's a list of everything in the image.",
+    "say": "Trivy can also write an S bomb, a software bill of materials. It's a list of everything in the image."
+   },
+   {
+    "id": "sbom2",
+    "scene": "sbom",
+    "text": "Count the entries, then look up a few by name. When the next big flaw is in the news, you search this list, and you know within seconds if you're affected."
+   },
+   {
+    "id": "remains1",
+    "scene": "remains",
+    "text": "A few high findings may still be open, because Debian has no fix for them yet. The gate skips them, since you can't act on them today."
+   },
+   {
+    "id": "remains2",
+    "scene": "remains",
+    "text": "But don't forget them. Write them down, and rebuild the image regularly, so that new fixes come in on their own."
+   },
+   {
+    "id": "clean1",
+    "scene": "clean",
+    "text": "Commit the Dockerfile, the list and your notes. Then remove both images and the scanner's cache volume. You can keep the Trivy image for later labs."
+   },
+   {
+    "id": "check1",
+    "scene": "check",
+    "text": "You're done when the fixed image has far fewer findings, the gate stops the old one and passes the new one, and your bill of materials lists the packages you installed."
+   },
+   {
+    "id": "recap1",
+    "scene": "recap",
+    "text": "So, most findings come from the base image, and keeping it current removes most of them. Work on serious flaws that have a fix."
+   },
+   {
+    "id": "recap2",
+    "scene": "recap",
+    "text": "And let an exit code decide, so that nobody has to remember to look."
+   },
+   {
+    "id": "end1",
+    "scene": "end",
+    "text": "In the next lab, you limit what a container is allowed to do, in case someone does get in."
+   }
+  ]
+ },
+ "scene_plan": {
+  "scenes": [
+   {
+    "id": "intro",
+    "template": "title",
+    "title": "Scan an image, fix it in two lines, and gate it",
+    "items": [
+     "Find known security problems, remove them, and block them next time"
+    ],
+    "cues": []
+   },
+   {
+    "id": "picture",
+    "template": "diagram",
+    "title": "What you're building",
+    "items": [
+     "Your code -> Image",
+     "Old base image -> Image: most findings",
+     "Image -> Trivy",
+     "Trivy -> Gate: exit code 0 or 1"
+    ],
+    "cues": [
+     {
+      "line": "picture1",
+      "keyword": "code",
+      "action": "show"
+     },
+     {
+      "line": "picture1",
+      "keyword": "base",
+      "action": "show"
+     },
+     {
+      "line": "picture2",
+      "keyword": "Trivy",
+      "action": "show"
+     },
+     {
+      "line": "picture3",
+      "keyword": "gate",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "old",
+    "template": "code",
+    "title": "Start with an old base",
+    "cues": [
+     {
+      "line": "old1",
+      "keyword": "pins",
+      "action": "show"
+     },
+     {
+      "line": "old2",
+      "keyword": "rest",
+      "action": "show"
+     }
+    ],
+    "language": "dockerfile",
+    "code": "FROM python:3.13.0-slim-bookworm\n\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY app ./app"
+   },
+   {
+    "id": "scan",
+    "template": "terminal",
+    "title": "Scan it",
+    "items": [
+     "Your numbers will differ: new flaws are published daily"
+    ],
+    "cues": [
+     {
+      "line": "scan1",
+      "keyword": "volume",
+      "action": "show"
+     },
+     {
+      "line": "scan2",
+      "keyword": "scan",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker volume create trivy-cache\ntrivy-cache\n$ docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache ghcr.io/aquasecurity/trivy:0.77.0 image --scanners vuln shop-api:old\n...\nshop-api:old (debian 12.8)\n...\nTotal: ..."
+   },
+   {
+    "id": "serious",
+    "template": "terminal",
+    "title": "Only what you can act on",
+    "cues": [
+     {
+      "line": "serious1",
+      "keyword": "ask",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker run --rm ... ghcr.io/aquasecurity/trivy:0.77.0 image -q --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed shop-api:old\n...\nTotal: ..."
+   },
+   {
+    "id": "fix",
+    "template": "code",
+    "title": "The fix: two lines",
+    "cues": [
+     {
+      "line": "fix1",
+      "keyword": "current",
+      "action": "show"
+     },
+     {
+      "line": "fix2",
+      "keyword": "middle",
+      "action": "show"
+     },
+     {
+      "line": "fix3",
+      "keyword": "remove",
+      "action": "show"
+     }
+    ],
+    "language": "dockerfile",
+    "code": "FROM python:3.13-slim\n\nWORKDIR /app\nCOPY requirements.txt .\n\nRUN pip install --no-cache-dir -r requirements.txt && pip uninstall -y pip"
+   },
+   {
+    "id": "compare",
+    "template": "terminal",
+    "title": "Compare old and fixed",
+    "cues": [
+     {
+      "line": "compare1",
+      "keyword": "Build",
+      "action": "show"
+     },
+     {
+      "line": "compare1",
+      "keyword": "scan",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker build -t shop-api:fixed .\n$ for tag in old fixed; do docker run --rm ... shop-api:$tag | grep -E '^(shop-api|Python)|^Total'; done\nshop-api:old (debian 12.8)\n...\nTotal: ...\n...\nshop-api:fixed (debian 13...)\n...\nTotal: ..."
+   },
+   {
+    "id": "gate",
+    "template": "terminal",
+    "title": "Make it a gate",
+    "cues": [
+     {
+      "line": "gate1",
+      "keyword": "exit",
+      "action": "show"
+     }
+    ],
+    "code": "$ for tag in old fixed; do docker run --rm ... --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 shop-api:$tag > /dev/null; echo \"shop-api:$tag exit code: $?\"; done\nshop-api:old exit code: 1\nshop-api:fixed exit code: 0"
+   },
+   {
+    "id": "sbom",
+    "template": "terminal",
+    "title": "A list of everything inside",
+    "cues": [
+     {
+      "line": "sbom1",
+      "keyword": "write",
+      "action": "show"
+     },
+     {
+      "line": "sbom2",
+      "keyword": "Count",
+      "action": "show"
+     },
+     {
+      "line": "sbom2",
+      "keyword": "look",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker run --rm ... ghcr.io/aquasecurity/trivy:0.77.0 image -q --format cyclonedx --output /out/sbom.cdx.json shop-api:fixed\n$ jq '.components | length' sbom.cdx.json\n$ jq -r '.components[] | select(.name==\"fastapi\" or .name==\"uvicorn\" or .name==\"openssl\") | \"\\(.name) \\(.version)\"' sbom.cdx.json\nfastapi 0.168.4\n...\nuvicorn 0.58.0"
+   },
+   {
+    "id": "remains",
+    "template": "bullets",
+    "title": "What about the rest?",
+    "items": [
+     "Some findings have **no fix yet**",
+     "Write them down in `findings.md`",
+     "**Rebuild regularly** with `--pull`"
+    ],
+    "cues": [
+     {
+      "line": "remains1",
+      "keyword": "fix",
+      "action": "show"
+     },
+     {
+      "line": "remains2",
+      "keyword": "Write",
+      "action": "show"
+     },
+     {
+      "line": "remains2",
+      "keyword": "rebuild",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "clean",
+    "template": "terminal",
+    "title": "Commit and clean up",
+    "cues": [
+     {
+      "line": "clean1",
+      "keyword": "Commit",
+      "action": "show"
+     },
+     {
+      "line": "clean1",
+      "keyword": "images",
+      "action": "show"
+     },
+     {
+      "line": "clean1",
+      "keyword": "cache",
+      "action": "show"
+     }
+    ],
+    "code": "$ git add . && git commit -m \"Lab 10: scan, fix and gate the API image\" && git push\n$ docker image rm shop-api:old shop-api:fixed\n$ docker volume rm trivy-cache\ntrivy-cache"
+   },
+   {
+    "id": "check",
+    "template": "bullets",
+    "title": "You're done when",
+    "items": [
+     "The fixed image has **far fewer** findings",
+     "The gate gives **1** for old, **0** for fixed",
+     "The SBOM lists **fastapi** and **uvicorn**"
+    ],
+    "cues": [
+     {
+      "line": "check1",
+      "keyword": "fewer",
+      "action": "show"
+     },
+     {
+      "line": "check1",
+      "keyword": "gate",
+      "action": "show"
+     },
+     {
+      "line": "check1",
+      "keyword": "materials",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "recap",
+    "template": "recap",
+    "title": "Quick recap",
+    "items": [
+     "Most findings come from the **base image**",
+     "Focus on serious flaws that **have a fix**",
+     "An **exit code** turns a report into a gate"
+    ],
+    "cues": [
+     {
+      "line": "recap1",
+      "keyword": "base",
+      "action": "show"
+     },
+     {
+      "line": "recap1",
+      "keyword": "fix",
+      "action": "show"
+     },
+     {
+      "line": "recap2",
+      "keyword": "code",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "end",
+    "template": "outro",
+    "title": "Lab complete",
+    "items": [
+     "Next: hardening a running container"
+    ],
+    "cues": []
+   }
+  ]
+ }
+}
