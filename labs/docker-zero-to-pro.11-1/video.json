@@ -1,0 +1,470 @@
+{
+ "kind": "lab",
+ "lab_title": "Find a slow container and a memory leak",
+ "voice": "kokoro:am_fenrir",
+ "script": {
+  "id": "docker-lab-11-1",
+  "title": "Find a slow container and a memory leak",
+  "subtitle": "CPU throttling, a memory leak and a DNS typo, found with plain Docker tools",
+  "lines": [
+   {
+    "id": "intro1",
+    "scene": "intro",
+    "text": "The API is slow, and every few minutes it dies. Nobody changed anything, of course. In this lab you find out why, using Docker's own tools and one small helper container."
+   },
+   {
+    "id": "intro2",
+    "scene": "intro",
+    "text": "You need two terminals in your docker lab Codespace, and about forty minutes."
+   },
+   {
+    "id": "picture1",
+    "scene": "picture",
+    "text": "Requests go to a small API, and three things are wrong with it. Its CPU limit is far too tight for the work it does."
+   },
+   {
+    "id": "picture2",
+    "scene": "picture",
+    "text": "It leaks memory with every report, until it hits its limit. And it can't find its cache, because of a spelling mistake."
+   },
+   {
+    "id": "picture3",
+    "scene": "picture",
+    "text": "From the outside, all three look the same: the site is broken. The skill is telling them apart."
+   },
+   {
+    "id": "limits1",
+    "scene": "limits",
+    "text": "Look at the settings. The cache name is misspelled. You may have seen it already, but in a file of two hundred lines you wouldn't."
+   },
+   {
+    "id": "limits2",
+    "scene": "limits",
+    "text": "Then the limits: a quarter of one processor, and one hundred and twenty-eight megabytes. Limits are a good thing. They stop one container from starving the others. But they have to fit the work."
+   },
+   {
+    "id": "throttle1",
+    "scene": "throttle",
+    "text": "In the second terminal, start docker stats for a live view. In the first, read the processor counters, and remember the throttled number."
+   },
+   {
+    "id": "throttle2",
+    "scene": "throttle",
+    "text": "Then send ten requests at once. Each one takes seconds, not a fraction of a second."
+   },
+   {
+    "id": "throttle3",
+    "scene": "throttle",
+    "text": "In the live view, the processor stays near twenty-five percent and never goes higher, although the machine has plenty to spare. Read the counters again, and the throttled number has jumped."
+   },
+   {
+    "id": "throttle4",
+    "scene": "throttle",
+    "text": "That's throttling. The container wanted more time than its limit allows, and had to wait. So the code isn't stuck. It's being held back."
+   },
+   {
+    "id": "leak1",
+    "scene": "leak",
+    "text": "Next, the crashes. In the second terminal, stop the live view with Control C, and listen to the engine's events for this container. Then send forty requests, one after another."
+   },
+   {
+    "id": "leak2",
+    "scene": "leak",
+    "text": "The first ones answer two hundred. Then it turns to zeros, because nobody is there any more. And the events show why: out of memory, then died with code one thirty-seven.",
+    "cap": "The first ones answer 200. Then it turns to zeros, because nobody is there any more. And the events show why: out of memory, then died with code 137."
+   },
+   {
+    "id": "leak3",
+    "scene": "leak",
+    "text": "Inspect confirms it. Memory that climbs with every request and never comes back down is the sign of a leak. A bigger limit would only delay the crash."
+   },
+   {
+    "id": "dns1",
+    "scene": "dns",
+    "text": "Start the API again, wait until it answers, and ask it about its cache. Not reachable, name or service not known. So is the network broken, or the name?"
+   },
+   {
+    "id": "netshoot1",
+    "scene": "netshoot",
+    "text": "The image has no network tools, and that's good for security. So you attach a second container, netshoot, to the same network view. It sees exactly what the API sees."
+   },
+   {
+    "id": "netshoot2",
+    "scene": "netshoot",
+    "text": "The name server is Docker's own. Ask for the misspelled name, and it doesn't exist. Ask for cache, spelled correctly, and you get an address."
+   },
+   {
+    "id": "netshoot3",
+    "scene": "netshoot",
+    "text": "Then test the port, and the connection succeeds. So the network is fine. The setting has a typo."
+   },
+   {
+    "id": "fixcode1",
+    "scene": "fixcode",
+    "text": "In the code, you remove the list that kept every report. Then you fix the settings. The name is right, and the service restarts if it ever fails."
+   },
+   {
+    "id": "fixcode2",
+    "scene": "fixcode",
+    "text": "The limits now fit the work, one full processor and two hundred and fifty-six megabytes.",
+    "cap": "The limits now fit the work, one full processor and 256 MB."
+   },
+   {
+    "id": "fixcode3",
+    "scene": "fixcode",
+    "text": "And the logs are capped, because a log file that grows forever fills the disk, and that's the next outage waiting to happen."
+   },
+   {
+    "id": "prove1",
+    "scene": "prove",
+    "text": "Rebuild, and check the cache first. It's reachable now."
+   },
+   {
+    "id": "prove2",
+    "scene": "prove",
+    "text": "Then send two rounds of one hundred requests, and compare the memory after each. It's about the same. That flat line is your proof that the leak is gone."
+   },
+   {
+    "id": "prove3",
+    "scene": "prove",
+    "text": "And inspect shows zero restarts."
+   },
+   {
+    "id": "clean1",
+    "scene": "clean",
+    "text": "Commit your fixed files. Then take the stack down, and remove the images."
+   },
+   {
+    "id": "check1",
+    "scene": "check",
+    "text": "You're done when you've seen the throttling, the out of memory event, and the typo with your own eyes, and the memory now stays flat under load."
+   },
+   {
+    "id": "recap1",
+    "scene": "recap",
+    "text": "So, a slow service with its processor at the limit is being throttled. Memory that only climbs is a leak."
+   },
+   {
+    "id": "recap2",
+    "scene": "recap",
+    "text": "And when something can't connect, check the name first, and then the port."
+   },
+   {
+    "id": "end1",
+    "scene": "end",
+    "text": "In the next lab, you stop building by hand, and let a pipeline test, scan and push your image."
+   }
+  ]
+ },
+ "scene_plan": {
+  "scenes": [
+   {
+    "id": "intro",
+    "template": "title",
+    "title": "Find a slow container and a memory leak",
+    "items": [
+     "CPU throttling, a memory leak and a DNS typo, found with plain Docker tools"
+    ],
+    "cues": []
+   },
+   {
+    "id": "picture",
+    "template": "diagram",
+    "title": "One service, three hidden problems",
+    "items": [
+     "Requests -> api: slow",
+     "api -> CPU limit: 0.25",
+     "api -> Memory limit: 128 MB",
+     "api -> cache: wrong name"
+    ],
+    "cues": [
+     {
+      "line": "picture1",
+      "keyword": "Requests",
+      "action": "show"
+     },
+     {
+      "line": "picture1",
+      "keyword": "CPU",
+      "action": "show"
+     },
+     {
+      "line": "picture2",
+      "keyword": "memory",
+      "action": "show"
+     },
+     {
+      "line": "picture2",
+      "keyword": "cache",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "limits",
+    "template": "code",
+    "title": "The limits in Compose",
+    "cues": [
+     {
+      "line": "limits1",
+      "keyword": "cache",
+      "action": "show"
+     },
+     {
+      "line": "limits2",
+      "keyword": "limits",
+      "action": "show"
+     }
+    ],
+    "language": "yaml",
+    "code": "environment:\n  CACHE_HOST: cahce\n\ndeploy:\n  resources:\n    limits:\n      cpus: \"0.25\"\n      memory: 128M\n      pids: 100"
+   },
+   {
+    "id": "throttle",
+    "template": "terminal",
+    "title": "Find the slow container",
+    "cues": [
+     {
+      "line": "throttle1",
+      "keyword": "stats",
+      "action": "show"
+     },
+     {
+      "line": "throttle1",
+      "keyword": "counters",
+      "action": "show"
+     },
+     {
+      "line": "throttle2",
+      "keyword": "requests",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker stats debug-lab-api-1\n$ docker compose exec api sh -c 'cat /sys/fs/cgroup/cpu.stat 2>/dev/null || cat /sys/fs/cgroup/cpu/cpu.stat'\n...\nnr_periods ...\nnr_throttled ...\n...\n$ for i in $(seq 1 10); do curl -s -o /dev/null -w \"%{time_total}s\\n\" localhost:8000/report & done; wait"
+   },
+   {
+    "id": "leak",
+    "template": "terminal",
+    "title": "Catch the memory leak",
+    "cues": [
+     {
+      "line": "leak1",
+      "keyword": "events",
+      "action": "show"
+     },
+     {
+      "line": "leak1",
+      "keyword": "forty",
+      "action": "show"
+     },
+     {
+      "line": "leak3",
+      "keyword": "Inspect",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker events --filter container=debug-lab-api-1 --format '{{.Action}} exitCode={{.Actor.Attributes.exitCode}}'\n$ for i in $(seq 1 40); do curl -s -o /dev/null -w \"%{http_code} \" localhost:8000/report; done; echo\n200 200 200 ... 000 000 ...\n(second terminal)\noom exitCode=<no value>\ndie exitCode=137\n$ docker inspect -f 'status={{.State.Status}} oomkilled={{.State.OOMKilled}} exit={{.State.ExitCode}}' debug-lab-api-1\nstatus=exited oomkilled=true exit=137"
+   },
+   {
+    "id": "dns",
+    "template": "terminal",
+    "title": "Ask why the cache is unreachable",
+    "cues": [
+     {
+      "line": "dns1",
+      "keyword": "Start",
+      "action": "show"
+     },
+     {
+      "line": "dns1",
+      "keyword": "wait",
+      "action": "show"
+     },
+     {
+      "line": "dns1",
+      "keyword": "ask",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker compose up -d\n$ until curl -sf localhost:8000/health >/dev/null; do sleep 1; done\n$ curl -s localhost:8000/cache-check; echo\n{\"cache\":\"cahce\",\"reachable\":false,\"error\":\"[Errno -2] Name or service not known\"}"
+   },
+   {
+    "id": "netshoot",
+    "template": "terminal",
+    "title": "Bring your own tools",
+    "cues": [
+     {
+      "line": "netshoot1",
+      "keyword": "attach",
+      "action": "show"
+     },
+     {
+      "line": "netshoot2",
+      "keyword": "server",
+      "action": "show"
+     },
+     {
+      "line": "netshoot2",
+      "keyword": "misspelled",
+      "action": "show"
+     },
+     {
+      "line": "netshoot2",
+      "keyword": "cache",
+      "action": "show"
+     },
+     {
+      "line": "netshoot3",
+      "keyword": "port",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker run --rm -it --network container:debug-lab-api-1 nicolaka/netshoot\n$ grep nameserver /etc/resolv.conf\nnameserver 127.0.0.11\n$ dig cahce | grep status\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: ...\n$ dig +short cache\n172.19.0.2\n$ nc -zv -w 2 cache 6379\nConnection to cache ... 6379 port [tcp/redis] succeeded!"
+   },
+   {
+    "id": "fixcode",
+    "template": "code",
+    "title": "Fix the configuration",
+    "cues": [
+     {
+      "line": "fixcode1",
+      "keyword": "name",
+      "action": "show"
+     },
+     {
+      "line": "fixcode2",
+      "keyword": "limits",
+      "action": "show"
+     },
+     {
+      "line": "fixcode3",
+      "keyword": "logs",
+      "action": "show"
+     }
+    ],
+    "language": "yaml",
+    "code": "environment:\n  CACHE_HOST: cache\nrestart: unless-stopped\n\ndeploy:\n  resources:\n    limits:\n      cpus: \"1.0\"\n      memory: 256M\n      pids: 100\n\nlogging:\n  driver: json-file\n  options:\n    max-size: \"10m\"\n    max-file: \"3\""
+   },
+   {
+    "id": "prove",
+    "template": "terminal",
+    "title": "Prove it under load",
+    "cues": [
+     {
+      "line": "prove1",
+      "keyword": "Rebuild",
+      "action": "show"
+     },
+     {
+      "line": "prove1",
+      "keyword": "cache",
+      "action": "show"
+     },
+     {
+      "line": "prove2",
+      "keyword": "rounds",
+      "action": "show"
+     },
+     {
+      "line": "prove3",
+      "keyword": "inspect",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker compose up -d --build\n...\n$ sleep 2 && curl -s localhost:8000/cache-check; echo\n{\"cache\":\"cache\",\"reachable\":true}\n$ for round in 1 2; do ... docker stats --no-stream --format '{{.Name}}  CPU {{.CPUPerc}}  MEM {{.MemUsage}}' debug-lab-api-1 ... done\ndebug-lab-api-1  CPU 0.14%  MEM 33.8MiB / 256MiB\ndebug-lab-api-1  CPU 0.14%  MEM 33.45MiB / 256MiB\n$ docker inspect -f 'status={{.State.Status}} restarts={{.RestartCount}} logs={{.HostConfig.LogConfig.Config}}' debug-lab-api-1\nstatus=running restarts=0 logs=map[max-file:3 max-size:10m]"
+   },
+   {
+    "id": "clean",
+    "template": "terminal",
+    "title": "Commit and clean up",
+    "cues": [
+     {
+      "line": "clean1",
+      "keyword": "Commit",
+      "action": "show"
+     },
+     {
+      "line": "clean1",
+      "keyword": "down",
+      "action": "show"
+     },
+     {
+      "line": "clean1",
+      "keyword": "images",
+      "action": "show"
+     }
+    ],
+    "code": "$ git add . && git commit -m \"Lab 11: find and fix throttling, a leak and a DNS typo\" && git push\n$ docker compose down\n$ docker image rm shop-api:debug nicolaka/netshoot redis:8-alpine"
+   },
+   {
+    "id": "check",
+    "template": "bullets",
+    "title": "You're done when",
+    "items": [
+     "You saw **throttling** near 25% CPU",
+     "Events showed **oom**, then exit code **137**",
+     "netshoot told the **typo** from a network fault",
+     "Memory stays **flat** over 200 requests"
+    ],
+    "cues": [
+     {
+      "line": "check1",
+      "keyword": "throttling",
+      "action": "show"
+     },
+     {
+      "line": "check1",
+      "keyword": "event",
+      "action": "show"
+     },
+     {
+      "line": "check1",
+      "keyword": "typo",
+      "action": "show"
+     },
+     {
+      "line": "check1",
+      "keyword": "flat",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "recap",
+    "template": "recap",
+    "title": "Quick recap",
+    "items": [
+     "Slow, with CPU at its limit: **throttling**",
+     "Memory that only climbs: a **leak**",
+     "Can't connect: check the **name**, then the port"
+    ],
+    "cues": [
+     {
+      "line": "recap1",
+      "keyword": "throttled",
+      "action": "show"
+     },
+     {
+      "line": "recap1",
+      "keyword": "leak",
+      "action": "show"
+     },
+     {
+      "line": "recap2",
+      "keyword": "name",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "end",
+    "template": "outro",
+    "title": "Lab complete",
+    "items": [
+     "Next: a build pipeline with GitHub Actions"
+    ],
+    "cues": []
+   }
+  ]
+ }
+}

@@ -1,0 +1,518 @@
+{
+ "kind": "lab",
+ "lab_title": "Back up, wipe and restore a PostgreSQL container",
+ "voice": "kokoro:am_fenrir",
+ "script": {
+  "id": "docker-lab-09-1",
+  "title": "Back up, wipe and restore a PostgreSQL container",
+  "subtitle": "Two kinds of backup, a full wipe, and two restores",
+  "lines": [
+   {
+    "id": "intro1",
+    "scene": "intro",
+    "text": "A backup you've never restored is only a hope. In this lab you back up a database, delete everything, and bring it back in two different ways."
+   },
+   {
+    "id": "intro2",
+    "scene": "intro",
+    "text": "You work in your docker lab Codespace, for about thirty-five minutes."
+   },
+   {
+    "id": "picture1",
+    "scene": "picture",
+    "text": "Postgres runs in a container, and its files live in a volume. You save them in two ways."
+   },
+   {
+    "id": "picture2",
+    "scene": "picture",
+    "text": "The first is a dump. The database itself writes out its tables and rows. The second is a tar archive, a plain copy of the files on disk."
+   },
+   {
+    "id": "picture3",
+    "scene": "picture",
+    "text": "After the wipe, the dump goes into a fresh database, and the archive is unpacked into a new volume."
+   },
+   {
+    "id": "compare1",
+    "scene": "compare",
+    "text": "Why both? A dump works while the database is running, it's small, and you can load it into a newer Postgres."
+   },
+   {
+    "id": "compare2",
+    "scene": "compare",
+    "text": "A volume copy takes everything exactly as it is, but you must stop the database first, and it only fits the same major version. For most apps, start with the dump."
+   },
+   {
+    "id": "compose1",
+    "scene": "compose",
+    "text": "The Compose file runs Postgres with its password in a secret file."
+   },
+   {
+    "id": "compose2",
+    "scene": "compose",
+    "text": "The named volume is the thing you're protecting. And the health check tells you when the database is ready. There's also a migrate service, which you'll use at the end."
+   },
+   {
+    "id": "load1",
+    "scene": "load",
+    "text": "Start it with dash dash wait, which returns only when the database is healthy."
+   },
+   {
+    "id": "load2",
+    "scene": "load",
+    "text": "Then load five products from a file. The capital T turns off the terminal, so the file can flow straight in."
+   },
+   {
+    "id": "backups1",
+    "scene": "backups",
+    "text": "First the dump, written to a file outside the container. That's important. A backup inside the container would vanish along with it."
+   },
+   {
+    "id": "backups2",
+    "scene": "backups",
+    "text": "For the second one, stop the database, so the files don't change while you copy them. Then a small helper container mounts the volume read only and packs it into an archive."
+   },
+   {
+    "id": "backups3",
+    "scene": "backups",
+    "text": "List the folder. The dump is a few kilobytes, and the archive is a few megabytes."
+   },
+   {
+    "id": "wipe1",
+    "scene": "wipe",
+    "text": "Now the brave part. Compose down with dash v removes the containers and the volume. The volume list is empty. Without a backup, the products would be gone for good."
+   },
+   {
+    "id": "dump1",
+    "scene": "dump",
+    "text": "Start a fresh database and count the products. There isn't even a table, so you know it's truly empty."
+   },
+   {
+    "id": "dump2",
+    "scene": "dump",
+    "text": "Restore the dump, and look again. All five rows are back."
+   },
+   {
+    "id": "tar1",
+    "scene": "tar",
+    "text": "For the second way, create a new volume and unpack the archive into it. Then start a separate Postgres on that volume."
+   },
+   {
+    "id": "tar2",
+    "scene": "tar",
+    "text": "It needs no password setting, because it finds a complete database and skips the setup. Check that it's ready, then ask it for the products, and the same five rows appear. Both backups work, and now you know it."
+   },
+   {
+    "id": "migrate1",
+    "scene": "migrate",
+    "text": "One more job that belongs with backups is changing the structure of a database. This file adds a stock column, but only if it isn't there yet."
+   },
+   {
+    "id": "migrate2",
+    "scene": "migrate",
+    "text": "Then it fills in a starting value. Because it checks first, it's safe to run twice."
+   },
+   {
+    "id": "migraterun1",
+    "scene": "migraterun",
+    "text": "Compose run starts the migrate service once, waits for a healthy database, makes the change, and removes the container."
+   },
+   {
+    "id": "migraterun2",
+    "scene": "migraterun",
+    "text": "Every product now has a stock of ten. In real work, take a backup just before this step.",
+    "cap": "Every product now has a stock of 10. In real work, take a backup just before this step."
+   },
+   {
+    "id": "clean1",
+    "scene": "clean",
+    "text": "Commit your files. The password and the backups stay out of Git, because your ignore file lists them."
+   },
+   {
+    "id": "clean2",
+    "scene": "clean",
+    "text": "Then remove the check container, its volume, and the Compose stack."
+   },
+   {
+    "id": "check1",
+    "scene": "check",
+    "text": "You're done when the dump brought back five products, the archive did the same in a new volume, and the table has a stock column."
+   },
+   {
+    "id": "recap1",
+    "scene": "recap",
+    "text": "So, keep backups outside the container and its volume. Dump a running database, or stop it and copy the files."
+   },
+   {
+    "id": "recap2",
+    "scene": "recap",
+    "text": "And a backup only counts once you've seen it restore."
+   },
+   {
+    "id": "end1",
+    "scene": "end",
+    "text": "In the next lab, you look for known security problems in an image, and remove most of them."
+   }
+  ]
+ },
+ "scene_plan": {
+  "scenes": [
+   {
+    "id": "intro",
+    "template": "title",
+    "title": "Back up, wipe and restore a PostgreSQL container",
+    "items": [
+     "Two kinds of backup, a full wipe, and two restores"
+    ],
+    "cues": []
+   },
+   {
+    "id": "picture",
+    "template": "diagram",
+    "title": "What you're building",
+    "items": [
+     "db container -> db-data volume",
+     "db container -> shop.dump: pg_dump",
+     "db-data volume -> db-data.tgz: tar",
+     "shop.dump -> Fresh database: restore",
+     "db-data.tgz -> New volume: unpack"
+    ],
+    "cues": [
+     {
+      "line": "picture1",
+      "keyword": "volume",
+      "action": "show"
+     },
+     {
+      "line": "picture2",
+      "keyword": "dump",
+      "action": "show"
+     },
+     {
+      "line": "picture2",
+      "keyword": "tar",
+      "action": "show"
+     },
+     {
+      "line": "picture3",
+      "keyword": "fresh",
+      "action": "show"
+     },
+     {
+      "line": "picture3",
+      "keyword": "unpacked",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "compare",
+    "template": "compare",
+    "title": "Dump or volume copy?",
+    "items": [
+     "pg_dump | Volume archive",
+     "Database keeps running | Stop the database first",
+     "Small file | The whole data folder",
+     "Restores into newer versions | Same major version only"
+    ],
+    "cues": [
+     {
+      "line": "compare1",
+      "keyword": "running",
+      "action": "show"
+     },
+     {
+      "line": "compare1",
+      "keyword": "small",
+      "action": "show"
+     },
+     {
+      "line": "compare2",
+      "keyword": "version",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "compose",
+    "template": "code",
+    "title": "The database in Compose",
+    "items": [
+     "Shortened: the full file is in the guide"
+    ],
+    "cues": [
+     {
+      "line": "compose1",
+      "keyword": "Postgres",
+      "action": "show"
+     },
+     {
+      "line": "compose2",
+      "keyword": "volume",
+      "action": "show"
+     },
+     {
+      "line": "compose2",
+      "keyword": "health",
+      "action": "show"
+     }
+    ],
+    "language": "yaml",
+    "code": "services:\n  db:\n    image: postgres:18\n    environment:\n      POSTGRES_PASSWORD_FILE: /run/secrets/db_password\n\n    volumes:\n      - db-data:/var/lib/postgresql\n\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U shop -d shop\"]"
+   },
+   {
+    "id": "load",
+    "template": "terminal",
+    "title": "Start it and load products",
+    "cues": [
+     {
+      "line": "load1",
+      "keyword": "wait",
+      "action": "show"
+     },
+     {
+      "line": "load2",
+      "keyword": "load",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker compose up -d --wait\n...\n Container backup-lab-db-1 Healthy\n$ docker compose exec -T db psql -U shop -d shop < seed.sql\nCREATE TABLE\nINSERT 0 5"
+   },
+   {
+    "id": "backups",
+    "template": "terminal",
+    "title": "Take two backups",
+    "cues": [
+     {
+      "line": "backups1",
+      "keyword": "dump",
+      "action": "show"
+     },
+     {
+      "line": "backups2",
+      "keyword": "stop",
+      "action": "show"
+     },
+     {
+      "line": "backups2",
+      "keyword": "mounts",
+      "action": "show"
+     },
+     {
+      "line": "backups3",
+      "keyword": "List",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker compose exec -T db pg_dump -U shop -d shop -Fc > backups/shop.dump\n$ docker compose stop db\n...\n$ docker run --rm -v backup-lab_db-data:/data:ro -v \"$PWD/backups\":/backup alpine tar czf /backup/db-data.tgz -C /data .\n$ ls -lh backups\ntotal ...\n... db-data.tgz\n... shop.dump"
+   },
+   {
+    "id": "wipe",
+    "template": "terminal",
+    "title": "Delete everything",
+    "cues": [
+     {
+      "line": "wipe1",
+      "keyword": "down",
+      "action": "show"
+     },
+     {
+      "line": "wipe1",
+      "keyword": "list",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker compose down -v\n...\n Volume backup-lab_db-data Removed\n...\n$ docker volume ls --filter name=backup-lab\nDRIVER    VOLUME NAME"
+   },
+   {
+    "id": "dump",
+    "template": "terminal",
+    "title": "Restore 1: from the dump",
+    "cues": [
+     {
+      "line": "dump1",
+      "keyword": "Start",
+      "action": "show"
+     },
+     {
+      "line": "dump1",
+      "keyword": "count",
+      "action": "show"
+     },
+     {
+      "line": "dump2",
+      "keyword": "Restore",
+      "action": "show"
+     },
+     {
+      "line": "dump2",
+      "keyword": "look",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker compose up -d --wait\n$ docker compose exec db psql -U shop -d shop -c \"SELECT count(*) FROM products;\"\nERROR:  relation \"products\" does not exist\n...\n$ docker compose exec -T db pg_restore -U shop -d shop < backups/shop.dump\n$ docker compose exec db psql -U shop -d shop -c \"SELECT * FROM products ORDER BY id;\"\n id |     name     | price \n----+--------------+-------\n  1 | Coffee mug   |   249\n...\n(5 rows)"
+   },
+   {
+    "id": "tar",
+    "template": "terminal",
+    "title": "Restore 2: from the archive",
+    "cues": [
+     {
+      "line": "tar1",
+      "keyword": "volume",
+      "action": "show"
+     },
+     {
+      "line": "tar1",
+      "keyword": "unpack",
+      "action": "show"
+     },
+     {
+      "line": "tar1",
+      "keyword": "start",
+      "action": "show"
+     },
+     {
+      "line": "tar2",
+      "keyword": "Check",
+      "action": "show"
+     },
+     {
+      "line": "tar2",
+      "keyword": "ask",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker volume create restored-data\nrestored-data\n$ docker run --rm -v restored-data:/data -v \"$PWD/backups\":/backup:ro alpine tar xzf /backup/db-data.tgz -C /data\n$ docker run -d --name restore-check -v restored-data:/var/lib/postgresql postgres:18\n$ docker exec restore-check pg_isready -U shop -d shop\n/var/run/postgresql:5432 - accepting connections\n$ docker exec restore-check psql -U shop -d shop -c \"SELECT * FROM products ORDER BY id;\"\n...\n(5 rows)"
+   },
+   {
+    "id": "migrate",
+    "template": "code",
+    "title": "A change to the database",
+    "cues": [
+     {
+      "line": "migrate1",
+      "keyword": "column",
+      "action": "show"
+     },
+     {
+      "line": "migrate2",
+      "keyword": "fills",
+      "action": "show"
+     }
+    ],
+    "language": "sql",
+    "code": "ALTER TABLE products ADD COLUMN IF NOT EXISTS stock integer NOT NULL DEFAULT 0;\n\nUPDATE products SET stock = 10 WHERE stock = 0;"
+   },
+   {
+    "id": "migraterun",
+    "template": "terminal",
+    "title": "Run it as a one-off container",
+    "cues": [
+     {
+      "line": "migraterun1",
+      "keyword": "run",
+      "action": "show"
+     },
+     {
+      "line": "migraterun2",
+      "keyword": "product",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker compose run --rm migrate\n...\nALTER TABLE\nUPDATE 5\n$ docker compose exec db psql -U shop -d shop -c \"\\d products\" -c \"SELECT name, stock FROM products ORDER BY id;\"\n...\n Coffee mug   |    10\n..."
+   },
+   {
+    "id": "clean",
+    "template": "terminal",
+    "title": "Commit and clean up",
+    "cues": [
+     {
+      "line": "clean1",
+      "keyword": "Commit",
+      "action": "show"
+     },
+     {
+      "line": "clean2",
+      "keyword": "check",
+      "action": "show"
+     },
+     {
+      "line": "clean2",
+      "keyword": "volume",
+      "action": "show"
+     },
+     {
+      "line": "clean2",
+      "keyword": "Compose",
+      "action": "show"
+     }
+    ],
+    "code": "$ git add . && git commit -m \"Lab 09: backup, restore and migration\" && git push\n$ docker rm -f restore-check\nrestore-check\n$ docker volume rm restored-data\nrestored-data\n$ docker compose down -v"
+   },
+   {
+    "id": "check",
+    "template": "bullets",
+    "title": "You're done when",
+    "items": [
+     "The **dump** brought back five products",
+     "The **archive** did too, in a new volume",
+     "The table has a **stock** column"
+    ],
+    "cues": [
+     {
+      "line": "check1",
+      "keyword": "dump",
+      "action": "show"
+     },
+     {
+      "line": "check1",
+      "keyword": "archive",
+      "action": "show"
+     },
+     {
+      "line": "check1",
+      "keyword": "stock",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "recap",
+    "template": "recap",
+    "title": "Quick recap",
+    "items": [
+     "Keep backups **outside** the container",
+     "**Dump** while running, or stop and **copy**",
+     "A backup counts once it **restores**"
+    ],
+    "cues": [
+     {
+      "line": "recap1",
+      "keyword": "outside",
+      "action": "show"
+     },
+     {
+      "line": "recap1",
+      "keyword": "Dump",
+      "action": "show"
+     },
+     {
+      "line": "recap2",
+      "keyword": "restore",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "end",
+    "template": "outro",
+    "title": "Lab complete",
+    "items": [
+     "Next: scanning an image for known problems"
+    ],
+    "cues": []
+   }
+  ]
+ }
+}

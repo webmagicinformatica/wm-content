@@ -1,0 +1,775 @@
+{
+ "kind": "lab",
+ "lab_title": "Capstone project: containerize, harden and ship a five-service app",
+ "voice": "kokoro:am_fenrir",
+ "script": {
+  "id": "docker-lab-13-1",
+  "title": "Capstone project: containerize, harden and ship a five-service app",
+  "subtitle": "Five services, from source code to a rollback on a live deployment",
+  "lines": [
+   {
+    "id": "intro1",
+    "scene": "intro",
+    "text": "This is where it all comes together. You take a small shop from source code to a hardened, tested deployment, and then you release a new version and take it back."
+   },
+   {
+    "id": "intro2",
+    "scene": "intro",
+    "text": "Plan about two hours in your docker lab Codespace, with breaks between the parts. All the code is in the guide, so here you'll see what matters in each part, and why."
+   },
+   {
+    "id": "picture1",
+    "scene": "picture",
+    "text": "Follow one order. Your browser talks only to nginx, the one service with an open port. Nginx passes it to the API."
+   },
+   {
+    "id": "picture2",
+    "scene": "picture",
+    "text": "The API saves the order in Postgres, puts its number into a queue in Redis, and answers at once."
+   },
+   {
+    "id": "picture3",
+    "scene": "picture",
+    "text": "A worker takes the number from the queue, does the slow part, and marks the order as processed. The customer never waits for it. If the worker is down, orders wait in the queue instead of getting lost."
+   },
+   {
+    "id": "plan1",
+    "scene": "plan",
+    "text": "First come the images, and then two Compose files. You run the stack, test it, and check its security from the inside."
+   },
+   {
+    "id": "plan2",
+    "scene": "plan",
+    "text": "Then the pipeline publishes your images, and you deploy them to a second server."
+   },
+   {
+    "id": "images1",
+    "scene": "images",
+    "text": "The API has three stages. Build installs the packages. The test stage adds the tests, and is only used for checking."
+   },
+   {
+    "id": "images2",
+    "scene": "images",
+    "text": "The runtime stage starts clean. It copies the packages, switches to an ordinary user, and has its own health check."
+   },
+   {
+    "id": "images3",
+    "scene": "images",
+    "text": "The worker follows the same pattern. The web image is built from nginx, adjusted so that it runs without root on port eighty eighty.",
+    "cap": "The worker follows the same pattern. The web image is built from nginx, adjusted so that it runs without root on port 8080."
+   },
+   {
+    "id": "anchor1",
+    "scene": "anchor",
+    "text": "In the production file, the security settings are written once: read-only files, no capabilities, no new privileges."
+   },
+   {
+    "id": "anchor2",
+    "scene": "anchor",
+    "text": "Each service pulls that block in with a single line. Copy it by hand five times, and sooner or later one of them is different."
+   },
+   {
+    "id": "anchor3",
+    "scene": "anchor",
+    "text": "The password comes in as a secret file, and the API waits for a healthy database. Every service also gets limits for processor and memory."
+   },
+   {
+    "id": "files1",
+    "scene": "files",
+    "text": "The base file is the production shape. It only pulls finished images. The second file is for development, and it builds them from your source."
+   },
+   {
+    "id": "files2",
+    "scene": "files",
+    "text": "It also opens the API port for debugging and turns on live updates. On the server you never load it."
+   },
+   {
+    "id": "up1",
+    "scene": "up",
+    "text": "Build and start the development stack. The first time takes a few minutes. Then list the services, and all five are healthy."
+   },
+   {
+    "id": "order1",
+    "scene": "order",
+    "text": "Ask for the products, and the first answer comes from the database. Ask once more, and it comes from the cache, which spares the database."
+   },
+   {
+    "id": "order2",
+    "scene": "order",
+    "text": "Now place an order. It's queued. Two seconds later, ask again, and it's processed."
+   },
+   {
+    "id": "order3",
+    "scene": "order",
+    "text": "The worker's log has the evidence: processed order one. That single order touched all five services. Open port eighty eighty from the Ports tab as well, and see the shop page.",
+    "cap": "The worker's log has the evidence: processed order 1. That single order touched all five services. Open port 8080 from the Ports tab as well, and see the shop page."
+   },
+   {
+    "id": "harden1",
+    "scene": "harden",
+    "text": "Don't trust the file, ask the containers. This loop goes through all five. None of them is root, none can write to the main file system, and none has any capabilities left."
+   },
+   {
+    "id": "harden2",
+    "scene": "harden",
+    "text": "And the API's environment holds only the path to the password. Then scan your three images with the same gate as before. All of them should pass."
+   },
+   {
+    "id": "ci1",
+    "scene": "ci",
+    "text": "The pipeline is the one you know, with a matrix. One job description runs three times, once for each image, side by side."
+   },
+   {
+    "id": "ci2",
+    "scene": "ci",
+    "text": "The tags rule turns a Git tag, capstone version one point zero point zero, into the image tag one point zero point zero for all three. So every release has one number.",
+    "cap": "The tags rule turns the Git tag capstone-v1.0.0 into the image tag 1.0.0 for all three. So every release has one number."
+   },
+   {
+    "id": "cirun1",
+    "scene": "cirun",
+    "text": "Commit everything, and push the tag. In the Actions tab, open the run for that tag, and wait until all three jobs are green."
+   },
+   {
+    "id": "cirun2",
+    "scene": "cirun",
+    "text": "Then make the three packages public, so that the server can pull them without a password."
+   },
+   {
+    "id": "deploy1",
+    "scene": "deploy",
+    "text": "Stop the development stack first, because the server needs the same port. Then start the second engine and its context, as in the last lab."
+   },
+   {
+    "id": "deploy2",
+    "scene": "deploy",
+    "text": "Make a folder on the server, and copy the password and the database schema into it. The engine reads these files from its own machine, not from yours."
+   },
+   {
+    "id": "deploy3",
+    "scene": "deploy",
+    "text": "A short alias saves typing. It names the server, the production file, and prod dot env, a small file with your image names and tags.",
+    "cap": "A short alias saves typing. It names the server, the production file, and prod.env, a small file with your image names and tags."
+   },
+   {
+    "id": "deploy4",
+    "scene": "deploy",
+    "text": "Bring it up. The API says one point zero, and so does the page. Place an order here too, with the same command as before. You'll look for it again after the rollback.",
+    "cap": "Bring it up. The API says 1.0.0, and so does the page. Place an order here too, with the same command as before. You'll look for it again after the rollback."
+   },
+   {
+    "id": "backup1",
+    "scene": "backup",
+    "text": "Before you change anything in production, take a backup. Then start a throwaway Postgres, create an empty database in it, restore the file, and count. Five products, so this backup is real. Remove the throwaway."
+   },
+   {
+    "id": "rollout1",
+    "scene": "rollout",
+    "text": "Change the page heading, and release version one point one through the pipeline. Then set the new tag, pull, and apply it.",
+    "cap": "Change the page heading, and release version 1.1.0 through the pipeline. Then set the new tag, pull, and apply it."
+   },
+   {
+    "id": "rollout2",
+    "scene": "rollout",
+    "text": "The API reports the new version, and the page has its new heading. The database and the cache kept running the whole time."
+   },
+   {
+    "id": "rollback1",
+    "scene": "rollback",
+    "text": "Now take it back. Put in the old tag, and apply. In under a minute, the version is the old one again."
+   },
+   {
+    "id": "rollback2",
+    "scene": "rollback",
+    "text": "And the order you placed is still there. You changed the program without touching the data. That's what the named volume is for."
+   },
+   {
+    "id": "score1",
+    "scene": "score",
+    "text": "The guide ends with a list of fourteen points. They cover your images, your Compose setup, your security, and how you operate it all."
+   },
+   {
+    "id": "score2",
+    "scene": "score",
+    "text": "Only give yourself a point if you can show it with a command or a file. Twelve or more is a pass."
+   },
+   {
+    "id": "clean1",
+    "scene": "clean",
+    "text": "Take the deployment down, and remove the context and the server. Delete the certificates and the backup file."
+   },
+   {
+    "id": "clean2",
+    "scene": "clean",
+    "text": "Then remove the development stack with its volumes, the local images, and the scanner's cache. Once everything is pushed, you can delete the Codespace too. Your repository stays."
+   },
+   {
+    "id": "recap1",
+    "scene": "recap",
+    "text": "So, you have five services behind one open port, with the security rules written once."
+   },
+   {
+    "id": "recap2",
+    "scene": "recap",
+    "text": "Every image is tested and scanned before it ships. And each release has a number, so you can always take it back."
+   },
+   {
+    "id": "end1",
+    "scene": "end",
+    "text": "That's the whole path, from a few lines of code to a release you can undo. Keep this repository. It's good evidence of what you can do."
+   }
+  ]
+ },
+ "scene_plan": {
+  "scenes": [
+   {
+    "id": "intro",
+    "template": "title",
+    "title": "Capstone project: containerize, harden and ship a five-service app",
+    "items": [
+     "Five services, from source code to a rollback on a live deployment"
+    ],
+    "cues": []
+   },
+   {
+    "id": "picture",
+    "template": "diagram",
+    "title": "What you're building",
+    "items": [
+     "Browser -> web (nginx)",
+     "web (nginx) -> api (FastAPI)",
+     "api (FastAPI) -> db (PostgreSQL)",
+     "api (FastAPI) -> cache (Redis): queue",
+     "cache (Redis) -> worker",
+     "worker -> Order processed"
+    ],
+    "cues": [
+     {
+      "line": "picture1",
+      "keyword": "browser",
+      "action": "show"
+     },
+     {
+      "line": "picture1",
+      "keyword": "API",
+      "action": "show"
+     },
+     {
+      "line": "picture2",
+      "keyword": "Postgres",
+      "action": "show"
+     },
+     {
+      "line": "picture2",
+      "keyword": "Redis",
+      "action": "show"
+     },
+     {
+      "line": "picture3",
+      "keyword": "worker",
+      "action": "show"
+     },
+     {
+      "line": "picture3",
+      "keyword": "processed",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "plan",
+    "template": "bullets",
+    "title": "The plan",
+    "items": [
+     "**Images**: three multi-stage Dockerfiles",
+     "**Compose**: a production file and a development file",
+     "**Test and harden** every service",
+     "**Pipeline**: build, test, scan, push",
+     "**Deploy**, back up, roll out, roll back"
+    ],
+    "cues": [
+     {
+      "line": "plan1",
+      "keyword": "images",
+      "action": "show"
+     },
+     {
+      "line": "plan1",
+      "keyword": "Compose",
+      "action": "show"
+     },
+     {
+      "line": "plan1",
+      "keyword": "test",
+      "action": "show"
+     },
+     {
+      "line": "plan2",
+      "keyword": "pipeline",
+      "action": "show"
+     },
+     {
+      "line": "plan2",
+      "keyword": "deploy",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "images",
+    "template": "code",
+    "title": "The API image",
+    "items": [
+     "Shortened: the full file is in the guide"
+    ],
+    "cues": [
+     {
+      "line": "images1",
+      "keyword": "Build",
+      "action": "show"
+     },
+     {
+      "line": "images1",
+      "keyword": "test",
+      "action": "show"
+     },
+     {
+      "line": "images2",
+      "keyword": "runtime",
+      "action": "show"
+     }
+    ],
+    "language": "dockerfile",
+    "code": "FROM python:3.13-slim AS build\nRUN python -m venv /opt/venv\nRUN pip install --no-cache-dir -r requirements.txt\n\nFROM build AS test\nCMD [\"python\", \"-m\", \"pytest\", \"-q\"]\n\nFROM python:3.13-slim AS runtime\nCOPY --from=build /opt/venv /opt/venv\nUSER app\nHEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \\"
+   },
+   {
+    "id": "anchor",
+    "template": "code",
+    "title": "One security block for all five",
+    "cues": [
+     {
+      "line": "anchor1",
+      "keyword": "security",
+      "action": "show"
+     },
+     {
+      "line": "anchor2",
+      "keyword": "service",
+      "action": "show"
+     }
+    ],
+    "language": "yaml",
+    "code": "x-hardened: &hardened\n  read_only: true\n  cap_drop: [ALL]\n  security_opt: [\"no-new-privileges:true\"]\n  restart: unless-stopped\n\n  api:\n    <<: *hardened\n    secrets: [db_password]\n    depends_on:\n      db:\n        condition: service_healthy"
+   },
+   {
+    "id": "files",
+    "template": "compare",
+    "title": "Two Compose files, two jobs",
+    "items": [
+     "compose.yaml | compose.override.yaml",
+     "Production shape | Development only",
+     "Images by tag, no build | Builds from your folders",
+     "Only web is open | API port open for debugging"
+    ],
+    "cues": [
+     {
+      "line": "files1",
+      "keyword": "production",
+      "action": "show"
+     },
+     {
+      "line": "files1",
+      "keyword": "builds",
+      "action": "show"
+     },
+     {
+      "line": "files2",
+      "keyword": "opens",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "up",
+    "template": "terminal",
+    "title": "Start all five services",
+    "cues": [
+     {
+      "line": "up1",
+      "keyword": "Build",
+      "action": "show"
+     },
+     {
+      "line": "up1",
+      "keyword": "list",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker compose up -d --build --wait\n$ docker compose ps --format '{{.Service}}  {{.Status}}'\napi  Up ... (healthy)\ncache  Up ... (healthy)\ndb  Up ... (healthy)\nweb  Up ... (healthy)\nworker  Up ... (healthy)"
+   },
+   {
+    "id": "order",
+    "template": "terminal",
+    "title": "Follow one order",
+    "cues": [
+     {
+      "line": "order1",
+      "keyword": "products",
+      "action": "show"
+     },
+     {
+      "line": "order1",
+      "keyword": "more",
+      "action": "show"
+     },
+     {
+      "line": "order2",
+      "keyword": "order",
+      "action": "show"
+     },
+     {
+      "line": "order2",
+      "keyword": "ask",
+      "action": "show"
+     },
+     {
+      "line": "order3",
+      "keyword": "log",
+      "action": "show"
+     }
+    ],
+    "code": "$ curl -s localhost:8080/api/products; echo\n{\"source\":\"database\",\"products\":[...\n$ curl -s localhost:8080/api/products | head -c 60; echo\n{\"source\":\"cache\",\"products\":[...\n$ curl -s -X POST localhost:8080/api/orders -H 'Content-Type: application/json' -d '{\"product_id\": 2, \"quantity\": 3}'; echo\n{\"id\":1,\"status\":\"queued\"}\n$ curl -s localhost:8080/api/orders/1; echo\n{\"id\":1,\"product_id\":2,\"quantity\":3,\"status\":\"processed\"}\n$ docker compose logs worker\n...\n... processed order 1"
+   },
+   {
+    "id": "harden",
+    "template": "terminal",
+    "title": "Check the security of all five",
+    "cues": [
+     {
+      "line": "harden1",
+      "keyword": "containers",
+      "action": "show"
+     },
+     {
+      "line": "harden2",
+      "keyword": "environment",
+      "action": "show"
+     }
+    ],
+    "code": "$ for s in web api worker db cache; do echo \"$s: $(docker compose exec $s id -un) | $(docker compose exec $s sh -c 'touch /probe 2>&1') | ...\"; done\nweb: nginx | touch: /probe: Permission denied | CapEff:0000000000000000\napi: app | touch: cannot touch '/probe': Read-only file system | CapEff:0000000000000000\nworker: app | touch: cannot touch '/probe': Read-only file system | CapEff:0000000000000000\ndb: postgres | touch: cannot touch '/probe': Read-only file system | CapEff:0000000000000000\ncache: redis | touch: /probe: Read-only file system | CapEff:0000000000000000\n$ docker compose exec api env | grep -i password\nDB_PASSWORD_FILE=/run/secrets/db_password"
+   },
+   {
+    "id": "ci",
+    "template": "code",
+    "title": "One pipeline, three images",
+    "cues": [
+     {
+      "line": "ci1",
+      "keyword": "matrix",
+      "action": "show"
+     },
+     {
+      "line": "ci2",
+      "keyword": "tags",
+      "action": "show"
+     }
+    ],
+    "language": "yaml",
+    "code": "strategy:\n  fail-fast: false\n  matrix:\n    service: [web, api, worker]\n\ntags: |\n  type=ref,event=branch\n  type=sha\n  type=match,pattern=capstone-v(.*),group=1"
+   },
+   {
+    "id": "cirun",
+    "template": "clicks",
+    "title": "Release 1.0.0 on GitHub",
+    "items": [
+     "Terminal: push the tag **capstone-v1.0.0**",
+     "Actions > **capstone images** > the tag's run",
+     "Look for: web, api and worker, all **green**",
+     "Profile > Packages > Package settings > **Public**"
+    ],
+    "cues": [
+     {
+      "line": "cirun1",
+      "keyword": "push",
+      "action": "show"
+     },
+     {
+      "line": "cirun1",
+      "keyword": "Actions",
+      "action": "show"
+     },
+     {
+      "line": "cirun1",
+      "keyword": "three",
+      "action": "show"
+     },
+     {
+      "line": "cirun2",
+      "keyword": "packages",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "deploy",
+    "template": "terminal",
+    "title": "Deploy to the second server",
+    "cues": [
+     {
+      "line": "deploy2",
+      "keyword": "folder",
+      "action": "show"
+     },
+     {
+      "line": "deploy2",
+      "keyword": "password",
+      "action": "show"
+     },
+     {
+      "line": "deploy2",
+      "keyword": "schema",
+      "action": "show"
+     },
+     {
+      "line": "deploy3",
+      "keyword": "alias",
+      "action": "show"
+     },
+     {
+      "line": "deploy4",
+      "keyword": "up",
+      "action": "show"
+     },
+     {
+      "line": "deploy4",
+      "keyword": "API",
+      "action": "show"
+     },
+     {
+      "line": "deploy4",
+      "keyword": "page",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker exec engine2 mkdir -p /srv/shop\n$ docker cp secrets engine2:/srv/shop/\n$ docker cp db engine2:/srv/shop/\n$ alias prod='docker --context engine2 compose -f compose.yaml --env-file prod.env'\n$ prod up -d --wait\n$ curl -s localhost:8080/api/version; echo\n{\"version\":\"1.0.0\"}\n$ curl -s localhost:8080/version.json; echo\n{\"web\": \"1.0.0\"}"
+   },
+   {
+    "id": "backup",
+    "template": "terminal",
+    "title": "Back up, and test the backup",
+    "cues": [
+     {
+      "line": "backup1",
+      "keyword": "backup",
+      "action": "show"
+     },
+     {
+      "line": "backup1",
+      "keyword": "throwaway",
+      "action": "show"
+     },
+     {
+      "line": "backup1",
+      "keyword": "database",
+      "action": "show"
+     },
+     {
+      "line": "backup1",
+      "keyword": "restore",
+      "action": "show"
+     },
+     {
+      "line": "backup1",
+      "keyword": "count",
+      "action": "show"
+     },
+     {
+      "line": "backup1",
+      "keyword": "Remove",
+      "action": "show"
+     }
+    ],
+    "code": "$ prod exec -T db pg_dump -U shop -d shop -Fc > shop.dump\n$ docker run -d --name restore-test -e POSTGRES_PASSWORD=example postgres:18\n$ docker exec restore-test createdb -U postgres shop\n$ docker exec -i restore-test pg_restore -U postgres -d shop --no-owner < shop.dump\n$ docker exec restore-test psql -U postgres -d shop -tc \"SELECT count(*) FROM products\"\n     5\n$ docker rm -fv restore-test\nrestore-test"
+   },
+   {
+    "id": "rollout",
+    "template": "terminal",
+    "title": "Roll out 1.1.0",
+    "cues": [
+     {
+      "line": "rollout1",
+      "keyword": "set",
+      "action": "show"
+     },
+     {
+      "line": "rollout1",
+      "keyword": "pull",
+      "action": "show"
+     },
+     {
+      "line": "rollout1",
+      "keyword": "apply",
+      "action": "show"
+     },
+     {
+      "line": "rollout2",
+      "keyword": "version",
+      "action": "show"
+     },
+     {
+      "line": "rollout2",
+      "keyword": "heading",
+      "action": "show"
+     }
+    ],
+    "code": "$ sed -i 's/_TAG=1.0.0/_TAG=1.1.0/' prod.env\n$ prod pull\n$ prod up -d --wait\n$ curl -s localhost:8080/api/version; echo\n{\"version\":\"1.1.0\"}\n$ curl -s localhost:8080/ | grep '<h1>'\n  <h1>Our shop</h1>"
+   },
+   {
+    "id": "rollback",
+    "template": "terminal",
+    "title": "Roll back to 1.0.0",
+    "cues": [
+     {
+      "line": "rollback1",
+      "keyword": "tag",
+      "action": "show"
+     },
+     {
+      "line": "rollback1",
+      "keyword": "apply",
+      "action": "show"
+     },
+     {
+      "line": "rollback1",
+      "keyword": "version",
+      "action": "show"
+     },
+     {
+      "line": "rollback2",
+      "keyword": "order",
+      "action": "show"
+     }
+    ],
+    "code": "$ sed -i 's/_TAG=1.1.0/_TAG=1.0.0/' prod.env\n$ time prod up -d --wait\n$ curl -s localhost:8080/api/version; echo\n{\"version\":\"1.0.0\"}\n$ curl -s localhost:8080/api/orders/1; echo\n{\"id\":1,\"product_id\":2,\"quantity\":3,\"status\":\"processed\"}"
+   },
+   {
+    "id": "score",
+    "template": "bullets",
+    "title": "Score yourself",
+    "items": [
+     "**Images**: small, pinned, tested",
+     "**Compose**: healthy, limited, secrets in files",
+     "**Security**: no root, and the scan passes",
+     "**Operate**: a backup that restores, a rollback that works"
+    ],
+    "cues": [
+     {
+      "line": "score1",
+      "keyword": "images",
+      "action": "show"
+     },
+     {
+      "line": "score1",
+      "keyword": "Compose",
+      "action": "show"
+     },
+     {
+      "line": "score1",
+      "keyword": "security",
+      "action": "show"
+     },
+     {
+      "line": "score1",
+      "keyword": "operate",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "clean",
+    "template": "terminal",
+    "title": "Clean up",
+    "cues": [
+     {
+      "line": "clean1",
+      "keyword": "down",
+      "action": "show"
+     },
+     {
+      "line": "clean1",
+      "keyword": "context",
+      "action": "show"
+     },
+     {
+      "line": "clean1",
+      "keyword": "server",
+      "action": "show"
+     },
+     {
+      "line": "clean1",
+      "keyword": "certificates",
+      "action": "show"
+     },
+     {
+      "line": "clean2",
+      "keyword": "stack",
+      "action": "show"
+     },
+     {
+      "line": "clean2",
+      "keyword": "images",
+      "action": "show"
+     },
+     {
+      "line": "clean2",
+      "keyword": "cache",
+      "action": "show"
+     }
+    ],
+    "code": "$ prod down -v\n$ docker context rm engine2\nengine2\n$ docker rm -fv engine2\nengine2\n$ rm -rf engine2-certs shop.dump\n$ docker compose down -v\n$ docker image rm local/capstone-web:dev local/capstone-api:dev local/capstone-worker:dev capstone-api:test\n$ docker volume rm trivy-cache\ntrivy-cache"
+   },
+   {
+    "id": "recap",
+    "template": "recap",
+    "title": "Quick recap",
+    "items": [
+     "One open door, **five small services**",
+     "Security written **once**, used everywhere",
+     "Images **tested and scanned** before they ship",
+     "Releases you can **take back**"
+    ],
+    "cues": [
+     {
+      "line": "recap1",
+      "keyword": "five",
+      "action": "show"
+     },
+     {
+      "line": "recap1",
+      "keyword": "once",
+      "action": "show"
+     },
+     {
+      "line": "recap2",
+      "keyword": "tested",
+      "action": "show"
+     },
+     {
+      "line": "recap2",
+      "keyword": "back",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "end",
+    "template": "outro",
+    "title": "Lab complete",
+    "items": [
+     "You can build, ship and run containers"
+    ],
+    "cues": []
+   }
+  ]
+ }
+}

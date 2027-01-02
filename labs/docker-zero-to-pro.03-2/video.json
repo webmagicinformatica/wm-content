@@ -1,0 +1,490 @@
+{
+ "kind": "lab",
+ "lab_title": "Fast rebuilds, ENTRYPOINT and a HEALTHCHECK",
+ "voice": "kokoro:am_fenrir",
+ "script": {
+  "id": "docker-lab-03-2",
+  "title": "Fast rebuilds, ENTRYPOINT and a HEALTHCHECK",
+  "subtitle": "Make rebuilds take a second, and let Docker check your app",
+  "lines": [
+   {
+    "id": "intro1",
+    "scene": "intro",
+    "text": "You change one line of code, and the build downloads every package again. In this lab you fix that, then teach Docker to tell whether your app is healthy."
+   },
+   {
+    "id": "intro2",
+    "scene": "intro",
+    "text": "You continue in the folder from the last lab, and it takes about thirty minutes."
+   },
+   {
+    "id": "picture1",
+    "scene": "picture",
+    "text": "Three improvements to one image. The packages and the code go into separate layers, so a code change no longer touches the packages."
+   },
+   {
+    "id": "picture2",
+    "scene": "picture",
+    "text": "An entrypoint script runs before the app and then hands over to it. And a health check calls the app every five seconds, so Docker knows if it's really working, not just running."
+   },
+   {
+    "id": "slow1",
+    "scene": "slow",
+    "text": "First, measure the problem. Change the price of the mug and time a rebuild."
+   },
+   {
+    "id": "slow2",
+    "scene": "slow",
+    "text": "The working folder comes from the cache. But copy runs again, because a file changed, and so does every step after it. That includes installing all the packages, for one new price."
+   },
+   {
+    "id": "order1",
+    "scene": "order",
+    "text": "The fix is the order. The base stays where it was."
+   },
+   {
+    "id": "order2",
+    "scene": "order",
+    "text": "Then copy only the requirements file and install from it. That layer changes only when your list of packages changes."
+   },
+   {
+    "id": "order3",
+    "scene": "order",
+    "text": "Your code comes last, because it changes most. And a docker ignore file keeps secrets, logs and local folders out of the build."
+   },
+   {
+    "id": "fast1",
+    "scene": "fast",
+    "text": "Build once to fill the cache. Then make the same kind of edit and time it again. Now the requirements and the install come from the cache, and only the last copy runs. It takes about a second."
+   },
+   {
+    "id": "entry1",
+    "scene": "entry",
+    "text": "Next, a small script that runs before the app. Set dash e stops it at the first error."
+   },
+   {
+    "id": "entry2",
+    "scene": "entry",
+    "text": "This is the place for preparation, such as checking settings. Here it only prints what it's about to start."
+   },
+   {
+    "id": "entry3",
+    "scene": "entry",
+    "text": "The last line matters most. Exec replaces the shell with your app, so the app becomes process number one and receives the stop signal. Without it, the shell would sit in between, and stopping would take ten seconds."
+   },
+   {
+    "id": "health1",
+    "scene": "health",
+    "text": "In the final Dockerfile, expose documents the port."
+   },
+   {
+    "id": "health2",
+    "scene": "health",
+    "text": "The healthcheck asks the health address every five seconds. After three failures in a row, the container counts as unhealthy. It uses Python, because the slim image has no curl."
+   },
+   {
+    "id": "health3",
+    "scene": "health",
+    "text": "And the entrypoint is the script, with CMD as the command it's given."
+   },
+   {
+    "id": "args1",
+    "scene": "args",
+    "text": "Build it, then run it with another command, python version. The script still runs, but your words replaced CMD. That's the difference between the two."
+   },
+   {
+    "id": "watch1",
+    "scene": "watch",
+    "text": "Now start the API. Docker ps says health starting, and ten seconds later, healthy."
+   },
+   {
+    "id": "watch2",
+    "scene": "watch",
+    "text": "The guide's new version of the app has a switch for testing. Create one file inside the container, and the health address answers five oh three. Three checks later, the status is unhealthy.",
+    "cap": "The guide's new version of the app has a switch for testing. Create one file inside the container, and the health address answers 503. Three checks later, the status is unhealthy."
+   },
+   {
+    "id": "watch3",
+    "scene": "watch",
+    "text": "Notice that the container keeps running. Docker records the health, but on its own it doesn't restart anything. Other tools, such as Compose, use this status."
+   },
+   {
+    "id": "repair1",
+    "scene": "repair",
+    "text": "Remove the file, and after the next check it's healthy again."
+   },
+   {
+    "id": "repair2",
+    "scene": "repair",
+    "text": "Process one is the app itself and not a shell, thanks to exec. So docker stop finishes in well under a second."
+   },
+   {
+    "id": "clean1",
+    "scene": "clean",
+    "text": "Add, commit and push your files. Remove the container and the older tags, and check that the list is empty. Keep version zero point three, because the next lab pushes it to a registry."
+   },
+   {
+    "id": "check1",
+    "scene": "check",
+    "text": "You're done when a code change reuses the cached install, you've seen all three health states, and your files are on GitHub."
+   },
+   {
+    "id": "recap1",
+    "scene": "recap",
+    "text": "So, copy what changes least first, and what changes most last. Exec lets your app hear the stop signal."
+   },
+   {
+    "id": "recap2",
+    "scene": "recap",
+    "text": "And a health check tells you whether the app works, not just whether it's running."
+   },
+   {
+    "id": "end1",
+    "scene": "end",
+    "text": "In the next lab, you push this image to a registry so other machines can run it."
+   }
+  ]
+ },
+ "scene_plan": {
+  "scenes": [
+   {
+    "id": "intro",
+    "template": "title",
+    "title": "Fast rebuilds, ENTRYPOINT and a HEALTHCHECK",
+    "items": [
+     "Make rebuilds take a second, and let Docker check your app"
+    ],
+    "cues": []
+   },
+   {
+    "id": "picture",
+    "template": "diagram",
+    "title": "What you're building",
+    "items": [
+     "requirements.txt -> Packages layer: rarely changes",
+     "app code -> Code layer: changes often",
+     "Entrypoint script -> API process: exec",
+     "Health check -> API process: every 5 s"
+    ],
+    "cues": [
+     {
+      "line": "picture1",
+      "keyword": "packages",
+      "action": "show"
+     },
+     {
+      "line": "picture1",
+      "keyword": "code",
+      "action": "show"
+     },
+     {
+      "line": "picture2",
+      "keyword": "entrypoint",
+      "action": "show"
+     },
+     {
+      "line": "picture2",
+      "keyword": "health",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "slow",
+    "template": "terminal",
+    "title": "Measure the slow rebuild",
+    "cues": [
+     {
+      "line": "slow1",
+      "keyword": "Change",
+      "action": "show"
+     },
+     {
+      "line": "slow1",
+      "keyword": "time",
+      "action": "show"
+     }
+    ],
+    "code": "$ sed -i 's/\"price\": 8.50/\"price\": 9.00/' app/main.py\n$ time docker build -t shop-api:dev .\n... [2/4] WORKDIR /app\n... CACHED\n... [3/4] COPY . .\n... [4/4] RUN pip install --no-cache-dir -r requirements.txt\n...\nreal    0m5.9..."
+   },
+   {
+    "id": "order",
+    "template": "code",
+    "title": "Put the slow, stable part first",
+    "items": [
+     "`.dockerignore` keeps `.env`, `.venv/` and logs out"
+    ],
+    "cues": [
+     {
+      "line": "order1",
+      "keyword": "base",
+      "action": "show"
+     },
+     {
+      "line": "order2",
+      "keyword": "requirements",
+      "action": "show"
+     },
+     {
+      "line": "order3",
+      "keyword": "code",
+      "action": "show"
+     }
+    ],
+    "language": "dockerfile",
+    "code": "FROM python:3.13-slim\nWORKDIR /app\n\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\nCOPY . .\nCMD [\"uvicorn\", \"app.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]"
+   },
+   {
+    "id": "fast",
+    "template": "terminal",
+    "title": "Time it again",
+    "cues": [
+     {
+      "line": "fast1",
+      "keyword": "Build",
+      "action": "show"
+     },
+     {
+      "line": "fast1",
+      "keyword": "edit",
+      "action": "show"
+     },
+     {
+      "line": "fast1",
+      "keyword": "time",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker build -q -t shop-api:dev .\n$ sed -i 's/\"price\": 9.00/\"price\": 9.50/' app/main.py\n$ time docker build -t shop-api:dev .\n... [3/5] COPY requirements.txt .\n... CACHED\n... [4/5] RUN pip install --no-cache-dir -r requirements.txt\n... CACHED\n... [5/5] COPY . .\n...\nreal    0m0.9..."
+   },
+   {
+    "id": "entry",
+    "template": "code",
+    "title": "An entrypoint script",
+    "cues": [
+     {
+      "line": "entry1",
+      "keyword": "script",
+      "action": "show"
+     },
+     {
+      "line": "entry2",
+      "keyword": "preparation",
+      "action": "show"
+     },
+     {
+      "line": "entry3",
+      "keyword": "Exec",
+      "action": "show"
+     }
+    ],
+    "language": "bash",
+    "code": "#!/bin/sh\nset -e\n\necho \"docker-entrypoint: starting: $*\"\n\nexec \"$@\""
+   },
+   {
+    "id": "health",
+    "template": "code",
+    "title": "The health check",
+    "cues": [
+     {
+      "line": "health1",
+      "keyword": "expose",
+      "action": "show"
+     },
+     {
+      "line": "health2",
+      "keyword": "healthcheck",
+      "action": "show"
+     },
+     {
+      "line": "health3",
+      "keyword": "entrypoint",
+      "action": "show"
+     }
+    ],
+    "language": "dockerfile",
+    "code": "EXPOSE 8000\n\nHEALTHCHECK --interval=5s --timeout=3s --start-period=5s --retries=3 \\\n  CMD [\"python\", \"-c\", \"import urllib.request; ...\"]\n\nENTRYPOINT [\"docker-entrypoint.sh\"]\nCMD [\"uvicorn\", \"app.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]"
+   },
+   {
+    "id": "args",
+    "template": "terminal",
+    "title": "Arguments replace CMD, not the entrypoint",
+    "cues": [
+     {
+      "line": "args1",
+      "keyword": "Build",
+      "action": "show"
+     },
+     {
+      "line": "args1",
+      "keyword": "run",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker build -t shop-api:0.3 .\n$ docker run --rm shop-api:0.3 python --version\ndocker-entrypoint: starting: python --version\nPython 3.13..."
+   },
+   {
+    "id": "watch",
+    "template": "terminal",
+    "title": "Watch the health status",
+    "cues": [
+     {
+      "line": "watch1",
+      "keyword": "start",
+      "action": "show"
+     },
+     {
+      "line": "watch1",
+      "keyword": "ps",
+      "action": "show"
+     },
+     {
+      "line": "watch1",
+      "keyword": "later",
+      "action": "show"
+     },
+     {
+      "line": "watch2",
+      "keyword": "Create",
+      "action": "show"
+     },
+     {
+      "line": "watch2",
+      "keyword": "address",
+      "action": "show"
+     },
+     {
+      "line": "watch2",
+      "keyword": "unhealthy",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker run -d --name api -p 8000:8000 shop-api:0.3\n$ docker ps --filter name=api\n... (health: starting) ...\n$ sleep 10; docker ps --filter name=api\n... (healthy) ...\n$ docker exec api touch /tmp/unhealthy\n$ curl -s -w ' %{http_code}\\n' localhost:8000/health\n{\"status\":\"failing\"} 503\n$ sleep 20; docker ps --filter name=api\n... (unhealthy) ..."
+   },
+   {
+    "id": "repair",
+    "template": "terminal",
+    "title": "Repair it, then stop it",
+    "cues": [
+     {
+      "line": "repair1",
+      "keyword": "Remove",
+      "action": "show"
+     },
+     {
+      "line": "repair1",
+      "keyword": "check",
+      "action": "show"
+     },
+     {
+      "line": "repair2",
+      "keyword": "one",
+      "action": "show"
+     },
+     {
+      "line": "repair2",
+      "keyword": "stop",
+      "action": "show"
+     }
+    ],
+    "code": "$ docker exec api rm /tmp/unhealthy\n$ sleep 7; docker ps --filter name=api\n... (healthy) ...\n$ docker exec api cat /proc/1/cmdline | tr '\\0' ' '; echo\n/usr/local/bin/python3.13 /usr/local/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000\n$ time docker stop api\napi\nreal\t0m0..."
+   },
+   {
+    "id": "clean",
+    "template": "terminal",
+    "title": "Commit and clean up",
+    "cues": [
+     {
+      "line": "clean1",
+      "keyword": "Add",
+      "action": "show"
+     },
+     {
+      "line": "clean1",
+      "keyword": "commit",
+      "action": "show"
+     },
+     {
+      "line": "clean1",
+      "keyword": "Remove",
+      "action": "show"
+     },
+     {
+      "line": "clean1",
+      "keyword": "tags",
+      "action": "show"
+     },
+     {
+      "line": "clean1",
+      "keyword": "empty",
+      "action": "show"
+     }
+    ],
+    "code": "$ git add .\n$ git commit -m \"Docker lab: cache-friendly Dockerfile, entrypoint and healthcheck\"\n$ docker rm api\napi\n$ docker rmi shop-api:dev shop-api:0.1 shop-api:0.2\n$ docker ps -a\nCONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES"
+   },
+   {
+    "id": "check",
+    "template": "bullets",
+    "title": "You're done when",
+    "items": [
+     "A code change rebuilds with `pip install` **CACHED**",
+     "You saw **starting**, **healthy** and **unhealthy**",
+     "The Dockerfile and script are on GitHub"
+    ],
+    "cues": [
+     {
+      "line": "check1",
+      "keyword": "cached",
+      "action": "show"
+     },
+     {
+      "line": "check1",
+      "keyword": "states",
+      "action": "show"
+     },
+     {
+      "line": "check1",
+      "keyword": "GitHub",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "recap",
+    "template": "recap",
+    "title": "Quick recap",
+    "items": [
+     "Copy what changes **least** first",
+     "`exec \"$@\"` makes your app process one",
+     "A health check tests the **app**, not just the process"
+    ],
+    "cues": [
+     {
+      "line": "recap1",
+      "keyword": "least",
+      "action": "show"
+     },
+     {
+      "line": "recap1",
+      "keyword": "Exec",
+      "action": "show"
+     },
+     {
+      "line": "recap2",
+      "keyword": "app",
+      "action": "show"
+     }
+    ]
+   },
+   {
+    "id": "end",
+    "template": "outro",
+    "title": "Lab complete",
+    "items": [
+     "Next: pushing your image to a registry"
+    ],
+    "cues": []
+   }
+  ]
+ }
+}
